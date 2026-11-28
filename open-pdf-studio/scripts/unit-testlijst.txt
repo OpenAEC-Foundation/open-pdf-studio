@@ -1004,3 +1004,4 @@ js/core/android-document-save.test.mjs
 js/pdf/cloud-note-rondgang.test.mjs
 
 js/pdf/form-layer/blur-validation.test.mjs
+js/annotations/knoop-hoeksnap.test.mjs

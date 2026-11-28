@@ -9,6 +9,18 @@ import {
   applyToEndpoint,
   typeLengthHasBuffer,
 } from '../type-length-input.js';
+import { hoekSnapVanaf } from '../../annotations/knoop-hoeksnap.js';
+
+// Shift while drawing (#1314): the new segment snaps to the angle steps from
+// the settings, as in the line and polygon tools. Not when the point is
+// already on an object snap, and not for a plugin tool with its own rule.
+function _hoekSnap(state, e, punten, gesnapt, x, y) {
+  const prefs = state.preferences || {};
+  if (!e?.shiftKey || gesnapt || !prefs.enableAngleSnap || !punten.length) return null;
+  const handler = getAnnotationType(state.currentTool);
+  if (handler && typeof handler.snapHook === 'function') return null;
+  return hoekSnapVanaf(punten[punten.length - 1], x, y, prefs.angleSnapDegrees);
+}
 
 // Last cursor position seen during onPointerMove — used to compute the
 // direction for an Enter-committed segment.
@@ -63,6 +75,8 @@ export const polylineTool = {
       const snap = ctx.snap(x, y, null, state.polylinePoints);
       ptX = snap.snapped ? snap.x : x;
       ptY = snap.snapped ? snap.y : y;
+      const hoek = _hoekSnap(state, e, state.polylinePoints, snap.snapped, x, y);
+      if (hoek) { ptX = hoek.x; ptY = hoek.y; }
     }
     // Plugin shift-snap: when shift held + handler exposes snapHook, snap to last vertex.
     // 5th arg = full prior-points list so the handler can compute snaps relative
@@ -120,6 +134,8 @@ export const polylineTool = {
     let snapX = snap.snapped ? snap.x : x;
     let snapY = snap.snapped ? snap.y : y;
     state.lastSnapResult = snap.snapped ? snap : null;
+    const hoek = _hoekSnap(state, e, state.polylinePoints, snap.snapped, x, y);
+    if (hoek) { snapX = hoek.x; snapY = hoek.y; }
     // Type-length lock: when buffer non-empty, constrain preview endpoint
     if (typeLengthHasBuffer()) {
       const last = state.polylinePoints[state.polylinePoints.length - 1];
@@ -249,8 +265,10 @@ export const cloudPolylineTool = {
 
     // Single click — add point (with snap)
     const snap = ctx.snap(x, y, null, state.cloudPolylinePoints);
-    const ptX = snap.snapped ? snap.x : x;
-    const ptY = snap.snapped ? snap.y : y;
+    let ptX = snap.snapped ? snap.x : x;
+    let ptY = snap.snapped ? snap.y : y;
+    const hoek = _hoekSnap(state, e, state.cloudPolylinePoints, snap.snapped, x, y);
+    if (hoek) { ptX = hoek.x; ptY = hoek.y; }
 
     // Close shape when clicking near the first point
     if (state.cloudPolylinePoints.length >= 3) {
@@ -293,6 +311,8 @@ export const cloudPolylineTool = {
     let snapY = snap.snapped ? snap.y : y;
     let nearFirst = false;
     state.lastSnapResult = snap.snapped ? snap : null;
+    const hoek = _hoekSnap(state, e, state.cloudPolylinePoints, snap.snapped, x, y);
+    if (hoek) { snapX = hoek.x; snapY = hoek.y; }
 
     // Snap to first point when near it (close shape hint)
     if (state.cloudPolylinePoints.length >= 3) {
