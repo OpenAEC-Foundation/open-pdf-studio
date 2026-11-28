@@ -1,4 +1,6 @@
 import { readRenderDiagnostics, subscribeRenderDiagnostics } from '../../pdf/render-diagnostics.js';
+import { toggleFullscreen } from '../../ui/chrome/fullscreen.js';
+import { isFullscreen } from '../stores/ribbonStore.js';
 import { Show, createSignal, onCleanup, onMount } from 'solid-js';
 import { watchState, onWatchState } from '../../workflows/watch-status.js';
 import { reviewStatus, onReviewStatus } from '../../review/shared-review-status.js';
@@ -356,6 +358,16 @@ export default function StatusBar() {
           <div class="status-viewmode-controls status-rotate-controls">
             <button class="status-nav-btn" id="status-rotate-left" tabIndex={-1} title={tRibbon('home.rotateLeft')} aria-label={tRibbon('home.rotateLeft')} onClick={() => draai(-90)} innerHTML={rotateLeftIcon} />
             <button class="status-nav-btn" id="status-rotate-right" tabIndex={-1} title={tRibbon('home.rotateRight')} aria-label={tRibbon('home.rotateRight')} onClick={() => draai(90)} innerHTML={rotateRightIcon} />
+          </div>
+
+          {/* Volledig scherm binnen handbereik (#1310); F11 doet hetzelfde. */}
+          <div class="status-viewmode-controls status-fullscreen-controls">
+            <button class="status-nav-btn" id="status-fullscreen" tabIndex={-1} classList={{ active: isFullscreen() }}
+              title={`${tRibbon('view.fullscreen')} (F11)`} aria-label={tRibbon('view.fullscreen')} onClick={() => toggleFullscreen()}>
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+              </svg>
+            </button>
           </div>
 
           <div class="status-zoom-controls">
