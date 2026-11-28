@@ -1,4 +1,5 @@
 import { For, Show, onMount, onCleanup, createSignal, createEffect, untrack } from 'solid-js';
+import { notitieVan } from '../../pdf/loader/annotatie-opmerking.js';
 import { getOpenPopups, closeStickyPopup, updatePopupText, updatePopupPosition, pruneStickyPopups } from '../stores/stickyNotePopupStore.js';
 import { showAnnotationMenu } from '../stores/contextMenuStore.js';
 import { storeShowProperties, updateAnnotProp } from '../stores/propertiesStore.js';
@@ -351,7 +352,7 @@ function StickyNotePopup(props) {
         class="sticky-popup-textarea"
         dir="auto"
         style={{ background: bgColor() }}
-        value={ann()?.text || ''}
+        value={notitieVan(ann())}
         onInput={handleInput}
         onKeyDown={handleKeyDown}
       />
