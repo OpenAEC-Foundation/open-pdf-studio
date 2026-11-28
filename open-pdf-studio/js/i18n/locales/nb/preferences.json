@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Velg merknad automatisk etter opprettelse",
     "deletion": "Sletting",
     "confirmBeforeDeleting": "Bekreft før sletting av merknader",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Fest til PDF-tegningsinnhold",
     "moveInference": "Hjelpelinjer ved flytting (G / mv)",
     "moveInferenceTracking": "Sporingslinjer (juster etter punkter i annen geometri)",

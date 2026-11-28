@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "เลือกคำอธิบายประกอบอัตโนมัติหลังสร้าง",
     "deletion": "การลบ",
     "confirmBeforeDeleting": "ยืนยันก่อนลบคำอธิบายประกอบ",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "สแนปไปยังเนื้อหาแบบใน PDF",
     "moveInference": "เส้นช่วยอนุมานขณะย้าย (G / mv)",
     "moveInferenceTracking": "เส้นติดตาม (จัดแนวกับจุดของรูปทรงอื่น)",

@@ -192,6 +192,7 @@
     "autoSelectAfterCreation": "Annotatie automatisch selecteren na aanmaken",
     "deletion": "Verwijderen",
     "confirmBeforeDeleting": "Bevestigen voordat annotaties worden verwijderd",
+    "showReadOnlyNotice": "Melden als een bestand alleen-lezen wordt geopend",
     "polarTracking": "Poolvolging",
     "enablePolarTracking": "Poolvolging inschakelen (F10)",
     "polarIncrement": "Poolstap (°)",

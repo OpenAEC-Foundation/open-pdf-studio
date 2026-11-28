@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Annotáció automatikus kijelölése létrehozás után",
     "deletion": "Törlés",
     "confirmBeforeDeleting": "Megerősítés annotációk törlése előtt",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Bekötés a PDF-rajz tartalmához",
     "moveInference": "Segédvonalak mozgatáskor (G / mv)",
     "moveInferenceTracking": "Követővonalak (igazítás más geometria pontjaihoz)",

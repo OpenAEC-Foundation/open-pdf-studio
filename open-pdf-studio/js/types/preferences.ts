@@ -250,6 +250,7 @@ export interface Preferences {
   // Behavior
   autoSelectAfterCreate: boolean;
   confirmBeforeDelete: boolean;
+  showReadOnlyNotice: boolean;
   wheelZoomWithoutCtrl: boolean;
   reverseWheelZoom: boolean;
   middleDoubleClickFit: boolean;

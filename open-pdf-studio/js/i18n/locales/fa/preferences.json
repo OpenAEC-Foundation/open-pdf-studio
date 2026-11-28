@@ -212,6 +212,7 @@
     "autoSelectAfterCreation": "انتخاب خودکار حاشیه‌نویسی پس از ایجاد",
     "deletion": "حذف",
     "confirmBeforeDeleting": "تایید قبل از حذف حاشیه‌نویسی‌ها",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "ناوبری",
     "wheelZoomWithoutCtrl": "بزرگ‌نمایی با چرخ ماوس (بدون نگه داشتن Ctrl)",
     "reverseWheelZoom": "معکوس کردن جهت بزرگ‌نمایی با چرخ ماوس",

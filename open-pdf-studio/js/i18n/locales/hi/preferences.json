@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "निर्माण के बाद एनोटेशन स्वतः चुनें",
     "deletion": "हटाना",
     "confirmBeforeDeleting": "एनोटेशन हटाने से पहले पुष्टि करें",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "PDF ड्रॉइंग सामग्री पर स्नैप करें",
     "moveInference": "खिसकाते समय सहायक रेखाएँ (G / mv)",
     "moveInferenceTracking": "ट्रैकिंग रेखाएँ (अन्य ज्यामिति के बिंदुओं से संरेखण)",

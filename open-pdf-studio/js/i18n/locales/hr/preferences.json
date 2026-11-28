@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Automatski odaberi oznaku nakon stvaranja",
     "deletion": "Brisanje",
     "confirmBeforeDeleting": "Potvrdi prije brisanja oznaka",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Privlačenje na sadržaj PDF crteža",
     "moveInference": "Pomoćne linije pri pomicanju (G / mv)",
     "moveInferenceTracking": "Linije praćenja (poravnanje s točkama druge geometrije)",

@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "בחירה אוטומטית של הערה לאחר יצירה",
     "deletion": "מחיקה",
     "confirmBeforeDeleting": "אישור לפני מחיקת הערות",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "הצמדה לתוכן השרטוט ב-PDF",
     "moveInference": "קווי עזר בזמן הזזה (G / mv)",
     "moveInferenceTracking": "קווי מעקב (יישור לנקודות של גאומטריה אחרת)",

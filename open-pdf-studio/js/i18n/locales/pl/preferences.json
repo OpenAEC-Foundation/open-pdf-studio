@@ -212,6 +212,7 @@
     "autoSelectAfterCreation": "Automatycznie zaznacz adnotację po utworzeniu",
     "deletion": "Usuwanie",
     "confirmBeforeDeleting": "Potwierdzenie przed usunięciem adnotacji",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "Nawigacja",
     "wheelZoomWithoutCtrl": "Powiększaj kółkiem myszy (bez przytrzymywania Ctrl)",
     "reverseWheelZoom": "Odwróć kierunek powiększania kółkiem myszy",

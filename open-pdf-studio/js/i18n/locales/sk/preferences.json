@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Automaticky vybrať anotáciu po vytvorení",
     "deletion": "Odstraňovanie",
     "confirmBeforeDeleting": "Potvrdiť pred odstránením anotácií",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Prichytiť k obsahu výkresu PDF",
     "moveInference": "Pomocné čiary pri presune (G / mv)",
     "moveInferenceTracking": "Sledovacie čiary (zarovnanie k bodom inej geometrie)",

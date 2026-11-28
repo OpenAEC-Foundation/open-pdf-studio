@@ -270,6 +270,7 @@
     "autoSelectAfterCreation": "Auto-select annotation after creation",
     "deletion": "Deletion",
     "confirmBeforeDeleting": "Confirm before deleting annotations",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "Navigation",
     "wheelZoomWithoutCtrl": "Zoom with mouse wheel (without holding Ctrl)",
     "reverseWheelZoom": "Reverse mouse wheel zoom direction",

@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Pilih automatik anotasi selepas penciptaan",
     "deletion": "Pemadaman",
     "confirmBeforeDeleting": "Sahkan sebelum memadam anotasi",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Rakam ke Kandungan Lukisan PDF",
     "moveInference": "Inferens semasa mengalih (G / mv)",
     "moveInferenceTracking": "Garisan penjejakan (jajarkan dengan titik geometri lain)",

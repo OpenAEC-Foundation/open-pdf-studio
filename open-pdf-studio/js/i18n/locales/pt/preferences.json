@@ -212,6 +212,7 @@
     "autoSelectAfterCreation": "Selecionar automaticamente a anotação após a criação",
     "deletion": "Exclusão",
     "confirmBeforeDeleting": "Confirmar antes de excluir anotações",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "Navegação",
     "wheelZoomWithoutCtrl": "Zoom com a roda do mouse (sem segurar Ctrl)",
     "reverseWheelZoom": "Inverter a direção do zoom com a roda do mouse",

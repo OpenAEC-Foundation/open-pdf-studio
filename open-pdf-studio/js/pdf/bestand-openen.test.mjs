@@ -169,3 +169,25 @@ test('de loader leest eerst en vergrendelt daarna, en de saver stuurt alleen-lez
   assert.match(saver, /!saveAsPath && opslaanNaarOpslaanAls\(activeDoc\)\) \{\s*return await savePDFAs\(activeDoc\);/);
   assert.match(saver, /doc\.bestandAlleenLezen = null/);
 });
+
+// The read-only notice can be switched off (#1317): files opened from a mail
+// client are read-only every time.
+test('the read-only notice shows by default and stays away once switched off', async () => {
+  const { toonAlleenLezenMelding, ALLEEN_LEZEN_VOORKEUR } = await import('./bestand-openen.js');
+  assert.equal(ALLEEN_LEZEN_VOORKEUR, 'showReadOnlyNotice');
+  assert.equal(toonAlleenLezenMelding({}), true);
+  assert.equal(toonAlleenLezenMelding(undefined), true);
+  assert.equal(toonAlleenLezenMelding({ showReadOnlyNotice: true }), true);
+  assert.equal(toonAlleenLezenMelding({ showReadOnlyNotice: false }), false);
+});
+
+test('the loader asks before showing the notice and offers the checkbox', async () => {
+  const { readFileSync } = await import('node:fs');
+  const lader = readFileSync(new URL('./loader.js', import.meta.url), 'utf8');
+  const k = lader.indexOf("i18next.t('openFile.readOnly.title')");
+  const stuk = lader.slice(k - 500, k + 200);
+  assert.match(stuk, /toonAlleenLezenMelding\(state\.preferences\)/);
+  assert.match(stuk, /preferenceKey: ALLEEN_LEZEN_VOORKEUR/);
+  const standaard = readFileSync(new URL('../core/constants.ts', import.meta.url), 'utf8');
+  assert.match(standaard, /showReadOnlyNotice: true/);
+});

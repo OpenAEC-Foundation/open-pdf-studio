@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Välj anteckning automatiskt efter skapande",
     "deletion": "Borttagning",
     "confirmBeforeDeleting": "Bekräfta innan anteckningar raderas",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Fäst mot PDF-ritningsinnehåll",
     "moveInference": "Hjälplinjer vid flytt (G / mv)",
     "moveInferenceTracking": "Spårningslinjer (justera mot punkter i annan geometri)",

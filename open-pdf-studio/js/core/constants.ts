@@ -351,6 +351,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Behavior
   autoSelectAfterCreate: true,
   confirmBeforeDelete: true,
+  // De melding dat een bestand alleen-lezen geopend is (#1317).
+  showReadOnlyNotice: true,
   wheelZoomWithoutCtrl: false,
   reverseWheelZoom: false,
   // Dubbelklik met de middelste muisknop = huidige pagina passend (#767).

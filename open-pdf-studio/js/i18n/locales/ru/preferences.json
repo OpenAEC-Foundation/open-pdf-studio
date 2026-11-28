@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Автоматически выделять аннотацию после создания",
     "deletion": "Удаление",
     "confirmBeforeDeleting": "Подтверждать перед удалением аннотаций",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Привязка к содержимому PDF-чертежа",
     "moveInference": "Подсказки при перемещении (G / mv)",
     "moveInferenceTracking": "Линии отслеживания (выравнивание по точкам другой геометрии)",

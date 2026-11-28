@@ -266,6 +266,7 @@
     "autoSelectAfterCreation": "ເລືອກຄຳອະທິບາຍປະກອບໂດຍອັດຕະໂນມັດຫຼັງຈາກສ້າງ",
     "deletion": "ການລຶບ",
     "confirmBeforeDeleting": "ຢືນຢັນກ່ອນລຶບຄຳອະທິບາຍປະກອບ",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "ການເລື່ອນເບິ່ງ",
     "wheelZoomWithoutCtrl": "ຊູມດ້ວຍລໍ້ເມົ້າ (ໂດຍບໍ່ຕ້ອງກົດ Ctrl ຄ້າງ)",
     "reverseWheelZoom": "ປີ້ນທິດທາງການຊູມດ້ວຍລໍ້ເມົ້າ",

@@ -212,6 +212,7 @@
     "autoSelectAfterCreation": "تحديد التعليق تلقائيًا بعد الإنشاء",
     "deletion": "الحذف",
     "confirmBeforeDeleting": "التأكيد قبل حذف التعليقات",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "التنقل",
     "wheelZoomWithoutCtrl": "التكبير بعجلة الماوس (دون الضغط على Ctrl)",
     "reverseWheelZoom": "عكس اتجاه التكبير بعجلة الماوس",

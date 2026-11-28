@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Vælg annotation automatisk efter oprettelse",
     "deletion": "Sletning",
     "confirmBeforeDeleting": "Bekræft før sletning af annotationer",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Snap til PDF-tegningsindhold",
     "moveInference": "Hjælpelinjer ved flytning (G / mv)",
     "moveInferenceTracking": "Sporingslinjer (juster efter punkter i anden geometri)",

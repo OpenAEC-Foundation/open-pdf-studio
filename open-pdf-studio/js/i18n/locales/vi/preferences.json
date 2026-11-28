@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Tự động chọn chú thích sau khi tạo",
     "deletion": "Xóa",
     "confirmBeforeDeleting": "Xác nhận trước khi xóa chú thích",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Bắt dính nội dung bản vẽ PDF",
     "moveInference": "Đường suy luận khi di chuyển (G / mv)",
     "moveInferenceTracking": "Đường theo dõi (căn theo các điểm của hình khác)",

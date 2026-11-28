@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Αυτόματη επιλογή σχολιασμού μετά τη δημιουργία",
     "deletion": "Διαγραφή",
     "confirmBeforeDeleting": "Επιβεβαίωση πριν τη διαγραφή σχολιασμών",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Κούμπωμα στο περιεχόμενο σχεδίου PDF",
     "moveInference": "Βοηθητικές γραμμές κατά τη μετακίνηση (G / mv)",
     "moveInferenceTracking": "Γραμμές ιχνηλάτησης (ευθυγράμμιση με σημεία άλλης γεωμετρίας)",

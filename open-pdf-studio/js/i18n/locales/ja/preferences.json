@@ -212,6 +212,7 @@
     "autoSelectAfterCreation": "作成後に注釈を自動選択する",
     "deletion": "削除",
     "confirmBeforeDeleting": "注釈を削除する前に確認する",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "ナビゲーション",
     "wheelZoomWithoutCtrl": "マウスホイールでズーム（Ctrl を押さずに）",
     "reverseWheelZoom": "マウスホイールのズーム方向を反転",

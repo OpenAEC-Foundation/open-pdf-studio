@@ -212,6 +212,7 @@
     "autoSelectAfterCreation": "Oluşturduktan sonra açıklamayı otomatik seç",
     "deletion": "Silme",
     "confirmBeforeDeleting": "Açıklamaları silmeden önce onayla",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "Gezinme",
     "wheelZoomWithoutCtrl": "Fare tekerleğiyle yakınlaştır (Ctrl basılı tutmadan)",
     "reverseWheelZoom": "Fare tekerleği yakınlaştırma yönünü tersine çevir",

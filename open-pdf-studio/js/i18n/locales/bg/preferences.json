@@ -206,6 +206,7 @@
     "autoSelectAfterCreation": "Автоматичен избор на анотацията след създаване",
     "deletion": "Изтриване",
     "confirmBeforeDeleting": "Потвърждение преди изтриване на анотации",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Прилепване към съдържанието на PDF чертежа",
     "moveInference": "Помощни линии при преместване (G / mv)",
     "moveInferenceTracking": "Линии за проследяване (подравняване по точки на друга геометрия)",
