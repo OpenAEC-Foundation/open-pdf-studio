@@ -12,6 +12,7 @@
 //   OPS_Depth       getal  diepte van een maat, omtrek of meetvlak (#311), in
 //                          de eenheid van de meting (measureDepth)
 //   OPS_AreaUnit    tekst  eenheid waarin een meetvlak zijn oppervlakte toont
+//   OPS_MeasureName tekst  de naam van een meetvlak (eigenschappenpaneel)
 //                          (measureAreaUnit, #1129): ac, ha, m², ft²; zonder
 //                          sleutel het kwadraat van de lengte-eenheid
 //   OPS_RuimteZaad  [x y]  zaadpunt van een ruimte, in PDF-coördinaten
@@ -98,6 +99,11 @@ export function schrijfPlattegrondMeta(annotDict, ann, context, X, Y) {
     if (ann.measureShowEdgeLengths === true) zet('OPS_EdgeLengths', context.obj(true));
     const vlakEenheid = oppervlakteEenheid(ann.measureAreaUnit);
     if (vlakEenheid) zet('OPS_AreaUnit', pdfTextString(vlakEenheid));
+    // De naam uit het eigenschappenpaneel (#1320): die stond nergens in het
+    // bestand en was na opslaan en heropenen weg, ook in de hoeveelheden.
+    if (typeof ann.measureName === 'string' && ann.measureName) {
+      zet('OPS_MeasureName', pdfTextString(ann.measureName));
+    }
     const z = ann.opsRuimteZaad;
     if (z && Number.isFinite(z.x) && Number.isFinite(z.y)) {
       zet('OPS_RuimteZaad', context.obj([X(z.x), Y(z.y)]));
