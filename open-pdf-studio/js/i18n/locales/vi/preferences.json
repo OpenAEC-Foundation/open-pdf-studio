@@ -160,6 +160,7 @@
     "ellipseDefaults": "Mặc định Hình elip",
     "polygonDefaults": "Mặc định Đa giác",
     "lineWidth": "Độ rộng Nét",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Mặc định Đám mây",
     "noFill": "Không nền"
   },

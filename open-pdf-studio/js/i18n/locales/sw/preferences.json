@@ -160,6 +160,7 @@
     "ellipseDefaults": "Chaguo-msingi za Duaradufu",
     "polygonDefaults": "Chaguo-msingi za Poligoni",
     "lineWidth": "Upana wa Mstari",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Chaguo-msingi za Wingu",
     "noFill": "Bila Kujaza"
   },

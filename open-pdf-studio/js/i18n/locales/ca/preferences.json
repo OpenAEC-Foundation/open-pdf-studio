@@ -160,6 +160,7 @@
     "ellipseDefaults": "Valors per defecte de l'el·lipse",
     "polygonDefaults": "Valors per defecte del polígon",
     "lineWidth": "Amplada de línia",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Valors per defecte del núvol",
     "noFill": "Sense emplenament"
   },

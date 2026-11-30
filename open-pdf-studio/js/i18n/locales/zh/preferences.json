@@ -160,6 +160,7 @@
     "ellipseDefaults": "椭圆默认值",
     "polygonDefaults": "多边形默认值",
     "lineWidth": "线宽",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "云形默认值",
     "noFill": "无填充"
   },

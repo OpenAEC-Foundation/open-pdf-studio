@@ -160,6 +160,7 @@
     "ellipseDefaults": "நீள்வட்ட இயல்புநிலைகள்",
     "polygonDefaults": "பலகோண இயல்புநிலைகள்",
     "lineWidth": "கோட்டு அகலம்",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "மேக இயல்புநிலைகள்",
     "noFill": "நிரப்பு இல்லை"
   },

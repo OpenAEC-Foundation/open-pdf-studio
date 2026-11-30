@@ -160,6 +160,7 @@
     "ellipseDefaults": "Padrões da elipse",
     "polygonDefaults": "Padrões do polígono",
     "lineWidth": "Largura da linha",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Padrões da nuvem",
     "noFill": "Sem preenchimento"
   },

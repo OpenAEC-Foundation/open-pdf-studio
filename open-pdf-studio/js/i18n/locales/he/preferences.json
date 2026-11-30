@@ -160,6 +160,7 @@
     "ellipseDefaults": "ברירות מחדל לאליפסה",
     "polygonDefaults": "ברירות מחדל למצולע",
     "lineWidth": "עובי קו",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "ברירות מחדל לענן",
     "noFill": "ללא מילוי"
   },

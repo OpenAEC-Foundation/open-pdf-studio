@@ -160,6 +160,7 @@
     "ellipseDefaults": "Predvolené nastavenia elipsy",
     "polygonDefaults": "Predvolené nastavenia mnohouholníka",
     "lineWidth": "Šírka čiary",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Predvolené nastavenia oblaku",
     "noFill": "Bez výplne"
   },

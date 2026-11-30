@@ -527,6 +527,10 @@ export default function AnnotationsTab(props) {
                 <PrefComboBox value={p.cloudLineWidth[0]} setValue={p.cloudLineWidth[1]} options={[0.5,1,2,3,4,6,8,10,12]} min={0.5} max={20} fallback={2} suffix="pt" />
               </div>
               <div class="pref-row">
+                <label>{t('shapes.cloudArcSize')}</label>
+                <PrefComboBox value={p.cloudArcSize[0]} setValue={p.cloudArcSize[1]} options={[0,6,9,12,15,18,24,36,48]} min={0} max={300} fallback={0} suffix="pt" />
+              </div>
+              <div class="pref-row">
                 <label>{t('shapes.opacity')}</label>
                 <PrefComboBox value={p.cloudOpacity[0]} setValue={p.cloudOpacity[1]} min={10} max={100} fallback={100} />
               </div>

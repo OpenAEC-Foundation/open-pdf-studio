@@ -160,6 +160,7 @@
     "ellipseDefaults": "Valeurs par défaut de l'ellipse",
     "polygonDefaults": "Valeurs par défaut du polygone",
     "lineWidth": "Épaisseur de trait",
+    "cloudArcSize": "Taille des arcs (0 = standard)",
     "cloudDefaults": "Valeurs par défaut du nuage",
     "noFill": "Sans remplissage"
   },

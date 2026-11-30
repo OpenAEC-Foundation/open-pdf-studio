@@ -160,6 +160,7 @@
     "ellipseDefaults": "Valori implicite elipsa",
     "polygonDefaults": "Valori implicite poligon",
     "lineWidth": "Grosime linie",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Valori implicite nor",
     "noFill": "Fara umplere"
   },

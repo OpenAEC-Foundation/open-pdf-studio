@@ -160,6 +160,7 @@
     "ellipseDefaults": "Valores predeterminados de elipse",
     "polygonDefaults": "Valores predeterminados de polígono",
     "lineWidth": "Ancho de línea",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Valores predeterminados de nube",
     "noFill": "Sin relleno"
   },

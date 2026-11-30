@@ -160,6 +160,7 @@
     "ellipseDefaults": "Bawaan Elips",
     "polygonDefaults": "Bawaan Poligon",
     "lineWidth": "Lebar Garis",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Bawaan Awan",
     "noFill": "Tanpa Isi"
   },

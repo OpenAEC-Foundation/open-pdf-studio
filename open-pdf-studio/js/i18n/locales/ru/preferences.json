@@ -160,6 +160,7 @@
     "ellipseDefaults": "Настройки эллипса по умолчанию",
     "polygonDefaults": "Настройки многоугольника по умолчанию",
     "lineWidth": "Толщина линии",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Настройки облака по умолчанию",
     "noFill": "Без заливки"
   },

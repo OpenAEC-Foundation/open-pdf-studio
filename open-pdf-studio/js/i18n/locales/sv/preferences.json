@@ -160,6 +160,7 @@
     "ellipseDefaults": "Standardvärden för ellips",
     "polygonDefaults": "Standardvärden för polygon",
     "lineWidth": "Linjebredd",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Standardvärden för moln",
     "noFill": "Ingen fyllning"
   },

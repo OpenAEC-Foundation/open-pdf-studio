@@ -160,6 +160,7 @@
     "ellipseDefaults": "Ellipsin oletukset",
     "polygonDefaults": "Monikulmion oletukset",
     "lineWidth": "Viivan leveys",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Pilven oletukset",
     "noFill": "Ei täyttöä"
   },

@@ -162,6 +162,7 @@
     "ellipseDefaults": "Ellips standaardwaarden",
     "polygonDefaults": "Veelhoek standaardwaarden",
     "lineWidth": "Lijnbreedte",
+    "cloudArcSize": "Booggrootte (0 = standaard)",
     "cloudDefaults": "Wolk standaardwaarden",
     "noFill": "Geen vulling"
   },

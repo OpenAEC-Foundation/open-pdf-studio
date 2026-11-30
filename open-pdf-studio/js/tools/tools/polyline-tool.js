@@ -1,4 +1,5 @@
 import { beginCloudNote, cancelCloudNote, placeCloudNote, previewCloudNote } from '../cloud-note-placement.js';
+import { begrensBoog } from '../../annotations/wolk-boog.js';
 import { state as appState, getActiveDocument } from '../../core/state.js';
 import { applyToolTransform, getEffectiveScale } from '../tool-context.js';
 import { getAnnotationType } from '../../plugins/annotation-type-registry.js';
@@ -291,7 +292,7 @@ export const cloudPolylineTool = {
       applyToolTransform(canvasCtx);
       canvasCtx.strokeStyle = prefs.cloudPolylineStrokeColor;
       canvasCtx.lineWidth = prefs.cloudPolylineLineWidth;
-      ctx.buildCloudPolylinePath(canvasCtx, state.cloudPolylinePoints, false);
+      ctx.buildCloudPolylinePath(canvasCtx, state.cloudPolylinePoints, false, begrensBoog(prefs.cloudArcSize) || undefined);
       canvasCtx.stroke();
       canvasCtx.restore();
     }
@@ -332,7 +333,7 @@ export const cloudPolylineTool = {
     canvasCtx.strokeStyle = prefs.cloudPolylineStrokeColor;
     canvasCtx.lineWidth = prefs.cloudPolylineLineWidth;
     const previewPts = [...state.cloudPolylinePoints, { x: snapX, y: snapY }];
-    ctx.buildCloudPolylinePath(canvasCtx, previewPts, nearFirst);
+    ctx.buildCloudPolylinePath(canvasCtx, previewPts, nearFirst, begrensBoog(prefs.cloudArcSize) || undefined);
     canvasCtx.stroke();
 
     if (nearFirst) {
@@ -477,6 +478,7 @@ function _createCloudPolylineAnnotation(ctx, points) {
     color: prefs.cloudPolylineStrokeColor,
     strokeColor: prefs.cloudPolylineStrokeColor,
     lineWidth: prefs.cloudPolylineLineWidth,
+    ...(begrensBoog(prefs.cloudArcSize) ? { cloudArcSize: begrensBoog(prefs.cloudArcSize) } : {}),
     opacity: (prefs.cloudPolylineOpacity || 100) / 100
   });
   const doc = getActiveDocument();

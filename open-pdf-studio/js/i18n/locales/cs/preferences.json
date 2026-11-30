@@ -160,6 +160,7 @@
     "ellipseDefaults": "Výchozí hodnoty elipsy",
     "polygonDefaults": "Výchozí hodnoty mnohoúhelníku",
     "lineWidth": "Šířka čáry",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Výchozí hodnoty oblaku",
     "noFill": "Bez výplně"
   },

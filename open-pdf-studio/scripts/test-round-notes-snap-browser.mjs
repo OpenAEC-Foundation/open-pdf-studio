@@ -144,6 +144,63 @@ try {
   assert.ok(metPunt.draaipunt, 'Alt+drag in the middle sets an own pivot');
   assert.ok(Math.abs(metPunt.x - verplaatst.x) < 0.01, 'and the shape stays where it is');
 
+  // A polygon gets a cloud border from the properties panel, with its own arc
+  // size; the vertices stay what they are (#1334).
+  const veelhoek = () => page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const a = getActiveDocument().annotations.find((x) => x.id === 'wolk-veelhoek');
+    return a ? JSON.parse(JSON.stringify({ effect: a.borderEffect || null, boog: a.cloudArcSize ?? null, punten: a.points, type: a.type })) : null;
+  });
+  await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { createAnnotation } = await import('/js/annotations/factory.js');
+    const { showProperties } = await import('/js/ui/panels/properties-panel.js');
+    const { redrawAnnotations } = await import('/js/annotations/rendering.js');
+    const doc = getActiveDocument();
+    doc.annotations.push(createAnnotation({
+      id: 'wolk-veelhoek', type: 'polygon', page: 1, x: 80, y: 380, width: 240, height: 180, sides: 5,
+      points: [{ x: 200, y: 380 }, { x: 320, y: 450 }, { x: 280, y: 560 }, { x: 120, y: 560 }, { x: 80, y: 450 }],
+      strokeColor: '#ff0000', color: '#ff0000', lineWidth: 2,
+    }));
+    const ann = doc.annotations.find((x) => x.id === 'wolk-veelhoek');
+    doc.selectedAnnotation = ann;
+    doc.selectedAnnotations = [ann];
+    showProperties(ann);
+    redrawAnnotations();
+  });
+  await page.waitForSelector('#prop-border-effect');
+  assert.equal(await page.locator('#prop-cloud-arc').count(), 0, 'no arc size while the border is straight');
+  const inkt = () => page.evaluate(() => {
+    const c = document.getElementById('annotation-canvas');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++;
+    return n;
+  });
+  const rechtInkt = await inkt();
+  await page.selectOption('#prop-border-effect', 'cloudy');
+  await page.waitForSelector('#prop-cloud-arc');
+  await page.waitForTimeout(200);
+  let vh = await veelhoek();
+  assert.equal(vh.effect, 'cloudy');
+  assert.equal(vh.type, 'polygon');
+  assert.equal(vh.punten.length, 5, 'the vertices are untouched');
+  assert.equal(await page.inputValue('#prop-cloud-arc'), '18', 'the standard arc size is shown');
+  const wolk = await inkt();
+  assert.ok(wolk > rechtInkt * 1.15, `the arcs draw more outline than the straight sides (${rechtInkt} -> ${wolk})`);
+  await page.fill('#prop-cloud-arc', '40');
+  await page.locator('#prop-cloud-arc').blur();
+  await page.waitForTimeout(200);
+  vh = await veelhoek();
+  assert.equal(vh.boog, 40, 'the arc size is set from the panel');
+  if (process.env.OPDS_SHOT) await page.screenshot({ path: process.env.OPDS_SHOT });
+  await page.selectOption('#prop-border-effect', 'none');
+  await page.waitForTimeout(200);
+  vh = await veelhoek();
+  assert.equal(vh.effect, null, 'and the straight polygon comes back');
+  assert.equal(await page.locator('#prop-cloud-arc').count(), 0);
+  assert.ok(Math.abs((await inkt()) - rechtInkt) < rechtInkt * 0.05, 'drawn as it was');
+
   // The read-only notice: tick the checkbox and it stays away.
   const meld = () => page.evaluate(async () => {
     const { state } = await import('/js/core/state.ts');
@@ -192,7 +249,7 @@ try {
   assert.ok((await knop.getAttribute('title')).includes('F11'), 'it names its shortcut');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
-  console.log('PASS: Shift snaps polyline segments while drawing and while dragging a vertex; the read-only notice can be switched off; full screen is in the status bar; a release without notes says so; a drag on the pivot crosshair moves the shape');
+  console.log('PASS: Shift snaps polyline segments while drawing and while dragging a vertex; the read-only notice can be switched off; full screen is in the status bar; a release without notes says so; a drag on the pivot crosshair moves the shape; a polygon takes a cloud border with its own arc size');
 } finally {
   await browser?.close();
   await server.close();

@@ -1,4 +1,5 @@
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
+import { heeftWolkrand, getoondeBoog, begrensBoog, isWolkVeelhoek } from '../../annotations/wolk-boog.js';
 import { zetCalloutRotatie } from '../../annotations/callout-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
 import { laagKeuzeWaarde, leesLaagKeuze } from '../../annotations/laag-keuze.js';
@@ -149,6 +150,9 @@ const [annotProps, setAnnotProps] = createStore({
   attachmentSize: null,
   attachmentMime: '',
   borderStyle: 'solid',
+  // Wolkrand van een veelhoek en de booggrootte van een wolk (#1334).
+  borderEffect: 'none',
+  cloudArcSize: 18,
   boxShape: 'rect',
   cross: false,
   text: '',
@@ -255,6 +259,8 @@ const [sectionVis, setSectionVis] = createStore({
   colorGroup: false,
   lineWidthGroup: false,
   borderStyleGroup: false,
+  cloudBorderGroup: false,
+  cloudArcGroup: false,
   boxShapeGroup: false,
   textGroup: false,
   fontSizeGroup: false,
@@ -365,6 +371,8 @@ function computeSectionVisibility(type) {
     colorGroup: !hideColor || isTextMarkup,
     lineWidthGroup: !hideLineWidth,
     borderStyleGroup: hasBorderStyle,
+    cloudBorderGroup: type === 'polygon',
+    cloudArcGroup: type === 'cloud' || type === 'cloudPolyline',
     boxShapeGroup: type === 'textbox',
     hatchPatternGroup: hasHatchPattern,
     crossGroup: ondersteuntKruis(type),
@@ -503,6 +511,8 @@ export function storeShowProperties(annotation) {
     attachmentSize: annotation.attachment?.size ?? null,
     attachmentMime: annotation.attachment?.mime || '',
     borderStyle: annotation.borderStyle || 'solid',
+    borderEffect: isWolkVeelhoek(annotation) ? 'cloudy' : 'none',
+    cloudArcSize: getoondeBoog(annotation),
     boxShape: annotation.boxShape || 'rect',
     cross: annotation.cross === true,
     hatchPattern: annotation.hatchPattern || (annotation.type === 'measureArea' ? 'diagonal-left' : 'none'),
@@ -735,6 +745,8 @@ export function storeHideProperties() {
     colorGroup: false,
     lineWidthGroup: false,
     borderStyleGroup: false,
+    cloudBorderGroup: false,
+    cloudArcGroup: false,
     boxShapeGroup: false,
     textGroup: false,
     fontSizeGroup: false,
@@ -845,6 +857,8 @@ export function storeShowMultiSelection(selected) {
     fillOpacity: sharedFillOpacity,
     icon: sharedValue(selected, a => a.icon || 'comment', 'mixed'),
     borderStyle: sharedBorderStyle,
+    borderEffect: sharedValue(selected, a => (isWolkVeelhoek(a) ? 'cloudy' : 'none'), 'mixed'),
+    cloudArcSize: sharedValue(selected, getoondeBoog, ''),
     boxShape: sharedValue(selected, a => a.boxShape || 'rect', 'mixed'),
     cross: sharedValue(selected, a => a.cross === true, 'mixed'),
     hatchPattern: sharedHatchPattern,
@@ -920,6 +934,8 @@ export function storeShowMultiSelection(selected) {
     colorGroup: allMatch(t => !hideColorTypes.has(t) || isTextAnchored({ type: t })),
     lineWidthGroup: allMatch(t => !hideLineWidthTypes.has(t)),
     borderStyleGroup: allMatch(t => borderStyleTypes.has(t)),
+    cloudBorderGroup: selected.every(a => a.type === 'polygon' && !(Array.isArray(a.curves) && a.curves.length > 0)),
+    cloudArcGroup: selected.every(a => heeftWolkrand(a) || a.type === 'polygon'),
     boxShapeGroup: allMatch(t => t === 'textbox'),
     hatchPatternGroup: allMatch(t => hatchPatternTypes.has(t)),
     crossGroup: kruisZichtbaarVoorSelectie(selected),
@@ -1035,6 +1051,8 @@ export function storeShowTextEditProperties(info) {
     colorGroup: false,
     lineWidthGroup: false,
     borderStyleGroup: false,
+    cloudBorderGroup: false,
+    cloudArcGroup: false,
     boxShapeGroup: false,
     textGroup: false,
     fontSizeGroup: false,
@@ -1323,6 +1341,8 @@ function applyPropToAnnotation(ann, key, value) {
       Object.assign(ann, inktPropWaarde(key, value));
       break;
     case 'borderStyle': if (canApplyLineStyle(ann.type, value)) ann.borderStyle = value; break;
+    case 'borderEffect': zetWolkrand(ann, value); break;
+    case 'cloudArcSize': zetWolkBoog(ann, value); break;
     case 'boxShape': ann.boxShape = value === 'rect' ? undefined : value; break;
     case 'cross': ann.cross = value === true || undefined; break;
     case 'hatchPattern': ann.hatchPattern = value; break;
@@ -1635,6 +1655,24 @@ function zetRunsStijl(ann, veld, waarde) {
 // One field change is one reactive update: the change writes the field, the
 // modification time and sometimes more, and every write on its own reran
 // everything that watches the annotation (#491).
+// Wolkrand van een veelhoek aan of uit (#1334); de hoekpunten blijven staan.
+function zetWolkrand(ann, waarde) {
+  if (!ann || ann.type !== 'polygon') return;
+  // Een veelhoek met kromme zijden houdt zijn eigen omtrek.
+  if (waarde === 'cloudy' && Array.isArray(ann.curves) && ann.curves.length > 0) return;
+  if (waarde === 'cloudy') ann.borderEffect = 'cloudy';
+  else delete ann.borderEffect;
+}
+
+// Booggrootte van een wolk (#1334): een getal, ook met een komma; leeg of
+// ongeldig zet de standaard terug.
+function zetWolkBoog(ann, waarde) {
+  if (!ann) return;
+  const boog = begrensBoog(leesGetalBegin(waarde));
+  if (boog) ann.cloudArcSize = boog;
+  else delete ann.cloudArcSize;
+}
+
 export function updateAnnotProp(key, value) {
   batch(() => applyAnnotProp(key, value));
 }
@@ -1840,6 +1878,8 @@ function applyAnnotProp(key, value) {
       break;
     case 'icon': currentAnnotation.icon = value; break;
     case 'borderStyle': if (canApplyLineStyle(currentAnnotation.type, value)) currentAnnotation.borderStyle = value; break;
+    case 'borderEffect': zetWolkrand(currentAnnotation, value); break;
+    case 'cloudArcSize': zetWolkBoog(currentAnnotation, value); break;
     case 'boxShape': currentAnnotation.boxShape = value === 'rect' ? undefined : value; break;
     case 'cross': currentAnnotation.cross = value === true || undefined; break;
     case 'hatchPattern': currentAnnotation.hatchPattern = value; break;

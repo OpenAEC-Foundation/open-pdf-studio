@@ -219,6 +219,7 @@
     "ellipseDefaults": "ຄ່າເລີ່ມຕົ້ນຮູບວົງລີ",
     "polygonDefaults": "ຄ່າເລີ່ມຕົ້ນຮູບຫຼາຍແຈ",
     "lineWidth": "ຄວາມກວ້າງເສັ້ນ",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "ຄ່າເລີ່ມຕົ້ນຮູບກ້ອນເມກ",
     "noFill": "ບໍ່ໃສ່ສີພື້ນ"
   },

@@ -272,6 +272,29 @@ export default function AppearanceSection() {
           </div>
         </Show>
 
+        {/* Wolkrand van een veelhoek en de booggrootte van een wolk (#1334). */}
+        <Show when={sectionVis.cloudBorderGroup}>
+          <div class="property-group">
+            <label for="prop-border-effect">{t('appearance.borderEffect')}</label>
+            <select id="prop-border-effect" value={annotProps.borderEffect} disabled={isLocked()}
+              onChange={(e) => updateAnnotProp('borderEffect', e.target.value)}>
+              <Show when={annotProps.borderEffect === 'mixed'}>
+                <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
+              </Show>
+              <option value="none">{t('appearance.borderEffectNone')}</option>
+              <option value="cloudy">{t('appearance.borderEffectCloud')}</option>
+            </select>
+          </div>
+        </Show>
+        <Show when={(sectionVis.cloudArcGroup && !sectionVis.cloudBorderGroup) || annotProps.borderEffect === 'cloudy'}>
+          <div class="property-group">
+            <label for="prop-cloud-arc">{t('appearance.cloudArcSize')}</label>
+            <input id="prop-cloud-arc" type="text" inputmode="decimal" data-getal
+              value={annotProps.cloudArcSize} disabled={isLocked()}
+              onChange={(e) => updateAnnotProp('cloudArcSize', e.target.value)} />
+          </div>
+        </Show>
+
         {/* 'Continue': aaneengesloten lijnen tekenen. Alleen tonen terwijl het
             lijn-gereedschap actief is (dus niet bij een geselecteerde lijn). */}
         <Show when={state.currentTool === 'line'}>

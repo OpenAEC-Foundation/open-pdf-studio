@@ -15,6 +15,7 @@ import { geometricLinePaths, geometricPathsBounds } from '../../annotations/geom
 // (wall band polygon, measurement scale) is resolved by the caller and passed
 // in as plain points, so this module stays headless-testable.
 
+import { aantalBogen } from '../../annotations/wolk-boog.js';
 import { hexToRgb } from './utils.js';
 import { ringenRichten, vlakOmhullende } from '../../annotations/vlak-ringen.js';
 import { getHatchLineFamilies } from './hatch-catalog.js';
@@ -336,9 +337,8 @@ export function cloudRectOutlinePts(x, y, w, h, puff = 15) {
 }
 
 // Cloud outline along arbitrary points (mirrors shapes.js buildCloudPolylinePath).
-export function cloudPolyOutlinePts(points, closed = true) {
+export function cloudPolyOutlinePts(points, closed = true, boog) {
   if (!points || points.length < 2) return [];
-  const TARGET_BUMP = 12;
   const out = [];
   const len = closed ? points.length : points.length - 1;
   for (let i = 0; i < len; i++) {
@@ -347,7 +347,7 @@ export function cloudPolyOutlinePts(points, closed = true) {
     const dx = p2.x - p1.x, dy = p2.y - p1.y;
     const edgeLen = Math.hypot(dx, dy);
     if (!(edgeLen >= MIN_VORM_MAAT_PT)) continue; // spiegel van buildCloudPolylinePath
-    const numBumps = Math.max(1, Math.round(edgeLen / (TARGET_BUMP * 1.5)));
+    const numBumps = aantalBogen(edgeLen, boog);
     const bumpRadius = edgeLen / numBumps / 2;
     const angle = Math.atan2(dy, dx);
     for (let j = 0; j < numBumps; j++) {
@@ -851,12 +851,12 @@ export function buildSysteemrasterAP({ geom, X, Y, strokeColorHex, lineWidth }) 
 }
 
 // cloud / cloudPolyline: scalloped outline (optional fill).
-export function buildCloudAP({ kind, x, y, w, h, points, puff, X, Y,
+export function buildCloudAP({ kind, x, y, w, h, points, puff, boog, X, Y,
   fillColorHex, strokeColorHex, lineWidth, borderStyle, heeftRand = true,
   hatchPattern, hatchColorHex, hatchScale, hatchAngle, arceringOps = (ops) => ops }) {
   const outline = kind === 'rect'
     ? cloudRectOutlinePts(x, y, w, h, puff || 15)
-    : cloudPolyOutlinePts(points, true);
+    : cloudPolyOutlinePts(points, true, boog);
   if (!outline || outline.length < 3) return null;
   const stroke = hexToRgb(strokeColorHex || '#000000');
   let s = '';

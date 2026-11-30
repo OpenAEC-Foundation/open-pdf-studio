@@ -160,6 +160,7 @@
     "ellipseDefaults": "Ellipszis alapértelmezések",
     "polygonDefaults": "Sokszög alapértelmezések",
     "lineWidth": "Vonalvastagság",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Felhő alapértelmezések",
     "noFill": "Nincs kitöltés"
   },

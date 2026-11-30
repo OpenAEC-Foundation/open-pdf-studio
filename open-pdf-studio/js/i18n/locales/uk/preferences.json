@@ -160,6 +160,7 @@
     "ellipseDefaults": "Типові значення еліпса",
     "polygonDefaults": "Типові значення багатокутника",
     "lineWidth": "Ширина лінії",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Типові значення хмари",
     "noFill": "Без заливки"
   },

@@ -160,6 +160,7 @@
     "ellipseDefaults": "दीर्घवृत्त डिफ़ॉल्ट",
     "polygonDefaults": "बहुभुज डिफ़ॉल्ट",
     "lineWidth": "रेखा चौड़ाई",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "बादल डिफ़ॉल्ट",
     "noFill": "कोई भरण नहीं"
   },

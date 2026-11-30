@@ -160,6 +160,7 @@
     "ellipseDefaults": "Ellipsestandarder",
     "polygonDefaults": "Polygonstandarder",
     "lineWidth": "Linjebredde",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Skystandarder",
     "noFill": "Ingen fyll"
   },

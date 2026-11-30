@@ -221,6 +221,7 @@
     "ellipseDefaults": "Ellipse Defaults",
     "polygonDefaults": "Polygon Defaults",
     "lineWidth": "Line Width",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Cloud Defaults",
     "noFill": "No Fill"
   },

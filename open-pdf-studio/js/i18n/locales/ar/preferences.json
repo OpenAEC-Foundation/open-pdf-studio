@@ -160,6 +160,7 @@
     "ellipseDefaults": "إعدادات القطع الناقص الافتراضية",
     "polygonDefaults": "إعدادات المضلع الافتراضية",
     "lineWidth": "عرض الخط",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "إعدادات السحابة الافتراضية",
     "noFill": "بدون تعبئة"
   },

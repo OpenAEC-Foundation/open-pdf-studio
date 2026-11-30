@@ -160,6 +160,7 @@
     "ellipseDefaults": "Ustawienia domyślne elipsy",
     "polygonDefaults": "Ustawienia domyślne wielokąta",
     "lineWidth": "Grubość linii",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Ustawienia domyślne chmurki",
     "noFill": "Bez wypełnienia"
   },

@@ -254,6 +254,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   cloudFillNone: true,
   cloudStrokeColor: '#FF0000',
   cloudLineWidth: 2,
+  // Booggrootte van nieuwe wolken (#1334); 0 = de standaard.
+  cloudArcSize: 0,
   cloudBorderStyle: 'solid',
   cloudOpacity: 100,
 

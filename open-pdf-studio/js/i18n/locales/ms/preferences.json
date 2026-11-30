@@ -160,6 +160,7 @@
     "ellipseDefaults": "Lalai Elips",
     "polygonDefaults": "Lalai Poligon",
     "lineWidth": "Lebar Garisan",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Lalai Awan",
     "noFill": "Tiada Isian"
   },

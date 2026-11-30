@@ -163,6 +163,7 @@ export interface Preferences {
   cloudFillNone: boolean;
   cloudStrokeColor: string;
   cloudLineWidth: number;
+  cloudArcSize: number;
   cloudBorderStyle: string;
   cloudOpacity: number;
 

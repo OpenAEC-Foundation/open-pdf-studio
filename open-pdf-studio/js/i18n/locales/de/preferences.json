@@ -160,6 +160,7 @@
     "ellipseDefaults": "Ellipsen-Standardwerte",
     "polygonDefaults": "Polygon-Standardwerte",
     "lineWidth": "Linienstärke",
+    "cloudArcSize": "Bogengröße (0 = Standard)",
     "cloudDefaults": "Wolken-Standardwerte",
     "noFill": "Keine Füllung"
   },

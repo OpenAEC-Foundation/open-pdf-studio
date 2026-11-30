@@ -1,4 +1,5 @@
 import { layoutTextboxLines, textboxTekstInzet, verticaleVerschuiving } from './textbox-layout.js';
+import { aantalBogen } from '../wolk-boog.js';
 import { klemMaat, MIN_VORM_MAAT_PT } from '../minimummaat.js';
 import { hasCurves, tracePath, transformCurves } from '../curve-path.js';
 // First strong-directional character decides the base direction of a text run,
@@ -145,9 +146,10 @@ export function drawCloudShape(ctx, x, y, width, height) {
 }
 
 // Build cloud path along arbitrary points (closed polygon with scallop edges)
-export function buildCloudPolylinePath(ctx, points, closed = true) {
+// `boog`: the arc size along the outline (wolk-boog.js); without it the size
+// clouds always had.
+export function buildCloudPolylinePath(ctx, points, closed = true, boog) {
   if (!points || points.length < 2) return;
-  const TARGET_BUMP = 12; // target bump radius in user units
 
   ctx.beginPath();
   const len = closed ? points.length : points.length - 1;
@@ -161,7 +163,7 @@ export function buildCloudPolylinePath(ctx, points, closed = true) {
     // kleine wolk-polylijn onzichtbaar was. Alleen de technische ondergrens.
     if (!(edgeLen >= MIN_VORM_MAAT_PT)) continue;
 
-    const numBumps = Math.max(1, Math.round(edgeLen / (TARGET_BUMP * 1.5)));
+    const numBumps = aantalBogen(edgeLen, boog);
     const bumpRadius = edgeLen / numBumps / 2;
     const angle = Math.atan2(dy, dx);
     // Normal direction (perpendicular, pointing outward for CW winding)

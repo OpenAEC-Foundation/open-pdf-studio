@@ -160,6 +160,7 @@
     "ellipseDefaults": "پیش‌فرض‌های بیضی",
     "polygonDefaults": "پیش‌فرض‌های چندضلعی",
     "lineWidth": "عرض خط",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "پیش‌فرض‌های ابر",
     "noFill": "بدون پر کردن"
   },

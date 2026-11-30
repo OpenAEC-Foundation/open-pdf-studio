@@ -160,6 +160,7 @@
     "ellipseDefaults": "Подразумевано за елипсу",
     "polygonDefaults": "Подразумевано за полигон",
     "lineWidth": "Ширина линије",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Подразумевано за облак",
     "noFill": "Без испуне"
   },

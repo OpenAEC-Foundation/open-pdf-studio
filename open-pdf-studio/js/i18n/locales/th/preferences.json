@@ -160,6 +160,7 @@
     "ellipseDefaults": "ค่าเริ่มต้นวงรี",
     "polygonDefaults": "ค่าเริ่มต้นรูปหลายเหลี่ยม",
     "lineWidth": "ความกว้างเส้น",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "ค่าเริ่มต้นเมฆ",
     "noFill": "ไม่เติมสี"
   },

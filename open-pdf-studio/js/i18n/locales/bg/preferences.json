@@ -160,6 +160,7 @@
     "ellipseDefaults": "Стойности по подразбиране за елипса",
     "polygonDefaults": "Стойности по подразбиране за многоъгълник",
     "lineWidth": "Ширина на линията",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Стойности по подразбиране за облак",
     "noFill": "Без запълване"
   },

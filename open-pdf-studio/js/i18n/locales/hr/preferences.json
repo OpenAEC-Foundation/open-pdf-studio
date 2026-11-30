@@ -160,6 +160,7 @@
     "ellipseDefaults": "Zadane postavke elipse",
     "polygonDefaults": "Zadane postavke poligona",
     "lineWidth": "Širina linije",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Zadane postavke oblaka",
     "noFill": "Bez ispune"
   },

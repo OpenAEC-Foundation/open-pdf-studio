@@ -160,6 +160,7 @@
     "ellipseDefaults": "타원 기본값",
     "polygonDefaults": "다각형 기본값",
     "lineWidth": "선 너비",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "구름 기본값",
     "noFill": "채우기 없음"
   },

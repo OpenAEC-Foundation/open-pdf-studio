@@ -160,6 +160,7 @@
     "ellipseDefaults": "Προεπιλογές έλλειψης",
     "polygonDefaults": "Προεπιλογές πολυγώνου",
     "lineWidth": "Πλάτος γραμμής",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Προεπιλογές σύννεφου",
     "noFill": "Χωρίς γέμισμα"
   },

@@ -160,6 +160,7 @@
     "ellipseDefaults": "উপবৃত্ত ডিফল্ট",
     "polygonDefaults": "বহুভুজ ডিফল্ট",
     "lineWidth": "রেখার প্রস্থ",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "মেঘ ডিফল্ট",
     "noFill": "ভরাট নেই"
   },

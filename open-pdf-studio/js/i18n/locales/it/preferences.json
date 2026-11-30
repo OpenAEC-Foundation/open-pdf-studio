@@ -160,6 +160,7 @@
     "ellipseDefaults": "Predefiniti ellisse",
     "polygonDefaults": "Predefiniti poligono",
     "lineWidth": "Larghezza linea",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Predefiniti nuvola",
     "noFill": "Nessun riempimento"
   },

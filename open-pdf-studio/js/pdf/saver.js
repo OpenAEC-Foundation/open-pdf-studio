@@ -1,4 +1,5 @@
 import { syncCloudNote } from '../annotations/cloud-note.js';
+import { boogRechteWolk, boogVrijeWolk, isWolkVeelhoek, heeftWolkrand, eigenBoog, buitenom } from '../annotations/wolk-boog.js';
 import { leaderAnchor } from '../annotations/linked-leaders.js';
 import { inkStrokes } from '../annotations/ink-strokes.js';
 import { buildGeometricLineAP } from './saver/appearance-vectors.js';
@@ -1455,7 +1456,15 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               polygonDict.OPS_Subtype = PDFString.of('cloud');
             } else if (ann.type === 'cloudPolyline') {
               polygonDict.OPS_Subtype = PDFString.of('cloudPolyline');
+            } else if (isWolkVeelhoek(ann)) {
+              // Veelhoek met wolkrand (#1334): /BE voor andere programma's, de
+              // eigen sleutel zodat hij hier een veelhoek blijft en geen
+              // rechthoekige wolk wordt.
+              polygonDict.OPS_Subtype = PDFString.of('polygon');
+              polygonDict.BE = { S: 'C', I: 2 };
             }
+            // Eigen booggrootte van de wolk (#1334); zonder blijft de standaard.
+            if (heeftWolkrand(ann) && eigenBoog(ann)) polygonDict.OPS_CloudArc = eigenBoog(ann);
             if (polyRotatie) polygonDict.OPS_Rotation = polyRotatie;
             if (pgKrommen) {
               polygonDict.OPS_CurveNodes = pgKrommen.nodes;
@@ -1501,7 +1510,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               const tRect = [Math.min(...xs) - tr - 1, Math.min(...ys) - tr - 1, Math.max(...xs) + tr + 1, Math.max(...ys) + tr + 1];
               annotDict.set(PDFName.of('Rect'), context.obj(tRect));
               attachVectorAP(context, annotDict, { content: stippen }, tRect);
-            } else if (ann.type === 'polygon' && polyVertices.length >= 6) {
+            } else if (ann.type === 'polygon' && !isWolkVeelhoek(ann) && polyVertices.length >= 6) {
               const pgFill = hasFill(ann.fillColor);
               const pgStroke = borderWidth > 0 && hasStroke(ann.strokeColor);
               let pad = '';
@@ -1551,14 +1560,19 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             // Vector /AP so the SCALLOPED cloud outline shows in other viewers.
             // Without it they synthesise a straight-edged polygon from /Vertices
             // and the cloud bumps are lost — issue #256.
-            if (ann.type === 'cloud' || ann.type === 'cloudPolyline') {
+            if (ann.type === 'cloud' || ann.type === 'cloudPolyline' || isWolkVeelhoek(ann)) {
               const canRect = ann.width != null && ann.height != null;
-              const hasPts = Array.isArray(ann.points) && ann.points.length >= 3;
+              // Veelhoek met wolkrand (#1334): de bogen langs zijn zijden, in
+              // de ruimte van `ann`, buitenom gelopen.
+              const vrijePunten = isWolkVeelhoek(ann)
+                ? buitenom(grondvorm.map((pt) => naarPagina(pt.x, pt.y))) : ann.points;
+              const hasPts = Array.isArray(vrijePunten) && vrijePunten.length >= 3;
               const kind = (ann.type === 'cloud' && canRect) ? 'rect' : 'poly';
-              const puff = (ann.cloudIntensity !== undefined && ann.cloudIntensity <= 1) ? 9 : 15;
+              const puff = boogRechteWolk(ann);
+              const boog = boogVrijeWolk(ann);
               const outline = kind === 'rect'
                 ? cloudRectOutlinePts(ann.x, ann.y, ann.width, ann.height, puff)
-                : (hasPts ? cloudPolyOutlinePts(ann.points, true) : null);
+                : (hasPts ? cloudPolyOutlinePts(vrijePunten, true, boog) : null);
               if (outline && outline.length >= 3) {
                 const omtrek = outline.map(draai);
                 const oxs = omtrek.map(p => convertX(p.x));
@@ -1566,7 +1580,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                 const cRect = [Math.min(...oxs) - 2, Math.min(...oys) - 2, Math.max(...oxs) + 2, Math.max(...oys) + 2];
                 annotDict.set(PDFName.of('Rect'), context.obj(cRect));
                 const wolkAp = buildCloudAP({
-                  kind, x: ann.x, y: ann.y, w: ann.width, h: ann.height, points: ann.points, puff,
+                  kind, x: ann.x, y: ann.y, w: ann.width, h: ann.height, points: vrijePunten, puff, boog,
                   X: convertX, Y: convertY, fillColorHex: ann.fillColor,
                   strokeColorHex: ann.strokeColor || ann.color || '#000000',
                   lineWidth: borderWidth, borderStyle: ann.borderStyle,

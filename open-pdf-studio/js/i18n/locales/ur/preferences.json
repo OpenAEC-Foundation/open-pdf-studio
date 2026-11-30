@@ -160,6 +160,7 @@
     "ellipseDefaults": "بیضوی ڈیفالٹس",
     "polygonDefaults": "کثیر الاضلاع ڈیفالٹس",
     "lineWidth": "لکیر کی چوڑائی",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "بادل ڈیفالٹس",
     "noFill": "بھرائی نہیں"
   },
