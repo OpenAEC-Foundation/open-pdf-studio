@@ -44,6 +44,30 @@ export function heeftEigenDraaipunt(ann) {
     && (Math.abs(d.u - 0.5) > 1e-9 || Math.abs(d.v - 0.5) > 1e-9);
 }
 
+/**
+ * Verzet slepen aan het vizier het draaipunt? Het vizier staat standaard in
+ * het midden, precies waar je een vorm vastpakt om hem te verplaatsen: gewoon
+ * slepen verplaatst daar de vorm, Alt+slepen zet een eigen draaipunt. Een
+ * eigen draaipunt (buiten het midden) sleep je direct. Dubbelklik zet het
+ * terug in het midden.
+ * @param {object} ann
+ * @param {{altKey?: boolean}} e
+ */
+export function sleeptDraaipunt(ann, e) {
+  return heeftEigenDraaipunt(ann) || !!e?.altKey;
+}
+
+/**
+ * De greep die een druk op het vizier oplevert: het draaipunt zelf, of de
+ * verplaatsgreep in het midden die er standaard onder hoort (ook een vorm
+ * zonder vulling blijft zo in het midden te pakken).
+ * @returns {'pivot'|'circle_center'|'rect_center'}
+ */
+export function greepOpVizier(ann, e) {
+  if (sleeptDraaipunt(ann, e)) return 'pivot';
+  return ann?.type === 'circle' ? 'circle_center' : 'rect_center';
+}
+
 /** Het draaipunt als fractie van het vak (het midden als er geen eigen is). */
 export function draaipuntRelatief(ann) {
   return heeftEigenDraaipunt(ann) ? { u: ann.draaipunt.u, v: ann.draaipunt.v } : { ...MIDDEN };

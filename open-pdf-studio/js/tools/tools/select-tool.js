@@ -1,7 +1,7 @@
 import { leaderNode, newLinkedLeader } from '../../annotations/linked-leaders.js';
 import { areaVertexHit, AREA_VERTEX_HIT_PX } from '../../annotations/area-vertices.js';
 import { getActiveDocument } from '../../core/state.js';
-import { heeftEigenDraaipunt } from '../../annotations/draaipunt.js';
+import { heeftEigenDraaipunt, greepOpVizier } from '../../annotations/draaipunt.js';
 import { paginaVectorNaarWeergave } from '../../pdf/weergave-ruimte.js';
 
 // Sleeprichting op het SCHERM: bij een gedraaide weergave (#200) is naar links
@@ -69,7 +69,11 @@ export const selectTool = {
       ? areaVertexHit(selAnn, x, y, AREA_VERTEX_HIT_PX / (getEffectiveScale() || 1)) : null;
     if (areaHit && e.button === 2) return;
     if (!pdfaLocked && selAnn) {
-      const handleType = ctx.findHandleAt(x, y, selAnn);
+      let handleType = ctx.findHandleAt(x, y, selAnn);
+      // Het vizier van het draaipunt staat standaard midden op de vorm. Gewoon
+      // slepen verplaatst daar de vorm (de verplaatsgreep die eronder hoort);
+      // Alt+slepen verzet het draaipunt. Een dubbelklik blijft bij het vizier.
+      if (handleType === 'pivot' && e.detail !== 2) handleType = greepOpVizier(selAnn, e);
       // Ctrl op een verplaats-greep (midden van rechthoek/cirkel, midden van
       // een lijn) is geen verplaatsing maar een kopie: doorvallen naar de
       // Ctrl-tak bij de annotatie-klik. Op maat-grepen blijft Ctrl

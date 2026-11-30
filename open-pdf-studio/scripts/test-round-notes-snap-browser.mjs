@@ -91,6 +91,59 @@ try {
   assert.ok(Math.abs(recht[2].x - recht[1].x) < 0.01, `with Shift the dragged segment is vertical (${recht[1].x} / ${recht[2].x})`);
   assert.ok(recht[2].y > scheef[2].y + 50, 'and the vertex follows the pointer along it');
 
+  // The pivot crosshair in the middle of a shape: a plain drag there moves
+  // the shape, Alt+drag sets an own pivot.
+  await tool('circle');
+  const c1 = op(0.62, 0.12), c2 = op(0.74, 0.28);
+  await page.mouse.move(c1.x, c1.y);
+  await page.mouse.down();
+  await page.mouse.move(c2.x, c2.y, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await tool('select');
+  const cirkel = () => page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const d = getActiveDocument();
+    const a = d.annotations.find((x) => x.type === 'circle');
+    return a ? JSON.parse(JSON.stringify({ x: a.x, y: a.y, w: a.width, h: a.height, draaipunt: a.draaipunt || null, gekozen: d.selectedAnnotations?.some((s) => s.id === a.id) })) : null;
+  });
+  const mid = { x: (c1.x + c2.x) / 2, y: (c1.y + c2.y) / 2 };
+  let voor = await cirkel();
+  assert.ok(voor, 'the circle is there');
+  // Select it on its outline: left, top, then the middle (a filled circle).
+  const straal = (c2.x - c1.x) / 2;
+  for (const p of [{ x: c1.x + 1, y: mid.y }, { x: mid.x, y: c1.y + 1 }, { x: mid.x + straal * 0.7, y: mid.y + straal * 0.7 }, mid]) {
+    if ((await cirkel()).gekozen) break;
+    await page.mouse.move(p.x - 30, p.y - 30);
+    await page.mouse.move(p.x, p.y, { steps: 3 });
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    if (process.env.DBG) console.log('DBG klik', JSON.stringify(p), (await cirkel()).gekozen);
+  }
+  voor = await cirkel();
+  if (process.env.DBG) console.log('DBG', JSON.stringify({ voor, c1, c2, mid, a, p0, st: await page.evaluate(async () => { const { getActiveDocument, state } = await import('/js/core/state.ts'); const d = getActiveDocument(); return { tool: state.currentTool, sel: (d.selectedAnnotations || []).map((x) => x.type), types: d.annotations.map((x) => x.type) }; }) }));
+  assert.equal(voor.gekozen, true, 'the circle is selected');
+  await page.mouse.move(mid.x, mid.y);
+  await page.mouse.down();
+  await page.mouse.move(mid.x + 60, mid.y + 30, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const verplaatst = await cirkel();
+  assert.ok(verplaatst.x - voor.x > 20 && verplaatst.y - voor.y > 10, `a plain drag in the middle moves the shape (${voor.x},${voor.y} -> ${verplaatst.x},${verplaatst.y})`);
+  assert.equal(verplaatst.draaipunt, null, 'and leaves the pivot in the middle');
+  assert.ok(Math.abs(verplaatst.w - voor.w) < 0.01, 'without resizing it');
+  await page.keyboard.down('Alt');
+  await page.mouse.move(mid.x + 60, mid.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(mid.x + 80, mid.y + 40, { steps: 6 });
+  await page.mouse.up();
+  await page.keyboard.up('Alt');
+  await page.waitForTimeout(200);
+  const metPunt = await cirkel();
+  assert.ok(metPunt.draaipunt, 'Alt+drag in the middle sets an own pivot');
+  assert.ok(Math.abs(metPunt.x - verplaatst.x) < 0.01, 'and the shape stays where it is');
+
   // The read-only notice: tick the checkbox and it stays away.
   const meld = () => page.evaluate(async () => {
     const { state } = await import('/js/core/state.ts');
@@ -139,7 +192,7 @@ try {
   assert.ok((await knop.getAttribute('title')).includes('F11'), 'it names its shortcut');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
-  console.log('PASS: Shift snaps polyline segments while drawing and while dragging a vertex; the read-only notice can be switched off; full screen is in the status bar; a release without notes says so');
+  console.log('PASS: Shift snaps polyline segments while drawing and while dragging a vertex; the read-only notice can be switched off; full screen is in the status bar; a release without notes says so; a drag on the pivot crosshair moves the shape');
 } finally {
   await browser?.close();
   await server.close();
