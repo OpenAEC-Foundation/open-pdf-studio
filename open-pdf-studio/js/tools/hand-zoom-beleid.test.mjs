@@ -331,3 +331,17 @@ test('de zoomrechthoek gebruikt themakleuren en laat de muis door', () => {
   assert.match(regel, /var\(--theme-accent/);
   assert.doesNotMatch(regel, /cursor|border-radius/);
 });
+
+// The hand pans the page, not the bars that lie over the view (#1332): a
+// click on a Find bar result was swallowed and became a tiny pan.
+test('the hand only starts a pan on the page, not on a bar over the view', async () => {
+  const { isHandPanDoel } = await import('./hand-zoom-beleid.js');
+  const el = (binnen) => ({ closest: (s) => (s === '#pdf-container' && binnen ? {} : null) });
+  assert.equal(isHandPanDoel(el(true)), true, 'on the page');
+  assert.equal(isHandPanDoel(el(false)), false, 'on the Find bar, the read-aloud bar or a palette');
+  assert.equal(isHandPanDoel(null), false);
+  assert.equal(isHandPanDoel({}), false, 'a target without closest');
+  const { readFileSync } = await import('node:fs');
+  const bron = readFileSync(new URL('../pdf/pdf-viewport.js', import.meta.url), 'utf8');
+  assert.match(bron, /state\.currentTool === 'hand' && isHandPanDoel\(e\.target\)/);
+});
