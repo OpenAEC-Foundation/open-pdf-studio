@@ -3,7 +3,8 @@
 //    and Shift while dragging a vertex snaps its segment to the page axes (#1314);
 //  - the "opened read-only" notice has a "Don't show this again" checkbox that
 //    switches the notice off, and the preference is stored (#1317);
-//  - full screen is within reach in the status bar (#1310).
+//  - full screen is within reach in the status bar (#1310);
+//  - a release published without notes says so in the What's New window.
 //   node scripts/test-round-notes-snap-browser.mjs
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -113,13 +114,32 @@ try {
   assert.equal(await page.locator('#message-dont-show').count(), 0, 'a plain message has no checkbox');
   await page.click('.message-dialog .pref-btn-primary');
 
+  // A release published without notes says so instead of an empty window.
+  await page.evaluate(async () => (await import('/js/solid/stores/whatsNewStore.js')).openWhatsNew({
+    activeLang: 'en', loading: false, error: null,
+    releases: [
+      { tag: 'v9.9.2', publishedAt: '2026-11-28T00:00:00Z', bodyMarkdown: '' },
+      { tag: 'v9.9.1', publishedAt: '2026-11-27T00:00:00Z', bodyMarkdown: '- A real note' },
+    ],
+  }));
+  await page.waitForSelector('.whats-new-dialog .wn-release');
+  const notes = await page.evaluate(() => [...document.querySelectorAll('.whats-new-dialog .wn-release')].map((r) => ({
+    leeg: !!r.querySelector('.wn-no-notes'), tekst: r.innerText })));
+  assert.equal(notes.length, 2);
+  assert.equal(notes[0].leeg, true, 'the release without notes has a line saying so');
+  assert.ok(notes[0].tekst.length > 'v9.9.2 28-11-2026'.length + 10, 'and that line has text');
+  assert.equal(notes[1].leeg, false, 'a release with notes shows them');
+  assert.ok(notes[1].tekst.includes('A real note'));
+  await page.click('.whats-new-dialog .wn-close-btn');
+  await page.waitForTimeout(200);
+
   // Full screen in the status bar.
   const knop = page.locator('#status-fullscreen');
   assert.equal(await knop.count(), 1, 'the status bar has a full-screen button');
   assert.ok((await knop.getAttribute('title')).includes('F11'), 'it names its shortcut');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
-  console.log('PASS: Shift snaps polyline segments while drawing and while dragging a vertex; the read-only notice can be switched off; full screen is in the status bar');
+  console.log('PASS: Shift snaps polyline segments while drawing and while dragging a vertex; the read-only notice can be switched off; full screen is in the status bar; a release without notes says so');
 } finally {
   await browser?.close();
   await server.close();

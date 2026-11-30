@@ -6,6 +6,7 @@ import {
   isLoading, getError, closeWhatsNew
 } from '../../stores/whatsNewStore.js';
 import { parseBilingualBody, renderMarkdown } from '../../../help/release-notes.js';
+import { notesVoorTaal } from '../../../help/release-notes-keuze.js';
 import { state } from '../../../core/state.js';
 import { savePreferences } from '../../../core/preferences.js';
 import { getAppVersion, isTauri } from '../../../core/platform.js';
@@ -135,11 +136,8 @@ export default function WhatsNewDialog() {
         <For each={parsed()}>
           {(rel) => {
             const lang = () => getActiveLang();
-            const body = () => {
-              const s = rel.sections;
-              if (lang() === 'nl') return s.nl || s.en || '';
-              return s.en || s.nl || '';
-            };
+            // Leeg bij een release zonder tekst: dan zegt het venster dat.
+            const body = () => notesVoorTaal(rel.sections, lang());
             const date = () => {
               try { return new Date(rel.publishedAt).toLocaleDateString(); }
               catch { return ''; }
@@ -158,7 +156,9 @@ export default function WhatsNewDialog() {
                 <Show when={showsEnFallback()}>
                   <p class="wn-lang-fallback">{t('whatsNew.noDutchFallback')}</p>
                 </Show>
-                <div class="wn-release-body" innerHTML={renderMarkdown(body())} onClick={vangLinkAlsGast} />
+                <Show when={body()} fallback={<p class="wn-empty wn-no-notes">{t('whatsNew.noNotes')}</p>}>
+                  <div class="wn-release-body" innerHTML={renderMarkdown(body())} onClick={vangLinkAlsGast} />
+                </Show>
               </article>
             );
           }}

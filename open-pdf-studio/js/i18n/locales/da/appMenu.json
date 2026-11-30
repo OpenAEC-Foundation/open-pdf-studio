@@ -38,7 +38,8 @@
     "loading": "Indlæser noter...",
     "error": "Versionsnoterne kunne ikke indlæses",
     "empty": "Ingen nye versionsnoter",
-    "noDutchFallback": "Ingen hollandske noter til denne version endnu — viser engelsk."
+    "noDutchFallback": "Ingen hollandske noter til denne version endnu — viser engelsk.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Åbn",

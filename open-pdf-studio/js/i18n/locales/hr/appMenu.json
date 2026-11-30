@@ -38,7 +38,8 @@
     "loading": "Učitavanje bilješki...",
     "error": "Bilješke o izdanju nije moguće učitati",
     "empty": "Nema novih bilješki o izdanju",
-    "noDutchFallback": "Za ovo izdanje još nema bilješki na nizozemskom — prikazuje se engleski."
+    "noDutchFallback": "Za ovo izdanje još nema bilješki na nizozemskom — prikazuje se engleski.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Otvori",

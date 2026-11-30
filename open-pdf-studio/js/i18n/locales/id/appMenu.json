@@ -38,7 +38,8 @@
     "loading": "Memuat catatan...",
     "error": "Tidak dapat memuat catatan rilis",
     "empty": "Tidak ada catatan rilis baru",
-    "noDutchFallback": "Belum ada catatan berbahasa Belanda untuk rilis ini — menampilkan bahasa Inggris."
+    "noDutchFallback": "Belum ada catatan berbahasa Belanda untuk rilis ini — menampilkan bahasa Inggris.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Buka",

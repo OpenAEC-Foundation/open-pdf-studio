@@ -38,7 +38,8 @@
     "loading": "กำลังโหลดบันทึก...",
     "error": "ไม่สามารถโหลดบันทึกประจำรุ่นได้",
     "empty": "ไม่มีบันทึกประจำรุ่นใหม่",
-    "noDutchFallback": "รุ่นนี้ยังไม่มีบันทึกภาษาดัตช์ จึงแสดงเป็นภาษาอังกฤษ"
+    "noDutchFallback": "รุ่นนี้ยังไม่มีบันทึกภาษาดัตช์ จึงแสดงเป็นภาษาอังกฤษ",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "เปิด",

@@ -38,7 +38,8 @@
     "loading": "Megjegyzések betöltése...",
     "error": "A kiadási megjegyzések betöltése sikertelen",
     "empty": "Nincsenek új kiadási megjegyzések",
-    "noDutchFallback": "Ehhez a kiadáshoz még nincsenek holland nyelvű megjegyzések — az angol változat látható."
+    "noDutchFallback": "Ehhez a kiadáshoz még nincsenek holland nyelvű megjegyzések — az angol változat látható.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Megnyitás",
