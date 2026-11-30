@@ -74,7 +74,10 @@ pub fn standbestand(identifier: &str) -> Option<PathBuf> {
 /// De plugin die de stand herstelt bij het aanmaken van een venster.
 /// `identifier` is die voor gegevenspaden (draagbaar::basis_identifier).
 pub fn herstel_plugin<R: Runtime>(identifier: &str) -> TauriPlugin<R> {
-    let mut bouwer = tauri_plugin_window_state::Builder::default().with_state_flags(vlaggen());
+    // The pop-up an extension opens (hoofdvenster.rs, #1331) keeps no remembered size.
+    let mut bouwer = tauri_plugin_window_state::Builder::default()
+        .with_state_flags(vlaggen())
+        .with_denylist(&[crate::hoofdvenster::POPUP_LABEL]);
     if let Some(pad) = standbestand(identifier) {
         if let Some(map) = pad.parent() {
             if let Err(e) = std::fs::create_dir_all(map) {
