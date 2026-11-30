@@ -1628,7 +1628,12 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const pdfFontName = defaultFont?.naam || mapFontToPdfName(ann.fontFamily, ann.fontBold, ann.fontItalic);
             // Als PDF-naam ('(' -> #28): /DA is een literal string zonder
             // escapes en een haakje uit een fontnaam sloot hem te vroeg (#555).
-            const da = `${textColorArr[0]} ${textColorArr[1]} ${textColorArr[2]} rg ${PDFName.of(pdfFontName)} ${fontSize} Tf`;
+            // De randkleur als lijnkleur (RG) erbij (#1333): daar leest een ander
+            // programma de rand van een FreeText. Zonder tekende het de rand
+            // zwart zodra het de annotatie na een bewerking opnieuw opbouwde.
+            const daRand = (ann.strokeColor && ann.strokeColor !== 'none' && ann.strokeColor !== 'transparent')
+              ? `${hexToColorArray(ann.strokeColor).join(' ')} RG ` : '';
+            const da = `${daRand}${textColorArr[0]} ${textColorArr[1]} ${textColorArr[2]} rg ${PDFName.of(pdfFontName)} ${fontSize} Tf`;
 
             // FreeText color mapping (must match loader):
             //   C entry  = fill/background color (annot.color in pdf.js)
