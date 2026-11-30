@@ -63,6 +63,7 @@
     "opacity": "Prozirnost (%)",
     "fontSize": "Veličina fonta",
     "calloutDefaults": "Zadane postavke oblačića",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Zadane postavke isticanja",
     "color": "Boja",
     "commentNoteDefaults": "Zadane postavke komentara/bilješki",

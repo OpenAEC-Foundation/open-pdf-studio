@@ -63,6 +63,7 @@
     "opacity": "אטימות (%)",
     "fontSize": "גודל גופן",
     "calloutDefaults": "ברירות מחדל להסבר",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "ברירות מחדל להדגשה",
     "color": "צבע",
     "commentNoteDefaults": "ברירות מחדל להערה/פתק",

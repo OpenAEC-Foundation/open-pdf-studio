@@ -63,6 +63,7 @@
     "opacity": "شفافیت (%)",
     "fontSize": "فونٹ سائز",
     "calloutDefaults": "کال آؤٹ ڈیفالٹس",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "نمایاں ڈیفالٹس",
     "color": "رنگ",
     "commentNoteDefaults": "تبصرہ/نوٹ ڈیفالٹس",

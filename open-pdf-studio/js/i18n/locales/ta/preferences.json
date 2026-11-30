@@ -63,6 +63,7 @@
     "opacity": "ஒளிபுகாமை (%)",
     "fontSize": "எழுத்துரு அளவு",
     "calloutDefaults": "அழைப்புக்குறிப்பு இயல்புநிலைகள்",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "முன்னிலைப்படுத்தல் இயல்புநிலைகள்",
     "color": "நிறம்",
     "commentNoteDefaults": "கருத்துரை/குறிப்பு இயல்புநிலைகள்",

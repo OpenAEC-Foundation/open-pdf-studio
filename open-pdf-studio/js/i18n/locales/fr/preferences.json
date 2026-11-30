@@ -64,6 +64,7 @@
     "opacity": "Opacité (%)",
     "fontSize": "Taille de police",
     "calloutDefaults": "Valeurs par défaut de la légende",
+    "textboxAutoFit": "Ajuster le cadre au texte après la saisie (zones de texte et légendes)",
     "highlightDefaults": "Valeurs par défaut du surlignage",
     "color": "Couleur",
     "commentNoteDefaults": "Valeurs par défaut des commentaires/notes",

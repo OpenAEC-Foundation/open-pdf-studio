@@ -63,6 +63,7 @@
     "opacity": "Непрозирност (%)",
     "fontSize": "Величина фонта",
     "calloutDefaults": "Подразумевано за облачић",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Подразумевано за истицање",
     "color": "Боја",
     "commentNoteDefaults": "Подразумевано за коментар/белешку",

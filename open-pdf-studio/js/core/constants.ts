@@ -164,6 +164,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   textboxBorderStyle: 'solid',
   textboxOpacity: 100,
   textboxFontSize: 8,
+  // Kader na het typen passend om de tekst (#1328), tekstvak en aanhaalvak.
+  textboxAutoFit: false,
   textboxFontFamily: 'Arial',
   textboxTextColor: '#000000',
   // Teken- en alineastijl (#1150). Geen regelafstand: dan geldt die van het tekenen.

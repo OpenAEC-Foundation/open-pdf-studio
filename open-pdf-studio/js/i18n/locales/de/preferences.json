@@ -64,6 +64,7 @@
     "opacity": "Deckkraft (%)",
     "fontSize": "Schriftgröße",
     "calloutDefaults": "Legenden-Standardwerte",
+    "textboxAutoFit": "Rahmen nach der Eingabe an den Text anpassen (Textfelder und Legenden)",
     "highlightDefaults": "Hervorhebungs-Standardwerte",
     "color": "Farbe",
     "commentNoteDefaults": "Kommentar-/Notiz-Standardwerte",

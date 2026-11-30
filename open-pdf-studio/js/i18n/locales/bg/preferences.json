@@ -63,6 +63,7 @@
     "opacity": "Непрозрачност (%)",
     "fontSize": "Размер на шрифта",
     "calloutDefaults": "Стойности по подразбиране за износка",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Стойности по подразбиране за маркиране",
     "color": "Цвят",
     "commentNoteDefaults": "Стойности по подразбиране за коментар/бележка",

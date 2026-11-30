@@ -63,6 +63,7 @@
     "opacity": "Átlátszatlanság (%)",
     "fontSize": "Betűméret",
     "calloutDefaults": "Kihivás alapértelmezések",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Kiemelés alapértelmezések",
     "color": "Szín",
     "commentNoteDefaults": "Megjegyzés/jegyzet alapértelmezések",

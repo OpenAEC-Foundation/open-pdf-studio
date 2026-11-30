@@ -63,6 +63,7 @@
     "opacity": "Ugjennomsiktighet (%)",
     "fontSize": "Skriftstørrelse",
     "calloutDefaults": "Bildeforklaringsstandarder",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Uthevingsstandarder",
     "color": "Farge",
     "commentNoteDefaults": "Kommentar-/notatstandarder",

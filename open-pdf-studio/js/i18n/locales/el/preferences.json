@@ -63,6 +63,7 @@
     "opacity": "Αδιαφάνεια (%)",
     "fontSize": "Μέγεθος γραμματοσειράς",
     "calloutDefaults": "Προεπιλογές επεξήγησης",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Προεπιλογές επισήμανσης",
     "color": "Χρώμα",
     "commentNoteDefaults": "Προεπιλογές σχολίου/σημείωσης",

@@ -304,6 +304,12 @@ export default function AnnotationsTab(props) {
                 <label>{t('annotations.fontSize')}</label>
                 <PrefComboBox value={p.textboxFontSize[0]} setValue={p.textboxFontSize[1]} options={[7,8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72]} min={1} max={200} fallback={14} suffix="pt" />
               </div>
+              <div class="pref-row pref-checkbox-row">
+                <label class="pref-checkbox-label">
+                  <input type="checkbox" id="pref-textbox-auto-fit" checked={p.textboxAutoFit[0]()} onChange={e => p.textboxAutoFit[1](e.target.checked)} />
+                  <span>{t('annotations.textboxAutoFit')}</span>
+                </label>
+              </div>
             </fieldset>
 
             <fieldset class="pref-fieldset">

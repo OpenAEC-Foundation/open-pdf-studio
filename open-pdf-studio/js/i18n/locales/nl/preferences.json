@@ -55,6 +55,7 @@
     "opacity": "Dekking (%)",
     "fontSize": "Tekengrootte",
     "calloutDefaults": "Bijschrift standaardwaarden",
+    "textboxAutoFit": "Kader na het typen passend om de tekst maken (tekstvakken en toelichtingen)",
     "highlightDefaults": "Markering standaardwaarden",
     "color": "Kleur",
     "commentNoteDefaults": "Opmerking/notitie standaardwaarden",

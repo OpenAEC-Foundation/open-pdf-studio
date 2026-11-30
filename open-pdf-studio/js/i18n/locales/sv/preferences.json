@@ -63,6 +63,7 @@
     "opacity": "Opacitet (%)",
     "fontSize": "Teckenstorlek",
     "calloutDefaults": "Standardvärden för pratbubbla",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Standardvärden för markering",
     "color": "Färg",
     "commentNoteDefaults": "Standardvärden för kommentar/anteckning",

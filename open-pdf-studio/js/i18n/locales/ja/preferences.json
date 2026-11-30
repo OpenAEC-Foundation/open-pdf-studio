@@ -64,6 +64,7 @@
     "opacity": "不透明度 (%)",
     "fontSize": "フォントサイズ",
     "calloutDefaults": "吹き出しの既定値",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "ハイライトの既定値",
     "color": "色",
     "commentNoteDefaults": "コメント/ノートの既定値",

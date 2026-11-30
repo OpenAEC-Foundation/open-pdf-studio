@@ -63,6 +63,7 @@
     "opacity": "অস্বচ্ছতা (%)",
     "fontSize": "ফন্ট আকার",
     "calloutDefaults": "কলআউট ডিফল্ট",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "হাইলাইট ডিফল্ট",
     "color": "রঙ",
     "commentNoteDefaults": "মন্তব্য/নোট ডিফল্ট",

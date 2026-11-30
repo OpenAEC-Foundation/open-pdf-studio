@@ -76,6 +76,7 @@ export interface Preferences {
   textboxBorderStyle: string;
   textboxOpacity: number;
   textboxFontSize: number;
+  textboxAutoFit: boolean;
   textboxFontFamily?: string;
   textboxTextColor?: string;
   textboxFontBold?: boolean;

@@ -64,6 +64,7 @@
     "opacity": "Krycie (%)",
     "fontSize": "Rozmiar czcionki",
     "calloutDefaults": "Ustawienia domyślne dymka",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Ustawienia domyślne podkreślenia",
     "color": "Kolor",
     "commentNoteDefaults": "Ustawienia domyślne komentarzy/notatek",

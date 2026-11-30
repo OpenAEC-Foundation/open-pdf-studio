@@ -9,7 +9,7 @@ import { annotationBounds } from './spatial-index.js';
 import { applyMoveRigid, recalcCalloutLeader } from './transforms.js';
 import { paginaMaat, weergaveRotatie } from '../pdf/weergave-ruimte.js';
 import { paginaUitlijnenInPaginaruimte } from './uitlijnen-pagina.js';
-import { heeftTekstkader, maakKadersPassend } from './kader-passend.js';
+import { heeftTekstkader, maakKadersPassend, pastAutomatisch } from './kader-passend.js';
 import { isLayerLocked } from './annotatie-lagen.js';
 import { layoutTextboxForExport, isRTLText } from './rendering/shapes.js';
 
@@ -386,6 +386,20 @@ export function sameHeight() { matchDimensions({ height: true }); }
 // De regel staat in kader-passend.js. Hier: de selectie, een ongedaan-stap
 // voor alles, en het meten met dezelfde lettertypeketen als het canvas en de
 // opgeslagen appearance (layoutTextboxForExport).
+
+/**
+ * Na het typen (#1328): met de voorkeur aan krijgt het kader de maat van zijn
+ * tekst. Geen eigen ongedaan-stap en geen hertekenen: de editor legt de
+ * wijziging vast en tekent opnieuw.
+ */
+export function pasKaderNaTypen(ann) {
+  if (!pastAutomatisch(state.preferences, ann)) return false;
+  return maakKadersPassend([ann], {
+    measureVoor: (a) => layoutTextboxForExport(a).measure,
+    rtlVoor: (a) => isRTLText(a.text || ''),
+    herberekenAanhaallijn: recalcCalloutLeader,
+  }).length > 0;
+}
 
 /** De geselecteerde tekstvakken en aanhaalvakken die bewerkt mogen worden. */
 export function tekstkadersInSelectie(lijst = null) {

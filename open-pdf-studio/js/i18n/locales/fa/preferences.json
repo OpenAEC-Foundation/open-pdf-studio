@@ -64,6 +64,7 @@
     "opacity": "شفافیت (%)",
     "fontSize": "اندازه قلم",
     "calloutDefaults": "پیش‌فرض‌های فراخوان",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "پیش‌فرض‌های برجسته‌سازی",
     "color": "رنگ",
     "commentNoteDefaults": "پیش‌فرض‌های نظر/یادداشت",

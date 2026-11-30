@@ -63,6 +63,7 @@
     "opacity": "अपारदर्शिता (%)",
     "fontSize": "फ़ॉन्ट आकार",
     "calloutDefaults": "कॉलआउट डिफ़ॉल्ट",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "हाइलाइट डिफ़ॉल्ट",
     "color": "रंग",
     "commentNoteDefaults": "टिप्पणी/नोट डिफ़ॉल्ट",

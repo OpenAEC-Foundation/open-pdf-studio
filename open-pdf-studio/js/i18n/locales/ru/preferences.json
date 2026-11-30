@@ -63,6 +63,7 @@
     "opacity": "Непрозрачность (%)",
     "fontSize": "Размер шрифта",
     "calloutDefaults": "Настройки выноски по умолчанию",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Настройки выделения по умолчанию",
     "color": "Цвет",
     "commentNoteDefaults": "Настройки комментария/заметки по умолчанию",

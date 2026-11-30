@@ -64,6 +64,7 @@
     "opacity": "الشفافية (%)",
     "fontSize": "حجم الخط",
     "calloutDefaults": "إعدادات وسيلة الشرح الافتراضية",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "إعدادات التمييز الافتراضية",
     "color": "اللون",
     "commentNoteDefaults": "إعدادات التعليق/الملاحظة الافتراضية",

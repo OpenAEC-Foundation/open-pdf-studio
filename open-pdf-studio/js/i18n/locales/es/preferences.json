@@ -64,6 +64,7 @@
     "opacity": "Opacidad (%)",
     "fontSize": "Tamaño de fuente",
     "calloutDefaults": "Valores predeterminados de llamada",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Valores predeterminados de resaltado",
     "color": "Color",
     "commentNoteDefaults": "Valores predeterminados de comentario/nota",

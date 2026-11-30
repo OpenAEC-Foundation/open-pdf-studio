@@ -64,6 +64,7 @@
     "opacity": "Opacidade (%)",
     "fontSize": "Tamanho da fonte",
     "calloutDefaults": "Padrões do balão",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Padrões do realce",
     "color": "Cor",
     "commentNoteDefaults": "Padrões de comentário/nota",

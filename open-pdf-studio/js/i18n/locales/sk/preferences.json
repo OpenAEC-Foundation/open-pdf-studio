@@ -63,6 +63,7 @@
     "opacity": "Priehľadnosť (%)",
     "fontSize": "Veľkosť písma",
     "calloutDefaults": "Predvolené nastavenia popisku",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Predvolené nastavenia zvýraznenia",
     "color": "Farba",
     "commentNoteDefaults": "Predvolené nastavenia komentáru/poznámky",

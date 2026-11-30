@@ -64,6 +64,7 @@
     "opacity": "不透明度 (%)",
     "fontSize": "字体大小",
     "calloutDefaults": "标注默认值",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "高亮默认值",
     "color": "颜色",
     "commentNoteDefaults": "注释/便签默认值",

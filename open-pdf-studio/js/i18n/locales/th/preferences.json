@@ -63,6 +63,7 @@
     "opacity": "ความทึบ (%)",
     "fontSize": "ขนาดตัวอักษร",
     "calloutDefaults": "ค่าเริ่มต้นคำบรรยาย",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "ค่าเริ่มต้นการเน้น",
     "color": "สี",
     "commentNoteDefaults": "ค่าเริ่มต้นบันทึก/ความคิดเห็น",

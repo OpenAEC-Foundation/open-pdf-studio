@@ -63,6 +63,7 @@
     "opacity": "Độ mờ (%)",
     "fontSize": "Cỡ chữ",
     "calloutDefaults": "Mặc định Chú thích",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Mặc định Tô sáng",
     "color": "Màu sắc",
     "commentNoteDefaults": "Mặc định Ghi chú/Nhận xét",

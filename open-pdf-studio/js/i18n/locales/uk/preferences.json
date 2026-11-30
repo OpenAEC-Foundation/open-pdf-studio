@@ -63,6 +63,7 @@
     "opacity": "Прозорість (%)",
     "fontSize": "Розмір шрифту",
     "calloutDefaults": "Типові значення виноски",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Типові значення виділення",
     "color": "Колір",
     "commentNoteDefaults": "Типові значення коментаря/примітки",

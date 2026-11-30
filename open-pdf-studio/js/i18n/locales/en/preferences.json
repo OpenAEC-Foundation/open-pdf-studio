@@ -66,6 +66,7 @@
     "opacity": "Opacity",
     "fontSize": "Font Size",
     "calloutDefaults": "Callout Defaults",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Highlight Defaults",
     "color": "Color",
     "commentNoteDefaults": "Comment/Note Defaults",

@@ -64,6 +64,7 @@
     "opacity": "불투명도 (%)",
     "fontSize": "글꼴 크기",
     "calloutDefaults": "설명선 기본값",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "하이라이트 기본값",
     "color": "색상",
     "commentNoteDefaults": "댓글/메모 기본값",
