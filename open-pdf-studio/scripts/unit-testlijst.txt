@@ -1010,3 +1010,4 @@ js/help/release-notes-keuze.test.mjs
 js/annotations/draaipunt-slepen.test.mjs
 js/pdf/tekstvak-randkleur-da.test.mjs
 js/annotations/rendering/hatch-grond-gras-honingraat.test.mjs
+js/annotations/kader-auto-passend.test.mjs
