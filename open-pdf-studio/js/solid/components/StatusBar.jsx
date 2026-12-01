@@ -1,4 +1,6 @@
 import { readRenderDiagnostics, subscribeRenderDiagnostics } from '../../pdf/render-diagnostics.js';
+import { account, heeftAccount, openAccountVenster } from '../stores/accountStore.js';
+import { korteNaam } from '../../account/account-model.js';
 import { toggleFullscreen } from '../../ui/chrome/fullscreen.js';
 import { isFullscreen } from '../stores/ribbonStore.js';
 import { Show, createSignal, onCleanup, onMount } from 'solid-js';
@@ -178,6 +180,7 @@ function McpSignaal(props) {
 export default function StatusBar() {
   const { t } = useTranslation('statusbar');
   const { t: tRibbon } = useTranslation('ribbon');
+  const { t: tCommon } = useTranslation('common');
   // Pagina draaien: dezelfde actie als de knoppen op het lint (Start).
   const draai = async (graden) => {
     // PDF/A opent alleen-lezen: dan blijft de pagina zoals hij is.
@@ -359,6 +362,17 @@ export default function StatusBar() {
             <button class="status-nav-btn" id="status-rotate-left" tabIndex={-1} title={tRibbon('home.rotateLeft')} aria-label={tRibbon('home.rotateLeft')} onClick={() => draai(-90)} innerHTML={rotateLeftIcon} />
             <button class="status-nav-btn" id="status-rotate-right" tabIndex={-1} title={tRibbon('home.rotateRight')} aria-label={tRibbon('home.rotateRight')} onClick={() => draai(90)} innerHTML={rotateRightIcon} />
           </div>
+
+          {/* The OpenAEC account: the same window as the title bar button opens. */}
+          <Show when={heeftAccount()}>
+            <button class="status-nav-btn status-item status-account" id="status-account" tabIndex={-1}
+              onClick={openAccountVenster}
+              title={tCommon('account.title')}>
+              {account().signedIn
+                ? tCommon('account.statusSignedIn', { name: korteNaam(account()) })
+                : tCommon('account.statusSignedOut')}
+            </button>
+          </Show>
 
           {/* Volledig scherm binnen handbereik (#1310); F11 doet hetzelfde. */}
           <div class="status-viewmode-controls status-fullscreen-controls">

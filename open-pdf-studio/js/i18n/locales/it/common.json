@@ -387,5 +387,34 @@
     "insertLink": "Inserisci collegamento"
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
-  "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate."
+  "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",
+  "account": {
+    "title": "OpenAEC account",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "later": "Later",
+    "close": "Close",
+    "cancel": "Cancel",
+    "signInTitle": "Sign in with your OpenAEC account",
+    "signInSubtitle": "One account for all OpenAEC tools and the SuperCloud",
+    "signInText": "You sign in through your browser. After that you are signed in to every OpenAEC tool on this computer.",
+    "noAccount": "No account yet?",
+    "createAccount": "Create one",
+    "waitingTitle": "Continue in your browser",
+    "waitingText": "Sign in and allow the OpenAEC tools. You will come back here automatically.",
+    "signedInAs": "Signed in as {{name}}",
+    "signedInText": "You are signed in to all OpenAEC tools on this computer.",
+    "environments": "Your environments",
+    "noEnvironments": "You are not a member of an environment in the SuperCloud yet.",
+    "openCloud": "Open the SuperCloud",
+    "errorCancelled": "Signing in was cancelled.",
+    "errorTimeout": "Signing in took too long. Please try again.",
+    "errorPort": "Signing in is not possible right now: another OpenAEC tool is already signing in. Finish that first.",
+    "errorDenied": "You did not give the OpenAEC tools access.",
+    "errorOffline": "No connection to the OpenAEC cloud. Check your internet connection.",
+    "errorStore": "You signed in, but the app cannot keep it in your computer's credential store.",
+    "errorGeneric": "Signing in did not work. Please try again.",
+    "statusSignedIn": "Signed in: {{name}}",
+    "statusSignedOut": "Not signed in"
+  }
 }

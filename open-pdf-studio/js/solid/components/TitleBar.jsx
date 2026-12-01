@@ -1,4 +1,5 @@
 import { createSignal, onMount, onCleanup } from 'solid-js';
+import AccountButton from './account/AccountButton.jsx';
 import { appVersion } from '../../core/app-version.js';
 import { state } from '../../core/state.js';
 import { useTranslation } from '../../i18n/useTranslation.js';
@@ -157,6 +158,8 @@ export default function TitleBar() {
       </div>
 
       <div class="window-controls">
+        {/* The OpenAEC account, the same in every OpenAEC tool. */}
+        <AccountButton />
         <button
           id="send-feedback"
           class="send-feedback-btn"

@@ -12,6 +12,7 @@ members = [
   "open-pdf-monochrome",
   "open-pdf-image",
   "open-pdf-scan",
+  "openaec-account",
 ]
 
 # Upstream tesseract-rs caches its Windows/macOS build-tesseract source
