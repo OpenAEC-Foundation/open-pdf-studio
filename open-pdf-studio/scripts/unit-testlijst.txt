@@ -1016,3 +1016,4 @@ js/pdf/wolkrand-rondgang.test.mjs
 scripts/hoofdvenster-popup.test.mjs
 js/account/account-model.test.mjs
 js/ui/setup/wiel-beleid.test.mjs
+js/help/feedback-contact.test.mjs
