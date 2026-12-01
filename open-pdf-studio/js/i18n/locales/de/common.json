@@ -387,5 +387,34 @@
     "insertLink": "Link einfügen"
   },
   "xfdfImportMerged": "{{count}} Anmerkungen aus XFDF importiert ({{duplicates}} bereits vorhanden, {{replies}} neue Antworten)",
-  "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate."
+  "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",
+  "account": {
+    "title": "OpenAEC-Konto",
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "later": "Später",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "signInTitle": "Mit Ihrem OpenAEC-Konto anmelden",
+    "signInSubtitle": "Ein Konto für alle OpenAEC-Tools und die SuperCloud",
+    "signInText": "Sie melden sich über Ihren Browser an. Danach sind Sie in jedem OpenAEC-Tool auf diesem Computer angemeldet.",
+    "noAccount": "Noch kein Konto?",
+    "createAccount": "Konto erstellen",
+    "waitingTitle": "Im Browser fortfahren",
+    "waitingText": "Melden Sie sich an und erlauben Sie die OpenAEC-Tools. Danach kommen Sie automatisch hierher zurück.",
+    "signedInAs": "Angemeldet als {{name}}",
+    "signedInText": "Sie sind in allen OpenAEC-Tools auf diesem Computer angemeldet.",
+    "environments": "Ihre Umgebungen",
+    "noEnvironments": "Sie sind noch kein Mitglied einer Umgebung in der SuperCloud.",
+    "openCloud": "SuperCloud öffnen",
+    "errorCancelled": "Die Anmeldung wurde abgebrochen.",
+    "errorTimeout": "Die Anmeldung hat zu lange gedauert. Bitte versuchen Sie es erneut.",
+    "errorPort": "Die Anmeldung ist gerade nicht möglich: Ein anderes OpenAEC-Tool meldet sich bereits an. Schließen Sie das zuerst ab.",
+    "errorDenied": "Sie haben den OpenAEC-Tools keinen Zugriff gegeben.",
+    "errorOffline": "Keine Verbindung zur OpenAEC-Cloud. Prüfen Sie Ihre Internetverbindung.",
+    "errorStore": "Die Anmeldung war erfolgreich, aber die App kann sie nicht im Anmeldeinformationsspeicher Ihres Computers aufbewahren.",
+    "errorGeneric": "Die Anmeldung hat nicht funktioniert. Bitte versuchen Sie es erneut.",
+    "statusSignedIn": "Angemeldet: {{name}}",
+    "statusSignedOut": "Nicht angemeldet"
+  }
 }

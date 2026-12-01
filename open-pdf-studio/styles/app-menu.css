@@ -624,3 +624,18 @@
 .site-versions-hint {
   padding: 4px 8px;
 }
+
+/* Nog niet beschikbaar ("Binnenkort"): grijs, zonder hover. */
+.app-menu-item.app-menu-item-binnenkort,
+.app-menu-item.app-menu-item-binnenkort:hover {
+  color: var(--theme-text-secondary, #888);
+  background: transparent;
+}
+
+.app-menu-item.app-menu-item-binnenkort .app-menu-item-icon {
+  opacity: 0.45;
+}
+
+.app-menu-item.app-menu-item-binnenkort .app-menu-item-shortcut {
+  font-style: italic;
+}
