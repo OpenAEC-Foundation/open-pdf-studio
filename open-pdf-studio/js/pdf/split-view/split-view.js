@@ -31,6 +31,7 @@ import { paneelBitmaps, paneelPdfjsBeelden, laatPaneelBitmapsLos, vergeetPaneelB
 import { metPaneelStand } from './paneel-weergave.js';
 import { viewportGeometrie, weergaveMatrix, weergaveMaat, vermenigvuldig } from '../weergave-rotatie.js';
 import { paginaMaat } from '../weergave-ruimte.js';
+import { wielZoomtBij } from '../../ui/setup/wiel-beleid.js';
 import { thinLinesOn } from '../thin-lines.js';
 import { compareFocused } from '../../compare/compare-store.js';
 import { WEERGAVE_GEDRAAID } from '../weergave-draaien.js';
@@ -754,7 +755,7 @@ function opWiel(e) {
   if (!st || !_zichtbaar || !pane || !doc?.pdfDoc) return;
   const W = pane.clientWidth;
   const H = pane.clientHeight;
-  const zoomen = e.ctrlKey || e.metaKey || !!state.preferences?.wheelZoomWithoutCtrl;
+  const zoomen = wielZoomtBij(e, state.preferences, paginaMaat(doc.currentPage, doc));
   const zoomDelta = wheelZoomDelta(e.deltaY, state.preferences);
   if (zoomen && zoomDelta === 0) return;
   const richting = zoomDelta < 0 ? 1 : -1;

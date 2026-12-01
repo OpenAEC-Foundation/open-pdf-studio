@@ -1015,3 +1015,4 @@ js/annotations/wolk-boog.test.mjs
 js/pdf/wolkrand-rondgang.test.mjs
 scripts/hoofdvenster-popup.test.mjs
 js/account/account-model.test.mjs
+js/ui/setup/wiel-beleid.test.mjs
