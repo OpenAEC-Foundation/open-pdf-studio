@@ -38,7 +38,8 @@
     "loading": "노트 불러오는 중...",
     "error": "릴리스 노트를 불러올 수 없습니다",
     "empty": "새 릴리스 노트가 없습니다",
-    "noDutchFallback": "이 릴리스에는 아직 네덜란드어 노트가 없어 영어로 표시합니다."
+    "noDutchFallback": "이 릴리스에는 아직 네덜란드어 노트가 없어 영어로 표시합니다.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "열기",

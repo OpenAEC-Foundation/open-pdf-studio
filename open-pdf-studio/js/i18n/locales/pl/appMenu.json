@@ -38,7 +38,8 @@
     "loading": "Wczytywanie informacji...",
     "error": "Nie udało się wczytać informacji o wersji",
     "empty": "Brak nowych informacji o wersji",
-    "noDutchFallback": "Brak jeszcze informacji w języku niderlandzkim dla tej wersji — wyświetlana jest wersja angielska."
+    "noDutchFallback": "Brak jeszcze informacji w języku niderlandzkim dla tej wersji — wyświetlana jest wersja angielska.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Otwórz",

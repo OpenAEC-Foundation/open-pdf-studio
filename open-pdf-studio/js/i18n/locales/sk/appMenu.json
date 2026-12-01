@@ -38,7 +38,8 @@
     "loading": "Načítavajú sa poznámky...",
     "error": "Poznámky k vydaniu sa nepodarilo načítať",
     "empty": "Žiadne nové poznámky k vydaniu",
-    "noDutchFallback": "Pre toto vydanie zatiaľ nie sú poznámky v holandčine — zobrazuje sa angličtina."
+    "noDutchFallback": "Pre toto vydanie zatiaľ nie sú poznámky v holandčine — zobrazuje sa angličtina.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Otvoriť",

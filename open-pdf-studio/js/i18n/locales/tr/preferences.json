@@ -64,6 +64,7 @@
     "opacity": "Opasite (%)",
     "fontSize": "Yazı Tipi Boyutu",
     "calloutDefaults": "Açıklama Balonu Varsayılanları",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Vurgulama Varsayılanları",
     "color": "Renk",
     "commentNoteDefaults": "Yorum/Not Varsayılanları",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "Elips Varsayılanları",
     "polygonDefaults": "Çokgen Varsayılanları",
     "lineWidth": "Çizgi Kalınlığı",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Bulut Varsayılanları",
     "noFill": "Dolgu Yok"
   },
@@ -212,6 +214,7 @@
     "autoSelectAfterCreation": "Oluşturduktan sonra açıklamayı otomatik seç",
     "deletion": "Silme",
     "confirmBeforeDeleting": "Açıklamaları silmeden önce onayla",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "Gezinme",
     "wheelZoomWithoutCtrl": "Fare tekerleğiyle yakınlaştır (Ctrl basılı tutmadan)",
     "reverseWheelZoom": "Fare tekerleği yakınlaştırma yönünü tersine çevir",

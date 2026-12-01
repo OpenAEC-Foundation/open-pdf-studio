@@ -63,6 +63,7 @@
     "opacity": "אטימות (%)",
     "fontSize": "גודל גופן",
     "calloutDefaults": "ברירות מחדל להסבר",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "ברירות מחדל להדגשה",
     "color": "צבע",
     "commentNoteDefaults": "ברירות מחדל להערה/פתק",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "ברירות מחדל לאליפסה",
     "polygonDefaults": "ברירות מחדל למצולע",
     "lineWidth": "עובי קו",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "ברירות מחדל לענן",
     "noFill": "ללא מילוי"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "בחירה אוטומטית של הערה לאחר יצירה",
     "deletion": "מחיקה",
     "confirmBeforeDeleting": "אישור לפני מחיקת הערות",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "הצמדה לתוכן השרטוט ב-PDF",
     "moveInference": "קווי עזר בזמן הזזה (G / mv)",
     "moveInferenceTracking": "קווי מעקב (יישור לנקודות של גאומטריה אחרת)",

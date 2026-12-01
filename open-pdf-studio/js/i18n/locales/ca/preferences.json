@@ -63,6 +63,7 @@
     "opacity": "Opacitat (%)",
     "fontSize": "Mida de lletra",
     "calloutDefaults": "Valors per defecte de crida",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Valors per defecte del ressaltat",
     "color": "Color",
     "commentNoteDefaults": "Valors per defecte de comentari/nota",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "Valors per defecte de l'el·lipse",
     "polygonDefaults": "Valors per defecte del polígon",
     "lineWidth": "Amplada de línia",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Valors per defecte del núvol",
     "noFill": "Sense emplenament"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "Selecciona automàticament l'anotació després de crear-la",
     "deletion": "Supressió",
     "confirmBeforeDeleting": "Confirma abans de suprimir anotacions",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Ajusta al contingut del dibuix PDF",
     "moveInference": "Inferència en moure (G / mv)",
     "moveInferenceTracking": "Línies de rastreig (alinea amb punts d’altres geometries)",

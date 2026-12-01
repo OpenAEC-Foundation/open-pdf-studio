@@ -108,6 +108,16 @@ const EIGEN_KLIK = '.linkLayer .pdf-link, .formLayer, a[href], button, select, i
   + '[contenteditable="true"], .compare-view';
 
 /**
+ * Mag de hand hier een pan beginnen? Alleen op de pagina zelf. De zoekbalk,
+ * de voorleesbalk en de paletten liggen over de weergave heen: een klik daar
+ * hoort bij die balk (#1332) en werd anders een minieme pan.
+ * @param {object} doel  het doel van de pointerdown
+ */
+export function isHandPanDoel(doel) {
+  return !!doel && typeof doel.closest === 'function' && !!doel.closest('#pdf-container');
+}
+
+/**
  * Mag dit indrukken een hand-zoomgebaar worden? Alleen de linkermuisknop van
  * een muis, in de PDF-weergave, en niet op een link, formulierveld of
  * bedieningselement. Aanraking en pen houden hun eigen gebaren.

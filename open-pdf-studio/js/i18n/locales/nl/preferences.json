@@ -55,6 +55,7 @@
     "opacity": "Dekking (%)",
     "fontSize": "Tekengrootte",
     "calloutDefaults": "Bijschrift standaardwaarden",
+    "textboxAutoFit": "Kader na het typen passend om de tekst maken (tekstvakken en toelichtingen)",
     "highlightDefaults": "Markering standaardwaarden",
     "color": "Kleur",
     "commentNoteDefaults": "Opmerking/notitie standaardwaarden",
@@ -161,6 +162,7 @@
     "ellipseDefaults": "Ellips standaardwaarden",
     "polygonDefaults": "Veelhoek standaardwaarden",
     "lineWidth": "Lijnbreedte",
+    "cloudArcSize": "Booggrootte (0 = standaard)",
     "cloudDefaults": "Wolk standaardwaarden",
     "noFill": "Geen vulling"
   },
@@ -192,6 +194,7 @@
     "autoSelectAfterCreation": "Annotatie automatisch selecteren na aanmaken",
     "deletion": "Verwijderen",
     "confirmBeforeDeleting": "Bevestigen voordat annotaties worden verwijderd",
+    "showReadOnlyNotice": "Melden als een bestand alleen-lezen wordt geopend",
     "polarTracking": "Poolvolging",
     "enablePolarTracking": "Poolvolging inschakelen (F10)",
     "polarIncrement": "Poolstap (°)",

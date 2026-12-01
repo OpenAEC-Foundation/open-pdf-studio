@@ -64,6 +64,7 @@
     "opacity": "شفافیت (%)",
     "fontSize": "اندازه قلم",
     "calloutDefaults": "پیش‌فرض‌های فراخوان",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "پیش‌فرض‌های برجسته‌سازی",
     "color": "رنگ",
     "commentNoteDefaults": "پیش‌فرض‌های نظر/یادداشت",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "پیش‌فرض‌های بیضی",
     "polygonDefaults": "پیش‌فرض‌های چندضلعی",
     "lineWidth": "عرض خط",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "پیش‌فرض‌های ابر",
     "noFill": "بدون پر کردن"
   },
@@ -212,6 +214,7 @@
     "autoSelectAfterCreation": "انتخاب خودکار حاشیه‌نویسی پس از ایجاد",
     "deletion": "حذف",
     "confirmBeforeDeleting": "تایید قبل از حذف حاشیه‌نویسی‌ها",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "ناوبری",
     "wheelZoomWithoutCtrl": "بزرگ‌نمایی با چرخ ماوس (بدون نگه داشتن Ctrl)",
     "reverseWheelZoom": "معکوس کردن جهت بزرگ‌نمایی با چرخ ماوس",

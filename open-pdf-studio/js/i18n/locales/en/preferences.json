@@ -66,6 +66,7 @@
     "opacity": "Opacity",
     "fontSize": "Font Size",
     "calloutDefaults": "Callout Defaults",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Highlight Defaults",
     "color": "Color",
     "commentNoteDefaults": "Comment/Note Defaults",
@@ -220,6 +221,7 @@
     "ellipseDefaults": "Ellipse Defaults",
     "polygonDefaults": "Polygon Defaults",
     "lineWidth": "Line Width",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Cloud Defaults",
     "noFill": "No Fill"
   },
@@ -270,6 +272,7 @@
     "autoSelectAfterCreation": "Auto-select annotation after creation",
     "deletion": "Deletion",
     "confirmBeforeDeleting": "Confirm before deleting annotations",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "Navigation",
     "wheelZoomWithoutCtrl": "Zoom with mouse wheel (without holding Ctrl)",
     "reverseWheelZoom": "Reverse mouse wheel zoom direction",

@@ -43,3 +43,39 @@ test('a replacement object with the same id does not keep an editor bound to the
   pruneStickyPopups(doc.annotations);
   assert.equal(getOpenPopups().length, 0); assert.equal(doc.undoStack.length, 0);
 });
+// The pop-up note of a drawn markup lands in the field the saver writes (#1322).
+function setupMet(annotations) {
+  const doc = setup();
+  // The document state copies on assignment, so the markups go in up front.
+  state.documents = [{ ...state.documents[0], annotations }];
+  return state.documents[0];
+}
+test('the note of a drawn markup is kept in the field that is saved', async () => {
+  const { closeStickyPopup } = await import('./stickyNotePopupStore.js');
+  const { notitieVan } = await import('../../pdf/loader/annotatie-opmerking.js');
+  const soorten = ['draw', 'line', 'box', 'circle', 'polygon', 'cloud'];
+  const doc = setupMet(soorten.map(type => ({ id: 'm-' + type, type, page: 1, subject: 'before' })));
+  for (const ann of doc.annotations) {
+    const type = ann.type;
+    openStickyPopup(ann);
+    updatePopupText(ann.id, 'check this');
+    assert.equal(ann.subject, 'check this', type);
+    assert.equal(ann.text, undefined, type);
+    assert.equal(notitieVan(ann), 'check this', type);
+    closeStickyPopup(ann.id);
+    await undo();
+    assert.equal(doc.annotations.find(a => a.id === ann.id).subject, 'before', type);
+  }
+});
+test('a note an older version left in `text` still shows and moves to the saved field', async () => {
+  const { notitieVan } = await import('../../pdf/loader/annotatie-opmerking.js');
+  const [oud] = setupMet([{ id: 'oud', type: 'line', page: 1, text: 'old note' }]).annotations;
+  assert.equal(notitieVan(oud), 'old note');
+  openStickyPopup(oud); updatePopupText('oud', 'new note');
+  assert.equal(oud.subject, 'new note'); assert.equal('text' in oud, false);
+});
+test('a comment keeps its note in `text`', () => {
+  const doc = setup(); const [a] = doc.annotations;
+  openStickyPopup(a); updatePopupText(a.id, 'edited');
+  assert.equal(a.text, 'edited'); assert.equal(a.subject, undefined);
+});

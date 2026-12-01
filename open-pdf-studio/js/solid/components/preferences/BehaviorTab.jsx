@@ -190,6 +190,12 @@ export default function BehaviorTab(props) {
             <span>{t('behavior.confirmBeforeDeleting')}</span>
           </label>
         </div>
+        <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
+            <input type="checkbox" id="pref-show-read-only-notice" checked={p.showReadOnlyNotice[0]()} onChange={e => p.showReadOnlyNotice[1](e.target.checked)} />
+            <span>{t('behavior.showReadOnlyNotice')}</span>
+          </label>
+        </div>
       </fieldset>
 
       <fieldset class="pref-fieldset">

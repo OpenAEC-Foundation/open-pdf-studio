@@ -63,6 +63,7 @@
     "opacity": "Непрозрачност (%)",
     "fontSize": "Размер на шрифта",
     "calloutDefaults": "Стойности по подразбиране за износка",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Стойности по подразбиране за маркиране",
     "color": "Цвят",
     "commentNoteDefaults": "Стойности по подразбиране за коментар/бележка",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "Стойности по подразбиране за елипса",
     "polygonDefaults": "Стойности по подразбиране за многоъгълник",
     "lineWidth": "Ширина на линията",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Стойности по подразбиране за облак",
     "noFill": "Без запълване"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "Автоматичен избор на анотацията след създаване",
     "deletion": "Изтриване",
     "confirmBeforeDeleting": "Потвърждение преди изтриване на анотации",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Прилепване към съдържанието на PDF чертежа",
     "moveInference": "Помощни линии при преместване (G / mv)",
     "moveInferenceTracking": "Линии за проследяване (подравняване по точки на друга геометрия)",

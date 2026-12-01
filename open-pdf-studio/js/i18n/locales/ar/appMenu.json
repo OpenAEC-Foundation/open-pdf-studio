@@ -38,7 +38,8 @@
     "loading": "جارٍ تحميل الملاحظات...",
     "error": "تعذر تحميل ملاحظات الإصدار",
     "empty": "لا توجد ملاحظات إصدار جديدة",
-    "noDutchFallback": "لا توجد ملاحظات بالهولندية لهذا الإصدار بعد — يتم عرضها بالإنجليزية."
+    "noDutchFallback": "لا توجد ملاحظات بالهولندية لهذا الإصدار بعد — يتم عرضها بالإنجليزية.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "فتح",

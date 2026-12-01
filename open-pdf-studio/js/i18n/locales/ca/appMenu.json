@@ -38,7 +38,8 @@
     "loading": "S'estan carregant les notes...",
     "error": "No s'han pogut carregar les notes de versió",
     "empty": "No hi ha notes de versió noves",
-    "noDutchFallback": "Encara no hi ha notes en neerlandès per a aquesta versió — es mostren en anglès."
+    "noDutchFallback": "Encara no hi ha notes en neerlandès per a aquesta versió — es mostren en anglès.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Obre",

@@ -64,6 +64,7 @@
     "opacity": "不透明度 (%)",
     "fontSize": "フォントサイズ",
     "calloutDefaults": "吹き出しの既定値",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "ハイライトの既定値",
     "color": "色",
     "commentNoteDefaults": "コメント/ノートの既定値",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "楕円の既定値",
     "polygonDefaults": "多角形の既定値",
     "lineWidth": "線幅",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "クラウドの既定値",
     "noFill": "塗りつぶしなし"
   },
@@ -212,6 +214,7 @@
     "autoSelectAfterCreation": "作成後に注釈を自動選択する",
     "deletion": "削除",
     "confirmBeforeDeleting": "注釈を削除する前に確認する",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "ナビゲーション",
     "wheelZoomWithoutCtrl": "マウスホイールでズーム（Ctrl を押さずに）",
     "reverseWheelZoom": "マウスホイールのズーム方向を反転",

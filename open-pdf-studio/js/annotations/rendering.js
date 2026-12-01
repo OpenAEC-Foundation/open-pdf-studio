@@ -1,4 +1,6 @@
 import { syncCloudNote } from './cloud-note.js';
+import { boogRechteWolk, boogVrijeWolk, isWolkVeelhoek, buitenom } from './wolk-boog.js';
+import { veelhoekGrondvorm } from '../pdf/saver/veelhoek-grondvorm.js';
 import { leaderAnchor } from './linked-leaders.js';
 export { pickAnchorSide } from './linked-leaders.js';
 import { drawInk } from './rendering/ink.js';
@@ -121,7 +123,8 @@ function getScheduleThumb(url) {
 // Puff-maat (koorde in pt) voor wolkranden op basis van de /BE-intensiteit:
 // I<=1 = "kleine wolk", anders "grote wolk" (kalibratie op externe editors).
 function cloudPuffSize(annotation) {
-  return (annotation.cloudIntensity !== undefined && annotation.cloudIntensity <= 1) ? 9 : 15;
+  // Een eigen booggrootte (#1334) gaat voor; zie wolk-boog.js.
+  return boogRechteWolk(annotation);
 }
 export { updateQuickAccessButtons, snapToGrid } from './rendering/ui-state.js';
 
@@ -984,8 +987,13 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       // Imported /Polygon annotations carry their real vertices; the
       // regular-N-gon fallback is only for polygons drawn with the shape tool.
       const polyHasPoints = Array.isArray(annotation.points) && annotation.points.length >= 3;
+      // Wolkrand (#1334): de bogen lopen langs de zijden van de veelhoek; de
+      // hoekpunten blijven wat ze zijn.
+      const wolkOmtrek = isWolkVeelhoek(annotation) ? buitenom(veelhoekGrondvorm(annotation)) : null;
       const buildPolyPath = () => {
-        if (polyHasPoints) {
+        if (wolkOmtrek && wolkOmtrek.length >= 3) {
+          buildCloudPolylinePath(ctx, wolkOmtrek, true, boogVrijeWolk(annotation));
+        } else if (polyHasPoints) {
           buildPolygonPointsPath(ctx, annotation.points, annotation.x, annotation.y, annotation.width, annotation.height, annotation.curves);
         } else {
           buildPolygonPath(ctx, annotation.x, annotation.y, annotation.width, annotation.height, annotation.sides || 6);
@@ -1030,20 +1038,23 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       metVulDekking(ctx, vormVulAlfa, () => {
         // Fill if fillColor is set
         if (annotation.fillColor && annotation.fillColor !== 'none' && annotation.fillColor !== null) {
-          buildCloudPath(ctx, annotation.x, annotation.y, annotation.width, annotation.height);
+          buildCloudPath(ctx, annotation.x, annotation.y, annotation.width, annotation.height, cloudPuffSize(annotation));
           ctx.fillStyle = annFill;
           ctx.fill();
         }
 
         // Hatch pattern fill
         if (annotation.hatchPattern && annotation.hatchPattern !== 'none') {
-          buildCloudPath(ctx, annotation.x, annotation.y, annotation.width, annotation.height);
+          buildCloudPath(ctx, annotation.x, annotation.y, annotation.width, annotation.height, cloudPuffSize(annotation));
           applyHatchFill(ctx, annotation);
         }
       });
 
       ctx.strokeStyle = strokeColor;
-      if (annHasStroke) drawCloudShape(ctx, annotation.x, annotation.y, annotation.width, annotation.height);
+      if (annHasStroke) {
+        buildCloudPath(ctx, annotation.x, annotation.y, annotation.width, annotation.height, cloudPuffSize(annotation));
+        ctx.stroke();
+      }
       ctx.restore();
       break;
 
@@ -1051,17 +1062,17 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       if (annotation.points && annotation.points.length >= 2) {
         // Fill if fillColor is set
         if (annotation.fillColor && annotation.fillColor !== 'none' && annotation.fillColor !== null) {
-          buildCloudPolylinePath(ctx, annotation.points, true);
+          buildCloudPolylinePath(ctx, annotation.points, true, boogVrijeWolk(annotation));
           ctx.fillStyle = annFill;
           ctx.fill();
         }
         // Hatch pattern fill
         if (annotation.hatchPattern && annotation.hatchPattern !== 'none') {
-          buildCloudPolylinePath(ctx, annotation.points, true);
+          buildCloudPolylinePath(ctx, annotation.points, true, boogVrijeWolk(annotation));
           applyHatchFill(ctx, annotation);
         }
         ctx.strokeStyle = strokeColor;
-        buildCloudPolylinePath(ctx, annotation.points, true);
+        buildCloudPolylinePath(ctx, annotation.points, true, boogVrijeWolk(annotation));
         ctx.stroke();
       }
       break;

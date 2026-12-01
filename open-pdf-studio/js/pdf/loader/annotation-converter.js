@@ -1259,7 +1259,9 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         // (read from /BE in color-extraction.js) so it still renders as a
         // cloud instead of a plain straight-edged polygon. Square already
         // does this same borderCloudy fallback above.
+        // Een eigen veelhoek met wolkrand (#1334) blijft een veelhoek.
         const polyType = extraColors.opsSubtype === 'cloudPolyline' ? 'cloudPolyline'
+                       : extraColors.opsSubtype === 'polygon' ? 'polygon'
                        : extraColors.opsSubtype === 'cloud' ? 'cloud'
                        : extraColors.borderCloudy ? 'cloud'
                        : 'polygon';
@@ -1311,6 +1313,8 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           lineWidth: extraColors.borderWidth ?? annot.borderStyle?.width ?? 2,
           borderStyle: mapBorderStyle(annot, extraColors),
           ...(extraColors.cloudIntensity !== undefined ? { cloudIntensity: extraColors.cloudIntensity } : {}),
+          ...(polyType === 'polygon' && extraColors.borderCloudy ? { borderEffect: 'cloudy' } : {}),
+          ...(extraColors.opsCloudArc ? { cloudArcSize: extraColors.opsCloudArc } : {}),
           ...(polyRotatie ? { rotation: polyRotatie } : {}),
         };
         Object.assign(polyProps, randloosUitExtra(extraColors)); // zonder rand (#431)

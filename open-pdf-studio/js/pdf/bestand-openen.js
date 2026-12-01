@@ -92,6 +92,19 @@ export function alleenLezenMelding(reden, naam, t) {
   return `${t(`openFile.readOnly.${r}`, { name: naam })}\n\n${t('openFile.readOnly.saveAs')}`;
 }
 
+/** De voorkeur waarmee de melding uit kan (#1317). */
+export const ALLEEN_LEZEN_VOORKEUR = 'showReadOnlyNotice';
+
+/**
+ * Moet de melding getoond worden? Standaard wel; wie hem met "niet meer
+ * tonen" heeft uitgezet (bijlagen uit een mailprogramma zijn elke keer
+ * alleen-lezen), krijgt hem niet meer. Opslaan gaat dan nog steeds naar
+ * Opslaan als.
+ */
+export function toonAlleenLezenMelding(voorkeuren) {
+  return voorkeuren?.[ALLEEN_LEZEN_VOORKEUR] !== false;
+}
+
 /** Een fout die de melding al bevat; `openFout` houdt de gegevens vast. */
 export class OpenBestandFout extends Error {
   constructor(openFout, melding) {

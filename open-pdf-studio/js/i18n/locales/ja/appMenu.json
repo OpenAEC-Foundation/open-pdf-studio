@@ -38,7 +38,8 @@
     "loading": "ノートを読み込み中...",
     "error": "リリースノートを読み込めませんでした",
     "empty": "新しいリリースノートはありません",
-    "noDutchFallback": "このリリースにはまだオランダ語のノートがありません。英語で表示しています。"
+    "noDutchFallback": "このリリースにはまだオランダ語のノートがありません。英語で表示しています。",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "開く",

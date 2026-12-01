@@ -26,6 +26,8 @@ export const SHORTCUT_PRESETS = Object.freeze([
       'file.close': ['Ctrl+F4'],
       'panels.annotationsList': ['Alt+L'],
       'panels.properties': ['Alt+P'],
+      // Fit the frame of a text box or callout to its text (#1328).
+      'ribbon:#arr-fit-text-box': ['Alt+Z'],
       'ribbon:#dr-arrow': ['A'],
       'ribbon:#dr-cloud': ['C'],
       'ribbon:#dr-count': ['Alt+Shift+C'],

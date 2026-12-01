@@ -63,6 +63,7 @@
     "opacity": "Opacitet (%)",
     "fontSize": "Teckenstorlek",
     "calloutDefaults": "Standardvärden för pratbubbla",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Standardvärden för markering",
     "color": "Färg",
     "commentNoteDefaults": "Standardvärden för kommentar/anteckning",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "Standardvärden för ellips",
     "polygonDefaults": "Standardvärden för polygon",
     "lineWidth": "Linjebredd",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Standardvärden för moln",
     "noFill": "Ingen fyllning"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "Välj anteckning automatiskt efter skapande",
     "deletion": "Borttagning",
     "confirmBeforeDeleting": "Bekräfta innan anteckningar raderas",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Fäst mot PDF-ritningsinnehåll",
     "moveInference": "Hjälplinjer vid flytt (G / mv)",
     "moveInferenceTracking": "Spårningslinjer (justera mot punkter i annan geometri)",

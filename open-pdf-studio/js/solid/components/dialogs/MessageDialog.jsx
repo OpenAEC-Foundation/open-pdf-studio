@@ -1,11 +1,22 @@
-import { Show } from 'solid-js';
+import { Show, createSignal } from 'solid-js';
 import Dialog from '../Dialog.jsx';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
+import { state } from '../../../core/state.js';
+import { savePreferences } from '../../../core/preferences.js';
 
 export default function MessageDialog(props) {
   const { t } = useTranslation('common');
-  const close = () => closeDialog('message');
+  // "Niet meer tonen" (#1317): alleen bij een melding met een voorkeur.
+  const [nietMeer, setNietMeer] = createSignal(false);
+  const close = () => {
+    const sleutel = props.data?.preferenceKey;
+    if (sleutel && nietMeer()) {
+      state.preferences[sleutel] = false;
+      savePreferences();
+    }
+    closeDialog('message');
+  };
 
   const footer = (
     <div class="message-dialog-footer">
@@ -34,6 +45,12 @@ export default function MessageDialog(props) {
             value={props.data.address}
             onFocus={(e) => e.currentTarget.select()}
           />
+        </Show>
+        <Show when={props.data?.preferenceKey}>
+          <label class="message-dialog-dont-show">
+            <input type="checkbox" id="message-dont-show" checked={nietMeer()} onChange={(e) => setNietMeer(e.currentTarget.checked)} />
+            <span>{t('dontShowAgain')}</span>
+          </label>
         </Show>
       </div>
     </Dialog>

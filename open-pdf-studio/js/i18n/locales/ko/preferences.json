@@ -64,6 +64,7 @@
     "opacity": "불투명도 (%)",
     "fontSize": "글꼴 크기",
     "calloutDefaults": "설명선 기본값",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "하이라이트 기본값",
     "color": "색상",
     "commentNoteDefaults": "댓글/메모 기본값",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "타원 기본값",
     "polygonDefaults": "다각형 기본값",
     "lineWidth": "선 너비",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "구름 기본값",
     "noFill": "채우기 없음"
   },
@@ -212,6 +214,7 @@
     "autoSelectAfterCreation": "생성 후 주석 자동 선택",
     "deletion": "삭제",
     "confirmBeforeDeleting": "주석 삭제 전 확인",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "탐색",
     "wheelZoomWithoutCtrl": "마우스 휠로 확대/축소(Ctrl 키 없이)",
     "reverseWheelZoom": "마우스 휠 확대/축소 방향 반전",

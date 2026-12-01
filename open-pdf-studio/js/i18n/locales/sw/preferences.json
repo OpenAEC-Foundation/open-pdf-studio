@@ -63,6 +63,7 @@
     "opacity": "Uwazi (%)",
     "fontSize": "Ukubwa wa Herufi",
     "calloutDefaults": "Chaguo-msingi za Tangazo",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Chaguo-msingi za Kuangaza",
     "color": "Rangi",
     "commentNoteDefaults": "Chaguo-msingi za Maoni/Ujumbe",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "Chaguo-msingi za Duaradufu",
     "polygonDefaults": "Chaguo-msingi za Poligoni",
     "lineWidth": "Upana wa Mstari",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Chaguo-msingi za Wingu",
     "noFill": "Bila Kujaza"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "Chagua maoni kiotomatiki baada ya kuunda",
     "deletion": "Ufutaji",
     "confirmBeforeDeleting": "Thibitisha kabla ya kufuta maoni",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Pachika kwenye Maudhui ya Mchoro wa PDF",
     "moveInference": "Mistari ya makisio wakati wa kusogeza (G / mv)",
     "moveInferenceTracking": "Mistari ya ufuatiliaji (panga na pointi za jiometri nyingine)",

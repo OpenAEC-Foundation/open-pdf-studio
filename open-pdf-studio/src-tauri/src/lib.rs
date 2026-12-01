@@ -89,6 +89,9 @@ mod annotation_clipboard;
 pub mod startup_diagnostics;
 mod startup_visibility;
 mod startup_window;
+// Het hoofdvenster in code, zodat het window.open() kan beantwoorden (#1331).
+#[cfg(desktop)]
+mod hoofdvenster;
 // Vensterstand onthouden tussen sessies (#1025, #1126).
 #[cfg(desktop)]
 mod venstertoestand;
@@ -3605,6 +3608,14 @@ pub fn run(opts: StartupOpts) {
     draagbaar::pas_context_aan(&mut context);
     #[cfg(desktop)]
     startup_window::prepare(&mut context);
+    // The main window is made in `setup` (hoofdvenster.rs) so it can answer
+    // window.open() requests (#1331), not by the framework from the config file.
+    #[cfg(desktop)]
+    for venster in &mut context.config_mut().app.windows {
+        if venster.label == "main" {
+            venster.create = false;
+        }
+    }
     if let Some(browser_args) = &headless_browser_args {
         headless::pas_context_aan(&mut context, browser_args);
     }
@@ -3625,6 +3636,10 @@ pub fn run(opts: StartupOpts) {
 
     builder
         .setup(move |app| {
+            // First: the main window, with its new-window handler (#1331).
+            #[cfg(desktop)]
+            hoofdvenster::maak(app.handle())?;
+
             // Set before any detached process is launched: children inherit the
             // private loopback endpoint. No document data is put in the environment.
             let clipboard = match (

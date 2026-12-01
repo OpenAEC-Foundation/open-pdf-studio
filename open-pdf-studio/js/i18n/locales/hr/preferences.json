@@ -63,6 +63,7 @@
     "opacity": "Prozirnost (%)",
     "fontSize": "Veličina fonta",
     "calloutDefaults": "Zadane postavke oblačića",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Zadane postavke isticanja",
     "color": "Boja",
     "commentNoteDefaults": "Zadane postavke komentara/bilješki",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "Zadane postavke elipse",
     "polygonDefaults": "Zadane postavke poligona",
     "lineWidth": "Širina linije",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Zadane postavke oblaka",
     "noFill": "Bez ispune"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "Automatski odaberi oznaku nakon stvaranja",
     "deletion": "Brisanje",
     "confirmBeforeDeleting": "Potvrdi prije brisanja oznaka",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Privlačenje na sadržaj PDF crteža",
     "moveInference": "Pomoćne linije pri pomicanju (G / mv)",
     "moveInferenceTracking": "Linije praćenja (poravnanje s točkama druge geometrije)",

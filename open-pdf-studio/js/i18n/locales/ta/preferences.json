@@ -63,6 +63,7 @@
     "opacity": "ஒளிபுகாமை (%)",
     "fontSize": "எழுத்துரு அளவு",
     "calloutDefaults": "அழைப்புக்குறிப்பு இயல்புநிலைகள்",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "முன்னிலைப்படுத்தல் இயல்புநிலைகள்",
     "color": "நிறம்",
     "commentNoteDefaults": "கருத்துரை/குறிப்பு இயல்புநிலைகள்",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "நீள்வட்ட இயல்புநிலைகள்",
     "polygonDefaults": "பலகோண இயல்புநிலைகள்",
     "lineWidth": "கோட்டு அகலம்",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "மேக இயல்புநிலைகள்",
     "noFill": "நிரப்பு இல்லை"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "உருவாக்கிய பின் குறிப்புரையைத் தானாகத் தேர்வுசெய்",
     "deletion": "நீக்கம்",
     "confirmBeforeDeleting": "குறிப்புரைகளை நீக்கும் முன் உறுதிப்படுத்து",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "PDF வரைபட உள்ளடக்கத்திற்குப் பொருத்து",
     "moveInference": "நகர்த்தும்போது வழிகாட்டிக் கோடுகள் (G / mv)",
     "moveInferenceTracking": "கண்காணிப்புக் கோடுகள் (பிற வடிவியல் புள்ளிகளுடன் சீரமைத்தல்)",

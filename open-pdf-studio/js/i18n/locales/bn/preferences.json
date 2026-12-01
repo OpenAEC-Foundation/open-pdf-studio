@@ -63,6 +63,7 @@
     "opacity": "অস্বচ্ছতা (%)",
     "fontSize": "ফন্ট আকার",
     "calloutDefaults": "কলআউট ডিফল্ট",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "হাইলাইট ডিফল্ট",
     "color": "রঙ",
     "commentNoteDefaults": "মন্তব্য/নোট ডিফল্ট",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "উপবৃত্ত ডিফল্ট",
     "polygonDefaults": "বহুভুজ ডিফল্ট",
     "lineWidth": "রেখার প্রস্থ",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "মেঘ ডিফল্ট",
     "noFill": "ভরাট নেই"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "তৈরির পরে স্বয়ংক্রিয়ভাবে টীকা নির্বাচন করুন",
     "deletion": "মুছে ফেলা",
     "confirmBeforeDeleting": "টীকা মুছে ফেলার আগে নিশ্চিত করুন",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "PDF অঙ্কনের বিষয়বস্তুতে স্ন্যাপ করুন",
     "moveInference": "সরানোর সময় সহায়ক রেখা (G / mv)",
     "moveInferenceTracking": "ট্র্যাকিং রেখা (অন্য জ্যামিতির বিন্দুর সাথে সারিবদ্ধ)",

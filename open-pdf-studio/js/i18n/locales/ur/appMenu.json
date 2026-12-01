@@ -38,7 +38,8 @@
     "loading": "نوٹس لوڈ ہو رہے ہیں...",
     "error": "ریلیز نوٹس لوڈ نہیں ہو سکے",
     "empty": "کوئی نئے ریلیز نوٹس نہیں",
-    "noDutchFallback": "اس ریلیز کے لیے ابھی ڈچ نوٹس نہیں ہیں — انگریزی دکھائی جا رہی ہے۔"
+    "noDutchFallback": "اس ریلیز کے لیے ابھی ڈچ نوٹس نہیں ہیں — انگریزی دکھائی جا رہی ہے۔",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "کھولیں",

@@ -64,6 +64,7 @@
     "opacity": "Krycie (%)",
     "fontSize": "Rozmiar czcionki",
     "calloutDefaults": "Ustawienia domyślne dymka",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Ustawienia domyślne podkreślenia",
     "color": "Kolor",
     "commentNoteDefaults": "Ustawienia domyślne komentarzy/notatek",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "Ustawienia domyślne elipsy",
     "polygonDefaults": "Ustawienia domyślne wielokąta",
     "lineWidth": "Grubość linii",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Ustawienia domyślne chmurki",
     "noFill": "Bez wypełnienia"
   },
@@ -212,6 +214,7 @@
     "autoSelectAfterCreation": "Automatycznie zaznacz adnotację po utworzeniu",
     "deletion": "Usuwanie",
     "confirmBeforeDeleting": "Potwierdzenie przed usunięciem adnotacji",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "navigation": "Nawigacja",
     "wheelZoomWithoutCtrl": "Powiększaj kółkiem myszy (bez przytrzymywania Ctrl)",
     "reverseWheelZoom": "Odwróć kierunek powiększania kółkiem myszy",

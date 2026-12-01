@@ -854,6 +854,13 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
         if (bbRect && bbRect.length === 4) colors.bbRect = bbRect;
       }
 
+      // Eigen booggrootte van een wolkrand (#1334).
+      const opsWolkBoogRaw = annotDict.get(PDFName.of('OPS_CloudArc'));
+      if (opsWolkBoogRaw) {
+        const wb = pdfNum(context.lookup(opsWolkBoogRaw) || opsWolkBoogRaw);
+        if (wb !== null && wb > 0) colors.opsCloudArc = wb;
+      }
+
       const opsArRaw = annotDict.get(PDFName.of('OPS_ArcRadius'));
       if (opsArRaw) {
         const ar = pdfNum(context.lookup(opsArRaw) || opsArRaw);

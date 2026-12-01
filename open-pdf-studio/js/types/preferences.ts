@@ -76,6 +76,7 @@ export interface Preferences {
   textboxBorderStyle: string;
   textboxOpacity: number;
   textboxFontSize: number;
+  textboxAutoFit: boolean;
   textboxFontFamily?: string;
   textboxTextColor?: string;
   textboxFontBold?: boolean;
@@ -162,6 +163,7 @@ export interface Preferences {
   cloudFillNone: boolean;
   cloudStrokeColor: string;
   cloudLineWidth: number;
+  cloudArcSize: number;
   cloudBorderStyle: string;
   cloudOpacity: number;
 
@@ -250,6 +252,7 @@ export interface Preferences {
   // Behavior
   autoSelectAfterCreate: boolean;
   confirmBeforeDelete: boolean;
+  showReadOnlyNotice: boolean;
   wheelZoomWithoutCtrl: boolean;
   reverseWheelZoom: boolean;
   middleDoubleClickFit: boolean;

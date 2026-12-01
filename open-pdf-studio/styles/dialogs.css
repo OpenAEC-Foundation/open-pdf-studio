@@ -7273,3 +7273,18 @@ select.ste-field { padding: 2px 4px; cursor: pointer; }
 .coord-origin-values { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
 .coord-origin-values > span { flex: 1 0 100%; }
 .coord-origin-values input { width: 90px; }
+
+/* "Don't show this again" in a message (#1317). */
+.message-dialog-dont-show {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--theme-text-secondary);
+  user-select: none;
+}
+
+.message-dialog-dont-show input {
+  margin: 0;
+}

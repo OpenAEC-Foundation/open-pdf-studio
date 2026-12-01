@@ -63,6 +63,7 @@
     "opacity": "Непрозрачность (%)",
     "fontSize": "Размер шрифта",
     "calloutDefaults": "Настройки выноски по умолчанию",
+    "textboxAutoFit": "Fit the frame to the text after typing (text boxes and callouts)",
     "highlightDefaults": "Настройки выделения по умолчанию",
     "color": "Цвет",
     "commentNoteDefaults": "Настройки комментария/заметки по умолчанию",
@@ -159,6 +160,7 @@
     "ellipseDefaults": "Настройки эллипса по умолчанию",
     "polygonDefaults": "Настройки многоугольника по умолчанию",
     "lineWidth": "Толщина линии",
+    "cloudArcSize": "Arc size (0 = standard)",
     "cloudDefaults": "Настройки облака по умолчанию",
     "noFill": "Без заливки"
   },
@@ -206,6 +208,7 @@
     "autoSelectAfterCreation": "Автоматически выделять аннотацию после создания",
     "deletion": "Удаление",
     "confirmBeforeDeleting": "Подтверждать перед удалением аннотаций",
+    "showReadOnlyNotice": "Tell me when a file is opened read-only",
     "snapToPdfContent": "Привязка к содержимому PDF-чертежа",
     "moveInference": "Подсказки при перемещении (G / mv)",
     "moveInferenceTracking": "Линии отслеживания (выравнивание по точкам другой геометрии)",
