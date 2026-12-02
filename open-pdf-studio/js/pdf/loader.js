@@ -9,7 +9,7 @@ import { createTab, closeTab, updateWindowTitle, markDocumentModified } from '..
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorkerUrl from 'virtual:opds-pdfjs-worker-url';
 import { isTauri, isMobile, heeftRustRenderer, readBinaryFile, openFileDialog, lockFile, unlockFile, leesHostPad, invoke } from '../core/platform.js';
-import { leesDocument, vergrendelDocument, OpenBestandFout, alleenLezenMelding, toonAlleenLezenMelding, ALLEEN_LEZEN_VOORKEUR } from './bestand-openen.js';
+import { leesDocument, vergrendelDocument, OpenBestandFout } from './bestand-openen.js';
 import { PDFDocument } from 'pdf-lib';
 import { resetAnnotationStorage } from './form-layer.js';
 import { addRecentFile, getRecentFiles } from '../mobile/recent-files.js';
@@ -578,13 +578,9 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
       const zichtbaarPad = bronPad(doc);
       doc.fileName = (zichtbaarPad && bestandsnaamUitPad(zichtbaarPad)) || 'Untitled';
     }
-    // Alleen-lezen geopend (#1005): dat meteen zeggen, met de uitweg.
-    // Met "niet meer tonen" (#1317) blijft de melding weg; de instelling staat
-    // bij Voorkeuren > Gedrag.
-    if (doc.bestandAlleenLezen && isActive() && toonAlleenLezenMelding(state.preferences)) {
-      showMessage(alleenLezenMelding(doc.bestandAlleenLezen.reden, doc.fileName, (k, o) => i18next.t(k, o)),
-        i18next.t('openFile.readOnly.title'), { preferenceKey: ALLEEN_LEZEN_VOORKEUR });
-    }
+    // Alleen-lezen geopend (#1005): dat zegt de infobalk boven het document
+    // (AlleenLezenBar, #1346), geen venster dat weggeklikt moet worden. Met
+    // "niet meer tonen" (#1317) blijft ook de balk weg.
 
     // Reset annotation state (per-document)
     doc.annotations = [];

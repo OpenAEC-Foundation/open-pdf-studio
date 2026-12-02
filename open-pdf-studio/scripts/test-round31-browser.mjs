@@ -1,7 +1,9 @@
 // Round 31 in the real app:
 //  - the status bar has 100%, fit page and fit width (#1311);
 //  - with "the wheel zooms" on, Ctrl+wheel scrolls; a pinch (Ctrl without the
-//    key held) still zooms; "automatic" zooms on a drawing (#1313, #1337, #1338).
+//    key held) still zooms; "automatic" zooms on a drawing (#1313, #1337, #1338);
+//  - a text box and a callout take a cloud border (#1342);
+//  - a file opened read-only shows a bar, not a window (#1346).
 //   node scripts/test-round31-browser.mjs
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -228,6 +230,75 @@ try {
     `on, with Ctrl: from the centre (${JSON.stringify(hoek.ctrl)})`);
   assert.deepEqual(hoek.zijde, { x: 100, y: 100, w: 260, h: 100 }, 'side handles stretch as before');
 
+  // ── A cloud border on a text box and a callout (#1342) ──
+  await naarTab('tekst.pdf');
+  await page.waitForTimeout(300);
+  const tekstwolk = (id) => page.evaluate(async (id) => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const a = getActiveDocument().annotations.find((x) => x.id === id);
+    return a ? { effect: a.borderEffect || null, boog: a.cloudArcSize ?? null, w: a.width, h: a.height } : null;
+  }, id);
+  const kies = (id, type) => page.evaluate(async ({ id, type }) => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { createAnnotation } = await import('/js/annotations/factory.js');
+    const { showProperties } = await import('/js/ui/panels/properties-panel.js');
+    const { redrawAnnotations } = await import('/js/annotations/rendering.js');
+    const doc = getActiveDocument();
+    doc.annotations.push(createAnnotation({
+      id, type, page: 1, x: 100, y: 200, width: 180, height: 60, text: 'Check', fontSize: 12,
+      strokeColor: '#ff0000', color: '#ff0000', textColor: '#000000', lineWidth: 1,
+      ...(type === 'callout' ? { arrowX: 60, arrowY: 330, kneeX: 80, kneeY: 280, armOriginX: 100, armOriginY: 230 } : {}),
+    }));
+    const ann = doc.annotations.find((x) => x.id === id);
+    doc.selectedAnnotation = ann;
+    doc.selectedAnnotations = [ann];
+    showProperties(ann);
+    redrawAnnotations();
+  }, { id, type });
+  for (const [id, type] of [['wolk-tekstvak', 'textbox'], ['wolk-callout', 'callout']]) {
+    await kies(id, type);
+    await page.waitForSelector('#prop-border-effect');
+    await page.selectOption('#prop-border-effect', 'cloudy');
+    await page.waitForSelector('#prop-cloud-arc');
+    await page.waitForTimeout(200);
+    assert.equal(await page.inputValue('#prop-cloud-arc'), '15', `${type}: the arc size of a rectangular cloud is shown`);
+    await page.fill('#prop-cloud-arc', '24');
+    await page.locator('#prop-cloud-arc').blur();
+    await page.waitForTimeout(200);
+    let w = await tekstwolk(id);
+    assert.deepEqual(w, { effect: 'cloudy', boog: 24, w: 180, h: 60 }, `${type}: cloud border on, the box unchanged`);
+    await page.selectOption('#prop-border-effect', 'none');
+    await page.waitForTimeout(200);
+    w = await tekstwolk(id);
+    assert.equal(w.effect, null, `${type}: and off again`);
+  }
+
+  // ── Opened read-only: a bar above the document, no window (#1346) ──
+  const balk = await page.evaluate(async () => {
+    const { state, getActiveDocument } = await import('/js/core/state.ts');
+    state.preferences.showReadOnlyNotice = true;
+    const d = getActiveDocument();
+    d.bestandAlleenLezen = { reden: 'kenmerk' };
+    for (let i = 0; i < 30 && !document.querySelector('.alleen-lezen-bar'); i++) await new Promise((r) => setTimeout(r, 50));
+    const tekst = document.querySelector('.alleen-lezen-bar')?.textContent || '';
+    const venster = !!document.querySelector('.message-dialog, [data-dialog="message"]');
+    document.querySelector('.alleen-lezen-bar .pdfa-bar-close')?.click();
+    await new Promise((r) => setTimeout(r, 100));
+    const naKruisje = !!document.querySelector('.alleen-lezen-bar');
+    d._alleenLezenBalkVerborgen = false;
+    state.preferences.showReadOnlyNotice = false;
+    await new Promise((r) => setTimeout(r, 100));
+    const naVoorkeur = !!document.querySelector('.alleen-lezen-bar');
+    state.preferences.showReadOnlyNotice = true;
+    d.bestandAlleenLezen = null;
+    return { tekst, venster, naKruisje, naVoorkeur };
+  });
+  assert.match(balk.tekst, /tekst\.pdf/, `the bar names the file (${balk.tekst})`);
+  assert.match(balk.tekst, /Save As|Opslaan als/, 'and the way out');
+  assert.equal(balk.venster, false, 'no message window');
+  assert.equal(balk.naKruisje, false, 'the cross hides the bar for this tab');
+  assert.equal(balk.naVoorkeur, false, 'switched off in the preferences: no bar');
+
   // The preference is a choice of three.
   const keuzes = await page.evaluate(async () => {
     const { openDialog } = await import('/js/solid/stores/dialogStore.js');
@@ -243,7 +314,7 @@ try {
   assert.deepEqual(keuzes, ['scroll', 'zoom', 'auto'], 'the wheel preference offers scroll, zoom and automatic');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
-  console.log('PASS: status bar 100%/fit page/fit width; Ctrl turns the wheel round, a pinch zooms, automatic zooms on a drawing and scrolls a text document; previous and next view; a spline is a curved polyline; corner handles keep the ratio with the preference on');
+  console.log('PASS: status bar 100%/fit page/fit width; Ctrl turns the wheel round, a pinch zooms, automatic zooms on a drawing and scrolls a text document; previous and next view; a spline is a curved polyline; corner handles keep the ratio with the preference on; a cloud border on a text box and a callout; the read-only bar');
 } finally {
   await browser?.close();
   await server.close();

@@ -181,13 +181,19 @@ test('the read-only notice shows by default and stays away once switched off', a
   assert.equal(toonAlleenLezenMelding({ showReadOnlyNotice: false }), false);
 });
 
-test('the loader asks before showing the notice and offers the checkbox', async () => {
+// The notice is a bar above the document, not a window to click away (#1346).
+test('the read-only notice is a bar, with the reason and Save As on one line', async () => {
   const { readFileSync } = await import('node:fs');
+  const { alleenLezenBalkTekst } = await import('./bestand-openen.js');
+  const regel = alleenLezenBalkTekst('kenmerk', 'a.pdf', t);
+  assert.ok(regel.includes('a.pdf') && regel.includes('Save As') && !regel.includes('\n'), regel);
   const lader = readFileSync(new URL('./loader.js', import.meta.url), 'utf8');
-  const k = lader.indexOf("i18next.t('openFile.readOnly.title')");
-  const stuk = lader.slice(k - 500, k + 200);
-  assert.match(stuk, /toonAlleenLezenMelding\(state\.preferences\)/);
-  assert.match(stuk, /preferenceKey: ALLEEN_LEZEN_VOORKEUR/);
+  assert.doesNotMatch(lader, /openFile\.readOnly\.title/, 'no message window on opening');
+  const balk = readFileSync(new URL('../solid/components/AlleenLezenBar.jsx', import.meta.url), 'utf8');
+  assert.match(balk, /toonAlleenLezenMelding\(state\.preferences\)/);
+  assert.match(balk, /state\.preferences\[ALLEEN_LEZEN_VOORKEUR\] = false/);
+  const app = readFileSync(new URL('../solid/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /<AlleenLezenBar \/>/);
   const standaard = readFileSync(new URL('../core/constants.ts', import.meta.url), 'utf8');
   assert.match(standaard, /showReadOnlyNotice: true/);
 });
