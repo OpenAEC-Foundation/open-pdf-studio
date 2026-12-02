@@ -19,6 +19,10 @@ use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 /// it alone (see `venstertoestand::herstel_plugin`).
 pub const POPUP_LABEL: &str = "extensie-venster";
 
+/// Smallest size of the pop-up when it is made smaller by its edges (#1343).
+pub const POPUP_MIN_BREEDTE: f64 = 200.0;
+pub const POPUP_MIN_HOOGTE: f64 = 150.0;
+
 /// Build the main window from its configuration entry, with the new-window
 /// handler. Call first in `setup`.
 pub fn maak(app: &tauri::AppHandle) -> tauri::Result<()> {
@@ -45,6 +49,11 @@ pub fn maak(app: &tauri::AppHandle) -> tauri::Result<()> {
                 // moves the window by it.
                 .decorations(false)
                 .shadow(true)
+                // Resizable by its edges (#1343): without a title bar the
+                // runtime puts a resize border round an undecorated window
+                // only when it is resizable. Not too small to find the edges.
+                .resizable(true)
+                .min_inner_size(POPUP_MIN_BREEDTE, POPUP_MIN_HOOGTE)
                 .build()
             {
                 Ok(window) => NewWindowResponse::Create { window },

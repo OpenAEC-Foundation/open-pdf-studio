@@ -38,3 +38,8 @@ test('only one blank pop-up is allowed, and it is built from the configuration o
 test('the pop-up keeps no remembered size or position', () => {
   assert.match(toestand, /\.with_denylist\(&\[crate::hoofdvenster::POPUP_LABEL\]\)/);
 });
+
+test('the pop-up can be resized by its edges, down to a minimum size (#1343)', () => {
+  assert.match(venster, /\.resizable\(true\)/);
+  assert.match(venster, /\.min_inner_size\(POPUP_MIN_BREEDTE, POPUP_MIN_HOOGTE\)/);
+});

@@ -24,6 +24,8 @@ Anything else returns `null`, so check the result.
 
 - A window without a title bar. The panel inside draws its own bar and moves
   the window by it.
+- It can be made larger and smaller by its edges and corners, down to
+  200 × 150 pixels.
 - The pop-up shares the page context of the window that opened it. A DOM node
   moved into it keeps its event handlers and its state.
 - Its size and position are not remembered between sessions.
