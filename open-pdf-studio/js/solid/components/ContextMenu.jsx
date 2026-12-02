@@ -19,6 +19,7 @@ import {
 } from '../data/contextMenuIcons.js';
 
 import { state, getActiveDocument, clearSelection, isSelected } from '../../core/state.js';
+import { markeerKleur } from '../../text/tekst-markeren.js';
 import { showProperties, hideProperties } from '../../ui/panels/properties-panel.js';
 import { selecteerRuimteVanTag } from '../../plattegrond/ruimte-selectie.js';
 import { redrawAnnotations, redrawContinuous } from '../../annotations/rendering.js';
@@ -1446,7 +1447,7 @@ function TextSelectionMenuContent() {
       <Separator />
 
       <MenuItem label={t('textSelection.highlightSelection')} onClick={() => {
-        createTextMarkupAnnotation('textHighlight', '#FFFF00', 0.3);
+        createTextMarkupAnnotation('textHighlight', markeerKleur(state.preferences), 0.3);
         clearTextSelection();
       }} />
       <MenuItem label={t('textSelection.strikethroughSelection')} onClick={() => {

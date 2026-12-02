@@ -1,4 +1,4 @@
-import { lijnkleurUitAp } from './ap-lijnkleur.js';
+import { lijnkleurUitAp, vulkleurUitAp } from './ap-lijnkleur.js';
 import { isGeometricLineStyle } from '../../annotations/geometric-line-styles.js';
 import { parseEditorDom } from '../../text/editor-dom-parse.js';
 import { PDFName, PDFDict, PDFArray, PDFHexString, PDFString, PDFRef } from 'pdf-lib';
@@ -1875,6 +1875,13 @@ const result = {};
                   }
 
                   if (lijnkleur) colors.apStrokeColor = lijnkleur;
+                }
+
+                // Achtergrond die alleen in de appearance staat (#1348): een
+                // tekstvak zonder /C waarvan de appearance wel een vak vult.
+                if (!colors.cColor) {
+                  const vulkleur = vulkleurUitAp(content);
+                  if (vulkleur) colors.apFillColor = vulkleur;
                 }
               }
             }

@@ -1511,7 +1511,10 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       // annot.backgroundColor — pdf.js reports a default WHITE there, which
       // would turn a transparent textbox into an opaque white box that hides
       // whatever is behind it. No /C ⇒ no fill (transparent).
-      const bgColor = extraColors.cColor || null;
+      // No /C, but the appearance of ANOTHER program fills its box (#1348):
+      // that is the background every other viewer shows. Not for our own
+      // files (/OPS_Rotation): those write /C whenever there is a fill.
+      const bgColor = extraColors.cColor || (!extraColors.opsRotationKey ? extraColors.apFillColor : null) || null;
 
       // Randstijl zoals bij de andere vormen: het streeppatroon /BS /D
       // onderscheidt gestippeld ([2 4]) van gestreept ([3 4]); alleen /S /D

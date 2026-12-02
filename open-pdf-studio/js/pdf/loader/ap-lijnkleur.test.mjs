@@ -38,3 +38,24 @@ test('the loader reads the border colour through this function', () => {
   const bron = fs.readFileSync(new URL('./color-extraction.js', import.meta.url), 'utf8');
   assert.match(bron, /lijnkleurUitAp\(/);
 });
+
+// The background a text box only has in its appearance (#1348).
+test('the fill colour of the box an appearance paints', async () => {
+  const { vulkleurUitAp } = await import('./ap-lijnkleur.js');
+  assert.equal(vulkleurUitAp('1 1 0 rg 0 0 200 30 re f BT 1 0 1 rg (x) Tj ET'), '#ffff00');
+  assert.equal(vulkleurUitAp('q 1 1 0 rg 1 0 0 RG 0 0 200 30 re\nB Q'), '#ffff00', 'fill and stroke');
+  assert.equal(vulkleurUitAp('/Cs1 cs 1 1 0 scn 0 0 200 30 re f*'), '#ffff00');
+  assert.equal(vulkleurUitAp('0 0 1 0 k 0 0 200 30 re h f'), '#ffff00', 'CMYK, closed path');
+  assert.equal(vulkleurUitAp('0.5 g 0 0 200 30 re f'), '#808080');
+});
+
+test('text, arrowheads, thin bars and unfilled boxes give no fill colour', async () => {
+  const { vulkleurUitAp } = await import('./ap-lijnkleur.js');
+  assert.equal(vulkleurUitAp('1 0 0 RG 0 0 200 30 re S BT 1 0 1 rg (x) Tj ET'), null, 'only stroked');
+  assert.equal(vulkleurUitAp('1 0 0 rg 10 10 m 20 20 l 10 20 l h f 0 0 200 30 re S'), null, 'a filled arrowhead is not the box');
+  assert.equal(vulkleurUitAp('0 0 0 rg 10 5 80 0.6 re f'), null, 'an underline drawn as a bar');
+  assert.equal(vulkleurUitAp('0 0 200 30 re W n BT 0 0 0 rg (x) Tj ET'), null, 'a clip');
+  assert.equal(vulkleurUitAp('0 0 200 30 re f'), null, 'no colour set');
+  assert.equal(vulkleurUitAp(''), null);
+  assert.equal(vulkleurUitAp(undefined), null);
+});

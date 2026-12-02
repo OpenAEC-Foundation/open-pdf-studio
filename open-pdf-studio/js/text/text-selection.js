@@ -4,7 +4,7 @@ import { applyBandRestriction, clearBandRestriction } from './selection-guard.js
 import { weergaveRectNaarPagina, clientNaarPagina } from '../pdf/weergave-ruimte.js';
 import { selectionTextDir } from './leesrichting.js';
 import {
-  MEERKLIK_MS, lijnRaaktRect, aaneengeslotenReeksen, woordGrenzen, dichtsteLetter, labelBereik, quadLangsTekst,
+  MEERKLIK_MS, lijnRaaktRect, aaneengeslotenReeksen, woordGrenzen, dichtsteLetter, labelBereik, quadLangsTekst, markeerKleur,
 } from './tekst-markeren.js';
 import { isSchuin, markeringUitQuads } from '../annotations/markering-quads.js';
 
@@ -371,7 +371,7 @@ async function markeerBereiken(bereiken) {
       try { schuin = schuineMarkering(bereik); } catch { schuin = null; }
       sel.removeAllRanges();
       sel.addRange(bereik);
-      createTextMarkupAnnotation('textHighlight', '#FFFF00', 0.3, schuin, { select: false, redraw: false });
+      createTextMarkupAnnotation('textHighlight', markeerKleur(state.preferences), 0.3, schuin, { select: false, redraw: false });
     }
   } finally {
     undo.endUndoTransaction();
