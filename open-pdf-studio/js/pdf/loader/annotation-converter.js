@@ -31,7 +31,7 @@ import { ensureSysteemType, getSysteemTypeById } from '../../annotations/systeem
 import { computeTextboxContentHeight } from '../../annotations/rendering/shapes.js';
 import { pasRegelafstandAanDoos } from '../../annotations/rendering/textbox-layout.js';
 import { maatVanGedraaideVorm } from './gedraaide-vorm-maat.js';
-import { tekstvakRotatie, tekstvakMaat } from './tekstvak-rotatie.js';
+import { tekstvakRotatie, tekstvakMaat, rectBinnenRd } from './tekstvak-rotatie.js';
 import { onzichtbaarVlakUitExtra, randloosUitExtra } from './geen-rand.js';
 import { opmerkingUitAnnot, zonderDubbeleOpmerking } from './annotatie-opmerking.js';
 import { zetLaagUitBestand } from './annotatie-laag.js';
@@ -1540,9 +1540,12 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
 
       // Rotation-aware viewport rect — its width/height already account for the
       // page /Rotate (they SWAP vs the raw PDF Rect on 90/270 pages).
-      const ftRectVp = convertRect(annot.rect);
+      // Wolkrand (#1342): de /Rect van een tekstvak bevat ook de bogen; /RD
+      // zegt hoeveel, het vak ligt daarbinnen (een callout leest /RD hieronder).
+      const ftRect = !isCallout && extraColors.borderCloudy ? rectBinnenRd(annot.rect, extraColors.rectDiff) : annot.rect;
+      const ftRectVp = convertRect(ftRect);
       // De /Rect van een callout bevat ook de aanhaallijn (zie tekstvakMaat).
-      const ftMaat = tekstvakMaat({ rotatie: ftRotation, extra: extraColors, rect, rectVp: ftRectVp, callout: !!isCallout });
+      const ftMaat = tekstvakMaat({ rotatie: ftRotation, extra: extraColors, rect: ftRect, rectVp: ftRectVp, callout: !!isCallout });
       const ftWidth = ftMaat.width;
       let ftHeight = ftMaat.height;
       // Position: center of the Rect (bounding box center = rotated textbox center)
@@ -1636,7 +1639,8 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           ...(extraColors.opsHeadSize > 0 ? { headSize: extraColors.opsHeadSize } : {}),
           ...(extraColors.borderCloudy ? {
             borderEffect: 'cloudy',
-            ...(extraColors.cloudIntensity !== undefined ? { cloudIntensity: extraColors.cloudIntensity } : {})
+            ...(extraColors.cloudIntensity !== undefined ? { cloudIntensity: extraColors.cloudIntensity } : {}),
+            ...(extraColors.opsCloudArc ? { cloudArcSize: extraColors.opsCloudArc } : {}),
           } : {}),
           ...zonderRand,
         });
@@ -1696,7 +1700,9 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         ...(typemachine ? { noWrap: true } : {}),
         ...(extraColors.borderCloudy ? {
           borderEffect: 'cloudy',
-          ...(extraColors.cloudIntensity !== undefined ? { cloudIntensity: extraColors.cloudIntensity } : {})
+          ...(extraColors.cloudIntensity !== undefined ? { cloudIntensity: extraColors.cloudIntensity } : {}),
+          // Eigen booggrootte (#1342).
+          ...(extraColors.opsCloudArc ? { cloudArcSize: extraColors.opsCloudArc } : {}),
         } : {}),
         ...zonderRand,
       });

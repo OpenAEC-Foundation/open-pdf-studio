@@ -84,3 +84,15 @@ test('saved appearance: the outline follows the same arc size', () => {
   assert.ok(Math.abs(uitsteek(36) - 18) < 0.3, String(uitsteek(36)));
   assert.ok(Math.abs(uitsteek(9) - 4.5) < 0.2, String(uitsteek(9)));
 });
+
+test('a text box and a callout can carry a cloud border (#1342)', async () => {
+  const m = await import('./wolk-boog.js');
+  assert.equal(m.kanWolkrand({ type: 'textbox' }), true);
+  assert.equal(m.kanWolkrand({ type: 'callout' }), true);
+  assert.equal(m.kanWolkrand({ type: 'polygon', curves: [{}] }), false);
+  assert.equal(m.kanWolkrand({ type: 'line' }), false);
+  assert.equal(m.heeftWolkeffect({ type: 'textbox', borderEffect: 'cloudy' }), true);
+  assert.equal(m.heeftWolkeffect({ type: 'textbox' }), false);
+  assert.equal(m.heeftWolkrand({ type: 'callout', borderEffect: 'cloudy' }), true);
+  assert.equal(m.getoondeBoog({ type: 'textbox', borderEffect: 'cloudy' }), m.BOOG_RECHTE_WOLK);
+});

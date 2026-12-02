@@ -336,6 +336,33 @@ export function cloudRectOutlinePts(x, y, w, h, puff = 15) {
   return out;
 }
 
+/**
+ * How far the arcs of a rectangular cloud reach outside its box, including
+ * half the line width: the margin a cloudy text box or callout needs around
+ * its /Rect (#1342). Both orientations, so a box on a rotated page fits too.
+ */
+export function wolkRandMarge(w, h, puff = 15, lineWidth = 1) {
+  let over = 0;
+  for (const [bw, bh] of [[w, h], [h, w]]) {
+    const W = klemMaat(bw), H = klemMaat(bh);
+    for (const p of cloudRectOutlinePts(0, 0, W, H, puff)) {
+      over = Math.max(over, -p.x, -p.y, p.x - W, p.y - H);
+    }
+  }
+  return Math.ceil((over + Math.max(lineWidth || 0, 1) / 2) * 100) / 100;
+}
+
+/**
+ * The closed cloud path of a text box in PDF space (#1342): box with its
+ * lower-left corner at (bx, by), w wide and h high, as the screen draws it
+ * (buildCloudPath, y pointing down there). Ready for a paint operator.
+ */
+export function wolkVakPadPdf(bx, by, w, h, puff = 15) {
+  const H = klemMaat(h);
+  const pts = cloudRectOutlinePts(0, 0, w, h, puff);
+  return pts.map((p, i) => `${f(bx + p.x)} ${f(by + H - p.y)} ${i ? 'l' : 'm'}`).join('\n') + '\nh';
+}
+
 // Cloud outline along arbitrary points (mirrors shapes.js buildCloudPolylinePath).
 export function cloudPolyOutlinePts(points, closed = true, boog) {
   if (!points || points.length < 2) return [];

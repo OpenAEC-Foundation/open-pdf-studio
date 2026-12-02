@@ -199,3 +199,19 @@ export function tekstvakMaat({ rotatie, extra = {}, rectVp, callout = false }) {
   }
   return { width: ftWidth, height: ftHeight };
 }
+
+/**
+ * /Rect zonder de inzet van /RD: het vak waar een wolkrand (#1342) omheen
+ * ligt. Zonder bruikbare /RD, of een inzet die niets overlaat, blijft /Rect.
+ * @param {number[]} rect  [x1, y1, x2, y2]
+ * @param {number[]} [rd]  [links, onder, rechts, boven]
+ */
+export function rectBinnenRd(rect, rd) {
+  if (!Array.isArray(rect) || rect.length < 4) return rect;
+  if (!Array.isArray(rd) || rd.length < 4 || !rd.every((v) => Number.isFinite(v) && v >= 0)) return rect;
+  const x1 = Math.min(rect[0], rect[2]), y1 = Math.min(rect[1], rect[3]);
+  const x2 = Math.max(rect[0], rect[2]), y2 = Math.max(rect[1], rect[3]);
+  const binnen = [x1 + rd[0], y1 + rd[1], x2 - rd[2], y2 - rd[3]];
+  if (!(binnen[2] - binnen[0] > 1 && binnen[3] - binnen[1] > 1)) return rect;
+  return binnen;
+}

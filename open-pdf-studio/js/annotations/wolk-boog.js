@@ -52,14 +52,34 @@ export function isWolkVeelhoek(ann) {
     && !(Array.isArray(ann.curves) && ann.curves.length > 0);
 }
 
+/** Text box types that can carry a cloud border (#1342). */
+const WOLK_TEKSTVAK_TYPES = new Set(['textbox', 'callout']);
+
+/** Is this a text box or callout drawn with a cloud border (#1342)? */
+export function isWolkTekstvak(ann) {
+  return !!ann && WOLK_TEKSTVAK_TYPES.has(ann.type) && ann.borderEffect === 'cloudy';
+}
+
+/** Can the cloud border be switched on and off for this annotation? */
+export function kanWolkrand(ann) {
+  if (!ann) return false;
+  if (WOLK_TEKSTVAK_TYPES.has(ann.type)) return true;
+  return ann.type === 'polygon' && !(Array.isArray(ann.curves) && ann.curves.length > 0);
+}
+
+/** Does the annotation have its cloud border switched on (polygon, text box, callout)? */
+export function heeftWolkeffect(ann) {
+  return isWolkVeelhoek(ann) || isWolkTekstvak(ann);
+}
+
 /** Does the annotation have a cloud outline whose arc size can be set? */
 export function heeftWolkrand(ann) {
-  return !!ann && (ann.type === 'cloud' || ann.type === 'cloudPolyline' || isWolkVeelhoek(ann));
+  return !!ann && (ann.type === 'cloud' || ann.type === 'cloudPolyline' || isWolkVeelhoek(ann) || isWolkTekstvak(ann));
 }
 
 /** The arc size shown in the properties panel. */
 export function getoondeBoog(ann) {
-  return ann && ann.type === 'cloud' ? boogRechteWolk(ann) : boogVrijeWolk(ann);
+  return ann && (ann.type === 'cloud' || WOLK_TEKSTVAK_TYPES.has(ann.type)) ? boogRechteWolk(ann) : boogVrijeWolk(ann);
 }
 
 /**
