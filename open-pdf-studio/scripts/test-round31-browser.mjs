@@ -299,6 +299,37 @@ try {
   assert.equal(balk.naKruisje, false, 'the cross hides the bar for this tab');
   assert.equal(balk.naVoorkeur, false, 'switched off in the preferences: no bar');
 
+  // ── Another open document in the split, from the View ribbon (#1316) ──
+  await naarTab('tekst.pdf');
+  await page.click('[data-tab="view"]');
+  await page.waitForSelector('#split-view-btn');
+  const splits = await page.evaluate(async () => {
+    const { state, getActiveDocument } = await import('/js/core/state.ts');
+    const knoppen = [...document.querySelectorAll('.split-menu-document')];
+    const namen = knoppen.map((k) => k.textContent.trim());
+    knoppen.find((k) => /tekening\.pdf/.test(k.textContent))?.click();
+    const { hefSplitsingOp, splitStaatVan } = await import('/js/pdf/split-view/split-view.js');
+    for (let i = 0; i < 60 && !splitStaatVan(getActiveDocument())?.documentIds; i++) await new Promise((r) => setTimeout(r, 100));
+    const paar = splitStaatVan(getActiveDocument())?.documentIds || null;
+    await hefSplitsingOp();
+    return { namen, paar: paar ? paar.length : 0, open: state.documents.length };
+  });
+  assert.ok(splits.namen.some((n) => /tekening\.pdf/.test(n)), `the split menu lists the other open document (${splits.namen})`);
+  assert.ok(!splits.namen.some((n) => /tekst\.pdf/.test(n)), 'and not the active one');
+  assert.equal(splits.paar, 2, 'choosing it opens the two documents side by side');
+
+  // ── A text highlight takes the highlight colour of the preferences (#1348) ──
+  const kleur = await page.evaluate(async () => {
+    const { state } = await import('/js/core/state.ts');
+    const { markeerKleur } = await import('/js/text/tekst-markeren.js');
+    const oud = state.preferences.highlightColor;
+    state.preferences.highlightColor = '#00ff00';
+    const k = markeerKleur(state.preferences);
+    state.preferences.highlightColor = oud;
+    return k;
+  });
+  assert.equal(kleur, '#00ff00');
+
   // The preference is a choice of three.
   const keuzes = await page.evaluate(async () => {
     const { openDialog } = await import('/js/solid/stores/dialogStore.js');
@@ -314,7 +345,7 @@ try {
   assert.deepEqual(keuzes, ['scroll', 'zoom', 'auto'], 'the wheel preference offers scroll, zoom and automatic');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
-  console.log('PASS: status bar 100%/fit page/fit width; Ctrl turns the wheel round, a pinch zooms, automatic zooms on a drawing and scrolls a text document; previous and next view; a spline is a curved polyline; corner handles keep the ratio with the preference on; a cloud border on a text box and a callout; the read-only bar');
+  console.log('PASS: status bar 100%/fit page/fit width; Ctrl turns the wheel round, a pinch zooms, automatic zooms on a drawing and scrolls a text document; previous and next view; a spline is a curved polyline; corner handles keep the ratio with the preference on; a cloud border on a text box and a callout; the read-only bar; another open document in the split from the ribbon');
 } finally {
   await browser?.close();
   await server.close();

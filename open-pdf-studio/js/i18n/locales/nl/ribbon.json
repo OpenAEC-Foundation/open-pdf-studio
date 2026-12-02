@@ -228,7 +228,7 @@
     "readerModeSaveFailed": "Leesmodus kon de instelling voor deze PDF niet opslaan. De map is mogelijk alleen-lezen.",
     "splitGroup": "Splitsen",
     "split": "Splitsen",
-    "splitTitle": "De weergave splitsen in twee panelen met hetzelfde document",
+    "splitTitle": "De weergave splitsen in twee panelen: hetzelfde document tweemaal, of een ander geopend document uit het menu",
     "splitOptions": "Opties voor splitsen",
     "splitVertical": "Verticaal splitsen",
     "splitHorizontal": "Horizontaal splitsen",
