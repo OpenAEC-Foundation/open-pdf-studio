@@ -1017,3 +1017,5 @@ scripts/hoofdvenster-popup.test.mjs
 js/account/account-model.test.mjs
 js/ui/setup/wiel-beleid.test.mjs
 js/help/feedback-contact.test.mjs
+js/pdf/weergave-geschiedenis.test.mjs
+js/annotations/spline-krommen.test.mjs

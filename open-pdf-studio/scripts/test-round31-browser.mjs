@@ -132,6 +132,73 @@ try {
   na = await doc();
   assert.equal(zoomde(voor, na), true, 'automatic: a drawing zooms');
 
+  // ── Previous and next view (#1326) ──
+  await voorkeur({ wheelZoomWithoutCtrl: false, wheelAutoZoom: false });
+  await naarTab('tekst.pdf');
+  await page.evaluate(async () => (await import('/js/pdf/renderer.js')).setViewMode('single'));
+  await page.waitForTimeout(500);
+  await page.evaluate(async () => { const r = await import('/js/pdf/renderer.js'); await r.goToPage(1); await r.fitPage(); });
+  await page.waitForTimeout(1200);
+  const plan = await doc();
+  // The detail: page 3, zoomed in.
+  await page.evaluate(async () => { const r = await import('/js/pdf/renderer.js'); await r.goToPage(3); });
+  await page.waitForTimeout(400);
+  await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    await (await import('/js/pdf/renderer.js')).setZoom(getActiveDocument().scale * 2.5);
+  });
+  await page.waitForTimeout(1200);
+  const detail = await doc();
+  // The zoom of the view: the viewport when it shows the page, else the scale.
+  const zoomVan = (d) => (d.vpZoom != null && d.vpZoom !== plan.vpZoom ? d.vpZoom : d.scale);
+  assert.equal(detail.page, 3);
+  assert.ok(detail.scale > plan.scale * 1.3 || detail.vpZoom > plan.vpZoom * 1.3, `zoomed in on the detail (${JSON.stringify([plan, detail])})`);
+  assert.equal(await page.locator('#previous-view').isDisabled(), false, 'previous view is available');
+  if (process.env.DBG) console.log('DBG', JSON.stringify(await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const g = (await import('/js/pdf/weergave-geschiedenis.js')).weergaveLijstVan(getActiveDocument());
+    return { index: g.index, w: g.weergaven.map((v) => [v.modus, v.pagina, Math.round(v.zoom * 1000) / 1000, Math.round(v.x), Math.round(v.y)]) };
+  })));
+  await page.click('#previous-view');
+  await page.waitForTimeout(1500);
+  const terugNaar = await doc();
+  assert.equal(terugNaar.page, 1, 'back on the plan page');
+  assert.ok(Math.abs(terugNaar.scale - plan.scale) < 1e-3 && Math.abs((terugNaar.vpZoom ?? 0) - (plan.vpZoom ?? 0)) < 1e-3,
+    `at the zoom of the plan (${JSON.stringify([plan, terugNaar])})`);
+  assert.equal(await page.locator('#next-view').isDisabled(), false, 'next view is available');
+  await page.keyboard.press('Alt+ArrowRight');
+  await page.waitForTimeout(1500);
+  const weer = await doc();
+  assert.equal(weer.page, 3, 'Alt+Right goes forward to the detail');
+  assert.ok(Math.abs(weer.scale - detail.scale) < 1e-3 && Math.abs((weer.vpZoom ?? 0) - (detail.vpZoom ?? 0)) < 1e-3,
+    `at the zoom of the detail (${JSON.stringify([detail, weer])})`);
+  await page.keyboard.press('Alt+ArrowLeft');
+  await page.waitForTimeout(1500);
+  assert.equal((await doc()).page, 1, 'Alt+Left goes back again');
+
+  // ── A spline is a curved polyline (#1321) ──
+  await page.evaluate(async () => { const r = await import('/js/pdf/renderer.js'); await r.goToPage(1); await r.fitPage(); });
+  await page.waitForTimeout(600);
+  await page.evaluate(async () => (await import('/js/tools/manager.js')).setTool('spline'));
+  const vak = await page.evaluate(() => { const b = document.getElementById('annotation-canvas').getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
+  const punten = [[0.25, 0.3], [0.45, 0.2], [0.6, 0.35], [0.75, 0.25]].map(([fx, fy]) => ({ x: vak.x + vak.w * fx, y: vak.y + vak.h * fy }));
+  for (const p of punten.slice(0, -1)) { await page.mouse.click(p.x, p.y); await page.waitForTimeout(120); }
+  const laatste = punten[punten.length - 1];
+  await page.mouse.click(laatste.x, laatste.y);
+  await page.mouse.dblclick(laatste.x, laatste.y);
+  await page.waitForTimeout(500);
+  const spline = await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const a = getActiveDocument().annotations.at(-1);
+    return a ? { type: a.type, punten: a.points?.length, krommen: a.curves?.filter(Boolean).length, cp: a.controlPoints } : null;
+  });
+  assert.ok(spline, 'the spline is there');
+  assert.equal(spline.type, 'polyline', 'a spline is a polyline');
+  assert.ok(spline.punten >= 4, `with the clicked points as nodes (${spline.punten})`);
+  assert.equal(spline.krommen, spline.punten - 1, 'and a curve on every segment');
+  assert.equal(spline.cp, undefined);
+  await page.evaluate(async () => (await import('/js/tools/manager.js')).setTool('select'));
+
   // The preference is a choice of three.
   const keuzes = await page.evaluate(async () => {
     const { openDialog } = await import('/js/solid/stores/dialogStore.js');
@@ -147,7 +214,7 @@ try {
   assert.deepEqual(keuzes, ['scroll', 'zoom', 'auto'], 'the wheel preference offers scroll, zoom and automatic');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
-  console.log('PASS: status bar 100%/fit page/fit width; Ctrl turns the wheel round, a pinch zooms, automatic zooms on a drawing and scrolls a text document');
+  console.log('PASS: status bar 100%/fit page/fit width; Ctrl turns the wheel round, a pinch zooms, automatic zooms on a drawing and scrolls a text document; previous and next view; a spline is a curved polyline');
 } finally {
   await browser?.close();
   await server.close();

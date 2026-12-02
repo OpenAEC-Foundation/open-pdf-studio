@@ -256,6 +256,23 @@ export function setupEventListeners() {
   import('../tools/rechtermuis-pan.js')
     .then(({ installeerRechtermuisPan }) => installeerRechtermuisPan())
     .catch((e) => console.warn('[setup] right button pan not installed:', e));
+  // Vorige en volgende weergave (#1326), als eigen stukje na het starten.
+  Promise.all([import('../pdf/weergave-geschiedenis.js'), import('../pdf/pdf-viewport.js'), import('../pdf/renderer.js'), import('../core/state.js')])
+    .then(([g, vp, r, st]) => g.volgWeergaven({
+      actiefDocument: () => st.getActiveDocument(),
+      container: () => document.getElementById('pdf-container'),
+      viewport: () => vp.viewport,
+      volgViewport: vp.volgViewport,
+      naarPagina: (n) => r.goToPage(n),
+      zetViewport: (stand) => vp.zetViewportStand(stand),
+      zetZoom: (schaal) => r.setZoom(schaal),
+      // Leest pagina, zoom en weergave van het actieve document (reactief).
+      reactief: () => {
+        const d = st.state.documents[st.state.activeDocumentIndex];
+        return [st.state.activeDocumentIndex, d?.currentPage, d?.scale, d?.viewMode];
+      },
+    }))
+    .catch((e) => console.warn('[setup] view history not installed:', e));
   // Klik en Ctrl + sleep met de hand zoomen (#1161)
   installeerHandZoom();
   // Een pan die zijn loslaten mist (venster kwijt) breekt af (#1013)

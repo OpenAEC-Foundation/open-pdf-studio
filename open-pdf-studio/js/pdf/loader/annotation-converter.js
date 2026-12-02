@@ -49,6 +49,7 @@ import { caretPropsFromPdf, textEditPropsFromPdf } from './correction-load.js';
 import { algemeneEigenschappen } from './annotatie-algemeen.js';
 import { ontdraaiVorm } from '../saver/vorm-draaiing.js';
 import { krommenUitPdf } from '../curve-pdf.js';
+import { splineAlsPolylijn } from '../../annotations/spline-krommen.js';
 import { rotateCurves } from '../../annotations/curve-path.js';
 import { bijlageIcoonUitPdf } from '../../annotations/bijlage-iconen.js';
 import { bijlageBron } from '../bijlage-annotatie.js';
@@ -918,7 +919,9 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             const [sx, sy] = convertPoint(extraColors.opsPoints[i], extraColors.opsPoints[i + 1]);
             splineControlPts.push({ x: sx, y: sy });
           }
-          return createAnnotation({
+          // Een opgeslagen spline komt terug als kromme polylijn (#1321):
+          // dezelfde vorm, en bewerkbaar.
+          return createAnnotation(splineAlsPolylijn({
             ...baseProps,
             type: 'spline',
             controlPoints: splineControlPts,
@@ -926,7 +929,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             strokeColor: colorArrayToHex(annot.color, '#000000'),
             lineWidth: extraColors.borderWidth ?? annot.borderStyle?.width ?? 1,
             borderStyle: mapBorderStyle(annot, extraColors),
-          });
+          }));
         }
 
         // Boog (#619): de saver schrijft /Vertices als benadering en de echte

@@ -223,6 +223,9 @@ const NIEUWE_STANDAARDEN = [
   ['view.splitHorizontal', 'Ctrl+Shift+\\', () => ctrl('|', 'Backslash', { shift: true }), ['voerSplitOpdrachtUit view.splitHorizontal']], // #858
   ['view.fullscreen', 'Alt+Enter', () => toets('Enter', 'Enter', { alt: true }), ['toggleFullscreen']], // #1137
   ['tool.line', 'D L', null, null], // key sequence D, then L (see the sequence tests below)
+  // Previous / next view; the handler loads its module on demand (round31 browser scenario).
+  ['view.previousView', 'Alt+ArrowLeft', null, null], // #1326
+  ['view.nextView', 'Alt+ArrowRight', null, null], // #1326
 ];
 
 test('the registry has exactly the old default keys (and the later ones), each for its own command', () => {
