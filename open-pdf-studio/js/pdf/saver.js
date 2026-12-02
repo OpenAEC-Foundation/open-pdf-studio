@@ -1,5 +1,5 @@
 import { syncCloudNote } from '../annotations/cloud-note.js';
-import { boogRechteWolk, boogVrijeWolk, isWolkVeelhoek, heeftWolkrand, eigenBoog, buitenom } from '../annotations/wolk-boog.js';
+import { boogRechteWolk, boogVrijeWolk, isWolkVeelhoek, isWolkTekstvak, heeftWolkrand, eigenBoog, buitenom } from '../annotations/wolk-boog.js';
 import { leaderAnchor } from '../annotations/linked-leaders.js';
 import { inkStrokes } from '../annotations/ink-strokes.js';
 import { buildGeometricLineAP } from './saver/appearance-vectors.js';
@@ -98,7 +98,7 @@ import { catmullRomSpline } from '../tools/tools/spline-tool.js';
 import { buildFilledAreaAP, buildMeasureAreaAP, buildPolylineMeasureAP,
   buildWallAP, buildCloudAP, buildSplineArrowAP,
   buildStavenreeksAP, buildBetonbalkAP, buildSysteemrasterAP, buildLineAP, calloutLeiderOps, buildPolylineAP, polylijnOmhullende, lijnOmhullende, buildLeiderAP, leiderOmhullende, apLijndikte,
-  cloudRectOutlinePts, cloudPolyOutlinePts, hatchFillOps } from './saver/appearance-vectors.js';
+  cloudRectOutlinePts, cloudPolyOutlinePts, hatchFillOps, wolkRandMarge, wolkVakPadPdf } from './saver/appearance-vectors.js';
 import { veelhoekGrondvorm } from './saver/veelhoek-grondvorm.js';
 import { krommenNaarPdf, VERTICES_TOLERANTIE } from './curve-pdf.js';
 import { flattenPath } from '../annotations/curve-path.js';
@@ -1634,6 +1634,18 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               y2 = convertY(ann.y);
             }
 
+            // Wolkrand (#1342): de bogen steken buiten het vak. /Rect groeit
+            // rondom met die marge en /RD zegt hoeveel, zoals de PDF-
+            // specificatie dat bij /BE voorschrijft; de loader haalt het vak
+            // er weer uit. Een callout neemt de marge mee in zijn eigen /RD.
+            const ftWolk = isWolkTekstvak(ann);
+            const ftWolkBoog = ftWolk ? boogRechteWolk(ann) : 0;
+            const ftWolkMarge = ftWolk ? wolkRandMarge(ftW, ftH, ftWolkBoog, ann.lineWidth ?? 1) : 0;
+            const ftMetAanhaallijn = ann.type === 'callout' && ann.arrowX !== undefined;
+            if (ftWolkMarge > 0 && !ftMetAanhaallijn) {
+              x1 -= ftWolkMarge; y1 -= ftWolkMarge; x2 += ftWolkMarge; y2 += ftWolkMarge;
+            }
+
             const fontSize = ann.fontSize || 14;
             const textColorArr = ann.textColor ? hexToColorArray(ann.textColor) : [0, 0, 0];
 
@@ -1714,6 +1726,11 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             // dezelfde wolkjes houdt.
             if (ann.borderEffect === 'cloudy') {
               annDictObj.BE = { S: 'C', I: ann.cloudIntensity !== undefined ? ann.cloudIntensity : 2 };
+              // Een eigen booggrootte (#1334) gaat mee terug.
+              if (eigenBoog(ann)) annDictObj.OPS_CloudArc = eigenBoog(ann);
+            }
+            if (ftWolkMarge > 0 && !ftMetAanhaallijn) {
+              annDictObj.RD = [ftWolkMarge, ftWolkMarge, ftWolkMarge, ftWolkMarge];
             }
 
             // Callout-specific data (set after context.obj for reliable PDF serialization)
@@ -1734,10 +1751,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               const clKoppen = koppenVan(ann);
               const clPad = Math.max(12, clKoppen.headSize / Math.cos(Math.PI / 6) + Math.max(ftBorderWidth, 1));
               const clArmPad = clKoppen.startHead !== 'none' ? clPad : 0;
-              x1 = Math.min(x1, clArrowX - clPad, clKneeX, textConnectionX - clArmPad);
-              y1 = Math.min(y1, clArrowY - clPad, clKneeY, textConnectionY - clArmPad);
-              x2 = Math.max(x2, clArrowX + clPad, clKneeX, textConnectionX + clArmPad);
-              y2 = Math.max(y2, clArrowY + clPad, clKneeY, textConnectionY + clArmPad);
+              x1 = Math.min(x1 - ftWolkMarge, clArrowX - clPad, clKneeX, textConnectionX - clArmPad);
+              y1 = Math.min(y1 - ftWolkMarge, clArrowY - clPad, clKneeY, textConnectionY - clArmPad);
+              x2 = Math.max(x2 + ftWolkMarge, clArrowX + clPad, clKneeX, textConnectionX + clArmPad);
+              y2 = Math.max(y2 + ftWolkMarge, clArrowY + clPad, clKneeY, textConnectionY + clArmPad);
               annDictObj.Rect = [x1, y1, x2, y2];
 
               calloutData = {
@@ -1854,7 +1871,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                 if (ftHasBorder) {
                   ftStreamContent += `${ftBorderWidth} w\n${ftDashOp}${sr} ${sg} ${sb} RG\n`;
                 }
-                ftStreamContent += `${vakPadPdf(bx, by, visW, visH, vormVan(ann))}\n${ftRectOp}\n`;
+                // Met wolkrand (#1342) het gebolde pad, zoals het scherm.
+                const vakPad = ftWolk ? wolkVakPadPdf(bx, by, visW, visH, ftWolkBoog) : vakPadPdf(bx, by, visW, visH, vormVan(ann));
+                ftStreamContent += `${vakPad}\n${ftRectOp}\n`;
                 if (aparteVakDekking) ftStreamContent += 'Q\n';
               };
               // Wrap in a transform whenever the content is rotated in PDF

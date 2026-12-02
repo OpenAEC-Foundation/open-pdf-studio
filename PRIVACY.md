@@ -46,7 +46,8 @@ address and the app's user agent; the app adds no identifier of its own.
 | Extensions panel: catalogue, install and update | `raw.githubusercontent.com`, `api.github.com`, `github.com`, and the catalogues and links you add | requests for the catalogue and the package you choose |
 | Symbol library: online collections | `raw.githubusercontent.com`, `api.github.com` | requests for the collection index and the collections you download |
 | Help → Feedback, when you press Send | `open-feedback-studio.pages.dev` | the text you typed and what you chose to attach |
-| Sign in with OpenAEC | the OpenAEC Accounts server you sign in to; a development build defaults to `kubernetes.docker.internal` | the standard sign-in exchange (OAuth with PKCE) |
+| Sign in with your OpenAEC account, when you press Sign in | `cloud.open-aec.eu` | the standard sign-in exchange (OAuth with PKCE) in your web browser; after that the app asks the same address for a fresh token when it needs one and, on Sign out, to withdraw it. The tokens stay in the credential store of your computer, shared by the OpenAEC tools |
+| "Create one" and "Open the SuperCloud" in the account window | `cloud.open-aec.eu` and the address of your environment | opened in your web browser, only when you click them; nothing from the app |
 | Signing with a timestamp | the timestamp server you configure | a hash of the signature, never the document |
 | File → Open from URL | the address you enter | a request for that file |
 | Links in About and in messages (`open-aec.com`, `github.com`, `developer.microsoft.com`) | opened in your web browser, only when you click them | nothing from the app |

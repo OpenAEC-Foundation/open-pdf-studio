@@ -355,9 +355,13 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Behavior
   autoSelectAfterCreate: true,
   confirmBeforeDelete: true,
+  // Hoekgrepen behouden de verhouding (#1323): Shift vrij, Ctrl vanuit het midden.
+  cornerHandlesKeepRatio: false,
   // De melding dat een bestand alleen-lezen geopend is (#1317).
   showReadOnlyNotice: true,
   wheelZoomWithoutCtrl: false,
+  // Muiswiel automatisch (#1337): zoomen bij tekeningen, scrollen in tekst; zie ui/setup/wiel-beleid.js.
+  wheelAutoZoom: false,
   reverseWheelZoom: false,
   // Dubbelklik met de middelste muisknop = huidige pagina passend (#767).
   middleDoubleClickFit: true,

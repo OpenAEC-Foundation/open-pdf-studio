@@ -1,5 +1,5 @@
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
-import { heeftWolkrand, getoondeBoog, begrensBoog, isWolkVeelhoek } from '../../annotations/wolk-boog.js';
+import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
 import { zetCalloutRotatie } from '../../annotations/callout-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
 import { laagKeuzeWaarde, leesLaagKeuze } from '../../annotations/laag-keuze.js';
@@ -371,7 +371,7 @@ function computeSectionVisibility(type) {
     colorGroup: !hideColor || isTextMarkup,
     lineWidthGroup: !hideLineWidth,
     borderStyleGroup: hasBorderStyle,
-    cloudBorderGroup: type === 'polygon',
+    cloudBorderGroup: type === 'polygon' || type === 'textbox' || type === 'callout',
     cloudArcGroup: type === 'cloud' || type === 'cloudPolyline',
     boxShapeGroup: type === 'textbox',
     hatchPatternGroup: hasHatchPattern,
@@ -511,7 +511,7 @@ export function storeShowProperties(annotation) {
     attachmentSize: annotation.attachment?.size ?? null,
     attachmentMime: annotation.attachment?.mime || '',
     borderStyle: annotation.borderStyle || 'solid',
-    borderEffect: isWolkVeelhoek(annotation) ? 'cloudy' : 'none',
+    borderEffect: heeftWolkeffect(annotation) ? 'cloudy' : 'none',
     cloudArcSize: getoondeBoog(annotation),
     boxShape: annotation.boxShape || 'rect',
     cross: annotation.cross === true,
@@ -857,7 +857,7 @@ export function storeShowMultiSelection(selected) {
     fillOpacity: sharedFillOpacity,
     icon: sharedValue(selected, a => a.icon || 'comment', 'mixed'),
     borderStyle: sharedBorderStyle,
-    borderEffect: sharedValue(selected, a => (isWolkVeelhoek(a) ? 'cloudy' : 'none'), 'mixed'),
+    borderEffect: sharedValue(selected, a => (heeftWolkeffect(a) ? 'cloudy' : 'none'), 'mixed'),
     cloudArcSize: sharedValue(selected, getoondeBoog, ''),
     boxShape: sharedValue(selected, a => a.boxShape || 'rect', 'mixed'),
     cross: sharedValue(selected, a => a.cross === true, 'mixed'),
@@ -934,7 +934,7 @@ export function storeShowMultiSelection(selected) {
     colorGroup: allMatch(t => !hideColorTypes.has(t) || isTextAnchored({ type: t })),
     lineWidthGroup: allMatch(t => !hideLineWidthTypes.has(t)),
     borderStyleGroup: allMatch(t => borderStyleTypes.has(t)),
-    cloudBorderGroup: selected.every(a => a.type === 'polygon' && !(Array.isArray(a.curves) && a.curves.length > 0)),
+    cloudBorderGroup: selected.every(kanWolkrand),
     cloudArcGroup: selected.every(a => heeftWolkrand(a) || a.type === 'polygon'),
     boxShapeGroup: allMatch(t => t === 'textbox'),
     hatchPatternGroup: allMatch(t => hatchPatternTypes.has(t)),
@@ -1655,11 +1655,11 @@ function zetRunsStijl(ann, veld, waarde) {
 // One field change is one reactive update: the change writes the field, the
 // modification time and sometimes more, and every write on its own reran
 // everything that watches the annotation (#491).
-// Wolkrand van een veelhoek aan of uit (#1334); de hoekpunten blijven staan.
+// Wolkrand van een veelhoek (#1334), tekstvak of callout (#1342) aan of uit;
+// de vorm zelf blijft staan.
 function zetWolkrand(ann, waarde) {
-  if (!ann || ann.type !== 'polygon') return;
   // Een veelhoek met kromme zijden houdt zijn eigen omtrek.
-  if (waarde === 'cloudy' && Array.isArray(ann.curves) && ann.curves.length > 0) return;
+  if (!kanWolkrand(ann)) return;
   if (waarde === 'cloudy') ann.borderEffect = 'cloudy';
   else delete ann.borderEffect;
 }

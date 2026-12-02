@@ -387,5 +387,34 @@
     "insertLink": "Link invoegen"
   },
   "xfdfImportMerged": "{{count}} annotaties uit XFDF geïmporteerd ({{duplicates}} waren er al, {{replies}} nieuwe antwoorden)",
-  "measureNoScale": "Geen schaal ingesteld: deze meting is niet de werkelijke maat. Stel de schaal in met Tekenen > Kalibreren."
+  "measureNoScale": "Geen schaal ingesteld: deze meting is niet de werkelijke maat. Stel de schaal in met Tekenen > Kalibreren.",
+  "account": {
+    "title": "OpenAEC-account",
+    "signIn": "Inloggen",
+    "signOut": "Uitloggen",
+    "later": "Later",
+    "close": "Sluiten",
+    "cancel": "Annuleren",
+    "signInTitle": "Inloggen met je OpenAEC-account",
+    "signInSubtitle": "Eén account voor alle OpenAEC-tools en de SuperCloud",
+    "signInText": "Je logt in via je browser. Daarna ben je in elke OpenAEC-tool op deze computer ingelogd.",
+    "noAccount": "Nog geen account?",
+    "createAccount": "Maak er een aan",
+    "waitingTitle": "Ga verder in je browser",
+    "waitingText": "Log in en sta de OpenAEC-tools toe. Daarna kom je vanzelf hier terug.",
+    "signedInAs": "Ingelogd als {{name}}",
+    "signedInText": "Je bent in alle OpenAEC-tools op deze computer ingelogd.",
+    "environments": "Jouw omgevingen",
+    "noEnvironments": "Je bent nog geen lid van een omgeving in de SuperCloud.",
+    "openCloud": "Open de SuperCloud",
+    "errorCancelled": "Het inloggen is afgebroken.",
+    "errorTimeout": "Het inloggen duurde te lang. Probeer het opnieuw.",
+    "errorPort": "Inloggen lukt nu niet: een andere OpenAEC-tool is al aan het inloggen. Rond dat eerst af.",
+    "errorDenied": "Je hebt de OpenAEC-tools geen toegang gegeven.",
+    "errorOffline": "Geen verbinding met de OpenAEC-cloud. Controleer je internetverbinding.",
+    "errorStore": "Het inloggen is gelukt, maar de app kan het niet bewaren in de sleutelbos van je computer.",
+    "errorGeneric": "Inloggen is niet gelukt. Probeer het opnieuw.",
+    "statusSignedIn": "Ingelogd: {{name}}",
+    "statusSignedOut": "Niet ingelogd"
+  }
 }

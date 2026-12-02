@@ -3,7 +3,8 @@
 // default limit of 128. The 98-tool public catalog requires a limit of 512.
 #![recursion_limit = "512"]
 
-mod accounts;
+// The OpenAEC account by the standard of every OpenAEC tool (openaec-account).
+mod account;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod verkenner_pad;
 mod systeem_lettertypen;
@@ -3451,6 +3452,7 @@ pub fn run(opts: StartupOpts) {
         .manage(verkenner_acties::ShellActieWachtrij::met(start_shell_actie))
         .manage(LockedFiles(Mutex::new(HashMap::new())))
         .manage(spraak::SpraakProces::default())
+        .manage(account::AccountState::default())
         .manage(beveiligde_pdf::BeveiligdeKopieen::default())
         .manage(pdf_beveiliging::BeveiligingsSessies::default())
         .manage(print_instelling::PrinterDevmodes::default())
@@ -4022,13 +4024,11 @@ pub fn run(opts: StartupOpts) {
             webview_opname::capture_webview_png,
             mcp_koppeling::mcp_instellen,
             mcp_koppeling::mcp_status,
-            accounts::accounts_sign_in,
-            accounts::accounts_get_user,
-            accounts::accounts_sign_out,
-            accounts::accounts_fetch,
-            accounts::accounts_upload_file,
-            accounts::accounts_download_file,
-            accounts::accounts_brand_logo,
+            account::account_status,
+            account::account_sign_in,
+            account::account_cancel,
+            account::account_sign_out,
+            account::account_access_token,
             email::email_pdf,
             email::verzendkopie_schrijven,
             window_mgmt::spawn_window_with_pdf,

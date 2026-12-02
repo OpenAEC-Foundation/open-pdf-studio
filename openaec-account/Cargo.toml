@@ -1,0 +1,35 @@
+# The shared OpenAEC account crate, taken over unchanged from the OpenAEC
+# Blueprint (crates/openaec-account of version 2026.45.0): one sign-in for every
+# OpenAEC tool. Keep src/ identical to the Blueprint; changes belong there.
+#
+# Only this manifest differs: the version follows the app, like every crate of
+# this workspace, and the credential store of the operating system is
+# switched on per platform. On Linux the Secret Service backend needs
+# libdbus at build time in every package (deb, AppImage, snap, Flatpak); until
+# those builds carry it, Linux keeps the sign-in for the session only
+# (src-tauri/src/account.rs).
+[package]
+name = "openaec-account"
+version = "2026.49.1"
+edition = "2021"
+description = "Sign in with the OpenAEC account: OIDC with PKCE in the system browser, tokens in the credential store of the operating system, shared by every OpenAEC tool"
+license = "LGPL-3.0-only"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", features = ["json"] }
+urlencoding = "2"
+sha2 = "0.10"
+rand = "0.8"
+base64 = "0.22"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(not(any(target_os = "windows", target_os = "macos")))'.dependencies]
+keyring = { version = "3" }

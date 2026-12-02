@@ -365,3 +365,11 @@ test('wachter: bijna vierkant vak van de eigen saver houdt zijn maat op elke pag
     }
   }
 });
+
+test('rectBinnenRd takes the /RD margin of a cloud border off /Rect (#1342)', async () => {
+  const { rectBinnenRd } = await import('./tekstvak-rotatie.js');
+  assert.deepEqual(rectBinnenRd([10, 20, 110, 80], [5, 5, 5, 5]), [15, 25, 105, 75]);
+  assert.deepEqual(rectBinnenRd([10, 20, 110, 80], undefined), [10, 20, 110, 80], 'no /RD');
+  assert.deepEqual(rectBinnenRd([10, 20, 110, 80], [null, 1, 1, 1]), [10, 20, 110, 80], 'unusable /RD');
+  assert.deepEqual(rectBinnenRd([10, 20, 110, 80], [60, 0, 60, 0]), [10, 20, 110, 80], 'nothing left');
+});

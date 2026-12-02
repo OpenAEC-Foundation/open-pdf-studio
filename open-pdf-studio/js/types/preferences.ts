@@ -252,8 +252,10 @@ export interface Preferences {
   // Behavior
   autoSelectAfterCreate: boolean;
   confirmBeforeDelete: boolean;
+  cornerHandlesKeepRatio: boolean;
   showReadOnlyNotice: boolean;
   wheelZoomWithoutCtrl: boolean;
+  wheelAutoZoom: boolean;
   reverseWheelZoom: boolean;
   middleDoubleClickFit: boolean;
   /** Slepen met de rechtermuisknop: alleen het snelmenu, of het blad verschuiven (#1241). */

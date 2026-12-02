@@ -3,6 +3,10 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { wheelZoomDelta } from './wheel-zoom.js';
+import { wielZoomtBij } from '../ui/setup/wiel-beleid.js';
+
+// The wheel rule of the app (#1313, #1338), with an A4 portrait page: a text document.
+const WIEL = { wielZoomtBij, volgCtrlToets() {}, paginaMaat: () => ({ breedte: 595, hoogte: 842 }) };
 
 const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -24,7 +28,7 @@ function nativeWheel(lineEnding) {
   const preferences = { reverseWheelZoom: false, wheelZoomWithoutCtrl: false };
   const canvas = { getBoundingClientRect: () => ({ left: 20, top: 30 }) };
   const context = {
-    wheelZoomDelta, state: { preferences }, getActiveDocument: () => ({ pdfDoc: {}, filePath: 'test.pdf' }),
+    ...WIEL, wheelZoomDelta, state: { preferences }, getActiveDocument: () => ({ pdfDoc: {}, filePath: 'test.pdf', currentPage: 1 }),
     document: { querySelector: () => ({ addEventListener: (_, f) => { wheel = f; } }), getElementById: () => canvas },
     viewport: { active: true }, zoomStepAtPoint: (...args) => steps.push(args), stopPanMomentum() {},
     maakWielHerkenning: () => ({}), maakElementVerschuiver: () => ({}),
@@ -57,8 +61,10 @@ for (const lineEnding of ['\n', '\r\n']) for (const reverse of [false, true]) {
     await h.wheel(100, { ctrlKey: false });
     assert.deepEqual(h.steps, [[50, 60, reverse ? 1 : -1]]);
     h.preferences.reverseWheelZoom = !reverse;
+    // Cmd (or Ctrl) turns the wheel round: with zooming on, it scrolls (#1338).
     await h.wheel(100, { ctrlKey: false, metaKey: true });
-    assert.deepEqual(h.steps[1], [50, 60, reverse ? -1 : 1]);
+    assert.equal(h.steps.length, 1, 'Cmd+wheel scrolls when the wheel zooms');
+    assert.deepEqual(h.toolDeltas, [-100, 100]);
   });
 }
 
@@ -71,7 +77,7 @@ for (const reverse of [false, true]) {
     const compare = source('../solid/components/compare/CompareView.jsx');
     const block = compare.slice(compare.indexOf('  const handleWheel ='), compare.indexOf('  // +/− buttons'));
     const wheel = vm.runInNewContext(block + '\nhandleWheel;', {
-      state: { preferences }, wheelZoomDelta, activePane: () => 'pane',
+      ...WIEL, getActiveDocument: () => ({ currentPage: 1 }), state: { preferences }, wheelZoomDelta, activePane: () => 'pane',
       zoomAnchored: (_, x, y, factor) => factors.push(factor), tryWheelPageNav: () => false,
     });
     wheel(event(-100)); wheel(event(100)); wheel(event(0)); wheel({ ...event(100), ctrlKey: false });
@@ -92,8 +98,8 @@ for (const reverse of [false, true]) {
     assert.ok(start >= 0 && end > start);
     const calls = [];
     const wheel = vm.runInNewContext(src.slice(start, end) + '\nopWiel;', {
-      state: { preferences: { reverseWheelZoom: reverse } }, wheelZoomDelta,
-      getActiveDocument: () => ({ pdfDoc: {} }), splitStaatVan: () => ({ sync: true }), _zichtbaar: true,
+      ...WIEL, state: { preferences: { reverseWheelZoom: reverse } }, wheelZoomDelta,
+      getActiveDocument: () => ({ pdfDoc: {}, currentPage: 1 }), splitStaatVan: () => ({ sync: true }), _zichtbaar: true,
       byId: () => ({ clientWidth: 800, clientHeight: 600 }),
       wielDelta: e => ({ dx: 0, dy: e.deltaY, stap: true }), stuurNaarLive: (_, args) => calls.push(args),
     });
@@ -139,8 +145,9 @@ for (const gesture of [
     assert.deepEqual(h.steps, [], 'hidden main document must not zoom');
     assert.deepEqual(h.toolDeltas, [], 'hidden main tool must not receive compare wheel');
     assert.equal(prevented, false, 'compare view owns prevention and native scrolling');
-    // Leaving compare must immediately restore ordinary main-view zoom.
-    await h.wheel(-100, { target: { closest: () => null } });
+    // Leaving compare must immediately restore ordinary main-view zoom: the
+    // zooming wheel of the preference (Ctrl turns it round, #1338).
+    await h.wheel(-100, { target: { closest: () => null }, ctrlKey: !gesture.preference });
     assert.equal(h.steps.length, 1);
   });
 }

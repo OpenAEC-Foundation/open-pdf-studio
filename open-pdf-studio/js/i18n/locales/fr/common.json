@@ -387,5 +387,34 @@
     "insertLink": "Insert link"
   },
   "xfdfImportMerged": "{{count}} annotations importées depuis XFDF ({{duplicates}} déjà présentes, {{replies}} nouvelles réponses)",
-  "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate."
+  "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",
+  "account": {
+    "title": "Compte OpenAEC",
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "later": "Plus tard",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "signInTitle": "Connectez-vous avec votre compte OpenAEC",
+    "signInSubtitle": "Un seul compte pour tous les outils OpenAEC et le SuperCloud",
+    "signInText": "Vous vous connectez dans votre navigateur. Vous êtes ensuite connecté à tous les outils OpenAEC de cet ordinateur.",
+    "noAccount": "Pas encore de compte ?",
+    "createAccount": "Créez-en un",
+    "waitingTitle": "Continuez dans votre navigateur",
+    "waitingText": "Connectez-vous et autorisez les outils OpenAEC. Vous reviendrez ici automatiquement.",
+    "signedInAs": "Connecté en tant que {{name}}",
+    "signedInText": "Vous êtes connecté à tous les outils OpenAEC de cet ordinateur.",
+    "environments": "Vos environnements",
+    "noEnvironments": "Vous n'êtes encore membre d'aucun environnement dans le SuperCloud.",
+    "openCloud": "Ouvrir le SuperCloud",
+    "errorCancelled": "La connexion a été annulée.",
+    "errorTimeout": "La connexion a pris trop de temps. Veuillez réessayer.",
+    "errorPort": "La connexion est impossible pour le moment : un autre outil OpenAEC est déjà en train de se connecter. Terminez d'abord celle-ci.",
+    "errorDenied": "Vous n'avez pas donné accès aux outils OpenAEC.",
+    "errorOffline": "Pas de connexion au cloud OpenAEC. Vérifiez votre connexion Internet.",
+    "errorStore": "La connexion a réussi, mais l'application ne peut pas la conserver dans le gestionnaire d'identifiants de votre ordinateur.",
+    "errorGeneric": "La connexion n'a pas fonctionné. Veuillez réessayer.",
+    "statusSignedIn": "Connecté : {{name}}",
+    "statusSignedOut": "Non connecté"
+  }
 }

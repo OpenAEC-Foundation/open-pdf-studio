@@ -43,7 +43,7 @@ test('de tekstselectie markeert bij loslaten en bij dubbel- en driemaal klikken'
   const sel = bron('../text/text-selection.js');
   assert.match(sel, /document\.addEventListener\('click', handleMeerklik, true\)/);
   assert.match(sel, /function handleMouseUp\(e\)[\s\S]{0,1500}gekruisteDelen\(bereik, lijn\)/);
-  assert.match(sel, /createTextMarkupAnnotation\('textHighlight', '#FFFF00', 0\.3, schuin, \{ select: false, redraw: false \}\)/);
+  assert.match(sel, /createTextMarkupAnnotation\('textHighlight', markeerKleur\(state\.preferences\), 0\.3, schuin, \{ select: false, redraw: false \}\)/);
   assert.match(sel, /undo\.beginUndoTransaction\(\);[\s\S]{0,600}undo\.endUndoTransaction\(\);/);
   const markup = bron('../text/text-markup.js');
   assert.match(markup, /export function createTextMarkupAnnotation\(type, color, opacity, extra = null, opties = \{\}\)/);

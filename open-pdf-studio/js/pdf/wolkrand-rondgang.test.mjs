@@ -98,3 +98,64 @@ test('clouds without an own arc size are written exactly as before', async () =>
   const [terug] = await laad(await opslaan(await leegBlad(), [wolk]));
   assert.equal(terug.cloudArcSize, undefined);
 });
+
+// Cloud border on a text box and a callout (#1342).
+const tekstvak = (extra = {}) => ({
+  id: 't', type: 'textbox', page: 1, x: 100, y: 120, width: 180, height: 60, text: 'Check this',
+  fontSize: 12, strokeColor: '#ff0000', color: '#ff0000', textColor: '#000000', fillColor: null, lineWidth: 1, ...extra,
+});
+
+test('a text box with a cloud border keeps its box and gets the arcs in its appearance', async () => {
+  const bytes = await opslaan(await leegBlad(), [tekstvak({ borderEffect: 'cloudy', cloudArcSize: 20 })]);
+  const [d] = await annotDicts(bytes);
+  assert.equal(String(d.get(N('Subtype'))), '/FreeText');
+  assert.equal(String(d.lookup(N('BE'), PDFDict).get(N('S'))), '/C');
+  assert.equal(getal(d, 'OPS_CloudArc'), 20);
+  // /Rect holds the arcs, /RD the margin around the box.
+  const rd = d.lookup(N('RD'), PDFArray).asArray().map((n) => n.asNumber());
+  const [x1, y1, x2, y2] = rect(d);
+  assert.ok(rd[0] > 2, `margin ${rd[0]}`);
+  assert.ok(Math.abs((x2 - x1) - rd[0] - rd[2] - 180) < 0.01 && Math.abs((y2 - y1) - rd[1] - rd[3] - 60) < 0.01);
+  // The appearance draws the arcs as a path, not a rectangle.
+  const ap = d.lookup(N('AP'), PDFDict).lookup(N('N'));
+  const inhoud = new TextDecoder().decode(ap.getContents());
+  assert.ok((inhoud.match(/ l\n/g) || []).length > 40, 'a scalloped path');
+
+  const [terug] = await laad(bytes);
+  assert.equal(terug.type, 'textbox');
+  assert.equal(terug.borderEffect, 'cloudy');
+  assert.equal(terug.cloudArcSize, 20);
+  assert.ok(Math.abs(terug.x - 100) < 0.05 && Math.abs(terug.y - 120) < 0.05, `box at ${terug.x},${terug.y}`);
+  assert.ok(Math.abs(terug.width - 180) < 0.05, `width ${terug.width}`);
+  // A second round does not grow the box.
+  const [weer] = await laad(await opslaan(bytes, [terug]));
+  assert.ok(Math.abs(weer.width - 180) < 0.05 && Math.abs(weer.x - 100) < 0.05);
+  assert.equal(weer.borderEffect, 'cloudy');
+});
+
+test('a text box without a cloud border is written without /RD', async () => {
+  const [d] = await annotDicts(await opslaan(await leegBlad(), [tekstvak()]));
+  assert.equal(d.get(N('BE')), undefined);
+  assert.equal(d.get(N('RD')), undefined);
+  const [x1, , x2] = rect(d);
+  assert.ok(Math.abs(x2 - x1 - 180) < 0.01);
+});
+
+test('a callout with a cloud border keeps its text box and leader', async () => {
+  const co = tekstvak({ id: 'co', type: 'callout', borderEffect: 'cloudy', arrowX: 40, arrowY: 300, kneeX: 70, kneeY: 200,
+    armOriginX: 100, armOriginY: 150 });
+  const bytes = await opslaan(await leegBlad(), [co]);
+  const [terug] = await laad(bytes);
+  assert.equal(terug.type, 'callout');
+  assert.equal(terug.borderEffect, 'cloudy');
+  assert.ok(Math.abs(terug.x - 100) < 0.05 && Math.abs(terug.width - 180) < 0.05, `box ${terug.x} ${terug.width}`);
+  assert.ok(Math.abs(terug.arrowX - 40) < 0.05 && Math.abs(terug.arrowY - 300) < 0.05);
+});
+
+test('a rotated text box with a cloud border comes back the same size', async () => {
+  const bytes = await opslaan(await leegBlad(), [tekstvak({ borderEffect: 'cloudy', rotation: 30 })]);
+  const [terug] = await laad(bytes);
+  assert.equal(terug.borderEffect, 'cloudy');
+  assert.ok(Math.abs(terug.width - 180) < 0.5 && Math.abs(terug.height - 60) < 0.5, `${terug.width}x${terug.height}`);
+  assert.ok(Math.abs(terug.x + terug.width / 2 - 190) < 0.5 && Math.abs(terug.y + terug.height / 2 - 150) < 0.5, 'same centre');
+});

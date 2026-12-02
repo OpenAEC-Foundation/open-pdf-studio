@@ -1,4 +1,8 @@
 import { readRenderDiagnostics, subscribeRenderDiagnostics } from '../../pdf/render-diagnostics.js';
+import { sneltoetsVoor } from '../stores/keybindingStore.js';
+import { actualSizeIcon, fitPageIcon, fitWidthIcon } from '../data/ribbonIcons.js';
+import { account, heeftAccount, openAccountVenster } from '../stores/accountStore.js';
+import { korteNaam } from '../../account/account-model.js';
 import { toggleFullscreen } from '../../ui/chrome/fullscreen.js';
 import { isFullscreen } from '../stores/ribbonStore.js';
 import { Show, createSignal, onCleanup, onMount } from 'solid-js';
@@ -97,6 +101,16 @@ async function handleZoomIn() {
   zoomIn();
 }
 
+// 100% en passend, binnen handbereik in de statusbalk (#1311).
+const metToets = (label, id) => { const k = sneltoetsVoor(id); return k ? `${label} (${k})` : label; };
+
+async function zoomStand(welke) {
+  const r = await import('../../pdf/renderer.js');
+  if (welke === 'actual') await r.actualSize();
+  else if (welke === 'width') await r.fitWidth();
+  else await r.fitPage();
+}
+
 async function handleZoomOut() {
   const { zoomOut } = await import('../../pdf/renderer.js');
   zoomOut();
@@ -178,6 +192,7 @@ function McpSignaal(props) {
 export default function StatusBar() {
   const { t } = useTranslation('statusbar');
   const { t: tRibbon } = useTranslation('ribbon');
+  const { t: tCommon } = useTranslation('common');
   // Pagina draaien: dezelfde actie als de knoppen op het lint (Start).
   const draai = async (graden) => {
     // PDF/A opent alleen-lezen: dan blijft de pagina zoals hij is.
@@ -360,6 +375,17 @@ export default function StatusBar() {
             <button class="status-nav-btn" id="status-rotate-right" tabIndex={-1} title={tRibbon('home.rotateRight')} aria-label={tRibbon('home.rotateRight')} onClick={() => draai(90)} innerHTML={rotateRightIcon} />
           </div>
 
+          {/* The OpenAEC account: the same window as the title bar button opens. */}
+          <Show when={heeftAccount()}>
+            <button class="status-nav-btn status-item status-account" id="status-account" tabIndex={-1}
+              onClick={openAccountVenster}
+              title={tCommon('account.title')}>
+              {account().signedIn
+                ? tCommon('account.statusSignedIn', { name: korteNaam(account()) })
+                : tCommon('account.statusSignedOut')}
+            </button>
+          </Show>
+
           {/* Volledig scherm binnen handbereik (#1310); F11 doet hetzelfde. */}
           <div class="status-viewmode-controls status-fullscreen-controls">
             <button class="status-nav-btn" id="status-fullscreen" tabIndex={-1} classList={{ active: isFullscreen() }}
@@ -368,6 +394,13 @@ export default function StatusBar() {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
               </svg>
             </button>
+          </div>
+
+          {/* 100%, pagina passend en breedte passend (#1311); de sneltoetsen in de titel. */}
+          <div class="status-viewmode-controls status-zoom-fit-controls">
+            <button class="status-nav-btn" id="status-zoom-actual" tabIndex={-1} title={metToets(tRibbon('home.actualSizeLabel', { defaultValue: '100%' }), 'view.actualSize')} aria-label={tRibbon('home.actualSize')} onClick={() => zoomStand('actual')} innerHTML={actualSizeIcon} />
+            <button class="status-nav-btn" id="status-zoom-fit-page" tabIndex={-1} title={metToets(tRibbon('home.fitPageLabel'), 'view.fitPage')} aria-label={tRibbon('home.fitPageLabel')} onClick={() => zoomStand('page')} innerHTML={fitPageIcon} />
+            <button class="status-nav-btn" id="status-zoom-fit-width" tabIndex={-1} title={metToets(tRibbon('home.fitWidth'), 'view.fitWidth')} aria-label={tRibbon('home.fitWidth')} onClick={() => zoomStand('width')} innerHTML={fitWidthIcon} />
           </div>
 
           <div class="status-zoom-controls">

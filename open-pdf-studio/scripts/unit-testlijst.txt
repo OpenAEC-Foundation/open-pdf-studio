@@ -972,6 +972,7 @@ js/annotations/geometric-line-styles.test.mjs
 js/pdf/geometric-line-styles-roundtrip.test.mjs
 js/tools/annotation-drag-snap.test.mjs
 js/pdf/loader/ap-lijnkleur.test.mjs
+js/pdf/loader/tekstvak-vulling-ap.test.mjs
 js/pdf/loader/tekstvak-randkleur-laden.test.mjs
 js/pdf/print-marges.test.mjs
 js/pdf/print-niet-draaien.test.mjs
@@ -1014,3 +1015,9 @@ js/annotations/kader-auto-passend.test.mjs
 js/annotations/wolk-boog.test.mjs
 js/pdf/wolkrand-rondgang.test.mjs
 scripts/hoofdvenster-popup.test.mjs
+js/account/account-model.test.mjs
+js/ui/setup/wiel-beleid.test.mjs
+js/help/feedback-contact.test.mjs
+js/pdf/weergave-geschiedenis.test.mjs
+js/annotations/spline-krommen.test.mjs
+js/annotations/hoekgrepen-verhouding.test.mjs

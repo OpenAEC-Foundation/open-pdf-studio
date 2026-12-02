@@ -1,4 +1,5 @@
 import { createSignal, Show, For, onMount } from 'solid-js';
+import { leesFeedbackContact, bewaarFeedbackContact } from '../../../help/feedback-contact.js';
 import Dialog from '../Dialog.jsx';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
@@ -41,8 +42,11 @@ export default function FeedbackDialog(props) {
     const ver = await getAppVersion();
     setAppVersion(ver || (typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : ''));
     setUserAgent(await buildUserAgent());
-    if (state.preferences.feedbackEmail) setEmail(state.preferences.feedbackEmail);
-    if (state.preferences.feedbackFullName) setFullName(state.preferences.feedbackFullName);
+    // Naam en e-mail van de vorige keer (#1339), ook als een ander venster
+    // intussen de voorkeuren opsloeg.
+    const contact = leesFeedbackContact(state.preferences);
+    if (contact.email) setEmail(contact.email);
+    if (contact.fullName) setFullName(contact.fullName);
   });
 
   const close = () => closeDialog('feedback');
@@ -168,9 +172,8 @@ export default function FeedbackDialog(props) {
         throw new Error(`HTTP ${response.status}`);
       }
 
-      // Remember email and name for next time
-      state.preferences.feedbackEmail = email().trim();
-      state.preferences.feedbackFullName = fullName().trim();
+      // Remember email and name for next time (#1339: in their own place too).
+      bewaarFeedbackContact(state.preferences, { email: email(), fullName: fullName() });
       savePreferences();
 
       setStatus('success');

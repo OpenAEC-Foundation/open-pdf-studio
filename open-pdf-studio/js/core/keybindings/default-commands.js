@@ -52,6 +52,9 @@ export const CORE_COMMANDS = Object.freeze([
   { id: 'view.zoomOut', category: 'view', labelKey: 'ribbon:home.zoomOut', label: 'Zoom Out', defaults: ['Ctrl+-'] },
   { id: 'view.actualSize', category: 'view', labelKey: 'ribbon:home.actualSize', label: 'Actual Size', defaults: ['Ctrl+0'] },
   { id: 'view.fitWidth', category: 'view', labelKey: 'ribbon:home.fitWidth', label: 'Fit Width', defaults: ['Ctrl+1'] },
+  // Vorige en volgende weergave (#1326).
+  { id: 'view.previousView', category: 'view', labelKey: 'common:previousView', label: 'Previous View', defaults: ['Alt+ArrowLeft'] },
+  { id: 'view.nextView', category: 'view', labelKey: 'common:nextView', label: 'Next View', defaults: ['Alt+ArrowRight'] },
   { id: 'view.fitPage', category: 'view', labelKey: 'ribbon:home.fitPageLabel', label: 'Fit Page', defaults: ['Ctrl+2'] },
   { id: 'view.thinLines', category: 'view', labelKey: 'ribbon:view.thinLines', label: 'Thin Lines', defaults: ['Ctrl+5'] },
   { id: 'view.fullscreen', category: 'view', labelKey: 'ribbon:view.fullscreen', label: 'Fullscreen', defaults: ['Ctrl+L', 'Alt+Enter'] },
