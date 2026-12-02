@@ -209,6 +209,7 @@
     "deletion": "Διαγραφή",
     "confirmBeforeDeleting": "Επιβεβαίωση πριν τη διαγραφή σχολιασμών",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Κούμπωμα στο περιεχόμενο σχεδίου PDF",
     "moveInference": "Βοηθητικές γραμμές κατά τη μετακίνηση (G / mv)",
     "moveInferenceTracking": "Γραμμές ιχνηλάτησης (ευθυγράμμιση με σημεία άλλης γεωμετρίας)",

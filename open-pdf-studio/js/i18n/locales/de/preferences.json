@@ -215,6 +215,7 @@
     "deletion": "Löschen",
     "confirmBeforeDeleting": "Vor dem Löschen von Anmerkungen bestätigen",
     "showReadOnlyNotice": "Melden, wenn eine Datei schreibgeschützt geöffnet wird",
+    "cornerHandlesKeepRatio": "Eckgriffe behalten das Seitenverhältnis (Umschalt: frei, Strg: von der Mitte aus)",
     "navigation": "Navigation",
     "wheelZoomWithoutCtrl": "Mit dem Mausrad zoomen (ohne gedrückte Ctrl-Taste)",
     "wheelMode": "Mausrad",

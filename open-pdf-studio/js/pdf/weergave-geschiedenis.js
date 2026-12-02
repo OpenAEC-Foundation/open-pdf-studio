@@ -133,6 +133,8 @@ function _noteerNaRust() {
 async function _toon(w) {
   const d = _afhankelijkheden;
   const doc = d?.actiefDocument();
+  // De knoppen volgen de stap meteen, niet pas na het herstellen.
+  _werkKnoppenBij();
   if (!w || !doc) return;
   _herstellen = true;
   try {

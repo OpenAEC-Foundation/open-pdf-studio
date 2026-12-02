@@ -215,6 +215,7 @@
     "deletion": "الحذف",
     "confirmBeforeDeleting": "التأكيد قبل حذف التعليقات",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "navigation": "التنقل",
     "wheelZoomWithoutCtrl": "التكبير بعجلة الماوس (دون الضغط على Ctrl)",
     "wheelMode": "Mouse wheel",

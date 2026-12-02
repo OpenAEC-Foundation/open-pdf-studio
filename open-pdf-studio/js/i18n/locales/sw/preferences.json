@@ -209,6 +209,7 @@
     "deletion": "Ufutaji",
     "confirmBeforeDeleting": "Thibitisha kabla ya kufuta maoni",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Pachika kwenye Maudhui ya Mchoro wa PDF",
     "moveInference": "Mistari ya makisio wakati wa kusogeza (G / mv)",
     "moveInferenceTracking": "Mistari ya ufuatiliaji (panga na pointi za jiometri nyingine)",

@@ -215,6 +215,7 @@
     "deletion": "Suppression",
     "confirmBeforeDeleting": "Confirmer avant de supprimer les annotations",
     "showReadOnlyNotice": "M'avertir lorsqu'un fichier est ouvert en lecture seule",
+    "cornerHandlesKeepRatio": "Les poignées d'angle conservent les proportions (Maj : libre, Ctrl : depuis le centre)",
     "navigation": "Navigation",
     "wheelZoomWithoutCtrl": "Zoomer avec la molette de la souris (sans maintenir Ctrl)",
     "wheelMode": "Molette de la souris",

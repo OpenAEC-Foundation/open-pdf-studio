@@ -209,6 +209,7 @@
     "deletion": "Удаление",
     "confirmBeforeDeleting": "Подтверждать перед удалением аннотаций",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Привязка к содержимому PDF-чертежа",
     "moveInference": "Подсказки при перемещении (G / mv)",
     "moveInferenceTracking": "Линии отслеживания (выравнивание по точкам другой геометрии)",

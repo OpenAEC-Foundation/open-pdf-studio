@@ -209,6 +209,7 @@
     "deletion": "Supressió",
     "confirmBeforeDeleting": "Confirma abans de suprimir anotacions",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Ajusta al contingut del dibuix PDF",
     "moveInference": "Inferència en moure (G / mv)",
     "moveInferenceTracking": "Línies de rastreig (alinea amb punts d’altres geometries)",

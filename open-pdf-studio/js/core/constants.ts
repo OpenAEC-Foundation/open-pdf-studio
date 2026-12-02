@@ -355,6 +355,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Behavior
   autoSelectAfterCreate: true,
   confirmBeforeDelete: true,
+  // Hoekgrepen behouden de verhouding (#1323): Shift vrij, Ctrl vanuit het midden.
+  cornerHandlesKeepRatio: false,
   // De melding dat een bestand alleen-lezen geopend is (#1317).
   showReadOnlyNotice: true,
   wheelZoomWithoutCtrl: false,

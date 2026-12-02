@@ -215,6 +215,7 @@
     "deletion": "Silme",
     "confirmBeforeDeleting": "Açıklamaları silmeden önce onayla",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "navigation": "Gezinme",
     "wheelZoomWithoutCtrl": "Fare tekerleğiyle yakınlaştır (Ctrl basılı tutmadan)",
     "wheelMode": "Mouse wheel",

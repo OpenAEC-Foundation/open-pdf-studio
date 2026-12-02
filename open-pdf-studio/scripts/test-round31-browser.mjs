@@ -159,21 +159,26 @@ try {
     const g = (await import('/js/pdf/weergave-geschiedenis.js')).weergaveLijstVan(getActiveDocument());
     return { index: g.index, w: g.weergaven.map((v) => [v.modus, v.pagina, Math.round(v.zoom * 1000) / 1000, Math.round(v.x), Math.round(v.y)]) };
   })));
+  // Wait until the active document shows this page (restoring a view is async).
+  const wachtOpPagina = (n) => page.waitForFunction(async (n) => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    return getActiveDocument()?.currentPage === n;
+  }, n, { timeout: 15000 }).then(() => page.waitForTimeout(400));
   await page.click('#previous-view');
-  await page.waitForTimeout(1500);
+  await wachtOpPagina(1);
   const terugNaar = await doc();
   assert.equal(terugNaar.page, 1, 'back on the plan page');
   assert.ok(Math.abs(terugNaar.scale - plan.scale) < 1e-3 && Math.abs((terugNaar.vpZoom ?? 0) - (plan.vpZoom ?? 0)) < 1e-3,
     `at the zoom of the plan (${JSON.stringify([plan, terugNaar])})`);
   assert.equal(await page.locator('#next-view').isDisabled(), false, 'next view is available');
   await page.keyboard.press('Alt+ArrowRight');
-  await page.waitForTimeout(1500);
+  await wachtOpPagina(3);
   const weer = await doc();
   assert.equal(weer.page, 3, 'Alt+Right goes forward to the detail');
   assert.ok(Math.abs(weer.scale - detail.scale) < 1e-3 && Math.abs((weer.vpZoom ?? 0) - (detail.vpZoom ?? 0)) < 1e-3,
     `at the zoom of the detail (${JSON.stringify([detail, weer])})`);
   await page.keyboard.press('Alt+ArrowLeft');
-  await page.waitForTimeout(1500);
+  await wachtOpPagina(1);
   assert.equal((await doc()).page, 1, 'Alt+Left goes back again');
 
   // ── A spline is a curved polyline (#1321) ──
@@ -199,6 +204,30 @@ try {
   assert.equal(spline.cp, undefined);
   await page.evaluate(async () => (await import('/js/tools/manager.js')).setTool('select'));
 
+  // ── Corner handles keep the ratio, as a preference (#1323) ──
+  const hoek = await page.evaluate(async () => {
+    const { state } = await import('/js/core/state.ts');
+    const { applyResize } = await import('/js/annotations/transforms.js');
+    const vak = () => ({ id: 'h', type: 'box', page: 1, x: 100, y: 100, width: 200, height: 100 });
+    const sleep = (shift, ctrl) => { const a = vak(); applyResize(a, 'br', 60, 10, vak(), shift, ctrl); return a; };
+    state.preferences.cornerHandlesKeepRatio = false;
+    const uit = sleep(false, false);
+    state.preferences.cornerHandlesKeepRatio = true;
+    const aan = sleep(false, false);
+    const shift = sleep(true, false);
+    const ctrl = sleep(false, true);
+    const zijde = (() => { const a = vak(); applyResize(a, 'r', 60, 0, vak(), false, false); return a; })();
+    state.preferences.cornerHandlesKeepRatio = false;
+    const r = (a) => ({ x: a.x, y: a.y, w: a.width, h: a.height });
+    return { uit: r(uit), aan: r(aan), shift: r(shift), ctrl: r(ctrl), zijde: r(zijde) };
+  });
+  assert.deepEqual(hoek.uit, { x: 100, y: 100, w: 260, h: 110 }, 'off (default): the corner stretches freely, as before');
+  assert.ok(Math.abs(hoek.aan.w / hoek.aan.h - 2) < 1e-9, `on: the ratio stays 2:1 (${JSON.stringify(hoek.aan)})`);
+  assert.deepEqual(hoek.shift, { x: 100, y: 100, w: 260, h: 110 }, 'on, with Shift: free');
+  assert.ok(Math.abs(hoek.ctrl.x + hoek.ctrl.w / 2 - 200) < 1e-9 && Math.abs(hoek.ctrl.y + hoek.ctrl.h / 2 - 150) < 1e-9,
+    `on, with Ctrl: from the centre (${JSON.stringify(hoek.ctrl)})`);
+  assert.deepEqual(hoek.zijde, { x: 100, y: 100, w: 260, h: 100 }, 'side handles stretch as before');
+
   // The preference is a choice of three.
   const keuzes = await page.evaluate(async () => {
     const { openDialog } = await import('/js/solid/stores/dialogStore.js');
@@ -214,7 +243,7 @@ try {
   assert.deepEqual(keuzes, ['scroll', 'zoom', 'auto'], 'the wheel preference offers scroll, zoom and automatic');
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
-  console.log('PASS: status bar 100%/fit page/fit width; Ctrl turns the wheel round, a pinch zooms, automatic zooms on a drawing and scrolls a text document; previous and next view; a spline is a curved polyline');
+  console.log('PASS: status bar 100%/fit page/fit width; Ctrl turns the wheel round, a pinch zooms, automatic zooms on a drawing and scrolls a text document; previous and next view; a spline is a curved polyline; corner handles keep the ratio with the preference on');
 } finally {
   await browser?.close();
   await server.close();

@@ -209,6 +209,7 @@
     "deletion": "মুছে ফেলা",
     "confirmBeforeDeleting": "টীকা মুছে ফেলার আগে নিশ্চিত করুন",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "PDF অঙ্কনের বিষয়বস্তুতে স্ন্যাপ করুন",
     "moveInference": "সরানোর সময় সহায়ক রেখা (G / mv)",
     "moveInferenceTracking": "ট্র্যাকিং রেখা (অন্য জ্যামিতির বিন্দুর সাথে সারিবদ্ধ)",

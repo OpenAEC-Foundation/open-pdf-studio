@@ -209,6 +209,7 @@
     "deletion": "حذف",
     "confirmBeforeDeleting": "تشریحات حذف کرنے سے پہلے تصدیق کریں",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "PDF ڈرائنگ مواد سے سنیپ کریں",
     "moveInference": "منتقل کرتے وقت رہنما خطوط (G / mv)",
     "moveInferenceTracking": "ٹریکنگ خطوط (دوسری جیومیٹری کے نقاط سے سیدھ)",

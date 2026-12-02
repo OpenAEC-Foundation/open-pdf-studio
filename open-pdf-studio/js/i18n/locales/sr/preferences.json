@@ -209,6 +209,7 @@
     "deletion": "Брисање",
     "confirmBeforeDeleting": "Потврди пре брисања анотација",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Привлачење на садржај PDF цртежа",
     "moveInference": "Помоћне линије при померању (G / mv)",
     "moveInferenceTracking": "Линије праћења (поравнање са тачкама друге геометрије)",

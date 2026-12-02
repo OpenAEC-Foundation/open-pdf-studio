@@ -209,6 +209,7 @@
     "deletion": "Stergere",
     "confirmBeforeDeleting": "Confirmare inainte de stergerea adnotarilor",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Fixare la conținutul desenului PDF",
     "moveInference": "Inferență la mutare (G / mv)",
     "moveInferenceTracking": "Linii de urmărire (aliniere la punctele altor geometrii)",

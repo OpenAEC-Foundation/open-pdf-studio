@@ -209,6 +209,7 @@
     "deletion": "Törlés",
     "confirmBeforeDeleting": "Megerősítés annotációk törlése előtt",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Bekötés a PDF-rajz tartalmához",
     "moveInference": "Segédvonalak mozgatáskor (G / mv)",
     "moveInferenceTracking": "Követővonalak (igazítás más geometria pontjaihoz)",

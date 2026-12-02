@@ -209,6 +209,7 @@
     "deletion": "Pemadaman",
     "confirmBeforeDeleting": "Sahkan sebelum memadam anotasi",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Rakam ke Kandungan Lukisan PDF",
     "moveInference": "Inferens semasa mengalih (G / mv)",
     "moveInferenceTracking": "Garisan penjejakan (jajarkan dengan titik geometri lain)",

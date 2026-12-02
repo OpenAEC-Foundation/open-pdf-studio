@@ -215,6 +215,7 @@
     "deletion": "削除",
     "confirmBeforeDeleting": "注釈を削除する前に確認する",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "navigation": "ナビゲーション",
     "wheelZoomWithoutCtrl": "マウスホイールでズーム（Ctrl を押さずに）",
     "wheelMode": "Mouse wheel",

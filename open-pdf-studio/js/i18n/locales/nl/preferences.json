@@ -195,6 +195,7 @@
     "deletion": "Verwijderen",
     "confirmBeforeDeleting": "Bevestigen voordat annotaties worden verwijderd",
     "showReadOnlyNotice": "Melden als een bestand alleen-lezen wordt geopend",
+    "cornerHandlesKeepRatio": "Hoekgrepen behouden de verhouding (Shift: vrij, Ctrl: vanuit het midden)",
     "polarTracking": "Poolvolging",
     "enablePolarTracking": "Poolvolging inschakelen (F10)",
     "polarIncrement": "Poolstap (°)",

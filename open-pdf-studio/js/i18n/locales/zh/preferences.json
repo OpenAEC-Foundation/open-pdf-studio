@@ -215,6 +215,7 @@
     "deletion": "删除",
     "confirmBeforeDeleting": "删除批注前确认",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "navigation": "导航",
     "wheelZoomWithoutCtrl": "使用鼠标滚轮缩放（无需按住 Ctrl）",
     "wheelMode": "Mouse wheel",

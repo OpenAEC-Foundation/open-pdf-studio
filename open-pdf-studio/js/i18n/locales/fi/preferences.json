@@ -209,6 +209,7 @@
     "deletion": "Poistaminen",
     "confirmBeforeDeleting": "Vahvista ennen merkintöjen poistamista",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Kiinnitä PDF-piirustuksen sisältöön",
     "moveInference": "Apuviivat siirrettäessä (G / mv)",
     "moveInferenceTracking": "Seurantaviivat (tasaus muun geometrian pisteisiin)",

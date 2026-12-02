@@ -209,6 +209,7 @@
     "deletion": "Mazání",
     "confirmBeforeDeleting": "Potvrdit před smazáním anotací",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "Přichytit k obsahu výkresu PDF",
     "moveInference": "Pomocné čáry při přesunu (G / mv)",
     "moveInferenceTracking": "Trasovací čáry (zarovnání k bodům jiné geometrie)",

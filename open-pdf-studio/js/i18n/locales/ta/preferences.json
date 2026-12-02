@@ -209,6 +209,7 @@
     "deletion": "நீக்கம்",
     "confirmBeforeDeleting": "குறிப்புரைகளை நீக்கும் முன் உறுதிப்படுத்து",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "PDF வரைபட உள்ளடக்கத்திற்குப் பொருத்து",
     "moveInference": "நகர்த்தும்போது வழிகாட்டிக் கோடுகள் (G / mv)",
     "moveInferenceTracking": "கண்காணிப்புக் கோடுகள் (பிற வடிவியல் புள்ளிகளுடன் சீரமைத்தல்)",

@@ -209,6 +209,7 @@
     "deletion": "מחיקה",
     "confirmBeforeDeleting": "אישור לפני מחיקת הערות",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "snapToPdfContent": "הצמדה לתוכן השרטוט ב-PDF",
     "moveInference": "קווי עזר בזמן הזזה (G / mv)",
     "moveInferenceTracking": "קווי מעקב (יישור לנקודות של גאומטריה אחרת)",

@@ -215,6 +215,7 @@
     "deletion": "Exclusão",
     "confirmBeforeDeleting": "Confirmar antes de excluir anotações",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
+    "cornerHandlesKeepRatio": "Corner handles keep the aspect ratio (Shift: free, Ctrl: from the centre)",
     "navigation": "Navegação",
     "wheelZoomWithoutCtrl": "Zoom com a roda do mouse (sem segurar Ctrl)",
     "wheelMode": "Mouse wheel",
