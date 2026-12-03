@@ -447,6 +447,7 @@ js/pdf/bladwijzer-plek-rondgang.test.mjs
 js/pdf/bladwijzer-doel.test.mjs
 # Miniaturen groeien mee, kolommen en scherpte (#579)
 js/ui/panels/miniatuur-maat.test.mjs
+js/ui/panels/zichtkader.test.mjs
 js/ui/panels/miniatuur-slepen.test.mjs
 js/ui/panels/miniatuur-zoeken.test.mjs
 js/ui/panels/thumbnail-clipboard.test.mjs
