@@ -150,15 +150,19 @@ export default function ThumbnailItem(props) {
       onClick={handleClick}
       onContextMenu={handleContextMenu}
     >
-      <Show when={imageData()} fallback={
-        <div class="thumbnail-canvas thumbnail-loading" style={{ 'aspect-ratio': `${size().width} / ${size().height}` }}>
-          <div class="thumbnail-spinner" />
-        </div>
-      }>
-        {/* Vult de kolombreedte (layout.css); gerenderd op die breedte maal
-            devicePixelRatio, dus scherp ook als het paneel breed is (#579). */}
-        <img class="thumbnail-canvas" src={imageData().dataURL} draggable={false} alt="" />
-      </Show>
+      <div class="thumbnail-beeld">
+        <Show when={imageData()} fallback={
+          <div class="thumbnail-canvas thumbnail-loading" style={{ 'aspect-ratio': `${size().width} / ${size().height}` }}>
+            <div class="thumbnail-spinner" />
+          </div>
+        }>
+          {/* Vult de kolombreedte (layout.css); gerenderd op die breedte maal
+              devicePixelRatio, dus scherp ook als het paneel breed is (#579). */}
+          <img class="thumbnail-canvas" src={imageData().dataURL} draggable={false} alt="" />
+        </Show>
+        {/* Zichtkader: welk deel van deze pagina nu in beeld is (ui/panels/zichtkader-live.js). */}
+        <div class="thumbnail-zichtkader" aria-hidden="true" />
+      </div>
       <Show when={hernoemen()} fallback={
         <div
           class="thumbnail-label"

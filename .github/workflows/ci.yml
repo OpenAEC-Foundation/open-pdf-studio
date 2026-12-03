@@ -257,6 +257,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round31-browser.mjs
 
+      - name: Test the view frame on the page thumbnails (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-zichtkader-browser.mjs
+
       - name: Text highlight blending regression
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-highlight-blending-browser.mjs
