@@ -1,6 +1,6 @@
 [package]
 name = "pdfium-worker"
-version = "2026.49.1"
+version = "2026.49.2"
 edition = "2021"
 license = "LGPL-3.0-or-later"
 

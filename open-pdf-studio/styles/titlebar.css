@@ -254,7 +254,7 @@
   color: var(--theme-text-secondary, #666);
   padding: 0 6px;
   margin-inline-end: 8px;
-  height: 100%;
+  align-self: stretch;
   -webkit-app-region: no-drag;
 }
 
