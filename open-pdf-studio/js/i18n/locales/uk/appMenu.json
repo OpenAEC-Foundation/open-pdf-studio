@@ -256,5 +256,7 @@
   "sheetLinks": "Посилання між аркушами",
   "approvalRouting": "Маршрут погодження",
   "sharedReview": "Спільна перевірка",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

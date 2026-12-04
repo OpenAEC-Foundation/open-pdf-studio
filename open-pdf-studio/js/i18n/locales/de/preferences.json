@@ -38,7 +38,11 @@
     "interfaceScale": "Oberflächengröße",
     "saving": "Speichern",
     "incrementalSave": "Anmerkungs- und Formularänderungen inkrementell speichern (experimentell)",
-    "incrementalSaveHint": "Hängt die Änderungen an das Dateiende an, statt die Datei neu zu schreiben. Frühere Versionen bleiben aus der Datei wiederherstellbar. Schwärzen, das Entfernen verborgener Informationen und andere Änderungen werden immer vollständig neu geschrieben."
+    "incrementalSaveHint": "Hängt die Änderungen an das Dateiende an, statt die Datei neu zu schreiben. Frühere Versionen bleiben aus der Datei wiederherstellbar. Schwärzen, das Entfernen verborgener Informationen und andere Änderungen werden immer vollständig neu geschrieben.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Allgemeine Standardwerte",

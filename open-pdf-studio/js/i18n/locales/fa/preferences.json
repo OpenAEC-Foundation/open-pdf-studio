@@ -38,7 +38,11 @@
     "interfaceScale": "اندازهٔ رابط کاربری",
     "saving": "ذخیره",
     "incrementalSave": "ذخیرهٔ افزایشی تغییرات یادداشت‌ها و فرم‌ها (آزمایشی)",
-    "incrementalSaveHint": "تغییرات را به‌جای بازنویسی فایل به انتهای آن اضافه می‌کند. نسخه‌های قبلی همچنان از فایل قابل بازیابی هستند. حذف محتوا (ردکشن)، حذف اطلاعات پنهان و سایر تغییرات همیشه با بازنویسی کامل ذخیره می‌شوند."
+    "incrementalSaveHint": "تغییرات را به‌جای بازنویسی فایل به انتهای آن اضافه می‌کند. نسخه‌های قبلی همچنان از فایل قابل بازیابی هستند. حذف محتوا (ردکشن)، حذف اطلاعات پنهان و سایر تغییرات همیشه با بازنویسی کامل ذخیره می‌شوند.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "پیش‌فرض‌های عمومی",

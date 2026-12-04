@@ -38,7 +38,11 @@
     "interfaceScale": "Käyttöliittymän koko",
     "saving": "Tallennus",
     "incrementalSave": "Tallenna merkintä- ja lomakemuutokset inkrementaalisesti (kokeellinen)",
-    "incrementalSaveHint": "Lisää muutokset tiedoston loppuun sen sijaan, että tiedosto kirjoitettaisiin uudelleen. Aiemmat versiot ovat edelleen palautettavissa tiedostosta. Peittäminen, piilotettujen tietojen poistaminen ja muut muutokset tallennetaan aina kirjoittamalla tiedosto kokonaan uudelleen."
+    "incrementalSaveHint": "Lisää muutokset tiedoston loppuun sen sijaan, että tiedosto kirjoitettaisiin uudelleen. Aiemmat versiot ovat edelleen palautettavissa tiedostosta. Peittäminen, piilotettujen tietojen poistaminen ja muut muutokset tallennetaan aina kirjoittamalla tiedosto kokonaan uudelleen.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Yleiset oletukset",

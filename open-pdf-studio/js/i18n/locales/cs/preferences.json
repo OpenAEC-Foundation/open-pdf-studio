@@ -38,7 +38,11 @@
     "interfaceScale": "Velikost rozhraní",
     "saving": "Ukládání",
     "incrementalSave": "Ukládat změny poznámek a formulářů přírůstkově (experimentální)",
-    "incrementalSaveHint": "Připojí změny na konec souboru místo jeho přepsání. Dřívější verze zůstávají ze souboru obnovitelné. Začernění, odstranění skrytých informací a další změny se vždy ukládají úplným přepsáním."
+    "incrementalSaveHint": "Připojí změny na konec souboru místo jeho přepsání. Dřívější verze zůstávají ze souboru obnovitelné. Začernění, odstranění skrytých informací a další změny se vždy ukládají úplným přepsáním.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Obecné výchozí hodnoty",

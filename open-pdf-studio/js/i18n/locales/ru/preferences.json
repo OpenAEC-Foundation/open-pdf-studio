@@ -38,7 +38,11 @@
     "interfaceScale": "Размер интерфейса",
     "saving": "Сохранение",
     "incrementalSave": "Сохранять изменения аннотаций и форм инкрементно (экспериментально)",
-    "incrementalSaveHint": "Добавляет изменения в конец файла вместо его полной перезаписи. Предыдущие версии остаются восстановимыми из файла. Редактирование (скрытие), удаление скрытой информации и другие изменения всегда сохраняются полной перезаписью."
+    "incrementalSaveHint": "Добавляет изменения в конец файла вместо его полной перезаписи. Предыдущие версии остаются восстановимыми из файла. Редактирование (скрытие), удаление скрытой информации и другие изменения всегда сохраняются полной перезаписью.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Общие настройки по умолчанию",

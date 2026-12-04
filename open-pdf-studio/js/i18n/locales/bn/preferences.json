@@ -38,7 +38,11 @@
     "interfaceScale": "ইন্টারফেসের আকার",
     "saving": "সংরক্ষণ",
     "incrementalSave": "টীকা ও ফর্মের পরিবর্তন ধাপে ধাপে সংরক্ষণ করুন (পরীক্ষামূলক)",
-    "incrementalSaveHint": "ফাইলটি নতুন করে লেখার বদলে পরিবর্তনগুলো ফাইলের শেষে যোগ করে। আগের সংস্করণগুলো ফাইল থেকে পুনরুদ্ধারযোগ্য থাকে। রিড্যাকশন, লুকানো তথ্য অপসারণ এবং অন্যান্য পরিবর্তন সবসময় সম্পূর্ণ নতুন করে লিখে সংরক্ষিত হয়।"
+    "incrementalSaveHint": "ফাইলটি নতুন করে লেখার বদলে পরিবর্তনগুলো ফাইলের শেষে যোগ করে। আগের সংস্করণগুলো ফাইল থেকে পুনরুদ্ধারযোগ্য থাকে। রিড্যাকশন, লুকানো তথ্য অপসারণ এবং অন্যান্য পরিবর্তন সবসময় সম্পূর্ণ নতুন করে লিখে সংরক্ষিত হয়।",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "সাধারণ ডিফল্ট",

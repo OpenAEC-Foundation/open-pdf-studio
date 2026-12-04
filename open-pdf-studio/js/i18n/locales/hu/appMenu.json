@@ -256,5 +256,7 @@
   "sheetLinks": "Rajzlapok közötti hivatkozások",
   "approvalRouting": "Jóváhagyási útvonal",
   "sharedReview": "Közös véleményezés",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

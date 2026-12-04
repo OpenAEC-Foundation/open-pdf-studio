@@ -38,7 +38,11 @@
     "interfaceScale": "Felület mérete",
     "saving": "Mentés",
     "incrementalSave": "Megjegyzés- és űrlapmódosítások növekményes mentése (kísérleti)",
-    "incrementalSaveHint": "A módosításokat a fájl végéhez fűzi ahelyett, hogy újraírná. A korábbi verziók továbbra is visszaállíthatók a fájlból. A kitakarás, a rejtett információk eltávolítása és az egyéb módosítások mindig teljes újraírással mentődnek."
+    "incrementalSaveHint": "A módosításokat a fájl végéhez fűzi ahelyett, hogy újraírná. A korábbi verziók továbbra is visszaállíthatók a fájlból. A kitakarás, a rejtett információk eltávolítása és az egyéb módosítások mindig teljes újraírással mentődnek.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Általános alapértelmezések",

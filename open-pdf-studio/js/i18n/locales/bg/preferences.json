@@ -38,7 +38,11 @@
     "interfaceScale": "Размер на интерфейса",
     "saving": "Запазване",
     "incrementalSave": "Инкрементално запазване на промени в анотации и формуляри (експериментално)",
-    "incrementalSaveHint": "Добавя промените в края на файла, вместо да го презаписва. По-ранните версии остават възстановими от файла. Заличаването, премахването на скрита информация и другите промени винаги се запазват с пълно презаписване."
+    "incrementalSaveHint": "Добавя промените в края на файла, вместо да го презаписва. По-ранните версии остават възстановими от файла. Заличаването, премахването на скрита информация и другите промени винаги се запазват с пълно презаписване.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Общи стойности по подразбиране",

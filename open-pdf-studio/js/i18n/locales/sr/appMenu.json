@@ -256,5 +256,7 @@
   "sheetLinks": "Везе између листова",
   "approvalRouting": "Ток одобравања",
   "sharedReview": "Заједнички преглед",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

@@ -82,6 +82,8 @@ const WorkspaceDialog = lazy(() => import('./dialogs/WorkspaceDialog.jsx'));
 const ToolSetImportDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetImportDialog })));
 const ToolSetConfirmDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetConfirmDialog })));
 const ToolSetBulkImportDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetBulkImportDialog })));
+// User profile (#1358): export, import and restore of settings and tool sets.
+const ProfileDialog = lazy(() => import('./dialogs/ProfileDialog.jsx'));
 const StyleTypeEditorDialog = lazy(() => import('./dialogs/StyleTypeEditorDialog.jsx'));
 const TekeninstellingenDialog = lazy(() => import('./dialogs/TekeninstellingenDialog.jsx'));
 const SysteemtypenDialog = lazy(() => import('./dialogs/SysteemtypenDialog.jsx'));
@@ -182,6 +184,7 @@ const DIALOG_MAP = {
   'tool-sets-import': ToolSetImportDialog,
   'tool-sets-confirm': ToolSetConfirmDialog,
   'tool-sets-bulk-import': ToolSetBulkImportDialog,
+  'profile': ProfileDialog,
   'handtekening-detail': HandtekeningDetailDialog,
   'digital-sign': DigitaalOndertekenenDialog,
   'title-block-edit': TitleBlockDialog,

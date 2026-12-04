@@ -38,7 +38,11 @@
     "interfaceScale": "גודל הממשק",
     "saving": "שמירה",
     "incrementalSave": "שמירה מצטברת של שינויים בהערות ובטפסים (ניסיוני)",
-    "incrementalSaveHint": "מוסיף את השינויים לסוף הקובץ במקום לכתוב אותו מחדש. גרסאות קודמות נשארות ניתנות לשחזור מהקובץ. השחרה, הסרת מידע מוסתר ושינויים אחרים נשמרים תמיד בכתיבה מחדש מלאה."
+    "incrementalSaveHint": "מוסיף את השינויים לסוף הקובץ במקום לכתוב אותו מחדש. גרסאות קודמות נשארות ניתנות לשחזור מהקובץ. השחרה, הסרת מידע מוסתר ושינויים אחרים נשמרים תמיד בכתיבה מחדש מלאה.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "ברירות מחדל כלליות",

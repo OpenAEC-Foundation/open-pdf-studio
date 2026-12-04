@@ -38,7 +38,11 @@
     "interfaceScale": "इंटरफ़ेस का आकार",
     "saving": "सहेजना",
     "incrementalSave": "एनोटेशन और फ़ॉर्म परिवर्तनों को वृद्धिशील रूप से सहेजें (प्रायोगिक)",
-    "incrementalSaveHint": "फ़ाइल को दोबारा लिखने के बजाय परिवर्तनों को फ़ाइल के अंत में जोड़ता है। पिछले संस्करण फ़ाइल से पुनर्प्राप्त किए जा सकते हैं। रिडैक्शन, छिपी जानकारी हटाना और अन्य परिवर्तन हमेशा पूरी तरह दोबारा लिखकर सहेजे जाते हैं।"
+    "incrementalSaveHint": "फ़ाइल को दोबारा लिखने के बजाय परिवर्तनों को फ़ाइल के अंत में जोड़ता है। पिछले संस्करण फ़ाइल से पुनर्प्राप्त किए जा सकते हैं। रिडैक्शन, छिपी जानकारी हटाना और अन्य परिवर्तन हमेशा पूरी तरह दोबारा लिखकर सहेजे जाते हैं।",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "सामान्य डिफ़ॉल्ट",

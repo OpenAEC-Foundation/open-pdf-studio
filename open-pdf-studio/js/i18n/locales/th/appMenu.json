@@ -256,5 +256,7 @@
   "sheetLinks": "ลิงก์ข้ามแผ่นแบบ",
   "approvalRouting": "การส่งต่อเพื่ออนุมัติ",
   "sharedReview": "การตรวจทานร่วมกัน",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

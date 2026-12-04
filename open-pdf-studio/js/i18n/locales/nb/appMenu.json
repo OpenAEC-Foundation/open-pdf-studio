@@ -256,5 +256,7 @@
   "sheetLinks": "Lenker mellom tegninger",
   "approvalRouting": "Godkjenningsflyt",
   "sharedReview": "Delt gjennomgang",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

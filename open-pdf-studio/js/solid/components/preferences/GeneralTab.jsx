@@ -10,6 +10,7 @@ import { normalizeStartupTool } from '../../../core/startup-tool.js';
 import { UI_SCALES, normalizeUiScale } from '../../../core/ui-scale.js';
 import LanguageSelect from './LanguageSelect.jsx';
 import UnitSystemRow from './UnitSystemRow.jsx';
+import { openDialog } from '../../stores/dialogStore.js';
 
 export default function GeneralTab(props) {
   const { t } = useTranslation('preferences');
@@ -149,6 +150,21 @@ export default function GeneralTab(props) {
         <div class="pref-row">
           <label>{t('general.defaultAuthorName')}</label>
           <input type="text" value={p.authorName[0]()} onInput={e => p.authorName[1](e.target.value)} />
+        </div>
+      </fieldset>
+      {/* User profile (#1358): all settings, tool sets, layout and shortcuts
+          in one file. The window works on the saved settings and stands on
+          its own, so it is also in the application menu. */}
+      <fieldset class="pref-fieldset">
+        <legend>{t('general.profile')}</legend>
+        <div class="pref-row" style={{ color: '#666', 'font-size': '11px' }}>{t('general.profileHint')}</div>
+        <div class="pref-row">
+          <div class="pref-inline-buttons">
+            <button type="button" class="pref-btn" id="pref-profile-export"
+              onClick={() => openDialog('profile', { mode: 'export' })}>{t('general.profileExport')}</button>
+            <button type="button" class="pref-btn" id="pref-profile-import"
+              onClick={() => openDialog('profile', { mode: 'import' })}>{t('general.profileImport')}</button>
+          </div>
         </div>
       </fieldset>
     </>

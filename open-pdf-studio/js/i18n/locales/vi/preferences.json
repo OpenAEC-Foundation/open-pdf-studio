@@ -38,7 +38,11 @@
     "interfaceScale": "Kích thước giao diện",
     "saving": "Lưu",
     "incrementalSave": "Lưu thay đổi chú thích và biểu mẫu theo kiểu tăng dần (thử nghiệm)",
-    "incrementalSaveHint": "Nối các thay đổi vào cuối tệp thay vì ghi lại toàn bộ tệp. Các phiên bản trước vẫn có thể khôi phục từ tệp. Che thông tin, xóa thông tin ẩn và các thay đổi khác luôn được lưu bằng cách ghi lại toàn bộ."
+    "incrementalSaveHint": "Nối các thay đổi vào cuối tệp thay vì ghi lại toàn bộ tệp. Các phiên bản trước vẫn có thể khôi phục từ tệp. Che thông tin, xóa thông tin ẩn và các thay đổi khác luôn được lưu bằng cách ghi lại toàn bộ.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Mặc định Chung",

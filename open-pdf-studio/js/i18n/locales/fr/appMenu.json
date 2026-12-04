@@ -256,5 +256,7 @@
   "sheetLinks": "Liens entre feuilles",
   "approvalRouting": "Circuit d'approbation",
   "sharedReview": "Révision partagée",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

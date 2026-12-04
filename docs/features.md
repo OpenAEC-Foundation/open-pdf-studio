@@ -199,7 +199,8 @@ recognize English** (for example Dutch + English).
 - **Symbol search:** find every occurrence of a symbol on a drawing, exclude
   regions such as legends and title blocks, and inspect the score of a match.
 - **Tool Sets:** keep your own sets of markups as tools, and build one from the
-  markups in an XFDF file.
+  markups in an XFDF file. Export all tool sets to one file and import several
+  files at once.
 
 ## Quantities and counting
 
@@ -352,6 +353,11 @@ recognize English** (for example Dutch + English).
   the File menu.
 - Contextual tabs Format and Arrange appear when annotations are selected.
 - Keyboard shortcuts can be changed: [docs/keyboard-shortcuts.md](keyboard-shortcuts.md).
+- **User profile:** export preferences, all tool sets, the workspace layout,
+  shortcuts and the symbol palette to one `.opdsprofile` file and import it on
+  another computer, per part, merging or replacing. The app keeps the previous
+  profile so an import can be undone. The file format is open:
+  [docs/profiel-bestandsformaat.md](profiel-bestandsformaat.md).
 
 ## Look and language
 
