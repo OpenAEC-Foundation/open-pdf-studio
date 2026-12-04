@@ -271,5 +271,7 @@
   "sheetLinks": "Liên kết giữa các bản vẽ",
   "approvalRouting": "Luân chuyển phê duyệt",
   "sharedReview": "Xem xét chung",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

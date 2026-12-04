@@ -271,5 +271,7 @@
   "sheetLinks": "図面間リンク",
   "approvalRouting": "承認ルーティング",
   "sharedReview": "共有レビュー",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

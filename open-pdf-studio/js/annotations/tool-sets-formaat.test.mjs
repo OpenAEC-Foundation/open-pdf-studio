@@ -9,8 +9,8 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  TOOL_FOR_TYPE, TOOL_SET_FORMAT, TOOL_SET_VERSION, TOOL_SET_EXTENSION, SAVED_PROPERTY_KEYS,
-  parseToolSetFile, serializeToolSet,
+  TOOL_FOR_TYPE, TOOL_SET_FORMAT, TOOL_SET_VERSION, TOOL_SET_BUNDLE_VERSION, TOOL_SET_EXTENSION, SAVED_PROPERTY_KEYS,
+  parseToolSetFile, serializeToolSet, parseToolSetsFile, serializeToolSets,
 } from './tool-sets.js';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -71,4 +71,18 @@ test('het voorbeeld leest foutloos in en komt met dezelfde inhoud weer uit', () 
   const weer = JSON.parse(serializeToolSet(r.set, { now: voorbeeld.exportedAt }));
   const zonderIds = (d) => ({ ...d, toolSet: { ...d.toolSet, items: d.toolSet.items.map(({ id, ...rest }) => rest) } });
   assert.deepEqual(zonderIds(weer), zonderIds(voorbeeld));
+});
+
+test('het bestand met meer werkkisten staat zo in de beschrijving (#1358)', () => {
+  const tekst = hoofdstuk('Meer werkkisten in één bestand');
+  assert.ok(tekst.includes(`\`version\` \`${TOOL_SET_BUNDLE_VERSION}\``));
+  assert.ok(tekst.includes('`toolSets`'));
+  const m = /```json\n([\s\S]*?)\n```/.exec(hoofdstuk('Voorbeeld'));
+  const een = parseToolSetFile(m[1]).set;
+  const bestand = JSON.parse(serializeToolSets([een, { ...een, name: 'Tweede' }]));
+  assert.equal(bestand.version, TOOL_SET_BUNDLE_VERSION);
+  assert.deepEqual(Object.keys(bestand), ['format', 'version', 'exportedAt', 'app', 'toolSets']);
+  const terug = parseToolSetsFile(JSON.stringify(bestand));
+  assert.equal(terug.ok, true);
+  assert.deepEqual(terug.sets.map((s) => s.name), [een.name, 'Tweede']);
 });

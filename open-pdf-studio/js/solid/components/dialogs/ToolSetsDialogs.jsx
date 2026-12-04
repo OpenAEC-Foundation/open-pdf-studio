@@ -1,4 +1,4 @@
-import { createSignal, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import Dialog from '../Dialog.jsx';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
@@ -73,6 +73,56 @@ export function ToolSetImportDialog(props) {
         <Show when={error()}>
           <div class="toolset-dialog-error">{error()}</div>
         </Show>
+      </div>
+    </Dialog>
+  );
+}
+
+/**
+ * Importing several tool sets of which some names already exist (#1358):
+ * one answer for all of them. Resolves 'skip' (keep the existing ones),
+ * 'overwrite', 'keepBoth' or null (cancel: nothing is imported).
+ */
+export function ToolSetBulkImportDialog(props) {
+  const data = props.data || {};
+  const { t } = useTranslation('properties');
+  const [mode, setMode] = createSignal('skip');
+  const names = () => (Array.isArray(data.names) ? data.names : []);
+
+  const close = (result) => {
+    closeDialog('tool-sets-bulk-import');
+    data.resolve?.(result);
+  };
+
+  const footer = (
+    <div class="message-dialog-footer">
+      <button class="pref-btn pref-btn-primary" onClick={() => close(mode())}>{t('toolSets.ok')}</button>
+      <button class="pref-btn pref-btn-secondary" onClick={() => close(null)}>{t('toolSets.cancel')}</button>
+    </div>
+  );
+
+  return (
+    <Dialog
+      title={t('toolSets.importConflictTitle')}
+      dialogClass="tool-sets-import-dialog"
+      onClose={() => close(null)}
+      footer={footer}
+    >
+      <div class="toolset-dialog-body">
+        <p>{t('toolSetsBulk.conflictMessage', { count: names().length, total: data.total || names().length })}</p>
+        <ul class="toolset-dialog-names">
+          <For each={names().slice(0, 12)}>{(name) => <li>{name}</li>}</For>
+          <Show when={names().length > 12}><li>{t('toolSetsBulk.conflictMore', { count: names().length - 12 })}</li></Show>
+        </ul>
+        <For each={[['skip', 'conflictSkip'], ['overwrite', 'conflictOverwrite'], ['keepBoth', 'conflictKeepBoth']]}>
+          {([value, key]) => (
+            <label class="toolset-dialog-choice">
+              <input type="radio" name="toolset-bulk-choice" value={value} checked={mode() === value}
+                onChange={() => setMode(value)} />
+              <span>{t(`toolSetsBulk.${key}`)}</span>
+            </label>
+          )}
+        </For>
       </div>
     </Dialog>
   );

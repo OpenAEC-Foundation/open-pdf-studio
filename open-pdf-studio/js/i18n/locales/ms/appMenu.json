@@ -271,5 +271,7 @@
   "sheetLinks": "Pautan antara helaian",
   "approvalRouting": "Penghalaan kelulusan",
   "sharedReview": "Semakan bersama",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

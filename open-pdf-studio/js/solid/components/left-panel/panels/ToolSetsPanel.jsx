@@ -5,7 +5,7 @@ import {
   ensureToolSetsLoaded, selectSet, selectItem,
   createToolSet, renameToolSet, requestDeleteToolSet,
   renameToolSetItem, deleteToolSetItem, moveToolSetItem, useToolSetItem,
-  exportToolSet, importToolSetFromFile,
+  exportToolSet, exportAllToolSets, importToolSetFromFile,
 } from '../../../stores/toolSetsStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 import { TYPE_LABEL_KEYS } from '../../../../annotations/tool-sets.js';
@@ -27,6 +27,7 @@ const ICON = {
   delete: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
   export: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
   import: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  exportAll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="11"/><line x1="7" y1="14" x2="17" y2="14"/><line x1="7" y1="17" x2="17" y2="17"/></svg>',
 };
 
 const TYPE_GLYPH = {
@@ -139,7 +140,7 @@ export default function ToolSetsPanel() {
       <div class="left-panel-header">
         <span>{t('leftPanel.toolSets')}</span>
       </div>
-      <div class="attachments-toolbar">
+      <div class="attachments-toolbar toolset-toolbar">
         <button class="attachments-toolbar-btn" title={t('toolSets.newSet')} onClick={newSet} innerHTML={ICON.addSet} />
         <button class="attachments-toolbar-btn" title={t('toolSets.rename')}
           disabled={!selectedItemId() && !selectedSetId()} onClick={beginRename} innerHTML={ICON.rename} />
@@ -148,7 +149,10 @@ export default function ToolSetsPanel() {
         <span class="toolset-toolbar-sep" />
         <button class="attachments-toolbar-btn" title={t('toolSets.exportSet')}
           disabled={!selectedSet()} onClick={() => exportToolSet(selectedSetId())} innerHTML={ICON.export} />
-        <button class="attachments-toolbar-btn" title={t('toolSets.importSet')}
+        {/* All tool sets in one file, and several files at once (#1358). */}
+        <button class="attachments-toolbar-btn" id="toolsets-export-all" title={t('toolSetsBulk.exportAll')}
+          disabled={catalog().sets.length === 0} onClick={() => exportAllToolSets()} innerHTML={ICON.exportAll} />
+        <button class="attachments-toolbar-btn" id="toolsets-import" title={t('toolSets.importSet')}
           onClick={() => importToolSetFromFile()} innerHTML={ICON.import} />
         {/* Moving an item: the dependable way (also keyboard and touch). */}
         <select class="toolset-move-select" title={t('toolSets.moveTo')}

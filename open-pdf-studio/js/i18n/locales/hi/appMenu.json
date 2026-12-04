@@ -271,5 +271,7 @@
   "sheetLinks": "क्रॉस-शीट लिंक",
   "approvalRouting": "अनुमोदन रूटिंग",
   "sharedReview": "साझा समीक्षा",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

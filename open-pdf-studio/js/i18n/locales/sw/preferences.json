@@ -38,7 +38,11 @@
     "interfaceScale": "Ukubwa wa kiolesura",
     "saving": "Kuhifadhi",
     "incrementalSave": "Hifadhi mabadiliko ya maelezo na fomu kwa nyongeza (majaribio)",
-    "incrementalSaveHint": "Huongeza mabadiliko mwishoni mwa faili badala ya kuliandika upya. Matoleo ya awali yanabaki kurejesheka kutoka kwenye faili. Kufuta maandishi (redaction), kuondoa taarifa zilizofichwa na mabadiliko mengine huhifadhiwa kila mara kwa kuandika upya kikamilifu."
+    "incrementalSaveHint": "Huongeza mabadiliko mwishoni mwa faili badala ya kuliandika upya. Matoleo ya awali yanabaki kurejesheka kutoka kwenye faili. Kufuta maandishi (redaction), kuondoa taarifa zilizofichwa na mabadiliko mengine huhifadhiwa kila mara kwa kuandika upya kikamilifu.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Chaguo-msingi za Jumla",

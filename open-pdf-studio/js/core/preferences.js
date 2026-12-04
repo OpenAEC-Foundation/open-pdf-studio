@@ -17,8 +17,7 @@ import { kalibratieVoor } from '../pdf/schermkalibratie.js';
 import { pasSneltoetsVoorkeurToe } from './keybindings/app-shortcuts.js';
 import { zetPaginaAchtergrond } from '../pdf/pagina-achtergrond.js';
 import { zetVloeiendScrollen } from './vloeiend-scrollen.js';
-import { migreerStelselStandaard } from '../annotations/eenhedenstelsel.js';
-import { migreerStandaardWeergave } from './standaard-weergave.js';
+import { migreerGeladenVoorkeuren } from './voorkeuren-migratie.js';
 
 // What 100% zoom means (#523), read live so a new calibration, a changed
 // preference or a move to a screen with another scale applies at once: on a
@@ -42,33 +41,8 @@ export async function loadPreferences() {
     }
 
     if (loaded) {
-      // Migrate renamed themes
-      if (loaded.theme === 'deep-forge') loaded.theme = 'warm-ember';
-      // Standards migration: dimension ticks are open circles, not closed
-      // arrows — rewrite stale saved defaults once.
-      if (loaded.measureDistStartHead === 'closed') loaded.measureDistStartHead = 'openCircle';
-      if (loaded.measureDistEndHead === 'closed') loaded.measureDistEndHead = 'openCircle';
-      // Angle snap: old default 30° → 45° (Shift snapt dan ook diagonaal).
-      // Only the stale default is rewritten; a custom value stays.
-      if (loaded.angleSnapDegrees === 30) loaded.angleSnapDegrees = 45;
-      // Tekstvak: oude default was géén vulling (crèmekleur ongebruikt) —
-      // nieuwe default is wit. Alleen de onaangeroerde oude default-combinatie
-      // wordt herschreven; wie zelf een kleur of vulling koos, behoudt die.
-      if (loaded.textboxFillNone === true && loaded.textboxFillColor === '#FFFBEB') {
-        loaded.textboxFillNone = false;
-        loaded.textboxFillColor = '#FFFFFF';
-      }
-      // Tekstvak: oude standaard-tekstgrootte 14 → 8 (alleen de onaangeroerde
-      // oude default; een zelfgekozen grootte blijft staan).
-      if (loaded.textboxFontSize === 14) loaded.textboxFontSize = 8;
-      // Enkele pagina is de standaard-weergavemodus (doorlopend was dat kort,
-      // in 2026.47.1, toen de voorkeur nog nergens instelbaar was). Een
-      // opgeslagen waarde van voor de instelling (#1289) gaat eenmalig terug
-      // naar enkele pagina; wat de gebruiker daarna in Voorkeuren kiest
-      // blijft staan.
-      migreerStandaardWeergave(loaded);
-      // Eenheden: de oude standaard 'both' wordt eenmalig 'metric'.
-      migreerStelselStandaard(loaded);
+      // Renamed values and replaced old defaults (voorkeuren-migratie.js).
+      migreerGeladenVoorkeuren(loaded);
       // Merge with defaults to ensure all keys exist
       state.preferences = voegSamenMetStandaarden(DEFAULT_PREFERENCES, loaded);
     }

@@ -187,6 +187,9 @@ export default function AppMenu() {
             </Show>
             <Divider />
             <MenuItem icon={ICONS.preferences} label={t('preferences')} shortcut={sneltoetsVoor('app.preferences')} onClick={() => actionAndClose(showPreferencesDialog)} />
+            {/* User profile (#1358): settings, tool sets, layout and shortcuts in one file. */}
+            <MenuItem id="menu-export-profile" icon={ICONS.export} label={t('exportProfile')} onClick={() => actionAndClose(() => openDialog('profile', { mode: 'export' }))} />
+            <MenuItem id="menu-import-profile" icon={ICONS.import} label={t('importProfile')} onClick={() => actionAndClose(() => openDialog('profile', { mode: 'import' }))} />
             <Divider />
             <MenuItem icon={ICONS.about} label={t('about')} onClick={() => actionAndClose(() => openDialog('about'))} />
             <MenuItem id="menu-whats-new" icon={ICONS.about} label={t('whatsNew.title')} onClick={() => actionAndClose(() => import('../../../help/whats-new-trigger.js').then(m => m.openWhatsNewManual()))} />

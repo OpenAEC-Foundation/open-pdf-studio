@@ -1114,5 +1114,22 @@
     "double": "Dubbel",
     "tracks": "Spoor",
     "road": "Weg"
+  },
+  "toolSetsBulk": {
+    "exportAll": "Alle werkkisten naar één bestand exporteren...",
+    "nothingToExport": "Er zijn geen werkkisten om te exporteren.",
+    "exportedStatus": "Werkkisten geëxporteerd: {{count}}",
+    "nothingImported": "Er zijn geen werkkisten geïmporteerd.",
+    "conflictMessage": "Van de {{total}} werkkisten bestaan er {{count}} al onder dezelfde naam:",
+    "conflictMore": "en nog {{count}}",
+    "conflictSkip": "De bestaande werkkisten houden (deze worden niet geïmporteerd)",
+    "conflictOverwrite": "De bestaande werkkisten vervangen",
+    "conflictKeepBoth": "Beide houden (de geïmporteerde krijgen een nieuwe naam)",
+    "importedSummary": "Werkkisten geïmporteerd: {{count}} (gereedschappen: {{items}})",
+    "replacedSummary": "Bestaande werkkisten vervangen: {{count}}",
+    "keptSummary": "Bestonden al en zijn gelaten zoals ze waren: {{count}}",
+    "skippedItemsSummary": "Gereedschappen van een soort die deze versie niet kent, overgeslagen: {{count}}",
+    "notAddedSummary": "Niet toegevoegd: {{names}}",
+    "failedFiles": "Bestanden die niet geïmporteerd konden worden:"
   }
 }

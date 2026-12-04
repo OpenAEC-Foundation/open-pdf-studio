@@ -271,5 +271,7 @@
   "sheetLinks": "Tautan antarlembar",
   "approvalRouting": "Perutean persetujuan",
   "sharedReview": "Tinjauan bersama",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

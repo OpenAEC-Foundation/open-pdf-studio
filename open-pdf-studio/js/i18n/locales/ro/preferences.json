@@ -38,7 +38,11 @@
     "interfaceScale": "Dimensiunea interfeței",
     "saving": "Salvare",
     "incrementalSave": "Salvează incremental modificările adnotărilor și formularelor (experimental)",
-    "incrementalSaveHint": "Adaugă modificările la sfârșitul fișierului în loc să-l rescrie. Versiunile anterioare rămân recuperabile din fișier. Redactarea, eliminarea informațiilor ascunse și alte modificări sunt salvate întotdeauna prin rescriere completă."
+    "incrementalSaveHint": "Adaugă modificările la sfârșitul fișierului în loc să-l rescrie. Versiunile anterioare rămân recuperabile din fișier. Redactarea, eliminarea informațiilor ascunse și alte modificări sunt salvate întotdeauna prin rescriere completă.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Valori implicite generale",

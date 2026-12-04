@@ -38,7 +38,11 @@
     "interfaceScale": "ขนาดส่วนติดต่อ",
     "saving": "การบันทึก",
     "incrementalSave": "บันทึกการเปลี่ยนแปลงคำอธิบายประกอบและแบบฟอร์มแบบเพิ่มทีละส่วน (ทดลอง)",
-    "incrementalSaveHint": "ต่อท้ายการเปลี่ยนแปลงไว้ที่ส่วนท้ายของไฟล์แทนการเขียนไฟล์ใหม่ทั้งหมด เวอร์ชันก่อนหน้ายังกู้คืนได้จากไฟล์ การปกปิดข้อมูล การลบข้อมูลที่ซ่อนอยู่ และการเปลี่ยนแปลงอื่นๆ จะบันทึกด้วยการเขียนใหม่ทั้งไฟล์เสมอ"
+    "incrementalSaveHint": "ต่อท้ายการเปลี่ยนแปลงไว้ที่ส่วนท้ายของไฟล์แทนการเขียนไฟล์ใหม่ทั้งหมด เวอร์ชันก่อนหน้ายังกู้คืนได้จากไฟล์ การปกปิดข้อมูล การลบข้อมูลที่ซ่อนอยู่ และการเปลี่ยนแปลงอื่นๆ จะบันทึกด้วยการเขียนใหม่ทั้งไฟล์เสมอ",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "ค่าเริ่มต้นทั่วไป",

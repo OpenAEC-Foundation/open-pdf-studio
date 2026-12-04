@@ -271,5 +271,7 @@
   "sheetLinks": "தாள்களுக்கு இடையிலான இணைப்புகள்",
   "approvalRouting": "ஒப்புதல் வழித்தடம்",
   "sharedReview": "பகிர்ந்த மதிப்பாய்வு",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

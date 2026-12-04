@@ -271,5 +271,7 @@
   "sheetLinks": "Odkazy mezi výkresy",
   "approvalRouting": "Schvalovací oběh",
   "sharedReview": "Sdílená revize",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

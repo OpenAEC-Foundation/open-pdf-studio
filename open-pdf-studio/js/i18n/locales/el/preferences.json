@@ -38,7 +38,11 @@
     "interfaceScale": "Μέγεθος διεπαφής",
     "saving": "Αποθήκευση",
     "incrementalSave": "Σταδιακή αποθήκευση αλλαγών σε σχόλια και φόρμες (πειραματικό)",
-    "incrementalSaveHint": "Προσθέτει τις αλλαγές στο τέλος του αρχείου αντί να το ξαναγράφει. Οι προηγούμενες εκδόσεις παραμένουν ανακτήσιμες από το αρχείο. Η απόκρυψη, η αφαίρεση κρυφών πληροφοριών και οι άλλες αλλαγές αποθηκεύονται πάντα με πλήρη επανεγγραφή."
+    "incrementalSaveHint": "Προσθέτει τις αλλαγές στο τέλος του αρχείου αντί να το ξαναγράφει. Οι προηγούμενες εκδόσεις παραμένουν ανακτήσιμες από το αρχείο. Η απόκρυψη, η αφαίρεση κρυφών πληροφοριών και οι άλλες αλλαγές αποθηκεύονται πάντα με πλήρη επανεγγραφή.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Γενικές προεπιλογές",

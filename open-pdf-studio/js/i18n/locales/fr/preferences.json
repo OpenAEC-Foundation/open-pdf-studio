@@ -38,7 +38,11 @@
     "interfaceScale": "Taille de l’interface",
     "saving": "Enregistrement",
     "incrementalSave": "Enregistrer les modifications d'annotations et de formulaires de manière incrémentielle (expérimental)",
-    "incrementalSaveHint": "Ajoute les modifications à la fin du fichier au lieu de le réécrire. Les versions précédentes restent récupérables à partir du fichier. La rédaction, la suppression d'informations masquées et les autres modifications sont toujours enregistrées par une réécriture complète."
+    "incrementalSaveHint": "Ajoute les modifications à la fin du fichier au lieu de le réécrire. Les versions précédentes restent récupérables à partir du fichier. La rédaction, la suppression d'informations masquées et les autres modifications sont toujours enregistrées par une réécriture complète.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Valeurs par défaut générales",

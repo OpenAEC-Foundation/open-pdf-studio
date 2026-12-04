@@ -38,7 +38,11 @@
     "interfaceScale": "Veličina sučelja",
     "saving": "Spremanje",
     "incrementalSave": "Spremaj promjene bilješki i obrazaca inkrementalno (eksperimentalno)",
-    "incrementalSaveHint": "Dodaje promjene na kraj datoteke umjesto da je ponovno zapiše. Ranije verzije ostaju dostupne za vraćanje iz datoteke. Zacrnjivanje, uklanjanje skrivenih informacija i ostale promjene uvijek se spremaju potpunim ponovnim zapisivanjem."
+    "incrementalSaveHint": "Dodaje promjene na kraj datoteke umjesto da je ponovno zapiše. Ranije verzije ostaju dostupne za vraćanje iz datoteke. Zacrnjivanje, uklanjanje skrivenih informacija i ostale promjene uvijek se spremaju potpunim ponovnim zapisivanjem.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Opće zadane postavke",

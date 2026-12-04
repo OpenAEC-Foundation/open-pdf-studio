@@ -38,7 +38,11 @@
     "interfaceScale": "Grænsefladestørrelse",
     "saving": "Gemning",
     "incrementalSave": "Gem ændringer af annoteringer og formularer trinvist (eksperimentel)",
-    "incrementalSaveHint": "Tilføjer ændringerne til slutningen af filen i stedet for at omskrive den. Tidligere versioner kan stadig gendannes fra filen. Sværtning, fjernelse af skjulte oplysninger og andre ændringer gemmes altid med en fuld omskrivning."
+    "incrementalSaveHint": "Tilføjer ændringerne til slutningen af filen i stedet for at omskrive den. Tidligere versioner kan stadig gendannes fra filen. Sværtning, fjernelse af skjulte oplysninger og andre ændringer gemmes altid med en fuld omskrivning.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Generelle standarder",

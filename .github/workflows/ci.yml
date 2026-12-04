@@ -166,6 +166,9 @@ jobs:
         run: node scripts/test-quantities-area-browser.mjs
       - name: Test quantities configuration files (Linux)
         run: node scripts/test-quantities-config-browser.mjs
+      - name: Test user profile export, import, backups and bulk tool sets (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-profile-export-import-browser.mjs
 
       - name: Test MCP document screenshot in both views (Linux)
         if: matrix.platform == 'ubuntu-22.04'

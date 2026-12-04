@@ -9,7 +9,8 @@ import {
   stylePrefsOverlay, prefKeyToAnnKeys, emptyCatalog, normalizeCatalog, addSet, renameSet, deleteSet,
   addItem, renameItem, deleteItem, moveItem, findItem, findSet, uniqueName, serializeToolSet,
   parseToolSetFile, importToolSet, toolSetFileName, isToolSetType, toolForType,
-  TOOL_SET_FORMAT, TOOL_SET_VERSION, TYPE_LABEL_KEYS, TOOL_FOR_TYPE,
+  serializeToolSets, parseToolSetsFile, importToolSets, conflictingSetNames,
+  TOOL_SET_FORMAT, TOOL_SET_VERSION, TOOL_SET_BUNDLE_VERSION, TYPE_LABEL_KEYS, TOOL_FOR_TYPE,
 } from './tool-sets.js';
 import {
   armToolSetItem, endToolSetSession, prefsForStorage, applyToolSetToNewAnnotation,
@@ -485,4 +486,98 @@ test('importing a tool set with an existing name asks: rename, overwrite or keep
   const allIds = again.catalog.sets.flatMap((s) => s.items.map((i) => i.id));
   assert.equal(new Set(allIds).size, allIds.length);
   assert.ok(ids.length > 0);
+});
+
+// ── Several tool sets in one file (#1358) ──────────────────────────────────
+
+function secondSet() {
+  let catalog = addSet(emptyCatalog(), 'Floors').catalog;
+  catalog = addItem(catalog, catalog.sets[0].id, captureItem({
+    type: 'measureArea', measureName: 'Tiles', hatchPattern: 'grid', measureUnit: 'm²',
+  })).catalog;
+  return catalog.sets[0];
+}
+
+test('all tool sets go to one file and come back complete', () => {
+  const sets = [sampleSet(), secondSet()];
+  const text = serializeToolSets(sets, { now: '2026-12-04T00:00:00Z' });
+  const data = JSON.parse(text);
+  assert.equal(data.format, TOOL_SET_FORMAT);
+  assert.equal(data.version, TOOL_SET_BUNDLE_VERSION);
+  assert.deepEqual(data.toolSets.map((s) => s.name), ['Company walls', 'Floors']);
+  assert.ok(!('toolSet' in data));
+
+  const parsed = parseToolSetsFile(text);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.skipped, 0);
+  const strip = (items) => items.map(({ id, ...rest }) => rest);
+  assert.deepEqual(parsed.sets.map((s) => s.name), ['Company walls', 'Floors']);
+  parsed.sets.forEach((set, i) => assert.deepEqual(strip(set.items), strip(sets[i].items)));
+  // fresh ids, so importing never shares an id with the source
+  assert.notEqual(parsed.sets[0].id, sets[0].id);
+
+  // a file with one tool set reads the same way
+  const one = parseToolSetsFile(serializeToolSet(sampleSet()));
+  assert.equal(one.ok, true);
+  assert.equal(one.sets.length, 1);
+  assert.throws(() => serializeToolSets([]), /no tool sets/);
+});
+
+test('a version of the app that only knows one set per file refuses the file with several', () => {
+  const text = serializeToolSets([sampleSet(), secondSet()]);
+  // parseToolSetFile is what a version before this one has
+  assert.deepEqual(parseToolSetFile(text), { ok: false, error: 'newer-version' });
+  assert.equal(TOOL_SET_VERSION, 1, 'a file with one tool set stays readable for older versions');
+});
+
+test('a file with several tool sets is refused as a whole when one is unusable', () => {
+  const good = JSON.parse(serializeToolSets([sampleSet(), secondSet()]));
+  const bad = (mut) => { const d = JSON.parse(JSON.stringify(good)); mut(d); return JSON.stringify(d); };
+  const cases = [
+    [bad((d) => { d.toolSets = []; }), 'wrong-format'],
+    [bad((d) => { d.toolSets = {}; }), 'wrong-format'],
+    [bad((d) => { d.toolSets[1] = null; }), 'wrong-format'],
+    [bad((d) => { d.toolSets[1].name = ' '; }), 'no-name'],
+    [bad((d) => { d.toolSets[1].items = 5; }), 'no-items'],
+    [bad((d) => { d.toolSets[0].items.push('x'); }), 'invalid-item'],
+    [bad((d) => { d.version = TOOL_SET_BUNDLE_VERSION + 1; }), 'newer-version'],
+    [bad((d) => { d.toolSets = Array.from({ length: 201 }, (_, i) => ({ name: `S${i}`, items: [] })); }), 'too-large'],
+    ['', 'empty'],
+    ['{', 'not-json'],
+  ];
+  for (const [text, error] of cases) {
+    const r = parseToolSetsFile(text);
+    assert.equal(r.ok, false, error);
+    assert.equal(r.error, error);
+  }
+  // items of a type this version does not know are counted over all sets
+  const later = bad((d) => { d.toolSets[0].items.push({ type: 'futureTool', props: {} }); d.toolSets[1].items.push({ type: 'another', props: {} }); });
+  assert.equal(parseToolSetsFile(later).skipped, 2);
+});
+
+test('importing several tool sets: one answer for the names that exist', () => {
+  let catalog = addSet(emptyCatalog(), 'company WALLS').catalog;
+  const existingId = catalog.sets[0].id;
+  const incoming = parseToolSetsFile(serializeToolSets([sampleSet(), secondSet(), secondSet()])).sets;
+  assert.deepEqual(conflictingSetNames(catalog, incoming), ['Company walls', 'Floors'],
+    'the existing name, and the name that is twice in the import');
+  assert.deepEqual(conflictingSetNames(emptyCatalog(), [sampleSet()]), []);
+
+  const skip = importToolSets(catalog, incoming);
+  assert.deepEqual(skip.catalog.sets.map((s) => s.name), ['company WALLS', 'Floors']);
+  assert.equal(skip.catalog.sets[0].items.length, 0, 'the existing set is kept as it is');
+  assert.deepEqual([skip.added.length, skip.overwritten.length, skip.skipped.length, skip.failed.length], [1, 0, 2, 0]);
+
+  const over = importToolSets(catalog, incoming, { onConflict: 'overwrite' });
+  assert.deepEqual(over.catalog.sets.map((s) => s.name), ['company WALLS', 'Floors']);
+  assert.equal(over.catalog.sets[0].id, existingId);
+  assert.equal(over.catalog.sets[0].items.length, 2);
+  assert.deepEqual([over.added.length, over.overwritten.length, over.skipped.length], [1, 2, 0]);
+
+  const both = importToolSets(catalog, incoming, { onConflict: 'keepBoth' });
+  assert.deepEqual(both.catalog.sets.map((s) => s.name), ['company WALLS', 'Company walls (2)', 'Floors', 'Floors (2)']);
+  assert.equal(both.added.length, 4 - 1);
+  const ids = both.catalog.sets.flatMap((s) => s.items.map((i) => i.id));
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(catalog.sets.length, 1, 'the catalog passed in is not changed');
 });

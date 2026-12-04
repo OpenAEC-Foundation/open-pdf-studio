@@ -271,5 +271,7 @@
   "sheetLinks": "Blattübergreifende Verknüpfungen",
   "approvalRouting": "Freigabeweiterleitung",
   "sharedReview": "Gemeinsame Prüfung",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

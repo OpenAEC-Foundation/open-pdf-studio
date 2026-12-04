@@ -38,7 +38,11 @@
     "interfaceScale": "Grensesnittstørrelse",
     "saving": "Lagring",
     "incrementalSave": "Lagre endringer i merknader og skjemaer inkrementelt (eksperimentelt)",
-    "incrementalSaveHint": "Legger endringene til på slutten av filen i stedet for å skrive den om. Tidligere versjoner kan fortsatt gjenopprettes fra filen. Sladding, fjerning av skjult informasjon og andre endringer lagres alltid med full omskriving."
+    "incrementalSaveHint": "Legger endringene til på slutten av filen i stedet for å skrive den om. Tidligere versjoner kan fortsatt gjenopprettes fra filen. Sladding, fjerning av skjult informasjon og andre endringer lagres alltid med full omskriving.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Generelle standardverdier",

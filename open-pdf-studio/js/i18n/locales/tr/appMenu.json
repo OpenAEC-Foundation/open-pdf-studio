@@ -271,5 +271,7 @@
   "sheetLinks": "Paftalar arası bağlantılar",
   "approvalRouting": "Onay akışı",
   "sharedReview": "Paylaşılan inceleme",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

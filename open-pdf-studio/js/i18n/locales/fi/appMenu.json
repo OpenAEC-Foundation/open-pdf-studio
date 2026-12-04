@@ -271,5 +271,7 @@
   "sheetLinks": "Piirustusten väliset linkit",
   "approvalRouting": "Hyväksyntäkierto",
   "sharedReview": "Jaettu tarkistus",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

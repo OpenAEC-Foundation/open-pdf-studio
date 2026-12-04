@@ -93,12 +93,17 @@ test('een keuze in Voorkeuren na de overgang overleeft een herstart', () => {
 
 test('de lader draait de overgang en forceert de waarde niet meer', () => {
   const lader = bron('./preferences.js');
-  assert.ok(lader.includes('migreerStandaardWeergave(loaded);'));
-  assert.ok(!lader.includes("loaded.defaultViewMode = 'single';"));
-  assert.ok(!lader.includes("loaded.defaultViewMode = 'continuous';"));
+  // De overgangen van de lader staan in voorkeuren-migratie.js, zodat een
+  // geimporteerd profiel dezelfde krijgt.
+  const overgangen = bron('./voorkeuren-migratie.js');
+  assert.ok(lader.includes('migreerGeladenVoorkeuren(loaded);'));
+  assert.ok(overgangen.includes('migreerStandaardWeergave(geladen);'));
+  for (const tekst of [lader, overgangen]) {
+    assert.ok(!/defaultViewMode = '(single|continuous)';/.test(tekst));
+  }
   // De overgang staat voor het samenvoegen met de standaarden: daarna heeft
   // elke voorkeur het vlaggetje al.
-  assert.ok(lader.indexOf('migreerStandaardWeergave(loaded);') < lader.indexOf('voegSamenMetStandaarden(DEFAULT_PREFERENCES, loaded)'));
+  assert.ok(lader.indexOf('migreerGeladenVoorkeuren(loaded);') < lader.indexOf('voegSamenMetStandaarden(DEFAULT_PREFERENCES, loaded)'));
 });
 
 test('een tabblad volgt de voorkeur, ook met twee pagina’s naast elkaar', () => {

@@ -271,5 +271,7 @@
   "sheetLinks": "Poveznice između listova",
   "approvalRouting": "Tijek odobravanja",
   "sharedReview": "Zajednički pregled",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

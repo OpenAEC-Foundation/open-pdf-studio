@@ -38,7 +38,11 @@
     "interfaceScale": "Interfacegrootte",
     "saving": "Opslaan",
     "incrementalSave": "Annotatie- en formulierwijzigingen incrementeel opslaan (experimenteel)",
-    "incrementalSaveHint": "Voegt de wijzigingen achter aan het bestand toe in plaats van het te herschrijven. Eerdere versies blijven uit het bestand terug te halen. Redactie, het verwijderen van verborgen informatie en andere wijzigingen worden altijd volledig herschreven."
+    "incrementalSaveHint": "Voegt de wijzigingen achter aan het bestand toe in plaats van het te herschrijven. Eerdere versies blijven uit het bestand terug te halen. Redactie, het verwijderen van verborgen informatie en andere wijzigingen worden altijd volledig herschreven.",
+    "profile": "Profiel",
+    "profileHint": "Alle instellingen, werkkisten, de indeling van de werkruimte, sneltoetsen en het symbolenpalet in één bestand: om aan een collega te geven, mee te nemen naar een andere computer of te bewaren voor een update. Het bestand bevat de opgeslagen instellingen.",
+    "profileExport": "Profiel exporteren...",
+    "profileImport": "Profiel importeren..."
   },
   "annotations": {
     "generalDefaults": "Algemene standaardwaarden",

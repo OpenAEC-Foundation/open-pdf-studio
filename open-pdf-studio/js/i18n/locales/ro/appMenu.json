@@ -271,5 +271,7 @@
   "sheetLinks": "Legături între planșe",
   "approvalRouting": "Circuit de aprobare",
   "sharedReview": "Revizuire partajată",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }
