@@ -7,6 +7,7 @@ import { createSignal } from 'solid-js';
 import { state } from '../core/state.js';
 import { cloneAnnotation } from './factory.js';
 import { shareAnnotationClipboard } from './window-clipboard.js';
+import { writeAnnotationMarker } from './paste-source.js';
 import { annotationBounds } from './spatial-index.js';
 import { drawAnnotation } from './rendering.js';
 import { omhullendKader } from './plak-bij-muis.js';
@@ -81,6 +82,9 @@ export function useClipboardHistoryItem(id) {
   state._pasteSeq = 0;
   setActiveId(id);
   shareAnnotationClipboard(kopie);
+  // Net als bij kopieren: een oudere afbeelding op het systeemklembord mag
+  // later niet voor een nieuwere kopie doorgaan (#1353, paste-source.js).
+  writeAnnotationMarker({ clipboard: globalThis.navigator?.clipboard, ClipboardItem: globalThis.ClipboardItem });
   return true;
 }
 

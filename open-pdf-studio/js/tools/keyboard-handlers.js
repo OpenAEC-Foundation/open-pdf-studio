@@ -8,8 +8,8 @@ import { showPreferencesDialog, setAsDefaultStyle } from '../core/preferences.js
 import { getAnnotationType } from '../plugins/annotation-type-registry.js';
 import { copyAndMove } from './edit-ops.js';
 import { showDocPropertiesDialog, showNewDocDialog, showPrintDialog } from '../ui/chrome/dialogs.js';
-import { copyAnnotation, copyAnnotations, pasteAnnotation, pasteAnnotations } from '../annotations/clipboard.js';
-import { refreshAnnotationClipboard } from '../annotations/window-clipboard.js';
+import { copyAnnotation, copyAnnotations, pasteAnnotation, pasteAnnotations, pasteNewestCopy, readSystemClipboardImage } from '../annotations/clipboard.js';
+import { imageFromPasteEvent } from '../annotations/paste-source.js';
 import { redrawAnnotations, redrawContinuous } from '../annotations/rendering.js';
 import { applyMove } from '../annotations/transforms.js';
 import { cloneAnnotation } from '../annotations/factory.js';
@@ -949,44 +949,16 @@ async function voerStandaardToetsUit(e) {
     // Fallback: in some Tauri webview contexts the native 'paste' event does
     // not fire when no editable element has focus (canvas focused, or no focus
     // at all). Schedule a deferred check — if the native handler did not run,
-    // try the async Clipboard API for image data, then fall back to the
-    // internal annotation clipboard.
+    // read the image from the system clipboard here (desktop: the Rust side,
+    // browser: the async Clipboard API) and make the same choice as
+    // handlePaste: the most recent copy wins (#1353).
     const beforeMark = state._lastNativePasteAt || 0;
-    setTimeout(async () => {
+    setTimeout(() => {
       const afterMark = state._lastNativePasteAt || 0;
       if (afterMark > beforeMark) return; // native paste already handled
       if (!getActiveDocument()?.pdfDoc) return;
       if (isPdfAReadOnly()) return;
-      const pasteDoc=getActiveDocument();
-      await refreshAnnotationClipboard();
-      if (getActiveDocument()!==pasteDoc || isPdfAReadOnly()) return;
-      if (state._internalCopyAt && !(state._appBlurAt > state._internalCopyAt)) {
-        if (state.clipboardAnnotations?.length>1) { pasteAnnotations({_synced:true}); return; }
-        if (state.clipboardAnnotation) { pasteAnnotation({_synced:true}); return; }
-      }
-      // Try async Clipboard API for image data
-      let handledImage = false;
-      try {
-        if (navigator.clipboard?.read) {
-          const items = await navigator.clipboard.read();
-          for (const it of items) {
-            const imgType = it.types.find(t => t.startsWith('image/'));
-            if (imgType) {
-              const blob = await it.getType(imgType);
-              const { pasteImageFromBlob } = await import('../annotations/clipboard.js');
-              await pasteImageFromBlob(blob);
-              handledImage = true;
-              break;
-            }
-          }
-        }
-      } catch (_) { /* permission denied or no focus — fall through */ }
-      if (handledImage) return;
-      // No image — fall back to internal annotation clipboard
-      const { pasteAnnotation, pasteAnnotations } = await import('../annotations/clipboard.js');
-      const clips = state.clipboardAnnotations;
-      if (clips && clips.length > 1) pasteAnnotations();
-      else if ((clips && clips.length === 1) || state.clipboardAnnotation) pasteAnnotation();
+      Promise.resolve(pasteNewestCopy(readSystemClipboardImage)).catch(() => {});
     }, 50);
   } else if (ctrl && e.key === ',') {
     if (!aan(e, 'app.preferences', 'Ctrl+,')) return;
@@ -1282,7 +1254,7 @@ async function voerStandaardToetsUit(e) {
 }
 
 // Handle native paste event — works reliably on all platforms including Linux/WebKitGTK
-async function handlePaste(e) {
+function handlePaste(e) {
   if (!getActiveDocument()?.pdfDoc) return;
   if (isPdfAReadOnly()) return;
   const isInInput = isTextEntryTarget(e.target);
@@ -1294,41 +1266,15 @@ async function handlePaste(e) {
   // Must preventDefault synchronously before any async work
   e.preventDefault();
 
-  const pasteDoc=getActiveDocument(), pending=refreshAnnotationClipboard();
-  if (pending) {
-    await pending;
-    if (getActiveDocument()!==pasteDoc || isPdfAReadOnly()) return;
-    if (state._internalCopyAt && !(state._appBlurAt > state._internalCopyAt)) {
-      if (state.clipboardAnnotations?.length>1) { pasteAnnotations({_synced:true}); return; }
-      if (state.clipboardAnnotation) { pasteAnnotation({_synced:true}); return; }
-    }
-  }
+  // Take the image out of the event NOW. The browser empties the event's
+  // clipboard data as soon as this handler gives control back, so reading it
+  // after an await (the annotation clipboard of the other windows is asked
+  // first) found nothing and no image was ever pasted (#1353).
+  const image = imageFromPasteEvent(e);
 
-  // Check for image data in the native clipboard event
-  const items = e.clipboardData?.items;
-  if (items) {
-    for (const item of items) {
-      if (item.type.startsWith('image/')) {
-        const blob = item.getAsFile();
-        if (blob) {
-          import('../annotations/clipboard.js').then(({ pasteImageFromBlob }) => {
-            pasteImageFromBlob(blob);
-          });
-        }
-        return;
-      }
-    }
-  }
-
-  // No image found — paste from internal annotation clipboard
-  import('../annotations/clipboard.js').then(({ pasteAnnotation, pasteAnnotations }) => {
-    const clips = state.clipboardAnnotations;
-    if (clips && clips.length > 1) {
-      pasteAnnotations();
-    } else if ((clips && clips.length === 1) || state.clipboardAnnotation) {
-      pasteAnnotation();
-    }
-  });
+  // The most recent copy wins: this image, or the annotations copied in the
+  // app after it (annotations/paste-source.js).
+  Promise.resolve(pasteNewestCopy(image)).catch(() => {});
 }
 
 // Initialize keyboard handlers
@@ -1343,6 +1289,9 @@ export function initKeyboardHandlers() {
   document.addEventListener('paste', handlePaste);
   // Focusverlies bijhouden voor de plak-voorrangsregel (zie Ctrl+V hierboven).
   window.addEventListener('blur', () => { state._appBlurAt = Date.now(); });
+  // PrtScn puts a screenshot on the system clipboard without taking the focus
+  // away: from then on that image may be newer than the annotation copy (#1353).
+  window.addEventListener('keyup', (e) => { if (e.key === 'PrintScreen') state._appBlurAt = Date.now(); }, true);
   // G-move-mode requires knowing the current cursor position when G is pressed,
   // so install a passive tracker that updates state._lastMouseAppX/Y on every
   // mousemove. This is cheap (just two assignments + rect calc).

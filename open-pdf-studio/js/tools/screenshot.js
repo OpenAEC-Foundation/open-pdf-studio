@@ -311,6 +311,9 @@ export async function kopieerSchermafbeelding(gebied, dpi, lijnkleur) {
     ClipboardItem: globalThis.ClipboardItem,
     waarschuw: console.warn,
   });
+  // The screenshot is now the most recent copy: the next Ctrl+V pastes it,
+  // not an annotation that was copied earlier (#1353).
+  import('../annotations/clipboard.js').then(m => m.noteSystemClipboardChange()).catch(() => {});
   _bewaarVoorOverlay(gebied, paginaCanvas);
   updateStatusMessage(i18next.t('dialogs:screenshot.copied', { width: maat.breedte, height: maat.hoogte, dpi: maat.dpi }));
   return maat;

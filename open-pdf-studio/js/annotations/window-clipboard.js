@@ -2,6 +2,7 @@ import { state, imageCache } from '../core/state.js';
 import { cloneAnnotation } from './factory.js';
 import { generateImageId } from '../utils/helpers.js';
 import { connectWindowClipboard, createWindowClipboard } from './window-clipboard-channel.js';
+import { annotationMarkerSupported } from './paste-source.js';
 
 // Detached Tauri windows are independent processes. Their inherited native
 // memory broker shares copies; browser windows use same-origin BroadcastChannel.
@@ -27,6 +28,13 @@ if (typeof window !== 'undefined') {
     state.clipboardAnnotation=annotations[0];
     state.clipboardAnnotations=annotations.length>1 ? annotations : null;
     state._internalCopyAt=at; state._pasteSeq=0;
+    // This window was not in front when the copy was made, so something else
+    // may have been copied since: Ctrl+V looks at the system clipboard first
+    // (#1353). Only where the copying window could clear an older image from
+    // the system clipboard (paste-source.js); elsewhere the copy stays first.
+    if (annotationMarkerSupported({clipboard:globalThis.navigator?.clipboard,ClipboardItem:globalThis.ClipboardItem})) {
+      state._appBlurAt=Math.max(state._appBlurAt||0,at+1);
+    }
   }});
   (async()=>{
     const invoke = window.__TAURI__?.core?.invoke;
