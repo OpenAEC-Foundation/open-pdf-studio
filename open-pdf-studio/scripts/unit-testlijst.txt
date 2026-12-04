@@ -502,6 +502,7 @@ js/compare/compare-vector.test.mjs
 js/compare/rust-compare.test.mjs
 js/compare/pane-geometry.test.mjs
 js/compare/compare-pan.test.mjs
+js/compare/compare-paneel-tab.test.mjs
 js/compare/overlay-export.test.mjs
 js/compare/change-selection.test.mjs
 js/pdf/thin-lines.test.mjs

@@ -307,8 +307,10 @@ export function gotoComparePair(o, n) {
   if (i >= 0) _gotoCursor(i);
 }
 
+// The side panel has three tabs; 'pages' was missing here, so the Pages tab
+// could never open.
 export function setComparePanelTab(tab) {
-  setPanelTabSignal(tab === 'text' ? 'text' : 'changes');
+  setPanelTabSignal(tab === 'text' || tab === 'pages' ? tab : 'changes');
 }
 export function setCompareTextChanges(list) {
   setTextChangesSignal(Array.isArray(list) ? list : null);
