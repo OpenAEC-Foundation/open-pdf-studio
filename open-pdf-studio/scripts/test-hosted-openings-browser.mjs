@@ -6,6 +6,10 @@
 // Issue #1230: a typed width on the metric sheet, and on a sheet in feet the
 // 6" wall, the 36" door and 48" window with the US plan symbol, widths typed
 // as `32` and `3'-0"`, sliding, and the symbol after save and reopen.
+// Issue #1363: a width typed with its unit (`72cm` is a 720 mm door) and
+// shown at the pointer as it will be read, the note under that field about
+// the next step, a click that hits no wall, a page without walls and a page
+// without a measurement scale.
 //   node scripts/test-hosted-openings-browser.mjs
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -25,7 +29,8 @@ const close = (a, b, what, tol = 0.01) => assert.ok(Math.abs(a - b) <= tol, `${w
 try {
   await server.listen();
   browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1700, height: 1000 } });
+  // English, whatever the language of the machine: the messages are read below.
+  const page = await browser.newPage({ locale: 'en-US', viewport: { width: 1700, height: 1000 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { timeout: 120000 });
@@ -343,6 +348,7 @@ try {
   await chooseTool('#dr-wall-window', 'wallWindow');
   assert.match(await statusText(), /1200 mm/, 'the hint shows the metric default width');
   await moveTo(250, 400);
+  assert.equal(await page.locator('.type-length-note').textContent(), 'Width 1200 mm: click on a wall', 'the next step hangs at the pointer');
   assert.equal(await page.getByText('type width + Enter').count(), 1, 'the typed-width field follows the pointer');
   await page.keyboard.type('1000');
   await page.keyboard.press('Enter');
@@ -356,6 +362,126 @@ try {
   assert.ok(typed.draws.filter((k) => k === 'polyline').length >= 2, 'with its timber stiles');
   close(f.walls[0].openings.find((o) => o.id === typed.id).alongMm, 1500, 'at the clicked point', 0.5);
   assert.equal(f.walls[0].thicknessMm, 300);
+
+  // ── #1363: a width typed with its unit, and a click that hits no wall ──
+  const hud = (text) => page.getByText(text, { exact: true }).count();
+  const currentTool = () => page.evaluate(() => window.ho.state.currentTool);
+  await chooseTool('#dr-wall-door', 'wallDoor');
+  assert.match(await statusText(), /Width 900 mm: click on an existing wall/, 'the hint says the opening goes into an existing wall');
+  assert.match(await statusText(), /e\.g\. 90cm, bare number = mm/, 'and how to type another width');
+  // The note under the field at the pointer: its text and whether it is a warning.
+  const note = () => page.evaluate(() => {
+    const n = document.querySelector('.type-length-note');
+    return n ? [n.textContent, getComputedStyle(n).color === 'rgb(192, 56, 44)' ? 'warning' : 'plain'] : null;
+  });
+  await moveTo(560, 620);
+  assert.deepEqual(await note(), ['Width 900 mm: click on a wall; the door swings to the side you click', 'plain'],
+    'the next step hangs at the pointer');
+  // A click on empty paper places nothing and says that a wall is needed.
+  before = await read();
+  await clickAt(560, 620);
+  s = await read();
+  assert.equal(s.count, before.count, 'a click beside the wall leaves the document unchanged');
+  assert.equal(s.undo, before.undo, 'and is no undo step');
+  assert.deepEqual(s.walls, before.walls);
+  const noWallHere = 'No wall here. Click on a wall, or draw one first: Wall tool on the Drawing tab';
+  assert.ok((await statusText()).includes(noWallHere), 'the message says a wall is needed and where to draw one');
+  assert.deepEqual(await note(), [noWallHere, 'warning'], 'and so does the note at the pointer, as a warning');
+  assert.equal(await currentTool(), 'wallDoor', 'the tool stays chosen');
+  // 72 and Enter: millimetres. The field at the pointer says so while typing,
+  // and the hint names the narrow width in centimetres as well.
+  await moveTo(560, 400);
+  await page.keyboard.type('72');
+  assert.equal(await hud('Width: 72 mm'), 1, 'the field at the pointer shows the width with its unit');
+  assert.equal(await hud('len'), 0, 'not the "len" of the line tools');
+  await page.keyboard.press('Enter');
+  await settle();
+  assert.match(await statusText(), /Width 72 mm \(7\.2 cm\): click on an existing wall/, 'a narrow width is also given in a second unit');
+  assert.deepEqual(await note(), ['Width 72 mm (7.2 cm): click on a wall; the door swings to the side you click', 'plain'],
+    'the note at the pointer follows the typed width and replaces the warning');
+  // 72cm and Enter: the unit goes before the sheet.
+  await page.keyboard.type('72c');
+  assert.equal(await hud('?'), 1, 'half a unit is not a width yet');
+  await page.keyboard.type('m');
+  assert.equal(await hud('72cm'), 1, 'the typed text');
+  assert.equal(await hud('Width: 720 mm'), 1, 'and what it will be read as');
+  assert.equal(await currentTool(), 'wallDoor', 'the letters of the unit are text, not shortcuts');
+  await page.keyboard.press('Enter');
+  await settle();
+  assert.match(await statusText(), /Width 720 mm: click on an existing wall/, 'the hint confirms 720 mm');
+  assert.equal(await hud('type width + Enter'), 1, 'the field is empty again');
+  await clickAt(560, 400);                          // 4600 mm from the wall start, between door and window
+  f = await frames();
+  const cmDoor = f.frames.find((x) => x.symbolId === 'door' && x.widthMm === 720);
+  assert.ok(cmDoor, 'typing 72cm gives a 720 mm door');
+  const cmOpening = f.walls[0].openings.find((o) => o.id === cmDoor.id);
+  assert.equal(cmOpening.widthMm, 720, 'and a gap of 720 mm in the wall');
+  close(cmOpening.alongMm, 4600, 'at the clicked point', 0.5);
+  s = await read();
+  assert.equal(s.count, before.count + 1, 'one frame more');
+  assert.equal(s.undo, before.undo + 1, 'in one undo step');
+  // Other forms: metres with a decimal comma, and text that is no width.
+  await chooseTool('#dr-wall-door', 'wallDoor');
+  await moveTo(330, 400);
+  await page.keyboard.type('0,8 m');
+  assert.equal(await hud('Width: 800 mm'), 1, 'a comma is a decimal sign in a width');
+  await page.keyboard.press('Enter');
+  await settle();
+  assert.match(await statusText(), /Width 800 mm:/);
+  await page.keyboard.type('72c');
+  await page.keyboard.press('Enter');
+  await settle();
+  assert.match(await statusText(), /Not a width: 72c\. Type e\.g\. 90cm and press Enter/);
+  assert.deepEqual(await note(), ['Not a width: 72c. Type e.g. 90cm and press Enter', 'warning']);
+  await page.keyboard.type('9000');
+  await page.keyboard.press('Enter');
+  await settle();
+  before = await read();
+  await clickAt(330, 400);
+  s = await read();
+  assert.equal(s.count, before.count, 'a door wider than the wall is not placed');
+  assert.match(await statusText(), /Not placed: an opening of 9000 mm does not fit in this wall/, 'the refusal names the width');
+  assert.doesNotMatch(await statusText(), /No scale set/, 'this sheet has a scale');
+  await page.evaluate(() => window.ho.setTool('select'));
+  assert.equal(await note(), null, 'leaving the tool takes its note along');
+
+  // ── #1363: a page without walls, and a page without a measurement scale ──
+  await page.evaluate(async (bytes) => {
+    const { getActiveDocument, createTab, loadPDF, setTool } = window.ho;
+    setTool('select');
+    const tab = createTab('/hosted-openings-empty.pdf');
+    await loadPDF('/hosted-openings-empty.pdf', tab.index, new Uint8Array(bytes));
+    await getActiveDocument()._annotationCompletion;
+  }, Array.from(await pdf.save()));
+  await settle();
+  let bare;
+  await chooseTool('#dr-wall-door', 'wallDoor');
+  const noWalls = 'This page has no walls yet. Draw one first: Wall tool on the Drawing tab';
+  assert.ok((await statusText()).includes(noWalls), 'choosing the tool on a page without walls says so at once');
+  await moveTo(400, 400);
+  assert.deepEqual(await note(), [noWalls, 'warning'], 'also at the pointer');
+  await page.keyboard.type('80cm');
+  await page.keyboard.press('Enter');
+  await settle();
+  assert.match(await statusText(), /Width 800 mm:/, 'a typed width is still confirmed');
+  await clickAt(400, 400);
+  bare = await read();
+  assert.equal(bare.count, 0, 'nothing is placed on a page without walls');
+  assert.equal(bare.undo, 0);
+  assert.ok((await statusText()).includes(noWalls), 'a click on a page without walls says exactly that');
+  assert.deepEqual(await note(), [noWalls, 'warning']);
+  // No scale was set for this file: a wall of 720 pt reads as 720 mm, so the
+  // 900 mm door does not fit. The message says where to set the scale.
+  const unscaled = await app('mcp:floorplan', { action: 'wall', start: { x: 100, y: 400 }, end: { x: 820, y: 400 }, thicknessMm: 100 });
+  assert.equal(unscaled.ok, true, JSON.stringify(unscaled));
+  await chooseTool('#dr-wall-door', 'wallDoor');
+  assert.match(await statusText(), /Width 900 mm: click on an existing wall/, 'with a wall on the page the hint is back');
+  await clickAt(400, 400);
+  bare = await read();
+  assert.equal(bare.count, 1, 'the door is not placed');
+  const noScale = 'Not placed: 900 mm does not fit in this wall. No scale set: use Calibrate on the Drawing tab';
+  assert.ok((await statusText()).includes(noScale), 'without a scale the refusal says where to set it');
+  assert.deepEqual(await note(), [noScale, 'warning']);
 
   // ── #1230: a sheet in feet, 1/4" = 1'-0" (18 pt per foot) ──────────────
   await page.evaluate(async (bytes) => {
@@ -377,6 +503,7 @@ try {
   // A door with the ribbon tool: 36", leaf and swing arc only.
   await chooseTool('#dr-wall-door', 'wallDoor');
   assert.match(await statusText(), /36"/, 'the hint shows the US default width');
+  assert.match(await statusText(), /e\.g\. 2'-8", bare number = inches/, 'and how a width is typed on a sheet in feet');
   await moveTo(180, 403);
   await clickAt(190, 403);                          // 5 ft from the start, lower side of the wall
   f = await frames();
@@ -393,6 +520,7 @@ try {
   // Typing 32 and Enter: a bare number is inches on a feet sheet.
   await moveTo(330, 397);
   await page.keyboard.type('32');
+  assert.equal(await page.getByText('Width: 32"', { exact: true }).count(), 1, 'the field at the pointer reads a bare number as inches');
   await page.keyboard.press('Enter');
   await settle();
   assert.match(await statusText(), /32"/, 'the hint shows the typed width');

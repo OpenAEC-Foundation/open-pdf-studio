@@ -17,6 +17,8 @@
 import { schaalSysteem } from '../annotations/scale-presets.js';
 import { isImperiaalStelsel } from '../annotations/eenhedenstelsel.js';
 import { isImperialeLengte, inchesNaarEenheid, leesLengte } from '../core/voet-inch.js';
+import { leesGetalMetEenheid } from '../core/getal-invoer.js';
+import { rekenOm } from '../quantities/eenheid-omrekening.js';
 
 /** De twee conventies. */
 export const CONVENTIES = Object.freeze(['metric', 'imperial']);
@@ -143,6 +145,22 @@ export const OPENING_STANDAARD_IMPERIAAL = Object.freeze({
   raam: Object.freeze({ breedteMm: inchNaarMm(48) }),
 });
 
+/** Metrische eenheden die achter een getypte breedte mogen staan (#1363). */
+export const BREEDTE_EENHEDEN_METRISCH = Object.freeze(['mm', 'cm', 'm']);
+
+/**
+ * Een maat met een metrische eenheid erachter (`72cm`, `72 cm`, `0,72 m`,
+ * `720mm`) in millimeters, of null als er geen metrische eenheid staat.
+ */
+function metrischeMaatMm(tekst) {
+  const maat = leesGetalMetEenheid(tekst);
+  const eenheid = maat?.eenheid.toLowerCase();
+  if (!maat || !BREEDTE_EENHEDEN_METRISCH.includes(eenheid)) return null;
+  const mm = rekenOm(maat.waarde, eenheid, 'mm');
+  // Zonder het staartje van de binaire breuk (0,07 m is 70 mm).
+  return Number.isFinite(mm) ? Number(mm.toPrecision(15)) : null;
+}
+
 /**
  * Een getypte breedte in millimeters.
  *
@@ -152,6 +170,9 @@ export const OPENING_STANDAARD_IMPERIAAL = Object.freeze({
  * daar omgerekend (1 inch = 25,4 mm, exact). De ontleding zelf is die van
  * core/voet-inch.js (leesLengte), zodat elke plek in de app dezelfde
  * schrijfwijzen leest.
+ *
+ * Een eenheid achter het getal gaat voor het blad (#1363): `72cm`, `0,72 m`
+ * en `720mm` zijn op elk blad 720 mm, `36in` en `3ft` op elk blad 36 inch.
  * @param {unknown} tekst
  * @param {boolean} imperiaal  zie isImperiaalBlad
  * @returns {number|null}  millimeters, of null bij onzin, nul of een negatieve maat
@@ -159,6 +180,8 @@ export const OPENING_STANDAARD_IMPERIAAL = Object.freeze({
 export function leesBreedteMm(tekst, imperiaal) {
   if (typeof tekst !== 'string' && typeof tekst !== 'number') return null;
   if (typeof tekst === 'string' && !tekst.trim()) return null;
+  const metrisch = typeof tekst === 'string' ? metrischeMaatMm(tekst) : null;
+  if (metrisch !== null) return metrisch > 0 ? metrisch : null;
   const waarde = leesLengte(tekst, imperiaal ? 'in' : 'mm');
   if (!Number.isFinite(waarde) || waarde <= 0) return null;
   return imperiaal ? inchNaarMm(waarde) : waarde;

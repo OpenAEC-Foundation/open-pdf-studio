@@ -191,7 +191,7 @@ test('het gereedschap Deur / Raam in wand gebruikt de gedeelde regels voor breed
   assert.match(tool, /standaardOpeningBreedteMm\(kind, imperial\)/);
   assert.match(tool, /leesBreedteMm\(text, _imperial\(\)\)/, 'een kaal getal: inches op een voetblad, anders millimeters');
   assert.match(tool, /isImperiaalBladOpPunt\(_session\.page, _session\.x, _session\.y\)/, 'de conventie op het punt van de muis');
-  assert.match(tool, /breedteLabel\(_widthMm\(kind, imperial\), imperial\)/, 'de aanwijzing toont de huidige breedte');
+  assert.match(tool, /breedteMetControle\(_widthMm\(kind, imperial\), imperial\)/, 'de aanwijzing toont de huidige breedte');
   // De invoer is de toetsenbuffer van de lijngereedschappen, geen eigen veld.
   assert.match(tool, /enterTypeLengthMode\(0, 0\)/);
   assert.match(tool, /state\._typeLengthCommit = _commitTypedWidth/);

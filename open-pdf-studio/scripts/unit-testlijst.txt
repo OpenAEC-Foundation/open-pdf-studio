@@ -77,6 +77,7 @@ js/annotations/wand-join.test.mjs
 js/pdf/saver/wand-join-meta.test.mjs
 js/plattegrond/wand-join-mcp.test.mjs
 js/plattegrond/blad-conventie.test.mjs
+js/plattegrond/opening-breedte-invoer.test.mjs
 js/plattegrond/wand-locatielijn.test.mjs
 js/tools/snap-punten.test.mjs
 js/tools/snap-extractie-beleid.test.mjs
@@ -97,6 +98,7 @@ js/tools/inference-engine.test.mjs
 js/tools/move-inference.test.mjs
 js/tools/move-inference-i18n.test.mjs
 js/tools/type-length-tab.test.mjs
+js/tools/type-length-lezer.test.mjs
 js/pdf/pagina-draaien.test.mjs
 js/pdf/weergave-rotatie.test.mjs
 js/pdf/weergave-draaien.test.mjs

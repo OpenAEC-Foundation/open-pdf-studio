@@ -5,6 +5,8 @@ import {
   typeLengthFormat,
   typeLengthActive,
   typeLengthFocus,
+  typeLengthLabel,
+  typeLengthNote,
   getTypeLengthStart,
   typeLengthUnit,
 } from '../../tools/type-length-input.js';
@@ -22,10 +24,15 @@ import { paginaRectNaarClient } from '../../pdf/weergave-ruimte.js';
  *   polar     → orange "@d<θ"
  *   absolute  → purple "abs"
  *   invalid   → red    "?"
+ * A tool that reads the typed text itself (the width of a door or window in a
+ * wall, #1363) gives its own text: what the entry will be read as, with the
+ * unit ("Width: 720 mm" for a typed 72cm).
+ *   custom    → blue   the text of the tool
  */
 function _hintFor(kind) {
   switch (kind) {
     case 'length':    return { text: 'len',    color: '#1c6dd0' };
+    case 'custom':    return { text: typeLengthLabel(), color: '#1c6dd0' };
     case 'cartesian': return { text: '@dx,dy', color: '#2e8b3d' };
     case 'polar':     return { text: '@d<θ',  color: '#d97706' };
     case 'absolute': return { text: 'abs',    color: '#7c3aed' };
@@ -89,13 +96,30 @@ function _pos() {
   return { x: 120, y: 120 };
 }
 
+/** The widest a note of the tool gets before it wraps (px). */
+const NOTE_WIDTH = 300;
+
+/**
+ * Where the box hangs: right of the pointer, as always. With a note of the
+ * tool the box is wide, so close to the right edge of the window it hangs to
+ * the left of the pointer instead of running off the screen.
+ */
+function _side() {
+  const p = _pos();
+  const w = typeof window !== 'undefined' ? window.innerWidth : 0;
+  if (typeLengthNote() && w && p.x + NOTE_WIDTH + 20 > w) {
+    return { left: 'auto', right: `${Math.max(0, w - p.x + 30)}px` };
+  }
+  return { left: `${p.x}px`, right: 'auto' };
+}
+
 export default function TypeLengthHUD() {
   return (
     <Show when={typeLengthActive()}>
       <div
         style={{
           position: 'fixed',
-          left: `${_pos().x}px`,
+          ..._side(),
           top: `${_pos().y}px`,
           background: '#ffffff',
           border: '1px solid #000000',
@@ -107,35 +131,59 @@ export default function TypeLengthHUD() {
           'z-index': 9999,
           'box-shadow': '1px 1px 2px rgba(0,0,0,0.2)',
           display: 'flex',
-          gap: '6px',
-          'align-items': 'baseline',
-          'white-space': 'nowrap',
+          'flex-direction': 'column',
         }}
       >
-        <Show
-          when={typeLengthBuffer().length > 0}
-          fallback={<span style={{ color: '#888888' }}>{_placeholder()}</span>}
+        <div
+          style={{
+            display: 'flex',
+            gap: '6px',
+            'align-items': 'baseline',
+            'white-space': 'nowrap',
+          }}
         >
           <Show
-            when={typeLengthFormat() === 'polar' && typeLengthBuffer().includes('<')}
-            fallback={<span>{typeLengthBuffer()}</span>}
+            when={typeLengthBuffer().length > 0}
+            fallback={<span style={{ color: '#888888' }}>{_placeholder()}</span>}
           >
-            {/* Polar entry: the field Tab focused is underlined. */}
-            <span>
-              <span style={{ 'text-decoration': typeLengthFocus() === 'dist' ? 'underline' : 'none' }}>
-                {typeLengthBuffer().slice(0, typeLengthBuffer().indexOf('<'))}
+            <Show
+              when={typeLengthFormat() === 'polar' && typeLengthBuffer().includes('<')}
+              fallback={<span>{typeLengthBuffer()}</span>}
+            >
+              {/* Polar entry: the field Tab focused is underlined. */}
+              <span>
+                <span style={{ 'text-decoration': typeLengthFocus() === 'dist' ? 'underline' : 'none' }}>
+                  {typeLengthBuffer().slice(0, typeLengthBuffer().indexOf('<'))}
+                </span>
+                <span>&lt;</span>
+                <span style={{ 'text-decoration': typeLengthFocus() === 'dist' ? 'none' : 'underline' }}>
+                  {typeLengthBuffer().slice(typeLengthBuffer().indexOf('<') + 1)}
+                </span>
               </span>
-              <span>&lt;</span>
-              <span style={{ 'text-decoration': typeLengthFocus() === 'dist' ? 'none' : 'underline' }}>
-                {typeLengthBuffer().slice(typeLengthBuffer().indexOf('<') + 1)}
+            </Show>
+            <Show when={_hintFor(typeLengthFormat()).text}>
+              <span style={{ color: _hintFor(typeLengthFormat()).color, 'font-size': '10px' }}>
+                {_hintFor(typeLengthFormat()).text}
               </span>
-            </span>
+            </Show>
           </Show>
-          <Show when={_hintFor(typeLengthFormat()).text}>
-            <span style={{ color: _hintFor(typeLengthFormat()).color, 'font-size': '10px' }}>
-              {_hintFor(typeLengthFormat()).text}
-            </span>
-          </Show>
+        </div>
+        {/* What the tool says about the next step, or why a click did
+            nothing (#1363). Wraps, so a sentence fits next to the pointer. */}
+        <Show when={typeLengthNote()}>
+          <div
+            class="type-length-note"
+            style={{
+              'max-width': `${NOTE_WIDTH}px`,
+              'white-space': 'normal',
+              'font-size': '11px',
+              'line-height': '1.3',
+              'padding-bottom': '1px',
+              color: typeLengthNote()?.warn ? '#c0382c' : '#444444',
+            }}
+          >
+            {typeLengthNote()?.text}
+          </div>
         </Show>
       </div>
     </Show>

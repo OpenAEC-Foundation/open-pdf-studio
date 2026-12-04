@@ -16,6 +16,16 @@
  * bare number is millimetres. The typing goes through the same key buffer
  * as the typed lengths of the line tools (type-length-input.js).
  *
+ * Units (#1363): a unit typed along goes before the sheet (`72cm`, `0.72m`,
+ * `720mm`, `36in`, `3ft`), and while typing the field at the pointer shows
+ * the width as it will be read ("Width: 720 mm"). An unusually narrow width
+ * is named in a second unit as well, so a mix-up of units shows.
+ *
+ * What to do next hangs under the field at the pointer: the width and
+ * "click on a wall", or - on a page without walls - that a wall has to be
+ * drawn first and where. A click that hits no wall changes nothing and says
+ * the same there, in red, and in the status bar.
+ *
  * While hovering, the tool shows where the gap will come: the opening at
  * its current width, shifted so that it fits inside the wall.
  */
@@ -25,38 +35,88 @@ import { updateStatusMessage, clearStatusMessage } from '../../ui/chrome/status-
 import i18next from '../../i18n/config.js';
 import { wandAs, projecteer } from '../../annotations/wand-geometrie.js';
 import { wallPxPerMm } from '../../annotations/rendering/walls.js';
+import { findMeasureScale } from '../../annotations/measurement.js';
 import { wandOpeningen, pasOpeningenIn, klemAfstandMm, overlaptOpening } from '../../annotations/wand-openingen.js';
 import { leesBreedteMm, breedteLabel } from '../../plattegrond/blad-conventie.js';
 import { isImperiaalBladOpPunt, isImperiaalBladOpPagina } from '../../plattegrond/blad-conventie-op-punt.js';
 import { standaardOpeningBreedteMm } from '../../plattegrond/opening-breedte.js';
+import { breedteLezer, breedteMetControle } from '../../plattegrond/opening-breedte-invoer.js';
 import {
   enterTypeLengthMode, exitTypeLengthMode, typeLengthActive, typeLengthBuffer, clearTypeLengthBuffer,
+  setTypeLengthReader, setTypeLengthNote,
 } from '../type-length-input.js';
 
 const KIND_OF_TOOL = { wallDoor: 'door', wallWindow: 'window' };
 
+// The status bar shows one line of about a third of the window: every text
+// starts with what matters and stays short. The same text hangs under the
+// field at the pointer, where the user is looking.
 const MESSAGES = {
-  hint: ['drawing.wallOpeningHint', 'Width {{width}}: click a wall to place the opening; a door swings to the side you click. Type another width and press Enter to change it'],
-  wall: ['drawing.wallOpeningNoWall', 'Click on a wall to place the opening'],
+  hint: ['drawing.wallOpeningHint', 'Width {{width}}: click on an existing wall. Other width: type it (e.g. {{example}}, bare number = mm) + Enter'],
+  hintImperial: ['drawing.wallOpeningHintImperial', 'Width {{width}}: click on an existing wall. Other width: type it (e.g. {{example}}, bare number = inches) + Enter'],
+  pointerDoor: ['drawing.wallOpeningPointerDoor', 'Width {{width}}: click on a wall; the door swings to the side you click'],
+  pointerWindow: ['drawing.wallOpeningPointerWindow', 'Width {{width}}: click on a wall'],
+  wall: ['drawing.wallOpeningNoWall', 'No wall here. Click on a wall, or draw one first: {{wallTool}} tool on the {{tab}} tab'],
+  noWalls: ['drawing.wallOpeningNoWalls', 'This page has no walls yet. Draw one first: {{wallTool}} tool on the {{tab}} tab'],
   overlap: ['drawing.wallOpeningOverlap', 'Not placed: the opening would overlap another opening in this wall'],
-  outside: ['drawing.wallOpeningNoFit', 'Not placed: the opening does not fit in this wall'],
+  outside: ['drawing.wallOpeningNoFit', 'Not placed: an opening of {{width}} does not fit in this wall'],
+  outsideNoScale: ['drawing.wallOpeningNoFitNoScale', 'Not placed: {{width}} does not fit in this wall. No scale set: use {{calibrate}} on the {{tab}} tab'],
   layered: ['drawing.wallOpeningLayered', 'Not placed: this wall is one layer of a layered wall'],
-  scale: ['drawing.wallOpeningNoScale', 'Set a measurement scale on this page first'],
-  badWidth: ['drawing.wallOpeningBadWidth', 'Not a width: {{text}}'],
+  scale: ['drawing.wallOpeningNoScale', 'This page has no measurement scale. Set it first: {{calibrate}} on the {{tab}} tab'],
+  badWidth: ['drawing.wallOpeningBadWidth', 'Not a width: {{text}}. Type e.g. {{example}} and press Enter'],
 };
+
+// The messages that say what to do first stay a little longer.
+const LONG_MS = 10000;
+const SHORT_MS = 6000;
+const LONG_MESSAGES = new Set(['hint', 'hintImperial', 'wall', 'noWalls', 'outsideNoScale', 'scale']);
+
+// What a width looks like when typed, per sheet convention.
+const EXAMPLE = { metric: '90cm', imperial: '2\'-8"' };
 
 // The last text this tool put in the status bar, taken back when the tool is left.
 let _lastMessage = null;
+// Puts the standing note back under the field at the pointer after a refusal.
+let _noteTimer = null;
 
-function _message(code, values = {}) {
+/** The names on the ribbon the messages point to, in the language of the app. */
+function _ribbonNames() {
+  return {
+    wallTool: i18next.t('quantities.type.wall', { ns: 'properties', defaultValue: 'Wall' }),
+    tab: i18next.t('tabs.drawing', { ns: 'ribbon', defaultValue: 'Drawing' }),
+    calibrate: i18next.t('comment.calibrate', { ns: 'ribbon', defaultValue: 'Calibrate' }),
+  };
+}
+
+function _text(code, values = {}) {
   const [key, fallback] = MESSAGES[code] || MESSAGES.wall;
-  _lastMessage = i18next.t(key, { ns: 'ribbon', defaultValue: fallback, ...values });
-  updateStatusMessage(_lastMessage, 6000);
+  return i18next.t(key, { ns: 'ribbon', defaultValue: fallback, ..._ribbonNames(), ...values });
+}
+
+/** A hint in the status bar; the note at the pointer keeps the next step. */
+function _message(code, values = {}) {
+  _lastMessage = _text(code, values);
+  updateStatusMessage(_lastMessage, LONG_MESSAGES.has(code) ? LONG_MS : SHORT_MS);
+}
+
+/**
+ * Why nothing was placed: in the status bar and, for as long, in red under
+ * the field at the pointer. After that the standing note is back.
+ */
+function _refusal(code, kind, values = {}) {
+  _message(code, values);
+  const ms = LONG_MESSAGES.has(code) ? LONG_MS : SHORT_MS;
+  setTypeLengthNote(_lastMessage, { warn: true });
+  if (_noteTimer) clearTimeout(_noteTimer);
+  _noteTimer = setTimeout(() => {
+    _noteTimer = null;
+    if (KIND_OF_TOOL[state.currentTool] === kind) _showNote(kind);
+  }, ms);
 }
 
 // The width the user typed (null = the default of the sheet) and where the
 // pointer last was, to know which sheet convention applies.
-const _session = { widthMm: null, page: null, x: null, y: null };
+const _session = { widthMm: null, page: null, x: null, y: null, walls: null };
 
 /** Is the sheet at the pointer (or, before the first move, the page) imperial? */
 function _imperial() {
@@ -70,15 +130,74 @@ function _widthMm(kind, imperial) {
   return _session.widthMm ?? standaardOpeningBreedteMm(kind, imperial);
 }
 
-function _showHint(kind) {
-  const imperial = _imperial();
-  _message('hint', { width: breedteLabel(_widthMm(kind, imperial), imperial) });
+function _page() {
+  return _session.page ?? getActiveDocument()?.currentPage ?? 1;
 }
 
-function _remember(ctx) {
-  _session.page = ctx.pageNum || getActiveDocument()?.currentPage || 1;
+/** Is there any wall on this page to put an opening in? */
+function _pageHasWalls(page) {
+  return (getActiveDocument()?.annotations || []).some((a) => a?.type === 'wall' && (a.page ?? 1) === page);
+}
+
+/** Has a measurement scale been set where the pointer is (or on the page)? */
+function _hasScale() {
+  if (Number.isFinite(_session.x) && Number.isFinite(_session.y)) {
+    return findMeasureScale(_page(), _session.x, _session.y) !== null;
+  }
+  return findMeasureScale(_page()) !== null;
+}
+
+// The current width and what to do with it. An unusually narrow width is
+// also given in a second unit: `72 mm (7.2 cm)`.
+function _showHint(kind) {
+  const imperial = _imperial();
+  _message(imperial ? 'hintImperial' : 'hint', {
+    width: breedteMetControle(_widthMm(kind, imperial), imperial),
+    example: imperial ? EXAMPLE.imperial : EXAMPLE.metric,
+  });
+}
+
+/**
+ * The standing note under the field at the pointer: the width and where to
+ * click, or - on a page without walls - that a wall has to be drawn first.
+ */
+function _showNote(kind) {
+  if (!typeLengthActive()) return;
+  if (_noteTimer) { clearTimeout(_noteTimer); _noteTimer = null; }
+  _session.walls = _pageHasWalls(_page());
+  if (!_session.walls) { setTypeLengthNote(_text('noWalls'), { warn: true }); return; }
+  const imperial = _imperial();
+  setTypeLengthNote(_text(kind === 'window' ? 'pointerWindow' : 'pointerDoor', {
+    width: breedteMetControle(_widthMm(kind, imperial), imperial),
+  }));
+}
+
+/** Why a click placed nothing. */
+function _refuse(reason, kind) {
+  if (reason === 'wall') { _refusal(_pageHasWalls(_page()) ? 'wall' : 'noWalls', kind); return; }
+  if (reason === 'outside') {
+    const imperial = _imperial();
+    _refusal(_hasScale() ? 'outside' : 'outsideNoScale', kind, { width: breedteLabel(_widthMm(kind, imperial), imperial) });
+    return;
+  }
+  _refusal(MESSAGES[reason] ? reason : 'wall', kind);
+}
+
+// While typing, the field at the pointer shows the width as it will be read.
+const _widthReader = breedteLezer(_imperial, (width) => i18next.t('drawing.wallOpeningTyped', {
+  ns: 'ribbon', defaultValue: 'Width: {{width}}', width,
+}));
+
+function _remember(ctx, kind) {
+  const page = ctx.pageNum || getActiveDocument()?.currentPage || 1;
+  // Another page may have walls where this one has none, and a wall may
+  // come or go (undo): the standing note follows, unless a refusal is
+  // still showing.
+  const changed = page !== _session.page || _pageHasWalls(page) !== _session.walls;
+  _session.page = page;
   _session.x = ctx.x;
   _session.y = ctx.y;
+  if (changed && !_noteTimer) _showNote(kind);
 }
 
 /** Enter after typing: the typed text becomes the width for the next clicks. */
@@ -88,10 +207,15 @@ function _commitTypedWidth() {
   clearTypeLengthBuffer();
   if (!kind) return;
   // A bare number is inches on a feet or inch sheet, millimetres otherwise.
+  // A unit typed along (72cm, 0.72m, 36in) goes before the sheet.
   const widthMm = leesBreedteMm(text, _imperial());
-  if (widthMm === null) { _message('badWidth', { text }); return; }
+  if (widthMm === null) {
+    _refusal('badWidth', kind, { text, example: _imperial() ? EXAMPLE.imperial : EXAMPLE.metric });
+    return;
+  }
   _session.widthMm = widthMm;
   _showHint(kind);
+  _showNote(kind);
 }
 
 /** The wall under the pointer: the point lies inside its band. */
@@ -177,7 +301,7 @@ async function _place(ctx, hit, kind) {
       // with it the symbol: the frame, or the US plan symbol).
       ...(_session.widthMm != null ? { widthMm: _session.widthMm } : {}),
     });
-    if (!r?.ok) { _message(r?.reason || 'wall'); return; }
+    if (!r?.ok) { _refuse(r?.reason || 'wall', kind); return; }
     const m = await import('../manager.js');
     if (m.maybeRevertToSelect) m.maybeRevertToSelect();
   } catch (err) {
@@ -198,19 +322,22 @@ function _makeTool(name) {
     onActivate() {
       _session.widthMm = null;
       enterTypeLengthMode(0, 0);
+      setTypeLengthReader(_widthReader);
       state._typeLengthCommit = _commitTypedWidth;
+      _showNote(kind);
     },
 
     onPointerDown(ctx, e) {
       if (e.button !== 0) return;
-      _remember(ctx);
+      _remember(ctx, kind);
       const hit = _wallAt(ctx);
-      if (!hit) { _message('wall'); return; }
+      // Nothing changes; say that a wall is needed, and where to draw one.
+      if (!hit) { _refuse('wall', kind); return; }
       _place(ctx, hit, kind);
     },
 
     onPointerMove(ctx) {
-      _remember(ctx);
+      _remember(ctx, kind);
       ctx.redraw();
       const hit = _wallAt(ctx);
       if (!hit) return;
@@ -224,10 +351,12 @@ function _makeTool(name) {
       // The hint and the last refusal belong to this tool: gone with it.
       if (_lastMessage !== null) clearStatusMessage(_lastMessage);
       _lastMessage = null;
+      if (_noteTimer) { clearTimeout(_noteTimer); _noteTimer = null; }
       if (typeLengthActive()) exitTypeLengthMode();
       if (state._typeLengthCommit) state._typeLengthCommit = null;
       _session.widthMm = null;
       _session.page = null;
+      _session.walls = null;
     },
   };
 }
@@ -239,5 +368,7 @@ export const wallWindowTool = _makeTool('wallWindow');
 export async function startWallOpeningTool(kind) {
   const m = await import('../manager.js');
   m.setTool(kind === 'window' ? 'wallWindow' : 'wallDoor');
+  // Without a wall on the page there is nothing to click yet: say so at once.
+  if (!_pageHasWalls(getActiveDocument()?.currentPage || 1)) { _message('noWalls'); return; }
   _showHint(kind === 'window' ? 'window' : 'door');
 }
