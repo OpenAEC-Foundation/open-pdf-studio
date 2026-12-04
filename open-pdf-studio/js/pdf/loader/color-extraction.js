@@ -1,4 +1,5 @@
 import { lijnkleurUitAp, vulkleurUitAp } from './ap-lijnkleur.js';
+import { apSom, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst } from '../tekstvak-interop.js';
 import { isGeometricLineStyle } from '../../annotations/geometric-line-styles.js';
 import { parseEditorDom } from '../../text/editor-dom-parse.js';
 import { PDFName, PDFDict, PDFArray, PDFHexString, PDFString, PDFRef } from 'pdf-lib';
@@ -64,6 +65,32 @@ function leesPdfTekst(context, raw) {
   const tekst = decodePdfTextObject(v);
   if (tekst !== undefined) return tekst;
   return v && typeof v.decodeText === 'function' ? v.decodeText() : undefined;
+}
+
+// The bytes of an appearance stream, decoded (handles /FlateDecode).
+async function apStreamBytes(stream) {
+  let bytes;
+  if (typeof stream.getContents === 'function') bytes = stream.getContents();
+  else if (typeof stream.contents === 'function') bytes = stream.contents();
+  else if (stream.contentsCache?.value) bytes = stream.contentsCache.value;
+  if (!bytes) return null;
+  const dict = stream.dict || stream;
+  if (dict.get(PDFName.of('Filter'))?.toString() === '/FlateDecode') return (await inflateBytes(bytes)) || null;
+  return bytes;
+}
+
+// The keys of the app that say again what the standard keys and the
+// appearance say (rotation, border colour, no border). Once another editor
+// has rebuilt the appearance of a FreeText they describe the old one: the
+// annotation is then read like one from another program.
+function vergeetEigenSleutels(colors) {
+  delete colors.rotation;
+  delete colors.opsRotationKey;
+  delete colors.ic;
+  delete colors.opsNoStroke;
+  // A FreeText of another program has no /IC: without a border width it has no border.
+  colors.geenRandkleur = true;
+  colors.randkleurOntbreekt = true;
 }
 
 // Decode an appearance stream to text (handles /FlateDecode).
@@ -1392,6 +1419,12 @@ const result = {};
         // Extract font family from /DR (default resources) → /Font → /BaseFont
         const daRaw = annotDict.get(PDFName.of('DA'));
         const drRaw = annotDict.get(PDFName.of('DR'));
+        // The colour in /DA: the border and the callout line of a FreeText
+        // (see tekstvak-interop.js).
+        if (daRaw) {
+          const daKleur = daLijnkleur(decodePdfTextObject(context.lookup(daRaw) || daRaw));
+          if (daKleur) colors.daLijnkleur = daKleur;
+        }
         if (daRaw && drRaw) {
           try {
             const daStr = daRaw.toString?.() || '';
@@ -1535,6 +1568,12 @@ const result = {};
             if (fsSizeMatch) {
               colors.dsFontSize = parseFloat(fsSizeMatch[1]);
             }
+            // Text colour and alignment: some programs keep the alignment
+            // here and write no /Q.
+            const dsOpmaak = dsOpmaakLezen(dsStr);
+            if (dsOpmaak.kleur) colors.dsKleur = dsOpmaak.kleur;
+            if (dsOpmaak.textAlign) colors.dsTextAlign = dsOpmaak.textAlign;
+            if (dsOpmaak.textVAlign) colors.dsTextVAlign = dsOpmaak.textVAlign;
             // font-family — capture until ';' or end of string; trim quotes/spaces.
             // DS uses CSS syntax so the value may be a comma-separated stack
             // ("Arial, sans-serif"). We take the first family — that's what
@@ -1597,7 +1636,9 @@ const result = {};
         }
 
         // Extract /OPS_Rotation (our custom key only — ignore standard /Rotation
-        // which other tools use for text orientation, not whole-annotation rotation)
+        // which other tools use for text orientation, not whole-annotation rotation).
+        // It is dropped again below when the appearance is no longer the one
+        // the app wrote (/OPS_APSum).
         const opsRotRaw = annotDict.get(PDFName.of('OPS_Rotation'));
         if (opsRotRaw) {
           const rv = pdfNum(context.lookup(opsRotRaw) || opsRotRaw);
@@ -1767,6 +1808,17 @@ const result = {};
                 };
                 const content = await decodeStream(nStream);
 
+                // Is this still the appearance the app wrote (/OPS_APSum, see
+                // tekstvak-interop.js)? Another editor rebuilds it from the
+                // standard keys once the user touches the annotation there.
+                const somRaw = annotDict.get(PDFName.of('OPS_APSum'));
+                if (somRaw !== undefined) {
+                  const som = pdfNum(context.lookup(somRaw) || somRaw);
+                  const apBytes = await apStreamBytes(nStream);
+                  colors.apVanApp = som !== null && !!apBytes && apSom(apBytes) === som;
+                  if (!colors.apVanApp) vergeetEigenSleutels(colors);
+                }
+
                 // Inner box rectangle from the AP content stream — the TRUE,
                 // UNROTATED textbox dimensions.
                 //
@@ -1849,9 +1901,13 @@ const result = {};
                 }
 
                 // Extract stroke color from content stream (or referenced XObjects)
-                if (!colors.ic) {
+                {
                   // Elke vorm waarin een programma de lijnkleur schrijft (ap-lijnkleur.js).
                   let lijnkleur = lijnkleurUitAp(content);
+                  // What the box or the callout line is stroked with, to
+                  // check /IC against (see annotation-converter.js).
+                  const randVoorTekst = randkleurVoorTekst(content, lijnkleurUitAp);
+                  if (randVoorTekst) colors.apRandVoorTekst = randVoorTekst;
 
                   // If not found, follow XObject form references (e.g. /Fm0 Do)
                   if (!lijnkleur && content) {
@@ -1886,6 +1942,11 @@ const result = {};
               }
             }
           }
+        }
+        // /OPS_APSum without the appearance it belongs to: not the app's any more.
+        if (colors.apVanApp === undefined && annotDict.get(PDFName.of('OPS_APSum')) !== undefined) {
+          colors.apVanApp = false;
+          vergeetEigenSleutels(colors);
         }
       }
 

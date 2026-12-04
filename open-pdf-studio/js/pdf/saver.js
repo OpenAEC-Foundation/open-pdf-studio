@@ -26,6 +26,8 @@ import { embedPngSnel } from './embed-png-rust.js';
 import { insluitBytes } from '../annotations/afbeelding-bron.js';
 import { bytesUitBase64 } from '../annotations/afbeelding-bron.js';
 import { kopNaarLE, koppenSleutel, koppenVan, calloutKoppenNaarBestand } from './lijnkoppen.js';
+import { tekstvakRotate, daKleuren, apSom } from './tekstvak-interop.js';
+import { werkOudTekstvakBij } from './saver/tekstvak-bijwerken.js';
 import { bouwKnipselAppearance, tekenKnipselInPagina, alInBasis, markeerGebakken, ruimKnipselRestenOp, CATALOGUS_SLEUTEL as KNIPSEL_CATALOGUS } from './saver/vector-snippet.js';
 import { ruimOngebruikteObjectenOpMetPauzes } from './saver/objecten-opruimen.js';
 import { deelResourcesWeer } from './saver/gedeelde-resources.js';
@@ -733,8 +735,12 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
           annotsArray.push(bronPlan.ref, ...bronPlan.houd);
           refById.set(annRaw.id, bronPlan.ref);
           ouderDicts.set(annRaw.id, bronPlan.dict);
+          // A text box of an earlier version gets the keys other editors
+          // read; its appearance stays (saver/tekstvak-bijwerken.js). The
+          // dictionary then has a new fingerprint.
+          const bijgewerkt = werkOudTekstvakBij(context, bronPlan.dict, pageRot);
           geschreven.push({
-            ann: annRaw, dict: bronPlan.dict, dfp: bronPlan.dfp, velden: bronPlan.velden, anker: ankerVan(kaalModel(annRaw)),
+            ann: annRaw, dict: bronPlan.dict, dfp: bijgewerkt ? undefined : bronPlan.dfp, velden: bronPlan.velden, anker: ankerVan(kaalModel(annRaw)),
             mee: {
               status: (bronPlan.status || []).map((r) => context.lookup(r)),
               antwoorden: (bronPlan.antwoorden || []).map((r) => context.lookup(r)),
@@ -1654,16 +1660,22 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const pdfFontName = defaultFont?.naam || mapFontToPdfName(ann.fontFamily, ann.fontBold, ann.fontItalic);
             // Als PDF-naam ('(' -> #28): /DA is een literal string zonder
             // escapes en een haakje uit een fontnaam sloot hem te vroeg (#555).
-            // De randkleur als lijnkleur (RG) erbij (#1333): daar leest een ander
-            // programma de rand van een FreeText. Zonder tekende het de rand
-            // zwart zodra het de annotatie na een bewerking opnieuw opbouwde.
-            const daRand = (ann.strokeColor && ann.strokeColor !== 'none' && ann.strokeColor !== 'transparent')
-              ? `${hexToColorArray(ann.strokeColor).join(' ')} RG ` : '';
-            const da = `${daRand}${textColorArr[0]} ${textColorArr[1]} ${textColorArr[2]} rg ${PDFName.of(pdfFontName)} ${fontSize} Tf`;
+            // De kleur in /DA is bij een FreeText de kleur van de rand en van de
+            // aanhaallijn (#1333): daar leest een ander programma hem zodra het
+            // de annotatie na een bewerking opnieuw opbouwt. De tekstkleur staat
+            // in /DS. Stond de tekstkleur hier, dan kreeg de rand daar de kleur
+            // van de tekst. Zonder rand en zonder aanhaallijn blijft het de
+            // tekstkleur. Zie tekstvak-interop.js.
+            const daMetRand = ann.strokeColor && ann.strokeColor !== 'none' && ann.strokeColor !== 'transparent';
+            const daLijn = daMetRand ? hexToColorArray(ann.strokeColor)
+              : (ann.type === 'callout' && ann.arrowX !== undefined) ? hexToColorArray(colorWithoutStroke(ann)) : null;
+            const da = `${daKleuren(daLijn, textColorArr)} ${PDFName.of(pdfFontName)} ${fontSize} Tf`;
 
             // FreeText color mapping (must match loader):
             //   C entry  = fill/background color (annot.color in pdf.js)
-            //   IC entry = stroke/border color (extraColors.ic in loader)
+            //   DA       = stroke/border color, for other editors (above)
+            //   IC entry = stroke/border color once more, the app's own key
+            //              (extraColors.ic in loader; no standard key of a FreeText)
             const ftStrokeColorArr = (ann.strokeColor && ann.strokeColor !== 'none' && ann.strokeColor !== 'transparent')
               ? hexToColorArray(ann.strokeColor) : [0, 0, 0];
             // 'transparent' = NO fill (same as 'none'/null). Without this guard
@@ -1683,7 +1695,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             // Een eigen binnenmarge (uit /DS van een ander programma) gaat
             // mee terug; zonder die opgave is de marge de randdikte.
             const dsMargin = ann.textPadding != null ? `margin:${dsMargeUitInzet(ann.textPadding, ann.lineWidth)}pt;` : '';
-            const dsStr = `font-family:${dsFontFamily};font-size:${fontSize}pt;color:${textColorCss};${dsFontWeight}${dsFontStyle}${dsTextDecoration}${dsLineHeight}${dsMargin}`;
+            // De uitlijning ook hier: sommige programma's lezen hem uit /DS
+            // en niet uit /Q.
+            const dsTextAlign = (ann.textAlign === 'center' || ann.textAlign === 'right') ? `text-align:${ann.textAlign};` : '';
+            const dsStr = `font-family:${dsFontFamily};font-size:${fontSize}pt;color:${textColorCss};${dsFontWeight}${dsFontStyle}${dsTextDecoration}${dsLineHeight}${dsMargin}${dsTextAlign}`;
 
             const annDictObj = {
               Type: 'Annot',
@@ -1764,8 +1779,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             }
 
             // Rotation is baked into the appearance stream for EVERY angle (see
-            // below), so we do NOT set the standard /Rotation key — that would make
-            // spec-compliant viewers rotate the already-rotated AP a second time.
+            // below), so we do NOT set the /Rotation key — that would make
+            // viewers that honour it rotate the already-rotated AP a second time.
             // The exact angle round-trips via our private /OPS_Rotation key, which
             // is ALWAYS written (including 0) after annotDict is built: on pages
             // with /Rotate the AP content carries a page-compensation transform,
@@ -1773,6 +1788,13 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             // misread that compensation as annotation rotation.
 
             annotDict = context.obj(annDictObj);
+
+            // /Rotate: the direction of the text for an editor that rebuilds
+            // the appearance. Without it the text of a box on a page with
+            // /Rotate 90 or 270, or of a box turned a quarter, came out a
+            // quarter turn off there. See tekstvak-interop.js.
+            const ftRotate = tekstvakRotate(pageRot, ftRotation);
+            if (ftRotate) annotDict.set(PDFName.of('Rotate'), context.obj(ftRotate));
 
             // Typemachine-tekst: /IT terug, anders breekt hij na heropenen
             // weer af (zie de lader en saver/typemachine.js).
@@ -2059,6 +2081,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               const ftApRef = context.register(ftApStream);
               const ftApDict = context.obj({ N: ftApRef });
               annotDict.set(PDFName.of('AP'), ftApDict);
+              // Checksum of this appearance: the keys of the app below describe
+              // it, and no longer count once another editor has rebuilt it.
+              annotDict.set(PDFName.of('OPS_APSum'), context.obj(apSom(ftStreamContent)));
 
               // Store the exact VISUAL angle for our loader to recover.
               // ALWAYS written — including 0: on /Rotate'd pages the AP
@@ -3528,6 +3553,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                 vorm: bronPlan.vorm, verschuiving: pdfSchuif, metaSleutels: bronPlan.metaSleutels,
                 apErbij: bronPlan.apErbij, gewijzigd: bronPlan.gewijzigd.length > 0,
               });
+              // A text box of an earlier version: see the unchanged case above.
+              werkOudTekstvakBij(context, annotDict, pageRot);
               vasteDicts.add(annotDict);
             } else {
               // Herschreven: wat nooit verandert (aanmaakdatum, popup) blijft.

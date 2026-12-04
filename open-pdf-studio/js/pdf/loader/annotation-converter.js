@@ -1463,7 +1463,12 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       let fontUnderline = extraColors.fontUnderline ?? extraColors.dsUnderline ?? false;
       let fontStrikethrough = extraColors.fontStrikethrough ?? extraColors.dsStrikethrough ?? false;
       // Uitlijning uit /Q (#619); zonder /Q links, de standaard van de app.
-      const textAlign = { 1: 'center', 2: 'right' }[extraColors.q];
+      // Zonder /Q telt text-align uit /DS: daar zetten sommige programma's hem.
+      const textAlign = extraColors.q !== undefined ? { 1: 'center', 2: 'right' }[extraColors.q]
+        : { center: 'center', right: 'right' }[extraColors.dsTextAlign];
+      // Verticale uitlijning: de eigen sleutel, anders text-valign uit /DS.
+      const textVAlign = extraColors.textVAlign
+        || { middle: 'middle', bottom: 'bottom' }[extraColors.dsTextVAlign];
 
       // /Contents draagt de getypte tekst (met witregels, zonder de
       // afbrekingen van de appearance); de appearance-regels zijn de
@@ -1476,6 +1481,14 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       });
       if (!text.trim() && annot.richText?.str) {
         text = annot.richText.str.trimEnd();
+      }
+      // The text colour is in /DS. pdf.js takes it from the appearance: the
+      // fill colour in effect at the first text. In a box without text that
+      // is the background, and with coloured runs the colour of the first
+      // run. So /DS decides for a file of the app, and for any appearance
+      // that shows no text.
+      if (extraColors.dsKleur && (extraColors.opsRotationKey || !appearanceTekst.trim())) {
+        textColor = extraColors.dsKleur;
       }
       // Inline opmaak uit /RC: alleen als de platte tekst (op witruimte na)
       // overeenkomt met Contents — anders zijn de runs niet te vertrouwen.
@@ -1498,8 +1511,15 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       }
 
       // For FreeText annotations, annot.color (C entry) is the background/fill color per PDF spec
-      // Border color: IC entry or appearance stream stroke color (extracted via pdf-lib)
-      let borderColor = extraColors.ic || extraColors.apStrokeColor || '#000000';
+      // Border color: the app's own /IC, else what the appearance strokes
+      // with, else the colour in /DA (see ../tekstvak-interop.js).
+      // /IC only counts while the appearance still strokes the box or the
+      // callout line in that colour: another editor rebuilds the appearance
+      // from /DA and leaves /IC as it was, also in files from before
+      // /OPS_APSum.
+      const eigenRandkleur = extraColors.ic && extraColors.apRandVoorTekst
+        && extraColors.ic.toLowerCase() !== extraColors.apRandVoorTekst.toLowerCase() ? null : extraColors.ic;
+      let borderColor = eigenRandkleur || extraColors.apStrokeColor || extraColors.daLijnkleur || '#000000';
       if (borderColor === '#000000' && annot.borderColor) {
         borderColor = colorArrayToHex(annot.borderColor, '#000000');
       }
@@ -1568,6 +1588,19 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           coY = rdVp.y;
           coW = rdVp.width;
           coH = rdVp.height;
+          // A turned callout: /RD gives the bounding box of the turned text
+          // box. The model carries the box before turning, about the same
+          // centre; without this a box turned a quarter came back with width
+          // and height swapped, and swapped again on every save.
+          if (ftRotation !== 0) {
+            const coMaat = tekstvakMaat({ rotatie: ftRotation, extra: extraColors, rectVp: rdVp });
+            if (coMaat.width > 0 && coMaat.height > 0) {
+              coW = coMaat.width;
+              coH = coMaat.height;
+              coX = rdVp.x + rdVp.width / 2 - coW / 2;
+              coY = rdVp.y + rdVp.height / 2 - coH / 2;
+            }
+          }
         }
         // Some authoring tools bake a Rect/RD box a little too tight for the
         // annotation's own Contents. Other editors paint the file's own baked
@@ -1587,10 +1620,11 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           padding: dsInzet ?? borderWidth ?? 0, neededHeight: coNeededH, tolerantie: dsInzet != null ? tolerantieVoorDsInzet(dsInzet, fontSize, extraColors.lineSpacing) : 0,
         });
         coH = coPas.height;
-        // Callout stroke color: IC > AP stroke > borderColor fallback
-        const coStrokeColor = extraColors.ic || extraColors.apStrokeColor || borderColor;
-        // Fill color: C entry is the background for FreeText
-        const coFillColor = bgColor || extraColors.cColor || '#FFFFD0';
+        // Callout stroke color: the border colour worked out above.
+        const coStrokeColor = borderColor;
+        // Fill color: C entry is the background for FreeText. No /C and no
+        // filled box in the appearance: no fill, as every viewer shows it.
+        const coFillColor = bgColor;
         // Convert callout line points to viewport coordinates
         const [clArrowVx, clArrowVy] = convertPoint(calloutLine[0], calloutLine[1]);
         let clKneeVx, clKneeVy, clArmVx, clArmVy;
@@ -1613,7 +1647,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           ...(textRuns ? { textRuns } : {}),
           color: coStrokeColor,
           strokeColor: coStrokeColor,
-          fillColor: coFillColor || '#FFFFD0',
+          fillColor: coFillColor,
           textColor: textColor,
           fontSize: fontSize,
           borderStyle: borderStyle,
@@ -1628,7 +1662,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           fontStrikethrough: fontStrikethrough,
           ...(textAlign ? { textAlign } : {}),
           // Verticale uitlijning: de callout tekent en bewaart hem net als een tekstvak.
-          ...(extraColors.textVAlign ? { textVAlign: extraColors.textVAlign } : {}),
+          ...(textVAlign ? { textVAlign } : {}),
           arrowX: clArrowVx,
           arrowY: clArrowVy,
           kneeX: clKneeVx,
@@ -1681,7 +1715,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         height: ftHeight,
         rotation: ftRotation,
         ...(extraColors.boxShape ? { boxShape: extraColors.boxShape } : {}),
-        ...(extraColors.textVAlign ? { textVAlign: extraColors.textVAlign } : {}),
+        ...(textVAlign ? { textVAlign } : {}),
         text: text,
         ...(textRuns ? { textRuns } : {}),
         color: borderColor,
