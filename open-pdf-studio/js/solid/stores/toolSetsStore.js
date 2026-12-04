@@ -19,6 +19,7 @@ import {
   addSet, renameSet, deleteSet, addItem, renameItem, deleteItem, moveItem,
   findSet, findItem, uniqueName, serializeToolSet, parseToolSetFile,
   importToolSet, toolSetFileName, readStoredCatalog, damagedCatalogName,
+  serializeToolSets, parseToolSetsFile, importToolSets, conflictingSetNames,
   TOOL_SET_EXTENSION, TYPE_LABEL_KEYS,
 } from '../../annotations/tool-sets.js';
 import { toolSetFromXfdf } from '../../annotations/tool-sets-xfdf.js';
@@ -43,6 +44,8 @@ const [activeItemId, setActiveItemId] = createSignal(activeToolSetItemId());
 onToolSetSessionChange((id) => setActiveItemId(id));
 
 const t = (key, opts) => i18next.t(`properties:toolSets.${key}`, opts);
+// Texts of exporting and importing several tool sets at once (#1358).
+const tb = (key, opts) => i18next.t(`properties:toolSetsBulk.${key}`, opts);
 
 // Every annotation the user adds passes here (undo-manager recordAdd); the
 // active item, if any, puts its properties on it.
@@ -152,6 +155,22 @@ function commit(result) {
   setCatalog(result.catalog);
   persist(result.catalog);
   return result;
+}
+
+/**
+ * Make `next` the whole catalog (a profile import, #1358). An item in use
+ * ends: the item it was armed with may be gone or changed. The selection
+ * follows what is left.
+ */
+export async function replaceToolSetsCatalog(next) {
+  await ensureToolSetsLoaded();
+  const clean = normalizeCatalog(next);
+  await stopActiveItem();
+  setCatalog(clean);
+  await persist(clean);
+  if (!findSet(clean, selectedSetId())) selectSet(clean.sets[0]?.id || null);
+  else if (selectedItemId() && !findItem(clean, selectedItemId())) setSelectedItemId(null);
+  return clean;
 }
 
 // ── Selection in the panel ───────────────────────────────────────────────
@@ -338,6 +357,28 @@ export async function exportToolSet(id) {
   }
 }
 
+/** Export every tool set to one file (#1358). */
+export async function exportAllToolSets() {
+  await ensureToolSetsLoaded();
+  const sets = catalog().sets;
+  if (sets.length === 0) {
+    showMessage(tb('nothingToExport'), t('title'));
+    return false;
+  }
+  const p = await platform();
+  const path = await p.saveFileDialog(`tool-sets.${TOOL_SET_EXTENSION}`, fileFilters());
+  if (!path) return false;
+  try {
+    await p.writeBinaryFile(path, new TextEncoder().encode(serializeToolSets(sets)));
+    statusMessage(tb('exportedStatus', { count: sets.length }));
+    return true;
+  } catch (e) {
+    console.error('Tool sets export failed:', e);
+    showMessage(t('errorExport', { error: String(e?.message || e) }), t('title'));
+    return false;
+  }
+}
+
 const IMPORT_ERRORS = {
   'empty': 'errorFileEmpty',
   'too-large': 'errorFileTooLarge',
@@ -349,6 +390,7 @@ const IMPORT_ERRORS = {
   'newer-version': 'errorFileNewer',
   'not-xfdf': 'errorXfdfInvalid',
   'xfdf-no-items': 'errorXfdfNoTools',
+  'file-read': 'errorFileRead',
 };
 
 /** Message for an import error code (also used by the tests of the panel). */
@@ -365,13 +407,9 @@ export async function importToolSetText(text) {
   return importParsedToolSet(parseToolSetFile(text));
 }
 
-/**
- * Import a tool set from the markups in an XFDF file (ISO 19444-1, the open
- * exchange format for markups that many markup tools export): every distinct
- * markup becomes an item (annotations/tool-sets-xfdf.js). `name` is the name
- * of the new set, for example the file name.
- */
-export async function importToolSetXfdf(text, name) {
+// The tool sets in the markups of an XFDF file, in the shape of a parsed
+// exchange file: { ok, sets, skipped } or { ok: false, error }.
+function parseXfdfSets(text, name) {
   let parsed;
   try {
     const xml = new DOMParser().parseFromString(String(text || '').replace(/^\uFEFF/, ''), 'application/xml');
@@ -379,8 +417,79 @@ export async function importToolSetXfdf(text, name) {
   } catch {
     parsed = { ok: false, error: 'not-xfdf' };
   }
-  if (!parsed.ok && parsed.error === 'no-items') parsed = { ok: false, error: 'xfdf-no-items' };
-  return importParsedToolSet(parsed);
+  if (!parsed.ok) return { ok: false, error: parsed.error === 'no-items' ? 'xfdf-no-items' : parsed.error };
+  return { ok: true, sets: [parsed.set], skipped: parsed.skipped || 0 };
+}
+
+/** The tool sets in the text of one file (`name` is its file name). */
+export function parseToolSetsText(text, name = '') {
+  if (/\.xfdf$/i.test(String(name))) return parseXfdfSets(text, String(name).replace(/\.xfdf$/i, ''));
+  return parseToolSetsFile(text);
+}
+
+/**
+ * Import the tool sets of several files, or of one file with several tool
+ * sets (#1358). `files` is [{ name, parsed }] with parsed from
+ * parseToolSetsText(). One file with one tool set goes the usual way, with
+ * its question for a name that exists. Otherwise the user is asked once
+ * what happens to the names that exist (keep, replace or keep both) and
+ * gets one summary. Returns the ids of the imported sets.
+ */
+export async function importToolSetFiles(files) {
+  await ensureToolSetsLoaded();
+  const list = Array.isArray(files) ? files : [];
+  if (list.length === 1 && (!list[0].parsed.ok || list[0].parsed.sets.length === 1)) {
+    const only = list[0].parsed;
+    const id = await importParsedToolSet(only.ok ? { ok: true, set: only.sets[0], skipped: only.skipped } : only);
+    return id ? [id] : [];
+  }
+  const failed = list.filter((f) => !f.parsed.ok);
+  const sets = list.filter((f) => f.parsed.ok).flatMap((f) => f.parsed.sets);
+  const skippedItems = list.reduce((n, f) => n + (f.parsed.ok ? f.parsed.skipped : 0), 0);
+  const failedLines = failed.map((f) => `${f.name}: ${t(importErrorKey(f.parsed.error))}`);
+  if (sets.length === 0) {
+    showMessage([tb('nothingImported'), ...failedLines].join('\n'), t('importTitle'));
+    return [];
+  }
+  let onConflict = 'skip';
+  const existing = conflictingSetNames(catalog(), sets);
+  if (existing.length > 0) {
+    const choice = await new Promise((resolve) => {
+      openDialog('tool-sets-bulk-import', { names: existing, total: sets.length, resolve });
+    });
+    if (!choice) return [];
+    onConflict = choice;
+  }
+  const r = importToolSets(catalog(), sets, { onConflict });
+  // Overwriting the set of the active item: that item is gone.
+  if (activeItemId() && !findItem(r.catalog, activeItemId())) await stopActiveItem();
+  commit({ catalog: r.catalog });
+  const imported = [...r.added, ...r.overwritten];
+  switchToLeftPanelTab('tool-sets');
+  if (imported[0]) selectSet(imported[0].id);
+  const lines = [tb('importedSummary', {
+    count: imported.length,
+    items: imported.reduce((n, s) => n + s.items.length, 0),
+  })];
+  if (r.overwritten.length > 0) lines.push(tb('replacedSummary', { count: r.overwritten.length }));
+  if (r.skipped.length > 0) lines.push(tb('keptSummary', { count: r.skipped.length }));
+  if (skippedItems > 0) lines.push(tb('skippedItemsSummary', { count: skippedItems }));
+  if (r.failed.length > 0) lines.push(tb('notAddedSummary', { names: r.failed.join(', ') }));
+  if (failedLines.length > 0) lines.push(tb('failedFiles'), ...failedLines);
+  if (lines.length === 1) statusMessage(lines[0]);
+  else showMessage(lines.join('\n'), t('importTitle'));
+  return imported.map((s) => s.id);
+}
+
+/**
+ * Import a tool set from the markups in an XFDF file (ISO 19444-1, the open
+ * exchange format for markups that many markup tools export): every distinct
+ * markup becomes an item (annotations/tool-sets-xfdf.js). `name` is the name
+ * of the new set, for example the file name.
+ */
+export async function importToolSetXfdf(text, name) {
+  const parsed = parseXfdfSets(text, name);
+  return importParsedToolSet(parsed.ok ? { ok: true, set: parsed.sets[0], skipped: parsed.skipped } : parsed);
 }
 
 async function importParsedToolSet(parsed) {
@@ -418,26 +527,31 @@ async function importParsedToolSet(parsed) {
   return r.set.id;
 }
 
+// One file or several (multi-select): each an exchange file with one or
+// more tool sets, or an XFDF file.
 export async function importToolSetFromFile() {
   const p = await platform();
-  const path = await p.openFileDialog([TOOL_SET_EXTENSION, 'json', 'xfdf']);
-  if (!path || Array.isArray(path)) return null;
-  let bytes;
-  try {
-    bytes = await p.readBinaryFile(path);
-  } catch (e) {
-    console.error('Tool set file not read:', e);
+  const picked = await p.openFileDialog([TOOL_SET_EXTENSION, 'json', 'xfdf'], { multiple: true });
+  const paths = Array.isArray(picked) ? picked : (picked ? [picked] : []);
+  if (paths.length === 0) return null;
+  const files = [];
+  for (const path of paths) {
+    const name = String(path).split(/[\\/]/).pop();
+    let bytes = null;
+    try {
+      bytes = await p.readBinaryFile(path);
+    } catch (e) {
+      console.error('Tool set file not read:', e);
+    }
+    if (!bytes) {
+      files.push({ name, parsed: { ok: false, error: 'file-read' } });
+      continue;
+    }
+    const text = new TextDecoder('utf-8').decode(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+    files.push({ name, parsed: parseToolSetsText(text, name) });
   }
-  if (!bytes) {
-    showMessage(t('errorFileRead'), t('importTitle'));
-    return null;
-  }
-  const text = new TextDecoder('utf-8').decode(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
-  if (/\.xfdf$/i.test(String(path))) {
-    const base = String(path).split(/[\\/]/).pop().replace(/\.xfdf$/i, '');
-    return importToolSetXfdf(text, base);
-  }
-  return importToolSetText(text);
+  const ids = await importToolSetFiles(files);
+  return ids[0] || null;
 }
 
 // ── Small helpers ────────────────────────────────────────────────────────

@@ -20,7 +20,7 @@ const { leesOpslag, schrijfOpslag } = await import('../../core/opslag.js');
 const { getDialogs, closeDialog } = await import('./dialogStore.js');
 const { activeTab } = await import('./leftPanelStore.js');
 const { armToolSetItem, endToolSetSession } = await import('../../tools/tool-set-session.js');
-const { serializeToolSet, findItem } = await import('../../annotations/tool-sets.js');
+const { serializeToolSet, serializeToolSets, findItem } = await import('../../annotations/tool-sets.js');
 
 // Stored by an earlier session of the app, before the store is loaded.
 schrijfOpslag('toolSets', JSON.stringify({
@@ -218,4 +218,99 @@ test('importing: a malformed file is refused, a name clash asks first', async ()
   dialog.data.resolve(null);
   assert.equal(await cancelled, null);
   assert.equal(store.catalog().sets.length, count);
+});
+
+// ── Several tool sets at once, and the whole catalog (#1358) ───────────────
+
+const fileSet = (name, color) => ({
+  name,
+  items: [{ id: 'f', name: `${name} line`, type: 'line', props: { strokeColor: color } }],
+});
+const names = () => store.catalog().sets.map((s) => s.name);
+
+test('several files at once: new tool sets are added, the user answers once for the names that exist', async () => {
+  await store.replaceToolSetsCatalog({ sets: [{ id: 'keep', ...fileSet('Walls', '#111111') }] });
+  const files = [
+    { name: 'walls.opdstools', parsed: store.parseToolSetsText(serializeToolSet(fileSet('Walls', '#ff0000')), 'walls.opdstools') },
+    { name: 'two.opdstools', parsed: store.parseToolSetsText(serializeToolSets([fileSet('Floors', '#00ff00'), fileSet('Roofs', '#0000ff')]), 'two.opdstools') },
+    { name: 'broken.opdstools', parsed: store.parseToolSetsText('{"format":"nope"}', 'broken.opdstools') },
+    { name: 'gone.opdstools', parsed: { ok: false, error: 'file-read' } },
+  ];
+  const pending = store.importToolSetFiles(files);
+  let dialog = null;
+  await settled(() => (dialog = getDialogs().find((d) => d.name === 'tool-sets-bulk-import')));
+  assert.deepEqual(dialog.data.names, ['Walls']);
+  assert.equal(dialog.data.total, 3);
+  closeDialog('tool-sets-bulk-import');
+  dialog.data.resolve('skip');
+  const ids = await pending;
+  assert.equal(ids.length, 2);
+  assert.deepEqual(names(), ['Walls', 'Floors', 'Roofs']);
+  assert.equal(store.catalog().sets[0].items[0].props.strokeColor, '#111111', 'the existing set is kept');
+  await settled(() => stored().sets.length === 3);
+  // one summary: what came in, what was kept, which files failed
+  const summary = getDialogs().find((d) => d.name === 'message');
+  assert.ok(summary, 'a summary is shown');
+  assert.match(summary.data.message, /broken\.opdstools/);
+  assert.match(summary.data.message, /gone\.opdstools/);
+  closeDialog('message');
+
+  // replace the existing ones
+  const again = store.importToolSetFiles(files.slice(0, 1).concat(files.slice(1, 2)));
+  await settled(() => (dialog = getDialogs().find((d) => d.name === 'tool-sets-bulk-import')));
+  assert.deepEqual(dialog.data.names, ['Walls', 'Floors', 'Roofs']);
+  closeDialog('tool-sets-bulk-import');
+  dialog.data.resolve('overwrite');
+  await again;
+  assert.deepEqual(names(), ['Walls', 'Floors', 'Roofs']);
+  assert.equal(store.catalog().sets[0].items[0].props.strokeColor, '#ff0000');
+  closeDialog('message');
+
+  // cancel: nothing is imported
+  const cancelled = store.importToolSetFiles(files.slice(1, 2));
+  await settled(() => (dialog = getDialogs().find((d) => d.name === 'tool-sets-bulk-import')));
+  closeDialog('tool-sets-bulk-import');
+  dialog.data.resolve(null);
+  assert.deepEqual(await cancelled, []);
+  assert.deepEqual(names(), ['Walls', 'Floors', 'Roofs']);
+});
+
+test('several files without a name that exists: no question, all added', async () => {
+  await store.replaceToolSetsCatalog({ sets: [] });
+  const ids = await store.importToolSetFiles([
+    { name: 'a.opdstools', parsed: store.parseToolSetsText(serializeToolSet(fileSet('A', '#ff0000')), 'a.opdstools') },
+    { name: 'b.opdstools', parsed: store.parseToolSetsText(serializeToolSet(fileSet('B', '#00ff00')), 'b.opdstools') },
+  ]);
+  assert.equal(ids.length, 2);
+  assert.deepEqual(names(), ['A', 'B']);
+  assert.ok(!getDialogs().some((d) => d.name === 'tool-sets-bulk-import' || d.name === 'message'));
+  assert.equal(store.selectedSetId(), ids[0]);
+});
+
+test('one file with one tool set still goes the usual way, with its own question', async () => {
+  await store.replaceToolSetsCatalog({ sets: [{ id: 'keep', ...fileSet('Walls', '#111111') }] });
+  const pending = store.importToolSetFiles([
+    { name: 'walls.opdstools', parsed: store.parseToolSetsText(serializeToolSet(fileSet('Walls', '#ff0000')), 'walls.opdstools') },
+  ]);
+  let dialog = null;
+  await settled(() => (dialog = getDialogs().find((d) => d.name === 'tool-sets-import')));
+  closeDialog('tool-sets-import');
+  dialog.data.resolve({ mode: 'rename', newName: 'Walls from file' });
+  const ids = await pending;
+  assert.equal(ids.length, 1);
+  assert.deepEqual(names(), ['Walls', 'Walls from file']);
+});
+
+test('replacing the whole catalog ends the item in use and is stored', async () => {
+  openDocument();
+  await store.replaceToolSetsCatalog({ sets: [{ id: 'a', ...fileSet('A', '#ff0000') }] });
+  const item = store.catalog().sets[0].items[0];
+  armToolSetItem(item, state.preferences);
+  assert.equal(store.activeItemId(), item.id);
+  const clean = await store.replaceToolSetsCatalog({ sets: [{ id: 'b', ...fileSet('B', '#00ff00') }, 'junk', { name: '' }] });
+  assert.deepEqual(clean.sets.map((s) => s.name), ['B'], 'unusable sets are dropped');
+  assert.equal(store.activeItemId(), null);
+  assert.equal(store.selectedSetId(), 'b');
+  assert.equal(store.selectedItemId(), null);
+  await settled(() => stored().sets.length === 1 && stored().sets[0].name === 'B');
 });

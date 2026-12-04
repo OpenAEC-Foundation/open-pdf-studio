@@ -81,6 +81,7 @@ const FlattenAllDialog = lazy(() => import('./dialogs/FlattenAllDialog.jsx'));
 const WorkspaceDialog = lazy(() => import('./dialogs/WorkspaceDialog.jsx'));
 const ToolSetImportDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetImportDialog })));
 const ToolSetConfirmDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetConfirmDialog })));
+const ToolSetBulkImportDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetBulkImportDialog })));
 const StyleTypeEditorDialog = lazy(() => import('./dialogs/StyleTypeEditorDialog.jsx'));
 const TekeninstellingenDialog = lazy(() => import('./dialogs/TekeninstellingenDialog.jsx'));
 const SysteemtypenDialog = lazy(() => import('./dialogs/SysteemtypenDialog.jsx'));
@@ -180,6 +181,7 @@ const DIALOG_MAP = {
   'host-keuze': HostKeuzeDialog,
   'tool-sets-import': ToolSetImportDialog,
   'tool-sets-confirm': ToolSetConfirmDialog,
+  'tool-sets-bulk-import': ToolSetBulkImportDialog,
   'handtekening-detail': HandtekeningDetailDialog,
   'digital-sign': DigitaalOndertekenenDialog,
   'title-block-edit': TitleBlockDialog,
