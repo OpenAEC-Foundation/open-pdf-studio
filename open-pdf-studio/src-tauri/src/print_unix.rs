@@ -1,7 +1,8 @@
 //! Printing on Linux: the printer list and print jobs, with a fallback order
 //! instead of a hard dependency on the CUPS command-line tools. macOS keeps
-//! its own `lp`/`lpstat` code in lib.rs; the `macos` parameters below only
-//! describe the order that platform would get.
+//! its own code: `lp` in lib.rs and the printer list with `lpstat` in
+//! print_macos.rs; the `macos` parameters below only describe the order that
+//! platform would get.
 //!
 //! Backends, tried in order until one works:
 //! - **IPP**: talk to the CUPS scheduler directly over its socket or
