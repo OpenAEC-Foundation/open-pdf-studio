@@ -3,21 +3,28 @@
  *
  *  - `checkForNewReleaseOnStartup()` is called once after preferences load.
  *    If the running app version is newer than `state.preferences.lastSeenReleaseVersion`
- *    we fetch GitHub releases (cached for 1h) and pop the dialog with everything
- *    newer than the last-seen version.
+ *    we fetch GitHub releases (cached for 1h) and pop the dialog; the versions
+ *    newer than the last-seen version are marked as new.
  *
  *  - `openWhatsNewManual()` is the Help-menu / About entry — always opens
  *    the dialog with everything we can fetch, regardless of last-seen.
+ *
+ *  - `loadOlderReleases()` adds the next page of earlier releases while the
+ *    dialog is open (the user scrolls to the end, or asks for it).
  *
  * Network errors are swallowed so app startup never fails because of this.
  */
 
 import { getAppVersion } from '../core/platform.js';
 import { state } from '../core/state.js';
-import { fetchReleases, compareVersions } from './release-notes.js';
+import { fetchReleasePage, compareVersions } from './release-notes.js';
+import { shownReleases, mergeReleases, compareTags } from './release-notes-overzicht.js';
 import { externeDienstenAan, meldAlleenBureaublad } from '../core/webfuncties.js';
 import { magMelden } from '../core/beheerd.js';
-import { openWhatsNew, setReleases, setLoading, setError } from '../solid/stores/whatsNewStore.js';
+import {
+  openWhatsNew, getReleases, setReleases, setLoading, setError,
+  hasMoreToLoad, setMoreToLoad, isLoadingOlder, setLoadingOlder, setOlderUnavailable, setVersions
+} from '../solid/stores/whatsNewStore.js';
 import i18next from 'i18next';
 
 function pickLang() {
@@ -27,6 +34,42 @@ function pickLang() {
 
 function isPrerelease(version) {
   return /[-+]/.test(String(version || ''));
+}
+
+// The list of the open window: how far it is loaded, and for whom.
+let opened = 0;
+let loadedPage = 0;
+let showPrereleases = false;
+
+function startList(currentVersion) {
+  opened += 1;
+  loadedPage = 0;
+  showPrereleases = isPrerelease(currentVersion);
+  setReleases([]);
+  setMoreToLoad(false);
+  setLoadingOlder(false);
+  setOlderUnavailable(false);
+  return opened;
+}
+
+/** The newest page, as the releases the window shows. Never throws. */
+async function firstPage(currentVersion) {
+  const page = await fetchReleasePage(1);
+  const currentIsPrerelease = isPrerelease(currentVersion);
+  return { ...page, releases: mergeReleases([], shownReleases(page.raw, { currentIsPrerelease })) };
+}
+
+function showFirstPage(page, { since, current }) {
+  loadedPage = 1;
+  setReleases(page.releases);
+  setMoreToLoad(page.more);
+  setVersions({ since, current });
+}
+
+/** The version the user came from, when the running one is newer. */
+function previousVersion(currentVersion) {
+  const lastSeen = state.preferences.lastSeenReleaseVersion || '';
+  return lastSeen && currentVersion && compareTags(currentVersion, lastSeen) > 0 ? lastSeen : '';
 }
 
 export async function checkForNewReleaseOnStartup() {
@@ -58,42 +101,66 @@ export async function checkForNewReleaseOnStartup() {
 
   if (compareVersions(currentVersion, lastSeen) <= 0) return;
 
-  let releases = [];
-  try {
-    releases = await fetchReleases(lastSeen, { currentIsPrerelease: isPrerelease(currentVersion) });
-  } catch {
-    return;
-  }
-  if (!Array.isArray(releases) || releases.length === 0) return;
+  const page = await firstPage(currentVersion);
+  // Only when there is something the user has not seen yet.
+  if (!page.releases.some((r) => compareTags(r.tag, lastSeen) > 0)) return;
 
-  setReleases(releases);
+  startList(currentVersion);
+  showFirstPage(page, { since: lastSeen, current: currentVersion });
   setError(null);
   setLoading(false);
   openWhatsNew({ activeLang: pickLang() });
 }
 
 export async function openWhatsNewManual() {
-  if (!externeDienstenAan()) {
-    await meldAlleenBureaublad(i18next.t('appMenu:whatsNew.title'));
-    return;
-  }
-  setLoading(true);
-  setError(null);
-  setReleases([]);
-  openWhatsNew({ activeLang: pickLang(), loading: true });
-
   let currentVersion = '';
   try { currentVersion = await getAppVersion(); } catch { /* ignore */ }
+  const versions = { since: previousVersion(currentVersion), current: currentVersion };
 
-  try {
-    const releases = await fetchReleases(null, {
-      currentIsPrerelease: isPrerelease(currentVersion)
-    });
-    setReleases(releases);
-    setLoading(false);
-    if (releases.length === 0) setError('empty');
-  } catch {
-    setLoading(false);
-    setError('network');
+  // Als gast geen verzoek naar GitHub (#548): alleen wat er nog in de cache
+  // staat, en anders de ene melding.
+  if (!externeDienstenAan()) {
+    const page = await firstPage(currentVersion);
+    if (page.releases.length === 0) {
+      await meldAlleenBureaublad(i18next.t('appMenu:whatsNew.title'));
+      return;
+    }
+    startList(currentVersion);
+    showFirstPage(page, versions);
+    openWhatsNew({ activeLang: pickLang(), loading: false, error: null });
+    return;
   }
+
+  const mine = startList(currentVersion);
+  setLoading(true);
+  setError(null);
+  openWhatsNew({ activeLang: pickLang(), loading: true });
+
+  const page = await firstPage(currentVersion);
+  if (mine !== opened) return;
+  showFirstPage(page, versions);
+  setLoading(false);
+  if (page.releases.length === 0) setError(page.offline ? 'offline' : 'empty');
+}
+
+/**
+ * Add the next page of earlier releases to the open window. One request at
+ * most per call; a page that cannot be had (no connection and not in the
+ * cache) leaves the list as it is and says so.
+ */
+export async function loadOlderReleases() {
+  if (!hasMoreToLoad() || isLoadingOlder()) return;
+  const mine = opened;
+  setLoadingOlder(true);
+  const page = await fetchReleasePage(loadedPage + 1);
+  if (mine !== opened) return;
+  setLoadingOlder(false);
+  if (page.offline && page.raw.length === 0) {
+    setOlderUnavailable(true);
+    return;
+  }
+  loadedPage += 1;
+  setOlderUnavailable(false);
+  setReleases(mergeReleases(getReleases(), shownReleases(page.raw, { currentIsPrerelease: showPrereleases })));
+  setMoreToLoad(page.more);
 }

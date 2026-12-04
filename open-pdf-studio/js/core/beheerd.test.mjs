@@ -74,7 +74,7 @@ function vraagtEerst(bron, functie, melding) {
 
 test('wat-is-nieuw: geen venster en geen verzoek naar GitHub', () => {
   const voor = vraagtEerst(lees('../help/whats-new-trigger.js'), 'export async function checkForNewReleaseOnStartup', 'wat-is-nieuw');
-  assert.doesNotMatch(voor, /fetchReleases|getAppVersion|openWhatsNew|savePreferences/);
+  assert.doesNotMatch(voor, /fetchReleasePage|firstPage|getAppVersion|openWhatsNew|savePreferences/);
 });
 
 test('update-controle: geen controle en geen updatevenster', () => {

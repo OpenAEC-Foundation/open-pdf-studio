@@ -20,7 +20,7 @@ test('a release without text, or with only white space, has no notes', () => {
 
 test('the window shows a line for a release without notes', () => {
   const bron = readFileSync(new URL('../solid/components/dialogs/WhatsNewDialog.jsx', import.meta.url), 'utf8');
-  assert.match(bron, /notesVoorTaal\(rel\.sections, lang\(\)\)/);
+  assert.match(bron, /notesVoorTaal\(sections, lang\(\)\)/);
   assert.match(bron, /whatsNew\.noNotes/);
   const en = JSON.parse(readFileSync(new URL('../i18n/locales/en/appMenu.json', import.meta.url), 'utf8'));
   assert.ok(en.whatsNew.noNotes);

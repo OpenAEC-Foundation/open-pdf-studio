@@ -40,7 +40,22 @@
     "error": "Kon release-notes niet laden",
     "empty": "Geen nieuwe release-notes",
     "noDutchFallback": "De notities van deze release zijn in het Engels.",
-    "noNotes": "Voor deze versie zijn geen release-notes gepubliceerd."
+    "noNotes": "Voor deze versie zijn geen release-notes gepubliceerd.",
+    "needsConnection": "Voor de release-notes is een internetverbinding nodig.",
+    "olderNeedConnection": "Voor oudere release-notes is een internetverbinding nodig.",
+    "showOlder": "Oudere versies tonen",
+    "loadingOlder": "Oudere versies laden...",
+    "showFullNotes": "Volledige notities tonen",
+    "newBadge": "Nieuw",
+    "notInstalled": "Nog niet geïnstalleerd",
+    "statReleaseOne": "1 release",
+    "statReleases": "{{n}} releases",
+    "statItemOne": "1 verbetering of oplossing",
+    "statItems": "{{n}} verbeteringen en oplossingen",
+    "statAddedOne": "1 nieuw of verbeterd",
+    "statAdded": "{{n}} nieuw of verbeterd",
+    "statFixOne": "1 opgelost",
+    "statFixes": "{{n}} opgelost"
   },
   "openPanel": {
     "title": "Openen",
