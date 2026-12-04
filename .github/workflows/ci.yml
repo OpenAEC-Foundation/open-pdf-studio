@@ -275,6 +275,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-save-print-ui-browser.mjs
 
+      - name: Test print dialog size, Pages field and one-off settings (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-print-dialog-browser.mjs
+
       - name: Test reverse font substitutions and save roundtrip (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-fontkit-reverse-browser.mjs

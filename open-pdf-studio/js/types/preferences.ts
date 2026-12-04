@@ -393,10 +393,12 @@ export interface Preferences {
 
 export interface PrintSettings {
   printer: string;
-  copies: number;
   collate: boolean;
-  range: 'all' | 'current' | 'custom';
-  customPages: string;
+  // No longer stored (#1360): the dialog starts at one copy and all pages.
+  // An older preferences file may still carry them; they are ignored.
+  copies?: number;
+  range?: 'all' | 'current' | 'custom';
+  customPages?: string;
   subset: 'all' | 'odd' | 'even';
   reverseOrder: boolean;
   scaling: 'fit' | 'actual' | 'shrink' | 'custom-scale';
