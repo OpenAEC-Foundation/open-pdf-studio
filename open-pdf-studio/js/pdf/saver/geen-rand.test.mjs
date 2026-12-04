@@ -50,13 +50,14 @@ const breedte = (context, d) => {
 
 // ── Welke vormen ────────────────────────────────────────────────────────────
 
-test('alle acht soorten zonder rand krijgen een randsleutel, FreeText de /IC', () => {
+test('alle acht soorten zonder rand krijgen een randsleutel, FreeText de eigen /OPS_BorderColor', () => {
   for (const type of ['box', 'circle', 'polygon', 'cloud', 'filledArea', 'measureArea']) {
     assert.equal(randSleutelZonderRand({ type, strokeColor: 'none' }), 'C', type);
     assert.equal(randSleutelZonderRand({ type, strokeColor: 'transparent' }), 'C', type);
   }
+  // Niet /IC: dat is de binnenkleur van een lijn of vorm (tekstvak-interop.js).
   for (const type of ['textbox', 'callout']) {
-    assert.equal(randSleutelZonderRand({ type, strokeColor: 'none' }), 'IC', type);
+    assert.equal(randSleutelZonderRand({ type, strokeColor: 'none' }), 'OPS_BorderColor', type);
   }
 });
 
@@ -91,12 +92,13 @@ test('rechthoek zonder rand: geen /C, /BS /W 0, terug als none met vulling en li
   assert.deepEqual(randloosUitExtra(extra), { strokeColor: 'none', lineWidth: 3, color: '#cc0000' });
 });
 
-test('tekstvak zonder rand: de randkleur /IC gaat weg, de vulling /C blijft', async () => {
+test('tekstvak zonder rand: de randkleur /OPS_BorderColor gaat weg, de vulling /C blijft', async () => {
   const ann = { type: 'textbox', color: '#123456', strokeColor: 'none', fillColor: '#ffffff', lineWidth: 1.5 };
   const { opgeslagen, extra, context } = await rondgang(
-    { Subtype: 'FreeText', C: [1, 1, 1], IC: [0, 0, 0], BS: (c) => buildBorderStyle(c, 1.5, 'solid') },
+    { Subtype: 'FreeText', C: [1, 1, 1], OPS_BorderColor: [0, 0, 0], BS: (c) => buildBorderStyle(c, 1.5, 'solid') },
     (c, d) => markeerZonderRand(c, d, ann, randSleutelZonderRand(ann)),
   );
+  assert.equal(opgeslagen.get(PDFName.of('OPS_BorderColor')), undefined, 'geen randkleur verwacht');
   assert.equal(opgeslagen.get(PDFName.of('IC')), undefined, 'geen /IC verwacht');
   assert.ok(opgeslagen.get(PDFName.of('C')), 'vulling /C moet blijven');
   assert.equal(breedte(context, opgeslagen), 0);

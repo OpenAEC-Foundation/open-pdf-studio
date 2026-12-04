@@ -26,7 +26,7 @@ import { embedPngSnel } from './embed-png-rust.js';
 import { insluitBytes } from '../annotations/afbeelding-bron.js';
 import { bytesUitBase64 } from '../annotations/afbeelding-bron.js';
 import { kopNaarLE, koppenSleutel, koppenVan, calloutKoppenNaarBestand, leiderKoppen, leiderKoppenNaarBestand } from './lijnkoppen.js';
-import { tekstvakRotate, daKleuren, apSom } from './tekstvak-interop.js';
+import { tekstvakRotate, daKleuren, apSom, TEKSTVAK_RANDSLEUTEL } from './tekstvak-interop.js';
 import { werkOudTekstvakBij } from './saver/tekstvak-bijwerken.js';
 import { bouwKnipselAppearance, tekenKnipselInPagina, alInBasis, markeerGebakken, ruimKnipselRestenOp, CATALOGUS_SLEUTEL as KNIPSEL_CATALOGUS } from './saver/vector-snippet.js';
 import { ruimOngebruikteObjectenOpMetPauzes } from './saver/objecten-opruimen.js';
@@ -1676,8 +1676,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             // FreeText color mapping (must match loader):
             //   C entry  = fill/background color (annot.color in pdf.js)
             //   DA       = stroke/border color, for other editors (above)
-            //   IC entry = stroke/border color once more, the app's own key
-            //              (extraColors.ic in loader; no standard key of a FreeText)
+            //   OPS_BorderColor = stroke/border color once more, the app's own
+            //              key (extraColors.ic in loader). Not /IC: that is the
+            //              interior colour of a line or shape, and a program
+            //              that applies it to a FreeText fills the box with it.
             const ftStrokeColorArr = (ann.strokeColor && ann.strokeColor !== 'none' && ann.strokeColor !== 'transparent')
               ? hexToColorArray(ann.strokeColor) : [0, 0, 0];
             // 'transparent' = NO fill (same as 'none'/null). Without this guard
@@ -1735,8 +1737,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const ftBorderWidth = ann.lineWidth !== undefined ? ann.lineWidth : 1;
             annDictObj.BS = buildBorderStyle(context, ftBorderWidth, ann.borderStyle);
 
-            // Stroke/border color in IC
-            annDictObj.IC = ftStrokeColorArr;
+            // Stroke/border color in the app's own key (see the mapping above)
+            annDictObj[TEKSTVAK_RANDSLEUTEL] = ftStrokeColorArr;
 
             // Wolkrand-effect (/BE { /S /C /I intensiteit }) roundtrippen zodat
             // de ballon ook na opslaan+heropenen (en in externe viewers)

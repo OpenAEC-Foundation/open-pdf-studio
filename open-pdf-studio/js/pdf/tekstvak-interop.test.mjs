@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  tekstvakRotate, daKleuren, apSom, daKleurenLezen, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst,
+  tekstvakRotate, daKleuren, apSom, apSomUitBestand, daKleurenLezen, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst,
 } from './tekstvak-interop.js';
 import { lijnkleurUitAp } from './loader/ap-lijnkleur.js';
 import { tekstvakRotatie } from './loader/tekstvak-rotatie.js';
@@ -72,8 +72,26 @@ test('the checksum of an appearance is the same for its text and for its bytes',
   const bytes = new TextEncoder().encode(inhoud);
   assert.equal(apSom(inhoud), apSom(bytes));
   assert.notEqual(apSom(inhoud), apSom(inhoud.replace('1 0 0 RG', '0 0 1 RG')));
-  assert.equal(apSom(''), 0x811c9dc5);
+  assert.equal(apSom(''), 0x011c9dc5);
   assert.ok(Number.isInteger(apSom(inhoud)) && apSom(inhoud) >= 0);
+});
+
+test('the checksum fits an integer of a PDF file, whatever the appearance', () => {
+  for (let i = 0; i < 400; i++) {
+    const som = apSom(`q\n${i} 0 0 RG ${i * 7} w\n${i} ${i} 170 60 re\nB\nQ\n`);
+    assert.ok(Number.isInteger(som) && som >= 0 && som <= 0x7fffffff, `${som}`);
+  }
+});
+
+test('a checksum of 32 bits from a build before this, also wrapped by another program, is the same checksum', () => {
+  // The low 31 bits are what apSom gives now.
+  assert.equal(apSomUitBestand(4225366688), 4225366688 - 0x80000000);
+  // Read as a signed 32-bit integer and written back.
+  assert.equal(apSomUitBestand(4225366688 - 0x100000000), 4225366688 - 0x80000000);
+  assert.equal(apSomUitBestand(1123965200), 1123965200);
+  assert.equal(apSomUitBestand(0), 0);
+  assert.equal(apSomUitBestand(4.2e9 + 0.5), null);
+  assert.equal(apSomUitBestand(null), null);
 });
 
 test('the colour the box is stroked with before the text', () => {

@@ -54,7 +54,15 @@ test('andere lezer: met randkleur of met lijndikte blijft de rand staan', async 
   assert.equal(randloosUitExtra(await extraVan({ Subtype: 'Square', C: [0, 0, 0], BS: { W: 0 } })), null, '/C aanwezig');
   assert.equal(randloosUitExtra(await extraVan({ Subtype: 'Square', BS: { W: 2 } })), null, '/W 2 zonder /C');
   assert.equal(randloosUitExtra(await extraVan({ Subtype: 'Polygon' })), null, 'geen /BS of /Border');
-  assert.equal(randloosUitExtra(await extraVan({ Subtype: 'FreeText', IC: [1, 0, 0], BS: { W: 0 } })), null, 'FreeText met /IC');
+  assert.equal(randloosUitExtra(await extraVan({ Subtype: 'FreeText', IC: [1, 0, 0], BS: { W: 0 } })), null, 'FreeText met /IC (eerdere versie)');
+  assert.equal(randloosUitExtra(await extraVan({ Subtype: 'FreeText', OPS_BorderColor: [1, 0, 0], BS: { W: 0 } })), null, 'FreeText met /OPS_BorderColor');
+  const eigen = await extraVan({ Subtype: 'FreeText', OPS_BorderColor: [0, 1, 0], BS: { W: 1 } });
+  assert.equal(eigen.ic, '#00ff00', 'de eigen randkleur komt waar /IC kwam');
+  const beide = await extraVan({ Subtype: 'FreeText', OPS_BorderColor: [0, 1, 0], IC: [1, 0, 0], BS: { W: 1 } });
+  assert.equal(beide.ic, '#00ff00', 'de eigen sleutel gaat voor een oude /IC');
+  // Alleen bij een FreeText: een rechthoek met die sleutel houdt zijn /IC als vulling.
+  const vorm = await extraVan({ Subtype: 'Square', C: [0, 0, 1], OPS_BorderColor: [0, 1, 0], IC: [1, 0, 0], BS: { W: 1 } });
+  assert.equal(vorm.ic, '#ff0000');
   assert.equal(randloosUitExtra(await extraVan({ Subtype: 'Square', C: [0, 0, 1], BS: { W: 3 } })), null, 'gewone rand');
 });
 

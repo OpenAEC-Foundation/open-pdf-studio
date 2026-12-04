@@ -1,5 +1,5 @@
 import { lijnkleurUitAp, vulkleurUitAp } from './ap-lijnkleur.js';
-import { apSom, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst } from '../tekstvak-interop.js';
+import { apSom, apSomUitBestand, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 import { isGeometricLineStyle } from '../../annotations/geometric-line-styles.js';
 import { parseEditorDom } from '../../text/editor-dom-parse.js';
 import { PDFName, PDFDict, PDFArray, PDFHexString, PDFString, PDFRef } from 'pdf-lib';
@@ -88,7 +88,7 @@ function vergeetEigenSleutels(colors) {
   delete colors.opsRotationKey;
   delete colors.ic;
   delete colors.opsNoStroke;
-  // A FreeText of another program has no /IC: without a border width it has no border.
+  // A FreeText of another program has no border colour key: without a border width it has no border.
   colors.geenRandkleur = true;
   colors.randkleurOntbreekt = true;
 }
@@ -1274,14 +1274,23 @@ const result = {};
           const ic = context.lookup(icRaw);
           colors.ic = pdfColorToHex(ic, context);
         }
+        // The border colour of a FreeText is in the app's own key
+        // (/OPS_BorderColor, see tekstvak-interop.js); files of earlier
+        // versions have it in /IC, read above. Both end up in `colors.ic`.
+        const eigenRandRaw = subtypeName === '/FreeText' ? annotDict.get(PDFName.of(TEKSTVAK_RANDSLEUTEL)) : undefined;
+        if (eigenRandRaw) {
+          const eigenRand = pdfColorToHex(context.lookup(eigenRandRaw) || eigenRandRaw, context);
+          if (eigenRand) colors.ic = eigenRand;
+        }
 
-        // Randkleur aanwezig? Bij FreeText is /IC de rand, anders /C. Ontbreekt
+        // Randkleur aanwezig? Bij FreeText is /OPS_BorderColor (vroeger /IC) de
+        // rand, anders /C. Ontbreekt
         // hij of is hij leeg, dan is de vorm met /W 0 randloos (loader/geen-rand.js)
         // — als er zonder rand iets te zien blijft: tekst of een vulling. Een vlak
         // zonder vulling én zonder rand is onzichtbaar (zoals de doorzoekbare
         // tekstvlakken die CAD-programma's meeschrijven); de app tekent dat met
         // een dunne hulplijn, zodat het vindbaar blijft, en dat blijft zo.
-        const rkRaw = annotDict.get(PDFName.of(subtypeName === '/FreeText' ? 'IC' : 'C'));
+        const rkRaw = subtypeName === '/FreeText' ? (eigenRandRaw ?? icRaw) : annotDict.get(PDFName.of('C'));
         const rk = rkRaw ? (context.lookup(rkRaw) || rkRaw) : null;
         const geenRandkleur = !rk || (typeof rk.size === 'function' && rk.size() === 0);
         colors.geenRandkleur = geenRandkleur && (subtypeName === '/FreeText' || !!colors.ic);
@@ -1813,7 +1822,7 @@ const result = {};
                 // standard keys once the user touches the annotation there.
                 const somRaw = annotDict.get(PDFName.of('OPS_APSum'));
                 if (somRaw !== undefined) {
-                  const som = pdfNum(context.lookup(somRaw) || somRaw);
+                  const som = apSomUitBestand(pdfNum(context.lookup(somRaw) || somRaw));
                   const apBytes = await apStreamBytes(nStream);
                   colors.apVanApp = som !== null && !!apBytes && apSom(apBytes) === som;
                   if (!colors.apVanApp) vergeetEigenSleutels(colors);
@@ -1905,7 +1914,7 @@ const result = {};
                   // Elke vorm waarin een programma de lijnkleur schrijft (ap-lijnkleur.js).
                   let lijnkleur = lijnkleurUitAp(content);
                   // What the box or the callout line is stroked with, to
-                  // check /IC against (see annotation-converter.js).
+                  // check the own border colour key against (see annotation-converter.js).
                   const randVoorTekst = randkleurVoorTekst(content, lijnkleurUitAp);
                   if (randVoorTekst) colors.apRandVoorTekst = randVoorTekst;
 

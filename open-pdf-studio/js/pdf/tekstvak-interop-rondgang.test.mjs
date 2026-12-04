@@ -47,7 +47,8 @@ async function freeText(bytes) {
   return {
     doc: lijst.doc, ctx, dict: d,
     rect: getallen(zoek('Rect')), da: tekst(zoek('DA')), ds: tekst(zoek('DS')),
-    c: getallen(zoek('C')), ic: getallen(zoek('IC')), rd: getallen(zoek('RD')), cl: getallen(zoek('CL')),
+    c: getallen(zoek('C')), ic: getallen(zoek('IC')), rand: getallen(zoek('OPS_BorderColor')),
+    rd: getallen(zoek('RD')), cl: getallen(zoek('CL')),
     rotate: getal('Rotate') ?? 0, q: getal('Q'), som: getal('OPS_APSum'), opsRotation: getal('OPS_Rotation'),
     le: tekst(zoek('LE')), it: tekst(zoek('IT')),
     w: bs ? ctx.lookup(bs.get(PDFName.of('W'))).asNumber() : undefined,
@@ -79,7 +80,11 @@ for (const blad of BLADEN) {
     assert.match(ft.ds, /(^|;)color:#0000ff;/, ft.ds);
     // /C is the background of a FreeText.
     assert.deepEqual(ft.c, [1, 1, 0]);
-    assert.deepEqual(ft.ic, [1, 0, 0], 'the own key for the border colour stays');
+    // The border colour once more in a key of the app's own, and never in
+    // /IC: that is the interior colour of a line or shape, and a program that
+    // applies it to a FreeText would fill the box with the border colour.
+    assert.deepEqual(ft.rand, [1, 0, 0]);
+    assert.equal(ft.heeft('IC'), false, 'no /IC on a FreeText');
     assert.equal(ft.w, 2);
     assert.equal(ft.it, '/FreeTextCallout');
     assert.equal(ft.le, '/ClosedArrow');
@@ -91,6 +96,7 @@ for (const blad of BLADEN) {
     assert.match(ft.ap, /(^|\n)1 1 0 rg\n/);
     assert.match(ft.ap, /\n0 0 1 rg 0 Tc/);
     assert.equal(ft.som, apSom(ft.ap), '/OPS_APSum is the checksum of the appearance');
+    assert.ok(Number.isInteger(ft.som) && ft.som >= 0 && ft.som <= 0x7fffffff, 'within the range of an integer in a PDF file');
     // /RD leaves the box: 170 x 60 on screen, so 60 x 170 in the page space of a quarter-turned page.
     const [bx, by] = [ft.rect[2] - ft.rd[2] - (ft.rect[0] + ft.rd[0]), ft.rect[3] - ft.rd[3] - (ft.rect[1] + ft.rd[1])];
     const kwart = blad === 90 || blad === 270;
@@ -117,6 +123,9 @@ for (const blad of BLADEN) {
     const ftRand = await freeText(zonderRand);
     assert.equal(ftRand.w, 0);
     assert.equal(ftRand.heeft('IC'), false);
+    assert.equal(ftRand.heeft('OPS_BorderColor'), false);
+    assert.equal(ftVul.heeft('IC'), false);
+    assert.deepEqual(ftVul.rand, [1, 0, 0]);
     // The callout line stays, in the colour of the annotation.
     assert.match(ftRand.da, /^1 0 0 RG 1 0 0 rg /, ftRand.da);
     assert.deepEqual(ftRand.c, [1, 1, 0]);
@@ -143,6 +152,8 @@ for (const blad of BLADEN) {
     assert.match(ft.da, /^1 0 0 RG 1 0 0 rg /, ft.da);
     assert.match(ft.ds, /(^|;)color:#0000ff;/);
     assert.deepEqual(ft.c, [1, 1, 0]);
+    assert.deepEqual(ft.rand, [1, 0, 0]);
+    assert.equal(ft.heeft('IC'), false, 'no /IC on a text box');
     assert.equal(ft.rotate, blad);
     assert.equal(ft.heeft('IT'), false);
     assert.equal(ft.heeft('RD'), false);
@@ -154,6 +165,7 @@ for (const blad of BLADEN) {
     assert.match(tw.da, /^0 0 1 rg /, tw.da);
     assert.equal(tw.w, 0);
     assert.equal(tw.heeft('C'), false);
+    assert.equal(tw.heeft('IC'), false, 'no /IC on a typewriter text');
     assert.equal(tw.rotate, blad);
   });
 
@@ -194,9 +206,10 @@ for (const blad of BLADEN) {
       zelfdeKleuren(nogEens, geladen, `${naam}, second load`);
       assert.equal(nogEens.textAlign, geladen.textAlign);
       const [a, b] = [await freeText(eerste), await freeText(tweede)];
-      for (const k of ['da', 'ds', 'c', 'ic', 'rotate', 'q', 'w', 'le', 'it', 'opsRotation']) {
+      for (const k of ['da', 'ds', 'c', 'rand', 'rotate', 'q', 'w', 'le', 'it', 'opsRotation']) {
         assert.deepEqual(b[k], a[k], `${naam}: /${k} of the second save`);
       }
+      assert.equal(a.heeft('IC') || b.heeft('IC'), false, `${naam}: no /IC`);
       for (const k of ['rect', 'rd', 'cl']) {
         if (!a[k]) { assert.equal(b[k], undefined); continue; }
         a[k].forEach((v, i) => assert.ok(Math.abs(v - b[k][i]) <= TOL, `${naam}: /${k}[${i}] ${b[k][i]} is not ${v}`));
@@ -234,11 +247,23 @@ async function bewerk(bytes, wijzig) {
 const zet = (ft, naam, waarde) => ft.dict.set(PDFName.of(naam), waarde);
 const weg = (ft, ...namen) => namen.forEach((naam) => ft.dict.delete(PDFName.of(naam)));
 
-/** The dictionary as an earlier version wrote it: text colour in /DA, no /Rotate, no checksum. */
+/** The border colour where earlier versions kept it: in /IC. */
+const randkleurInIc = (ft) => {
+  const rand = ft.dict.get(PDFName.of('OPS_BorderColor'));
+  if (rand === undefined) return;
+  zet(ft, 'IC', rand);
+  weg(ft, 'OPS_BorderColor');
+};
+
+/**
+ * The dictionary as an earlier version wrote it: text colour in /DA, the
+ * border colour in /IC, no /Rotate, no checksum.
+ */
 const alsEerder = (da) => (ft) => {
   zet(ft, 'DA', PDFString.of(ft.da.replace(/^.* rg (\/\S+ \S+ Tf)$/, `${da} $1`)));
   zet(ft, 'DS', PDFString.of(ft.ds.replace(/text-align:[a-z]+;/, '')));
   weg(ft, 'Rotate', 'OPS_APSum');
+  randkleurInIc(ft);
 };
 
 for (const [versie, da] of [['text colour only', '0 0 1 rg'], ['border as stroking colour', '1 0 0 RG 0 0 1 rg']]) {
@@ -252,6 +277,8 @@ for (const [versie, da] of [['text colour only', '0 0 1 rg'], ['border as stroki
         const ft = await freeText(oud);
         assert.equal(ft.som, undefined);
         assert.equal(ft.rotate, 0);
+        assert.equal(ft.heeft('OPS_BorderColor'), false);
+        assert.equal(ft.heeft('IC'), model.strokeColor !== 'none', 'the border colour of before is in /IC');
         const [geladen] = await laad(oud);
         const naam = `${model.type} rotation ${model.rotation}`;
         assert.equal(geladen.type, model.type, naam);
@@ -296,7 +323,10 @@ for (const blad of BLADEN) {
       assert.equal(na.rotate, nieuw.rotate, `${naam}: /Rotate`);
       assert.equal(na.ds, nieuw.ds, `${naam}: /DS`);
       assert.equal(na.som, apSom(na.ap), `${naam}: /OPS_APSum`);
-      assert.deepEqual(na.ic, voor.ic, naam);
+      // The border colour moved out of /IC into the own key.
+      assert.equal(na.heeft('IC'), false, `${naam}: /IC is gone`);
+      assert.deepEqual(na.rand, voor.ic, `${naam}: /OPS_BorderColor is what /IC was`);
+      assert.deepEqual(na.rand, nieuw.rand, naam);
       // And it is the same annotation when opened again, also on the save after that.
       const [terug] = await laad(opnieuw);
       zelfdeVorm(terug, model, naam);
@@ -345,6 +375,7 @@ test('an incremental save leaves an untouched text box of an earlier version as 
     const na = await freeText(opnieuw);
     assert.equal(dictTekst(na), dictTekst(voor));
     assert.equal(na.som, undefined);
+    assert.deepEqual(na.ic, [1, 0, 0], '/IC stays where it was');
   } finally {
     state.preferences = voorkeuren;
   }
@@ -361,9 +392,41 @@ test('resizing a text box of an earlier version also brings its dictionary up to
     assert.match(ft.da, /^1 0 0 RG 1 0 0 rg /, ft.da);
     assert.equal(ft.rotate, blad);
     assert.equal(ft.som, apSom(ft.ap), 'the checksum of the new appearance');
+    assert.equal(ft.heeft('IC'), false);
+    assert.deepEqual(ft.rand, [1, 0, 0]);
     const [terug] = await laad(groter);
     assert.ok(Math.abs(terug.width - 200) < TOL, `width ${terug.width}`);
     zelfdeKleuren(terug, vak(), `blad ${blad}`);
+  }
+});
+
+test('a text box with a checksum that still has its border colour in /IC loses /IC on the next save', async () => {
+  // As a build between two versions wrote it: the standard keys and the
+  // checksum are there, the border colour is still in /IC.
+  for (const blad of [0, 90]) {
+    const bron = await leegBlad({ rotatie: blad });
+    // That build wrote the checksum in 32 bits; another program may have
+    // wrapped a large one to a negative number.
+    for (const somErbij of [0, 0x80000000, -0x80000000]) {
+      for (const model of [callout(), vak({ rotation: 90 })]) {
+        const tussen = await bewerk(await opslaan(bron, [structuredClone(model)]), (ft) => {
+          randkleurInIc(ft);
+          zet(ft, 'OPS_APSum', ft.ctx.obj(ft.som + somErbij));
+        });
+        const voor = await freeText(tussen);
+        assert.deepEqual([voor.ic, voor.rand, voor.som], [[1, 0, 0], undefined, apSom(voor.ap) + somErbij]);
+        // Read as it always was: still the appearance of the app.
+        const geladen = await laad(tussen);
+        zelfdeKleuren(geladen[0], model, model.type);
+        zelfdeVorm(geladen[0], model, model.type);
+        const na = await freeText(await opslaan(tussen, geladen));
+        assert.equal(na.heeft('IC'), false);
+        assert.deepEqual(na.rand, [1, 0, 0]);
+        assert.equal(na.ap, voor.ap);
+        assert.equal(na.da, voor.da);
+        assert.equal(na.som, apSom(na.ap), 'the checksum in the range of a PDF integer');
+      }
+    }
   }
 });
 
@@ -375,6 +438,11 @@ test('a text box of an earlier version whose appearance another editor rebuilt i
   const ft = await freeText(opnieuw);
   assert.equal(ft.som, undefined);
   assert.equal(ft.da, '0 0 1 rg /Helv 12 Tf', 'the dictionary of the other editor stays');
+  // Only the border colour of the app leaves /IC; it is as out of date in the own key as it was there.
+  assert.equal(ft.heeft('IC'), false);
+  assert.deepEqual(ft.rand, [1, 0, 0]);
+  const [terug] = await laad(opnieuw);
+  assert.equal(kleur(terug.strokeColor), '#0000ff', 'and the border is still what the appearance strokes with');
 });
 
 // ── A file that another PDF editor saved again ──────────────────────────────
@@ -449,7 +517,7 @@ for (const blad of BLADEN) {
     const eigen = await opslaan(bron, [structuredClone(model)]);
     const ander = await bewerk(eigen, herbouwd());
     const ft = await freeText(ander);
-    assert.ok(ft.heeft('OPS_Rotation') && ft.heeft('IC') && ft.heeft('OPS_APSum'), 'the keys of the app are still there');
+    assert.ok(ft.heeft('OPS_Rotation') && ft.heeft('OPS_BorderColor') && ft.heeft('OPS_APSum'), 'the keys of the app are still there');
     assert.notEqual(ft.som, apSom(ft.ap), 'but the appearance is no longer the one the app wrote');
     const [geladen] = await laad(ander);
     assert.equal(geladen.type, 'callout');
@@ -466,7 +534,7 @@ for (const blad of BLADEN) {
       const ander = await bewerk(eigen, herbouwd({ lijn: [0, 0.5, 0], vul: [0, 1, 1], tekstkleur: [0, 0, 0], lijndikte: 1 }));
       const [geladen] = await laad(ander);
       assert.equal(geladen.type, model.type);
-      assert.equal(kleur(geladen.strokeColor), '#008000', `${model.type}: the border follows the appearance, not the old /IC`);
+      assert.equal(kleur(geladen.strokeColor), '#008000', `${model.type}: the border follows the appearance, not the old own key`);
       assert.equal(kleur(geladen.fillColor), '#00ffff', `${model.type}: fill`);
       assert.equal(kleur(geladen.textColor), '#000000', `${model.type}: text`);
       assert.equal(geladen.lineWidth, 1);
@@ -526,7 +594,7 @@ test('a text box of another editor turned in the app keeps its turn', async () =
     // As another editor has it: its own appearance, none of the keys of the app.
     const ander = await bewerk(await opslaan(bron, [vak()]), (ft) => {
       herbouwd()(ft);
-      weg(ft, 'IC', 'OPS_Rotation', 'OPS_APSum');
+      weg(ft, 'IC', 'OPS_BorderColor', 'OPS_Rotation', 'OPS_APSum');
     });
     const [geladen] = await laad(ander);
     assert.equal(geladen.rotation, 0);

@@ -1517,12 +1517,13 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       }
 
       // For FreeText annotations, annot.color (C entry) is the background/fill color per PDF spec
-      // Border color: the app's own /IC, else what the appearance strokes
-      // with, else the colour in /DA (see ../tekstvak-interop.js).
-      // /IC only counts while the appearance still strokes the box or the
-      // callout line in that colour: another editor rebuilds the appearance
-      // from /DA and leaves /IC as it was, also in files from before
-      // /OPS_APSum.
+      // Border color: the app's own key (/OPS_BorderColor, in files of
+      // earlier versions /IC; both in extraColors.ic), else what the
+      // appearance strokes with, else the colour in /DA (see
+      // ../tekstvak-interop.js). The own key only counts while the appearance
+      // still strokes the box or the callout line in that colour: another
+      // editor rebuilds the appearance from /DA and leaves the key as it
+      // was, also in files from before /OPS_APSum.
       const eigenRandkleur = extraColors.ic && extraColors.apRandVoorTekst
         && extraColors.ic.toLowerCase() !== extraColors.apRandVoorTekst.toLowerCase() ? null : extraColors.ic;
       let borderColor = eigenRandkleur || extraColors.apStrokeColor || extraColors.daLijnkleur || '#000000';

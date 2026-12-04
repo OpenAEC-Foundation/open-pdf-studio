@@ -19,12 +19,21 @@
 //        rotated, upright text therefore has /Rotate equal to the page's.
 //
 // The app keeps what the standard keys cannot say in keys of its own
-// (/OPS_Rotation for any angle, /IC, /OPS_NoStroke ...). Those describe the
-// appearance the app wrote. Once another editor has rebuilt the appearance
-// they may be out of date; /OPS_APSum tells whether the appearance is still
-// the one the app wrote.
+// (/OPS_Rotation for any angle, /OPS_BorderColor, /OPS_NoStroke ...). Those
+// describe the appearance the app wrote. Once another editor has rebuilt the
+// appearance they may be out of date; /OPS_APSum tells whether the appearance
+// is still the one the app wrote.
+//
+// Earlier versions kept the border colour in /IC. That is a standard key:
+// the interior colour of a line, square, circle, polygon or polyline. A
+// program that applies it to a FreeText fills the box with the border
+// colour, so a FreeText no longer gets /IC; the loader still reads it from
+// files of before.
 //
 // Pure: no pdf-lib, no DOM, no app state.
+
+/** The app's own key for the border colour of a FreeText: [r g b], 0..1. */
+export const TEKSTVAK_RANDSLEUTEL = 'OPS_BorderColor';
 
 const mod360 = (v) => ((v % 360) + 360) % 360;
 
@@ -55,10 +64,14 @@ export function daKleuren(lijnkleur, tekstkleur) {
   return `${k} RG ${k} rg`;
 }
 
+const SOM_BEREIK = 0x80000000;
+
 /**
- * Checksum of an appearance stream (FNV-1a, 32 bit) over its bytes.
+ * Checksum of an appearance stream (FNV-1a over its bytes), as a number of
+ * 31 bits: an integer in a PDF file goes up to 2^31 - 1, and a program that
+ * reads a larger one may wrap or round it.
  * @param {string|Uint8Array} inhoud  the decoded content stream
- * @returns {number}
+ * @returns {number} 0 .. 2^31 - 1
  */
 export function apSom(inhoud) {
   let h = 0x811c9dc5;
@@ -68,7 +81,19 @@ export function apSom(inhoud) {
     h ^= tekst ? inhoud.charCodeAt(i) & 0xff : inhoud[i];
     h = Math.imul(h, 0x01000193);
   }
-  return h >>> 0;
+  return h & 0x7fffffff;
+}
+
+/**
+ * /OPS_APSum as apSom gives it. A build before this wrote the full 32 bits;
+ * such a value, also after another program wrapped it to a negative number,
+ * is the same checksum.
+ * @param {number} opgeslagen  the value in the file
+ * @returns {number|null} 0 .. 2^31 - 1, or null when it is no whole number
+ */
+export function apSomUitBestand(opgeslagen) {
+  if (!Number.isInteger(opgeslagen)) return null;
+  return ((opgeslagen % SOM_BEREIK) + SOM_BEREIK) % SOM_BEREIK;
 }
 
 const hex2 = (v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0');

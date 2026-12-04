@@ -13,13 +13,19 @@
 // - /Rotate  from /OPS_Rotation and the rotation of the page.
 // - /OPS_APSum  the checksum of the appearance that is there.
 //
+// And the border colour moves from /IC to the app's own /OPS_BorderColor:
+// /IC is the interior colour of a line or shape, and a program that applies
+// it to a FreeText fills the box with the border colour. That move does not
+// depend on the appearance, so it also happens for a text box that already
+// has its checksum.
+//
 // The appearance, /Rect and every other key stay as they are, so nothing
 // changes on screen or in a viewer.
 //
 // Only pdf-lib: also testable in node.
 
 import { PDFName, PDFDict, PDFArray, PDFNumber, PDFString, PDFHexString, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
-import { tekstvakRotate, apSom, randkleurVoorTekst } from '../tekstvak-interop.js';
+import { tekstvakRotate, apSom, apSomUitBestand, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 import { lijnkleurUitAp } from '../loader/ap-lijnkleur.js';
 import { pdfTextString } from './pdf-text.js';
 
@@ -47,8 +53,8 @@ function eigenAppearance(context, dict) {
 }
 
 /**
- * Add the standard keys to a FreeText dictionary of an earlier version, in
- * place.
+ * Bring a FreeText dictionary of an earlier version of the app up to date,
+ * in place: the border colour out of /IC, and the standard keys added.
  * @param {import('pdf-lib').PDFContext} context
  * @param {PDFDict} dict
  * @param {number} paginaRotatie  /Rotate of the page
@@ -56,9 +62,40 @@ function eigenAppearance(context, dict) {
  */
 export function werkOudTekstvakBij(context, dict, paginaRotatie) {
   if (!(dict instanceof PDFDict) || dict.get(N('Subtype'))?.toString() !== '/FreeText') return false;
-  if (dict.get(N('OPS_APSum')) !== undefined) return false;
+  // Only a text box the app wrote: it always carries /OPS_Rotation.
   const rotatie = context.lookup(dict.get(N('OPS_Rotation')));
   if (!(rotatie instanceof PDFNumber)) return false;
+  const verplaatst = verplaatsRandkleur(dict);
+  const ingekort = zetSomInBereik(context, dict);
+  const aangevuld = vulStandaardSleutelsAan(context, dict, paginaRotatie, rotatie);
+  return verplaatst || ingekort || aangevuld;
+}
+
+/**
+ * A checksum of 32 bits, as a build before this wrote it, back into the range
+ * of an integer in a PDF file (see apSom).
+ */
+function zetSomInBereik(context, dict) {
+  const som = context.lookup(dict.get(N('OPS_APSum')));
+  if (!(som instanceof PDFNumber)) return false;
+  const inBereik = apSomUitBestand(som.asNumber());
+  if (inBereik === null || inBereik === som.asNumber()) return false;
+  dict.set(N('OPS_APSum'), context.obj(inBereik));
+  return true;
+}
+
+/** The border colour from /IC to the app's own key. */
+function verplaatsRandkleur(dict) {
+  const ic = dict.get(N('IC'));
+  if (ic === undefined) return false;
+  if (dict.get(N(TEKSTVAK_RANDSLEUTEL)) === undefined) dict.set(N(TEKSTVAK_RANDSLEUTEL), ic);
+  dict.delete(N('IC'));
+  return true;
+}
+
+/** The standard keys and the checksum, for a text box from before /OPS_APSum. */
+function vulStandaardSleutelsAan(context, dict, paginaRotatie, rotatie) {
+  if (dict.get(N('OPS_APSum')) !== undefined) return false;
   const bytes = eigenAppearance(context, dict);
   if (!bytes) return false;
 
