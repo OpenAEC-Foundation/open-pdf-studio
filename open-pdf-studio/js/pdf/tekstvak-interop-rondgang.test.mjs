@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PDFName, PDFString, PDFHexString, PDFArray, PDFNumber } from 'pdf-lib';
 
-import { opslaan, laad, leegBlad, woordenboeken } from './rondgang.testhulp.mjs';
+import { opslaan, laad, leegBlad, woordenboeken, state } from './rondgang.testhulp.mjs';
 import { apSom } from './tekstvak-interop.js';
 
 const BLADEN = [0, 90, 180, 270];
@@ -329,6 +329,26 @@ for (const blad of BLADEN) {
     }
   });
 }
+
+test('an incremental save leaves an untouched text box of an earlier version as it is', async () => {
+  const oud = await bewerk(await opslaan(await leegBlad(), [vak()]), alsEerder('0 0 1 rg'));
+  const voor = await freeText(oud);
+  const voorkeuren = state.preferences;
+  state.preferences = { ...(voorkeuren || {}), incrementalSave: true };
+  try {
+    // Something else changes, so there is something to save.
+    const modellen = await laad(oud);
+    modellen.push({ id: 'bx', type: 'box', page: 1, x: 300, y: 300, width: 60, height: 40, rotation: 0,
+      color: '#000000', strokeColor: '#000000', fillColor: null, lineWidth: 1, borderStyle: 'solid', opacity: 1 });
+    const opnieuw = await opslaan(oud, modellen);
+    assert.deepEqual([...opnieuw.subarray(0, oud.length)], [...oud], 'the bytes of the file are still there, with an addition behind them');
+    const na = await freeText(opnieuw);
+    assert.equal(dictTekst(na), dictTekst(voor));
+    assert.equal(na.som, undefined);
+  } finally {
+    state.preferences = voorkeuren;
+  }
+});
 
 test('resizing a text box of an earlier version also brings its dictionary up to date', async () => {
   for (const blad of [0, 90]) {

@@ -737,8 +737,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
           ouderDicts.set(annRaw.id, bronPlan.dict);
           // A text box of an earlier version gets the keys other editors
           // read; its appearance stays (saver/tekstvak-bijwerken.js). The
-          // dictionary then has a new fingerprint.
-          const bijgewerkt = werkOudTekstvakBij(context, bronPlan.dict, pageRot);
+          // dictionary then has a new fingerprint. Not in an incremental
+          // save: that adds only what the user changed, and a signed file
+          // may not allow a change to an annotation at all.
+          const bijgewerkt = !incrementeelPlan && werkOudTekstvakBij(context, bronPlan.dict, pageRot);
           geschreven.push({
             ann: annRaw, dict: bronPlan.dict, dfp: bijgewerkt ? undefined : bronPlan.dfp, velden: bronPlan.velden, anker: ankerVan(kaalModel(annRaw)),
             mee: {
