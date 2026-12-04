@@ -2773,18 +2773,37 @@
    ======================================== */
 .print-overlay { }
 
-.print-dialog { width: 820px; }
+.print-dialog {
+  width: 900px;
+  /* Resizable with the grip in the lower right corner (#1360), and never
+     larger than the window: a dialog taller than a 720 pixel high window
+     used to push its own buttons off the screen. */
+  resize: both;
+  overflow: hidden;
+  min-width: min(640px, calc(100vw - 16px));
+  min-height: min(420px, calc(100vh - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+}
+.print-dialog > .modal-header,
+.print-dialog > .modal-footer { flex-shrink: 0; }
 
 /* Two-column body */
 .print-body {
   display: flex;
   flex: 1;
+  min-height: 0;
+  padding: 10px;
   overflow: hidden;
 }
 
+/* The settings scroll only when the window is too small for them. */
 .print-settings {
   flex: 1;
-  padding: 8px 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  padding-inline-end: 10px;
   overflow-y: auto;
 }
 
@@ -2792,10 +2811,14 @@
 .print-group {
   border: 1px solid var(--theme-border, #b0b0b0);
   border-radius: 0;
-  padding: 6px 8px 8px;
+  padding: 6px 8px 6px;
   margin: 0 0 6px;
+  /* A fieldset is by default at least as wide as its content: a long printer
+     name then pushed the buttons beside it out of the column (#1360). */
+  min-width: 0;
   background: var(--theme-bg, #f0f0f0);
 }
+.print-group:last-child { margin-bottom: 0; }
 .print-group legend {
   font-size: 11px;
   font-weight: 600;
@@ -2811,10 +2834,14 @@
   font-size: 11px;
 }
 
+/* A row that ends in a check box: a long translation moves the check box to
+   the next line instead of sticking out of the group. */
+.print-row-wrap { flex-wrap: wrap; row-gap: 2px; }
+
 .print-label {
   font-size: 11px;
   color: var(--theme-text, #333);
-  width: 96px;
+  width: 112px;
   flex-shrink: 0;
   text-align: start;
 }
@@ -2849,12 +2876,13 @@
   gap: 3px;
   flex-shrink: 0;
 }
+/* Both buttons as wide as the longer text, on one line. */
 .print-printer-action-btn {
-  min-width: 0;
-  width: 90px;
-  padding: 3px 4px;
+  min-width: 90px;
+  padding: 3px 8px;
   font-size: 11px;
   text-align: center;
+  white-space: nowrap;
 }
 
 .print-input {
@@ -3046,6 +3074,13 @@
 /* Poster overview above the existing, screen-resolution sheet detail. */
 .print-poster-preview { overflow-y: auto; }
 .print-poster-preview .print-preview-container { flex: 0 0 auto; }
+/* In a low window the overview and the sheet detail together are higher than
+   the dialog can be: the sheet detail is then drawn smaller, in proportion,
+   so the preview does not need a scroll bar (#1360). */
+@media (max-height: 800px) {
+  .print-poster-preview .print-preview-container { min-height: 0; padding: 8px 12px; }
+  .print-poster-preview #print-preview-canvas { width: auto !important; max-height: 250px; }
+}
 .poster-overview { padding: 6px; border-bottom: 1px solid var(--theme-border, #b0b0b0); color: var(--theme-text, #333); }
 .poster-overview-title, .poster-overlap-legend { font-size: 11px; margin-bottom: 4px; }
 .poster-overview-picture { position: relative; margin: 0 auto; background: #fff; max-width: 100%; }

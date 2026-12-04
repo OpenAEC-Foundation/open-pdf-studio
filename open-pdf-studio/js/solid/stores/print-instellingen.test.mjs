@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import {
   PRINT_STANDAARD, PRINT_KEUZES, herstelPrintInstellingen, kiesStartPrinter, markeringenVoorInhoud,
-  PRINT_MODI, MEER_PER_BLAD_KEUZES, printModus, naarModus,
+  PRINT_MODI, MEER_PER_BLAD_KEUZES, PRINT_EENMALIG, printModus, naarModus,
 } from './print-instellingen.js';
 
 test('zonder opgeslagen instellingen gelden de standaardwaarden', () => {
@@ -15,11 +15,12 @@ test('zonder opgeslagen instellingen gelden de standaardwaarden', () => {
 test('alle gekozen instellingen komen terug', () => {
   const gekozen = {
     printer: 'Kantoor A3',
-    copies: 3,
+    // Aantal en paginabereik zijn eenmalig (#1360): altijd de standaard.
+    copies: 1,
     duplex: 'long-edge',
     collate: true,
-    range: 'custom',
-    customPages: '2-4, 7',
+    range: 'all',
+    customPages: '',
     subset: 'even',
     reverseOrder: true,
     scaling: 'custom-scale',
@@ -93,10 +94,23 @@ test('onbekende keuzes en verkeerde typen vallen terug op de standaard', () => {
   assert.equal(s.customPages, '');
 });
 
+test('aantal en paginabereik komen nooit terug (#1360)', () => {
+  // Ook niet uit een voorkeurenbestand van een oudere versie, dat ze nog bevat.
+  const oud = { copies: 5, range: 'custom', customPages: '2-4, 7', subset: 'odd', duplex: 'short-edge' };
+  const s = herstelPrintInstellingen(oud);
+  assert.equal(s.copies, 1);
+  assert.equal(s.range, 'all');
+  assert.equal(s.customPages, '');
+  assert.equal(herstelPrintInstellingen({ range: 'current' }).range, 'all');
+  assert.equal(herstelPrintInstellingen({ copies: 999 }).copies, 1);
+  // De andere keuzes uit hetzelfde bestand blijven wel staan.
+  assert.equal(s.subset, 'odd');
+  assert.equal(s.duplex, 'short-edge');
+  assert.deepEqual([...PRINT_EENMALIG].sort(), ['copies', 'customPages', 'range']);
+  for (const sleutel of PRINT_EENMALIG) assert.ok(sleutel in PRINT_STANDAARD, sleutel);
+});
+
 test('aantallen worden begrensd zoals in de dialoog', () => {
-  assert.equal(herstelPrintInstellingen({ copies: 0 }).copies, 1);
-  assert.equal(herstelPrintInstellingen({ copies: 5000 }).copies, 999);
-  assert.equal(herstelPrintInstellingen({ copies: 'veel' }).copies, 1);
   assert.equal(herstelPrintInstellingen({ zoom: 5 }).zoom, 10);
   assert.equal(herstelPrintInstellingen({ zoom: 900 }).zoom, 400);
   assert.equal(herstelPrintInstellingen({ zoom: 62.6 }).zoom, 63);

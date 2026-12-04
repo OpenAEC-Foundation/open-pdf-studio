@@ -9,8 +9,10 @@
 // - Een onbekend of verkeerd getypt argument wordt geweigerd met een nette
 //   fout; er wordt niets stilzwijgend genegeerd.
 // - De onthouden instellingen van het printvenster zijn de basis (schaal,
-//   zoom, centreren, inhoud, aantal, automatisch draaien); de opdracht wint
-//   per veld. De opdracht onthoudt zelf niets.
+//   zoom, centreren, inhoud, automatisch draaien); de opdracht wint per
+//   veld. De opdracht onthoudt zelf niets.
+// - Het aantal exemplaren onthoudt het venster niet (#1360): zonder `copies`
+//   drukt de opdracht één exemplaar af.
 // - Eén uitzondering op "de basis is wat het venster onthield": het
 //   paginabereik. Een onthouden bereik hoort bij het document waarvoor het
 //   gekozen is; de opdracht begint daarom altijd bij "all", de standaard van
@@ -188,7 +190,6 @@ export function leesPrintOpdracht(params, { onthouden, venster, naarBestand = tr
 
   let kopieen = 1;
   if (!naarBestand) {
-    kopieen = bewaard.copies;
     if (p.copies !== undefined) {
       if (typeof p.copies !== 'number' || !Number.isInteger(p.copies) || p.copies < 1 || p.copies > MAX_KOPIEEN) {
         return fout(`params.copies must be a whole number from 1 to ${MAX_KOPIEEN}`);

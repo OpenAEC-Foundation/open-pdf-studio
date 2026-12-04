@@ -3672,7 +3672,7 @@
           "type": "string"
         },
         "copies": {
-          "description": "Number of copies, 1 to 999 (default: what the print dialog remembered).",
+          "description": "Number of copies, 1 to 999 (default 1).",
           "type": "number"
         },
         "orientation": {

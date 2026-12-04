@@ -325,7 +325,7 @@ fn print_to_pdf_tool() -> Value {
 fn print_tool() -> Value {
     let mut props = print_gedeelde_eigenschappen("printer");
     props.insert("printer".into(), json!({ "type": "string", "description": "Name of the print queue, exactly as app_list_printers reports it." }));
-    props.insert("copies".into(), json!({ "type": "number", "description": "Number of copies, 1 to 999 (default: what the print dialog remembered)." }));
+    props.insert("copies".into(), json!({ "type": "number", "description": "Number of copies, 1 to 999 (default 1)." }));
     json!({
         "name": "app_print",
         "description": "Print the current document to a printer, without opening the print dialog. Same page selection, paper, scale, position and content as that dialog, and the same background job. Settings that are left out take the value the print dialog remembered, otherwise its default; `pages` always starts at all pages. Returns the printer, the sheet with its orientation, the scale that was used, the number of copies and warnings about pages that do not fit. Paper really comes out of the printer, so ask the user before calling this. Fails on an unknown printer and while the print dialog is open.",

@@ -217,6 +217,7 @@ js/pdf/shift-page-geometry.test.mjs
 js/pdf/shift-page-content.test.mjs
 js/pdf/shift-page-i18n.test.mjs
 js/solid/components/dialogs/ShiftPageDialog.test.mjs
+js/solid/components/dialogs/PrintDialog.test.mjs
 js/pdf/page-manager-reload.test.mjs
 js/pdf/loader/tekstvak-rotatie.test.mjs
 js/annotations/minimummaat.test.mjs
