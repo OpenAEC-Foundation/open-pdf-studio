@@ -736,6 +736,57 @@ export default function CompareView() {
       setReportBusy(null);
     }
   };
+  // ── Save the overlay as a PDF (#1362) ───────────────────────────────────
+  // The pair on screen or every compared pair, as the view shows them now:
+  // colours, alignment, split line and markings. Side by side has no overlay.
+  // The export code loads on demand (overlay-export-run.js).
+  const [overlayBusy, setOverlayBusy] = createSignal(null); // null | { done, total }
+  const [overlayMenu, setOverlayMenu] = createSignal(false);
+  const saveOverlay = async (scope) => {
+    setOverlayMenu(false);
+    if (overlayBusy() || !singlePane()) return;
+    setOverlayBusy({ done: 0, total: 0 });
+    try {
+      const { saveOverlayPdf } = await import('../../../compare/overlay-export-run.js');
+      const res = await saveOverlayPdf({
+        scope,
+        oldPath: compareOldPath(),
+        newPath: compareNewPath(),
+        current: { old: compareOldPage(), new: compareNewPage() },
+        pairs: comparePairs(),
+        mode: compareMode(),
+        colours: compareColourOverlay(),
+        oldColour: compareOldColour(),
+        newColour: compareNewColour(),
+        split: splitPos(),
+        showBox: compareShowBox(),
+        showContour: compareShowContour(),
+        visibleTypes: visibleTypes(),
+        currentAlignment: compareOffset(),
+        // While the pair on screen is still being aligned or detected, the
+        // export works it out itself.
+        currentChanges: compareDetecting() || compareAlignPending() ? null : allChanges(),
+        textChanges: textModeActive() ? compareTextChanges() : null,
+        preset: comparePreset(),
+        precision: comparePrecision(),
+        method: compareMethod(),
+        autoAlign: compareAutoAlign(),
+        onProgress: (done, total) => setOverlayBusy({ done, total }),
+        isCancelled: () => !compareActive(),
+      });
+      if (res.saved) {
+        flash(res.images
+          ? (t('compare.overlayExport.savedImages') || 'Overlay saved as page images')
+          : (t('compare.overlayExport.saved') || 'Overlay saved'));
+      }
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error('[compare] overlay export failed', err);
+      flash(t('compare.overlayExport.failed') || 'The overlay could not be saved');
+    } finally {
+      setOverlayBusy(null);
+    }
+  };
   // Wijzigingen geselecteerd in de lijst, voor wolken op het nieuwe document.
   // Meer tegelijk selecteren (#1149): Ctrl+klik, Shift+klik voor een reeks,
   // Ctrl+A en de vakjes per soort en voor alles (change-selection.js).
@@ -985,6 +1036,7 @@ export default function CompareView() {
   // Click outside the change list deselects the focused change.
   const handleBodyClick = () => {
     setReportMenu(false);
+    setOverlayMenu(false);
     if (compareFocusedChange()) setFocusedChange(null);
   };
 
@@ -1136,7 +1188,7 @@ export default function CompareView() {
             <button
               class="pref-btn pref-btn-secondary"
               disabled={!!reportBusy()}
-              onClick={(e) => { e.stopPropagation(); setReportMenu(!reportMenu()); }}
+              onClick={(e) => { e.stopPropagation(); setOverlayMenu(false); setReportMenu(!reportMenu()); }}
             >
               {reportBusy()
                 ? `${t('compare.report.button') || 'Report'} ${reportBusy().done}/${reportBusy().total}`
@@ -1155,6 +1207,33 @@ export default function CompareView() {
                   onClick={placeClouds}
                 >
                   {`${t('compare.report.clouds') || 'Place selected changes as clouds'} (${checked().size})`}
+                </MenuItem>
+              </div>
+            </Show>
+          </div>
+          {/* Save the overlay as a PDF (#1362): the pair on screen or all pairs. */}
+          <div style="position:relative; display:inline-block;">
+            <button
+              class="pref-btn pref-btn-secondary compare-overlay-export"
+              disabled={!!overlayBusy() || !singlePane()}
+              title={singlePane()
+                ? (t('compare.overlayExport.hint') || 'A new PDF of the overlay as it is set up here')
+                : (t('compare.overlayExport.needOverlay') || 'Choose Overlay or Split line to save the overlay')}
+              onClick={(e) => { e.stopPropagation(); setReportMenu(false); setOverlayMenu(!overlayMenu()); }}
+            >
+              {overlayBusy() && overlayBusy().total > 0
+                ? `${t('compare.overlayExport.button') || 'Save overlay as PDF'} ${overlayBusy().done}/${overlayBusy().total}`
+                : `${t('compare.overlayExport.button') || 'Save overlay as PDF'} ▾`}
+            </button>
+            <Show when={overlayMenu()}>
+              <div
+                class="compare-overlay-export-menu"
+                onClick={(e) => e.stopPropagation()}
+                style="position:absolute; top:100%; left:0; z-index:20; min-width:220px; background:#fff; border:1px solid #d4d4d4; box-shadow:0 2px 6px rgba(0,0,0,.2); padding:2px 0;"
+              >
+                <MenuItem onClick={() => saveOverlay('current')}>{t('compare.overlayExport.current') || 'Current page…'}</MenuItem>
+                <MenuItem onClick={() => saveOverlay('all')}>
+                  {t('compare.overlayExport.all', { count: reportPairs().length }) || 'All compared pages…'}
                 </MenuItem>
               </div>
             </Show>

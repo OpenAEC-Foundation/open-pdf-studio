@@ -375,6 +375,17 @@
     },
     "truncated": "অনেক বেশি পার্থক্য: সারিবদ্ধকরণ বা সংবেদনশীলতা যাচাই করুন।",
     "selectForClouds": "নতুন ডকুমেন্টে মেঘের জন্য নির্বাচন করুন",
+    "overlayExport": {
+      "button": "Save overlay as PDF",
+      "hint": "A new PDF of the overlay as it is set up here",
+      "needOverlay": "Choose Overlay or Split line to save the overlay",
+      "current": "Current page…",
+      "all": "All compared pages ({{count}})…",
+      "saved": "Overlay saved",
+      "savedImages": "Overlay saved as page images",
+      "failed": "The overlay could not be saved",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "প্রতিবেদন",
       "csv": "পরিবর্তনের তালিকা রপ্তানি করুন (CSV)…",

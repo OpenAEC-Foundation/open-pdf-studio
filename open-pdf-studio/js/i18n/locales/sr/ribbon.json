@@ -375,6 +375,17 @@
     },
     "truncated": "Превише разлика: проверите поравнање или осетљивост.",
     "selectForClouds": "Изабери за облачиће на новом документу",
+    "overlayExport": {
+      "button": "Save overlay as PDF",
+      "hint": "A new PDF of the overlay as it is set up here",
+      "needOverlay": "Choose Overlay or Split line to save the overlay",
+      "current": "Current page…",
+      "all": "All compared pages ({{count}})…",
+      "saved": "Overlay saved",
+      "savedImages": "Overlay saved as page images",
+      "failed": "The overlay could not be saved",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "Извештај",
       "csv": "Извези листу промена (CSV)…",

@@ -375,6 +375,17 @@
     },
     "truncated": "差异过多：请检查对齐或灵敏度。",
     "selectForClouds": "选择以在新文档上添加云线",
+    "overlayExport": {
+      "button": "Save overlay as PDF",
+      "hint": "A new PDF of the overlay as it is set up here",
+      "needOverlay": "Choose Overlay or Split line to save the overlay",
+      "current": "Current page…",
+      "all": "All compared pages ({{count}})…",
+      "saved": "Overlay saved",
+      "savedImages": "Overlay saved as page images",
+      "failed": "The overlay could not be saved",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "报告",
       "csv": "导出变更列表 (CSV)…",

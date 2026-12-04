@@ -375,6 +375,17 @@
     },
     "truncated": "差異が多すぎます。位置合わせまたは感度を確認してください。",
     "selectForClouds": "新しい文書の雲マーク用に選択",
+    "overlayExport": {
+      "button": "Save overlay as PDF",
+      "hint": "A new PDF of the overlay as it is set up here",
+      "needOverlay": "Choose Overlay or Split line to save the overlay",
+      "current": "Current page…",
+      "all": "All compared pages ({{count}})…",
+      "saved": "Overlay saved",
+      "savedImages": "Overlay saved as page images",
+      "failed": "The overlay could not be saved",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "レポート",
       "csv": "変更一覧をエクスポート (CSV)…",

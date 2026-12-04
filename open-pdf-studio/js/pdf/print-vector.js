@@ -40,7 +40,7 @@ function kwartslag(graden) {
  * de MediaBox, zoals PDF.js de pagina toont. Een onbruikbare doorsnede → de
  * MediaBox.
  */
-function bronVak(page) {
+export function bronVak(page) {
   const media = page.getMediaBox();
   const crop = page.getCropBox();
   const rand = (k) => ({

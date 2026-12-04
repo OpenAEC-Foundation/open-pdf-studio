@@ -375,6 +375,17 @@
     },
     "truncated": "Demasiadas diferencias: compruebe la alineación o la sensibilidad.",
     "selectForClouds": "Seleccionar para nubes en el documento nuevo",
+    "overlayExport": {
+      "button": "Save overlay as PDF",
+      "hint": "A new PDF of the overlay as it is set up here",
+      "needOverlay": "Choose Overlay or Split line to save the overlay",
+      "current": "Current page…",
+      "all": "All compared pages ({{count}})…",
+      "saved": "Overlay saved",
+      "savedImages": "Overlay saved as page images",
+      "failed": "The overlay could not be saved",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "Informe",
       "csv": "Exportar lista de cambios (CSV)…",
