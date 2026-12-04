@@ -1,6 +1,6 @@
 [package]
 name = "print-native-tests"
-version = "2026.49.2"
+version = "2026.49.3"
 edition = "2021"
 publish = false
 
