@@ -77,6 +77,7 @@ import {
   setCompareNewColour,
 } from '../../../compare/compare-store.js';
 import { kleurInkt } from '../../../compare/overlay-renderer.js';
+import { startComparePan } from '../../../compare/compare-pan.js';
 import {
   renderCompareSideBySide,
   renderCompareOverlay,
@@ -153,28 +154,12 @@ export default function CompareView() {
   // automatisch naar het andere paneel. Pointer-capture zorgt dat snelle
   // sleepbewegingen buiten het element niet verloren gaan.
   const startPanDrag = (e, pane) => {
-    // Left button or middle button drags to pan.
+    // Left button or middle button drags to pan. The right button pans too
+    // when the preference asks for it: that drag starts in
+    // tools/rechtermuis-pan.js, after the threshold, with the same
+    // startComparePan (#1361).
     if (!pane || (e.button !== 0 && e.button !== 1)) return;
-    const rect = pane.getBoundingClientRect();
-    // Klik op de scrollbalk zelf niet kapen.
-    if (e.clientX - rect.left > pane.clientWidth || e.clientY - rect.top > pane.clientHeight) return;
-    e.preventDefault();
-    try { pane.setPointerCapture?.(e.pointerId); } catch {}
-    let lastX = e.clientX;
-    let lastY = e.clientY;
-    const move = (ev) => {
-      pane.scrollLeft -= ev.clientX - lastX;
-      pane.scrollTop -= ev.clientY - lastY;
-      lastX = ev.clientX;
-      lastY = ev.clientY;
-    };
-    const up = () => {
-      try { pane.releasePointerCapture?.(e.pointerId); } catch {}
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    startComparePan(e, pane);
   };
   // Middle mouse button (button 1) over a scrollable pane otherwise triggers the
   // browser's autoscroll, which hijacks the gesture so the pointer-based pan in
