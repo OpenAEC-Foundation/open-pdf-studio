@@ -7,6 +7,11 @@
 // press is never held back, the pan only starts once the pointer has really
 // moved, and only then is the context menu that would follow swallowed.
 //
+//
+// The compare view lies inside the document container but scrolls its own
+// panes (#1361): a press there may pan when it lands in one of those panes,
+// and the drag then moves that pane instead of the document underneath.
+//
 // Pure: the decisions only. rechtermuis-pan.js connects them to the app.
 
 /** The values of the preference; anything else counts as the default. */
@@ -26,15 +31,30 @@ export function rechterknopKeuze(waarde) {
  * @param {string} p.keuze            the preference
  * @param {number} p.button           MouseEvent.button
  * @param {boolean} [p.shiftKey]      Shift + right places the 2D cursor
- * @param {boolean} p.binnenWeergave  the target lies in the document view
- * @param {boolean} [p.inVergelijking] the compare view has its own handling
+ * @param {boolean} p.binnenWeergave  the target lies in the document view, or
+ *                                    in a scroll pane of the compare view
  * @param {boolean} [p.alPannen]      a pan is already running
  */
-export function magRechtsPannen({ keuze, button, shiftKey = false, binnenWeergave, inVergelijking = false, alPannen = false }) {
+export function magRechtsPannen({ keuze, button, shiftKey = false, binnenWeergave, alPannen = false }) {
   if (rechterknopKeuze(keuze) !== 'pan') return false;
   if (button !== 2 || shiftKey) return false;
-  if (!binnenWeergave || inVergelijking || alPannen) return false;
+  if (!binnenWeergave || alPannen) return false;
   return true;
+}
+
+/**
+ * Does this press lie in a view that the right button may pan?
+ * In the compare view only its own scroll panes count, not the document that
+ * lies underneath it, nor its toolbar or change list.
+ * @param {object} p
+ * @param {boolean} p.inDocument     the target lies in the document container
+ * @param {boolean} p.heeftDocument  a document is open
+ * @param {boolean} p.inVergelijking the target lies in the compare view
+ * @param {boolean} p.opPaneel       ... and in one of its scroll panes
+ */
+export function isBinnenWeergave({ inDocument, heeftDocument, inVergelijking, opPaneel }) {
+  if (inVergelijking) return !!opPaneel;
+  return !!(inDocument && heeftDocument);
 }
 
 /** Has the pointer moved far enough from the press to be a drag? */
@@ -50,9 +70,12 @@ export function isSleep(start, x, y, drempel = SLEEP_DREMPEL_PX) {
  * @param {() => string} d.keuze            the preference, read at each press
  * @param {() => boolean} d.heeftDocument
  * @param {() => boolean} d.isPanning
- * @param {(e: any) => void} d.startPan     start the pan at this pointer position
+ * @param {(e: any, paneel?: any) => void} d.startPan  start the pan at this pointer
+ *   position; `paneel` is the pane of the compare view the press was in, if any
  * @param {() => void} d.slikMenu           swallow the context menu that follows the drag
  * @param {() => void} [d.sluitMenu]        close a context menu that is open
+ * @param {(e: any) => any} [d.vergelijkPaneel]  the scroll pane of the compare view
+ *   under this press, or null; without it the compare view never pans
  */
 export function maakRechtermuisHandlers(d) {
   let start = null; // { x, y, pointerId }
@@ -64,16 +87,22 @@ export function maakRechtermuisHandlers(d) {
     start = null;
     gepand = false;
     const doel = doelVan(e);
+    const inVergelijking = !!(doel && doel.closest('.compare-view'));
+    const paneel = inVergelijking ? (d.vergelijkPaneel?.(e) || null) : null;
     if (!magRechtsPannen({
       keuze: d.keuze(),
       button: e.button,
       shiftKey: !!e.shiftKey,
-      binnenWeergave: !!(doel && doel.closest('#pdf-container') && d.heeftDocument()),
-      inVergelijking: !!(doel && doel.closest('.compare-view')),
+      binnenWeergave: isBinnenWeergave({
+        inDocument: !!(doel && doel.closest('#pdf-container')),
+        heeftDocument: !!d.heeftDocument(),
+        inVergelijking,
+        opPaneel: !!paneel,
+      }),
       alPannen: !!d.isPanning(),
     })) return;
     // Only remembered: the press itself goes on to the tool as always.
-    start = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+    start = { x: e.clientX, y: e.clientY, pointerId: e.pointerId, paneel };
   }
 
   function onPointerMove(e) {
@@ -86,7 +115,7 @@ export function maakRechtermuisHandlers(d) {
     d.sluitMenu?.();
     d.slikMenu();
     // From the place of the press, so the sheet does not jump by the threshold.
-    d.startPan({ clientX: start.x, clientY: start.y, pointerId: start.pointerId, preventDefault() {} });
+    d.startPan({ clientX: start.x, clientY: start.y, pointerId: start.pointerId, preventDefault() {} }, start.paneel);
   }
 
   /** @returns {boolean} whether this release ends a pan */

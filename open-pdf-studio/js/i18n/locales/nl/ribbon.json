@@ -374,6 +374,17 @@
     },
     "truncated": "Te veel verschillen: controleer de uitlijning of de gevoeligheid.",
     "selectForClouds": "Selecteren voor wolken op het nieuwe document",
+    "overlayExport": {
+      "button": "Overlay opslaan als PDF",
+      "hint": "Een nieuwe PDF van de overlay zoals die hier is ingesteld",
+      "needOverlay": "Kies Overlay of Scheidingslijn om de overlay op te slaan",
+      "current": "Huidige pagina…",
+      "all": "Alle vergeleken pagina's ({{count}})…",
+      "saved": "Overlay opgeslagen",
+      "savedImages": "Overlay opgeslagen als paginabeelden",
+      "failed": "De overlay kon niet worden opgeslagen",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "Rapport",
       "csv": "Wijzigingenlijst exporteren (CSV)…",

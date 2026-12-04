@@ -237,6 +237,13 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-compare-wheel-browser.mjs
 
+      # Save the overlay of a comparison as a PDF (#1362), in the real app:
+      # the pair on screen and all pairs, coloured sides with an alignment,
+      # the split line, and the same overlay as page images.
+      - name: Test saving the compare overlay as a PDF (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-compare-overlay-export-browser.mjs
+
       - name: Test tab switch across view modes (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-tab-view-mode-browser.mjs

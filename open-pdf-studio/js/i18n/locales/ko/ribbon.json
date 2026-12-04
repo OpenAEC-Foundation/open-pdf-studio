@@ -375,6 +375,17 @@
     },
     "truncated": "차이가 너무 많습니다. 정렬 또는 감도를 확인하세요.",
     "selectForClouds": "새 문서의 구름 표시용으로 선택",
+    "overlayExport": {
+      "button": "Save overlay as PDF",
+      "hint": "A new PDF of the overlay as it is set up here",
+      "needOverlay": "Choose Overlay or Split line to save the overlay",
+      "current": "Current page…",
+      "all": "All compared pages ({{count}})…",
+      "saved": "Overlay saved",
+      "savedImages": "Overlay saved as page images",
+      "failed": "The overlay could not be saved",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "보고서",
       "csv": "변경 목록 내보내기 (CSV)…",

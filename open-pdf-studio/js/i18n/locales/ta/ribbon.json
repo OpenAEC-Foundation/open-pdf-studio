@@ -375,6 +375,17 @@
     },
     "truncated": "மிக அதிக வேறுபாடுகள்: சீரமைப்பையோ உணர்திறனையோ சரிபார்க்கவும்.",
     "selectForClouds": "புதிய ஆவணத்தில் மேகங்களுக்குத் தேர்ந்தெடு",
+    "overlayExport": {
+      "button": "Save overlay as PDF",
+      "hint": "A new PDF of the overlay as it is set up here",
+      "needOverlay": "Choose Overlay or Split line to save the overlay",
+      "current": "Current page…",
+      "all": "All compared pages ({{count}})…",
+      "saved": "Overlay saved",
+      "savedImages": "Overlay saved as page images",
+      "failed": "The overlay could not be saved",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "அறிக்கை",
       "csv": "மாற்றப் பட்டியலை ஏற்றுமதி செய் (CSV)…",

@@ -375,6 +375,17 @@
     },
     "truncated": "Quá nhiều khác biệt: hãy kiểm tra căn chỉnh hoặc độ nhạy.",
     "selectForClouds": "Chọn để đặt đám mây trên tài liệu mới",
+    "overlayExport": {
+      "button": "Save overlay as PDF",
+      "hint": "A new PDF of the overlay as it is set up here",
+      "needOverlay": "Choose Overlay or Split line to save the overlay",
+      "current": "Current page…",
+      "all": "All compared pages ({{count}})…",
+      "saved": "Overlay saved",
+      "savedImages": "Overlay saved as page images",
+      "failed": "The overlay could not be saved",
+      "fileSuffix": "overlay"
+    },
     "report": {
       "button": "Báo cáo",
       "csv": "Xuất danh sách thay đổi (CSV)…",
