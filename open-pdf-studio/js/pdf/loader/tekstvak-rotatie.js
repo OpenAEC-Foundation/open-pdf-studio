@@ -31,8 +31,15 @@ export function tekstvakRotatie({ extra = {}, annotRotatie = 0, paginaRotatie = 
   if (hasOpsRotation) {
     ftRotation = Math.round(extraColors.rotation);
   }
-  if (!hasOpsRotation && extraColors.matrixAngle !== undefined) {
-    const ma = extraColors.matrixAngle;
+  // An appearance without /Matrix has the identity matrix. It only joins in
+  // when the annotation has a /Rotate and the content really turns its text
+  // (some editors write no /Matrix and put the whole rotation in a `cm`);
+  // any other appearance without /Matrix stays unrotated, as it always was.
+  const zonderMatrixGedraaid = extraColors.matrixAngle === undefined
+    && extraColors.apHasRotationOp === true
+    && typeof annotRotatie === 'number' && annotRotatie % 360 !== 0;
+  if (!hasOpsRotation && (extraColors.matrixAngle !== undefined || zonderMatrixGedraaid)) {
+    const ma = extraColors.matrixAngle || 0;
     // Combined formula: visual rotation = -(annot.rotation + matrixAngle - pageRotate).
     // - annot.rotation comes from PDF.js (parses /Rotate / /Rotation key).
     // - matrixAngle comes from the AP/N Matrix (or auto-generated AP).

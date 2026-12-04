@@ -99,6 +99,12 @@ export async function zetPaginaAnnotatiesOm(annots, pageNum, viewport, stampImag
     if (parent?.type === 'textbox' || parent?.type === 'callout') {
       if (!Array.isArray(parent.leaders)) parent.leaders = [];
       parent.leaders.push(pl.leader);
+      // The line endings of a text box are in the file on its leaders
+      // (#1349); the first leader that carries them gives them to the box.
+      // A callout keeps its own (/LE and /OPS_LineHeads on the callout).
+      if (pl.koppen && parent.type === 'textbox' && !parent.startHead && !parent.endHead && !parent.headSize) {
+        Object.assign(parent, pl.koppen);
+      }
       if (leiderIds.has(pl)) meeVan(parent, 'leiders').push(leiderIds.get(pl));
       else geenBron.add(parent);
     }

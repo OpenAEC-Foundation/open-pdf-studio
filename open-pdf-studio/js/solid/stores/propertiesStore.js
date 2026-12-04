@@ -20,7 +20,7 @@ import {
   endUndoTransaction,
 } from '../../core/undo-manager.js';
 import { cloneAnnotation } from '../../annotations/factory.js';
-import { lintZetLijnkoppen, koppenVan } from '../../pdf/lijnkoppen.js';
+import { zetLijnkoppen, koppenVan } from '../../pdf/lijnkoppen.js';
 import { ondersteuntKruis, kruisZichtbaarVoorSelectie } from '../../annotations/kruis-geometrie.js';
 import { redrawAnnotations, redrawContinuous } from '../../annotations/rendering.js';
 import { computeTextboxContentHeight } from '../../annotations/rendering/shapes.js';
@@ -318,7 +318,7 @@ function redraw() {
 }
 
 // Compute section visibility based on annotation type
-function computeSectionVisibility(type) {
+function computeSectionVisibility(type, annotation) {
   const isTextbox = ['textbox', 'callout'].includes(type);
   const isShape = ['line', 'arrow', 'box', 'circle', 'draw', 'textbox', 'callout'].includes(type);
   // Een invoegteken (#508) heeft de ingevoegde tekst als inhoud.
@@ -350,7 +350,8 @@ function computeSectionVisibility(type) {
     general: true,
     replies: !isScaleBar,
     appearance: !isScaleBar,
-    lineEndings: lintZetLijnkoppen(type) || type === 'measureDistance' || type === 'measurePerimeter',
+    // Also a text box that has leaders (#1349): they follow its line endings.
+    lineEndings: zetLijnkoppen(annotation) || type === 'measureDistance' || type === 'measurePerimeter',
     ink: type === 'draw',
     dimensions: isLineOrArrow,
     measurement: isMeasurement,
@@ -544,8 +545,9 @@ export function storeShowProperties(annotation) {
     cropTop: annotation.type === 'image' ? Math.round((annotation.cropTop || 0) * 100) : 0,
     cropRight: annotation.type === 'image' ? Math.round((annotation.cropRight || 0) * 100) : 0,
     cropBottom: annotation.type === 'image' ? Math.round((annotation.cropBottom || 0) * 100) : 0,
-    // Pijl, gebogen pijl en callout: de koppen zoals het scherm ze tekent (#612).
-    ...(lintZetLijnkoppen(annotation.type) ? koppenVan(annotation) : {
+    // Pijl, gebogen pijl, callout en tekstvak met aanhaallijnen: de koppen
+    // zoals het scherm ze tekent (#612, #1349).
+    ...(zetLijnkoppen(annotation) ? koppenVan(annotation) : {
       startHead: annotation.startHead || (annotation.type === 'measureDistance' ? 'openCircle' : 'none'),
       endHead: annotation.endHead || (annotation.type === 'measureDistance' ? 'openCircle' : 'open'),
       headSize: annotation.headSize || 12,
@@ -704,7 +706,7 @@ export function storeShowProperties(annotation) {
     multiCount: 0,
   });
 
-  computeSectionVisibility(annotation.type);
+  computeSectionVisibility(annotation.type, annotation);
 
   // Plugin custom panel: if a renderer is registered for this annotation type,
   // store it so PropertiesPanel.jsx can mount the plugin DOM.
@@ -917,7 +919,7 @@ export function storeShowMultiSelection(selected) {
     general: true,
     replies: false,
     appearance: true,
-    lineEndings: allSameType && lintZetLijnkoppen(sharedType),
+    lineEndings: allSameType && selected.every(a => zetLijnkoppen(a)),
     ink: allSameType && sharedType === 'draw',
     dimensions: false,
     measurement: false,

@@ -29,7 +29,7 @@ import {
 } from '../../data/ribbonIcons.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { paginaMaat } from '../../../pdf/weergave-ruimte.js';
-import { lintZetLijnkoppen } from '../../../pdf/lijnkoppen.js';
+import { zetLijnkoppen } from '../../../pdf/lijnkoppen.js';
 import { BLEND_MODES } from '../../../annotations/blend-modes.js';
 import { volgPopup } from './ribbon-popup.js';
 import { heeftVulDekking, zetLijnDekking } from '../../../annotations/vul-dekking.js';
@@ -408,7 +408,7 @@ export default function FormatTab() {
                 disabled={nietOndersteund('startHead')}
                 onChange={(e) => {
                   const kop = e.target.value;
-                  zetOpmaak({ startHead: kop }, ann => { if (lintZetLijnkoppen(ann.type)) ann.startHead = kop; });
+                  zetOpmaak({ startHead: kop }, ann => { if (zetLijnkoppen(ann)) ann.startHead = kop; });
                 }}>
                 <option value="none">{tc('none')}</option>
                 <option value="open">{t('format.open')}</option>
@@ -427,7 +427,7 @@ export default function FormatTab() {
                 disabled={nietOndersteund('endHead')}
                 onChange={(e) => {
                   const kop = e.target.value;
-                  zetOpmaak({ endHead: kop }, ann => { if (lintZetLijnkoppen(ann.type)) ann.endHead = kop; });
+                  zetOpmaak({ endHead: kop }, ann => { if (zetLijnkoppen(ann)) ann.endHead = kop; });
                 }}>
                 <option value="none">{tc('none')}</option>
                 <option value="open">{t('format.open')}</option>
