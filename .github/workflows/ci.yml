@@ -279,6 +279,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-fontkit-reverse-browser.mjs
 
+      - name: Test pasting an image and the most recent copy (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-paste-image-browser.mjs
+
       - name: Test Windows user updater configuration
         run: node --test scripts/windows-user-update.test.mjs
 
