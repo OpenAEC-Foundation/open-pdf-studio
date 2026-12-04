@@ -25,7 +25,7 @@ import { PDFDocument, PDFString, PDFHexString, PDFName, PDFArray, PDFDict, PDFSt
 import { embedPngSnel } from './embed-png-rust.js';
 import { insluitBytes } from '../annotations/afbeelding-bron.js';
 import { bytesUitBase64 } from '../annotations/afbeelding-bron.js';
-import { kopNaarLE, koppenSleutel, koppenVan, calloutKoppenNaarBestand } from './lijnkoppen.js';
+import { kopNaarLE, koppenSleutel, koppenVan, calloutKoppenNaarBestand, leiderKoppen, leiderKoppenNaarBestand } from './lijnkoppen.js';
 import { tekstvakRotate, daKleuren, apSom } from './tekstvak-interop.js';
 import { werkOudTekstvakBij } from './saver/tekstvak-bijwerken.js';
 import { bouwKnipselAppearance, tekenKnipselInPagina, alInBasis, markeerGebakken, ruimKnipselRestenOp, CATALOGUS_SLEUTEL as KNIPSEL_CATALOGUS } from './saver/vector-snippet.js';
@@ -3611,11 +3611,18 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const kPdf = [convertX(leader.kneeX), convertY(leader.kneeY)];
             const tPdf = [convertX(leader.tipX), convertY(leader.tipY)];
             const verts = [aPdf[0], aPdf[1], kPdf[0], kPdf[1], tPdf[0], tPdf[1]];
-            const eindStijl = leader.endStyle === 'circle' ? 'circle' : 'arrow';
+            // The line endings of the box (#1349), as the screen draws them
+            // (leiderKoppen). A box without endings of its own keeps the
+            // appearance of before: a filled closed head of 7, or the round
+            // end of a file of before.
+            const ldrKoppen = leiderKoppen(ann, leader);
+            const ldrStandaard = !ldrKoppen.oudRondje && ldrKoppen.startHead === 'none' && ldrKoppen.endHead === 'closed'
+              && ldrKoppen.headSize === 7 && !ldrKoppen.hol;
+            const ldrApKoppen = ldrKoppen.oudRondje || ldrStandaard ? null : ldrKoppen;
+            const eindStijl = ldrKoppen.oudRondje ? 'circle' : 'arrow';
             // Met de kop erin: de appearance wordt op de Rect geknipt.
-            const ldrRect = leiderOmhullende([aPdf, kPdf, tPdf], _lwLdr, eindStijl);
-            // Het scherm tekent een gevulde (gesloten) pijlkop.
-            const endStyle = eindStijl === 'circle' ? 'Circle' : 'ClosedArrow';
+            const ldrRect = leiderOmhullende([aPdf, kPdf, tPdf], _lwLdr, eindStijl, ldrApKoppen);
+            const ldrLe = leiderKoppenNaarBestand(ann, leader);
             const ldrDict = context.obj({
               Type: 'Annot',
               Subtype: 'PolyLine',
@@ -3630,7 +3637,13 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               OPS_LeaderId: pdfTextString(leader.id || ''),
               ...(leader.anchorNode && { OPS_LeaderAnchor: pdfTextString(leader.anchorNode) }),
             });
-            ldrDict.set(PDFName.of('LE'), context.obj([PDFName.of('None'), PDFName.of(endStyle)]));
+            ldrDict.set(PDFName.of('LE'), context.obj(ldrLe.le.map((naam) => PDFName.of(naam))));
+            // The endings of the box's own, for the loader: /LE cannot name
+            // every head, and the head size has no standard key.
+            if (ldrLe.sleutel) {
+              ldrDict.set(PDFName.of('OPS_LineHeads'), pdfTextString(ldrLe.sleutel));
+              ldrDict.set(PDFName.of('OPS_HeadSize'), context.obj(ldrLe.kopgrootte));
+            }
             ldrDict.set(PDFName.of('IRT'), parentAnnotRef);
             ldrDict.set(PDFName.of('BS'), buildBorderStyle(context, _lwLdr, ann.borderStyle));
             // Andere lezers tekenen een /PolyLine niet zelf (#512).
@@ -3638,7 +3651,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               points: [aBest, { x: leader.kneeX, y: leader.kneeY }, { x: leader.tipX, y: leader.tipY }],
               X: convertX, Y: convertY,
               strokeColorHex: ann.strokeColor && hasStroke(ann.strokeColor) ? ann.strokeColor : (ann.color || '#000000'),
-              lineWidth: _lwLdr, eindStijl,
+              lineWidth: _lwLdr, eindStijl, koppen: ldrApKoppen,
             }), ldrRect);
             zetDoorzichtigheidInAp(context, ldrDict, ann.opacity !== undefined ? ann.opacity : 1, { alsGroep: true, blendMode: ann.blendMode });
             // Een aanhaallijn hoort bij de laag van haar tekstvak (#468).

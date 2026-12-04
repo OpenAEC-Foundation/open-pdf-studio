@@ -42,7 +42,7 @@ import {
   maatlijnUitBestand, lijnBreedteUitBestand, pijlKopVullingUitBestand, meetlijnKoppenUitBestand,
 } from './maatlijn-uit-bestand.js';
 import { eigenTekststempel, tekststempelKleur } from './stempel-tekst.js';
-import { koppenUitBestand, calloutKoppenUitBestand } from '../lijnkoppen.js';
+import { koppenUitBestand, calloutKoppenUitBestand, leiderKoppenUitBestand } from '../lijnkoppen.js';
 import { kiesTekstvakTekst, runsZonderInspringing } from './tekstvak-tekst.js';
 import { inzetUitDsMarge, tolerantieVoorDsInzet } from '../../annotations/rendering/textbox-layout.js';
 import { caretPropsFromPdf, textEditPropsFromPdf } from './correction-load.js';
@@ -780,12 +780,18 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             extraColors.irtRectKey) {
           // LE entry: ['/None', '/Circle' or '/OpenArrow' etc.]
           const le = annot.lineEndings || [];
-          const endStyle = (le[1] === 'Circle') ? 'circle' : 'arrow';
+          // The line endings of the text box's own (#1349): /LE with
+          // /OPS_LineHeads and /OPS_HeadSize. Without those it is a leader of
+          // before: a closed head, or the round end ('circle').
+          const koppen = leiderKoppenUitBestand(le, extraColors.opsLineHeads, extraColors.opsHeadSize,
+            { tak: !!extraColors.opsLeaderAnchor });
+          const endStyle = (!koppen && le[1] === 'Circle') ? 'circle' : 'arrow';
           return {
             __textboxLeader: true,
             page: pageNum,
             irtRectKey: extraColors.irtRectKey,
             irtId: extraColors.irtId || annot.inReplyTo,
+            ...(koppen ? { koppen } : {}),
             leader: {
               id: extraColors.opsLeaderId || (Date.now().toString(36) + Math.random().toString(36).substr(2, 6)),
               ...(extraColors.opsLeaderAnchor && { anchorNode: extraColors.opsLeaderAnchor }),

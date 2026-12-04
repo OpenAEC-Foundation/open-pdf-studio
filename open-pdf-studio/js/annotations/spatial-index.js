@@ -4,7 +4,7 @@ import { betonbalkHalfWidthPx } from './betonbalk-scale.js';
 import { rotatedRectAabb } from '../utils/math.js';
 import { heeftKrommen, vlakPadOpScherm } from './curve-shape.js';
 import { catmullRomToBezier } from './spline-arrow-geometry.js';
-import { koppenVan } from '../pdf/lijnkoppen.js';
+import { koppenVan, leiderKoppen, heeftEigenKoppen } from '../pdf/lijnkoppen.js';
 
 const CELL_SIZE = 200; // pixels per grid cell
 
@@ -488,12 +488,16 @@ function metAanhaallijnen(basis, annotation) {
   let right = basis.x + basis.width, bottom = basis.y + basis.height;
   for (const l of leaders) {
     if (!l) continue;
+    // Line endings of its own (#1349) can be large: they reach past the tip
+    // and the knee by their size. The closed head of 7 of before stays as it was.
+    const koppen = leiderKoppen(annotation, l);
+    const pad = heeftEigenKoppen(annotation) && (koppen.startHead !== 'none' || koppen.endHead !== 'none') ? koppen.headSize * 2 : 0;
     for (const [px, py] of [[l.kneeX, l.kneeY], [l.tipX, l.tipY]]) {
       if (!Number.isFinite(px) || !Number.isFinite(py)) continue;
-      if (px < left) left = px;
-      if (px > right) right = px;
-      if (py < top) top = py;
-      if (py > bottom) bottom = py;
+      if (px - pad < left) left = px - pad;
+      if (px + pad > right) right = px + pad;
+      if (py - pad < top) top = py - pad;
+      if (py + pad > bottom) bottom = py + pad;
     }
   }
   return { x: left, y: top, width: right - left, height: bottom - top };

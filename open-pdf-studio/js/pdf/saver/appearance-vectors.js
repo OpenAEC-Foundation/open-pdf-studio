@@ -1077,13 +1077,27 @@ export function buildLineAP({ startX, startY, endX, endY, X, Y, strokeColorHex, 
 /**
  * Leader of a textbox, as drawTextboxLeader (rendering.js) draws it: a solid
  * line from the anchor via the knee to the tip, ending in a filled closed head
- * of size 7 or a filled circle of radius 4 centred on the tip.
- * @param {{points: {x:number,y:number}[], eindStijl: 'arrow'|'circle'}} o  points: anchor, knee, tip (app space)
+ * of size 7 or a filled circle of radius 4 centred on the tip. With `koppen`
+ * (line endings of the box's own, #1349) the line and its heads are those of
+ * a callout leader (calloutLeiderOps): the same shortening and head shapes.
+ * @param {{points: {x:number,y:number}[], eindStijl: 'arrow'|'circle',
+ *   koppen?: {startHead:string, endHead:string, headSize:number, hol?:boolean}}} o
+ *   points: anchor, knee, tip (app space)
  */
-export function buildLeiderAP({ points, X, Y, strokeColorHex, lineWidth, eindStijl }) {
+export function buildLeiderAP({ points, X, Y, strokeColorHex, lineWidth, eindStijl, koppen }) {
   if (!points || points.length < 2) return null;
   const stroke = hexToRgb(strokeColorHex || '#000000');
   const lw = lineWidth ?? 1;
+  if (koppen && eindStijl !== 'circle' && points.length === 3) {
+    return {
+      content: calloutLeiderOps({
+        arm: points[0], knie: points[1], tip: points[2],
+        startHead: koppen.startHead, endHead: koppen.endHead, headSize: koppen.headSize,
+        lineWidth: lw, hol: !!koppen.hol, X, Y, strokeRgb: stroke, dash: '0 J 0 j 10 M\n[] 0 d\n',
+      }),
+      needsFont: false,
+    };
+  }
   let s = `${f(stroke[0])} ${f(stroke[1])} ${f(stroke[2])} RG\n${f(lw)} w\n0 J 0 j 10 M\n[] 0 d\n`;
   s += pathOps(points, X, Y, false) + 'S\n';
   const tip = points[points.length - 1];
@@ -1100,13 +1114,22 @@ export function buildLeiderAP({ points, X, Y, strokeColorHex, lineWidth, eindSti
   return { content: s, needsFont: false };
 }
 
-/** The /Rect of a textbox leader in PDF space ([[x, y], ...], the tip last). */
-export function leiderOmhullende(pts, lineWidth, eindStijl) {
+/**
+ * The /Rect of a textbox leader in PDF space ([[x, y], ...], the anchor first
+ * and the tip last). `koppen`: line endings of the box's own (#1349); a head
+ * reaches at most headSize / cos 30° from its point.
+ */
+export function leiderOmhullende(pts, lineWidth, eindStijl, koppen = null) {
   const lw = lineWidth ?? 1;
   const [x1, y1, x2, y2] = polylijnOmhullende(pts, lw);
   const [tx, ty] = pts[pts.length - 1];
-  const kop = (eindStijl === 'circle' ? 4 : 7 / Math.cos(Math.PI / 6)) + lw;
-  return [Math.min(x1, tx - kop), Math.min(y1, ty - kop), Math.max(x2, tx + kop), Math.max(y2, ty + kop)];
+  const kop = (eindStijl === 'circle' ? 4 : (koppen?.headSize || 7) / Math.cos(Math.PI / 6)) + lw;
+  let r = [Math.min(x1, tx - kop), Math.min(y1, ty - kop), Math.max(x2, tx + kop), Math.max(y2, ty + kop)];
+  if (koppen && koppen.startHead && koppen.startHead !== 'none') {
+    const [ax, ay] = pts[0];
+    r = [Math.min(r[0], ax - kop), Math.min(r[1], ay - kop), Math.max(r[2], ax + kop), Math.max(r[3], ay + kop)];
+  }
+  return r;
 }
 
 /**

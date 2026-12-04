@@ -5,6 +5,7 @@ js/pdf/loader/extern-tekstvak-laden.test.mjs
 js/pdf/saver/typemachine.test.mjs
 js/pdf/typemachine-rondgang.test.mjs
 js/annotations/rendering/decorations.test.mjs
+js/annotations/rendering/leider-tekenen.test.mjs
 js/annotations/maatlijn-inline.test.mjs
 js/annotations/rendering/maat-inline-tekenen.test.mjs
 js/pdf/loader/maatlijn-uit-bestand.test.mjs
@@ -526,6 +527,7 @@ js/core/verkenner-miniaturen.test.mjs
 js/i18n/verkenner-miniaturen-i18n.test.mjs
 js/annotations/callout-koppen.test.mjs
 js/pdf/callout-koppen-rondgang.test.mjs
+js/pdf/tekstvak-leider-koppen-rondgang.test.mjs
 js/pdf/tekstvak-interop.test.mjs
 js/pdf/tekstvak-interop-rondgang.test.mjs
 js/pdf/saver/tekstvak-bijwerken.test.mjs
