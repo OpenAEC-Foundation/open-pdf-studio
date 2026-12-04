@@ -152,7 +152,10 @@ test('nieuwe installatie: metrisch, zonder imperiale schalen of inches', () => {
   assert.ok(bron.includes("measureDistDimUnit: 'mm',"));
   assert.ok(bron.includes("measureAreaDimUnit: 'mm',"));
   assert.ok(bron.includes("measurePerimDimUnit: 'mm',"));
+  // De lader draait de overgangen uit voorkeuren-migratie.js.
   const lader = readFileSync(new URL('../core/preferences.js', import.meta.url), 'utf8');
-  assert.ok(lader.includes('migreerStelselStandaard(loaded);'));
+  assert.ok(lader.includes('migreerGeladenVoorkeuren(loaded);'));
+  const overgangen = readFileSync(new URL('../core/voorkeuren-migratie.js', import.meta.url), 'utf8');
+  assert.ok(overgangen.includes('migreerStelselStandaard(geladen);'));
   assert.equal(scaleSelectOptions(undefined, { system: 'metric' }).some((o) => isImperialScalePreset(o.value)), false);
 });
