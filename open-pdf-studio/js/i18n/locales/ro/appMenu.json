@@ -4,6 +4,8 @@
   "open": "Deschidere",
   "save": "Salvare",
   "saveAs": "Salvare ca...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Tiparire",
   "import": "Import",
   "export": "Export",
@@ -38,7 +40,8 @@
     "loading": "Se încarcă notele...",
     "error": "Notele de versiune nu au putut fi încărcate",
     "empty": "Nicio notă de versiune nouă",
-    "noDutchFallback": "Încă nu există note în neerlandeză pentru această versiune — se afișează în engleză."
+    "noDutchFallback": "Încă nu există note în neerlandeză pentru această versiune — se afișează în engleză.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Deschidere",

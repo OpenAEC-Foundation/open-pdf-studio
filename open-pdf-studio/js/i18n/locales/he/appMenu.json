@@ -4,6 +4,8 @@
   "open": "פתיחה",
   "save": "שמירה",
   "saveAs": "שמירה בשם...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "הדפסה",
   "import": "ייבוא",
   "export": "ייצוא",
@@ -38,7 +40,8 @@
     "loading": "טוען הערות...",
     "error": "לא ניתן לטעון את הערות הגרסה",
     "empty": "אין הערות גרסה חדשות",
-    "noDutchFallback": "עדיין אין הערות בהולנדית לגרסה זו — מוצגות באנגלית."
+    "noDutchFallback": "עדיין אין הערות בהולנדית לגרסה זו — מוצגות באנגלית.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "פתיחה",

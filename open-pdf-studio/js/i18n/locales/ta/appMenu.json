@@ -4,6 +4,8 @@
   "open": "திற",
   "save": "சேமி",
   "saveAs": "வேறு பெயரில் சேமி...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "அச்சிடு",
   "import": "இறக்குமதி",
   "export": "ஏற்றுமதி",
@@ -38,7 +40,8 @@
     "loading": "குறிப்புகள் ஏற்றப்படுகின்றன...",
     "error": "வெளியீட்டுக் குறிப்புகளை ஏற்ற முடியவில்லை",
     "empty": "புதிய வெளியீட்டுக் குறிப்புகள் இல்லை",
-    "noDutchFallback": "இந்த வெளியீட்டிற்கு இன்னும் டச்சுக் குறிப்புகள் இல்லை — ஆங்கிலம் காட்டப்படுகிறது."
+    "noDutchFallback": "இந்த வெளியீட்டிற்கு இன்னும் டச்சுக் குறிப்புகள் இல்லை — ஆங்கிலம் காட்டப்படுகிறது.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "திற",

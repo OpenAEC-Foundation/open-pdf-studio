@@ -4,6 +4,8 @@
   "open": "Открыть",
   "save": "Сохранить",
   "saveAs": "Сохранить как...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Печать",
   "import": "Импорт",
   "export": "Экспорт",
@@ -38,7 +40,8 @@
     "loading": "Загрузка примечаний...",
     "error": "Не удалось загрузить примечания к выпуску",
     "empty": "Нет новых примечаний к выпуску",
-    "noDutchFallback": "Для этого выпуска пока нет примечаний на нидерландском — показаны английские."
+    "noDutchFallback": "Для этого выпуска пока нет примечаний на нидерландском — показаны английские.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Открыть",

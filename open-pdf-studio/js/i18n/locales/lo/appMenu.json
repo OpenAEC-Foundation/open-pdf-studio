@@ -4,6 +4,8 @@
   "open": "ເປີດ",
   "save": "ບັນທຶກ",
   "saveAs": "ບັນທຶກເປັນ...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "ພິມ",
   "import": "ນຳເຂົ້າ",
   "export": "ສົ່ງອອກ",
@@ -38,7 +40,8 @@
     "loading": "ກຳລັງໂຫຼດຂໍ້ມູນ...",
     "error": "ບໍ່ສາມາດໂຫຼດລາຍລະອຽດການອັບເດດໄດ້",
     "empty": "ບໍ່ມີລາຍລະອຽດການອັບເດດໃໝ່",
-    "noDutchFallback": "ຍັງບໍ່ມີຂໍ້ມູນພາສາດັດຊ໌ສຳລັບເວີຊັນນີ້ — ສະແດງເປັນພາສາອັງກິດແທນ."
+    "noDutchFallback": "ຍັງບໍ່ມີຂໍ້ມູນພາສາດັດຊ໌ສຳລັບເວີຊັນນີ້ — ສະແດງເປັນພາສາອັງກິດແທນ.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "ເປີດ",

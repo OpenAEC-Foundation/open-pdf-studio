@@ -4,6 +4,8 @@
   "open": "Apri",
   "save": "Salva",
   "saveAs": "Salva con nome...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Stampa",
   "import": "Importa",
   "export": "Esporta",
@@ -38,7 +40,8 @@
     "loading": "Caricamento note...",
     "error": "Impossibile caricare le note di rilascio",
     "empty": "Nessuna nuova nota di rilascio",
-    "noDutchFallback": "Non ci sono ancora note in olandese per questa versione — vengono mostrate in inglese."
+    "noDutchFallback": "Non ci sono ancora note in olandese per questa versione — vengono mostrate in inglese.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Apri",

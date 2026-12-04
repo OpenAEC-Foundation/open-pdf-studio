@@ -9,14 +9,27 @@ app and are not available in the [browser version](https://open-pdf-studio.open-
 
 - **Text markup:** highlight, underline, strikethrough.
 - **Shapes:** rectangle, ellipse, polygon, cloud, cloud polyline, line, arrow, polyline.
+- **Curves:** polylines and polygons can have Bézier segments. Convert a straight
+  segment to a curve, bend it directly, or edit its nodes and control handles. The
+  spline tool draws a curved polyline that stays editable. Curves survive saving
+  and reopening.
+- **Revision clouds with a note:** after drawing a rectangular or freeform cloud,
+  click to place a text box on a leader; it stays attached when the cloud moves.
+  Text boxes and callouts can have a cloud border with an adjustable arc size.
+- **Callouts** with several arrows: Shift-click a bend to branch an arrow, or add
+  an independent one with the plus control. **Fit Box to Text** sizes a text box
+  to its text.
 - **Hatch fill patterns** for shape fills: cross-hatch, diagonal, dots and more.
 - **Freehand drawing:** pen tool with configurable colour, width and opacity.
 - **Text annotations:** text box, callout with leader line, sticky notes with popup editing.
 - **Stamps:** built-in stamps (Approved, Rejected, Draft, Confidential, Final and more)
   and dynamic stamps that fill in the date and the user.
+- **Hyperlinks:** create and edit links to a page, a place on a page or a web
+  address; page targets follow reordered, inserted and deleted pages.
 - **Images:** insert from a file, paste from the clipboard or drag and drop, with
   non-destructive cropping.
-- **Signatures:** draw multi-stroke signatures and keep them for reuse.
+- **Signatures:** draw multi-stroke signatures, or import a PNG or JPEG, and keep
+  them for reuse.
 - **Review status with history:** every status change (accepted, rejected,
   completed, ...) is kept with who set it and when, shown in the properties
   panel and saved as standard PDF status replies, one per step.
@@ -33,7 +46,13 @@ app and are not available in the [browser version](https://open-pdf-studio.open-
 ## Measurement
 
 - Distance, area, perimeter and angle measurement.
-- Scale calibration with mm, cm, m, inches, feet and points.
+- Scale calibration with mm, cm, m, inches, feet and points, by typing a scale or
+  by drawing a line along a dimension you know (Shift keeps it straight).
+- **Imperial units:** lengths in feet, inches and fractions in every length
+  input, scales shown as 1/8" = 1'-0", US ARCH A-E1 and ANSI A-E sheets, and
+  acres and hectares for areas. Metric is the default.
+- A scale per page, set from the thumbnails or detected from the scale text on
+  the sheet, optionally within a chosen region.
 - A drawing that carries its own measuring scale (a PDF viewport with a measure
   dictionary, as CAD plots and the DWG/DXF import write it) is measured to scale
   right away, without calibrating.
@@ -42,6 +61,21 @@ app and are not available in the [browser version](https://open-pdf-studio.open-
   to recalibrate.
 - Draggable dimension text and end points with live recalculation.
 - Object snapping to end points, midpoints, centres and edges, and angle snapping.
+
+## Floor plans and construction drawings
+
+- **Walls** with a thickness and location line; corners and T-junctions
+  join, and dimensions resolve at the measured points.
+- **Doors and windows hosted in their wall:** they move with the wall, and the
+  wall opening follows when you slide them along it. On sheets in feet and
+  inches you get US plan symbols with typed opening widths, a US wall thickness
+  list, and room areas in square feet.
+- **Structural drawing:** concrete beams with profiles, labels and mitred
+  junctions, parametric panel grids, round profiles, pile-plan symbols and
+  structural schematization symbols, with IFC categories.
+- **Drawing rules** per drawing type and scale (line weights, text heights).
+- **Drawing frames and title blocks** from your house style when you start a
+  new document.
 
 ## CAD drawings (DWG and DXF) — *desktop*
 
@@ -83,6 +117,9 @@ app and are not available in the [browser version](https://open-pdf-studio.open-
 - Make scanned pages searchable and selectable with an invisible text layer.
 - Current page or the whole document, with automatic language detection or a
   chosen language, optionally combined with English.
+- The OCR text is searchable straight after recognition and follows rotated
+  scans. Pages whose text layer has no readable letters are recognised too.
+- Extensions can add other OCR engines; the window has an Engine choice.
 - The Android build ships without OCR.
 
 ### OCR languages
@@ -124,6 +161,17 @@ recognize English** (for example Dutch + English).
   version" opens the document as it was when signed.
 - Reads PKCS#12 and validates against the system certificate store.
 
+## Review and approval
+
+- **Approval routing:** prepare a request for review, approval or signature,
+  give each recipient a role, preview and submit it, and follow the status per
+  recipient. The status is stored with the document, and a mail draft with the
+  recipients and message can be opened.
+- **Shared reviews:** several people mark up the same document from a shared
+  folder; markups appear live, files are written safely while others read them,
+  and failed publishing is reported and retried.
+- **XFDF by author:** exchange comments per author with other markup tools.
+
 ## PDF compare
 
 - Compare two PDF revisions in a compare tab, without leaving your workspace.
@@ -135,6 +183,8 @@ recognize English** (for example Dutch + English).
 - Manual alignment offset (dx, dy, rotation, scale) for drawings that shifted
   between revisions, and automatic alignment.
 - Page-pair navigation for multi-page documents.
+- Compare the text flow of two PDFs, and select several changes at once.
+- Recolour a drawing with a compare overlay.
 
 ## Symbol palettes
 
@@ -145,11 +195,18 @@ recognize English** (for example Dutch + English).
 - A symbol scale for placing, searchable and collapsible categories, groups to
   switch on or off.
 - Custom symbol groups saved with your preferences.
-- Dockable to either side of the canvas or floating.
+- Dockable to any edge of the window or floating, and resizable.
+- **Symbol search:** find every occurrence of a symbol on a drawing, exclude
+  regions such as legends and title blocks, and inspect the score of a match.
+- **Tool Sets:** keep your own sets of markups as tools, and build one from the
+  markups in an XFDF file.
 
 ## Quantities and counting
 
 - Count tool with named tally categories for counting objects on a drawing.
+- **New count** in one click, with its own colour and numbering; choose the
+  active count group, move markers between groups and see totals per group.
+- Save and load the quantities configuration as a file.
 - A live quantities schedule that adds up counts, lengths and areas, with
   grouping, sorting, filtering, subtotals and grand totals.
 - Configurable columns, formatting and table appearance.
@@ -177,7 +234,12 @@ recognize English** (for example Dutch + English).
 - **Straighten** a skewed scan by drawing a line along something that should be level.
 - **Shift page content** by dragging the preview or typing an offset in
   millimetres, for one page, all pages, or the odd or even pages from a chosen page.
-- Merge several PDFs into one.
+- Merge several PDFs into one, choosing the pages of each file; password-protected
+  sources can be unlocked.
+- **Resize Pages** with margins (a second set for even pages), optionally scaling
+  the content to fit.
+- Copy pages between documents from the thumbnails, and drop a PDF on the
+  thumbnails to insert it.
 - Page rotation (90, 180, 270 degrees).
 
 ## Watermarks, headers and footers
@@ -203,7 +265,9 @@ recognize English** (for example Dutch + English).
 - Print to scale (1:1 on the sheet), fit, shrink or a custom percentage, within
   the printable area.
 - A page perpendicular to the sheet is turned a quarter so that it fills the sheet.
-- Page range, odd or even pages, reverse order, copies and collation.
+- Page range, odd or even pages, the current view, reverse order, copies,
+  collation and duplex binding.
+- Print a selected region as vectors, at actual size across several sheets.
 - Print the document only, the markups only, or both; print as image.
 - Virtual printer installation on Windows.
 
@@ -250,7 +314,12 @@ recognize English** (for example Dutch + English).
 - View modes: single page, continuous, facing and book, and a split view with
   two panes.
 - Zoom: fit page, fit width, actual size, a custom percentage, and mouse-wheel
-  zoom around the cursor.
+  zoom around the cursor. The wheel scrolls or zooms as you choose, and Ctrl
+  always does the other; a touchpad pinch zooms. The Hand tool zooms with a
+  click or a dragged rectangle, and Space pans with any tool.
+- **View history:** previous and next view with Alt+Left, Alt+Right and the
+  buttons in the title bar; documents reopen at the view they were closed in.
+- Full screen as a presentation view (Ctrl+L or Alt+Enter).
 - PDF/A detection with read-only protection.
 - A left panel with thumbnails, bookmarks, annotations, attachments, signatures,
   layers, form fields, destinations, links and tags.
@@ -262,7 +331,15 @@ recognize English** (for example Dutch + English).
 
 ## Documents and workspace
 
-- Several PDFs in tabs.
+- Several PDFs in tabs; open the same document in more tabs.
+- **Tabs as windows** (desktop): drag a tab out into its own window or onto the
+  tab bar of another window, and copy markups between windows.
+- Split view with two documents side by side.
+- Named **workspaces** that save the panel layout; the window size and position
+  are restored.
+- Open files from SharePoint, OneDrive and network paths.
+- **File Explorer** verbs on Windows: combine selected PDFs or convert images to
+  PDF from the right-click menu.
 - Named sessions to save and restore a workspace.
 - Open a PDF from a URL.
 - Bookmarked folders for quick access, and recent files with pinning.
@@ -287,6 +364,14 @@ recognize English** (for example Dutch + English).
 
 - Up to 100 steps per document, covering annotations, page operations,
   watermarks and text edits.
+
+## Extensions — *desktop*
+
+- An Extensions window with Installed, Browse and Add custom tabs; extensions
+  come from an online catalogue over HTTPS, are checked with SHA-256, and
+  available updates are shown.
+- Extensions can add OCR engines, palettes that dock on any edge, and read or
+  add PDF links and selected annotations.
 
 ## Updates — *desktop*
 

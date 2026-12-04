@@ -41,3 +41,38 @@ export function lijnkleurUitAp(inhoud) {
   const voor = kleuren.filter((k) => k.plek < eerste.index);
   return (voor.length ? voor[voor.length - 1] : kleuren[0]).kleur;
 }
+
+// The fill colour an appearance stream paints its box with (#1348).
+//
+// A text box takes its background from /C. Some programs leave /C out and
+// only paint the background in the appearance; the box then came back
+// without its fill. This returns the non-stroking colour in effect at the
+// first FILLED RECTANGLE (`x y w h re` followed by f, F, f*, B, B*, b or b*).
+// Only a rectangle counts: arrowheads and other filled paths are not the box,
+// and neither is a thin bar (an underline drawn as a rectangle). The text
+// colour is set with the same operators, so a stream without such a
+// rectangle gives null.
+const VULKLEUR = new RegExp(`(?:${GETAL}\\s+${GETAL}\\s+${GETAL}\\s+${GETAL}\\s+(k|scn|sc)|${GETAL}\\s+${GETAL}\\s+${GETAL}\\s+(rg|scn|sc)|${GETAL}\\s+(g|scn|sc))(?![A-Za-z*])`, 'g');
+const GEVULD_VAK = new RegExp(`${GETAL}\\s+${GETAL}\\s+${GETAL}\\s+${GETAL}\\s+re\\s+(?:h\\s+)?(?:f\\*?|F|B\\*?|b\\*?)(?=\\s|$)`, 'g');
+/** Smallest side (points) of a rectangle that counts as the box. */
+const MIN_VAK_ZIJDE = 3;
+
+/**
+ * @param {string} inhoud  the decoded content stream
+ * @returns {string|null} `#rrggbb`, or null when the stream fills no box
+ */
+export function vulkleurUitAp(inhoud) {
+  if (typeof inhoud !== 'string' || !inhoud) return null;
+  let vak = null;
+  for (const m of inhoud.matchAll(GEVULD_VAK)) {
+    if (Math.min(Math.abs(Number(m[3])), Math.abs(Number(m[4]))) >= MIN_VAK_ZIJDE) { vak = m; break; }
+  }
+  if (!vak) return null;
+  let kleur = null;
+  for (const m of inhoud.matchAll(VULKLEUR)) {
+    if (m.index >= vak.index) break;
+    const delen = m[5] ? [m[1], m[2], m[3], m[4]] : m[9] ? [m[6], m[7], m[8]] : [m[10]];
+    kleur = naarHex(delen) || kleur;
+  }
+  return kleur;
+}

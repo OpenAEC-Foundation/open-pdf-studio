@@ -155,3 +155,16 @@ export function quadLangsTekst({ p0, p1, stappen, letters, lLok, hLok, q0, q1 })
   const punt = (s, d) => ({ x: p0.x + ux * s + nx * d, y: p0.y + uy * s + ny * d });
   return [punt(s0, -h / 2), punt(s1, -h / 2), punt(s0, h / 2), punt(s1, h / 2)];
 }
+
+/** De kleur van een markering als de voorkeuren er geen geven. */
+export const MARKEER_KLEUR = '#FFFF00';
+
+/**
+ * De kleur van een nieuwe tekstmarkering (#1348): de markeerkleur uit de
+ * voorkeuren (Voorkeuren > Annotaties, of de kleurkiezer bij Markeren), zoals
+ * een vlakmarkering die al gebruikte. Tekstmarkeringen waren altijd geel.
+ */
+export function markeerKleur(voorkeuren) {
+  const kleur = voorkeuren?.highlightColor;
+  return typeof kleur === 'string' && /^#[0-9a-f]{6}$/i.test(kleur) ? kleur : MARKEER_KLEUR;
+}

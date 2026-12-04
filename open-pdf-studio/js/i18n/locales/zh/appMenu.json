@@ -4,6 +4,8 @@
   "open": "打开",
   "save": "保存",
   "saveAs": "另存为...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "打印",
   "import": "导入",
   "export": "导出",
@@ -38,7 +40,8 @@
     "loading": "正在加载说明...",
     "error": "无法加载发行说明",
     "empty": "没有新的发行说明",
-    "noDutchFallback": "此版本暂无荷兰语说明，现显示英语版本。"
+    "noDutchFallback": "此版本暂无荷兰语说明，现显示英语版本。",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "打开",

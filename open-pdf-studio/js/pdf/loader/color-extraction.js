@@ -1,4 +1,4 @@
-import { lijnkleurUitAp } from './ap-lijnkleur.js';
+import { lijnkleurUitAp, vulkleurUitAp } from './ap-lijnkleur.js';
 import { isGeometricLineStyle } from '../../annotations/geometric-line-styles.js';
 import { parseEditorDom } from '../../text/editor-dom-parse.js';
 import { PDFName, PDFDict, PDFArray, PDFHexString, PDFString, PDFRef } from 'pdf-lib';
@@ -852,6 +852,13 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
         if (bbHart && bbHart.length >= 4) colors.bbHartlijn = bbHart;
         const bbRect = srArr('OPS_BbRect');
         if (bbRect && bbRect.length === 4) colors.bbRect = bbRect;
+      }
+
+      // Eigen booggrootte van een wolkrand (#1334).
+      const opsWolkBoogRaw = annotDict.get(PDFName.of('OPS_CloudArc'));
+      if (opsWolkBoogRaw) {
+        const wb = pdfNum(context.lookup(opsWolkBoogRaw) || opsWolkBoogRaw);
+        if (wb !== null && wb > 0) colors.opsCloudArc = wb;
       }
 
       const opsArRaw = annotDict.get(PDFName.of('OPS_ArcRadius'));
@@ -1868,6 +1875,13 @@ const result = {};
                   }
 
                   if (lijnkleur) colors.apStrokeColor = lijnkleur;
+                }
+
+                // Achtergrond die alleen in de appearance staat (#1348): een
+                // tekstvak zonder /C waarvan de appearance wel een vak vult.
+                if (!colors.cColor) {
+                  const vulkleur = vulkleurUitAp(content);
+                  if (vulkleur) colors.apFillColor = vulkleur;
                 }
               }
             }

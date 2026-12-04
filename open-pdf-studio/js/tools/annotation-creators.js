@@ -1,4 +1,5 @@
 import { huidigeSymboolSchaal } from '../symbols/symbol-scale-store.js';
+import { begrensBoog } from '../annotations/wolk-boog.js';
 import { withSymbolInsertFormat } from '../symbols/symbol-insert-format-store.js';
 import { schaalVakOmMidden } from '../symbols/symbol-scale.js';
 import { state, getActiveDocument } from '../core/state.js';
@@ -368,6 +369,7 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         ...b,
         ...randkleurenUitVoorkeur(prefs, 'cloud', 'cloud', getColorPickerValue()),
         lineWidth: prefs.cloudLineWidth || getLineWidthValue(),
+        ...(begrensBoog(prefs.cloudArcSize) ? { cloudArcSize: begrensBoog(prefs.cloudArcSize) } : {}),
         opacity: (prefs.cloudOpacity || 100) / 100,
         ...vulDekkingUitVoorkeur(prefs, 'cloud'),
       };

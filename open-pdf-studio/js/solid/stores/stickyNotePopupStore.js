@@ -1,6 +1,7 @@
 import { createStore, produce, unwrap } from 'solid-js/store';
 import { recordModify } from '../../core/undo-manager.js';
 import { cloneAnnotation } from '../../annotations/factory.js';
+import { notitieVeld, notitieVan } from '../../pdf/loader/annotatie-opmerking.js';
 
 // Store: array of open popup entries
 // Each entry: { annotationId, annotation, textSnapshot }
@@ -19,7 +20,7 @@ export function openStickyPopup(annotation) {
     list.push({
       annotationId: annotation.id,
       annotation,
-      textSnapshot: annotation.text || ''
+      textSnapshot: notitieVan(annotation)
     });
   }));
 }
@@ -32,9 +33,9 @@ export function closeStickyPopup(annotationId) {
   ann.popupOpen = false;
 
   // Record undo if text changed
-  if (ann.text !== entry.textSnapshot) {
+  if (notitieVan(ann) !== entry.textSnapshot) {
     const oldClone = cloneAnnotation(ann);
-    oldClone.text = entry.textSnapshot;
+    oldClone[notitieVeld(ann.type)] = entry.textSnapshot;
     recordModify(ann.id, oldClone, ann);
   }
 
@@ -47,7 +48,11 @@ export function closeStickyPopup(annotationId) {
 export function updatePopupText(annotationId, text) {
   const entry = popups.find(p => p.annotationId === annotationId);
   if (!entry) return;
-  entry.annotation.text = text;
+  // Het veld dat de saver bewaart (#1322): bij tekenobjecten `subject`.
+  const veld = notitieVeld(entry.annotation.type);
+  entry.annotation[veld] = text;
+  // Een oude notitie in `text` is nu vervangen door het bewaarde veld.
+  if (veld === 'subject' && entry.annotation.text) delete entry.annotation.text;
   entry.annotation.modifiedAt = new Date().toISOString();
 }
 

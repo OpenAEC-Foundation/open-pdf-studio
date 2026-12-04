@@ -4,6 +4,8 @@
   "open": "Buka",
   "save": "Simpan",
   "saveAs": "Simpan Sebagai...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Cetak",
   "import": "Import",
   "export": "Eksport",
@@ -38,7 +40,8 @@
     "loading": "Memuatkan nota...",
     "error": "Tidak dapat memuatkan nota keluaran",
     "empty": "Tiada nota keluaran baharu",
-    "noDutchFallback": "Belum ada nota bahasa Belanda untuk keluaran ini — memaparkan bahasa Inggeris."
+    "noDutchFallback": "Belum ada nota bahasa Belanda untuk keluaran ini — memaparkan bahasa Inggeris.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Buka",

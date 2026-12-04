@@ -241,3 +241,46 @@
   outline-offset: -1px;
 }
 .quick-save-shortcut { color: var(--theme-text-secondary, #666); white-space: nowrap; }
+
+/* The OpenAEC account: button in the title bar. */
+.account-titlebar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--theme-text-secondary, #666);
+  padding: 0 6px;
+  margin-inline-end: 8px;
+  align-self: stretch;
+  -webkit-app-region: no-drag;
+}
+
+.account-titlebar-btn:hover {
+  color: var(--theme-active, #0078d7);
+}
+
+.title-bar.dialogs-open .account-titlebar-btn {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.account-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 9px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--theme-active, #0078d7);
+}
+
+.account-avatar-empty {
+  color: var(--theme-text-secondary, #666);
+  background: none;
+  border: 1px solid var(--theme-border, #d4d4d4);
+}

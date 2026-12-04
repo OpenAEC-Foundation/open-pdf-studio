@@ -4,7 +4,7 @@
 
 # Open PDF Studio
 
-**A free, open-source PDF editor for people who work with drawings: markup, measuring to scale, revision compare and CAD import, on Windows, macOS, Linux, Android and in the browser.**
+**A free, open-source PDF editor for people who work with drawings: markup, measuring to scale, quantities, floor plans, review and approval, revision compare and CAD import, on Windows, macOS, Linux, Android and in the browser.**
 
 [![Release](https://img.shields.io/github/v/release/OpenAEC-Foundation/open-pdf-studio?label=release&color=D97706)](https://github.com/OpenAEC-Foundation/open-pdf-studio/releases/latest)
 [![CI](https://github.com/OpenAEC-Foundation/open-pdf-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/OpenAEC-Foundation/open-pdf-studio/actions/workflows/ci.yml)
@@ -18,7 +18,7 @@
 
 </div>
 
-Open PDF Studio is a PDF editor for architects, engineers, contractors and everyone else who reviews drawings and documents. You mark up, measure with the scale the drawing carries, compare revisions, place symbols, count quantities and organise pages, with no subscription, account or watermark.
+Open PDF Studio is a PDF editor for architects, engineers, contractors and everyone else who reviews drawings and documents. You mark up, measure with the scale the drawing carries, draw floor plans with walls, doors and windows, count quantities, review and approve with your team, compare revisions, place symbols and organise pages, with no subscription, account or watermark.
 
 It runs as a desktop app on Windows, macOS and Linux, as an Android app, and in your browser with nothing to install. The desktop app adds what needs your computer: printing, OCR, DWG and DXF import and export, digital signatures and a local AI connection (MCP).
 
@@ -45,22 +45,22 @@ How often the installers on the releases page were downloaded.
 <!-- download-stats:start -->
 | Platform | All releases | Latest release | Share |
 |---|---:|---:|---:|
-| Windows | 26,905 | 875 | 60.4% |
-| macOS | 3,483 | 83 | 7.8% |
-| Linux | 7,386 | 162 | 16.6% |
-| Android | 6,800 | 144 | 15.3% |
-| **Total** | **44,574** | **1,264** | **100%** |
+| Windows | 36,539 | 281 | 62.9% |
+| macOS | 4,329 | 23 | 7.4% |
+| Linux | 9,149 | 57 | 15.7% |
+| Android | 8,104 | 58 | 13.9% |
+| **Total** | **58,121** | **419** | **100%** |
 
 ```mermaid
 pie showData
     title Installer downloads by platform
-    "Windows" : 26905
-    "macOS" : 3483
-    "Linux" : 7386
-    "Android" : 6800
+    "Windows" : 36539
+    "macOS" : 4329
+    "Linux" : 9149
+    "Android" : 8104
 ```
 
-Counted on 2026-11-17 over 89 releases; the latest is v2026.47.0. Only installers count, not the updates an installed copy fetches. The Snap Store, Flathub and the web version are not in these numbers.
+Counted on 2026-12-03 over 103 releases; the latest is v2026.49.2. Only installers count, not the updates an installed copy fetches. The Snap Store, Flathub and the web version are not in these numbers.
 <!-- download-stats:end -->
 
 Update with `node open-pdf-studio/scripts/download-stats.mjs`.
@@ -73,6 +73,8 @@ Update with `node open-pdf-studio/scripts/download-stats.mjs`.
 
 - **Free and open.** LGPL-3.0-or-later. No licence fees, no account, no telemetry and no watermark ([PRIVACY.md](PRIVACY.md)).
 - **Made for drawings.** Clouds, callouts, hatches, stamps and symbol libraries, and printing to scale on sheets up to A0.
+- **Draw, not only mark up.** Walls with hosted doors and windows, structural members, curves with editable handles, metric or feet and inches.
+- **Review together.** Review statuses and status sets, approval and signature requests per recipient, and shared reviews where markups appear live.
 - **Measure to scale at once.** A drawing that carries its own scale, such as a CAD plot or an imported DWG, measures correctly without calibrating.
 - **See what changed.** Compare two revisions side by side or on top of each other, with a list of every change.
 - **CAD in and out.** Import DWG and DXF as a vector PDF with layers and a measuring scale, and export a page back to DXF or DWG (desktop).
@@ -95,8 +97,19 @@ The screenshots come from the browser version with demo PDFs that the script mak
 - **Measuring.** Distance, area, perimeter and angle, to the scale in the drawing or a scale you calibrate, with snapping to the drawing.
 - **Quantities.** Count objects by category and collect counts, lengths and areas in a schedule that you place on the page or export as CSV.
 - **Redaction.** Removes the text, images and vectors under the marked area from the file, not just from view.
+- **Floor plans and construction drawings.** Walls whose doors and windows move with them (with US symbols on sheets in feet and inches), concrete beams, panel grids, piles and structural symbols, title blocks from your house style.
+- **Curves.** Polylines and polygons with Bézier segments, an editable spline tool, and node and handle editing afterwards.
+- **Imperial and metric.** Lengths in feet, inches and fractions or in millimetres to metres, US ARCH and ANSI sheets, scales such as 1/8" = 1'-0", and calibration by drawing a line along a known dimension.
+- **Symbol search.** Find every occurrence of a symbol on a drawing, with regions to exclude and a score per match.
 
 The full list is in [docs/features.md](docs/features.md).
+
+## Review and approval
+
+- **Review statuses** with a full history per markup, own named status sets with colours, a status column, filters and an optional badge on the page.
+- **Approval and signatures.** Send a document for review, approval or signature, and follow the status per recipient; the status is stored with the document.
+- **Shared reviews.** Several people mark up the same document; their markups appear live, and comments can be exchanged per author as XFDF.
+- **Revision clouds with a note** on a leader that stays attached when you move the cloud, and cloud borders on text boxes and callouts.
 
 ## Documents and pages
 
@@ -104,14 +117,19 @@ The full list is in [docs/features.md](docs/features.md).
 - **Forms, bookmarks and attachments.** Fill and create form fields, edit bookmarks, manage attachments.
 - **Watermarks, headers and footers** with page numbers and dates.
 - **Search** in the page text and in annotations, with a result list per page.
+- **Tabs and windows.** Drag a tab out into its own window and back, open the same document twice, copy markups and pages between documents, and put two documents side by side in split view.
+- **Back where you were.** Documents reopen at the view they were closed in, Alt+Left and Alt+Right go to the previous and next view, and workspaces save your panel layout.
+- **Hyperlinks** to create and edit, with targets that follow reordered pages.
 - **Keyboard shortcuts** that you can change, including a preset with single-letter markup keys: [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md).
 
 ## Desktop features
 
 - **CAD.** DWG and DXF import with layers, viewports and a measuring scale, and export of a page to DXF or DWG.
 - **Printing** to scale on large sheets, with a live preview and *Save as PDF*.
-- **OCR** to make scans searchable.
+- **OCR** to make scans searchable, in more than 100 languages that you download when you need them, combined with English if you like.
 - **Digital signatures**: validation with the certificate chain, and signing.
+- **Extensions** from an online catalogue, checked with SHA-256, with update notices.
+- **File Explorer** (Windows): combine selected PDFs or convert images to PDF from the right-click menu.
 - **Managed installs** with `OPENAEC_BEHEERD=1` and a fixed start folder: [docs/managed-deployments.md](docs/managed-deployments.md).
 
 ## Interoperability
@@ -160,7 +178,7 @@ You stay in control. The server is on for a new installation and listens only on
 
 ## Testing and reliability
 
-- **798 unit test files** run with `npm run test:unit` on Windows, Linux and macOS in [CI](.github/workflows/ci.yml) for every pull request, plus 3 quality regression test files (`npm run test:quality`).
+- **985 unit test files** run with `npm run test:unit` on Windows, Linux and macOS in [CI](.github/workflows/ci.yml) for every pull request, plus 3 quality regression test files (`npm run test:quality`).
 - **CI builds the app on all three desktop platforms** and starts it: the AppImage on Debian 13, Fedora 44 and in OpenAEC Linux conditions, and the macOS app. It also tests the Python library, lints the Flatpak when it changes, and loads the hosted web bundle in headless Chromium under a strict content security policy.
 - **Pull requests that touch rendering** also run a render regression on a large-format drawing and keep the report ([render-regression.yml](.github/workflows/render-regression.yml)).
 - **Releases are checked before they are published.** The release workflow installs the signed Windows installer and checks every signature, starts the portable zip, verifies the macOS signature, notarization and start-up, and verifies the OpenPGP signatures of the Linux packages against the public key in the repository.
@@ -171,7 +189,6 @@ Count sources: unit test files are the non-comment lines of [`open-pdf-studio/sc
 
 ## Current limitations
 
-- **Linux packages up to 2026.44.8 render without the worker pool.** They lacked the `pdfium-worker` sidecar, so every page rendered in-process and large documents were slow ([#923](https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/923)). The fix is on `main` and ships with the next release.
 - **On some Linux systems the app can still crash while zooming.** The app now lowers the realtime limit and turns off GPU acceleration of the page canvas, the two known causes; the issue stays open until that is confirmed on affected systems ([#924](https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/924), workarounds in [docs/install-linux.md](docs/install-linux.md)).
 - **Android upgrade compatibility depends on the installed and incoming APKs.** Older installations signed with another key cannot accept a normal update. Before any unavoidable uninstall, export important PDFs and required app data outside app-specific storage and verify that the copies open; uninstalling removes app-specific data and settings. Keep the existing installation if export or verification fails. See the [Android migration guide](docs/install-android.md), including the outstanding save report and unverified migration steps. Compatible APK updates are installed manually; Android has no automatic in-app updater. The Android app has no OCR and renders with PDF.js.
 - **The browser version has no desktop features.** Printing, OCR, CAD import and export, compression, PDF/X, IFC export, document protection, extensions, updates, the MCP server and signature validation need the desktop app.
@@ -201,17 +218,17 @@ Lines of code in this repository, counted over the tracked files. Bundled third-
 <!-- code-stats:start -->
 | Language | Source lines | Test lines | Total | Share |
 |---|---:|---:|---:|---:|
-| JavaScript / TypeScript | 316,143 | 136,426 | 452,569 | 80.7% |
-| Rust | 104,402 | 3,879 | 108,281 | 19.3% |
-| **Total** | **420,545** | **140,305** | **560,850** | **100%** |
+| JavaScript / TypeScript | 340,938 | 155,816 | 496,754 | 81.7% |
+| Rust | 107,467 | 3,882 | 111,349 | 18.3% |
+| **Total** | **448,405** | **159,698** | **608,103** | **100%** |
 
 ```mermaid
 pie showData
     title Lines of code by language
-    "JavaScript / TypeScript (source)" : 316143
-    "JavaScript / TypeScript (tests)" : 136426
-    "Rust (source)" : 104402
-    "Rust (tests)" : 3879
+    "JavaScript / TypeScript (source)" : 340938
+    "JavaScript / TypeScript (tests)" : 155816
+    "Rust (source)" : 107467
+    "Rust (tests)" : 3882
 ```
 <!-- code-stats:end -->
 

@@ -73,9 +73,11 @@ for (const [engine, draw] of [['canvas', canvasLines], ['PDF', pdfLines]]) {
     test(`${engine} earth blocks: alternating orientation in every row (${width}x${height}, ${scale})`, () => {
       const lines = draw('grond-blokjes', scale, width, height);
       for (let row = -2; row < 3; row++) for (let col = -2; col < 3; col++) {
-        const vertical = (row + col) % 2 === 0;
-        assert.equal(inkAt(lines, (col * 6 + 2) * scale, (row * 6 + 1) * scale), vertical, `vertical ${col},${row}`);
-        assert.equal(inkAt(lines, (col * 6 + 1) * scale, (row * 6 + 2) * scale), !vertical, `horizontal ${col},${row}`);
+        // Blocks of 12 (#1329). A block holds horizontal lines at 0, 4.5 and
+        // 9 above its lower edge, or vertical lines at 1.5, 6 and 10.5.
+        const horizontal = Math.abs(row + col) % 2 === 0;
+        assert.equal(inkAt(lines, (col * 12 + 3.75) * scale, (row * 12) * scale), horizontal, `horizontal ${col},${row}`);
+        assert.equal(inkAt(lines, (col * 12 + 1.5) * scale, (row * 12 - 6.75) * scale), !horizontal, `vertical ${col},${row}`);
       }
     });
   }

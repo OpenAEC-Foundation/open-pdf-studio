@@ -112,3 +112,17 @@ test('quadLangsTekst: zonder richting geen quad', () => {
   assert.equal(quadLangsTekst({ p0: p, p1: p, stappen: 3, letters: 4, lLok: 40, hLok: 10, q0: p, q1: p }), null);
   assert.equal(quadLangsTekst({ p0: p, p1: { x: 5, y: 1 }, stappen: 0, letters: 1, lLok: 40, hLok: 10, q0: p, q1: p }), null);
 });
+
+// A text highlight takes the highlight colour of the preferences (#1348).
+test('a text highlight uses the preferred highlight colour, yellow without one', async () => {
+  const { markeerKleur, MARKEER_KLEUR } = await import('./tekst-markeren.js');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(markeerKleur({ highlightColor: '#00ff00' }), '#00ff00');
+  assert.equal(markeerKleur({}), MARKEER_KLEUR);
+  assert.equal(markeerKleur(undefined), '#FFFF00');
+  assert.equal(markeerKleur({ highlightColor: 'rgba(0,0,0,0)' }), '#FFFF00', 'only a plain colour');
+  for (const pad of ['./text-selection.js', '../solid/components/ContextMenu.jsx']) {
+    const bron = readFileSync(new URL(pad, import.meta.url), 'utf8');
+    assert.match(bron, /createTextMarkupAnnotation\('textHighlight', markeerKleur\(state\.preferences\)/, pad);
+  }
+});

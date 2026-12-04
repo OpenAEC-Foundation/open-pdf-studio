@@ -7273,3 +7273,117 @@ select.ste-field { padding: 2px 4px; cursor: pointer; }
 .coord-origin-values { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
 .coord-origin-values > span { flex: 1 0 100%; }
 .coord-origin-values input { width: 90px; }
+
+/* "Don't show this again" in a message (#1317). */
+.message-dialog-dont-show {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--theme-text-secondary);
+  user-select: none;
+}
+
+.message-dialog-dont-show input {
+  margin: 0;
+}
+
+/* The OpenAEC account window. */
+.account-dialog {
+  width: 420px;
+}
+
+.account-content {
+  padding: 14px 16px 6px;
+  font-size: 12px;
+}
+
+.account-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.account-avatar-large {
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+  flex: none;
+}
+
+.account-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--theme-text, #1e1e1e);
+}
+
+.account-email,
+.account-muted {
+  color: var(--theme-text-secondary, #666);
+}
+
+.account-text {
+  margin: 6px 0 10px;
+  line-height: 1.45;
+}
+
+.account-section-label {
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+
+.account-environments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--theme-border, #d4d4d4);
+}
+
+.account-environment {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 5px 8px;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+}
+
+.account-environment:hover {
+  background: var(--theme-hover, #e5f1fb);
+}
+
+.account-environment-kind {
+  color: var(--theme-text-secondary, #666);
+}
+
+.account-error {
+  margin: 8px 0;
+  padding: 6px 8px;
+  color: #a4262c;
+  border: 1px solid #a4262c;
+}
+
+.account-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--theme-active, #0078d7);
+  text-decoration: underline;
+}
+
+.account-waiting {
+  padding: 8px 0 12px;
+}
+
+.account-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}

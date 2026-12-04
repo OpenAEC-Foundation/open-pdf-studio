@@ -1,4 +1,7 @@
 import { createSignal, onMount, onCleanup } from 'solid-js';
+import { weergaveKnoppen, vorigeWeergave, volgendeWeergave } from '../../pdf/weergave-geschiedenis.js';
+import { sneltoetsVoor } from '../stores/keybindingStore.js';
+import AccountButton from './account/AccountButton.jsx';
 import { appVersion } from '../../core/app-version.js';
 import { state } from '../../core/state.js';
 import { useTranslation } from '../../i18n/useTranslation.js';
@@ -24,6 +27,8 @@ async function handleClose() {
   await meldSchoonAfsluiten();
   closeWindow();
 }
+
+const metToetsTitel = (label, id) => { const k = sneltoetsVoor(id); return k ? `${label} (${k})` : label; };
 
 export default function TitleBar() {
   const { t: tCommon } = useTranslation('common');
@@ -136,13 +141,15 @@ export default function TitleBar() {
 
           <div class="quick-access-separator"></div>
 
-          <button class="quick-access-btn" title={tCommon('previousView')} disabled>
+          <button class="quick-access-btn" id="previous-view" title={metToetsTitel(tCommon('previousView'), 'view.previousView')}
+            disabled={!weergaveKnoppen().terug} onClick={() => vorigeWeergave()}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M10 3L5 8l5 5"/>
             </svg>
           </button>
 
-          <button class="quick-access-btn" title={tCommon('nextView')} disabled>
+          <button class="quick-access-btn" id="next-view" title={metToetsTitel(tCommon('nextView'), 'view.nextView')}
+            disabled={!weergaveKnoppen().vooruit} onClick={() => volgendeWeergave()}>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 3l5 5-5 5"/>
             </svg>
@@ -157,6 +164,8 @@ export default function TitleBar() {
       </div>
 
       <div class="window-controls">
+        {/* The OpenAEC account, the same in every OpenAEC tool. */}
+        <AccountButton />
         <button
           id="send-feedback"
           class="send-feedback-btn"

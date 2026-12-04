@@ -249,6 +249,14 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-right-button-pan-browser.mjs
 
+      - name: Test polyline angle snap, read-only notice and status bar full screen (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-round-notes-snap-browser.mjs
+
+      - name: Test status bar zoom buttons and the mouse wheel setting (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-round31-browser.mjs
+
       - name: Text highlight blending regression
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-highlight-blending-browser.mjs

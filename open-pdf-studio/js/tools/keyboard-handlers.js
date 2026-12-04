@@ -805,6 +805,13 @@ async function voerStandaardToetsUit(e) {
       redraw();
     }
   }
+  // Vorige / volgende weergave (#1326): Alt+pijl, vóór het verschuiven met de pijlen.
+  else if (e.altKey && !ctrl && !shift && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+      && aan(e, e.key === 'ArrowLeft' ? 'view.previousView' : 'view.nextView', e.key === 'ArrowLeft' ? 'Alt+ArrowLeft' : 'Alt+ArrowRight')) {
+    e.preventDefault();
+    const vorige = e.key === 'ArrowLeft';
+    import('../pdf/weergave-geschiedenis.js').then((m) => (vorige ? m.vorigeWeergave() : m.volgendeWeergave()));
+  }
   // Arrow keys: nudge selected annotations (skip when Ctrl held)
   else if (!ctrl && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
     const voorBesturing = pijlVoorBesturing(e);

@@ -4,6 +4,8 @@
   "open": "열기",
   "save": "저장",
   "saveAs": "다른 이름으로 저장...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "인쇄",
   "import": "가져오기",
   "export": "내보내기",
@@ -38,7 +40,8 @@
     "loading": "노트 불러오는 중...",
     "error": "릴리스 노트를 불러올 수 없습니다",
     "empty": "새 릴리스 노트가 없습니다",
-    "noDutchFallback": "이 릴리스에는 아직 네덜란드어 노트가 없어 영어로 표시합니다."
+    "noDutchFallback": "이 릴리스에는 아직 네덜란드어 노트가 없어 영어로 표시합니다.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "열기",

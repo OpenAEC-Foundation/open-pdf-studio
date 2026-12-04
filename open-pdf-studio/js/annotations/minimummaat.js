@@ -168,6 +168,8 @@ const _ONDER = { bl: true, br: true, b: true };
  * @param {boolean} [opties.vasteVerhouding]
  * @param {number} [opties.verhouding]  breedte/hoogte; onbruikbaar -> vrij schalen
  * @param {number} [opties.rotatie]  graden; de vorm draait om zijn midden
+ * @param {boolean} [opties.vanuitMidden]  het midden blijft staan in plaats van
+ *   het punt tegenover de greep (#1323): beide kanten bewegen even ver
  * @returns {{x:number,y:number,width:number,height:number}}
  */
 export function schaalRechthoekMetGreep(orig, greep, deltaX, deltaY, opties = {}) {
@@ -186,6 +188,10 @@ export function schaalRechthoekMetGreep(orig, greep, deltaX, deltaY, opties = {}
     const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
     dx = lx; dy = ly;
   }
+
+  // Vanuit het midden: de tegenoverliggende kant beweegt even ver mee.
+  const vanuitMidden = !!opties.vanuitMidden;
+  if (vanuitMidden) { dx *= 2; dy *= 2; }
 
   // Een eigen ondergrens houdt de vorm erboven, maar duwt een vorm die al
   // kleiner is (ingetypt, geladen) niet omhoog: die kan alleen niet verder
@@ -221,6 +227,15 @@ export function schaalRechthoekMetGreep(orig, greep, deltaX, deltaY, opties = {}
     else if (stuurtOnder) hoogte = o.height + dy;
     if (stuurtLinks || stuurtRechts) breedte = klemMaat(breedte, minB);
     if (stuurtBoven || stuurtOnder) hoogte = klemMaat(hoogte, minH);
+  }
+
+  // Vanuit het midden: het midden blijft staan, op de pagina ook bij een
+  // gedraaide vorm (die draait om dat midden).
+  if (vanuitMidden) {
+    return {
+      x: o.x + (o.width - breedte) / 2, y: o.y + (o.height - hoogte) / 2,
+      width: breedte, height: hoogte,
+    };
   }
 
   // Positie uit het vaste punt, NA de klem.

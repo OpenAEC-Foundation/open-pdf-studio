@@ -4,6 +4,8 @@
   "open": "Mở",
   "save": "Lưu",
   "saveAs": "Lưu thành...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "In",
   "import": "Nhập",
   "export": "Xuất",
@@ -38,7 +40,8 @@
     "loading": "Đang tải ghi chú...",
     "error": "Không thể tải ghi chú phát hành",
     "empty": "Không có ghi chú phát hành mới",
-    "noDutchFallback": "Bản phát hành này chưa có ghi chú tiếng Hà Lan — đang hiển thị tiếng Anh."
+    "noDutchFallback": "Bản phát hành này chưa có ghi chú tiếng Hà Lan — đang hiển thị tiếng Anh.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Mở",

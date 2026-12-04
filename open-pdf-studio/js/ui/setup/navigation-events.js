@@ -1,4 +1,6 @@
 import { wheelZoomDelta } from '../../core/wheel-zoom.js';
+import { wielZoomtBij, volgCtrlToets } from './wiel-beleid.js';
+import { paginaMaat } from '../../pdf/weergave-ruimte.js';
 import { state, getActiveDocument } from '../../core/state.js';
 import { goToPage } from '../../pdf/renderer.js';
 import { viewport, zoomStepAtPoint, suppressNextFit, wielPanViewport, stopPanMomentum, schermPaginaMaat } from '../../pdf/pdf-viewport.js';
@@ -73,6 +75,7 @@ let _contZoomAnchor = { anchorY: null, anchorX: null };
 let _contZoomRaf = 0;
 
 export function setupWheelZoom() {
+  volgCtrlToets();
   document.querySelector('.main-view')?.addEventListener('wheel', async (e) => {
     // Compare is nested inside the main container but owns all wheel input,
     // including zoom, Shift-scroll and page navigation (#1180).
@@ -86,9 +89,9 @@ export function setupWheelZoom() {
     // select, polygon, etc.). Previously the wheel was delegated to the
     // tool first; if any tool's onWheel preventDefault'd (even by accident
     // mid-arc/polyline construction), ctrl+wheel zoom silently broke.
-    // When the wheelZoomWithoutCtrl voorkeur aan staat, zoomt een gewoon
-    // wielrol ook (Ctrl+wiel blijft altijd werken).
-    if (e.ctrlKey || e.metaKey || state.preferences.wheelZoomWithoutCtrl) {
+    // Scrollen of zoomen volgt de voorkeur Muiswiel (wiel-beleid.js): Ctrl
+    // doet altijd het omgekeerde van het gewone wiel, een knijpgebaar zoomt.
+    if (wielZoomtBij(e, state.preferences, paginaMaat(activeDoc.currentPage, activeDoc))) {
       e.preventDefault();
       const zoomDelta = wheelZoomDelta(e.deltaY, state.preferences);
       if (zoomDelta === 0) return;

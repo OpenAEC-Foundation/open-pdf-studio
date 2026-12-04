@@ -4,6 +4,8 @@
   "open": "開く",
   "save": "保存",
   "saveAs": "名前を付けて保存...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "印刷",
   "import": "インポート",
   "export": "エクスポート",
@@ -38,7 +40,8 @@
     "loading": "ノートを読み込み中...",
     "error": "リリースノートを読み込めませんでした",
     "empty": "新しいリリースノートはありません",
-    "noDutchFallback": "このリリースにはまだオランダ語のノートがありません。英語で表示しています。"
+    "noDutchFallback": "このリリースにはまだオランダ語のノートがありません。英語で表示しています。",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "開く",

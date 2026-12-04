@@ -1,3 +1,4 @@
+import { wielModus, wielVoorkeuren } from '../../../ui/setup/wiel-beleid.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 
 export default function BehaviorTab(props) {
@@ -190,15 +191,36 @@ export default function BehaviorTab(props) {
             <span>{t('behavior.confirmBeforeDeleting')}</span>
           </label>
         </div>
+        <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
+            <input type="checkbox" id="pref-corner-keeps-ratio" checked={p.cornerHandlesKeepRatio[0]()} onChange={e => p.cornerHandlesKeepRatio[1](e.target.checked)} />
+            <span>{t('behavior.cornerHandlesKeepRatio')}</span>
+          </label>
+        </div>
+        <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
+            <input type="checkbox" id="pref-show-read-only-notice" checked={p.showReadOnlyNotice[0]()} onChange={e => p.showReadOnlyNotice[1](e.target.checked)} />
+            <span>{t('behavior.showReadOnlyNotice')}</span>
+          </label>
+        </div>
       </fieldset>
 
       <fieldset class="pref-fieldset">
         <legend>{t('behavior.navigation') || 'Navigatie'}</legend>
-        <div class="pref-row pref-checkbox-row">
-          <label class="pref-checkbox-label">
-            <input type="checkbox" checked={p.wheelZoomWithoutCtrl[0]()} onChange={e => p.wheelZoomWithoutCtrl[1](e.target.checked)} />
-            <span>{t('behavior.wheelZoomWithoutCtrl') || 'Zoomen met muiswiel (zonder Ctrl)'}</span>
-          </label>
+        {/* Muiswiel (#1313, #1337, #1338): Ctrl doet altijd het omgekeerde. */}
+        <div class="pref-row">
+          <label for="pref-wheel-mode">{t('behavior.wheelMode')}</label>
+          <select id="pref-wheel-mode"
+            value={wielModus({ wheelAutoZoom: p.wheelAutoZoom[0](), wheelZoomWithoutCtrl: p.wheelZoomWithoutCtrl[0]() })}
+            onChange={e => {
+              const v = wielVoorkeuren(e.target.value);
+              p.wheelAutoZoom[1](v.wheelAutoZoom);
+              p.wheelZoomWithoutCtrl[1](v.wheelZoomWithoutCtrl);
+            }}>
+            <option value="scroll">{t('behavior.wheelModeScroll')}</option>
+            <option value="zoom">{t('behavior.wheelModeZoom')}</option>
+            <option value="auto">{t('behavior.wheelModeAuto')}</option>
+          </select>
         </div>
         <div class="pref-row pref-checkbox-row">
           <label class="pref-checkbox-label">

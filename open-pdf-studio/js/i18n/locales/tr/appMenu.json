@@ -4,6 +4,8 @@
   "open": "Aç",
   "save": "Kaydet",
   "saveAs": "Farklı Kaydet...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Yazdır",
   "import": "İçe Aktar",
   "export": "Dışa Aktar",
@@ -38,7 +40,8 @@
     "loading": "Notlar yükleniyor...",
     "error": "Sürüm notları yüklenemedi",
     "empty": "Yeni sürüm notu yok",
-    "noDutchFallback": "Bu sürüm için henüz Felemenkçe not yok — İngilizcesi gösteriliyor."
+    "noDutchFallback": "Bu sürüm için henüz Felemenkçe not yok — İngilizcesi gösteriliyor.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Aç",

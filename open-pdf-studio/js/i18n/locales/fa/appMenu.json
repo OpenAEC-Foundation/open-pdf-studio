@@ -4,6 +4,8 @@
   "open": "باز کردن",
   "save": "ذخیره",
   "saveAs": "ذخیره به عنوان...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "چاپ",
   "import": "درون‌ریزی",
   "export": "صدور",
@@ -38,7 +40,8 @@
     "loading": "در حال بارگذاری یادداشت‌ها...",
     "error": "بارگذاری یادداشت‌های انتشار ممکن نشد",
     "empty": "یادداشت انتشار جدیدی وجود ندارد",
-    "noDutchFallback": "هنوز یادداشت هلندی برای این انتشار وجود ندارد — نسخه انگلیسی نمایش داده می‌شود."
+    "noDutchFallback": "هنوز یادداشت هلندی برای این انتشار وجود ندارد — نسخه انگلیسی نمایش داده می‌شود.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "باز کردن",

@@ -4,6 +4,8 @@
   "open": "Öffnen",
   "save": "Speichern",
   "saveAs": "Speichern unter...",
+  "saveSuperCloud": "In der SuperCloud speichern",
+  "comingSoon": "Demnächst",
   "print": "Drucken",
   "import": "Importieren",
   "export": "Exportieren",
@@ -38,7 +40,8 @@
     "loading": "Hinweise werden geladen...",
     "error": "Versionshinweise konnten nicht geladen werden",
     "empty": "Keine neuen Versionshinweise",
-    "noDutchFallback": "Für diese Version gibt es noch keine niederländischen Hinweise — Englisch wird angezeigt."
+    "noDutchFallback": "Für diese Version gibt es noch keine niederländischen Hinweise — Englisch wird angezeigt.",
+    "noNotes": "Für diese Version wurden keine Versionshinweise veröffentlicht."
   },
   "openPanel": {
     "title": "Öffnen",

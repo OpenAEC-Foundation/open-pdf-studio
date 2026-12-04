@@ -76,6 +76,7 @@ export interface Preferences {
   textboxBorderStyle: string;
   textboxOpacity: number;
   textboxFontSize: number;
+  textboxAutoFit: boolean;
   textboxFontFamily?: string;
   textboxTextColor?: string;
   textboxFontBold?: boolean;
@@ -162,6 +163,7 @@ export interface Preferences {
   cloudFillNone: boolean;
   cloudStrokeColor: string;
   cloudLineWidth: number;
+  cloudArcSize: number;
   cloudBorderStyle: string;
   cloudOpacity: number;
 
@@ -250,7 +252,10 @@ export interface Preferences {
   // Behavior
   autoSelectAfterCreate: boolean;
   confirmBeforeDelete: boolean;
+  cornerHandlesKeepRatio: boolean;
+  showReadOnlyNotice: boolean;
   wheelZoomWithoutCtrl: boolean;
+  wheelAutoZoom: boolean;
   reverseWheelZoom: boolean;
   middleDoubleClickFit: boolean;
   /** Slepen met de rechtermuisknop: alleen het snelmenu, of het blad verschuiven (#1241). */

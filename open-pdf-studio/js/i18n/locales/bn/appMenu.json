@@ -4,6 +4,8 @@
   "open": "খুলুন",
   "save": "সংরক্ষণ",
   "saveAs": "এভাবে সংরক্ষণ করুন...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "মুদ্রণ",
   "import": "আমদানি",
   "export": "রপ্তানি",
@@ -38,7 +40,8 @@
     "loading": "নোট লোড হচ্ছে...",
     "error": "রিলিজ নোট লোড করা যায়নি",
     "empty": "কোনো নতুন রিলিজ নোট নেই",
-    "noDutchFallback": "এই রিলিজের জন্য এখনও ডাচ নোট নেই — ইংরেজি দেখানো হচ্ছে।"
+    "noDutchFallback": "এই রিলিজের জন্য এখনও ডাচ নোট নেই — ইংরেজি দেখানো হচ্ছে।",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "খুলুন",

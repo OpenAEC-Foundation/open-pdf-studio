@@ -4,6 +4,8 @@
   "open": "Öppna",
   "save": "Spara",
   "saveAs": "Spara som...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Skriv ut",
   "import": "Importera",
   "export": "Exportera",
@@ -38,7 +40,8 @@
     "loading": "Läser in anteckningar...",
     "error": "Det gick inte att läsa in versionsanteckningarna",
     "empty": "Inga nya versionsanteckningar",
-    "noDutchFallback": "Det finns ännu inga nederländska anteckningar för den här versionen — visar engelska."
+    "noDutchFallback": "Det finns ännu inga nederländska anteckningar för den här versionen — visar engelska.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Öppna",

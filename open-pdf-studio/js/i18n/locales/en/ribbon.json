@@ -228,7 +228,7 @@
     "readerModeSaveFailed": "Reader Mode could not save its setting for this PDF. The folder may be read-only.",
     "splitGroup": "Split",
     "split": "Split",
-    "splitTitle": "Split the view into two panes on the same document",
+    "splitTitle": "Split the view into two panes: the same document twice, or another open document from the menu",
     "splitOptions": "Split options",
     "splitVertical": "Split Vertical",
     "splitHorizontal": "Split Horizontal",

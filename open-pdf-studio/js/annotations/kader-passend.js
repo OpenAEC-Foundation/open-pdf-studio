@@ -34,6 +34,15 @@ export const BREEDTE_SPELING_PT = 0.5;
 
 const omhoog = (n) => Math.ceil(n * 100 - 1e-6) / 100;
 
+/**
+ * Past het kader zich na het typen vanzelf aan zijn tekst aan (#1328)? Alleen
+ * met de voorkeur aan (standaard uit), voor een tekstvak of aanhaalvak dat
+ * bewerkt mag worden.
+ */
+export function pastAutomatisch(voorkeuren, ann) {
+  return voorkeuren?.textboxAutoFit === true && heeftTekstkader(ann) && !ann.locked;
+}
+
 /** Heeft deze annotatie een tekstkader dat passend gemaakt kan worden? */
 export function heeftTekstkader(ann) {
   return !!ann && KADER_SOORTEN.includes(ann.type);

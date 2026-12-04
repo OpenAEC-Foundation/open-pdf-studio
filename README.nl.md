@@ -45,22 +45,22 @@ Hoe vaak de installatiebestanden op de releasepagina zijn gedownload.
 <!-- download-stats:start -->
 | Platform | Alle releases | Laatste release | Aandeel |
 |---|---:|---:|---:|
-| Windows | 26.905 | 875 | 60,4% |
-| macOS | 3.483 | 83 | 7,8% |
-| Linux | 7.386 | 162 | 16,6% |
-| Android | 6.800 | 144 | 15,3% |
-| **Totaal** | **44.574** | **1.264** | **100%** |
+| Windows | 36.539 | 281 | 62,9% |
+| macOS | 4.329 | 23 | 7,4% |
+| Linux | 9.149 | 57 | 15,7% |
+| Android | 8.104 | 58 | 13,9% |
+| **Totaal** | **58.121** | **419** | **100%** |
 
 ```mermaid
 pie showData
     title Downloads van installatiebestanden per platform
-    "Windows" : 26905
-    "macOS" : 3483
-    "Linux" : 7386
-    "Android" : 6800
+    "Windows" : 36539
+    "macOS" : 4329
+    "Linux" : 9149
+    "Android" : 8104
 ```
 
-Geteld op 2026-11-17 over 89 releases; de laatste is v2026.47.0. Alleen installatiebestanden tellen, niet de updates die een geïnstalleerde kopie ophaalt. De Snap Store, Flathub en de webversie zitten niet in deze cijfers.
+Geteld op 2026-12-03 over 103 releases; de laatste is v2026.49.2. Alleen installatiebestanden tellen, niet de updates die een geïnstalleerde kopie ophaalt. De Snap Store, Flathub en de webversie zitten niet in deze cijfers.
 <!-- download-stats:end -->
 
 Bijwerken met `node open-pdf-studio/scripts/download-stats.mjs`.
@@ -73,6 +73,8 @@ Bijwerken met `node open-pdf-studio/scripts/download-stats.mjs`.
 
 - **Gratis en open.** LGPL-3.0-or-later. Geen licentiekosten, geen account, geen telemetrie en geen watermerk ([PRIVACY.md](PRIVACY.md)).
 - **Gemaakt voor tekeningen.** Wolken, tekstballonnen, arceringen, stempels en symboolbibliotheken, en afdrukken op schaal op bladen tot A0.
+- **Tekenen, niet alleen markeren.** Wanden met deuren en kozijnen die meegaan, constructie-elementen, krommen met bewerkbare handvatten, metrisch of in feet en inches.
+- **Samen beoordelen.** Beoordelingsstatussen en statussets, goedkeurings- en ondertekenverzoeken per ontvanger, en gedeelde reviews waarin markeringen live verschijnen.
 - **Meteen op schaal meten.** Een tekening die haar eigen schaal meedraagt, zoals een CAD-plot of een ingelezen DWG, meet je zonder te kalibreren.
 - **Zie wat er veranderde.** Vergelijk twee revisies naast of over elkaar, met een lijst van elke wijziging.
 - **CAD erin en eruit.** Lees DWG en DXF in als vector-PDF met lagen en meetschaal, en exporteer een pagina terug naar DXF of DWG (desktop).
@@ -95,8 +97,19 @@ De schermafbeeldingen zijn in het Engels. Ze komen uit de browserversie, met dem
 - **Meten.** Afstand, oppervlakte, omtrek en hoek, op de schaal in de tekening of een schaal die je kalibreert, met snappen op de tekening.
 - **Hoeveelheden.** Tel objecten per categorie en verzamel aantallen, lengtes en oppervlakten in een staat die je op de pagina plaatst of als CSV exporteert.
 - **Weglakken.** Verwijdert de tekst, afbeeldingen en vectoren onder het gemarkeerde vlak uit het bestand, niet alleen uit beeld.
+- **Plattegronden en bouwtekeningen.** Wanden waarvan deuren en kozijnen meebewegen (met Amerikaanse symbolen op bladen in feet en inches), betonbalken, paneelrasters, palen en constructiesymbolen, en tekeningkaders in je eigen huisstijl.
+- **Krommen.** Polylijnen en veelhoeken met Bézier-segmenten, een bewerkbaar splinegereedschap, en punten en handvatten die je achteraf bewerkt.
+- **Imperiaal en metrisch.** Lengtes in feet, inches en breuken of in millimeters tot meters, US ARCH- en ANSI-bladen, schalen als 1/8" = 1'-0", en kalibreren door een lijn langs een bekende maat te trekken.
+- **Symbolen zoeken.** Vind elk voorkomen van een symbool op een tekening, met uit te sluiten gebieden en een score per treffer.
 
 De volledige lijst staat in [docs/features.md](docs/features.md) (Engels).
+
+## Beoordelen en goedkeuren
+
+- **Beoordelingsstatussen** met de volledige geschiedenis per markering, eigen statussets met kleuren, een statuskolom, filters en een optioneel label op de pagina.
+- **Goedkeuren en ondertekenen.** Stuur een document ter beoordeling, goedkeuring of ondertekening, en volg de status per ontvanger; de status wordt in het document bewaard.
+- **Gedeelde reviews.** Meerdere mensen markeren hetzelfde document; hun markeringen verschijnen live, en opmerkingen gaan per auteur over als XFDF.
+- **Revisiewolken met een notitie** aan een verwijslijn die blijft vastzitten als je de wolk verplaatst, en wolkranden om tekstvakken en tekstballonnen.
 
 ## Documenten en pagina's
 
@@ -104,14 +117,19 @@ De volledige lijst staat in [docs/features.md](docs/features.md) (Engels).
 - **Formulieren, bladwijzers en bijlagen.** Formuliervelden invullen en maken, bladwijzers bewerken, bijlagen beheren.
 - **Watermerken, kop- en voetteksten** met paginanummers en datums.
 - **Zoeken** in de paginatekst en in markeringen, met een resultatenlijst per pagina.
+- **Tabbladen en vensters.** Sleep een tabblad naar een eigen venster en weer terug, open hetzelfde document twee keer, kopieer markeringen en pagina's tussen documenten, en zet twee documenten naast elkaar.
+- **Terug waar je was.** Documenten openen in de weergave waarin je ze sloot, Alt+Links en Alt+Rechts gaan naar de vorige en volgende weergave, en werkruimtes bewaren je indeling van de panelen.
+- **Hyperlinks** maken en bewerken, met doelen die meegaan als pagina's verschuiven.
 - **Sneltoetsen** die je kunt aanpassen, met een voorinstelling met markeertoetsen van één letter: [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md) (Engels).
 
 ## Functies op de desktop
 
 - **CAD.** DWG- en DXF-import met lagen, viewports en meetschaal, en export van een pagina naar DXF of DWG.
 - **Afdrukken** op schaal op grote bladen, met een live voorbeeld en *Opslaan als PDF*.
-- **OCR** om scans doorzoekbaar te maken.
+- **OCR** om scans doorzoekbaar te maken, in meer dan 100 talen die je downloadt als je ze nodig hebt, desgewenst gecombineerd met Engels.
 - **Digitale handtekeningen**: controle met de certificaatketen, en ondertekenen.
+- **Extensies** uit een online catalogus, gecontroleerd met SHA-256, met meldingen van updates.
+- **Verkenner** (Windows): gekozen PDF's samenvoegen of afbeeldingen naar PDF omzetten vanuit het rechtsklikmenu.
 - **Beheerde installaties** met `OPENAEC_BEHEERD=1` en een vaste startmap: [docs/managed-deployments.md](docs/managed-deployments.md) (Engels).
 
 ## Uitwisseling
@@ -139,7 +157,7 @@ Jij houdt de regie. De server staat aan bij een nieuwe installatie en luistert a
 
 ## Testen en betrouwbaarheid
 
-- **798 unittestbestanden** draaien met `npm run test:unit` op Windows, Linux en macOS in [CI](.github/workflows/ci.yml) bij elke pull request, plus 3 testbestanden voor kwaliteitsregressie (`npm run test:quality`).
+- **985 unittestbestanden** draaien met `npm run test:unit` op Windows, Linux en macOS in [CI](.github/workflows/ci.yml) bij elke pull request, plus 3 testbestanden voor kwaliteitsregressie (`npm run test:quality`).
 - **CI bouwt de app op alle drie de desktopplatforms** en start hem: de AppImage op Debian 13, Fedora 44 en onder OpenAEC Linux-omstandigheden, en de macOS-app. Daarnaast test CI de Python-bibliotheek, controleert de Flatpak als die verandert, en laadt de gehoste webbundel in headless Chromium onder een strikte content security policy.
 - **Pull requests die aan het tekenen van pagina's komen**, draaien ook een renderregressie op een tekening op groot formaat en bewaren het rapport ([render-regression.yml](.github/workflows/render-regression.yml)).
 - **Releases worden gecontroleerd voordat ze uitkomen.** De releaseworkflow installeert de ondertekende Windows-installer en controleert elke handtekening, start de draagbare zip, controleert ondertekening, notarisatie en opstarten van de macOS-app, en controleert de OpenPGP-handtekeningen van de Linux-pakketten tegen de publieke sleutel in de repository.
@@ -150,9 +168,8 @@ Bron van de getallen: de unittestbestanden zijn de regels zonder `#` in [`open-p
 
 ## Huidige beperkingen
 
-- **Linux-pakketten tot en met 2026.44.8 tekenen zonder de workerpool.** Ze misten de `pdfium-worker`, dus elke pagina werd in het hoofdproces getekend en grote documenten waren traag ([#923](https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/923)). De oplossing staat op `main` en komt mee met de volgende release.
 - **Op sommige Linux-systemen kan de app nog vastlopen bij zoomen.** De app verlaagt nu de realtime-grens en zet de GPU-versnelling van het paginacanvas uit, de twee bekende oorzaken; het issue blijft open tot dat op getroffen systemen bevestigd is ([#924](https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/924), oplossingen in [docs/install-linux.md](docs/install-linux.md)).
-- **Een Android-update installeert niet over de vorige versie.** Elke release ondertekent de APK met een nieuwe sleutel, dus Android weigert de update; verwijder eerst de oude versie ([#601](https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/601)). De Android-app heeft geen OCR en tekent met PDF.js.
+- **Of een Android-update over de vorige versie installeert, hangt af van de sleutel van beide APK's.** Oudere installaties met een andere sleutel nemen een gewone update niet aan. Exporteer vóór een onvermijdelijke deïnstallatie je belangrijke PDF's en app-gegevens naar een plek buiten de app-opslag en controleer of de kopieën openen; deïnstalleren wist de app-gegevens en instellingen. Zie de [Android-migratiegids](docs/install-android.md) (Engels). De Android-app heeft geen automatische updater, geen OCR en tekent met PDF.js.
 - **De browserversie heeft geen desktopfuncties.** Afdrukken, OCR, CAD-import en -export, comprimeren, PDF/X, IFC-export, documentbeveiliging, extensies, updates, de MCP-server en het controleren van handtekeningen vragen de desktop-app.
 - **Sommige virusscanners slaan aan op de Windows-installer.** De installers zijn ondertekend, maar een nieuwe release heeft eerst weinig reputatie bij de virusscanner van Windows en vergelijkbare scanners ([#761](https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/761), [docs/windows-distribution.md](docs/windows-distribution.md)).
 - **Afdrukken naar sommige virtuele PDF-printers van derden laat het programma van die printer vastlopen** ([#699](https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/699)).

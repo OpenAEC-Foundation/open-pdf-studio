@@ -4,6 +4,8 @@
   "open": "Åpne",
   "save": "Lagre",
   "saveAs": "Lagre som...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Skriv ut",
   "import": "Importer",
   "export": "Eksporter",
@@ -38,7 +40,8 @@
     "loading": "Laster inn merknader...",
     "error": "Kunne ikke laste inn versjonsmerknadene",
     "empty": "Ingen nye versjonsmerknader",
-    "noDutchFallback": "Ingen nederlandske merknader for denne versjonen ennå — viser engelsk."
+    "noDutchFallback": "Ingen nederlandske merknader for denne versjonen ennå — viser engelsk.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Åpne",

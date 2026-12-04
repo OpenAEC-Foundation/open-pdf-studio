@@ -1,6 +1,6 @@
 [package]
 name = "open-pdf-studio"
-version = "2026.48.30"
+version = "2026.49.2"
 description = "A free, open-source PDF annotation editor"
 authors = ["OpenAEC Foundation"]
 license = "LGPL-3.0-or-later"
@@ -80,6 +80,8 @@ clap = { version = "4", features = ["derive"] }
 # OpenAEC Accounts ("Sign in with OpenAEC", accounts.rs): PKCE + OS-keyring
 # token storage + multipart uploads to the Accounts API.
 keyring = { version = "3", features = ["windows-native"] }
+# The OpenAEC account, shared by every OpenAEC tool (src/account.rs).
+openaec-account = { path = "../../openaec-account" }
 sha2 = { version = "0.10", features = ["oid"] }
 # Digitale handtekeningen (#374): RustCrypto op de der 0.7-lijn. pkcs12 0.1,
 # cms 0.2 en x509-cert 0.2 hangen daar zelf aan; niet mengen met der 0.8.

@@ -4,6 +4,8 @@
   "open": "Ouvrir",
   "save": "Enregistrer",
   "saveAs": "Enregistrer sous...",
+  "saveSuperCloud": "Enregistrer dans le SuperCloud",
+  "comingSoon": "Bientôt disponible",
   "print": "Imprimer",
   "import": "Importer",
   "export": "Exporter",
@@ -38,7 +40,8 @@
     "loading": "Chargement des notes...",
     "error": "Impossible de charger les notes de version",
     "empty": "Aucune nouvelle note de version",
-    "noDutchFallback": "Pas encore de notes en néerlandais pour cette version — affichage en anglais."
+    "noDutchFallback": "Pas encore de notes en néerlandais pour cette version — affichage en anglais.",
+    "noNotes": "Aucune note de version n'a été publiée pour cette version."
   },
   "openPanel": {
     "title": "Ouvrir",

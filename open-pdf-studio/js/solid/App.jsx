@@ -11,6 +11,7 @@ import FormFieldsBar from './components/FormFieldsBar.jsx';
 import PdfABar from './components/PdfABar.jsx';
 import ThreeDView, { ThreeDSnapshotBar } from './components/ThreeDLazy.jsx';
 import BeveiligdBar from './components/BeveiligdBar.jsx';
+import AlleenLezenBar from './components/AlleenLezenBar.jsx';
 import HandtekeningBar from './components/HandtekeningBar.jsx';
 import NotificationBar from './components/NotificationBar.jsx';
 import PropertiesPanel from './components/properties-panel/PropertiesPanel.jsx';
@@ -128,6 +129,7 @@ function DesktopApp() {
           <PdfABar />
           <ThreeDSnapshotBar />
           <BeveiligdBar />
+          <AlleenLezenBar />
 
           <HandtekeningBar />
 

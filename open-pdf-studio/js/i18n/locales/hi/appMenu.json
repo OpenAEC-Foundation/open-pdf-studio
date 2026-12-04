@@ -4,6 +4,8 @@
   "open": "खोलें",
   "save": "सहेजें",
   "saveAs": "इस रूप में सहेजें...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "प्रिंट करें",
   "import": "आयात करें",
   "export": "निर्यात करें",
@@ -38,7 +40,8 @@
     "loading": "नोट्स लोड हो रहे हैं...",
     "error": "रिलीज़ नोट्स लोड नहीं हो सके",
     "empty": "कोई नए रिलीज़ नोट्स नहीं",
-    "noDutchFallback": "इस रिलीज़ के लिए अभी डच नोट्स नहीं हैं — अंग्रेज़ी दिखाई जा रही है।"
+    "noDutchFallback": "इस रिलीज़ के लिए अभी डच नोट्स नहीं हैं — अंग्रेज़ी दिखाई जा रही है।",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "खोलें",

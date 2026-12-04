@@ -4,6 +4,8 @@
   "open": "Відкрити",
   "save": "Зберегти",
   "saveAs": "Зберегти як...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Друк",
   "import": "Імпорт",
   "export": "Експорт",
@@ -38,7 +40,8 @@
     "loading": "Завантаження приміток...",
     "error": "Не вдалося завантажити примітки до випуску",
     "empty": "Немає нових приміток до випуску",
-    "noDutchFallback": "Для цього випуску ще немає приміток нідерландською — показано англійською."
+    "noDutchFallback": "Для цього випуску ще немає приміток нідерландською — показано англійською.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Відкрити",

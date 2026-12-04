@@ -4,6 +4,8 @@
   "open": "Άνοιγμα",
   "save": "Αποθήκευση",
   "saveAs": "Αποθήκευση ως...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Εκτύπωση",
   "import": "Εισαγωγή",
   "export": "Εξαγωγή",
@@ -38,7 +40,8 @@
     "loading": "Φόρτωση σημειώσεων...",
     "error": "Δεν ήταν δυνατή η φόρτωση των σημειώσεων έκδοσης",
     "empty": "Δεν υπάρχουν νέες σημειώσεις έκδοσης",
-    "noDutchFallback": "Δεν υπάρχουν ακόμη ολλανδικές σημειώσεις για αυτήν την έκδοση — εμφανίζονται στα αγγλικά."
+    "noDutchFallback": "Δεν υπάρχουν ακόμη ολλανδικές σημειώσεις για αυτήν την έκδοση — εμφανίζονται στα αγγλικά.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Άνοιγμα",

@@ -17,6 +17,8 @@ export function getDialogs() {
   return dialogs();
 }
 
-export function showMessage(message, title) {
-  openDialog('message', { message, title });
+// `opties.preferenceKey`: de melding krijgt een vinkje "niet meer tonen" dat
+// die voorkeur uitzet (#1317).
+export function showMessage(message, title, opties) {
+  openDialog('message', { ...(opties || {}), message, title });
 }

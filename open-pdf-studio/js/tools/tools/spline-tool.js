@@ -1,3 +1,4 @@
+import { splineAlsPolylijn } from '../../annotations/spline-krommen.js';
 import { getActiveDocument } from '../../core/state.js';
 import { applyToolTransform } from '../tool-context.js';
 
@@ -182,7 +183,8 @@ function _finishSpline(ctx) {
   if (state.splinePoints.length >= 3) {
     const prefs = state.preferences;
     const pts = [...state.splinePoints];
-    const ann = ctx.createAnnotation({
+    // Als kromme polylijn (#1321): dezelfde vorm, en daarna bewerkbaar.
+    const ann = ctx.createAnnotation(splineAlsPolylijn({
       type: 'spline',
       page: getActiveDocument()?.currentPage || 1,
       controlPoints: pts,
@@ -190,7 +192,7 @@ function _finishSpline(ctx) {
       strokeColor: prefs.lineStrokeColor || '#000000',
       lineWidth: prefs.lineLineWidth || 1,
       opacity: (prefs.lineOpacity ?? 100) / 100,
-    });
+    }));
     const doc = getActiveDocument();
     if (doc) {
       doc.annotations.push(ann);

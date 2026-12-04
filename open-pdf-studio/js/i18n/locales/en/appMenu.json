@@ -4,6 +4,8 @@
   "open": "Open",
   "save": "Save",
   "saveAs": "Save As...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Print",
   "import": "Import",
   "export": "Export",
@@ -38,7 +40,8 @@
     "loading": "Loading notes...",
     "error": "Could not load release notes",
     "empty": "No new release notes",
-    "noDutchFallback": "The notes for this release are in English."
+    "noDutchFallback": "The notes for this release are in English.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Open",

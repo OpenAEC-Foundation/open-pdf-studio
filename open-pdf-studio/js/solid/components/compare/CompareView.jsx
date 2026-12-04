@@ -1,4 +1,7 @@
 import { wheelZoomDelta } from '../../../core/wheel-zoom.js';
+import { wielZoomtBij } from '../../../ui/setup/wiel-beleid.js';
+import { paginaMaat } from '../../../pdf/weergave-ruimte.js';
+import { getActiveDocument } from '../../../core/state.js';
 import { batch, createEffect, createMemo, createSignal, onCleanup, onMount, untrack, For, Show } from 'solid-js';
 import {
   compareActive,
@@ -935,7 +938,7 @@ export default function CompareView() {
     if (e.target?.closest?.('.compare-change-list')) return;
     // Shift+wheel: let the browser scroll natively (horizontal), don't zoom.
     if (e.shiftKey) return;
-    if (e.ctrlKey || e.metaKey || state.preferences?.wheelZoomWithoutCtrl) {
+    if (wielZoomtBij(e, state.preferences, paginaMaat(getActiveDocument()?.currentPage, getActiveDocument()))) {
       e.preventDefault();
       const delta = wheelZoomDelta(e.deltaY, state.preferences);
       if (delta === 0) return;

@@ -56,6 +56,11 @@ export function leesPlattegrondMeta(annotDict, context) {
     const eenheid = oppervlakteEenheid(decodePdfTextObject(context.lookup(vlakEenheidRaw) || vlakEenheidRaw));
     if (eenheid) uit.opsAreaUnit = eenheid;
   }
+  const meetNaamRaw = annotDict.get(PDFName.of('OPS_MeasureName'));
+  if (meetNaamRaw) {
+    const meetNaam = decodePdfTextObject(context.lookup(meetNaamRaw) || meetNaamRaw);
+    if (typeof meetNaam === 'string' && meetNaam) uit.opsMeasureName = meetNaam;
+  }
   const zaadRaw = annotDict.get(PDFName.of('OPS_RuimteZaad'));
   if (zaadRaw) {
     const arr = context.lookup(zaadRaw) || zaadRaw;
@@ -143,6 +148,8 @@ export function plattegrondUitExtra(extra, naarApp) {
     const [x, y] = naarApp(e.opsRuimteZaadPdf.x, e.opsRuimteZaadPdf.y);
     if (Number.isFinite(x) && Number.isFinite(y)) uit.opsRuimteZaad = { x, y };
   }
+  // De naam van een meetvlak (#1320).
+  if (e.opsMeasureName) uit.measureName = e.opsMeasureName;
   if (e.opsRuimteNaam) uit.opsRuimteNaam = e.opsRuimteNaam;
   if (e.opsRuimteNummer) uit.opsRuimteNummer = e.opsRuimteNummer;
   return uit;

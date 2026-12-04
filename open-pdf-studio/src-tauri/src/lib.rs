@@ -3,7 +3,8 @@
 // default limit of 128. The 98-tool public catalog requires a limit of 512.
 #![recursion_limit = "512"]
 
-mod accounts;
+// The OpenAEC account by the standard of every OpenAEC tool (openaec-account).
+mod account;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod verkenner_pad;
 mod systeem_lettertypen;
@@ -89,6 +90,9 @@ mod annotation_clipboard;
 pub mod startup_diagnostics;
 mod startup_visibility;
 mod startup_window;
+// Het hoofdvenster in code, zodat het window.open() kan beantwoorden (#1331).
+#[cfg(desktop)]
+mod hoofdvenster;
 // Vensterstand onthouden tussen sessies (#1025, #1126).
 #[cfg(desktop)]
 mod venstertoestand;
@@ -3460,6 +3464,7 @@ pub fn run(opts: StartupOpts) {
         .manage(verkenner_acties::ShellActieWachtrij::met(start_shell_actie))
         .manage(LockedFiles(Mutex::new(HashMap::new())))
         .manage(spraak::SpraakProces::default())
+        .manage(account::AccountState::default())
         .manage(beveiligde_pdf::BeveiligdeKopieen::default())
         .manage(pdf_beveiliging::BeveiligingsSessies::default())
         .manage(print_instelling::PrinterDevmodes::default())
@@ -3631,6 +3636,14 @@ pub fn run(opts: StartupOpts) {
     draagbaar::pas_context_aan(&mut context);
     #[cfg(desktop)]
     startup_window::prepare(&mut context);
+    // The main window is made in `setup` (hoofdvenster.rs) so it can answer
+    // window.open() requests (#1331), not by the framework from the config file.
+    #[cfg(desktop)]
+    for venster in &mut context.config_mut().app.windows {
+        if venster.label == "main" {
+            venster.create = false;
+        }
+    }
     if let Some(browser_args) = &headless_browser_args {
         headless::pas_context_aan(&mut context, browser_args);
     }
@@ -3658,6 +3671,10 @@ pub fn run(opts: StartupOpts) {
 
     builder
         .setup(move |app| {
+            // First: the main window, with its new-window handler (#1331).
+            #[cfg(desktop)]
+            hoofdvenster::maak(app.handle())?;
+
             // Set before any detached process is launched: children inherit the
             // private loopback endpoint. No document data is put in the environment.
             let clipboard = match (
@@ -4041,13 +4058,11 @@ pub fn run(opts: StartupOpts) {
             webview_opname::capture_webview_png,
             mcp_koppeling::mcp_instellen,
             mcp_koppeling::mcp_status,
-            accounts::accounts_sign_in,
-            accounts::accounts_get_user,
-            accounts::accounts_sign_out,
-            accounts::accounts_fetch,
-            accounts::accounts_upload_file,
-            accounts::accounts_download_file,
-            accounts::accounts_brand_logo,
+            account::account_status,
+            account::account_sign_in,
+            account::account_cancel,
+            account::account_sign_out,
+            account::account_access_token,
             email::email_pdf,
             email::verzendkopie_schrijven,
             window_mgmt::spawn_window_with_pdf,

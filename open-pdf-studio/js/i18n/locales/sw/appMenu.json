@@ -4,6 +4,8 @@
   "open": "Fungua",
   "save": "Hifadhi",
   "saveAs": "Hifadhi Kama...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Chapisha",
   "import": "Ingiza",
   "export": "Hamisha nje",
@@ -38,7 +40,8 @@
     "loading": "Inapakia maelezo...",
     "error": "Haikuweza kupakia maelezo ya toleo",
     "empty": "Hakuna maelezo mapya ya toleo",
-    "noDutchFallback": "Bado hakuna maelezo ya Kiholanzi kwa toleo hili — yanaonyeshwa kwa Kiingereza."
+    "noDutchFallback": "Bado hakuna maelezo ya Kiholanzi kwa toleo hili — yanaonyeshwa kwa Kiingereza.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Fungua",

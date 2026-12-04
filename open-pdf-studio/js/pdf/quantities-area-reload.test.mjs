@@ -70,3 +70,36 @@ test('foreign area keeps its caption and converts /X in mm to /A in m²', async 
   assert.equal(ann.measureUnit, 'm²');
   nearly(ann.measureScale, 0.01);
 });
+
+// The name given to an area in the properties panel was never written (#1320).
+test('the name of an area measurement survives save and reopen, also in Quantities', async () => {
+  const model = { id: 'named', type: 'measureArea', page: 1, points,
+    measureUnit: 'm²', measureValue: 2, measureText: '2.00 m²', measureName: 'Keuken (begane grond)',
+    color: '#ff0000', lineWidth: 1 };
+  const bytes = await opslaan(await leegBlad(), [model], {
+    document: { measureScale: { pixelsPerUnit: 100, unit: 'm' } },
+  });
+  const [ann] = await laad(bytes);
+  assert.equal(ann.measureName, 'Keuken (begane grond)');
+  assert.equal(ann.measureText, '2.00 m²');
+  assert.equal(ann.measureUnit, 'm²');
+  quantities(ann);
+  const result = buildSchedule([ann], { categories: ['area'], fields: ['label', 'area'] });
+  assert.equal(result.groups[0].rows[0].vals.label, 'Keuken (begane grond)');
+  // And a second round keeps it.
+  const [again] = await laad(await opslaan(bytes, [ann], {
+    document: { measureScale: { pixelsPerUnit: 100, unit: 'm' } },
+  }));
+  assert.equal(again.measureName, 'Keuken (begane grond)');
+});
+
+test('an area without a name gets none, and a room keeps its room name', async () => {
+  const kaal = { id: 'k', type: 'measureArea', page: 1, points, measureUnit: 'm²', measureValue: 2,
+    measureText: '2.00 m²', color: '#ff0000', lineWidth: 1 };
+  const ruimte = { ...kaal, id: 'r', opsRuimteNaam: 'Hal', measureName: 'Hal' };
+  const terug = await laad(await opslaan(await leegBlad(), [kaal, ruimte], {
+    document: { measureScale: { pixelsPerUnit: 100, unit: 'm' } },
+  }));
+  assert.equal(terug[0].measureName || '', '');
+  assert.equal(terug[1].measureName, 'Hal');
+});

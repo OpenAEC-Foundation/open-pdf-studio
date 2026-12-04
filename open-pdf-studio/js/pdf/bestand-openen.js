@@ -92,6 +92,28 @@ export function alleenLezenMelding(reden, naam, t) {
   return `${t(`openFile.readOnly.${r}`, { name: naam })}\n\n${t('openFile.readOnly.saveAs')}`;
 }
 
+/**
+ * De melding op één regel, voor de infobalk boven het document (#1346): geen
+ * venster dat elke keer weggeklikt moet worden.
+ */
+export function alleenLezenBalkTekst(reden, naam, t) {
+  const r = REDENEN.includes(reden) ? reden : 'mislukt';
+  return `${t(`openFile.readOnly.${r}`, { name: naam })} ${t('openFile.readOnly.saveAs')}`;
+}
+
+/** De voorkeur waarmee de melding uit kan (#1317). */
+export const ALLEEN_LEZEN_VOORKEUR = 'showReadOnlyNotice';
+
+/**
+ * Moet de melding getoond worden? Standaard wel; wie hem met "niet meer
+ * tonen" heeft uitgezet (bijlagen uit een mailprogramma zijn elke keer
+ * alleen-lezen), krijgt hem niet meer. Opslaan gaat dan nog steeds naar
+ * Opslaan als.
+ */
+export function toonAlleenLezenMelding(voorkeuren) {
+  return voorkeuren?.[ALLEEN_LEZEN_VOORKEUR] !== false;
+}
+
 /** Een fout die de melding al bevat; `openFout` houdt de gegevens vast. */
 export class OpenBestandFout extends Error {
   constructor(openFout, melding) {

@@ -4,6 +4,8 @@
   "open": "Отвори",
   "save": "Сачувај",
   "saveAs": "Сачувај као...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Штампај",
   "import": "Увези",
   "export": "Извези",
@@ -38,7 +40,8 @@
     "loading": "Учитавање белешки...",
     "error": "Белешке о издању није могуће учитати",
     "empty": "Нема нових белешки о издању",
-    "noDutchFallback": "За ово издање још нема белешки на холандском — приказује се енглески."
+    "noDutchFallback": "За ово издање још нема белешки на холандском — приказује се енглески.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Отвори",

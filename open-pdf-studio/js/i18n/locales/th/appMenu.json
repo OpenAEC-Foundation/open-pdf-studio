@@ -4,6 +4,8 @@
   "open": "เปิด",
   "save": "บันทึก",
   "saveAs": "บันทึกเป็น...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "พิมพ์",
   "import": "นำเข้า",
   "export": "ส่งออก",
@@ -38,7 +40,8 @@
     "loading": "กำลังโหลดบันทึก...",
     "error": "ไม่สามารถโหลดบันทึกประจำรุ่นได้",
     "empty": "ไม่มีบันทึกประจำรุ่นใหม่",
-    "noDutchFallback": "รุ่นนี้ยังไม่มีบันทึกภาษาดัตช์ จึงแสดงเป็นภาษาอังกฤษ"
+    "noDutchFallback": "รุ่นนี้ยังไม่มีบันทึกภาษาดัตช์ จึงแสดงเป็นภาษาอังกฤษ",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "เปิด",

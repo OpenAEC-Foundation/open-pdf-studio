@@ -19,6 +19,10 @@ const ALLEEN_BUREAUBLAD = new Set([
   'core:window:allow-maximize',
   'core:window:allow-unmaximize',
   'core:window:allow-is-maximized',
+  // Volledig scherm van het bureaubladvenster (#1310); de mobiele app heeft
+  // zijn eigen leesstand.
+  'core:window:allow-set-fullscreen',
+  'core:window:allow-is-fullscreen',
   'core:window:allow-start-dragging',
   'core:window:allow-destroy',
   'core:window:allow-set-icon',

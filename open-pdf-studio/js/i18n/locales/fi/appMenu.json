@@ -4,6 +4,8 @@
   "open": "Avaa",
   "save": "Tallenna",
   "saveAs": "Tallenna nimelä...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Tulosta",
   "import": "Tuo",
   "export": "Vie",
@@ -38,7 +40,8 @@
     "loading": "Ladataan tietoja...",
     "error": "Julkaisutietojen lataus epäonnistui",
     "empty": "Ei uusia julkaisutietoja",
-    "noDutchFallback": "Tälle julkaisulle ei ole vielä hollanninkielisiä tietoja — näytetään englanninkieliset."
+    "noDutchFallback": "Tälle julkaisulle ei ole vielä hollanninkielisiä tietoja — näytetään englanninkieliset.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Avaa",

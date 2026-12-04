@@ -4,6 +4,8 @@
   "open": "Openen",
   "save": "Opslaan",
   "saveAs": "Opslaan als...",
+  "saveSuperCloud": "Opslaan in de SuperCloud",
+  "comingSoon": "Binnenkort",
   "print": "Afdrukken",
   "import": "Importeren",
   "export": "Exporteren",
@@ -37,7 +39,8 @@
     "loading": "Notities laden...",
     "error": "Kon release-notes niet laden",
     "empty": "Geen nieuwe release-notes",
-    "noDutchFallback": "De notities van deze release zijn in het Engels."
+    "noDutchFallback": "De notities van deze release zijn in het Engels.",
+    "noNotes": "Voor deze versie zijn geen release-notes gepubliceerd."
   },
   "openPanel": {
     "title": "Openen",

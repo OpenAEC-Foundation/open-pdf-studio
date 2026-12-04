@@ -4,6 +4,8 @@
   "open": "Отвори",
   "save": "Запази",
   "saveAs": "Запази като...",
+  "saveSuperCloud": "Save in the SuperCloud",
+  "comingSoon": "Coming soon",
   "print": "Печат",
   "import": "Импортиране",
   "export": "Експортиране",
@@ -38,7 +40,8 @@
     "loading": "Зареждане на бележките...",
     "error": "Бележките към изданието не могат да бъдат заредени",
     "empty": "Няма нови бележки към изданието",
-    "noDutchFallback": "Все още няма бележки на нидерландски за това издание — показва се английската версия."
+    "noDutchFallback": "Все още няма бележки на нидерландски за това издание — показва се английската версия.",
+    "noNotes": "No release notes were published for this version."
   },
   "openPanel": {
     "title": "Отвори",

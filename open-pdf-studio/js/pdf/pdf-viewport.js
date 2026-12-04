@@ -22,6 +22,7 @@ import { vloeiendScrollenAan } from '../core/vloeiend-scrollen.js';
 import { zoomNaDprWissel } from './schermkalibratie.js';
 import { maakFramePlanner, bewaakSchrijven } from './frame-planner.js';
 import { geenPanKnopMeer, installeerPanVangnet } from '../tools/pan-vangnet.js';
+import { isHandPanDoel } from '../tools/hand-zoom-beleid.js';
 import {
   normaliseerRotatie,
   vermenigvuldig,
@@ -1620,7 +1621,7 @@ export function wireEvents(canvas) {
     // If the click is on an annotation, let the event fall through to the
     // annotation-canvas listener so hand-tool.onPointerDown can auto-switch
     // to Select tool and delegate the click for one-click selection.
-    if (e.button === 0 && state.currentTool === 'hand') {
+    if (e.button === 0 && state.currentTool === 'hand' && isHandPanDoel(e.target)) {
       // Hit-test annotations at the click location (in app coords)
       let isOnAnnotation = false;
       try {

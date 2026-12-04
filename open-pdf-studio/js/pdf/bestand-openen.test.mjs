@@ -169,3 +169,31 @@ test('de loader leest eerst en vergrendelt daarna, en de saver stuurt alleen-lez
   assert.match(saver, /!saveAsPath && opslaanNaarOpslaanAls\(activeDoc\)\) \{\s*return await savePDFAs\(activeDoc\);/);
   assert.match(saver, /doc\.bestandAlleenLezen = null/);
 });
+
+// The read-only notice can be switched off (#1317): files opened from a mail
+// client are read-only every time.
+test('the read-only notice shows by default and stays away once switched off', async () => {
+  const { toonAlleenLezenMelding, ALLEEN_LEZEN_VOORKEUR } = await import('./bestand-openen.js');
+  assert.equal(ALLEEN_LEZEN_VOORKEUR, 'showReadOnlyNotice');
+  assert.equal(toonAlleenLezenMelding({}), true);
+  assert.equal(toonAlleenLezenMelding(undefined), true);
+  assert.equal(toonAlleenLezenMelding({ showReadOnlyNotice: true }), true);
+  assert.equal(toonAlleenLezenMelding({ showReadOnlyNotice: false }), false);
+});
+
+// The notice is a bar above the document, not a window to click away (#1346).
+test('the read-only notice is a bar, with the reason and Save As on one line', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { alleenLezenBalkTekst } = await import('./bestand-openen.js');
+  const regel = alleenLezenBalkTekst('kenmerk', 'a.pdf', t);
+  assert.ok(regel.includes('a.pdf') && regel.includes('Save As') && !regel.includes('\n'), regel);
+  const lader = readFileSync(new URL('./loader.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(lader, /openFile\.readOnly\.title/, 'no message window on opening');
+  const balk = readFileSync(new URL('../solid/components/AlleenLezenBar.jsx', import.meta.url), 'utf8');
+  assert.match(balk, /toonAlleenLezenMelding\(state\.preferences\)/);
+  assert.match(balk, /state\.preferences\[ALLEEN_LEZEN_VOORKEUR\] = false/);
+  const app = readFileSync(new URL('../solid/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /<AlleenLezenBar \/>/);
+  const standaard = readFileSync(new URL('../core/constants.ts', import.meta.url), 'utf8');
+  assert.match(standaard, /showReadOnlyNotice: true/);
+});

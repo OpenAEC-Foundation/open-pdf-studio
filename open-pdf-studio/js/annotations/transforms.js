@@ -2,6 +2,7 @@ import { zetCalloutLeider, zetCalloutRotatie } from './callout-draaien.js';
 import { HANDLE_TYPES } from '../core/constants.js';
 import { state } from '../core/state.js';
 import { snapAngle } from '../utils/helpers.js';
+import { knoopHoekSnap } from './knoop-hoeksnap.js';
 import { calculateDistance, calculateArea, calculatePerimeter, formatMeasurement, maatlijnTekst, snapDistanceTo10, herberekenVlakMaat, syncSpotCoord } from './measurement.js';
 import { isSpotCoord } from './spot-coord.js';
 import { handleAnchors, lineEndForDotTarget, resolveParams } from './stavenreeks.js';
@@ -115,6 +116,7 @@ function _schaalMetGreep(annotation, handleType, deltaX, deltaY, originalAnn, op
       minHoogte: opties.minHoogte,
       vasteVerhouding: !!opties.vasteVerhouding,
       verhouding: opties.verhouding,
+      vanuitMidden: !!opties.vanuitMidden,
     },
   );
   annotation.x = r.x;
@@ -128,6 +130,23 @@ function _schaalMetGreep(annotation, handleType, deltaX, deltaY, originalAnn, op
 // maat getekend en krijgt van getAnnotationHandles geen maatgrepen; deze tak
 // is alleen nog bereikbaar voor programmatische aanroepen.
 export const COMMENT_MIN_MAAT_PT = 20;
+
+const _HOEKGREPEN = new Set([
+  HANDLE_TYPES.TOP_LEFT, HANDLE_TYPES.TOP_RIGHT, HANDLE_TYPES.BOTTOM_LEFT, HANDLE_TYPES.BOTTOM_RIGHT,
+]);
+
+/**
+ * Voorkeur "Hoekgrepen behouden de verhouding" (#1323, standaard uit): een
+ * hoekgreep houdt de verhouding vast, Shift maakt hem vrij en Ctrl schaalt
+ * vanuit het midden. Zijgrepen rekken uit zoals altijd. Uit: het gedrag van
+ * voorheen (`eigenVast`: Shift of een vastgezette verhouding).
+ */
+export function hoekGreepStand({ greep, shift, ctrl, eigenVast, vergrendeld = false, voorkeuren }) {
+  if (!_HOEKGREPEN.has(greep) || voorkeuren?.cornerHandlesKeepRatio !== true) {
+    return { vasteVerhouding: !!eigenVast, vanuitMidden: false };
+  }
+  return { vasteVerhouding: !shift || !!vergrendeld, vanuitMidden: !!ctrl };
+}
 
 const _MAATGREPEN = new Set([
   HANDLE_TYPES.TOP_LEFT, HANDLE_TYPES.TOP_RIGHT, HANDLE_TYPES.BOTTOM_LEFT, HANDLE_TYPES.BOTTOM_RIGHT,
@@ -349,7 +368,13 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
         // een eigen ondergrens: er moet één teken op één regel in passen —
         // afgeleid van de lettergrootte, niet een vast aantal punten.
         const tbMin = annotation.type === 'textbox' ? tekstvakMinimum(originalAnn) : null;
-        _schaalMetGreep(annotation, handleType, deltaX, deltaY, originalAnn, tbMin || {});
+        // Hoekgreep met de voorkeur van #1323: verhouding vast, Ctrl vanuit het midden.
+        const vormHoek = hoekGreepStand({ greep: handleType, shift: shiftKey, ctrl: ctrlKey, eigenVast: false,
+          voorkeuren: state.preferences });
+        _schaalMetGreep(annotation, handleType, deltaX, deltaY, originalAnn, {
+          ...(tbMin || {}), ...vormHoek,
+          verhouding: veiligeVerhouding(originalAnn.width, originalAnn.height),
+        });
       }
       break;
 
@@ -762,13 +787,9 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
               return hole.map((p, ni) => {
                 if (ni !== nodeIdx) return keepArc(p, p.x, p.y);
                 let nx = p.x + deltaX, ny = p.y + deltaY;
+                // Shift: het segment naar een buurpunt op de hoekstappen (#1314).
                 if (shiftKey) {
-                  const len = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-                  if (len > 0) {
-                    const ang = snapAngle(Math.atan2(deltaY, deltaX) * (180 / Math.PI), 45) * (Math.PI / 180);
-                    nx = p.x + len * Math.cos(ang);
-                    ny = p.y + len * Math.sin(ang);
-                  }
+                  ({ x: nx, y: ny } = knoopHoekSnap(hole, ni, nx, ny, state.preferences?.angleSnapDegrees, true));
                 }
                 return keepArc(p, nx, ny);
               });
@@ -785,14 +806,13 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
             annotation.points = originalAnn.points.map((p, i) => {
               if (i === nodeIdx) {
                 let nx = p.x + deltaX, ny = p.y + deltaY;
-                // Shift key: constrain movement to horizontal/vertical/diagonal
+                // Shift: het segment naar een buurpunt op de hoekstappen,
+                // gemeten vanaf de assen van de pagina (#1314). Voorheen
+                // werd de verplaatsing vanaf de oude plek beperkt, waardoor
+                // het resultaat de helling van de lijn volgde.
                 if (shiftKey) {
-                  const len = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-                  if (len > 0) {
-                    const ang = snapAngle(Math.atan2(deltaY, deltaX) * (180 / Math.PI), 45) * (Math.PI / 180);
-                    nx = p.x + len * Math.cos(ang);
-                    ny = p.y + len * Math.sin(ang);
-                  }
+                  const gesloten = annotation.type === 'measureArea' || annotation.type === 'filledArea' || annotation.closed === true;
+                  ({ x: nx, y: ny } = knoopHoekSnap(originalAnn.points, i, nx, ny, state.preferences?.angleSnapDegrees, gesloten));
                 }
                 // Ctrl key: snap segment to previous point to nearest N units (measure types only)
                 if (ctrlKey && (annotation.type === 'measureArea' || annotation.type === 'measurePerimeter')) {
@@ -930,8 +950,12 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
       const aspectRatio = veiligeVerhouding(originalAnn.originalWidth, originalAnn.originalHeight)
         || veiligeVerhouding(originalAnn.width, originalAnn.height);
       const isSchaalbalk = annotation.type === 'scaleBar';
+      // Hoekgreep met de voorkeur van #1323 (niet voor de schaalbalk).
+      const beeldHoek = isSchaalbalk ? { vasteVerhouding: !!lockRatio, vanuitMidden: false }
+        : hoekGreepStand({ greep: handleType, shift: shiftKey, ctrl: ctrlKey, eigenVast: lockRatio,
+          vergrendeld: !!annotation.lockAspectRatio, voorkeuren: state.preferences });
       _schaalMetGreep(annotation, handleType, deltaX, deltaY, originalAnn, {
-        vasteVerhouding: !!lockRatio,
+        ...beeldHoek,
         verhouding: aspectRatio,
         minBreedte: isSchaalbalk ? gebiedMinPt : undefined,
       });
@@ -1035,12 +1059,7 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
             if (i === nodeIdx) {
               let nx = p.x + deltaX, ny = p.y + deltaY;
               if (shiftKey) {
-                const len = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-                if (len > 0) {
-                  const ang = snapAngle(Math.atan2(deltaY, deltaX) * (180 / Math.PI), 45) * (Math.PI / 180);
-                  nx = p.x + len * Math.cos(ang);
-                  ny = p.y + len * Math.sin(ang);
-                }
+                ({ x: nx, y: ny } = knoopHoekSnap(originalAnn.points, i, nx, ny, state.preferences?.angleSnapDegrees, originalAnn.closed === true));
               }
               return { x: nx, y: ny };
             }
