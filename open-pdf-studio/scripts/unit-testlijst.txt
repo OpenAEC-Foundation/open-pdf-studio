@@ -1008,6 +1008,8 @@ js/pdf/form-layer/blur-validation.test.mjs
 js/annotations/knoop-hoeksnap.test.mjs
 scripts/venster-permissies.test.mjs
 js/help/release-notes-keuze.test.mjs
+js/help/release-notes-overzicht.test.mjs
+js/help/release-notes-paginas.test.mjs
 js/annotations/draaipunt-slepen.test.mjs
 js/pdf/tekstvak-randkleur-da.test.mjs
 js/annotations/rendering/hatch-grond-gras-honingraat.test.mjs

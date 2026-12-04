@@ -5249,12 +5249,42 @@
 .whats-new-dialog .wn-content {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 14px 18px;
+  padding: 0 18px 14px 18px;
   user-select: text;
   font-size: 12px;
   line-height: 1.45;
   color: var(--theme-text, #333);
   background: var(--theme-surface, #ffffff);
+}
+/* The list takes the focus so Page Up/Down, Home and End scroll it. */
+.whats-new-dialog .wn-content:focus {
+  outline: none;
+}
+.whats-new-dialog .wn-content > :first-child {
+  margin-top: 14px;
+}
+/* Month line with the statistic: stays at the top of the list while the
+   releases of that month scroll by. */
+.whats-new-dialog .wn-month {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 -18px 12px -18px;
+  padding: 5px 18px;
+  background: var(--theme-bg, #f5f5f5);
+  border-bottom: 1px solid var(--theme-border, #d4d4d4);
+}
+.whats-new-dialog .wn-content > .wn-month:first-child {
+  margin-top: 0;
+}
+.whats-new-dialog .wn-month-name {
+  font-weight: 600;
+}
+.whats-new-dialog .wn-month-stat {
+  color: var(--theme-text-secondary, #666);
 }
 .whats-new-dialog .wn-loading,
 .whats-new-dialog .wn-error,
@@ -5277,8 +5307,12 @@
   padding-bottom: 14px;
   border-bottom: 1px dashed var(--theme-border, #d4d4d4);
 }
-.whats-new-dialog .wn-release:last-child {
+.whats-new-dialog .wn-release:last-child,
+.whats-new-dialog .wn-release:has(+ .wn-month) {
   border-bottom: none;
+}
+.whats-new-dialog .wn-release:has(+ .wn-month) {
+  margin-bottom: 8px;
 }
 .whats-new-dialog .wn-release-header {
   display: flex;
@@ -5296,6 +5330,42 @@
   border-radius: 0;
 }
 .whats-new-dialog .wn-release-date {
+  color: var(--theme-text-secondary, #888);
+  font-size: 11px;
+}
+/* A version the user has not seen yet since the previous one. */
+.whats-new-dialog .wn-release-new {
+  border: 1px solid #1f6feb;
+  color: #1f6feb;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.whats-new-dialog .wn-release-pending {
+  color: var(--theme-text-secondary, #888);
+  font-size: 11px;
+  font-style: italic;
+}
+.whats-new-dialog .wn-btn {
+  background: var(--theme-surface, #ffffff);
+  color: var(--theme-text, #333);
+  border: 1px solid var(--theme-border, #b8b8b8);
+  border-radius: 0;
+  padding: 3px 12px;
+  font-size: 12px;
+}
+.whats-new-dialog .wn-btn:hover {
+  background: var(--theme-hover, #eaeaea);
+}
+.whats-new-dialog .wn-full-btn {
+  margin-top: 6px;
+}
+.whats-new-dialog .wn-older {
+  text-align: center;
+  padding: 2px 0 6px 0;
+}
+.whats-new-dialog .wn-older-note {
+  margin: 0 0 6px 0;
   color: var(--theme-text-secondary, #888);
   font-size: 11px;
 }

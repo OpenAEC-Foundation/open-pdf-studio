@@ -87,7 +87,9 @@ test('de app toont bij de start geen eigen venster meer; de uitleg staat in de r
   }
   assert.match(wn, /openDialog\('feedback', feedbackVoorinvulling\(tDialogs\)\)/);
   // Het blok staat boven de releases.
-  assert.ok(wn.indexOf('wn-virus-notice') < wn.indexOf('<For each={parsed()}>'));
+  const releases = wn.indexOf('<For each={getReleases()}>');
+  assert.ok(releases > 0);
+  assert.ok(wn.indexOf('wn-virus-notice') < releases);
 });
 
 test('de status gaat via de opslagmodule, niet rechtstreeks naar localStorage', () => {

@@ -41,7 +41,22 @@
     "error": "ไม่สามารถโหลดบันทึกประจำรุ่นได้",
     "empty": "ไม่มีบันทึกประจำรุ่นใหม่",
     "noDutchFallback": "รุ่นนี้ยังไม่มีบันทึกภาษาดัตช์ จึงแสดงเป็นภาษาอังกฤษ",
-    "noNotes": "No release notes were published for this version."
+    "noNotes": "No release notes were published for this version.",
+    "needsConnection": "Release notes need an internet connection.",
+    "olderNeedConnection": "Older release notes need an internet connection.",
+    "showOlder": "Show older versions",
+    "loadingOlder": "Loading older versions...",
+    "showFullNotes": "Show the full notes",
+    "newBadge": "New",
+    "notInstalled": "Not installed yet",
+    "statReleaseOne": "1 release",
+    "statReleases": "{{n}} releases",
+    "statItemOne": "1 improvement or fix",
+    "statItems": "{{n}} improvements and fixes",
+    "statAddedOne": "1 new or improved",
+    "statAdded": "{{n}} new or improved",
+    "statFixOne": "1 fix",
+    "statFixes": "{{n}} fixes"
   },
   "openPanel": {
     "title": "เปิด",
