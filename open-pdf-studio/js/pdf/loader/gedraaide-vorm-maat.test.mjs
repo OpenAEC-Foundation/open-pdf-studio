@@ -12,6 +12,7 @@ import { PDFDocument, PDFName } from 'pdf-lib';
 import { maatVanGedraaideVorm, omhullendeMaat } from './gedraaide-vorm-maat.js';
 import { extractAnnotationColors } from './color-extraction.js';
 import { generateAppearanceStream } from '../saver/utils.js';
+import { zonderBBoxInzet } from '../vorm-rand-inzet.js';
 
 const PAGINA_B = 842;
 const PAGINA_H = 595;
@@ -45,8 +46,11 @@ async function slaOp(ann, paginaRotatie, { metOpsMaat = false } = {}) {
   };
   const cx = (a.x + b.x) / 2;
   const cy = (a.y + b.y) / 2;
+  // Een gedraaide rechthoek of ellips met de halve rand rondom (#1330), net
+  // als de /BBox van de appearance; het parametrisch symbool zonder.
+  const half = ann.type === 'parametricSymbol' ? 0 : (ann.lineWidth ?? 2) / 2;
   const o = ann.rotation
-    ? omhullendeMaat(pdfAnn.width, pdfAnn.height, ann.rotation)
+    ? omhullendeMaat(pdfAnn.width + 2 * half, pdfAnn.height + 2 * half, ann.rotation)
     : { width: pdfAnn.width, height: pdfAnn.height };
   const dict = {
     Type: 'Annot',
@@ -93,7 +97,8 @@ async function laad(bytes, ann, paginaRotatie, { oud = false } = {}) {
     ],
     paginaRotatie,
   });
-  return { ...ann, x: m.x, y: m.y, width: m.width, height: m.height, rotation: rotatie };
+  const h = zonderBBoxInzet(m, extra.vormBBoxInzet || 0);
+  return { ...ann, x: h.x, y: h.y, width: h.width, height: h.height, rotation: rotatie };
 }
 
 async function rondgangen(ann, paginaRotatie, n, opties = {}) {

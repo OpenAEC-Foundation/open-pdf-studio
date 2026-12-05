@@ -6,7 +6,7 @@ import { blendPdfNaam } from '../../annotations/blend-modes.js';
 import { hatchFillOps, dashArrayForStyle } from './appearance-vectors.js';
 import { eigenVulDekking } from '../../annotations/vul-dekking.js';
 import { STANDAARD_FONTS, tekstvakFontSoort } from './tekstvak-fontnaam.js';
-import { randBinnenRect } from '../vorm-rand-inzet.js';
+import { randBinnenRect, isGedraaideVorm } from '../vorm-rand-inzet.js';
 import { TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 
 /** Heeft de vorm een arcering uit het eigenschappenpaneel (#621)? */
@@ -540,10 +540,14 @@ export function generateAppearanceStream(context, ann, convertY) {
         if (!ann.path || ann.path.length < 2) return null;
         const xs = ann.path.map(p => p.x);
         const ys = ann.path.map(p => p.y);
-        const minX = Math.min(...xs) - 2;
-        const minY = Math.min(...ys) - 2;
-        const maxX = Math.max(...xs) + 2;
-        const maxY = Math.max(...ys) + 2;
+        // Dezelfde marge als /Rect in saver.js (de lijndikte): met een
+        // kleinere /BBox rekte elke lezer de streek uit naar /Rect en knipte
+        // hij de uiteinden van een dikke streek af (#1330).
+        const marge = ann.lineWidth ?? 2;
+        const minX = Math.min(...xs) - marge;
+        const minY = Math.min(...ys) - marge;
+        const maxX = Math.max(...xs) + marge;
+        const maxY = Math.max(...ys) + marge;
         bbox = [0, 0, maxX - minX, maxY - minY];
         const [r, g, b] = hexToRgb(ann.strokeColor || ann.color || '#000000');
         const lw = ann.lineWidth ?? 2;
@@ -575,7 +579,10 @@ export function generateAppearanceStream(context, ann, convertY) {
 
     // De rand valt binnen /Rect (pdf/vorm-rand-inzet.js): de BBox groeit even
     // ver mee, anders knipt een andere lezer de buitenste helft van de rand af.
-    if (randBinnenRect(ann)) {
+    // Een gedraaide vorm net zo (#1330): de /BBox knipt in de ruimte van de
+    // vorm, dus zonder marge viel de buitenste helft van de rand en de hoeken
+    // weg. /Rect is de omhullende van deze gedraaide /BBox (saver.js).
+    if (randBinnenRect(ann) || isGedraaideVorm(ann)) {
       const half = (randSleutelZonderRand(ann) ? 0 : (ann.lineWidth ?? 2)) / 2;
       if (half > 0) bbox = [bbox[0] - half, bbox[1] - half, bbox[2] + half, bbox[3] + half];
     }
@@ -587,7 +594,7 @@ export function generateAppearanceStream(context, ann, convertY) {
     };
 
     // Add rotation Matrix for rotated annotations (negate: canvas Y-down → PDF Y-up)
-    if (ann.rotation && (ann.type === 'box' || ann.type === 'circle')) {
+    if (isGedraaideVorm(ann)) {
       const rad = -ann.rotation * Math.PI / 180;
       const cos = Math.cos(rad);
       const sin = Math.sin(rad);

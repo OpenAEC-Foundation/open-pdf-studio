@@ -31,6 +31,7 @@ import { ensureSysteemType, getSysteemTypeById } from '../../annotations/systeem
 import { computeTextboxContentHeight } from '../../annotations/rendering/shapes.js';
 import { pasRegelafstandAanDoos } from '../../annotations/rendering/textbox-layout.js';
 import { maatVanGedraaideVorm } from './gedraaide-vorm-maat.js';
+import { metGeometrieTransform } from './vreemde-draaiing.js';
 import { tekstvakRotatie, tekstvakMaat, rectBinnenRd } from './tekstvak-rotatie.js';
 import { onzichtbaarVlakUitExtra, randloosUitExtra } from './geen-rand.js';
 import { opmerkingUitAnnot, zonderDubbeleOpmerking } from './annotatie-opmerking.js';
@@ -56,7 +57,7 @@ import { bijlageBron } from '../bijlage-annotatie.js';
 import { stempelGeometrie, kiesStempelWeergave, oudeStempelDraaiing } from './stempel-geometrie.js';
 import { inktUitBestand } from './inkt-uit-bestand.js';
 import { gedraaideMarkeringUitBestand } from '../../annotations/markering-quads.js';
-import { hartlijnUitRect } from '../vorm-rand-inzet.js';
+import { hartlijnUitRect, zonderBBoxInzet } from '../vorm-rand-inzet.js';
 
 /**
  * Zet een PDF-annotatie om naar het model van de app.
@@ -161,12 +162,17 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
   if (extraColors.pluginAnnotation) {
     return createAnnotation({ ...extraColors.pluginAnnotation, page: pageNum });
   }
+  // Door een ander programma gedraaid zonder de punten te draaien (#1330):
+  // de punten naar waar de appearance ze tekent (vreemde-draaiing.js).
+  if (extraColors.geometrieTransform) {
+    ({ annot, extraColors } = metGeometrieTransform(annot, extraColors));
+  }
 
   // Echte maat van een gedraaide vorm waarvan /Rect de assen-uitgelijnde
   // omhullende is (rechthoek, ellips, maskeervlak, parametrisch symbool).
   // Kandidaten: de eigen /OPS_Maat en de /BBox van de appearance, die de vorm
   // ongedraaid tekent. Zie gedraaide-vorm-maat.js.
-  const echteVormMaat = (omhullende) => maatVanGedraaideVorm({
+  const echteVormMaat = (omhullende) => zonderBBoxInzet(maatVanGedraaideVorm({
     rotatie: extraColors.rotation,
     omhullende,
     kandidaten: [
@@ -174,6 +180,24 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       (extraColors.bboxWidth && extraColors.bboxHeight)
         ? { width: extraColors.bboxWidth, height: extraColors.bboxHeight } : null,
     ],
+    paginaRotatie: viewport.rotation || 0,
+  }), (extraColors.vormBBoxInzet || 0) * (viewport.scale || 1));
+
+  // /Rotate van een rechthoek of ellips van een ander programma (#1330):
+  // tegen de klok in, in de ruimte van de ongedraaide pagina, zoals bij een
+  // tekstvak (tekstvak-interop.js). Rechtop op een gedraaide pagina is dus
+  // /Rotate gelijk aan die van de pagina. Geeft de hoek met de klok mee op
+  // het scherm, of 0.
+  const hoekUitRotate = (rotate) => {
+    if (!Number.isFinite(rotate)) return 0;
+    return ((Math.round((viewport.rotation || 0) - rotate) % 360) + 360) % 360;
+  };
+  // Zelfde, voor een hoek uit /Rotate van een ander programma (#1330).
+  const vormMaatBijHoek = (omhullende, rotatie) => maatVanGedraaideVorm({
+    rotatie,
+    omhullende,
+    kandidaten: [(extraColors.bboxWidth && extraColors.bboxHeight)
+      ? { width: extraColors.bboxWidth, height: extraColors.bboxHeight } : null],
     paginaRotatie: viewport.rotation || 0,
   });
 
@@ -551,6 +575,11 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           sqX = cx - sqW / 2;
           sqY = cy - sqH / 2;
         }
+      } else if (hoekUitRotate(extraColors.annotRotate)) {
+        // Hoek alleen in /Rotate (een ander programma, #1330); /Rect is de
+        // omhullende van de gedraaide vorm.
+        sqRotation = hoekUitRotate(extraColors.annotRotate);
+        ({ x: sqX, y: sqY, width: sqW, height: sqH } = vormMaatBijHoek(sqRect, sqRotation));
       } else if (!extraColors.borderCloudy) {
         // Met /RD ligt de rand binnen /Rect (pdf/vorm-rand-inzet.js).
         const hart = hartlijnUitRect(rect, extraColors.vormRd,
@@ -613,6 +642,10 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           crX = cx - crW / 2;
           crY = cy - crH / 2;
         }
+      } else if (hoekUitRotate(extraColors.annotRotate)) {
+        // Hoek alleen in /Rotate: zie de rechthoek (#1330).
+        crRotation = hoekUitRotate(extraColors.annotRotate);
+        ({ x: crX, y: crY, width: crW, height: crH } = vormMaatBijHoek(crRect, crRotation));
       } else if (!extraColors.borderCloudy) {
         // Met /RD ligt de rand binnen /Rect (pdf/vorm-rand-inzet.js).
         const hart = hartlijnUitRect(rect, extraColors.vormRd,
@@ -1279,7 +1312,13 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         // hoekpunten en /OPS_Rotation de hoek. Het model houdt de ongedraaide
         // vorm met de hoek ernaast, zoals het scherm hem tekent (zie
         // saver/vorm-draaiing.js). Een vrije wolk draait de app niet.
-        const polyRotatie = polyType !== 'cloudPolyline' && extraColors.rotation ? extraColors.rotation : 0;
+        // Een veelhoek die een ander programma draaide (#1330): de punten
+        // staan na metGeometrieTransform al gedraaid, de hoek komt in het
+        // eigenschappenpaneel (met de klok mee op het scherm).
+        const vreemdeHoek = Number.isFinite(extraColors.vreemdeHoek)
+          ? ((Math.round(-extraColors.vreemdeHoek * 100) / 100 % 360) + 360) % 360 : 0;
+        const polyRotatie = polyType !== 'cloudPolyline' && (extraColors.rotation || vreemdeHoek)
+          ? (extraColors.rotation || vreemdeHoek) : 0;
         // Krommen (#1169): /Vertices is het vlakgemaakte pad; de knopen en
         // stuurpunten staan in eigen sleutels. De knopen nemen de plaats in
         // van de punten uit /Vertices; de rest van deze tak (draaiing, vak)

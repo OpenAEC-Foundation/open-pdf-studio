@@ -193,6 +193,7 @@ js/pdf/zoom-alles.test.mjs
 js/annotations/stamp-appearance-sync.test.mjs
 js/annotations/kruis-geometrie.test.mjs
 js/pdf/loader/gedraaide-vorm-maat.test.mjs
+js/pdf/loader/vreemde-draaiing.test.mjs
 js/pdf/loader/geen-rand.test.mjs
 js/tools/grip-lengte.test.mjs
 js/tools/voet-inch-toets.test.mjs
@@ -351,6 +352,7 @@ js/pdf/scrollbalk-geometrie.test.mjs
 js/tools/greep-strek.test.mjs
 js/pdf/haakjes-rondgang.test.mjs
 js/pdf/vorm-rand-rondgang.test.mjs
+js/pdf/gedraaide-vormen-interop-rondgang.test.mjs
 js/pdf/cjk-tekstvak-rondgang.test.mjs
 js/pdf/cjk-font-ontbreekt.test.mjs
 js/annotations/kalibratie-schaal.test.mjs
