@@ -216,3 +216,50 @@ test('lijndikte 0 tekent zoals het scherm: 0,5 zonder vulling en bij een pijl, a
   assert.equal(apLijndikte(2, { heeftVulling: false }), 2);
   assert.equal(apLijndikte(undefined, { heeftVulling: false }), undefined);
 });
+
+// ── Line endings of the box's own on its leaders (#1349) ───────────────────
+
+test('a leader with endings of the box: the heads of a callout leader, at their size, the line solid', async () => {
+  const { buildLeiderAP } = await import('./appearance-vectors.js');
+  const punten3 = [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 40 }];
+  const ap = buildLeiderAP({ points: punten3, X, Y, strokeColorHex: '#ff0000', lineWidth: 2, eindStijl: 'arrow',
+    koppen: { startHead: 'square', endHead: 'open', headSize: 12, hol: false } });
+  assert.match(ap.content, /^q\n1 0 0 RG 2 w\n/);
+  assert.match(ap.content, /\[\] 0 d/, 'solid, as on screen');
+  assert.match(ap.content, /Q\n$/);
+  // Open head: two strokes from the tip, 12 long, nothing filled there.
+  const kop = ap.content.slice(ap.content.indexOf('S\n') + 2);
+  assert.ok(punten(kop, 'l').some(([x, y]) => x === 50 && y === 760), 'the open head has its point on the tip');
+  // Square at the box: one filled shape.
+  assert.equal((ap.content.match(/\nB\n/g) || []).length, 1, 'one filled head: the square at the box');
+});
+
+test('a leader with End none draws the line only, up to the tip', async () => {
+  const { buildLeiderAP } = await import('./appearance-vectors.js');
+  const ap = buildLeiderAP({ points: [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 40 }], X, Y, strokeColorHex: '#000000',
+    lineWidth: 1, eindStijl: 'arrow', koppen: { startHead: 'none', endHead: 'none', headSize: 7 } });
+  assert.deepEqual(punten(ap.content, 'l').at(-1), [50, 760]);
+  assert.doesNotMatch(ap.content, /\b(B|f)\b/);
+  assert.equal((ap.content.match(/\bS\b/g) || []).length, 1);
+});
+
+test('the round end of before ignores endings: still the dot on the tip', async () => {
+  const { buildLeiderAP } = await import('./appearance-vectors.js');
+  const punten3 = [{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 40 }];
+  const zonder = buildLeiderAP({ points: punten3, X, Y, strokeColorHex: '#000000', lineWidth: 1, eindStijl: 'circle' });
+  const met = buildLeiderAP({ points: punten3, X, Y, strokeColorHex: '#000000', lineWidth: 1, eindStijl: 'circle', koppen: null });
+  assert.equal(met.content, zonder.content);
+});
+
+test('the /Rect of a leader holds a large head on the tip and one at the box', async () => {
+  const { leiderOmhullende } = await import('./appearance-vectors.js');
+  const pts = [[0, 800], [50, 800], [50, 760]];
+  const voorheen = leiderOmhullende(pts, 1, 'arrow');
+  assert.deepEqual(leiderOmhullende(pts, 1, 'arrow', null), voorheen, 'without endings of its own: as before');
+  const groot = leiderOmhullende(pts, 1, 'arrow', { startHead: 'circle', endHead: 'closed', headSize: 30 });
+  const kop = 30 / Math.cos(Math.PI / 6) + 1;
+  assert.ok(groot[1] <= 760 - kop + 1e-6 && groot[2] >= 50 + kop - 1e-6, `around the tip: ${groot}`);
+  assert.ok(groot[0] <= 0 - kop + 1e-6 && groot[3] >= 800 + kop - 1e-6, `around the head at the box: ${groot}`);
+  const zonderStart = leiderOmhullende(pts, 1, 'arrow', { startHead: 'none', endHead: 'closed', headSize: 30 });
+  assert.ok(zonderStart[0] > 0 - kop, 'no room kept at the box without a Start');
+});

@@ -97,3 +97,81 @@ test('callout die de app vóór #612 opsloeg: de dichte kop die het scherm toond
   // Heeft een ander programma /LE daarna gewijzigd, dan telt die.
   assert.deepEqual(calloutKoppenUitBestand('Diamond', undefined, { eigenBestand: true }), { startHead: 'none', endHead: 'diamond' });
 });
+
+// ── Aanhaallijnen van een tekstvak en vertakkingen van een callout (#1349) ──
+
+test('a text box sets its line endings in the ribbon and the panel once it has a leader', async () => {
+  const { zetLijnkoppen } = await import('./lijnkoppen.js');
+  assert.equal(zetLijnkoppen({ type: 'textbox', leaders: [{ id: 'a' }] }), true);
+  assert.equal(zetLijnkoppen({ type: 'textbox', leaders: [] }), false);
+  assert.equal(zetLijnkoppen({ type: 'textbox' }), false);
+  for (const type of ['arrow', 'splineArrow', 'callout']) assert.equal(zetLijnkoppen({ type }), true, type);
+  for (const type of ['line', 'box', 'measureDistance']) assert.equal(zetLijnkoppen({ type, leaders: [{ id: 'a' }] }), false, type);
+  assert.equal(zetLijnkoppen(null), false);
+});
+
+test('the leader of a text box without endings of its own: the closed head of 7 the screen always drew', async () => {
+  const { leiderKoppen, heeftEigenKoppen } = await import('./lijnkoppen.js');
+  assert.deepEqual(koppenVan({ type: 'textbox' }), { startHead: 'none', endHead: 'closed', headSize: 7 });
+  assert.deepEqual(leiderKoppen({ type: 'textbox' }, { endStyle: 'arrow' }),
+    { startHead: 'none', endHead: 'closed', headSize: 7, hol: false, oudRondje: false });
+  assert.equal(heeftEigenKoppen({ type: 'textbox' }), false);
+  assert.equal(heeftEigenKoppen({ type: 'textbox', endHead: 'closed' }), true);
+  assert.equal(heeftEigenKoppen({ type: 'textbox', headSize: 12 }), true);
+});
+
+test('the leader of a text box follows the Start, End and size of the box', async () => {
+  const { leiderKoppen } = await import('./lijnkoppen.js');
+  assert.deepEqual(leiderKoppen({ type: 'textbox', startHead: 'circle', endHead: 'stealth', headSize: 14, headFill: false }, {}),
+    { startHead: 'circle', endHead: 'stealth', headSize: 14, hol: true, oudRondje: false });
+  assert.equal(leiderKoppen({ type: 'textbox', endHead: 'none' }, {}).endHead, 'none');
+});
+
+test('the round end of a leader of before stays until the box gets line endings of its own', async () => {
+  const { leiderKoppen } = await import('./lijnkoppen.js');
+  const oud = leiderKoppen({ type: 'textbox' }, { endStyle: 'circle' });
+  assert.equal(oud.oudRondje, true);
+  assert.equal(oud.endHead, 'none', 'no arrow head next to the dot');
+  const eigen = leiderKoppen({ type: 'textbox', endHead: 'open' }, { endStyle: 'circle' });
+  assert.deepEqual([eigen.oudRondje, eigen.endHead], [false, 'open']);
+  // Any ending of the box's own: then the box says what the end is.
+  const start = leiderKoppen({ type: 'textbox', startHead: 'circle' }, { endStyle: 'circle' });
+  assert.deepEqual([start.oudRondje, start.startHead, start.endHead], [false, 'circle', 'closed']);
+});
+
+test('a branch takes the End and size of its box, and no Start: it does not start at the box', async () => {
+  const { leiderKoppen } = await import('./lijnkoppen.js');
+  const callout = { type: 'callout', startHead: 'square', endHead: 'diamond', headSize: 20 };
+  assert.deepEqual(leiderKoppen(callout, { anchorNode: 'callout_knee' }),
+    { startHead: 'none', endHead: 'diamond', headSize: 20, hol: false, oudRondje: false });
+  // An extra leader of a callout that leaves the box has the Start of the callout there.
+  assert.equal(leiderKoppen(callout, {}).startHead, 'square');
+  assert.deepEqual(leiderKoppen({ type: 'callout' }, {}), { startHead: 'none', endHead: 'closed', headSize: 7, hol: false, oudRondje: false });
+  // The same for a branch on the leader of a text box.
+  assert.equal(leiderKoppen({ type: 'textbox', startHead: 'circle' }, { anchorNode: 'leader_tip_a' }).startHead, 'none');
+});
+
+test('a leader in the file: /LE for both ends, the own keys only with endings of the box', async () => {
+  const { leiderKoppenNaarBestand, leiderKoppenUitBestand } = await import('./lijnkoppen.js');
+  // Of before: exactly what the saver always wrote.
+  assert.deepEqual(leiderKoppenNaarBestand({ type: 'textbox' }, {}), { le: ['None', 'ClosedArrow'], sleutel: null, kopgrootte: null });
+  assert.deepEqual(leiderKoppenNaarBestand({ type: 'textbox' }, { endStyle: 'circle' }), { le: ['None', 'Circle'], sleutel: null, kopgrootte: null });
+  // With endings of its own.
+  const eigen = { type: 'textbox', startHead: 'circle', endHead: 'stealth', headSize: 12 };
+  assert.deepEqual(leiderKoppenNaarBestand(eigen, {}), { le: ['Circle', 'OpenArrow'], sleutel: 'circle,stealth', kopgrootte: 12 });
+  // A branch shows no Start, the own key still carries that of the box.
+  assert.deepEqual(leiderKoppenNaarBestand(eigen, { anchorNode: 'leader_tip_a' }), { le: ['None', 'OpenArrow'], sleutel: 'circle,stealth', kopgrootte: 12 });
+  assert.deepEqual(leiderKoppenUitBestand(['None', 'OpenArrow'], 'circle,stealth', 12, { tak: true }), { startHead: 'circle', endHead: 'stealth', headSize: 12 });
+  assert.deepEqual(leiderKoppenUitBestand(['None', 'OpenArrow'], 'raket,stealth', 12, { tak: true }).startHead, 'none');
+  // The endings of a callout are on the callout itself: its leaders carry /LE only.
+  assert.deepEqual(leiderKoppenNaarBestand({ type: 'callout', startHead: 'circle', endHead: 'open', headSize: 14 }, { anchorNode: 'callout_knee' }),
+    { le: ['None', 'OpenArrow'], sleutel: null, kopgrootte: null });
+  // And back.
+  assert.deepEqual(leiderKoppenUitBestand(['Circle', 'OpenArrow'], 'circle,stealth', 12), { startHead: 'circle', endHead: 'stealth', headSize: 12 });
+  assert.deepEqual(leiderKoppenUitBestand(['None', 'None'], 'none,none', 7), { startHead: 'none', endHead: 'none', headSize: 7 });
+  // A leader of before gives the box nothing.
+  assert.equal(leiderKoppenUitBestand(['None', 'ClosedArrow'], undefined, undefined), null);
+  assert.equal(leiderKoppenUitBestand(['None', 'Circle'], null, undefined), null);
+  // /LE changed by another program wins over the old key.
+  assert.deepEqual(leiderKoppenUitBestand(['None', 'Diamond'], 'circle,stealth', 12), { startHead: 'none', endHead: 'diamond', headSize: 12 });
+});

@@ -38,7 +38,11 @@
     "interfaceScale": "انٹرفیس کا سائز",
     "saving": "محفوظ کرنا",
     "incrementalSave": "تبصروں اور فارم کی تبدیلیاں بتدریج محفوظ کریں (تجرباتی)",
-    "incrementalSaveHint": "فائل کو دوبارہ لکھنے کے بجائے تبدیلیاں فائل کے آخر میں شامل کرتا ہے۔ پچھلے ورژن فائل سے بازیافت کے قابل رہتے ہیں۔ ریڈیکشن، پوشیدہ معلومات ہٹانا اور دیگر تبدیلیاں ہمیشہ مکمل دوبارہ لکھائی سے محفوظ ہوتی ہیں۔"
+    "incrementalSaveHint": "فائل کو دوبارہ لکھنے کے بجائے تبدیلیاں فائل کے آخر میں شامل کرتا ہے۔ پچھلے ورژن فائل سے بازیافت کے قابل رہتے ہیں۔ ریڈیکشن، پوشیدہ معلومات ہٹانا اور دیگر تبدیلیاں ہمیشہ مکمل دوبارہ لکھائی سے محفوظ ہوتی ہیں۔",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "عمومی ڈیفالٹس",

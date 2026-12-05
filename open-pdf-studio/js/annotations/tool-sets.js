@@ -11,7 +11,8 @@
 // Every function here is pure and returns new objects; the store
 // (solid/stores/toolSetsStore.js) keeps the catalog and persists it.
 //
-// Exchange file: one tool set as JSON, see serializeToolSet/parseToolSetFile.
+// Exchange file: one tool set as JSON, see serializeToolSet/parseToolSetFile;
+// several tool sets in one file, see serializeToolSets/parseToolSetsFile.
 
 import { getStyleMapping } from '../core/stijl-mapping.js';
 import { writeStylePrefs } from '../core/style-prefs.js';
@@ -22,6 +23,10 @@ import { vlakWeergave } from './oppervlakte-eenheid.js';
 
 export const TOOL_SET_FORMAT = 'open-pdf-studio/tool-set';
 export const TOOL_SET_VERSION = 1;
+// A file with several tool sets ("toolSets": [...]) has version 2, so an
+// older version of the app refuses it with "made by a newer version" instead
+// of reading a part of it. A file with one tool set stays version 1.
+export const TOOL_SET_BUNDLE_VERSION = 2;
 export const TOOL_SET_EXTENSION = 'opdstools';
 export const CATALOG_VERSION = 1;
 
@@ -605,29 +610,8 @@ export function serializeToolSet(set, { now = null, app = 'Open PDF Studio' } = 
   }, null, 2);
 }
 
-/**
- * Read an exchange file. Returns { ok: true, set, skipped } with a fresh
- * set id, or { ok: false, error } where error is one of:
- * 'empty' | 'too-large' | 'not-json' | 'wrong-format' | 'newer-version' |
- * 'no-name' | 'no-items' | 'invalid-item'.
- * Items of an annotation type this version does not know are skipped
- * (counted in `skipped`); a malformed item rejects the whole file.
- */
-export function parseToolSetFile(text) {
-  if (typeof text !== 'string' || !text.trim()) return { ok: false, error: 'empty' };
-  if (text.length > MAX_FILE_CHARS) return { ok: false, error: 'too-large' };
-  let data;
-  try {
-    data = JSON.parse(text.replace(/^\uFEFF/, ''));
-  } catch {
-    return { ok: false, error: 'not-json' };
-  }
-  if (!data || typeof data !== 'object' || Array.isArray(data) || data.format !== TOOL_SET_FORMAT) {
-    return { ok: false, error: 'wrong-format' };
-  }
-  if (!Number.isInteger(data.version) || data.version < 1) return { ok: false, error: 'wrong-format' };
-  if (data.version > TOOL_SET_VERSION) return { ok: false, error: 'newer-version' };
-  const raw = data.toolSet;
+// One tool set of an exchange file ({ name, items }) as a set with fresh ids.
+function parseSetObject(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: 'wrong-format' };
   if (!cleanName(raw.name)) return { ok: false, error: 'no-name' };
   if (!Array.isArray(raw.items)) return { ok: false, error: 'no-items' };
@@ -647,6 +631,81 @@ export function parseToolSetFile(text) {
     items.push(item);
   }
   return { ok: true, set: { id: newId('tss'), name: cleanName(raw.name), items }, skipped };
+}
+
+/** The parsed JSON of an exchange file, or the reason it is none. */
+function readExchangeFile(text, maxVersion) {
+  if (typeof text !== 'string' || !text.trim()) return { ok: false, error: 'empty' };
+  if (text.length > MAX_FILE_CHARS) return { ok: false, error: 'too-large' };
+  let data;
+  try {
+    data = JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    return { ok: false, error: 'not-json' };
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data) || data.format !== TOOL_SET_FORMAT) {
+    return { ok: false, error: 'wrong-format' };
+  }
+  if (!Number.isInteger(data.version) || data.version < 1) return { ok: false, error: 'wrong-format' };
+  if (data.version > maxVersion) return { ok: false, error: 'newer-version' };
+  return { ok: true, data };
+}
+
+/**
+ * Read an exchange file. Returns { ok: true, set, skipped } with a fresh
+ * set id, or { ok: false, error } where error is one of:
+ * 'empty' | 'too-large' | 'not-json' | 'wrong-format' | 'newer-version' |
+ * 'no-name' | 'no-items' | 'invalid-item'.
+ * Items of an annotation type this version does not know are skipped
+ * (counted in `skipped`); a malformed item rejects the whole file.
+ */
+export function parseToolSetFile(text) {
+  const file = readExchangeFile(text, TOOL_SET_VERSION);
+  if (!file.ok) return file;
+  return parseSetObject(file.data.toolSet);
+}
+
+/** Several tool sets as the text of one exchange file (version 2). */
+export function serializeToolSets(sets, { now = null, app = 'Open PDF Studio' } = {}) {
+  const clean = (Array.isArray(sets) ? sets : []).map(normalizeSet).filter(Boolean);
+  if (clean.length === 0) throw new Error('no tool sets');
+  return JSON.stringify({
+    format: TOOL_SET_FORMAT,
+    version: TOOL_SET_BUNDLE_VERSION,
+    exportedAt: now || new Date().toISOString(),
+    app,
+    toolSets: clean.map((set) => ({
+      name: set.name,
+      items: set.items.map(({ id, ...rest }) => ({ id, ...rest })),
+    })),
+  }, null, 2);
+}
+
+/**
+ * Read an exchange file with one tool set ("toolSet") or several
+ * ("toolSets"). Returns { ok: true, sets, skipped } or { ok: false, error }
+ * with the errors of parseToolSetFile. One unusable tool set rejects the
+ * whole file, as one malformed item does.
+ */
+export function parseToolSetsFile(text) {
+  const file = readExchangeFile(text, TOOL_SET_BUNDLE_VERSION);
+  if (!file.ok) return file;
+  const list = file.data.toolSets;
+  if (list === undefined) {
+    const one = parseSetObject(file.data.toolSet);
+    return one.ok ? { ok: true, sets: [one.set], skipped: one.skipped } : one;
+  }
+  if (!Array.isArray(list) || list.length === 0) return { ok: false, error: 'wrong-format' };
+  if (list.length > MAX_SETS) return { ok: false, error: 'too-large' };
+  const sets = [];
+  let skipped = 0;
+  for (const raw of list) {
+    const one = parseSetObject(raw);
+    if (!one.ok) return one;
+    sets.push(one.set);
+    skipped += one.skipped;
+  }
+  return { ok: true, sets, skipped };
 }
 
 /**
@@ -680,6 +739,42 @@ export function importToolSet(catalog, imported, { mode = null, newName = '' } =
     return { catalog: withSets(r.catalog, r.catalog.sets.map((s) => (s.id === set.id ? set : s))), set };
   }
   return { catalog, error: 'conflict', existing };
+}
+
+/** The names in `sets` that already exist in the catalog (or twice in `sets`). */
+export function conflictingSetNames(catalog, sets) {
+  const taken = (catalog?.sets || []).map((s) => s.name);
+  const out = [];
+  for (const set of sets || []) {
+    const name = cleanName(set?.name);
+    if (!name) continue;
+    if (taken.some((t) => sameName(t, name))) out.push(name);
+    else taken.push(name);
+  }
+  return out;
+}
+
+/**
+ * Put several imported tool sets in the catalog. `onConflict` says what
+ * happens to a set whose name already exists: 'skip' (the existing one is
+ * kept), 'overwrite' or 'keepBoth' (the import gets a free name).
+ * Returns { catalog, added, overwritten, skipped, failed } with the sets per
+ * outcome; `failed` holds the names that could not be added at all.
+ */
+export function importToolSets(catalog, sets, { onConflict = 'skip' } = {}) {
+  const out = { catalog, added: [], overwritten: [], skipped: [], failed: [] };
+  for (const set of sets || []) {
+    let r = importToolSet(out.catalog, set);
+    if (r.error === 'conflict') {
+      if (onConflict !== 'overwrite' && onConflict !== 'keepBoth') { out.skipped.push(r.existing); continue; }
+      r = importToolSet(out.catalog, set, { mode: onConflict });
+      if (!r.error && onConflict === 'overwrite') { out.catalog = r.catalog; out.overwritten.push(r.set); continue; }
+    }
+    if (r.error) { out.failed.push(cleanName(set?.name) || ''); continue; }
+    out.catalog = r.catalog;
+    out.added.push(r.set);
+  }
+  return out;
 }
 
 /** A file name for an exported tool set (no path, safe on every OS). */

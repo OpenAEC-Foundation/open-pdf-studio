@@ -41,7 +41,22 @@
     "error": "வெளியீட்டுக் குறிப்புகளை ஏற்ற முடியவில்லை",
     "empty": "புதிய வெளியீட்டுக் குறிப்புகள் இல்லை",
     "noDutchFallback": "இந்த வெளியீட்டிற்கு இன்னும் டச்சுக் குறிப்புகள் இல்லை — ஆங்கிலம் காட்டப்படுகிறது.",
-    "noNotes": "No release notes were published for this version."
+    "noNotes": "No release notes were published for this version.",
+    "needsConnection": "Release notes need an internet connection.",
+    "olderNeedConnection": "Older release notes need an internet connection.",
+    "showOlder": "Show older versions",
+    "loadingOlder": "Loading older versions...",
+    "showFullNotes": "Show the full notes",
+    "newBadge": "New",
+    "notInstalled": "Not installed yet",
+    "statReleaseOne": "1 release",
+    "statReleases": "{{n}} releases",
+    "statItemOne": "1 improvement or fix",
+    "statItems": "{{n}} improvements and fixes",
+    "statAddedOne": "1 new or improved",
+    "statAdded": "{{n}} new or improved",
+    "statFixOne": "1 fix",
+    "statFixes": "{{n}} fixes"
   },
   "openPanel": {
     "title": "திற",
@@ -256,5 +271,7 @@
   "sheetLinks": "தாள்களுக்கு இடையிலான இணைப்புகள்",
   "approvalRouting": "ஒப்புதல் வழித்தடம்",
   "sharedReview": "பகிர்ந்த மதிப்பாய்வு",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

@@ -70,16 +70,102 @@ export function lintZetLijnkoppen(type) {
 }
 
 /**
+ * Whether the ribbon and the properties panel set line endings on this
+ * annotation: the types above, and a text box that has leaders (#1349). A
+ * text box without a leader has no line to end.
+ */
+export function zetLijnkoppen(ann) {
+  if (!ann) return false;
+  if (LINT_LIJNKOP_TYPES.has(ann.type)) return true;
+  return ann.type === 'textbox' && Array.isArray(ann.leaders) && ann.leaders.length > 0;
+}
+
+/**
  * De koppen en kopgrootte zoals het scherm ze tekent: die van de annotatie,
- * anders de standaard van het type (een callout: dichte punt van 7, een pijl:
- * open punt van 8).
+ * anders de standaard van het type (een callout of de aanhaallijn van een
+ * tekstvak: dichte punt van 7, een pijl: open punt van 8).
  */
 export function koppenVan(ann) {
-  const callout = ann?.type === 'callout';
+  const vak = ann?.type === 'callout' || ann?.type === 'textbox';
   return {
     startHead: ann?.startHead || 'none',
-    endHead: ann?.endHead || (callout ? 'closed' : 'open'),
-    headSize: ann?.headSize || (callout ? 7 : 8),
+    endHead: ann?.endHead || (vak ? 'closed' : 'open'),
+    headSize: ann?.headSize || (vak ? 7 : 8),
+  };
+}
+
+// ── Aanhaallijnen van een tekstvak en vertakkingen van een callout (#1349) ──
+// Een tekstvak kan aanhaallijnen hebben (`leaders`), een callout extra
+// aanhaallijnen naast zijn eigen. Ze volgen de koppen van hun vak: End op de
+// punt, Start waar de lijn het tekstvak verlaat. Een vertakking (`anchorNode`)
+// begint op een andere aanhaallijn of op een hoek en heeft daar geen kop.
+
+/**
+ * The line endings of one leader of a text box, or one branch of a callout.
+ * @param {object} ann  the text box or callout
+ * @param {object} [leader]  the leader; `endStyle: 'circle'` is the round end
+ *   of a file from before a box had line endings of its own, `anchorNode`
+ *   the node a branch starts from
+ * @returns {{startHead:string, endHead:string, headSize:number, hol:boolean, oudRondje:boolean}}
+ *   oudRondje: draw the round end of before (a filled dot of radius 4 on the
+ *   tip) and no end head; only while the box has no line endings of its own
+ */
+export function leiderKoppen(ann, leader) {
+  const k = koppenVan(ann);
+  const oudRondje = !heeftEigenKoppen(ann) && leader?.endStyle === 'circle';
+  return {
+    startHead: leader?.anchorNode ? 'none' : k.startHead,
+    endHead: oudRondje ? 'none' : k.endHead,
+    headSize: k.headSize,
+    hol: ann?.headFill === false,
+    oudRondje,
+  };
+}
+
+/** Whether a text box carries line endings of its own (set in the app or read from a file). */
+export function heeftEigenKoppen(ann) {
+  return !!(ann && (ann.startHead || ann.endHead || ann.headSize));
+}
+
+/**
+ * A leader in the file: /LE (two names without '/') for the heads this
+ * leader shows, and for a text box with line endings of its own
+ * /OPS_LineHeads ('start,end' of the box) and /OPS_HeadSize. By the own keys
+ * the loader tells such a leader from one of before, and reads what /LE
+ * cannot say: the exact style, the size, and the Start of the box on a branch.
+ * @returns {{le: string[], sleutel: string|null, kopgrootte: number|null}}
+ */
+export function leiderKoppenNaarBestand(ann, leader) {
+  const koppen = leiderKoppen(ann, leader);
+  if (koppen.oudRondje) return { le: ['None', 'Circle'], sleutel: null, kopgrootte: null };
+  const eigen = ann?.type === 'textbox' && heeftEigenKoppen(ann);
+  const k = koppenVan(ann);
+  return {
+    le: [kopNaarLE(koppen.startHead), kopNaarLE(koppen.endHead)],
+    sleutel: eigen ? `${k.startHead},${k.endHead}` : null,
+    kopgrootte: eigen ? k.headSize : null,
+  };
+}
+
+/**
+ * The line endings a leader in the file gives to its text box, or null for a
+ * leader of before (no /OPS_LineHeads): then the box keeps its defaults.
+ * Each end follows the own key while that still fits /LE (another program
+ * can change /LE and leave the key). A branch has no head at its start, so
+ * there the key alone says what the box has.
+ * @param {string[]} le  /LE as PDF.js gives it
+ * @param {string|null|undefined} sleutel  /OPS_LineHeads
+ * @param {number|undefined} kopgrootte  /OPS_HeadSize
+ * @param {{tak?: boolean}} [opties]  tak: the leader is a branch (/OPS_LeaderAnchor)
+ */
+export function leiderKoppenUitBestand(le, sleutel, kopgrootte, { tak = false } = {}) {
+  if (typeof sleutel !== 'string') return null;
+  const uitLe = koppenUitBestand(le, sleutel);
+  const start = sleutel.split(',')[0].trim();
+  return {
+    startHead: tak ? (BEKEND.has(start) ? start : 'none') : uitLe.startHead,
+    endHead: uitLe.endHead,
+    ...(kopgrootte > 0 ? { headSize: kopgrootte } : {}),
   };
 }
 

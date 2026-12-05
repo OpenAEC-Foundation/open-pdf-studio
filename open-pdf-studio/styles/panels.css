@@ -2098,9 +2098,21 @@
   background: var(--theme-panel-border);
 }
 
+/* In a narrow panel the "Move to" list goes to a line of its own instead
+   of being squeezed away behind the buttons. */
+.toolset-toolbar {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+/* Six buttons fit on one line in the panel at its default width. */
+.toolset-toolbar .attachments-toolbar-btn {
+  width: 22px;
+}
+
 .toolset-move-select {
   flex: 1;
-  min-width: 0;
+  min-width: 70px;
   max-width: 140px;
   margin-left: auto;
   font-size: 11px;
@@ -2255,6 +2267,13 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.toolset-dialog-names {
+  margin: 0;
+  padding-inline-start: 18px;
+  max-height: 140px;
+  overflow-y: auto;
 }
 
 .toolset-dialog-name {

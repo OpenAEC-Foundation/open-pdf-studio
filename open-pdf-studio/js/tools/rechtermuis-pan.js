@@ -7,6 +7,7 @@ import { startPan, startContinuousPan } from './pan-handler.js';
 import { startViewportMiddelmuisPan } from '../pdf/pdf-viewport.js';
 import { hideMenu } from '../solid/stores/contextMenuStore.js';
 import { maakRechtermuisHandlers } from './rechtermuis-pan-beleid.js';
+import { comparePaneAt, comparePanActive, startComparePan } from '../compare/compare-pan.js';
 
 let _geinstalleerd = false;
 
@@ -17,12 +18,16 @@ export function installeerRechtermuisPan() {
   const h = maakRechtermuisHandlers({
     keuze: () => state.preferences?.rightButtonDrag,
     heeftDocument: () => !!getActiveDocument()?.pdfDoc,
-    isPanning: () => state.isPanning,
+    isPanning: () => state.isPanning || comparePanActive(),
     sluitMenu: () => hideMenu(),
+    // De vergelijkweergave schuift haar eigen panelen (#1361).
+    vergelijkPaneel: (e) => comparePaneAt(e.target, e.clientX, e.clientY),
     // Het snelmenu dat op het loslaten volgt, één keer: op vensterniveau,
     // want welk element onder de muis ligt bij het loslaten is toeval.
     slikMenu: () => { slik = true; },
-    startPan: (e) => {
+    startPan: (e, paneel) => {
+      // In the compare view: the pan of that view, in the pane of the press.
+      if (paneel) { startComparePan(e, paneel, { right: true }); return; }
       // The same pan as the middle button; the flag keeps the safety net from
       // ending it because "no pan button is down" (pan-vangnet.js).
       state.isRightButtonPanning = true;

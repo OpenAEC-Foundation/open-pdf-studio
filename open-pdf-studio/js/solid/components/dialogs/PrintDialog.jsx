@@ -804,9 +804,28 @@ export default function PrintDialog(props) {
     updatePreviewPages();
   }
 
+  // The Pages field can be used straight away (#1360): putting the cursor in
+  // it, or typing, chooses the custom range. Leaving the field empty again
+  // goes back to the range of before, so tabbing through the dialog or a
+  // stray click does not leave it on an empty custom range.
+  let rangeBeforePagesField = null;
+
+  function onCustomPagesFocus() {
+    if (activeRange() === 'custom') return;
+    rangeBeforePagesField = activeRange();
+    onRangeChange('custom');
+  }
+
+  function onCustomPagesBlur() {
+    const before = rangeBeforePagesField;
+    rangeBeforePagesField = null;
+    if (before && activeRange() === 'custom' && !customPages().trim()) onRangeChange(before);
+  }
+
   function onCustomPagesChange(value) {
     setCustomPages(value);
-    if (activeRange() === 'custom') updatePreviewPages();
+    if (activeRange() !== 'custom') setActiveRange('custom');
+    updatePreviewPages();
   }
 
   function onPrintContentChange(value) {
@@ -1021,16 +1040,13 @@ export default function PrintDialog(props) {
     // working meanwhile.
     const printer = selectedPrinter();
     const numCopies = Math.max(1, copies());
-    // Remember every choice for the next print action.
+    // Remember the choices for the next print action. Not the number of
+    // copies and not the page range (#1360, PRINT_EENMALIG): those start at
+    // one copy and all pages every time the dialog opens.
     state.preferences.printSettings = {
       printer,
-      copies: numCopies,
       duplex: duplex(),
       collate: collate(),
-      // Huidige weergave geldt voor dit ene moment: bewaard blijft de keuze
-      // van daarvoor, anders drukt de volgende Ctrl+P ongemerkt een uitsnede af.
-      range: ['view', 'area'].includes(activeRange()) ? bewaard.range : activeRange(),
-      customPages: customPages(),
       subset: activeSubset(),
       reverseOrder: reverseOrder(),
       scaling: scaling(),
@@ -1479,8 +1495,9 @@ export default function PrintDialog(props) {
           <div class="print-printer-layout">
             <div class="print-printer-left">
               <div class="print-row">
-                <label class="print-label">{t('print.name')}</label>
+                <label class="print-label" for="print-printer">{t('print.name')}</label>
                 <select
+                  id="print-printer"
                   class="print-select"
                   value={selectedPrinter()}
                   onChange={(e) => {
@@ -1517,6 +1534,40 @@ export default function PrintDialog(props) {
               <Show when={bestandsPrinterHint()}>
                 <div class="print-row print-printer-hint">{bestandsPrinterHint()}</div>
               </Show>
+              {/* Copies and sides share the column beside the two buttons, so
+                  the buttons take no height of their own (#1360). */}
+              <div class="print-row print-row-wrap">
+                <label class="print-label" for="print-copies">{t('print.copies')}</label>
+                {/* Een bestand heeft geen exemplaren. */}
+                <input
+                  id="print-copies"
+                  type="text" inputmode="decimal" data-getal
+                  class="print-input"
+                  min="1"
+                  max="999"
+                  value={copies()}
+                  disabled={pdfDoel()}
+                  onInput={(e) => setCopies(Math.max(1, parseInt(e.target.value) || 1))}
+                />
+                <label class="print-checkbox-label print-collate-label">
+                  <input
+                    type="checkbox"
+                    checked={collate()}
+                    disabled={pdfDoel()}
+                    onChange={(e) => setCollate(e.target.checked)}
+                  /> {t('print.collate')}
+                </label>
+              </div>
+              <div class="print-row">
+                <label class="print-label" for="print-duplex">{t('print.bookletSides')}</label>
+                <select id="print-duplex" class="print-select" value={duplex()} disabled={pdfDoel()}
+                  onChange={(e) => setDuplex(e.target.value)}>
+                  <option value="printer">{t('print.duplexDefault')}</option>
+                  <option value="simplex">{t('print.duplexSimplex')}</option>
+                  <option value="long-edge">{t('print.duplexLong')}</option>
+                  <option value="short-edge">{t('print.duplexShort')}</option>
+                </select>
+              </div>
             </div>
             <div class="print-printer-right">
               <button class="print-printer-action-btn" disabled={pdfDoel()} onClick={openPrinterProperties}>
@@ -1526,37 +1577,6 @@ export default function PrintDialog(props) {
                 {t('print.pageSetupBtn')}
               </button>
             </div>
-          </div>
-          <div class="print-row">
-            <label class="print-label">{t('print.copies')}</label>
-            {/* Een bestand heeft geen exemplaren. */}
-            <input
-              type="text" inputmode="decimal" data-getal
-              class="print-input"
-              min="1"
-              max="999"
-              value={copies()}
-              disabled={pdfDoel()}
-              onInput={(e) => setCopies(Math.max(1, parseInt(e.target.value) || 1))}
-            />
-            <label class="print-checkbox-label print-collate-label">
-              <input
-                type="checkbox"
-                checked={collate()}
-                disabled={pdfDoel()}
-                onChange={(e) => setCollate(e.target.checked)}
-              /> {t('print.collate')}
-            </label>
-          </div>
-          <div class="print-row">
-            <label class="print-label" for="print-duplex">{t('print.bookletSides')}</label>
-            <select id="print-duplex" class="print-select" value={duplex()} disabled={pdfDoel()}
-              onChange={(e) => setDuplex(e.target.value)}>
-              <option value="printer">{t('print.duplexDefault')}</option>
-              <option value="simplex">{t('print.duplexSimplex')}</option>
-              <option value="long-edge">{t('print.duplexLong')}</option>
-              <option value="short-edge">{t('print.duplexShort')}</option>
-            </select>
           </div>
         </fieldset>
 
@@ -1593,17 +1613,19 @@ export default function PrintDialog(props) {
             </div>
           </div>
           <div class="print-row print-custom-row">
-            <label class="print-label">{t('print.pagesLabel')}</label>
+            <label class="print-label" for="print-custom-pages">{t('print.pagesLabel')}</label>
             <input
+              id="print-custom-pages"
               type="text"
               class="print-custom-input"
               placeholder={t('print.pagesPlaceholder')}
-              disabled={activeRange() !== 'custom'}
               value={customPages()}
+              onFocus={onCustomPagesFocus}
+              onBlur={onCustomPagesBlur}
               onInput={(e) => onCustomPagesChange(e.target.value)}
             />
           </div>
-          <div class="print-row">
+          <div class="print-row print-row-wrap">
             <label class="print-label">{t('print.subset')}</label>
             <div class="print-subset-btns">
               <button

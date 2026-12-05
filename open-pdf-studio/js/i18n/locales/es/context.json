@@ -3,7 +3,7 @@
     "openPopUpNote": "Abrir nota emergente",
     "hidePopUpNote": "Ocultar nota emergente",
     "resetPopUpLocation": "Restablecer ubicación de nota emergente",
-    "fitBoxToText": "Fit Box to Text",
+    "fitBoxToText": "Ajustar cuadro al texto",
     "editText": "Editar texto...",
     "addReply": "Agregar respuesta",
     "locked": "Bloqueado",
@@ -68,7 +68,7 @@
     "centerVertically": "Centrar verticalmente",
     "distributeHorizontally": "Distribuir horizontalmente",
     "distributeVertically": "Distribuir verticalmente",
-    "fitBoxesToText": "Fit Boxes to Text",
+    "fitBoxesToText": "Ajustar cuadros al texto",
     "trimWallCorners": "Recortar esquinas de muros",
     "deleteAnnotations": "Eliminar {{count}} anotaciones",
     "deleteConfirm": "¿Eliminar {{count}} anotaciones?",
@@ -165,7 +165,7 @@
     "underlineSelection": "Subrayar selección",
     "curvedLeaderSelection": "Añadir llamada curva",
     "bookmarkSelection": "Agregar marcador a la selección...",
-    "linkSelection": "Insert link..."
+    "linkSelection": "Insertar enlace..."
   },
   "deleteAnnotation": {
     "confirmSingle": "¿Eliminar esta anotación?",
@@ -174,9 +174,9 @@
   "contextMenu": {
     "deleteVertex": "Eliminar vértice",
     "insertVertex": "Insertar vértice aquí",
-    "convertToCurve": "Convert to curve",
-    "convertToStraight": "Convert to straight segment",
-    "curveHint": "Drag the round handles to shape the curve. Alt+drag a handle to move it on its own or line it up again; Alt+drag a segment to bend it.",
+    "convertToCurve": "Convertir en curva",
+    "convertToStraight": "Convertir en segmento recto",
+    "curveHint": "Arrastre los tiradores redondos para dar forma a la curva. Alt+arrastrar un tirador lo mueve por separado o lo vuelve a alinear; Alt+arrastrar un segmento lo curva.",
     "convertToArc": "Convertir en arco",
     "convertToLine": "Convertir en línea"
   },

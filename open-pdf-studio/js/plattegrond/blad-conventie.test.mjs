@@ -132,6 +132,31 @@ test('metrisch blijft: een kaal getal is millimeters', () => {
   assert.equal(leesBreedteMm(1200, false), 1200);
 });
 
+test('een eenheid achter het getal gaat voor het blad (#1363)', () => {
+  // Metrisch: 72 cm is 720 mm, hoe het ook getypt wordt en op welk blad ook.
+  for (const tekst of ['72cm', '72 cm', '72CM', '0.72m', '0,72m', '0,72 m', '720mm', '720 mm']) {
+    assert.equal(leesBreedteMm(tekst, false), 720, `${tekst} metrisch`);
+    assert.equal(leesBreedteMm(tekst, true), 720, `${tekst} imperiaal`);
+  }
+  assert.equal(leesBreedteMm('720', false), 720, 'een kaal getal blijft millimeters');
+  assert.equal(leesBreedteMm('72', false), 72, 'en wordt niet als centimeters geraden');
+  assert.equal(leesBreedteMm('0.07m', false), 70, 'zonder het staartje van de binaire breuk');
+  assert.equal(leesBreedteMm('1,2 m', true), 1200, 'een komma is een decimaalteken');
+  // Imperiaal: in, ft, " en ' zijn op elk blad wat er staat.
+  for (const [tekst, inch] of [['36in', 36], ['36 in', 36], ['36"', 36], ['3ft', 36], ['3 ft', 36], [`3'`, 36],
+    ['3ft 6in', 42], ['2.5ft', 30], ['32,5in', 32.5]]) {
+    assert.equal(leesBreedteMm(tekst, true), inchNaarMm(inch), `${tekst} imperiaal`);
+    assert.equal(leesBreedteMm(tekst, false), inchNaarMm(inch), `${tekst} metrisch`);
+  }
+  assert.equal(leesBreedteMm('36', true), 914.4, 'een kaal getal blijft inches');
+  // Wat geen breedte met een eenheid is.
+  for (const imperiaal of [true, false]) {
+    for (const tekst of ['cm', '72c', '72 dm', '72cmm', '72 cm 5', '0cm', '-5cm', '72 px', '7 2cm']) {
+      assert.equal(leesBreedteMm(tekst, imperiaal), null, `${tekst} (${imperiaal})`);
+    }
+  }
+});
+
 test('onzin, nul en negatief geven geen breedte', () => {
   for (const imperiaal of [true, false]) {
     for (const tekst of ['', '   ', 'abc', '0', '-5', `2'-8 x`, `6 3/0"`, null, undefined, {}, NaN]) {

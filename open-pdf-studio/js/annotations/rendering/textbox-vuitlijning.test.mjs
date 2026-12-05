@@ -22,9 +22,11 @@ test('de uitlijningen', () => {
 
 // Tekstvak en callout tekenen (drawTextboxContent) en bewaren (/OPS_TextVAlign)
 // de uitlijning allebei; de lader moet hem dan ook voor allebei teruglezen.
+// De waarde komt uit de eigen sleutel, anders uit text-valign in /DS.
 test('de lader leest de verticale uitlijning terug voor tekstvak en callout', () => {
   const bron = readFileSync(new URL('../../pdf/loader/annotation-converter.js', import.meta.url), 'utf8');
-  const lezen = /\.\.\.\(extraColors\.textVAlign \? \{ textVAlign: extraColors\.textVAlign \} : \{\}\)/g;
+  assert.match(bron, /const textVAlign = extraColors\.textVAlign\s*\|\|/);
+  const lezen = /\.\.\.\(textVAlign \? \{ textVAlign \} : \{\}\)/g;
   const callout = bron.indexOf("type: 'callout'");
   const tekstvak = bron.indexOf("type: 'textbox'", callout);
   assert.ok(callout > 0 && tekstvak > callout);

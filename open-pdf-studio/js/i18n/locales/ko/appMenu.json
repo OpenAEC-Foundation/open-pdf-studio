@@ -41,7 +41,22 @@
     "error": "릴리스 노트를 불러올 수 없습니다",
     "empty": "새 릴리스 노트가 없습니다",
     "noDutchFallback": "이 릴리스에는 아직 네덜란드어 노트가 없어 영어로 표시합니다.",
-    "noNotes": "No release notes were published for this version."
+    "noNotes": "No release notes were published for this version.",
+    "needsConnection": "Release notes need an internet connection.",
+    "olderNeedConnection": "Older release notes need an internet connection.",
+    "showOlder": "Show older versions",
+    "loadingOlder": "Loading older versions...",
+    "showFullNotes": "Show the full notes",
+    "newBadge": "New",
+    "notInstalled": "Not installed yet",
+    "statReleaseOne": "1 release",
+    "statReleases": "{{n}} releases",
+    "statItemOne": "1 improvement or fix",
+    "statItems": "{{n}} improvements and fixes",
+    "statAddedOne": "1 new or improved",
+    "statAdded": "{{n}} new or improved",
+    "statFixOne": "1 fix",
+    "statFixes": "{{n}} fixes"
   },
   "openPanel": {
     "title": "열기",
@@ -256,5 +271,7 @@
   "sheetLinks": "도면 간 링크",
   "approvalRouting": "승인 라우팅",
   "sharedReview": "공유 검토",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

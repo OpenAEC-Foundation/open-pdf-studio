@@ -34,6 +34,21 @@ wijziging is in een diff goed te lezen.
 `toolSet.name` is de naam van de werkkist (hooguit 120 tekens, witruimte
 samengevoegd). `toolSet.items` is een lijst van hooguit 500 gereedschappen.
 
+## Meer werkkisten in één bestand
+
+**Alle werkkisten exporteren** in het paneel schrijft alle werkkisten naar één
+bestand. Dat bestand heeft `version` `2` en in plaats van `toolSet` de sleutel
+`toolSets`: een lijst van hooguit 200 werkkisten, elk `{ "name": …, "items": [ … ] }`
+zoals hierboven. Een bestand met één werkkist blijft versie `1`, zodat oudere
+versies van de app het blijven lezen; een bestand met `toolSets` weigeren die
+met de melding dat het met een nieuwere versie is gemaakt, in plaats van er
+een deel van in te lezen.
+
+Bij **Importeren** kunnen meer bestanden tegelijk gekozen worden. Bestaan er
+namen al, dan vraagt de app één keer wat daarmee moet gebeuren: de bestaande
+houden, vervangen of beide houden. Is één werkkist in zo'n bestand onbruikbaar,
+dan wordt het hele bestand geweigerd.
+
 ## Een gereedschap (item)
 
 | Sleutel | Waarde |

@@ -1,6 +1,7 @@
 // The right mouse button in the real app (#1241): by default a drag does not
 // move the sheet; with the preference on, a drag pans (single-page and
-// continuous view) and a click still opens the context menu.
+// continuous view) and a click still opens the context menu. The compare
+// view follows the same preference in its own panes (#1361).
 //   node scripts/test-right-button-pan-browser.mjs
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -95,6 +96,83 @@ try {
     await sluitMenu();
   }
 
+  // The compare view (#1361) scrolls its own panes: a right drag pans those
+  // in every mode, both panes together side by side, and the document that
+  // lies underneath stays where it is.
+  await page.evaluate(async (bytes) => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { createTab } = await import('/js/ui/chrome/tabs.js');
+    const { loadPDF } = await import('/js/pdf/loader.js');
+    const tab = createTab('/right-pan-new.pdf');
+    await loadPDF('/right-pan-new.pdf', tab.index, new Uint8Array(bytes));
+    await getActiveDocument()._annotationCompletion;
+    const compare = await import('/js/compare/compare-store.js');
+    compare.setCompareAutoAlign(false);
+    compare.startCompare({ oldFilePath: '/right-pan.pdf', newFilePath: '/right-pan-new.pdf', mode: 'side', oldPageCount: 3, newPageCount: 3 });
+    window.__vergelijk = { compare, pan: await import('/js/compare/compare-pan.js') };
+  }, Array.from(await pdf.save()));
+  await page.waitForSelector('.compare-pane-old canvas');
+  await page.waitForFunction(() => [...document.querySelectorAll('.compare-view canvas')].some((c) => c.width > 500));
+  const rol = (sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((p) => ({ x: Math.round(p.scrollLeft), y: Math.round(p.scrollTop) })), sel);
+  const rolVerschil = (a, b) => a.reduce((som, p, i) => som + Math.abs(p.x - b[i].x) + Math.abs(p.y - b[i].y), 0);
+  // A right drag from the middle of `sel`; `halverwege` runs while the button is still down.
+  async function sleepRechtsIn(sel, dx, dy, halverwege = null) {
+    const m = await page.evaluate((s) => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }, sel);
+    await page.mouse.move(m.x, m.y);
+    await page.mouse.down({ button: 'right' });
+    await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 })), [m.x, m.y]);
+    await page.mouse.move(m.x + dx / 2, m.y + dy / 2, { steps: 4 });
+    const tussen = halverwege ? await halverwege() : null;
+    await page.mouse.move(m.x + dx, m.y + dy, { steps: 4 });
+    await page.mouse.up({ button: 'right' });
+    await page.waitForTimeout(300);
+    return tussen;
+  }
+  for (const m of ['side', 'overlay', 'split']) {
+    await page.evaluate((m) => { const c = window.__vergelijk.compare; c.setCompareMode(m); c.setCompareZoom(1); }, m);
+    await page.waitForTimeout(700);
+    const panelen = m === 'side' ? '.compare-pane' : '.compare-body';
+    const paneel = m === 'side' ? '.compare-pane-new' : '.compare-body';
+    await page.evaluate((s) => { const p = document.querySelector(s); p.scrollLeft = 200; p.scrollTop = 300; }, paneel);
+    await page.waitForTimeout(250);
+    const onder = await plek();
+
+    await zet('menu');
+    const a = await rol(panelen);
+    assert.ok(a.every((p) => p.x > 100 && p.y > 200), `compare ${m}: there is room to pan (${JSON.stringify(a)})`);
+    await sleepRechtsIn(paneel, -120, -90);
+    assert.equal(rolVerschil(a, await rol(panelen)), 0, `compare ${m}: by default a right drag does not move the panes`);
+
+    await zet('pan');
+    const tussen = await sleepRechtsIn(paneel, -120, -90, () => page.evaluate((s) => ({
+      actief: window.__vergelijk.pan.comparePanActive(),
+      cursor: document.querySelector(s).style.cursor,
+    }), paneel));
+    assert.deepEqual(tussen, { actief: true, cursor: 'grabbing' }, `compare ${m}: the pane is being dragged`);
+    const b = await rol(panelen);
+    for (const [i, p] of b.entries()) {
+      assert.ok(Math.abs(p.x - a[i].x - 120) <= 3 && Math.abs(p.y - a[i].y - 90) <= 3,
+        `compare ${m}: pane ${i} follows the right drag (${JSON.stringify(a[i])} -> ${JSON.stringify(p)})`);
+    }
+    assert.deepEqual(await page.evaluate((s) => ({
+      actief: window.__vergelijk.pan.comparePanActive(),
+      cursor: document.querySelector(s).style.cursor,
+    }), paneel), { actief: false, cursor: '' }, `compare ${m}: the pan ends on release`);
+    assert.equal(await menuOpen(), false, `compare ${m}: no context menu after the drag`);
+
+    // A click without a drag, and a drag that starts on the toolbar, move nothing.
+    const box = await page.locator(paneel).boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, { button: 'right' });
+    await page.waitForTimeout(200);
+    await sleepRechtsIn('.compare-toolbar', -120, 60);
+    assert.equal(rolVerschil(b, await rol(panelen)), 0, `compare ${m}: a right click and a drag on the toolbar move nothing`);
+    assert.equal(verschoven(onder, await plek()), 0, `compare ${m}: the document underneath stays where it is`);
+    // (No Escape here to close a menu: Escape closes the compare view.)
+    assert.equal(await menuOpen(), false, `compare ${m}: a right click opens no menu of the document underneath`);
+  }
+  await page.evaluate(() => window.__vergelijk.compare.exitCompare());
+  await page.waitForTimeout(300);
+
   // The preference is saved with the others.
   await zet('pan');
   const bewaard = await page.evaluate(async () => {
@@ -103,7 +181,7 @@ try {
   });
   assert.equal(bewaard, true, 'the preference is stored');
   assert.deepEqual(errors, [], 'no uncaught browser errors');
-  console.log('PASS: right button default unchanged; with the preference a drag pans in both views, a click keeps the menu, and the choice is saved');
+  console.log('PASS: right button default unchanged; with the preference a drag pans in both views and in the compare view (side by side, overlay, split line), a click keeps the menu, and the choice is saved');
 } finally {
   await browser?.close();
   await server.close();

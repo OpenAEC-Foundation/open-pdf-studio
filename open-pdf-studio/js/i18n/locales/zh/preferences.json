@@ -38,7 +38,11 @@
     "interfaceScale": "界面大小",
     "saving": "保存",
     "incrementalSave": "以增量方式保存注释和表单更改（实验性）",
-    "incrementalSaveHint": "将更改追加到文件末尾，而不是重写整个文件。早期版本仍可从文件中恢复。涂黑、删除隐藏信息及其他更改始终通过完整重写保存。"
+    "incrementalSaveHint": "将更改追加到文件末尾，而不是重写整个文件。早期版本仍可从文件中恢复。涂黑、删除隐藏信息及其他更改始终通过完整重写保存。",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "常规默认值",

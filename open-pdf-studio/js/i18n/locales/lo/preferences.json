@@ -38,7 +38,11 @@
     "interfaceScale": "ຂະໜາດສ່ວນຕິດຕໍ່",
     "saving": "ການບັນທຶກ",
     "incrementalSave": "ບັນທຶກການປ່ຽນແປງຄຳອະທິບາຍ ແລະ ແບບຟອມແບບເພີ່ມເທື່ອລະສ່ວນ (ທົດລອງ)",
-    "incrementalSaveHint": "ຕໍ່ທ້າຍການປ່ຽນແປງໄວ້ທ້າຍໄຟລ໌ແທນການຂຽນໄຟລ໌ໃໝ່ທັງໝົດ. ເວີຊັນກ່ອນໜ້າຍັງກູ້ຄືນໄດ້ຈາກໄຟລ໌. ການປົກປິດຂໍ້ມູນ, ການລຶບຂໍ້ມູນທີ່ເຊື່ອງໄວ້ ແລະ ການປ່ຽນແປງອື່ນໆ ຈະບັນທຶກດ້ວຍການຂຽນໃໝ່ທັງໄຟລ໌ສະເໝີ."
+    "incrementalSaveHint": "ຕໍ່ທ້າຍການປ່ຽນແປງໄວ້ທ້າຍໄຟລ໌ແທນການຂຽນໄຟລ໌ໃໝ່ທັງໝົດ. ເວີຊັນກ່ອນໜ້າຍັງກູ້ຄືນໄດ້ຈາກໄຟລ໌. ການປົກປິດຂໍ້ມູນ, ການລຶບຂໍ້ມູນທີ່ເຊື່ອງໄວ້ ແລະ ການປ່ຽນແປງອື່ນໆ ຈະບັນທຶກດ້ວຍການຂຽນໃໝ່ທັງໄຟລ໌ສະເໝີ.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "ຄ່າເລີ່ມຕົ້ນທົ່ວໄປ",

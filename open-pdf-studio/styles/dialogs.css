@@ -2773,18 +2773,37 @@
    ======================================== */
 .print-overlay { }
 
-.print-dialog { width: 820px; }
+.print-dialog {
+  width: 900px;
+  /* Resizable with the grip in the lower right corner (#1360), and never
+     larger than the window: a dialog taller than a 720 pixel high window
+     used to push its own buttons off the screen. */
+  resize: both;
+  overflow: hidden;
+  min-width: min(640px, calc(100vw - 16px));
+  min-height: min(420px, calc(100vh - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+}
+.print-dialog > .modal-header,
+.print-dialog > .modal-footer { flex-shrink: 0; }
 
 /* Two-column body */
 .print-body {
   display: flex;
   flex: 1;
+  min-height: 0;
+  padding: 10px;
   overflow: hidden;
 }
 
+/* The settings scroll only when the window is too small for them. */
 .print-settings {
   flex: 1;
-  padding: 8px 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  padding-inline-end: 10px;
   overflow-y: auto;
 }
 
@@ -2792,10 +2811,14 @@
 .print-group {
   border: 1px solid var(--theme-border, #b0b0b0);
   border-radius: 0;
-  padding: 6px 8px 8px;
+  padding: 6px 8px 6px;
   margin: 0 0 6px;
+  /* A fieldset is by default at least as wide as its content: a long printer
+     name then pushed the buttons beside it out of the column (#1360). */
+  min-width: 0;
   background: var(--theme-bg, #f0f0f0);
 }
+.print-group:last-child { margin-bottom: 0; }
 .print-group legend {
   font-size: 11px;
   font-weight: 600;
@@ -2811,10 +2834,14 @@
   font-size: 11px;
 }
 
+/* A row that ends in a check box: a long translation moves the check box to
+   the next line instead of sticking out of the group. */
+.print-row-wrap { flex-wrap: wrap; row-gap: 2px; }
+
 .print-label {
   font-size: 11px;
   color: var(--theme-text, #333);
-  width: 96px;
+  width: 112px;
   flex-shrink: 0;
   text-align: start;
 }
@@ -2849,12 +2876,13 @@
   gap: 3px;
   flex-shrink: 0;
 }
+/* Both buttons as wide as the longer text, on one line. */
 .print-printer-action-btn {
-  min-width: 0;
-  width: 90px;
-  padding: 3px 4px;
+  min-width: 90px;
+  padding: 3px 8px;
   font-size: 11px;
   text-align: center;
+  white-space: nowrap;
 }
 
 .print-input {
@@ -3046,6 +3074,13 @@
 /* Poster overview above the existing, screen-resolution sheet detail. */
 .print-poster-preview { overflow-y: auto; }
 .print-poster-preview .print-preview-container { flex: 0 0 auto; }
+/* In a low window the overview and the sheet detail together are higher than
+   the dialog can be: the sheet detail is then drawn smaller, in proportion,
+   so the preview does not need a scroll bar (#1360). */
+@media (max-height: 800px) {
+  .print-poster-preview .print-preview-container { min-height: 0; padding: 8px 12px; }
+  .print-poster-preview #print-preview-canvas { width: auto !important; max-height: 250px; }
+}
 .poster-overview { padding: 6px; border-bottom: 1px solid var(--theme-border, #b0b0b0); color: var(--theme-text, #333); }
 .poster-overview-title, .poster-overlap-legend { font-size: 11px; margin-bottom: 4px; }
 .poster-overview-picture { position: relative; margin: 0 auto; background: #fff; max-width: 100%; }
@@ -5249,12 +5284,42 @@
 .whats-new-dialog .wn-content {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 14px 18px;
+  padding: 0 18px 14px 18px;
   user-select: text;
   font-size: 12px;
   line-height: 1.45;
   color: var(--theme-text, #333);
   background: var(--theme-surface, #ffffff);
+}
+/* The list takes the focus so Page Up/Down, Home and End scroll it. */
+.whats-new-dialog .wn-content:focus {
+  outline: none;
+}
+.whats-new-dialog .wn-content > :first-child {
+  margin-top: 14px;
+}
+/* Month line with the statistic: stays at the top of the list while the
+   releases of that month scroll by. */
+.whats-new-dialog .wn-month {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 -18px 12px -18px;
+  padding: 5px 18px;
+  background: var(--theme-bg, #f5f5f5);
+  border-bottom: 1px solid var(--theme-border, #d4d4d4);
+}
+.whats-new-dialog .wn-content > .wn-month:first-child {
+  margin-top: 0;
+}
+.whats-new-dialog .wn-month-name {
+  font-weight: 600;
+}
+.whats-new-dialog .wn-month-stat {
+  color: var(--theme-text-secondary, #666);
 }
 .whats-new-dialog .wn-loading,
 .whats-new-dialog .wn-error,
@@ -5277,8 +5342,12 @@
   padding-bottom: 14px;
   border-bottom: 1px dashed var(--theme-border, #d4d4d4);
 }
-.whats-new-dialog .wn-release:last-child {
+.whats-new-dialog .wn-release:last-child,
+.whats-new-dialog .wn-release:has(+ .wn-month) {
   border-bottom: none;
+}
+.whats-new-dialog .wn-release:has(+ .wn-month) {
+  margin-bottom: 8px;
 }
 .whats-new-dialog .wn-release-header {
   display: flex;
@@ -5296,6 +5365,42 @@
   border-radius: 0;
 }
 .whats-new-dialog .wn-release-date {
+  color: var(--theme-text-secondary, #888);
+  font-size: 11px;
+}
+/* A version the user has not seen yet since the previous one. */
+.whats-new-dialog .wn-release-new {
+  border: 1px solid #1f6feb;
+  color: #1f6feb;
+  padding: 0 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.whats-new-dialog .wn-release-pending {
+  color: var(--theme-text-secondary, #888);
+  font-size: 11px;
+  font-style: italic;
+}
+.whats-new-dialog .wn-btn {
+  background: var(--theme-surface, #ffffff);
+  color: var(--theme-text, #333);
+  border: 1px solid var(--theme-border, #b8b8b8);
+  border-radius: 0;
+  padding: 3px 12px;
+  font-size: 12px;
+}
+.whats-new-dialog .wn-btn:hover {
+  background: var(--theme-hover, #eaeaea);
+}
+.whats-new-dialog .wn-full-btn {
+  margin-top: 6px;
+}
+.whats-new-dialog .wn-older {
+  text-align: center;
+  padding: 2px 0 6px 0;
+}
+.whats-new-dialog .wn-older-note {
+  margin: 0 0 6px 0;
   color: var(--theme-text-secondary, #888);
   font-size: 11px;
 }
@@ -7187,6 +7292,73 @@ select.ste-field { padding: 2px 4px; cursor: pointer; }
 .workspace-dialog-item:last-child { border-bottom: none; }
 .workspace-dialog-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace-dialog-empty { padding: 6px; font-style: italic; color: var(--theme-text-secondary, #666); }
+
+/* User profile (#1358): export, import and restore */
+.profile-dialog { width: 520px; max-width: 94vw; }
+.profile-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--theme-text, #333);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.profile-dialog-body p { margin: 0; line-height: 1.5; }
+.profile-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--theme-border, #d4d4d4); }
+.profile-tab {
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--theme-text, #333);
+  font-size: 11px;
+  font-family: inherit;
+  margin-bottom: -1px;
+}
+.profile-tab:hover { background: var(--theme-hover, #e5f1fb); }
+.profile-tab.active {
+  border-color: var(--theme-border, #d4d4d4);
+  background: var(--theme-surface, #fff);
+  border-bottom: 1px solid var(--theme-surface, #fff);
+}
+.profile-intro, .profile-note, .profile-source { color: var(--theme-text-secondary, #666); }
+.profile-parts, .profile-modes, .profile-backups {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--theme-border, #d4d4d4);
+  background: var(--theme-surface, #fff);
+}
+.profile-backups { max-height: 180px; overflow-y: auto; }
+.profile-part, .profile-backup {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--theme-border, #e5e5e5);
+}
+.profile-part:last-child, .profile-backup:last-child { border-bottom: none; }
+.profile-part input, .profile-backup input, .profile-option input { margin: 2px 0 0; flex-shrink: 0; }
+.profile-part-text { display: flex; flex-direction: column; min-width: 0; }
+.profile-part-name { font-size: 12px; }
+.profile-part-hint, .profile-backup-detail { color: var(--theme-text-secondary, #666); }
+.profile-backup-when { font-size: 12px; flex-shrink: 0; }
+.profile-backups-empty { padding: 6px; font-style: italic; color: var(--theme-text-secondary, #666); }
+.profile-option { display: flex; align-items: flex-start; gap: 6px; }
+.profile-file-row { display: flex; align-items: center; gap: 8px; }
+.profile-file-row .pref-btn { min-width: 0; padding: 3px 10px; flex-shrink: 0; }
+.profile-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-warning { color: #8a5300; }
+.profile-message { padding: 4px 6px; border: 1px solid var(--theme-border, #d4d4d4); background: var(--theme-surface, #fff); }
+.profile-message-error { color: #c42b1c; border-color: #c42b1c; }
+.profile-result { display: flex; flex-direction: column; gap: 6px; }
+.profile-result-title { font-size: 12px; font-weight: 600; }
+.profile-result-list { margin: 0; padding-inline-start: 18px; line-height: 1.6; }
+.profile-skipped-list { max-height: 140px; overflow-y: auto; }
+.profile-skipped-list code { font-family: var(--ui-font-mono); }
+.profile-dialog-footer { display: flex; justify-content: flex-end; gap: 6px; width: 100%; }
+.profile-dialog-footer .pref-btn:disabled { opacity: 0.5; }
 
 /* Hyperlink invoegen of bewerken (#953) */
 .link-dialog-body {

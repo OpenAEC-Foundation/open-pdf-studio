@@ -2733,8 +2733,7 @@ class ToolMethods:
             content (one of "document", "document-and-markups"): "document"
                 leaves the annotation layer out; watermarks and text edits stay,
                 they are document content.
-            copies (number): Number of copies, 1 to 999 (default: what the print
-                dialog remembered).
+            copies (number): Number of copies, 1 to 999 (default 1).
             orientation (one of "auto", "portrait", "landscape"): Orientation of
                 the sheet; "auto" follows the page, as Auto-rotate in the dialog
                 does. Left out: what the next print would already get.

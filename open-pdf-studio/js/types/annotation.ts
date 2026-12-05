@@ -124,6 +124,7 @@ export interface Leader {
   tipY: number;
   kneeX: number;
   kneeY: number;
+  /** 'circle': the round end of a file from before a box had line endings of its own. */
   endStyle?: 'arrow' | 'circle';
 }
 
@@ -134,6 +135,10 @@ export interface TextboxAnnotation extends RectAnnotation {
   fontSize?: number;
   fontFamily?: string;
   leaders?: Leader[];
+  /** Line endings of the leaders (#1349): End on the tip, Start where the line leaves the box. */
+  startHead?: string;
+  endHead?: string;
+  headSize?: number;
 }
 
 export interface CalloutAnnotation extends TextboxAnnotation {

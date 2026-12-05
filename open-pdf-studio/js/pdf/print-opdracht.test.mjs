@@ -67,8 +67,10 @@ test("app_print needs a printer, and takes copies", () => {
   for (const fout of [0, 2.5, MAX_KOPIEEN + 1, "2"]) {
     assert.match(leesPrintOpdracht({ printer: "X", copies: fout }, { naarBestand: false }).error, /params\.copies/);
   }
-  // Zonder aantal het aantal dat het venster onthield.
-  assert.equal(leesPrintOpdracht({ printer: "X" }, { naarBestand: false, onthouden: { copies: 4 } }).kopieen, 4);
+  // Zonder aantal één exemplaar: het venster onthoudt het aantal niet (#1360),
+  // ook niet uit een ouder voorkeurenbestand.
+  assert.equal(leesPrintOpdracht({ printer: "X" }, { naarBestand: false }).kopieen, 1);
+  assert.equal(leesPrintOpdracht({ printer: "X" }, { naarBestand: false, onthouden: { copies: 4 } }).kopieen, 1);
 });
 
 test("the remembered dialog settings are the base; the command wins per field", () => {

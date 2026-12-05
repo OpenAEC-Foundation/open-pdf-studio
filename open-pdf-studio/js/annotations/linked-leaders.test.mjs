@@ -24,11 +24,16 @@ test('Shift-klik vertakt op de gekozen knik en de plus voegt een zelfstandige pi
   state.documents = [{ id: 'doc', currentPage: 1, annotations: [ann], selectedAnnotations: [ann] }];
   state.activeDocumentIndex = 0;
   const geselecteerd = getActiveDocument().selectedAnnotations[0];
+  const getoond = [];
   const click = (handle, shiftKey = false) => selectTool.onPointerDown({
     x: 70, y: 100, state, isPdfAReadOnly: () => false, findHandleAt: () => handle,
-    cloneAnnotation: a => JSON.parse(JSON.stringify(a)), redraw() {},
+    cloneAnnotation: a => JSON.parse(JSON.stringify(a)), redraw() {}, showProperties: (a) => getoond.push(a),
   }, { shiftKey, button: 0 });
   click('callout_knee', true);
+  // Het eigenschappenpaneel volgt: de lijnkoppen van een tekstvak staan er
+  // alleen zolang het een aanhaallijn heeft (#1349).
+  assert.equal(getoond.length, 1);
+  assert.equal(getoond[0], geselecteerd);
   const tak = geselecteerd.leaders[0];
   assert.equal(tak.anchorNode, 'callout_knee');
   assert.deepEqual(leaderAnchor(geselecteerd, tak), { x: 70, y: 100 });

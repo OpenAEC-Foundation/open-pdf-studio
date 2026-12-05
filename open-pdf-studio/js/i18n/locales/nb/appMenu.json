@@ -41,7 +41,22 @@
     "error": "Kunne ikke laste inn versjonsmerknadene",
     "empty": "Ingen nye versjonsmerknader",
     "noDutchFallback": "Ingen nederlandske merknader for denne versjonen ennå — viser engelsk.",
-    "noNotes": "No release notes were published for this version."
+    "noNotes": "No release notes were published for this version.",
+    "needsConnection": "Release notes need an internet connection.",
+    "olderNeedConnection": "Older release notes need an internet connection.",
+    "showOlder": "Show older versions",
+    "loadingOlder": "Loading older versions...",
+    "showFullNotes": "Show the full notes",
+    "newBadge": "New",
+    "notInstalled": "Not installed yet",
+    "statReleaseOne": "1 release",
+    "statReleases": "{{n}} releases",
+    "statItemOne": "1 improvement or fix",
+    "statItems": "{{n}} improvements and fixes",
+    "statAddedOne": "1 new or improved",
+    "statAdded": "{{n}} new or improved",
+    "statFixOne": "1 fix",
+    "statFixes": "{{n}} fixes"
   },
   "openPanel": {
     "title": "Åpne",
@@ -256,5 +271,7 @@
   "sheetLinks": "Lenker mellom tegninger",
   "approvalRouting": "Godkjenningsflyt",
   "sharedReview": "Delt gjennomgang",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

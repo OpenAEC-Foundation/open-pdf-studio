@@ -38,7 +38,11 @@
     "interfaceScale": "Gränssnittsstorlek",
     "saving": "Spara",
     "incrementalSave": "Spara ändringar i anteckningar och formulär inkrementellt (experimentellt)",
-    "incrementalSaveHint": "Lägger till ändringarna i slutet av filen i stället för att skriva om den. Tidigare versioner går fortfarande att återställa ur filen. Maskering, borttagning av dold information och andra ändringar sparas alltid med en fullständig omskrivning."
+    "incrementalSaveHint": "Lägger till ändringarna i slutet av filen i stället för att skriva om den. Tidigare versioner går fortfarande att återställa ur filen. Maskering, borttagning av dold information och andra ändringar sparas alltid med en fullständig omskrivning.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Allmänna standardvärden",

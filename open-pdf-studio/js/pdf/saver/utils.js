@@ -7,6 +7,7 @@ import { hatchFillOps, dashArrayForStyle } from './appearance-vectors.js';
 import { eigenVulDekking } from '../../annotations/vul-dekking.js';
 import { STANDAARD_FONTS, tekstvakFontSoort } from './tekstvak-fontnaam.js';
 import { randBinnenRect } from '../vorm-rand-inzet.js';
+import { TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 
 /** Heeft de vorm een arcering uit het eigenschappenpaneel (#621)? */
 function heeftArcering(ann) {
@@ -86,10 +87,11 @@ export function streepOperator(borderStyle) {
 // Vormen waarvan de rand via "geen rand" (strokeColor 'none') weg kan — de
 // soorten waarvoor rendering.js de omtrek met hasStroke() overslaat. De waarde
 // is de sleutel van de randkleur in het annotatie-woordenboek: /C, behalve bij
-// FreeText, waar /C de vulling is en /IC de rand (zie saver.js en de loader).
+// FreeText, waar /C de vulling is en de rand in de eigen sleutel
+// /OPS_BorderColor staat (zie saver.js, de loader en tekstvak-interop.js).
 const RANDSLEUTEL = {
   box: 'C', circle: 'C', polygon: 'C', cloud: 'C', filledArea: 'C', measureArea: 'C',
-  textbox: 'IC', callout: 'IC',
+  textbox: TEKSTVAK_RANDSLEUTEL, callout: TEKSTVAK_RANDSLEUTEL,
 };
 
 // Sleutel van de randkleur als deze annotatie zonder rand opgeslagen moet

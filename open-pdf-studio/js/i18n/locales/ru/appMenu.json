@@ -41,7 +41,22 @@
     "error": "Не удалось загрузить примечания к выпуску",
     "empty": "Нет новых примечаний к выпуску",
     "noDutchFallback": "Для этого выпуска пока нет примечаний на нидерландском — показаны английские.",
-    "noNotes": "No release notes were published for this version."
+    "noNotes": "No release notes were published for this version.",
+    "needsConnection": "Release notes need an internet connection.",
+    "olderNeedConnection": "Older release notes need an internet connection.",
+    "showOlder": "Show older versions",
+    "loadingOlder": "Loading older versions...",
+    "showFullNotes": "Show the full notes",
+    "newBadge": "New",
+    "notInstalled": "Not installed yet",
+    "statReleaseOne": "1 release",
+    "statReleases": "{{n}} releases",
+    "statItemOne": "1 improvement or fix",
+    "statItems": "{{n}} improvements and fixes",
+    "statAddedOne": "1 new or improved",
+    "statAdded": "{{n}} new or improved",
+    "statFixOne": "1 fix",
+    "statFixes": "{{n}} fixes"
   },
   "openPanel": {
     "title": "Открыть",
@@ -256,5 +271,7 @@
   "sheetLinks": "Ссылки между листами",
   "approvalRouting": "Маршрут согласования",
   "sharedReview": "Совместная проверка",
-  "pdfa": "PDF/A..."
+  "pdfa": "PDF/A...",
+  "exportProfile": "Export profile...",
+  "importProfile": "Import profile..."
 }

@@ -66,9 +66,12 @@ pub mod print_lijst;
 // de sandbox-status op Linux.
 pub mod standaard_app;
 // Printen op Linux: rechtstreeks met CUPS via IPP, met lp/lpstat en het
-// printportaal als terugval (print_unix.rs). macOS houdt lp/lpstat in lib.rs.
+// printportaal als terugval (print_unix.rs). macOS houdt lp in lib.rs en
+// leest de printerlijst met lpstat (print_macos.rs).
 #[cfg(any(target_os = "linux", test))]
 pub mod cups_ipp;
+#[cfg(any(target_os = "macos", test))]
+pub mod print_macos;
 #[cfg(any(target_os = "linux", test))]
 pub mod print_unix;
 #[cfg(target_os = "windows")]
@@ -159,6 +162,17 @@ struct PageTypeCache(Mutex<HashMap<(String, u32), String>>);
 #[tauri::command]
 fn get_opened_file(state: tauri::State<OpenedFiles>) -> Vec<String> {
     state.0.lock().unwrap().clone()
+}
+
+/// Bestanden die een volgende start (single-instance) doorgaf. Los van de
+/// eigen startbestanden: die bepalen of de vorige sessie hersteld wordt.
+struct HandedOverFiles(Mutex<Vec<String>>);
+
+/// Geeft de doorgegeven bestanden en leegt de lijst. De frontend vraagt dit
+/// bij het opstarten, voor wat binnenkwam voordat zijn luisteraar er was.
+#[tauri::command]
+fn take_handed_over_files(state: tauri::State<HandedOverFiles>) -> Vec<String> {
+    std::mem::take(&mut *state.0.lock().unwrap())
 }
 
 /// Welk document opent een `RunEvent::Opened`-URL, als het een PDF is?
@@ -826,65 +840,13 @@ async fn get_printers() -> Result<String, String> {
             .map_err(|e| format!("Failed to enumerate printers: {}", e))?
     }
 
-    // macOS: unchanged, `lpstat` (the CUPS client tools are always there).
+    // macOS: `lpstat`, read so that the list does not depend on the system
+    // language (print_macos.rs, #1356).
     #[cfg(target_os = "macos")]
     {
-        // Use CUPS `lpstat -p` to list printers. Output format:
-        //   printer NAME is idle. enabled since ...
-        //   printer NAME disabled since ...
-        let output = std::process::Command::new("lpstat")
-            .args(&["-p"])
-            .output()
-            .map_err(|e| format!("Failed to run lpstat (is CUPS installed?): {}", e))?;
-
-        if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            // No printers configured isn't strictly an error; return empty list.
-            if stderr.trim().is_empty() {
-                return Ok("[]".to_string());
-            }
-            return Err(format!("lpstat error: {}", stderr));
-        }
-
-        // Get the system default printer name (if any) via `lpstat -d`.
-        let default_name = std::process::Command::new("lpstat")
-            .args(&["-d"])
-            .output()
-            .ok()
-            .and_then(|o| {
-                let s = String::from_utf8_lossy(&o.stdout).to_string();
-                // "system default destination: NAME" or "no system default destination"
-                s.lines()
-                    .find_map(|line| {
-                        line.split_once(':').and_then(|(_, v)| {
-                            let v = v.trim();
-                            if v.is_empty() || v.starts_with("no ") { None } else { Some(v.to_string()) }
-                        })
-                    })
-            })
-            .unwrap_or_default();
-
-        let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-        let mut entries: Vec<String> = Vec::new();
-        for line in stdout.lines() {
-            let line = line.trim();
-            if !line.starts_with("printer ") { continue; }
-            let rest = &line["printer ".len()..];
-            let name = rest.split_whitespace().next().unwrap_or("").to_string();
-            if name.is_empty() { continue; }
-            let status_num: i32 = if rest.contains("disabled") { 0 } else { 3 }; // 3 = idle on Win32
-            let is_default = name == default_name;
-            // Match the Windows JSON shape: { Name, DriverName, PortName, Default, PrinterStatus }.
-            // CUPS has no port; an empty PortName keeps the shape the same.
-            let escaped = name.replace('\\', "\\\\").replace('"', "\\\"");
-            entries.push(format!(
-                "{{\"Name\":\"{}\",\"DriverName\":\"CUPS\",\"PortName\":\"\",\"Default\":{},\"PrinterStatus\":{}}}",
-                escaped,
-                if is_default { "true" } else { "false" },
-                status_num
-            ));
-        }
-        Ok(format!("[{}]", entries.join(",")))
+        tauri::async_runtime::spawn_blocking(print_macos::lijst_printers)
+            .await
+            .map_err(|e| format!("Failed to enumerate printers: {}", e))?
     }
 
     #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
@@ -3448,6 +3410,7 @@ pub fn run(opts: StartupOpts) {
 
     let mut builder = tauri::Builder::default()
         .manage(OpenedFiles(Mutex::new(opened_files)))
+        .manage(HandedOverFiles(Mutex::new(Vec::new())))
         .manage(central_review_transport::Transport::default())
         .manage(verkenner_acties::ShellActieWachtrij::met(start_shell_actie))
         .manage(LockedFiles(Mutex::new(HashMap::new())))
@@ -3552,6 +3515,20 @@ pub fn run(opts: StartupOpts) {
                         let _ = app.fs_scope().allow_file(path);
                     }
                     if !files.is_empty() {
+                        // Ook bewaren: een start die binnenkomt terwijl het
+                        // venster nog laadt, vindt nog geen luisteraar; de
+                        // frontend haalt de lijst bij het opstarten op met
+                        // take_handed_over_files. Dubbel openen kan niet: een
+                        // pad dat al open is, krijgt zijn bestaande tabblad.
+                        {
+                            let state = app.state::<HandedOverFiles>();
+                            let mut bewaard = state.0.lock().unwrap();
+                            for path in &files {
+                                if !bewaard.contains(path) {
+                                    bewaard.push(path.clone());
+                                }
+                            }
+                        }
                         let _ = app.emit("open-files", &files);
                     }
                 }));
@@ -3620,6 +3597,13 @@ pub fn run(opts: StartupOpts) {
     }
     if let Some(browser_args) = &headless_browser_args {
         headless::pas_context_aan(&mut context, browser_args);
+    }
+    // Meerdere bestanden tegelijk geopend vanuit de Verkenner: elke start
+    // wacht tot de hoofdinstantie haar bestanden kan ontvangen, anders gaat
+    // een start die net te vroeg kijkt als eigen app verder.
+    #[cfg(target_os = "windows")]
+    if !instantie::slaat_single_instance_over(&args, std::env::var("OPDS_DETACHED").ok().as_deref()) {
+        instantie::wacht_op_hoofdinstantie(&context.config().identifier);
     }
 
     // Remember the main window's size, position and maximised state between
@@ -3876,6 +3860,7 @@ pub fn run(opts: StartupOpts) {
             spraak::tts_speak,
             spraak::tts_stop,
             get_opened_file,
+            take_handed_over_files,
             verkenner_acties::get_shell_action,
             updates_managed_externally,
             save_session,

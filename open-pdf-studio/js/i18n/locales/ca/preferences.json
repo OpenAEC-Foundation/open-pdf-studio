@@ -38,7 +38,11 @@
     "interfaceScale": "Mida de la interfície",
     "saving": "Desament",
     "incrementalSave": "Desa els canvis d'anotacions i formularis de manera incremental (experimental)",
-    "incrementalSaveHint": "Afegeix els canvis al final del fitxer en lloc de reescriure'l. Les versions anteriors continuen sent recuperables des del fitxer. La redacció, l'eliminació d'informació oculta i altres canvis sempre es desen reescrivint el fitxer sencer."
+    "incrementalSaveHint": "Afegeix els canvis al final del fitxer en lloc de reescriure'l. Les versions anteriors continuen sent recuperables des del fitxer. La redacció, l'eliminació d'informació oculta i altres canvis sempre es desen reescrivint el fitxer sencer.",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "Valors per defecte generals",

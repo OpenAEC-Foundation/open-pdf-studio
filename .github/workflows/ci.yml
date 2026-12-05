@@ -166,6 +166,9 @@ jobs:
         run: node scripts/test-quantities-area-browser.mjs
       - name: Test quantities configuration files (Linux)
         run: node scripts/test-quantities-config-browser.mjs
+      - name: Test user profile export, import, backups and bulk tool sets (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-profile-export-import-browser.mjs
 
       - name: Test MCP document screenshot in both views (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -237,6 +240,13 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-compare-wheel-browser.mjs
 
+      # Save the overlay of a comparison as a PDF (#1362), in the real app:
+      # the pair on screen and all pairs, coloured sides with an alignment,
+      # the split line, and the same overlay as page images.
+      - name: Test saving the compare overlay as a PDF (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-compare-overlay-export-browser.mjs
+
       - name: Test tab switch across view modes (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-tab-view-mode-browser.mjs
@@ -275,9 +285,19 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-save-print-ui-browser.mjs
 
+      - name: Test print dialog size, Pages field and one-off settings (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-print-dialog-browser.mjs
+
       - name: Test reverse font substitutions and save roundtrip (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-fontkit-reverse-browser.mjs
+
+      - name: Test pasting an image and the most recent copy (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-paste-image-browser.mjs
+      - name: Test What's New list, paging and monthly statistic (Linux)
+        run: node scripts/test-whats-new-browser.mjs
 
       - name: Test Windows user updater configuration
         run: node --test scripts/windows-user-update.test.mjs

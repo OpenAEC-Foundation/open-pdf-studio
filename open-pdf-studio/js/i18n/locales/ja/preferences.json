@@ -38,7 +38,11 @@
     "interfaceScale": "インターフェースのサイズ",
     "saving": "保存",
     "incrementalSave": "注釈とフォームの変更を増分保存する（試験的）",
-    "incrementalSaveHint": "ファイルを書き直す代わりに、変更をファイルの末尾に追加します。以前のバージョンはファイルから復元可能なまま残ります。墨消し、非表示情報の削除、その他の変更は常にファイル全体を書き直して保存します。"
+    "incrementalSaveHint": "ファイルを書き直す代わりに、変更をファイルの末尾に追加します。以前のバージョンはファイルから復元可能なまま残ります。墨消し、非表示情報の削除、その他の変更は常にファイル全体を書き直して保存します。",
+    "profile": "Profile",
+    "profileHint": "All settings, tool sets, the workspace layout, shortcuts and the symbol palette in one file: to hand to a colleague, to move to another computer or to keep before an update. The file holds the saved settings.",
+    "profileExport": "Export profile...",
+    "profileImport": "Import profile..."
   },
   "annotations": {
     "generalDefaults": "全般の既定値",
