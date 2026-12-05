@@ -14,6 +14,8 @@
 //   /OPS_BrokenDest true: de doelpagina is verwijderd (een gebroken paginadoel,
 //                link-model.js). Er staat dan geen /Dest: de link springt in
 //                geen enkele lezer naar een verkeerde pagina.
+//   /OPS_BatchLink de run van Batch links (#1324) die de link maakte, zodat
+//                een volgende run hem kan vinden en weghalen.
 //
 // /Dest verwijst naar de pagina zelf (een indirecte verwijzing), niet naar een
 // nummer: verplaatst een ander programma de pagina's, dan volgt de link.
@@ -164,6 +166,8 @@ export function buildLinkDict(context, ann, { map, paginas, flags, contents = nu
     ...linkDoelVoorPdf(context, ann.linkTarget, paginas),
   };
   if (isGebrokenDoel(ann.linkTarget)) velden.OPS_BrokenDest = true;
+  // A link from a batch run (#1324): the run, so a later run can find it.
+  if (typeof ann.batchLink === 'string' && ann.batchLink) velden.OPS_BatchLink = PDFHexString.fromText(ann.batchLink);
   if (rand !== 'none') {
     velden.C = rgb;
     velden.BS = context.obj({ Type: 'Border', W: dikte, S: N(rand === 'underline' ? 'U' : 'S') });

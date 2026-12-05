@@ -186,7 +186,10 @@
     "link": "Link",
     "linkTitle": "Hyperlink einfügen: zuerst Text markieren oder ein Rechteck auf der Seite aufziehen",
     "fontSize": "Size",
-    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool"
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool",
+    "linkMore": "More link options",
+    "batchLinks": "Batch links...",
+    "batchLinksTitle": "Create many links at once: find sheet numbers or other terms on all pages and link them to their pages"
   },
   "view": {
     "pageDisplay": "Seitenanzeige",

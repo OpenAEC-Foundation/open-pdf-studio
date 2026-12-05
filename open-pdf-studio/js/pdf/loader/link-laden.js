@@ -147,5 +147,7 @@ export function leesEigenLink(context, dict, pdfDoc) {
     kleur: kleur && kleur.length >= 3 ? colorArrayToHex(kleur, LINK_STANDAARD_KLEUR) : LINK_STANDAARD_KLEUR,
     markering: ['I', 'N', 'O', 'P'].includes(h) ? h : 'I',
     quads: quads && quads.length >= 8 && quads.length % 8 === 0 ? quads : null,
+    // De run van Batch links (#1324) die de link maakte, of null.
+    batch: tekst(context, dict.get(N('OPS_BatchLink'))) || null,
   };
 }

@@ -226,6 +226,8 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         strokeColor: link.kleur,
         lineWidth: link.dikte,
         linkHighlight: link.markering,
+        // Gemaakt door Batch links (#1324): de run, zodat een volgende run hem vindt.
+        ...(link.batch ? { batchLink: link.batch } : {}),
         // pdf.js-id: pdf/link-layer.js laat de klikbare laag van deze link weg,
         // de app tekent en volgt hem zelf.
         ...(annot.id ? { pdfLinkId: annot.id } : {}),
