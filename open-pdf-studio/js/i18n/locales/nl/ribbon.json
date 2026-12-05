@@ -184,7 +184,10 @@
     "fileAttachment": "Bestand bijvoegen",
     "fileAttachmentTitle": "Bestandsbijlage: klik op de pagina en kies een bestand",
     "link": "Link",
-    "linkTitle": "Hyperlink invoegen: selecteer eerst tekst, of sleep een vak op de pagina"
+    "linkTitle": "Hyperlink invoegen: selecteer eerst tekst, of sleep een vak op de pagina",
+    "linkMore": "Meer linkopties",
+    "batchLinks": "Links in bulk...",
+    "batchLinksTitle": "Veel links tegelijk maken: zoek tekeningnummers of andere termen op alle pagina's en link ze naar hun pagina"
   },
   "view": {
     "pageDisplay": "Paginaweergave",

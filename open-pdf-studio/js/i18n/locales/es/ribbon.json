@@ -184,7 +184,10 @@
     "fileAttachment": "Adjuntar archivo",
     "fileAttachmentTitle": "Archivo adjunto: haga clic en la página y elija un archivo",
     "link": "Enlace",
-    "linkTitle": "Insertar un hipervínculo: seleccione primero el texto o arrastre un rectángulo en la página"
+    "linkTitle": "Insertar un hipervínculo: seleccione primero el texto o arrastre un rectángulo en la página",
+    "linkMore": "More link options",
+    "batchLinks": "Batch links...",
+    "batchLinksTitle": "Create many links at once: find sheet numbers or other terms on all pages and link them to their pages"
   },
   "view": {
     "pageDisplay": "Visualización de página",

@@ -184,7 +184,10 @@
     "fileAttachment": "ফাইল সংযুক্ত করুন",
     "fileAttachmentTitle": "ফাইল সংযুক্তি: পৃষ্ঠায় ক্লিক করুন এবং একটি ফাইল বেছে নিন",
     "link": "Link",
-    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page"
+    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page",
+    "linkMore": "More link options",
+    "batchLinks": "Batch links...",
+    "batchLinksTitle": "Create many links at once: find sheet numbers or other terms on all pages and link them to their pages"
   },
   "view": {
     "pageDisplay": "পৃষ্ঠা প্রদর্শন",

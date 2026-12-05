@@ -184,7 +184,10 @@
     "fileAttachment": "Allega file",
     "fileAttachmentTitle": "Allegato: fai clic sulla pagina e scegli un file",
     "link": "Collegamento",
-    "linkTitle": "Inserisci un collegamento: seleziona prima il testo o trascina un rettangolo sulla pagina"
+    "linkTitle": "Inserisci un collegamento: seleziona prima il testo o trascina un rettangolo sulla pagina",
+    "linkMore": "More link options",
+    "batchLinks": "Batch links...",
+    "batchLinksTitle": "Create many links at once: find sheet numbers or other terms on all pages and link them to their pages"
   },
   "view": {
     "pageDisplay": "Visualizzazione pagina",

@@ -648,6 +648,7 @@ js/workflows/document-workflow.test.mjs
 js/workflows/watch-poll.test.mjs
 js/drawing-sets/model.test.mjs
 js/sheet-links/model.test.mjs
+js/batch-links/batch-links-model.test.mjs
 js/approval-routing/model.test.mjs
 js/approval-routing/origin.test.mjs
 js/approval-routing/core.test.mjs

@@ -7399,6 +7399,19 @@ select.ste-field { padding: 2px 4px; cursor: pointer; }
 .link-dialog-warning { margin: 0; font-size: 11px; color: #a15c00; }
 .link-dialog-error { margin: 0; color: #c42b1c; }
 
+/* Batch links (#1324): many links at once. Builds on the page label and link dialog styles. */
+.batch-links-dialog { width: 600px; }
+.batch-links-dialog .link-dialog-group { font-size: 11px; }
+.batch-links-dialog .page-labels-table-wrap { max-height: 200px; }
+.batch-links-col-page { width: 110px; }
+.batch-links-col-remove { width: 26px; text-align: center; }
+.batch-links-summary {
+  padding: 4px 6px;
+  border: 1px solid var(--theme-border, #d4d4d4);
+  background: var(--theme-surface, #fff);
+  line-height: 1.5;
+}
+
 /* The high-contrast accent is yellow: white button text is unreadable. */
 [data-theme="highContrast"] .feedback-category-btn.active,
 [data-theme="highContrast"] .feedback-submit-btn { color: #000; }
