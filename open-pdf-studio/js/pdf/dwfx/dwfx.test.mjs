@@ -14,8 +14,8 @@ import { PDFDocument, PDFName, PDFArray, PDFRawStream } from 'pdf-lib';
 
 import { zipDeflate, zipStore } from '../../bcf/bcf-zip.js';
 import { leesXml, openPakket, zoekBladen, losVerwijzingOp, normaliseerDeel, ontsleutelFont } from './pakket.js';
-import { leesPadData, leesKleur, boogNaarKrommen, padOperatoren, leesPathGeometry } from './geometrie.js';
-import { dwfxNaarPdf, leesGlyphIndices, beeldDpi } from './naar-pdf.js';
+import { leesPadData, leesKleur, boogNaarKrommen, padOperatoren, leesPathGeometry, g } from './geometrie.js';
+import { dwfxNaarPdf, leesGlyphIndices, beeldDpi, tegelPosities, pngDoorgeefbaar, fontMistTekens } from './naar-pdf.js';
 import { isDwfBestand, dwfSoort, pdfNaamVoorDwf } from './dwf-soort.js';
 import { dwfNaarPdf } from './dwf-openen.js';
 
@@ -452,4 +452,93 @@ test('slepen in de browser: een DWFx gaat met zijn bytes naar de omzetting', asy
   );
   assert.deepEqual(geopend, [['Plan.dwfx', [1, 2]]]);
   assert.deepEqual(uit, [{ naam: 'Plan.dwfx', soort: 'dwf', gelukt: true }]);
+});
+
+// ── Wat echte DWFx-bladen vragen ─────────────────────────────────────────────
+
+/** Tekent pagina 1 met pdf.js; null als er geen canvas is in deze omgeving. */
+async function tekenEerste(pdfBytes, breedte, hoogte) {
+  let canvasMod = null;
+  try { canvasMod = await import('@napi-rs/canvas'); } catch { canvasMod = null; }
+  if (!canvasMod) return null;
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const doc = await pdfjs.getDocument({ data: pdfBytes.slice(), isEvalSupported: false, verbosity: 0 }).promise;
+  try {
+    const canvas = canvasMod.createCanvas(breedte, hoogte);
+    await (await doc.getPage(1)).render({ canvas, viewport: (await doc.getPage(1)).getViewport({ scale: 96 / 72 }), background: '#ffffff', annotationMode: 0 }).promise;
+    const ctx = canvas.getContext('2d');
+    return (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
+  } finally {
+    await doc.loadingTask.destroy();
+  }
+}
+
+test('getallen houden genoeg cijfers voor kleine schaalfactoren en nooit een exponent', () => {
+  assert.equal(g(9.8353198630431752e-7), '0.000000983532');
+  assert.equal(g(-1.23456), '-1.235');
+  assert.equal(g(15965817), '15965817');
+  assert.equal(g(0.5), '0.5');
+  assert.equal(g(1e-13), '0');
+  assert.equal(g(-0), '0');
+  for (const v of [1e-7, 2.5e-9, 123456789.5, -0.0004, 1 / 3]) assert.doesNotMatch(g(v), /e/i, String(v));
+});
+
+test('een blad in grote eenheden met een schaal rond 1e-6 tekent zijn inhoud', async () => {
+  // Zo tekenen bladen uit CAD-programma's: coördinaten rond 1e8, schaal 1e-6.
+  const blad = `<FixedPage ${NS} Width="400" Height="300"><Canvas RenderTransform="1e-006,0,0,1e-006,0,0">`
+    + '<Path Data="M100000000,100000000h200000000v100000000h-200000000z" Fill="#FFFF0000"/></Canvas></FixedPage>';
+  const { pdfBytes } = await dwfxNaarPdf(await zipDeflate([{ name: 'cad/1.fpage', data: blad }]));
+  assert.match(inhoudVan(await PDFDocument.load(pdfBytes), 0), /0\.000001 0 0 0\.000001 0 0 cm/);
+  const px = await tekenEerste(pdfBytes, 400, 300);
+  if (!px) return;
+  assert.deepEqual(px(200, 150), [255, 0, 0], 'het vlak staat er');
+  assert.deepEqual(px(50, 50), [255, 255, 255]);
+});
+
+test('herhalende ImageBrush-tegels: het pad krijgt de tegels die het bedekt', async () => {
+  const figuren = leesPadData('M0,0 L20,0 L20,10 L0,10 Z').figuren;
+  assert.deepEqual(tegelPosities('None', [0, 0, 10, 10], figuren, null).lijst.map((t) => t.slice(0, 2)), [[0, 0]]);
+  const flip = tegelPosities('FlipX', [0, 0, 10, 10], figuren, null).lijst;
+  assert.deepEqual(flip.map((t) => t.slice(0, 2)), [[0, 0], [1, 0]]);
+  assert.equal(flip[0][2], null);
+  assert.deepEqual(flip[1][2](10, 0), [-1, 0, 0, 1, 30, 0], 'de oneven tegel gespiegeld om zijn eigen midden');
+  // Het pad ligt een tegel boven de Viewport, na de Transform van de kwast.
+  assert.deepEqual(tegelPosities('Tile', [0, 0, 100, 100], leesPadData('M100,100 h100 v100 h-100 z').figuren, [1, 0, 0, 1, 100, 200]).lijst.map((t) => t.slice(0, 2)), [[0, -1]]);
+  const veel = tegelPosities('Tile', [0, 0, 1, 1], leesPadData('M0,0 h1000 v1000 h-1000 z').figuren, null);
+  assert.equal(veel.ingekort, true, 'te veel tegels: een keer, met een waarschuwing');
+
+  const blad = (modus) => `<FixedPage ${NS} Width="400" Height="400"><Path Data="M100,100 h100 v100 h-100 z">`
+    + `<Path.Fill><ImageBrush ImageSource="/geel.png" Viewbox="0,0,100,100" ViewboxUnits="Absolute" Viewport="0,0,100,100" ViewportUnits="Absolute" TileMode="${modus}" Transform="1,0,0,1,100,200"/></Path.Fill></Path></FixedPage>`;
+  for (const [modus, verwacht] of [['Tile', [255, 255, 0]], ['None', [255, 255, 255]]]) {
+    const { pdfBytes } = await dwfxNaarPdf(await zipDeflate([
+      { name: 'b/1.fpage', data: blad(modus) }, { name: 'geel.png', data: png(100, 100, [255, 255, 0]) },
+    ]));
+    const px = await tekenEerste(pdfBytes, 400, 400);
+    if (!px) return;
+    assert.deepEqual(px(150, 150), verwacht, modus);
+  }
+});
+
+test('een gewone PNG gaat ongewijzigd de PDF in, andere soorten via het uitpakken', () => {
+  const rgb = png(4, 3, [1, 2, 3]);
+  const d = pngDoorgeefbaar(rgb);
+  assert.equal(d.breedte, 4);
+  assert.equal(d.hoogte, 3);
+  assert.equal(d.kleuren, 3);
+  assert.equal(inflateSync(Buffer.from(d.data)).length, 3 * (1 + 4 * 3), 'de IDAT-stroom met voorspellerbytes');
+  const interlaced = rgb.slice();
+  interlaced[28] = 1;
+  assert.equal(pngDoorgeefbaar(interlaced), null);
+  const metTrns = new Uint8Array(Buffer.concat([Buffer.from(rgb.subarray(0, 33)), chunk('tRNS', Buffer.alloc(6)), Buffer.from(rgb.subarray(33))]));
+  assert.equal(pngDoorgeefbaar(metTrns), null, 'doorzichtigheid gaat via het uitpakken');
+  assert.equal(pngDoorgeefbaar(Uint8Array.from([0xff, 0xd8, 0xff])), null, 'JPEG niet');
+});
+
+test('een ingebed font zonder de tekens van de tekst valt terug op een standaardfont', () => {
+  const zonder = { hasGlyphForCodePoint: () => false };
+  const met = { hasGlyphForCodePoint: () => true };
+  assert.equal(fontMistTekens(zonder, leesGlyphIndices(null, 'BEDROOM 103')), true);
+  assert.equal(fontMistTekens(met, leesGlyphIndices(null, 'BEDROOM 103')), false);
+  assert.equal(fontMistTekens(zonder, leesGlyphIndices('36;40', 'AB')), false, 'met glyph-nummers bepaalt het blad de glyphs');
+  assert.equal(fontMistTekens(zonder, leesGlyphIndices(null, '  ')), false, 'alleen spaties');
 });
