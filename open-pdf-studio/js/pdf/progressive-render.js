@@ -13,6 +13,7 @@
 // de pure functies (isHeavyBytes, computeTileGrid) los unit-testbaar zijn.
 
 import { RENDER_PRIORITY, isRenderCancelled, renderQueue } from './render-queue.js';
+import { releaseCanvas } from './canvas-budget.js';
 
 // Zware-pagina drempel: gecomprimeerde content-stream > 1 MB. Gevalideerd door
 // de all-PDF-test zodat geen normale pagina onterecht als zwaar telt.
@@ -596,9 +597,14 @@ export async function ensureProgressiveBitmapForCurrentView() {
     }
   });
   await Promise.all(workers);
-  if (!actueel() || cancelled) { perfMark(`run-${cancelled ? 'VERVALLEN' : 'STALE'} na ${tilesDone} tegels (scale=${renderScale.toFixed(3)})`); if (_inflightKey === runKey) _inflightKey = null; return; }
+  // De accumulator (tot 4096² px) meteen teruggeven in plaats van op de
+  // garbage collector te wachten: WebKit telt hem tot dan mee in zijn
+  // canvasbudget (#1247). createImageBitmap() hieronder neemt hem eerst over.
+  const geefAccVrij = () => { releaseCanvas(acc); acc = null; };
+  if (!actueel() || cancelled) { geefAccVrij(); perfMark(`run-${cancelled ? 'VERVALLEN' : 'STALE'} na ${tilesDone} tegels (scale=${renderScale.toFixed(3)})`); if (_inflightKey === runKey) _inflightKey = null; return; }
 
   if (failed) {
+    geefAccVrij();
     // Terugval: één gewone whole-page render via de bestaande cache-weg.
     perfMark(`run-GEFAALD na ${tilesDone} tegels`);
     console.warn('[prog] tegel-fout — terugval naar whole-page render');
@@ -611,7 +617,12 @@ export async function ensureProgressiveBitmapForCurrentView() {
   // Klaar: cache de volledige bitmap (zoom/pan/re-visit = cache-hit); sluit de
   // laatste tussenstand. De finalBmp blijft leven in de cache/viewport.
   const _f0 = performance.now();
-  const finalBmp = await createImageBitmap(acc);
+  let finalBmp;
+  try {
+    finalBmp = await createImageBitmap(acc);
+  } finally {
+    geefAccVrij();
+  }
   perfMark(`finale createImageBitmap ${fullW}x${fullH} ${Math.round(performance.now() - _f0)}ms`);
   if (myGen !== _progGen || renderQueue.documentEpoch(filePath) !== docEpoch) {
     try { finalBmp.close && finalBmp.close(); } catch {}

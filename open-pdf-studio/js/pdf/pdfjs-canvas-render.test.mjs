@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderPdfJsCanvas } from './pdfjs-canvas-render.js';
+import { renderPdfJsCanvas, stopPdfJsCanvas } from './pdfjs-canvas-render.js';
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b) => {resolve=a;reject=b;}); return {promise,resolve,reject}; };
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function fixture() {
@@ -53,3 +53,35 @@ test('large zoom keeps the CSS viewport and limits the physical canvas area and 
   f.tasks[0].finish();
   assert.equal(await draw, true);
 });
+
+// #1247: a page out of view gives its canvas back while PDF.js may still be
+// drawing on it.
+test('stopping a released canvas cancels its render, resolves false, and a next render waits for it', async () => {
+  const f = fixture();
+  const a = f.draw(100);
+  await tick();
+  assert.equal(stopPdfJsCanvas(f.canvas), true);
+  assert.deepEqual(f.events.at(-1), ['cancel']);
+  const b = f.draw(200);
+  await tick();
+  assert.equal(f.tasks.length, 1, 'the next render waits until the stopped one settled');
+  f.tasks[0].settleCancellation();
+  assert.equal(await a, false);
+  await tick(); await tick();
+  assert.equal(f.tasks.length, 2);
+  f.tasks[1].finish();
+  assert.equal(await b, true);
+  assert.equal(stopPdfJsCanvas(f.canvas), false, 'nothing left to stop');
+});
+
+test('stopping before PDF.js started never sizes or renders the canvas', async () => {
+  const f = fixture();
+  const options = deferred();
+  const a = f.draw(100, { renderOptions: () => options.promise });
+  stopPdfJsCanvas(f.canvas);
+  options.resolve({});
+  assert.equal(await a, false);
+  await tick();
+  assert.deepEqual(f.events, []);
+});
+
