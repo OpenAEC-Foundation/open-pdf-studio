@@ -22,6 +22,15 @@ import { gekozenKolommen, bijKolomWijziging } from './miniatuur-kolommen.js';
 import { renderBreedteVoorLijst, halveerStappen, MIN_RENDER } from './miniatuur-maat.js';
 import { scrollVoorItem } from './bladwijzer-zoeken.js';
 import { scrollGedrag } from '../../core/vloeiend-scrollen.js';
+import { releaseCanvas } from '../../pdf/canvas-budget.js';
+
+// Een miniatuur is een dataURL; de tekencanvassen ervoor meteen teruggeven,
+// anders tellen ze op WebKit mee tot de garbage collector komt (#1247).
+function naarDataURL(canvas) {
+  const url = canvas.toDataURL('image/jpeg', 0.7);
+  releaseCanvas(canvas);
+  return url;
+}
 
 // Renderbreedte van nieuwe miniaturen in apparaatpixels (#579): de getoonde
 // kolombreedte maal devicePixelRatio, minstens 280 px, zodat ze scherp blijven
@@ -44,6 +53,7 @@ function tekenVerkleind(ctx, bron, bronW, bronH, w, h) {
   let huidig = bron;
   let cw = bronW;
   let ch = bronH;
+  const tussenDoeken = [];
   const stappen = halveerStappen(bronW, bronH, w, h);
   for (let i = 0; i < stappen.length - 1; i++) {
     const [nw, nh] = stappen[i];
@@ -54,6 +64,7 @@ function tekenVerkleind(ctx, bron, bronW, bronH, w, h) {
     tctx.imageSmoothingEnabled = true;
     tctx.imageSmoothingQuality = 'high';
     tctx.drawImage(huidig, 0, 0, cw, ch, 0, 0, nw, nh);
+    tussenDoeken.push(tussen);
     huidig = tussen;
     cw = nw;
     ch = nh;
@@ -61,6 +72,7 @@ function tekenVerkleind(ctx, bron, bronW, bronH, w, h) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(huidig, 0, 0, cw, ch, 0, 0, w, h);
+  for (const t of tussenDoeken) releaseCanvas(t);
 }
 
 // Cache for thumbnail data per document: Map<docId, Map<pageNum, imageDataURL>>
@@ -630,7 +642,7 @@ async function overlayAnnotationsOnDataURL(dataURL, pageNum, width, height, scal
       }
     });
     ctx.restore();
-    return canvas.toDataURL('image/jpeg', 0.7);
+    return naarDataURL(canvas);
   } catch (e) {
     console.warn(`[Thumbnails] overlay failed for page ${pageNum}:`, e);
     return dataURL;
@@ -699,7 +711,7 @@ async function renderMiniatuur(pdfDoc, pageNum, doc, doel) {
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, w, h);
           tekenVerkleind(ctx, best.bitmap, best.bitmap.width || best.w, best.bitmap.height || best.h, w, h);
-          const dataURL = canvas.toDataURL('image/jpeg', 0.7);
+          const dataURL = naarDataURL(canvas);
           const widthPt = doc.pageDims?.[pageNum]?.widthPt;
           const overlayScale = widthPt ? w / widthPt : null;
           if (overlayScale) {
@@ -749,7 +761,8 @@ async function renderMiniatuur(pdfDoc, pageNum, doc, doel) {
               const ctx = canvas.getContext('2d');
               ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
               tekenVerkleind(ctx, src, rw, rh, w, h);
-              const dataURL = canvas.toDataURL('image/jpeg', 0.7);
+              releaseCanvas(src);
+              const dataURL = naarDataURL(canvas);
               const oScale = doc.pageDims?.[pageNum]?.widthPt ? w / doc.pageDims[pageNum].widthPt : null;
               if (oScale) {
                 try {
@@ -891,7 +904,7 @@ async function renderMiniatuur(pdfDoc, pageNum, doc, doel) {
       }
 
       return {
-        dataURL: canvas.toDataURL('image/jpeg', 0.7),
+        dataURL: naarDataURL(canvas),
         width: viewport.width,
         height: viewport.height
       };

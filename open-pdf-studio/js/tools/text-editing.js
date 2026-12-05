@@ -405,9 +405,11 @@ export async function addTextAnnotation(x, y, pageNum, canvasEl) {
 
   // Determine page height for coordinate conversion
   const addTextScale = doc?.scale || 1.5;
-  const dpr = window.devicePixelRatio || 1;
   const activeCanvas = canvasEl || annotationCanvas || document.getElementById('annotation-canvas');
   if (!activeCanvas) return;
+  // Een begrensde backing store (#1247) heeft minder px per CSS-px dan de dpr.
+  const backing = parseFloat(activeCanvas.dataset?.backingScale);
+  const dpr = Number.isFinite(backing) && backing > 0 ? backing : (window.devicePixelRatio || 1);
   const geometry = resolveTextEditPageGeometry(
     doc?.pageDims?.[page],
     activeCanvas.width / (addTextScale * dpr),

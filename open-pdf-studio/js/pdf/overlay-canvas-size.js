@@ -21,6 +21,13 @@
 // NKE2D2_opm_aw.pdf p3 (5156×2384 pt, venster 855×697, dpr 1,5): overlay
 // 1283×593 backing met CSS 855×395 onder een #pdf-canvas van 1283×1046.
 //
+// In de paginamodus is de backing store begrensd (#1247): paginamaat × dpr
+// liep bij ver inzoomen op tot honderden megapixels per canvas. WebKit gaf de
+// pagina daarna geen canvasgeheugen meer (witte pagina's). Boven de grens
+// tekent de overlay op een lagere resolutie; `backingScale` (backing-px per
+// CSS-px) staat dan op het canvas, en redrawAnnotations() en
+// applyToolTransform() tekenen op die schaal in plaats van op de dpr.
+//
 // De regel volgt exact de keuze die redrawAnnotations() maakt
 // (`vp.active && doc.filePath` → viewport-transform), zodat het pixelraster
 // van de overlay altijd bij de gebruikte transform hoort.
@@ -36,6 +43,11 @@
 export function overlayVolgtViewport({ viewportActief, heeftBestandspad }) {
   return !!viewportActief && !!heeftBestandspad;
 }
+
+import { begrensdeBacking } from './canvas-budget.js';
+
+/** Hoogstens zoveel pixels per overlay-canvas in de paginamodus. */
+export const OVERLAY_MAX_PIXELS = 16 * 1024 * 1024;
 
 function isPositief(v) {
   return typeof v === 'number' && Number.isFinite(v) && v > 0;
@@ -57,8 +69,10 @@ function isPositief(v) {
  * @param {number} [o.paginaCssW]    Paginabreedte in CSS-px op doc.scale
  * @param {number} [o.paginaCssH]    Paginahoogte in CSS-px op doc.scale
  * @param {number} [o.dpr]           devicePixelRatio (alleen paginamodus)
+ * @param {number} [o.maxPixels]     grens van de backing store (paginamodus)
  * @returns {{bron: 'viewport'|'pagina', width: number, height: number,
- *            cssWidth: string, cssHeight: string} | null}
+ *            cssWidth: string, cssHeight: string, backingScale?: number} | null}
+ *   backingScale alleen als de grens de resolutie verlaagde.
  *   null = geen geldige maat; laat de canvassen dan ongemoeid. In
  *   viewport-modus wordt NOOIT op de paginamaat teruggevallen.
  */
@@ -70,6 +84,7 @@ export function bepaalOverlayMaat({
   paginaCssW,
   paginaCssH,
   dpr,
+  maxPixels = OVERLAY_MAX_PIXELS,
 }) {
   if (overlayVolgtViewport({ viewportActief, heeftBestandspad })) {
     if (!isPositief(viewportCssW) || !isPositief(viewportCssH)) return null;
@@ -83,13 +98,20 @@ export function bepaalOverlayMaat({
   }
   if (!isPositief(paginaCssW) || !isPositief(paginaCssH)) return null;
   const r = isPositief(dpr) ? dpr : 1;
-  return {
+  const grens = begrensdeBacking(paginaCssW, paginaCssH, r, { maxPixels });
+  const maat = {
     bron: 'pagina',
     width: Math.floor(paginaCssW * r),
     height: Math.floor(paginaCssH * r),
     cssWidth: `${Math.floor(paginaCssW)}px`,
     cssHeight: `${Math.floor(paginaCssH)}px`,
   };
+  if (grens.scale < r) {
+    maat.width = grens.width;
+    maat.height = grens.height;
+    maat.backingScale = grens.scale;
+  }
+  return maat;
 }
 
 /**
@@ -108,6 +130,16 @@ export function pasOverlayMaatToe(canvas, maat) {
     canvas.width = maat.width;
     canvas.height = maat.height;
     gewijzigd = true;
+  }
+  // Begrensde resolutie (#1247) op het canvas zetten, anders weghalen.
+  const ds = canvas.dataset;
+  if (ds) {
+    const nieuw = maat.backingScale ? String(maat.backingScale) : undefined;
+    if (ds.backingScale !== nieuw) {
+      if (nieuw === undefined) delete ds.backingScale;
+      else ds.backingScale = nieuw;
+      gewijzigd = true;
+    }
   }
   const st = canvas.style;
   if (st) {
