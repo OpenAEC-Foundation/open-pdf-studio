@@ -3761,7 +3761,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-cad"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "acadrust",
  "flate2",
@@ -3773,7 +3773,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-cmyk"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "flate2",
  "image",
@@ -3786,7 +3786,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-image"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "png 0.18.1",
  "zlib-rs",
@@ -3794,7 +3794,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-monochrome"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "flate2",
  "zlib-rs",
@@ -3802,7 +3802,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-render"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "flate2",
  "hayro-font",
@@ -3817,7 +3817,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-scan"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "flate2",
  "serde_json",
@@ -3825,7 +3825,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-security"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "aes",
  "cbc",
@@ -3840,7 +3840,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-signatures"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "base64 0.22.1",
  "cbc",
@@ -3874,7 +3874,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-studio"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "aes",
  "anyhow",
@@ -3958,7 +3958,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-thumbnails"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "libloading 0.9.0",
  "windows 0.61.3",
@@ -3967,7 +3967,7 @@ dependencies = [
 
 [[package]]
 name = "openaec-account"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "base64 0.22.1",
  "keyring",
@@ -4192,7 +4192,7 @@ dependencies = [
 
 [[package]]
 name = "pdfium-worker"
-version = "2026.49.3"
+version = "2026.49.4"
 dependencies = [
  "anyhow",
  "flate2",
