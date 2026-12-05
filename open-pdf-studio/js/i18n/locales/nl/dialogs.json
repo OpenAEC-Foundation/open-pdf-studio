@@ -1,4 +1,10 @@
 {
+  "dwfOpen": {
+    "classicNotSupported": "{{name}} kan niet worden geopend. DWF-bestanden worden nog niet ondersteund; DWFx-bestanden wel.",
+    "notADrawing": "{{name}} is geen DWF- of DWFx-tekening.",
+    "noSheets": "{{name}} bevat geen 2D-bladen om te tonen. 3D-inhoud in DWFx-bestanden wordt nog niet ondersteund.",
+    "failed": "{{name}} kan niet worden geopend: {{error}}"
+  },
   "shellActionFailed": "De actie voor {{name}} is mislukt: {{error}}",
   "shellCombinedName": "Samengevoegd",
   "shellCombineEmpty": "Dit document bevat geen pagina's.",

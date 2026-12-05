@@ -930,7 +930,8 @@ export async function openPDFFile() {
 
     // Allow selecting multiple PDFs at once; each opens in its own tab.
     // CAD-tekeningen mogen ook: die gaan via het importvenster (#400).
-    const result = await openFileDialog(['pdf', 'dwg', 'dxf'], { defaultPath, multiple: true });
+    // DWF/DWFx-tekeningen worden bij het openen een PDF (#1367).
+    const result = await openFileDialog(['pdf', 'dwg', 'dxf', 'dwfx', 'dwf'], { defaultPath, multiple: true });
     if (result) {
       // Tauri returns an array with { multiple: true }; the invoke-fallback
       // still returns a single string — normalize to an array of paths.
@@ -939,6 +940,12 @@ export async function openPDFFile() {
       // The last selected file ends up as the active tab — same behaviour as
       // opening files one after another by hand.
       for (const path of paths) {
+        // Een DWF/DWFx wordt een nieuw PDF-document (#1367).
+        const dwf = await import('./dwfx/dwf-openen.js');
+        if (dwf.isDwfBestand(path)) {
+          await dwf.openDwfBestand(path);
+          continue;
+        }
         // Een CAD-tekening is geen PDF: die gaat via het importvenster (#400).
         const { openAlsCadTekening } = await import('./cad-import.js');
         if (await openAlsCadTekening(path)) continue;
@@ -1011,7 +1018,11 @@ export async function createDocFromTemplate(templatePath, titleBlockPath = null)
 //   * the tab shows an Untitled display name instead of the temp filename;
 //   * `isUntitled` routes Save → Save-As and deletes the temp file once the
 //     user picks a real location (or closes the tab).
-export async function createBlankPDF(widthPt, heightPt, numPages, bytes = null) {
+//
+// `fileName` names the new tab instead of "Untitled N": a drawing converted
+// on open (DWFx, #1367) keeps its own name. Returns true when the document
+// opened, false when it failed (the user already saw the message).
+export async function createBlankPDF(widthPt, heightPt, numPages, bytes = null, { fileName = null } = {}) {
   try {
     showLoading('Creating document...');
 
@@ -1029,7 +1040,7 @@ export async function createBlankPDF(widthPt, heightPt, numPages, bytes = null) 
       typedArray = new Uint8Array(await pdfDocLib.save());
     }
 
-    const displayName = getNextUntitledName();
+    const displayName = fileName || getNextUntitledName();
 
     // ─── Desktop: temp file + the normal open flow ───────────────────────
     if (isTauri() && window.__TAURI__?.path && window.__TAURI__?.fs) {
@@ -1053,7 +1064,7 @@ export async function createBlankPDF(widthPt, heightPt, numPages, bytes = null) 
       // Mark as modified so Ctrl+S triggers Save As right away
       markDocumentModified();
       updateWindowTitle();
-      return;
+      return true;
     }
 
     // ─── Browser fallback: in-memory document (no filesystem available) ──
@@ -1126,10 +1137,12 @@ export async function createBlankPDF(widthPt, heightPt, numPages, bytes = null) 
     refreshActiveTab();
     updateAllStatus();
     updateWindowTitle();
+    return true;
 
   } catch (error) {
     console.error('Error creating blank PDF:', error);
     showMessage(i18next.t('failedToCreateDocument', { error: foutBericht(error) }));
+    return false;
   } finally {
     hideLoading();
   }

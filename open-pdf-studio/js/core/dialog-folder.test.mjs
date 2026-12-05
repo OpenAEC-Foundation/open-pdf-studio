@@ -134,7 +134,7 @@ test('File > Open asks this module for its start folder', () => {
   const start = loader.indexOf('export async function openPDFFile(');
   const body = loader.slice(start, loader.indexOf('\nexport ', start + 1));
   assert.match(body, /defaultPath = openStartFolder\(getRecentFiles\(\), readLastSaveFolder\(\)\)/);
-  assert.match(body, /openFileDialog\(\['pdf', 'dwg', 'dxf'\], \{ defaultPath, multiple: true \}\)/);
+  assert.match(body, /openFileDialog\(\['pdf', 'dwg', 'dxf', 'dwfx', 'dwf'\], \{ defaultPath, multiple: true \}\)/);
 });
 
 test('Save As records the chosen folder on the desktop only, and offers it to a document without a file', () => {

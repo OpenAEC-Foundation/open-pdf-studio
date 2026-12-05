@@ -1,4 +1,10 @@
 {
+  "dwfOpen": {
+    "classicNotSupported": "{{name}} could not be opened. DWF files are not supported yet; DWFx files are.",
+    "notADrawing": "{{name}} is not a DWF or DWFx drawing.",
+    "noSheets": "{{name}} contains no 2D sheets to show. 3D content in DWFx files is not supported yet.",
+    "failed": "Could not open {{name}}: {{error}}"
+  },
   "newDoc": {
     "frameStyles": {
       "grootformaat": "Nagy formátum",
