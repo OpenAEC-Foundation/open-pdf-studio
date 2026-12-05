@@ -225,6 +225,15 @@ async function handleOpenPdf(params) {
   if (typeof path !== 'string' || !path) {
     return { ok: false, error: 'missing or invalid params.path' };
   }
+  // Een DWF/DWFx wordt net als via Bestand > Openen een nieuw PDF-document
+  // (#1367); fouten gaan terug naar de aanroeper in plaats van een melding.
+  const dwfMod = await import('./pdf/dwfx/dwf-openen.js');
+  if (dwfMod.isDwfBestand(path)) {
+    const r = await dwfMod.openDwfBestand(path, { melden: false });
+    return r.ok
+      ? { ok: true, converted: 'pdf', file_path: path, pages: r.pages, ...(r.warnings.length ? { warnings: r.warnings } : {}) }
+      : { ok: false, error: r.error, file_path: path };
+  }
   // Een DWG of DXF opent net als via Bestand > Openen het importvenster (#400).
   const cadMod = await import('./pdf/cad-import.js');
   const cad = await cadMod.openAlsCadTekening(path, { wachten: false });
