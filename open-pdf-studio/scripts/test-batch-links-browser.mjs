@@ -53,6 +53,9 @@ let browser;
 
 // Drag an area on page 1 (PDF space corners) in the single page view.
 async function sleep(page, [x1, y1, x2, y2]) {
+  // The pick mode loads on first use: drag only once it listens.
+  await page.locator('.page-label-pick-bar').waitFor();
+  await page.waitForFunction(() => window.bl.core.state.currentTool === 'pageLabelPick');
   const punten = await page.evaluate(async ([x1, y1, x2, y2]) => {
     const doc = window.bl.core.getActiveDocument();
     const p = await doc.pdfDoc.getPage(1);
