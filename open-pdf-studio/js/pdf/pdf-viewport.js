@@ -17,6 +17,7 @@ import {
 } from './page-bitmap-cache.js';
 import { tileCoversViewport } from './tile-coverage.js';
 import { bepaalOverlayMaat, pasOverlayMaatToe } from './overlay-canvas-size.js';
+import { releaseCanvas } from './canvas-budget.js';
 import { maakWielScroller } from './wiel-scroll.js';
 import { vloeiendScrollenAan } from '../core/vloeiend-scrollen.js';
 import { zoomNaDprWissel } from './schermkalibratie.js';
@@ -458,6 +459,14 @@ let _zoomFreezeOffsetY = 0;       // viewport.offsetY at snapshot time
 let _zoomFreezeDpr = 1;           // dpr at snapshot time (so dest math matches)
 let _zoomFreezeTimer = null;
 
+// De momentopname meteen teruggeven: elke zoombeweging maakt er een op
+// venstermaat, en WebKit telt een losgelaten canvas mee tot de garbage
+// collector hem opruimt (#1247).
+function _laatZoomFreezeLos() {
+  releaseCanvas(_zoomFreezeBitmap);
+  _zoomFreezeBitmap = null;
+}
+
 function _captureZoomFreeze() {
   if (_zoomFreezeBitmap) return;   // already frozen
   if (!_canvas || _canvas.width <= 0 || _canvas.height <= 0) return;
@@ -478,7 +487,7 @@ function _scheduleZoomFreezeRelease() {
   if (_zoomFreezeTimer) clearTimeout(_zoomFreezeTimer);
   _zoomFreezeTimer = setTimeout(() => {
     _zoomFreezeTimer = null;
-    _zoomFreezeBitmap = null;
+    _laatZoomFreezeLos();
     viewport.dirty = true;          // trigger ONE fresh full render at the final zoom
   }, 150);
 }
@@ -748,7 +757,7 @@ export function zetViewportStand({ zoom, offsetX, offsetY, verankerd = true, str
   if (!(zoom > 0)) return;
   if (_zoomFreezeTimer) clearTimeout(_zoomFreezeTimer);
   _zoomFreezeTimer = null;
-  _zoomFreezeBitmap = null;
+  _laatZoomFreezeLos();
   stopPanMomentum();
   viewport.zoom = zoom;
   viewport.offsetX = offsetX;
@@ -1179,7 +1188,7 @@ export function setPage(filePath, pageNum, pageW, pageH, originX, originY, rotat
     // never cover the incoming page, including a synchronous cache hit.
     if (_zoomFreezeTimer) clearTimeout(_zoomFreezeTimer);
     _zoomFreezeTimer = null;
-    _zoomFreezeBitmap = null;
+    _laatZoomFreezeLos();
   }
   if (isNewDocument) {
     const dpr = _getDpr();
@@ -1410,7 +1419,7 @@ function _anchorAt(screenX, screenY, oldZoom, newZoom, strict = false) {
   if (sharpTileReady) {
     if (_zoomFreezeTimer) clearTimeout(_zoomFreezeTimer);
     _zoomFreezeTimer = null;
-    _zoomFreezeBitmap = null;
+    _laatZoomFreezeLos();
   } else {
     _captureZoomFreeze();
   }
@@ -1554,7 +1563,7 @@ export function stelWeergaveRotatieIn(rotatie) {
   // Een zoom-snapshot hoort bij de oude stand; niet meer tonen.
   if (_zoomFreezeTimer) clearTimeout(_zoomFreezeTimer);
   _zoomFreezeTimer = null;
-  _zoomFreezeBitmap = null;
+  _laatZoomFreezeLos();
   if (!_canvas || !viewport.pageW || !viewport.pageH) {
     viewport.viewRotation = nieuw;
     viewport.dirty = true;

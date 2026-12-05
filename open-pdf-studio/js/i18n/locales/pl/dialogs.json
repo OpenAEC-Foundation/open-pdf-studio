@@ -1,4 +1,10 @@
 {
+  "dwfOpen": {
+    "classicNotSupported": "{{name}} could not be opened. DWF files are not supported yet; DWFx files are.",
+    "notADrawing": "{{name}} is not a DWF or DWFx drawing.",
+    "noSheets": "{{name}} contains no 2D sheets to show. 3D content in DWFx files is not supported yet.",
+    "failed": "Could not open {{name}}: {{error}}"
+  },
   "newDoc": {
     "frameStyles": {
       "grootformaat": "Duży format",
@@ -2706,5 +2712,47 @@
     "errorBackup": "The current profile could not be kept, so nothing was imported. {{error}}",
     "errorBackupMissing": "That previous profile can no longer be read.",
     "errorImport": "The profile could not be imported: {{error}}"
+  },
+  "batchLinks": {
+    "title": "Batch links",
+    "intro": "Search the text of many pages for terms such as sheet numbers and turn every hit into a link to the page the term stands for. Optionally search only inside areas you draw, for example the sheet index or the reference bubbles.",
+    "pages": "Pages to search",
+    "allPages": "All pages ({{n}})",
+    "range": "Pages:",
+    "areas": "Search areas",
+    "noAreas": "No areas: the whole page is searched.",
+    "drawnOnPage": "drawn on page {{page}}",
+    "addArea": "Add area...",
+    "pickAreaHint": "Drag a rectangle around the part of the sheet to search. It applies at the same place on every page. Esc cancels.",
+    "terms": "Terms and destinations",
+    "detect": "Detect sheet numbers...",
+    "pickSheetHint": "Drag a rectangle around the sheet number in the title block. Every page is read at the same place. Esc cancels.",
+    "fromLabels": "From page labels",
+    "addRow": "Add row",
+    "clearRows": "Clear",
+    "noTerms": "No terms yet. Detect the sheet numbers, take the page labels or add rows by hand.",
+    "term": "Term",
+    "destination": "Destination page",
+    "noLabels": "This document has no page labels.",
+    "detected": "Sheet numbers found: {{n}}.",
+    "detectedNone": "No text in the area on page(s) {{pages}}.",
+    "duplicates": "Found for more than one page, the first page is used: {{terms}}.",
+    "skipSelf": "Skip a page's own sheet number (no links to the same page)",
+    "skipCovered": "Skip text that already has a link",
+    "removeOld": "Remove the links of earlier batch runs",
+    "preview": "Preview",
+    "reading": "Reading page {{done}} of {{total}}",
+    "previewCount": "Links: {{n}} on {{pages}} page(s), for {{terms}} term(s).",
+    "previewSelf": "Skipped on their own page: {{n}}.",
+    "previewCovered": "Skipped because they already have a link: {{n}}.",
+    "previewOld": "Links of earlier runs to remove: {{n}}.",
+    "previewInvalid": "Rows without a valid term or page are ignored: {{n}}.",
+    "previewTooMany": "Stopped at the maximum of 5000 links.",
+    "create": "Create links",
+    "nothingToDo": "No hits: nothing to create.",
+    "done": "Links created: {{added}}, removed: {{removed}}. Undo takes it back in one step.",
+    "invalidRange": "Enter pages between 1 and {{n}}, for example 1-3, 5.",
+    "noDocument": "The document changed. Open the dialog again.",
+    "limits": "Needs searchable text: run OCR first for scans. Terms match whole words, not case-sensitive. Links go to pages of this document; for links between several PDFs use Cross-sheet links."
   }
 }

@@ -61,3 +61,61 @@ export function rectRondHartlijn(hartlijn, lijndikte) {
 export function randBinnenRect(ann) {
   return !!ann && (ann.type === 'box' || ann.type === 'circle') && !ann.rotation;
 }
+
+// ── Gedraaide rechthoek of ellips (#1330) ───────────────────────────────────
+//
+// Een gedraaide vorm draait in de appearance (/Matrix) en /Rect is de
+// assen-uitgelijnde omhullende. Ook dan valt de rand binnen de appearance: de
+// /BBox ligt een halve lijndikte om de hartlijn, [−W/2 −W/2 w+W/2 h+W/2], en
+// /Rect is de omhullende van die gedraaide /BBox. Zonder die marge knipte elke
+// lezer de buitenste helft van de rand en de hoeken af (de /BBox knipt in de
+// ruimte van de vorm). De negatieve oorsprong van de /BBox zegt de lader dat
+// de marge erin zit (zie bboxInzet); een bestand van vóór deze regel heeft
+// /BBox [0 0 w h] en opent zoals voorheen.
+
+/** Draait de saver deze rechthoek, dit maskeervlak of deze ellips in de appearance? */
+export function isGedraaideVorm(ann) {
+  return !!ann && (ann.type === 'box' || ann.type === 'mask' || ann.type === 'circle')
+    && Number.isFinite(ann.rotation) && ann.rotation % 360 !== 0;
+}
+
+/**
+ * /Rect van een gedraaide vorm: de omhullende van de hartlijn (breedte w,
+ * hoogte h, om middelpunt cx, cy), met de halve lijndikte rondom, gedraaid.
+ * @param {{cx:number, cy:number, w:number, h:number}} vorm  in PDF-coördinaten
+ * @param {number} rotatie  graden
+ * @param {number} half  halve lijndikte (0 zonder rand)
+ * @returns {number[]} [x1, y1, x2, y2]
+ */
+export function gedraaideVormRect({ cx, cy, w, h }, rotatie, half) {
+  const rad = rotatie * Math.PI / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+  const bw = Math.abs(w) + 2 * half;
+  const bh = Math.abs(h) + 2 * half;
+  const hw = (bw * cos + bh * sin) / 2;
+  const hh = (bw * sin + bh * cos) / 2;
+  return [cx - hw, cy - hh, cx + hw, cy + hh];
+}
+
+/**
+ * De marge die de saver om de hartlijn van een gedraaide vorm in de /BBox
+ * legde: de negatieve oorsprong [−m −m …] van de /BBox, anders 0.
+ * @param {number[]|null|undefined} bbox
+ */
+export function bboxInzet(bbox) {
+  if (!Array.isArray(bbox) || bbox.length < 4 || !bbox.every(Number.isFinite)) return 0;
+  const [x0, y0] = bbox;
+  return x0 < 0 && Math.abs(x0 - y0) < 1e-6 ? -x0 : 0;
+}
+
+/**
+ * De hartlijn uit de maat die de lader uit /Rect en /BBox van een gedraaide
+ * vorm haalt: die maat bevat de marge (bboxInzet) aan elke kant.
+ * @param {{x:number, y:number, width:number, height:number}} vak  om het midden
+ * @param {number} inzet  marge in dezelfde eenheid als het vak
+ */
+export function zonderBBoxInzet(vak, inzet) {
+  if (!(inzet > 0) || !(vak.width > 2 * inzet) || !(vak.height > 2 * inzet)) return vak;
+  return { ...vak, x: vak.x + inzet, y: vak.y + inzet, width: vak.width - 2 * inzet, height: vak.height - 2 * inzet };
+}

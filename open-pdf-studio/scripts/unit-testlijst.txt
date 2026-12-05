@@ -144,6 +144,7 @@ js/pdf/tile-coverage.test.mjs
 js/pdf/continuous-zoom-anchor.test.mjs
 js/pdf/continuous-rerender-gate.test.mjs
 js/pdf/continuous-render-scale.test.mjs
+js/pdf/canvas-budget.test.mjs
 js/pdf/doorlopend-pagina-events.test.mjs
 js/pdf/link-destination.test.mjs
 js/pdf/link-rondgang.test.mjs
@@ -193,6 +194,7 @@ js/pdf/zoom-alles.test.mjs
 js/annotations/stamp-appearance-sync.test.mjs
 js/annotations/kruis-geometrie.test.mjs
 js/pdf/loader/gedraaide-vorm-maat.test.mjs
+js/pdf/loader/vreemde-draaiing.test.mjs
 js/pdf/loader/geen-rand.test.mjs
 js/tools/grip-lengte.test.mjs
 js/tools/voet-inch-toets.test.mjs
@@ -241,6 +243,7 @@ js/pdf/cad-export-opdracht.test.mjs
 js/pdf/ifcx-export.test.mjs
 js/pdf/ifcx-export-i18n.test.mjs
 js/pdf/cad-import.test.mjs
+js/pdf/dwfx/dwfx.test.mjs
 js/pdf/cad-import-i18n.test.mjs
 js/pdf/cad-mcp-opdracht.test.mjs
 js/pdf/pdf-viewports-draai.test.mjs
@@ -351,6 +354,7 @@ js/pdf/scrollbalk-geometrie.test.mjs
 js/tools/greep-strek.test.mjs
 js/pdf/haakjes-rondgang.test.mjs
 js/pdf/vorm-rand-rondgang.test.mjs
+js/pdf/gedraaide-vormen-interop-rondgang.test.mjs
 js/pdf/cjk-tekstvak-rondgang.test.mjs
 js/pdf/cjk-font-ontbreekt.test.mjs
 js/annotations/kalibratie-schaal.test.mjs
@@ -536,6 +540,7 @@ js/pdf/callout-koppen-rondgang.test.mjs
 js/pdf/tekstvak-leider-koppen-rondgang.test.mjs
 js/pdf/tekstvak-interop.test.mjs
 js/pdf/tekstvak-interop-rondgang.test.mjs
+js/pdf/tekstvak-zonder-kader-rondgang.test.mjs
 js/pdf/saver/tekstvak-bijwerken.test.mjs
 js/tools/callout-plaatsing.test.mjs
 js/tools/voorbeeld-doorlopend.test.mjs
@@ -547,6 +552,7 @@ js/annotations/rendering/mengen-tegen-pagina.test.mjs
 js/pdf/saver/blend-mode-ap.test.mjs
 js/pdf/mengmodus-rondgang.test.mjs
 js/solid/components/ribbon/ribbon-popup.test.mjs
+js/solid/components/ribbon/lettergrootte.test.mjs
 js/tools/screenshot-keuze.test.mjs
 js/tools/screenshot-bedrading.test.mjs
 js/tools/screenshot-klembord.test.mjs
@@ -648,6 +654,7 @@ js/workflows/document-workflow.test.mjs
 js/workflows/watch-poll.test.mjs
 js/drawing-sets/model.test.mjs
 js/sheet-links/model.test.mjs
+js/batch-links/batch-links-model.test.mjs
 js/approval-routing/model.test.mjs
 js/approval-routing/origin.test.mjs
 js/approval-routing/core.test.mjs
@@ -940,6 +947,7 @@ js/review/central-review-upload.test.mjs
 js/pdf/pagina-schalen.test.mjs
 js/pdf/pagina-schalen-app.test.mjs
 js/pdf/pagina-schalen-i18n.test.mjs
+js/pdf/pagina-schaal-statusbalk.test.mjs
 # OCR-talen (#1083)
 js/pdf/ocr-talen.test.mjs
 js/pdf/ocr-talen-i18n.test.mjs

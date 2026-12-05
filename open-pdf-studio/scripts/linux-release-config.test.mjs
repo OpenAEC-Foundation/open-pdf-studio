@@ -338,12 +338,38 @@ test('Linux keeps WebKit threads off realtime scheduling before GTK starts (#924
   assert.match(runtime, /libc::setrlimit\(libc::RLIMIT_RTPRIO, &limiet\)/);
   assert.match(runtime, /rlim_cur: 0, rlim_max: 0/);
   assert.match(runtime, /OPDS_ALLOW_REALTIME/);
+  // De RealtimeKit-route van WebKit: een zachte RTTIME-grens onder de harde,
+  // zodat WebKit's SIGXCPU-afhandeling de threads terugzet vóór de SIGKILL.
+  const optOut = runtime.indexOf('if realtime_toegestaan(');
+  const rtprioZet = runtime.indexOf('libc::setrlimit(libc::RLIMIT_RTPRIO');
+  const rttimeLees = runtime.indexOf('libc::getrlimit(libc::RLIMIT_RTTIME, &mut rttime)');
+  const rttimeZet = runtime.indexOf('libc::setrlimit(libc::RLIMIT_RTTIME, &rttime)');
+  assert.ok(optOut !== -1 && optOut < rtprioZet, 'the opt-out is checked first');
+  assert.ok(rtprioZet < rttimeLees && rttimeLees < rttimeZet, 'RTTIME is read, then lowered');
+  assert.match(runtime, /const RTTIME_MAX_US: u64 = 200_000;/);
+  assert.match(runtime, /let nieuw_hard = hard\.min\(RTTIME_MAX_US\);/);
+  assert.match(runtime, /let nieuw_soft = soft\.min\(nieuw_hard \/ 2\);/);
+  assert.match(runtime, /fn realtime_time_limit_leaves_room_for_a_sigxcpu_warning\(\)/);
 
   const installatie = await readFile(new URL('docs/install-linux.md', repoRoot), 'utf8');
   assert.ok(installatie.includes('OPDS_ALLOW_REALTIME=1'), 'docs/install-linux.md documents the opt-out');
   assert.ok(installatie.includes('prlimit --rtprio=0'), 'docs/install-linux.md names the equivalent launcher setting');
+  assert.ok(installatie.includes('prlimit --rttime=100000:200000'), 'docs/install-linux.md names the RTTIME limits');
   const readme = await readFile(new URL('README.md', repoRoot), 'utf8');
   assert.ok(readme.includes('docs/install-linux.md'), 'README links the Linux install page');
+});
+
+test('the AppImage stays on X11 where X runs, with OPDS_GDK_BACKEND to choose Wayland (#924)', async () => {
+  const omgeving = await readFile(new URL('src-tauri/src/openaec_omgeving.rs', appRoot), 'utf8');
+  // Eigen keuze eerst; Wayland alleen zonder X-server of in beheerde modus.
+  const eigen = omgeving.indexOf('if let Some(eigen) = w.var(VAR_GDK)');
+  const wayland = omgeving.indexOf('if door_hook && o.wayland && (o.beheerd || !o.x11)');
+  assert.ok(eigen !== -1 && wayland !== -1 && eigen < wayland);
+  assert.match(omgeving, /Bewust zo gelaten na #924/);
+
+  const installatie = await readFile(new URL('docs/install-linux.md', repoRoot), 'utf8');
+  assert.ok(installatie.includes('OPDS_GDK_BACKEND=wayland'), 'docs/install-linux.md documents the override');
+  assert.ok(installatie.includes('fractional scaling'), 'docs/install-linux.md explains the X11 default');
 });
 
 test('Linux turns off 2D canvas acceleration in every WebView, with an opt-out (#924)', async () => {

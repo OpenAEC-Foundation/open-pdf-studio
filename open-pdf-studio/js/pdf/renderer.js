@@ -1,5 +1,5 @@
 import { initialScale } from './initial-zoom.js';
-import { renderPdfJsCanvas } from './pdfjs-canvas-render.js';
+import { renderPdfJsCanvas, stopPdfJsCanvas } from './pdfjs-canvas-render.js';
 import { paginaViewport } from './pagina-viewport.js';
 import { meld as meldSplit } from './split-view/split-haken.js';
 import { cssPxPerPtAt100, nextScaleStep } from '../core/zoom-display.js';
@@ -7,6 +7,10 @@ import { state, getActiveDocument, getPageRotation, setPageRotation } from '../c
 import { isTauri, isMobile, heeftRustRenderer, invoke } from '../core/platform.js';
 import { pdfjsFallbackNodig } from './render-route.js';
 import { bepaalOverlayMaat, pasOverlayMaatToe } from './overlay-canvas-size.js';
+import {
+  canvasBudget, begrensdeBacking, releaseCanvas, releaseCanvasesIn, reserveerBacking,
+  registreerOntlasting, PixelBudgetCache,
+} from './canvas-budget.js';
 import { paginaGetekend } from './pagina-getekend.js';
 import { hideLoading } from '../ui/chrome/dialogs.js';
 // Always-fresh DOM refs (never stale regardless of init timing or bundler behavior)
@@ -66,8 +70,18 @@ export function _bitmapJSCacheGet(key) {
   }
   return entry || null;
 }
+function _bitmapJSCachePixels() {
+  let n = 0;
+  for (const e of _BITMAP_JS_CACHE.values()) n += (e.w * e.h) || 0;
+  return n;
+}
 export async function _bitmapJSCacheSet(key, imageData) {
-  while (_BITMAP_JS_CACHE.size >= _BITMAP_JS_CACHE_MAX) {
+  // Ook begrensd in pixels (#1247): zestien bitmaps op de 4096-cap zijn een
+  // GB aan beeld; op WebKit ligt de grens lager (canvas-budget.js).
+  const nieuw = imageData.width * imageData.height;
+  const budget = canvasBudget().cachePixels;
+  while (_BITMAP_JS_CACHE.size >= _BITMAP_JS_CACHE_MAX
+    || (_BITMAP_JS_CACHE.size && _bitmapJSCachePixels() + nieuw > budget)) {
     const firstKey = _BITMAP_JS_CACHE.keys().next().value;
     if (!firstKey) break;
     const old = _BITMAP_JS_CACHE.get(firstKey);
@@ -113,12 +127,18 @@ export function _clearJSBitmapCache() {
 // `mupdf-renderer.js` is still imported once below for `closeDocument()`
 // cleanup (no-op when the runtime never loaded the WASM module).
 
-function setupCanvasHiDPI(canvas, width, height) {
-  const dpr = getCanvasDPR();
-  canvas.width = Math.floor(width * dpr);
-  canvas.height = Math.floor(height * dpr);
-  canvas.style.width = Math.floor(width) + 'px';
-  canvas.style.height = Math.floor(height) + 'px';
+// Overlay van de enkele pagina op paginamaat, met begrensde backing store
+// (#1247, overlay-canvas-size.js). Zet altijd opnieuw op maat: de aanroeper
+// tekent direct daarna.
+function zetOverlayOpPaginamaat(canvas, width, height) {
+  const maat = bepaalOverlayMaat({
+    viewportActief: false, heeftBestandspad: false,
+    paginaCssW: width, paginaCssH: height, dpr: getCanvasDPR(),
+  });
+  if (!maat) return;
+  canvas.width = maat.width;
+  canvas.height = maat.height;
+  pasOverlayMaatToe(canvas, maat);
 }
 
 // Bitmap-axis cap voor de doorlopende weergave (zie renderContinuousPage):
@@ -712,7 +732,7 @@ export async function renderPageOffscreen(pageNum) {
     try {
       if (!await tekenPaginaMetPdfJs(page, viewport, pdfCanvas)) return;
       if (_isStaleDoc(doc)) return;
-      setupCanvasHiDPI(annotationCanvas, viewport.width, viewport.height);
+      zetOverlayOpPaginamaat(annotationCanvas, viewport.width, viewport.height);
       redrawAnnotations();
       state.renderEngine = 'Raster (PDF.js)';
     } catch (e) {
@@ -748,7 +768,7 @@ export async function renderPageOffscreen(pageNum) {
       // Resize wist het overlay-canvas: direct synchron hertekenen zodat
       // afdekbeelden van text-edits/annotaties geen frame verdwijnen (zelfde
       // "no blink"-regel als verderop in renderPage).
-      setupCanvasHiDPI(annotationCanvas, viewport.width, viewport.height);
+      zetOverlayOpPaginamaat(annotationCanvas, viewport.width, viewport.height);
       redrawAnnotations();
       state.renderEngine = 'Raster (PDFium)';
     } catch (e) {
@@ -906,6 +926,7 @@ function _vergeetAchtergrond(sleutel) {
   document.querySelectorAll('#continuous-container .canvas-container-cont').forEach((cc) => {
     if (cc.dataset.scherpBg === sleutel) _haalAchtergrondWeg(cc);
   });
+  releaseCanvas(entry.mini);
   try { URL.revokeObjectURL(entry.url); } catch {}
 }
 
@@ -948,9 +969,8 @@ async function _bewaarAchtergrond(sleutel, bron, bronB, bronH, voorlopig, draai 
   mini.height = miniMaat.hoogte;
   mini.getContext('2d', { willReadFrequently: true }).drawImage(doek, 0, 0, miniMaat.breedte, miniMaat.hoogte);
   const blob = await new Promise((klaar) => doek.toBlob(klaar, 'image/jpeg', 0.9));
-  doek.width = 1;
-  doek.height = 1;
-  if (!blob) return;
+  releaseCanvas(doek);
+  if (!blob) { releaseCanvas(mini); return; }
   const url = URL.createObjectURL(blob);
   // Eerst decoderen: anders valt er tussen het oude en het nieuwe beeld een
   // wit moment.
@@ -962,6 +982,7 @@ async function _bewaarAchtergrond(sleutel, bron, bronB, bronH, voorlopig, draai 
   const oud = _scherpAchtergronden.get(sleutel);
   if (oud && !oud.voorlopig && voorlopig) {
     URL.revokeObjectURL(url);
+    releaseCanvas(mini);
     return;
   }
   const entry = { url, mini, voorlopig, as: Math.max(maat.breedte, maat.hoogte) };
@@ -973,7 +994,10 @@ async function _bewaarAchtergrond(sleutel, bron, bronB, bronH, voorlopig, draai 
       _zetAchtergrondOp(cc, sleutel, entry);
     }
   });
-  if (oud) setTimeout(() => { try { URL.revokeObjectURL(oud.url); } catch {} }, 0);
+  if (oud) {
+    if (oud.mini !== mini) releaseCanvas(oud.mini);
+    setTimeout(() => { try { URL.revokeObjectURL(oud.url); } catch {} }, 0);
+  }
   while (_scherpAchtergronden.size > SCHERP_BG_BEWAARD) {
     const oudste = _scherpAchtergronden.keys().next().value;
     if (oudste === undefined || oudste === sleutel) break;
@@ -1372,8 +1396,15 @@ const _contPageRenderGen = new Map();
 const _continuousRenderTasks = new Map(); // pageNum -> RenderTask
 
 // Low-res preview cache for fast initial display
-const _lowResCache = new Map(); // `${filePath}|${pageNum}` -> { canvas, scale }
+// Begrensd in pixels (#1247): een document van honderd grote bladen hield
+// anders honderd voorvertoningen vast, voor elk geopend document.
+const _lowResCache = new PixelBudgetCache({ // `${filePath}|${pageNum}` -> { canvas, scale }
+  budget: () => canvasBudget().previewPixels,
+  pixels: (e) => (e?.canvas?.width || 0) * (e?.canvas?.height || 0),
+  opRuimen: (e) => releaseCanvas(e?.canvas),
+});
 const LOW_RES_SCALE = 0.5; // Render at 50% for fast preview
+const LOW_RES_MAX_PX = 2 * 1024 * 1024;
 
 // Cache-key MUST include the document — a bare pageNum key served page N of
 // whichever document happened to fill the cache first (wrong preview after a
@@ -1404,7 +1435,12 @@ async function renderLowResPreview(doc, pageNum, nogActueel = () => true) {
   const extraRotation = voorvertoningRotatie(doc, pageNum);
   const vpOpts = { scale: LOW_RES_SCALE };
   if (extraRotation) vpOpts.rotation = (page.rotate + extraRotation) % 360;
-  const viewport = paginaViewport(page, vpOpts);
+  let viewport = paginaViewport(page, vpOpts);
+  // Een voorvertoning van een groot blad hoeft niet groter dan LOW_RES_MAX_PX.
+  if (viewport.width * viewport.height > LOW_RES_MAX_PX) {
+    vpOpts.scale = LOW_RES_SCALE * Math.sqrt(LOW_RES_MAX_PX / (viewport.width * viewport.height));
+    viewport = paginaViewport(page, vpOpts);
+  }
 
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(viewport.width);
@@ -1420,11 +1456,12 @@ async function renderLowResPreview(doc, pageNum, nogActueel = () => true) {
       ...pdfjsLaagOpties(doc),
     }).promise;
   } catch (e) {
+    releaseCanvas(canvas);
     if (e.name === 'RenderingCancelledException') return null;
     return null;
   }
 
-  _lowResCache.set(cacheKey, { canvas, scale: LOW_RES_SCALE });
+  _lowResCache.set(cacheKey, { canvas, scale: vpOpts.scale });
   return canvas;
 }
 
@@ -1443,6 +1480,103 @@ export function clearLowResCacheForFile(filePath) {
 
 // Render a single page inside its wrapper (used by lazy rendering)
 async function renderContinuousPage(pageNum) {
+  try {
+    return await _renderContinuousPageImpl(pageNum);
+  } finally {
+    _houdPaginaBudget();
+  }
+}
+
+// ─── Canvasgeheugen van de doorlopende weergave (#1247) ─────────────────────
+// Een eenmaal getekende pagina hield haar bitmap (tot 16 MP) tot de weergave
+// opnieuw werd opgebouwd, ook ver buiten beeld. Na veel zoomen en scrollen
+// door een groot document was dat op WebKit meer dan zijn canvasbudget, en
+// kreeg de pagina in beeld geen geheugen meer: wit. Boven het paginabudget
+// gaan nu de bitmaps van pagina's buiten beeld terug, de verste eerst; zo'n
+// pagina wordt opnieuw getekend zodra ze weer in beeld komt. Een render die
+// voor zo'n pagina nog loopt, tekent niet meer: PDF.js wordt afgebroken, een
+// PDFium-antwoord valt weg op de rendergeneratie.
+
+function _paginaPixels(canvas) {
+  return (canvas?.width || 0) * (canvas?.height || 0);
+}
+
+// Paginabitmap plus het annotatiecanvas (een uitsnede op venstermaat) van
+// dezelfde pagina.
+function _paginaPixelsMetOverlay(canvas) {
+  return _paginaPixels(canvas) + _paginaPixels(canvas.parentElement?.querySelector('.annotation-canvas'));
+}
+
+function _geefPaginaVrij(canvas, pageNum) {
+  stopPdfJsCanvas(canvas);
+  _contPageRenderGen.set(pageNum, (_contPageRenderGen.get(pageNum) || 0) + 1);
+  releaseCanvas(canvas);
+  releaseCanvas(canvas.parentElement?.querySelector('.annotation-canvas'));
+  canvas.dataset.vrijgegeven = '1';
+  delete canvas.dataset.beeld;
+  _renderedPages.delete(pageNum);
+}
+
+/**
+ * Houd de paginacanvassen van de doorlopende weergave onder het budget.
+ * `alles`: alle pagina's buiten beeld teruggeven (een canvas kreeg geen
+ * geheugen meer, canvas-budget.js).
+ * @returns {number} teruggegeven pixels
+ */
+function _houdPaginaBudget({ alles = false } = {}) {
+  const cont = document.getElementById('continuous-container');
+  const container = document.getElementById('pdf-container');
+  if (!cont || !container) return 0;
+  const canvassen = [...cont.querySelectorAll('.page-wrapper .pdf-canvas')];
+  let totaal = 0;
+  for (const c of canvassen) totaal += _paginaPixelsMetOverlay(c);
+  const budget = alles ? 0 : canvasBudget().pagePixels;
+  if (totaal <= budget) return 0;
+  const cr = container.getBoundingClientRect();
+  // Verborgen (enkele pagina, of een ander tabblad): niets van in beeld.
+  const verborgen = cont.style.display === 'none' || !cont.getClientRects().length;
+  // Wat binnen een schermhoogte van het beeld ligt, blijft (terugscrollen is
+  // dan meteen scherp); bij geheugennood alleen wat echt buiten beeld is (de
+  // 200px van de IntersectionObserver).
+  const marge = alles ? 200 : Math.max(200, cr.height);
+  const kandidaten = [];
+  for (const c of canvassen) {
+    const px = _paginaPixelsMetOverlay(c);
+    const pageNum = parseInt(c.dataset.page, 10);
+    if (px <= 2 || !pageNum || c.dataset.beeld === 'uitsnede') continue;
+    const r = (c.closest('.page-wrapper') || c).getBoundingClientRect();
+    const afstand = verborgen ? Infinity : Math.max(cr.top - r.bottom, r.top - cr.bottom, cr.left - r.right, r.left - cr.right, 0);
+    if (afstand > marge) kandidaten.push({ c, pageNum, px, afstand });
+  }
+  kandidaten.sort((a, b) => b.afstand - a.afstand);
+  let vrij = 0;
+  for (const k of kandidaten) {
+    if (totaal <= budget) break;
+    _geefPaginaVrij(k.c, k.pageNum);
+    totaal -= k.px;
+    vrij += k.px;
+  }
+  return vrij;
+}
+
+// De hele doorlopende weergave gaat weg (herbouw, document dicht): lopende
+// PDF.js-renders stoppen (anders geven ze een losgekoppeld canvas nog een
+// bitmap) en alle canvassen teruggeven.
+function _geefDoorlopendVrij(cont) {
+  for (const c of cont.querySelectorAll('.pdf-canvas')) stopPdfJsCanvas(c);
+  releaseCanvasesIn(cont);
+}
+
+// Geheugennood (een canvas kreeg geen backing store): pagina's buiten beeld
+// en de caches van dit bestand teruggeven.
+registreerOntlasting(() => {
+  _houdPaginaBudget({ alles: true });
+  for (const e of _BITMAP_JS_CACHE.values()) { try { e?.bitmap?.close?.(); } catch {} }
+  _BITMAP_JS_CACHE.clear();
+  _lowResCache.clear();
+});
+
+async function _renderContinuousPageImpl(pageNum) {
   if (_renderedPages.has(pageNum)) return;
   _renderedPages.add(pageNum);
 
@@ -1507,20 +1641,34 @@ async function renderContinuousPage(pageNum) {
     pdfCanvasEl.style.display = 'block';
     pdfCanvasEl.style.background = 'white';
     canvasContainer.appendChild(pdfCanvasEl);
-
+  } else if (pdfCanvasEl.dataset.vrijgegeven) {
+    // Buiten beeld teruggegeven (_houdPaginaBudget): opbouwen als een nieuwe.
+    isNewPage = true;
+  }
+  if (isNewPage) {
+    delete pdfCanvasEl.dataset.vrijgegeven;
     if (scherp) {
       // Geen canvas ter grootte van de pagina (boven de cap past dat niet
       // eens); de voorvertoning komt als achtergrond van de container.
       _maakUitsnedeLeeg(pdfCanvasEl);
     } else {
-      // Show low-res preview immediately while full render runs in background
-      setupCanvasHiDPI(pdfCanvasEl, viewport.width, viewport.height);
+      // Show low-res preview immediately while full render runs in background.
+      // Backing store begrensd zoals de render zelf (#1247): ongecapt was dit
+      // bij ver inzoomen paginamaat × dpr, honderden megapixels.
+      const maat = begrensdeBacking(viewport.width, viewport.height, getCanvasDPR(), { maxPixels: canvasBudget().maxCanvasPixels });
+      pdfCanvasEl.width = maat.width;
+      pdfCanvasEl.height = maat.height;
+      pdfCanvasEl.style.width = Math.floor(viewport.width) + 'px';
+      pdfCanvasEl.style.height = Math.floor(viewport.height) + 'px';
       const lowRes = _lowResCache.get(_lowResKey(pageNum));
       if (lowRes) {
         const previewCtx = pdfCanvasEl.getContext('2d');
         previewCtx.drawImage(lowRes.canvas, 0, 0, pdfCanvasEl.width, pdfCanvasEl.height);
       }
     }
+    // Ook meteen, niet pas na de render: bij snel scrollen door zware bladen
+    // komen er pagina's bij lang voordat de eerste render klaar is.
+    _houdPaginaBudget();
   }
 
   if (!annotationCanvasEl) {
@@ -1565,9 +1713,9 @@ async function renderContinuousPage(pageNum) {
     undefined,
     weergaveTransform(pageNum),
   );
-  if (isNewPage) {
-    if (!scherp) setupCanvasHiDPI(pdfCanvasEl, viewport.width, viewport.height);
-  } else if (pdfCanvasEl.dataset.beeld !== 'uitsnede') {
+  // (Een nieuwe pagina staat hierboven al op maat, met de voorvertoning erin;
+  // die opnieuw op maat zetten wiste de voorvertoning weer.)
+  if (!isNewPage && pdfCanvasEl.dataset.beeld !== 'uitsnede') {
     // (Een uitsnede houdt haar plek en maat, meegeschaald door het
     // zoomgebaar, tot het nieuwe beeld er is.)
     const { w: cssW0, h: cssH0 } = cssSize();
@@ -1669,14 +1817,15 @@ async function renderContinuousPage(pageNum) {
     console.time(label + ' canvas-draw-cached');
     _verlaatUitsnedeModus(pdfCanvasEl, canvasContainer, pageNum);
     pdfCanvasEl.dataset.beeld = 'pagina';
-    pdfCanvasEl.width = _cached.w;
-    pdfCanvasEl.height = _cached.h;
+    // Krijgt het canvas op WebKit geen geheugen meer, dan op een lagere
+    // resolutie in plaats van een witte pagina (#1247).
+    const backing = reserveerBacking(pdfCanvasEl, _cached.w, _cached.h);
     // CSS size = bitmap / dpr (1:1), or the logical page size when the axis
     // cap reduced renderScale (CSS upscales the capped bitmap).
     const { w: cssW1, h: cssH1 } = cssFromBitmap(_cached.w, _cached.h);
     pdfCanvasEl.style.width = cssW1 + 'px';
     pdfCanvasEl.style.height = cssH1 + 'px';
-    pdfCtxEl.drawImage(_cached.bitmap, 0, 0);
+    if (backing) backing.ctx.drawImage(_cached.bitmap, 0, 0, backing.width, backing.height);
     console.timeEnd(label + ' canvas-draw-cached');
     state.renderEngine = 'Raster (PDFium · cached)';
     console.timeEnd(label);
@@ -1718,17 +1867,26 @@ async function renderContinuousPage(pageNum) {
       const rustW = headerView.getUint32(0, true);
       const rustH = headerView.getUint32(4, true);
       const rgba = new Uint8ClampedArray(_contBytes.buffer, _contBytes.byteOffset + 8, _contBytes.length - 8);
+      // Weergave intussen herbouwd: niet meer tekenen op een losgekoppeld
+      // canvas (dat zou alleen geheugen vasthouden).
+      if (!pdfCanvasEl.isConnected) { console.timeEnd(label); return; }
       console.time(label + ' canvas-putImageData');
       _verlaatUitsnedeModus(pdfCanvasEl, canvasContainer, pageNum);
       pdfCanvasEl.dataset.beeld = 'pagina';
-      pdfCanvasEl.width = rustW;
-      pdfCanvasEl.height = rustH;
+      // Zie de cache-tak: lagere resolutie als WebKit geen geheugen geeft.
+      const backing = reserveerBacking(pdfCanvasEl, rustW, rustH);
       // CSS size: see the cached branch above.
       const { w: cssW2, h: cssH2 } = cssFromBitmap(rustW, rustH);
       pdfCanvasEl.style.width = cssW2 + 'px';
       pdfCanvasEl.style.height = cssH2 + 'px';
       const imageData = new ImageData(rgba, rustW, rustH);
-      pdfCtxEl.putImageData(imageData, 0, 0);
+      if (backing?.factor === 1) {
+        pdfCtxEl.putImageData(imageData, 0, 0);
+      } else if (backing) {
+        const verkleind = await createImageBitmap(imageData);
+        backing.ctx.drawImage(verkleind, 0, 0, backing.width, backing.height);
+        verkleind.close();
+      }
       console.timeEnd(label + ' canvas-putImageData');
       state.renderEngine = 'Raster (PDFium)';
       // Cache the freshly-rendered bitmap (clone the RGBA into its own buffer
@@ -2146,6 +2304,9 @@ export async function renderContinuous(forceRebuild) {
   // bij canvassen die verdwijnen.
   _vergeetScherpeUitsnedes();
 
+  // Eerst de bitmaps teruggeven: losgekoppelde canvassen tellen op WebKit
+  // mee tot de garbage collector ze opruimt (#1247).
+  _geefDoorlopendVrij(continuousContainer);
   continuousContainer.innerHTML = '';
 
   clearTextLayers();
@@ -2269,6 +2430,9 @@ export async function renderContinuous(forceRebuild) {
     (async () => {
       for (let p = 1; p <= Math.min(pdfDoc.numPages, 200); p++) {
         if (!nogActueel()) return;
+        // Vol (#1247): niet verder voorrenderen, anders verdringt elke nieuwe
+        // voorvertoning een eerdere die net zo goed nodig is.
+        if (_lowResCache.totaal >= canvasBudget().previewPixels) return;
         if (_lowResCache.has(_lowResKey(p, doc))) continue;
         try {
           await renderLowResPreview(doc, p, nogActueel);
@@ -2355,6 +2519,9 @@ export function zetWeergaveLayout(doc) {
     singleContainer.style.display = 'inline-block';
     continuousContainer.style.display = 'none';
     _setContinuousLayoutActive(false);
+    // De verborgen doorlopende pagina's hoeven geen bitmap vast te houden
+    // (#1247); terug naar doorlopend bouwt ze opnieuw op.
+    _houdPaginaBudget({ alles: true });
   } else {
     singleContainer.style.display = 'none';
     continuousContainer.style.display = (doc.bookSpread || doc.facingSpread) ? 'grid' : 'flex';
@@ -3080,6 +3247,7 @@ export function clearPdfView() {
   // Clear continuous mode container
   const continuousContainer = document.getElementById('continuous-container');
   if (continuousContainer) {
+    _geefDoorlopendVrij(continuousContainer);
     continuousContainer.innerHTML = '';
   }
 

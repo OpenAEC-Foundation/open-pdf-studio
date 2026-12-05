@@ -119,6 +119,10 @@ function setupTauriDragDrop() {
         if (ext === '.pdf') {
           const { index } = createTab(filePath);
           await loadPDFIfNeeded(filePath, index);
+        } else if (ext === '.dwf' || ext === '.dwfx') {
+          // Een DWF/DWFx wordt een nieuw PDF-document (#1367).
+          const { openDwfBestand } = await import('../pdf/dwfx/dwf-openen.js');
+          await openDwfBestand(filePath);
         } else if (ext === '.dwg' || ext === '.dxf') {
           // Een CAD-tekening opent via het importvenster (#400).
           const { openAlsCadTekening } = await import('../pdf/cad-import.js');
@@ -176,6 +180,10 @@ function setupHtmlDragDrop() {
       openAfbeelding: async (blob) => {
         const { pasteImageFromBlob } = await import('../annotations/clipboard.js');
         await pasteImageFromBlob(blob);
+      },
+      openDwf: async (naam, bytes) => {
+        const { openDwfBestand } = await import('../pdf/dwfx/dwf-openen.js');
+        await openDwfBestand(naam, { bytes });
       },
       geenWebvariant: async () => {
         const { meldAlleenBureaublad } = await import('../core/webfuncties.js');

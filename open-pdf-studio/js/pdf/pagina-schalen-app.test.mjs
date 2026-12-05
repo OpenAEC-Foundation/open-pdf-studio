@@ -138,6 +138,20 @@ test('setting the scale a page already has is no step: not modified, nothing rec
   assert.equal(herberekend.length, 0);
 });
 
+test('an imperial preset from the status bar sets the page scale in feet, one undo step for the pages (#1325)', async () => {
+  const [doc] = openen(nieuwDoc(3, { 1: schaal(100) }));
+  app.zetPaginaSchalen(doc, [2, 3], '1:48', 'ft');
+  assert.deepEqual(doc.pageScales[2], { scaleRatio: '1:48', unit: 'ft', method: 'manual' });
+  assert.deepEqual(doc.pageScales[3], { scaleRatio: '1:48', unit: 'ft', method: 'manual' });
+  assert.equal(doc.pageScales[1].unit, 'mm', 'other pages keep their scale');
+  assert.equal(doc.undoStack.length, 1);
+  await undo.undo();
+  assert.deepEqual(ratios(state.documents[0]), { 1: '1:100' });
+  // Without a unit: millimetres, as before.
+  app.zetPaginaSchalen(state.documents[0], [2], '1:50');
+  assert.equal(state.documents[0].pageScales[2].unit, 'mm');
+});
+
 // ── Blocking 5: detection that runs while the user keeps working ────────────
 
 /** pdf.js text that only arrives when the test lets it through. */

@@ -99,6 +99,7 @@ const ScanDialog = lazy(() => import('./dialogs/ScanDialog.jsx'));
 const DocumentWorkflowsDialog = lazy(() => import('./dialogs/DocumentWorkflowsDialog.jsx'));
 const DrawingSetsDialog = lazy(() => import('./dialogs/DrawingSetsDialog.jsx'));
 const SheetLinksDialog = lazy(() => import('./dialogs/SheetLinksDialog.jsx'));
+const BatchLinksDialog = lazy(() => import('./dialogs/BatchLinksDialog.jsx'));
 const CentralReviewDialog = lazy(() => import('./dialogs/CentralReviewDialog.jsx'));
 const SharedReviewDialog = lazy(() => import('./dialogs/SharedReviewDialog.jsx'));
 const ApprovalRoutingDialog = lazy(() => import('./dialogs/ApprovalRoutingDialog.jsx'));
@@ -119,6 +120,7 @@ const DIALOG_MAP = {
   'document-workflows': DocumentWorkflowsDialog,
   'drawing-sets': DrawingSetsDialog,
   'sheet-links': SheetLinksDialog,
+  'batch-links': BatchLinksDialog,
   'shared-review': SharedReviewDialog,
   'central-review': CentralReviewDialog,
   'approval-routing': ApprovalRoutingDialog,

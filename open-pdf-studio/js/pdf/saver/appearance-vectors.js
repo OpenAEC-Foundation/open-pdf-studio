@@ -1171,7 +1171,7 @@ export function buildPolylineAP({ points, X, Y, strokeColorHex, lineWidth, borde
  * off flat in other viewers. Corners past the miter limit (10) are bevelled
  * and stay within the line width.
  */
-export function polylijnOmhullende(punten, lineWidth) {
+export function polylijnOmhullende(punten, lineWidth, { gesloten = false } = {}) {
   const lw = lineWidth ?? 1;
   // Ook een platte lijst [x0, y0, x1, y1, ...] (zoals /Vertices).
   const ruw = typeof punten?.[0] === 'number'
@@ -1179,13 +1179,19 @@ export function polylijnOmhullende(punten, lineWidth) {
     : punten;
   // Dubbele punten weg: een segment van lengte nul verbergt anders de hoek.
   const pts = ruw.filter((p, i) => i === 0 || p[0] !== ruw[i - 1][0] || p[1] !== ruw[i - 1][1]);
+  // Gesloten (een veelhoek, #1330): ook de hoeken bij het eerste en laatste
+  // punt, en een slotpunt gelijk aan het eerste telt niet mee.
+  if (gesloten && pts.length > 1 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1]) pts.pop();
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   const neem = (x, y) => { x1 = Math.min(x1, x); y1 = Math.min(y1, y); x2 = Math.max(x2, x); y2 = Math.max(y2, y); };
   for (const [x, y] of pts) { neem(x - lw, y - lw); neem(x + lw, y + lw); }
-  for (let i = 1; i < pts.length - 1; i++) {
+  const n = pts.length;
+  for (let i = gesloten ? 0 : 1; i < (gesloten ? n : n - 1); i++) {
     const [px, py] = pts[i];
-    const ua = [pts[i - 1][0] - px, pts[i - 1][1] - py];
-    const ub = [pts[i + 1][0] - px, pts[i + 1][1] - py];
+    const vorige = pts[(i - 1 + n) % n];
+    const volgende = pts[(i + 1) % n];
+    const ua = [vorige[0] - px, vorige[1] - py];
+    const ub = [volgende[0] - px, volgende[1] - py];
     const la = Math.hypot(ua[0], ua[1]), lb = Math.hypot(ub[0], ub[1]);
     if (!(la > 0) || !(lb > 0)) continue;
     const cos = Math.max(-1, Math.min(1, (ua[0] * ub[0] + ua[1] * ub[1]) / (la * lb)));

@@ -184,7 +184,12 @@
     "fileAttachment": "Priloži datoteku",
     "fileAttachmentTitle": "Privitak datoteke: kliknite na stranicu i odaberite datoteku",
     "link": "Link",
-    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page"
+    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool",
+    "linkMore": "More link options",
+    "batchLinks": "Batch links...",
+    "batchLinksTitle": "Create many links at once: find sheet numbers or other terms on all pages and link them to their pages"
   },
   "view": {
     "pageDisplay": "Prikaz stranice",
@@ -579,7 +584,11 @@
     "layer": "Sloj",
     "symbolTypeGroup": "Vrsta simbola",
     "editType": "Uredi vrstu",
-    "editTypeHint": "Uredi linije ove vrste simbola"
+    "editTypeHint": "Uredi linije ove vrste simbola",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "Poravnanje",

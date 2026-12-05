@@ -190,3 +190,38 @@ test('ongeldige dpr valt in paginamodus terug op 1', () => {
     assert.deepEqual(maat, { bron: 'pagina', width: 400, height: 300, cssWidth: '400px', cssHeight: '300px' });
   }
 });
+
+// #1247: ver ingezoomd werd de overlay paginamaat × dpr, honderden
+// megapixels per canvas; WebKit gaf de pagina daarna geen canvasgeheugen meer.
+test('paginamodus: de backing store blijft onder de grens, CSS-maat blijft de pagina', () => {
+  // A1-blad op 2400 % (CSS-px) op dpr 2.
+  const maat = bepaalOverlayMaat({
+    viewportActief: false, heeftBestandspad: false, paginaCssW: 76288, paginaCssH: 53888, dpr: 2,
+  });
+  assert.equal(maat.bron, 'pagina');
+  assert.ok(maat.width * maat.height <= 16 * 1024 * 1024, `${maat.width}x${maat.height}`);
+  assert.equal(maat.cssWidth, '76288px');
+  assert.equal(maat.cssHeight, '53888px');
+  assert.ok(maat.backingScale > 0 && maat.backingScale < 2);
+  assert.ok(Math.abs(maat.width - 76288 * maat.backingScale) <= 1);
+  const klein = bepaalOverlayMaat({
+    viewportActief: false, heeftBestandspad: false, paginaCssW: 76288, paginaCssH: 53888, dpr: 2, maxPixels: 1e6,
+  });
+  assert.ok(klein.width * klein.height <= 1e6);
+});
+
+test('pasOverlayMaatToe zet de begrensde schaal op het canvas en haalt hem weer weg', () => {
+  const ann = { ...nepCanvas(10, 10), dataset: {} };
+  const groot = bepaalOverlayMaat({
+    viewportActief: false, heeftBestandspad: false, paginaCssW: 76288, paginaCssH: 53888, dpr: 2,
+  });
+  assert.equal(pasOverlayMaatToe(ann, groot), true);
+  assert.equal(ann.dataset.backingScale, String(groot.backingScale));
+  assert.equal(pasOverlayMaatToe(ann, groot), false, 'tweede keer: niets te doen');
+  const gewoon = bepaalOverlayMaat({
+    viewportActief: false, heeftBestandspad: false, paginaCssW: 800, paginaCssH: 600, dpr: 2,
+  });
+  assert.equal(gewoon.backingScale, undefined);
+  assert.equal(pasOverlayMaatToe(ann, gewoon), true);
+  assert.equal('backingScale' in ann.dataset, false);
+});

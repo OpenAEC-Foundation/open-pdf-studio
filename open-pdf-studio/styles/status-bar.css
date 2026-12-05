@@ -72,6 +72,56 @@
   font-weight: 500;
 }
 
+/* Links op één regel: in een smal venster liep de annotatieteller over twee
+   regels (de statusbalk is 22 px hoog). Te smal: afknippen. */
+.status-bar-left {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.status-bar-left .status-item {
+  white-space: nowrap;
+}
+
+/* Paginaschaal van de huidige pagina (#1325): een compacte keuzelijst,
+   vierkant, zo breed als de gekozen schaal. Dimmer als er geen eigen
+   paginaschaal is (de documentschaal of niets geldt). In het midden naast
+   de paginanavigatie: dat deel krimpt niet, links en rechts wel. */
+.status-page-scale {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--theme-status-separator);
+  flex-shrink: 0;
+}
+
+.status-scale-select {
+  field-sizing: content;
+  min-width: 48px;
+  max-width: 220px;
+  height: 18px;
+  padding: 0 2px;
+  background: var(--theme-status-nav-hover);
+  border: 1px solid var(--theme-status-separator);
+  border-radius: 0;
+  color: var(--theme-status-nav-text);
+  font-size: 12px;
+  outline: none;
+  cursor: default;
+}
+
+.status-scale-select:not(.status-scale-own) {
+  color: var(--theme-status-text-label);
+}
+
+.status-scale-select:focus {
+  border-color: var(--theme-status-nav-text);
+}
+
+.status-scale-select option {
+  background: var(--theme-status-bg);
+  color: var(--theme-status-nav-text);
+}
+
 /* Actieve telgroep naast het telgereedschap (#1004): kleurvlakje + naam. */
 .status-count-group {
   display: inline-flex;

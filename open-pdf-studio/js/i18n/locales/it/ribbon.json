@@ -184,7 +184,12 @@
     "fileAttachment": "Allega file",
     "fileAttachmentTitle": "Allegato: fai clic sulla pagina e scegli un file",
     "link": "Collegamento",
-    "linkTitle": "Inserisci un collegamento: seleziona prima il testo o trascina un rettangolo sulla pagina"
+    "linkTitle": "Inserisci un collegamento: seleziona prima il testo o trascina un rettangolo sulla pagina",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool",
+    "linkMore": "More link options",
+    "batchLinks": "Batch links...",
+    "batchLinksTitle": "Create many links at once: find sheet numbers or other terms on all pages and link them to their pages"
   },
   "view": {
     "pageDisplay": "Visualizzazione pagina",
@@ -579,7 +584,11 @@
     "layer": "Livello",
     "symbolTypeGroup": "Tipo di simbolo",
     "editType": "Modifica tipo",
-    "editTypeHint": "Modifica le linee di questo tipo di simbolo"
+    "editTypeHint": "Modifica le linee di questo tipo di simbolo",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "Allineamento",

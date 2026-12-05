@@ -184,7 +184,12 @@
     "fileAttachment": "फ़ाइल संलग्न करें",
     "fileAttachmentTitle": "फ़ाइल अनुलग्नक: पृष्ठ पर क्लिक करें और एक फ़ाइल चुनें",
     "link": "Link",
-    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page"
+    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool",
+    "linkMore": "More link options",
+    "batchLinks": "Batch links...",
+    "batchLinksTitle": "Create many links at once: find sheet numbers or other terms on all pages and link them to their pages"
   },
   "view": {
     "pageDisplay": "पृष्ठ प्रदर्शन",
@@ -579,7 +584,11 @@
     "layer": "परत",
     "symbolTypeGroup": "प्रतीक प्रकार",
     "editType": "प्रकार संपादित करें",
-    "editTypeHint": "इस प्रतीक प्रकार की रेखाएं संपादित करें"
+    "editTypeHint": "इस प्रतीक प्रकार की रेखाएं संपादित करें",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "संरेखण",

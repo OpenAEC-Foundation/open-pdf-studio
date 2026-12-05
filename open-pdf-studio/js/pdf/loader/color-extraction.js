@@ -19,6 +19,8 @@ import { getalopmaakReeks } from '../pdf-viewports.js';
 import { opmaakUitGetalopmaken, maatEenheid } from '../../core/maat-opmaak.js';
 import { blendUitPdf } from '../../annotations/blend-modes.js';
 import { leesStempelAp } from './stempel-ap.js';
+import { bboxInzet } from '../vorm-rand-inzet.js';
+import { appearanceNaarPagina, beginCm, kiesGeometrieDraaiing } from './vreemde-draaiing.js';
 import { readDynamicStamp } from './dynamic-stamp-load.js';
 import { leesInktSleutels } from '../saver/inkt-sleutels.js';
 import { leesBijlageAnnotatie } from '../bijlage-annotatie.js';
@@ -91,6 +93,48 @@ function vergeetEigenSleutels(colors) {
   // A FreeText of another program has no border colour key: without a border width it has no border.
   colors.geenRandkleur = true;
   colors.randkleurOntbreekt = true;
+}
+
+// Getallen uit een pdf-lib-reeks (null bij iets anders dan getallen).
+function getallenUit(context, raw) {
+  const arr = raw !== undefined ? (context.lookup(raw) || raw) : null;
+  if (!arr || typeof arr.size !== 'function') return null;
+  const uit = [];
+  for (let j = 0; j < arr.size(); j++) uit.push(pdfNum(context.lookup(arr.get(j)) || arr.get(j)));
+  return uit.every((v) => typeof v === 'number' && Number.isFinite(v)) ? uit : null;
+}
+
+// De draaiing van de punten van een lijn, polylijn, veelhoek of inktstreek
+// van een ander programma (#1330), zie loader/vreemde-draaiing.js.
+async function leesVreemdeDraaiing(context, annotDict, subtypeName, rectArr) {
+  const rect = getallenUit(context, rectArr);
+  if (!rect || rect.length < 4) return null;
+  let punten = null;
+  if (subtypeName === '/Ink') {
+    const lijst = context.lookup(annotDict.get(PDFName.of('InkList')));
+    if (lijst && typeof lijst.size === 'function') {
+      punten = [];
+      for (let j = 0; j < lijst.size(); j++) punten.push(...(getallenUit(context, lijst.get(j)) || []));
+    }
+  } else {
+    punten = getallenUit(context, annotDict.get(PDFName.of(subtypeName === '/Line' ? 'L' : 'Vertices')));
+  }
+  if (!punten || punten.length < 4) return null;
+  const rotate = pdfNum(context.lookup(annotDict.get(PDFName.of('Rotate'))) || annotDict.get(PDFName.of('Rotate')));
+  const bs = context.lookup(annotDict.get(PDFName.of('BS')));
+  const lijndikte = bs && typeof bs.get === 'function' ? pdfNum(context.lookup(bs.get(PDFName.of('W'))) || bs.get(PDFName.of('W'))) : null;
+  let ap = null;
+  const apDict = context.lookup(annotDict.get(PDFName.of('AP')));
+  const n = apDict && typeof apDict.get === 'function' ? context.lookup(apDict.get(PDFName.of('N'))) : null;
+  if (n && n.dict) {
+    const bbox = getallenUit(context, n.dict.get(PDFName.of('BBox')));
+    const matrix = getallenUit(context, n.dict.get(PDFName.of('Matrix')));
+    const inhoud = await decodeApStream(n);
+    ap = appearanceNaarPagina({
+      rect, bbox, matrix: matrix && matrix.length === 6 ? matrix : undefined, inhoudCm: beginCm(inhoud),
+    });
+  }
+  return kiesGeometrieDraaiing({ punten, rect, ap, rotate, lijndikte: lijndikte ?? 1 });
 }
 
 // Decode an appearance stream to text (handles /FlateDecode).
@@ -1991,12 +2035,38 @@ const result = {};
                   if (bbox2 && typeof bbox2.size === 'function' && bbox2.size() >= 4) {
                     colors.bboxWidth = Math.abs(pdfNum(bbox2.get(2)) - pdfNum(bbox2.get(0)));
                     colors.bboxHeight = Math.abs(pdfNum(bbox2.get(3)) - pdfNum(bbox2.get(1)));
+                    // Gedraaide rechthoek of ellips van de app (#1330): de
+                    // halve rand om de hartlijn, zie vorm-rand-inzet.js.
+                    if ((subtypeName === '/Square' || subtypeName === '/Circle') && colors.rotation !== undefined) {
+                      const inzet = bboxInzet([0, 1, 2, 3].map((j) => pdfNum(bbox2.get(j))));
+                      if (inzet > 0) colors.vormBBoxInzet = inzet;
+                    }
                   }
                 }
               }
             }
           }
         }
+      }
+
+      // Een lijn, polylijn, veelhoek of inktstreek die een ander programma
+      // draaide zonder de punten te draaien (#1330): de transformatie naar
+      // waar de appearance ze tekent (loader/vreemde-draaiing.js). Niet bij
+      // een eigen draaiing (/OPS_Rotation): die punten staan al goed.
+      if (['/Polygon', '/PolyLine', '/Ink', '/Line'].includes(subtypeName) && colors.rotation === undefined) {
+        try {
+          const draaiing = await leesVreemdeDraaiing(context, annotDict, subtypeName, rect);
+          if (draaiing) {
+            colors.geometrieTransform = draaiing.matrix;
+            colors.vreemdeHoek = draaiing.hoek;
+          }
+        } catch (_) { /* geen draaiing */ }
+      }
+      // Een rechthoek of ellips van een ander programma met de hoek alleen in
+      // /Rotate (#1330); een /Matrix-draaiing leest matrixAngle hierboven.
+      if ((subtypeName === '/Square' || subtypeName === '/Circle') && colors.rotation === undefined) {
+        const rot = pdfNum(context.lookup(annotDict.get(PDFName.of('Rotate'))) || annotDict.get(PDFName.of('Rotate')));
+        if (Number.isFinite(rot) && rot % 360 !== 0) colors.annotRotate = rot;
       }
 
       // Convert absolute line-height (pt) to multiplier using font size

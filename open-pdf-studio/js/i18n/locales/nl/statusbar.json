@@ -167,5 +167,17 @@
   "sharedReviewError": "Gedeelde beoordeling: map niet bereikbaar",
   "pdfaReadOnly": "Dit document voldoet aan de {{label}}-standaard en is alleen-lezen geopend om wijzigingen te voorkomen.",
   "pdfaValidate": "Valideren",
-  "countGroupTip": "Actieve telgroep: de volgende markering komt in deze groep"
+  "countGroupTip": "Actieve telgroep: de volgende markering komt in deze groep",
+  "pageScale": {
+    "label": "Schaal:",
+    "notSet": "Niet ingesteld",
+    "document": "{{scale}} (document)",
+    "calibrated": "Gekalibreerd",
+    "titlePage": "Pagina {{page}} heeft een eigen schaal {{scale}}. Kies een schaal om hem te wijzigen, of Paginaschaal wissen om de documentschaal te gebruiken.",
+    "titleDocument": "Pagina {{page}} heeft geen eigen schaal: de documentschaal {{scale}} geldt. Kies een schaal om er een voor deze pagina in te stellen.",
+    "titleNone": "Pagina {{page}} heeft geen schaal. Kies een schaal om er een voor deze pagina in te stellen.",
+    "selectionHint": "Geldt voor de {{count}} geselecteerde pagina’s",
+    "clear": "Paginaschaal wissen",
+    "calibrate": "Schaalkalibratie..."
+  }
 }

@@ -115,6 +115,12 @@ jobs:
           node scripts/test-pdfjs-zoom-browser.mjs
           node scripts/test-annotation-dates-browser.mjs
 
+      # Canvas memory while zooming a large PDF many times (#1247): stays under
+      # the budget the app keeps for WebKit, and every page in view is drawn.
+      - name: Test canvas memory while zooming (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-canvas-budget-browser.mjs
+
       - name: Test PDF-only Thin Lines (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-pdf-only-thin-lines-browser.mjs
@@ -205,6 +211,11 @@ jobs:
         working-directory: open-pdf-studio
         run: node scripts/test-link-target-marks-browser.mjs
 
+      - name: Test batch links (Linux)
+        if: runner.os == 'Linux'
+        working-directory: open-pdf-studio
+        run: node scripts/test-batch-links-browser.mjs
+
       - name: Test Space pan and Ctrl-wheel zoom (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-space-pan-browser.mjs
@@ -266,6 +277,10 @@ jobs:
       - name: Test status bar zoom buttons and the mouse wheel setting (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round31-browser.mjs
+
+      - name: Test the page scale in the status bar (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-status-scale-browser.mjs
 
       - name: Text highlight blending regression
         if: matrix.platform == 'ubuntu-22.04'

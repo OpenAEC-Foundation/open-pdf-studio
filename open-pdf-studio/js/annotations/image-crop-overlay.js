@@ -49,9 +49,11 @@ function redraw() {
 
 function effScale() {
   const doc = getActiveDocument();
-  const dpr = window.devicePixelRatio || 1;
   const vp = window.__pdfViewport;
   if (vp && vp.active && doc?.filePath) return vp.zoom;
+  // Begrensde overlay (#1247): de schaal waarop redrawAnnotations() tekent.
+  const backing = parseFloat(globalThis.document?.getElementById('annotation-canvas')?.dataset?.backingScale);
+  const dpr = doc?.viewMode !== 'continuous' && backing > 0 ? backing : (window.devicePixelRatio || 1);
   return (doc?.scale || 1.5) * dpr;
 }
 

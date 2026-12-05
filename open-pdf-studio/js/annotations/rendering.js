@@ -3195,7 +3195,10 @@ export function redrawAnnotations(lightweight = false) {
   const vp = window.__pdfViewport;
   const _activeDoc = getActiveDocument();
   const useViewport = vp && vp.active && _activeDoc?.filePath;
-  const effectiveScale = useViewport ? vp.zoom : scale * dpr;
+  // Paginamodus met begrensde backing store (#1247, overlay-canvas-size.js):
+  // tekenen op die resolutie in plaats van op de dpr.
+  const overlayBacking = parseFloat(annotationCanvas.dataset?.backingScale);
+  const effectiveScale = useViewport ? vp.zoom : scale * (Number.isFinite(overlayBacking) && overlayBacking > 0 ? overlayBacking : dpr);
 
   // CRITICAL: in vector viewport mode, key the annotation page off
   // viewport.pageNum (what's currently drawn on #pdf-canvas) NOT
