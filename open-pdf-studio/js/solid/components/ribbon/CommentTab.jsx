@@ -6,7 +6,13 @@ import RibbonButtonStack from './RibbonButtonStack.jsx';
 import SplitButton from './SplitButton.jsx';
 import { highlightMode, highlightActive, kiesMarkering, markeringKnop } from '../../../tools/highlight-mode.js';
 import { colorPickerValue, lineWidthValue } from '../../stores/ribbonStore.js';
-import { strokeColor, fmtLineWidth, isLocked, opmaakDoel, opmaakOndersteunt, zetOpmaak } from '../../stores/formatStore.js';
+import {
+  strokeColor, fmtLineWidth, isLocked, opmaakDoel, opmaakOndersteunt, zetOpmaak,
+  hasTextColor, fontSize, setFormatFontSize,
+} from '../../stores/formatStore.js';
+import PrefComboBox from '../preferences/PrefComboBox.jsx';
+import { LETTERGROOTTES, lettergrootteInMm } from './lettergrootte.js';
+import { toonGetal } from '../../../core/getal-invoer.js';
 import { zetRanddikte } from '../../../annotations/rendering/textbox-layout.js';
 import { setTool } from '../../../tools/manager.js';
 import { state, getActiveDocument, noPdf } from '../../../core/state.js';
@@ -26,7 +32,7 @@ import {
   measureDistanceIcon, measureAreaIcon, measurePerimeterIcon, measureAngleIcon, calibrateIcon
 } from '../../data/ribbonIcons.js';
 
-import { useTranslation } from '../../../i18n/useTranslation.js';
+import { useTranslation, language } from '../../../i18n/useTranslation.js';
 import { setPickerOpen as setParametricPickerOpen } from '../../stores/parametricSymbolStore.js';
 import { savePreferences } from '../../../core/preferences.js';
 import { toggleSchedule, scheduleVisible } from '../../stores/scheduleStore.js';
@@ -50,6 +56,9 @@ export function CommentGroups() {
   // de selectie, anders het volgende object van het actieve gereedschap (of
   // de invoegsessie van symbolen). Zonder doel staan ze uit.
   const kan = (key) => !noPdf() && !isPdfAReadOnly() && !isLocked() && opmaakOndersteunt(key);
+  // Lettergrootte (#1370): alleen bij een tekstvak of callout (selectie of
+  // actief gereedschap), het doel van de tekstkleur.
+  const kanGrootte = () => !noPdf() && !isPdfAReadOnly() && !isLocked() && !!opmaakDoel() && hasTextColor();
 
   return (
     <>
@@ -170,6 +179,19 @@ export function CommentGroups() {
                   if (!Number.isFinite(dikte) || dikte <= 0) return;
                   zetOpmaak({ lineWidth: dikte }, ann => { zetRanddikte(ann, dikte); });
                 }} />
+            </div>
+            <div class="ribbon-input-row" id="comment-font-size"
+              title={kanGrootte()
+                ? t('format.fontSizeHint', { mm: toonGetal(lettergrootteInMm(fontSize()), language()) })
+                : t('comment.fontSizeHint')}>
+              <label class="ribbon-input-label">{t('comment.fontSize')}</label>
+              <PrefComboBox
+                value={() => (kanGrootte() ? fontSize() : '')}
+                setValue={setFormatFontSize}
+                options={LETTERGROOTTES}
+                min={1} max={999} fallback={14} suffix="pt"
+                disabled={() => !kanGrootte()}
+              />
             </div>
           </RibbonButtonStack>
         </RibbonGroup>

@@ -18,6 +18,16 @@ const SUB_TABS = [
   { id: 'measurement', key: 'annotations.subtabMeasurement' },
 ];
 
+// "Geen rand" bij de randkleur van tekstvak en callout (#1370): de voorkeur
+// wordt 'none', zoals "Als standaardstijl instellen" haar schrijft voor een
+// vak zonder kader (fill-utils.js, randkleurVoorVoorkeur).
+function geenRand([kleur, zetKleur]) {
+  return {
+    noneChecked: () => kleur() === 'none',
+    setNoneChecked: (geen) => { if (geen) zetKleur('none'); },
+  };
+}
+
 export default function AnnotationsTab(props) {
   const { t } = useTranslation('preferences');
   const { t: tCommon } = useTranslation('common');
@@ -286,11 +296,11 @@ export default function AnnotationsTab(props) {
               </div>
               <div class="pref-row">
                 <label>{t('annotations.strokeColor')}</label>
-                <PrefColorPicker value={p.textboxStrokeColor[0]} setValue={p.textboxStrokeColor[1]} />
+                <PrefColorPicker value={p.textboxStrokeColor[0]} setValue={p.textboxStrokeColor[1]} {...geenRand(p.textboxStrokeColor)} />
               </div>
               <div class="pref-row">
                 <label>{t('annotations.borderWidth')}</label>
-                <PrefComboBox value={p.textboxBorderWidth[0]} setValue={p.textboxBorderWidth[1]} options={[0.5,1,2,3,4,6,8,10,12]} min={0} max={20} fallback={1} suffix="pt" />
+                <PrefComboBox value={p.textboxBorderWidth[0]} setValue={p.textboxBorderWidth[1]} options={[0,0.5,1,2,3,4,6,8,10,12]} min={0} max={20} fallback={1} suffix="pt" />
               </div>
               <div class="pref-row">
                 <label>{t('annotations.borderStyle')}</label>
@@ -320,11 +330,11 @@ export default function AnnotationsTab(props) {
               </div>
               <div class="pref-row">
                 <label>{t('annotations.strokeColor')}</label>
-                <PrefColorPicker value={p.calloutStrokeColor[0]} setValue={p.calloutStrokeColor[1]} />
+                <PrefColorPicker value={p.calloutStrokeColor[0]} setValue={p.calloutStrokeColor[1]} {...geenRand(p.calloutStrokeColor)} />
               </div>
               <div class="pref-row">
                 <label>{t('annotations.borderWidth')}</label>
-                <PrefComboBox value={p.calloutBorderWidth[0]} setValue={p.calloutBorderWidth[1]} options={[0.5,1,2,3,4,6,8,10,12]} min={0} max={20} fallback={1} suffix="pt" />
+                <PrefComboBox value={p.calloutBorderWidth[0]} setValue={p.calloutBorderWidth[1]} options={[0,0.5,1,2,3,4,6,8,10,12]} min={0} max={20} fallback={1} suffix="pt" />
               </div>
               <div class="pref-row">
                 <label>{t('annotations.borderStyle')}</label>

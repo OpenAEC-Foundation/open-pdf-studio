@@ -184,7 +184,9 @@
     "fileAttachment": "Adjuntar archivo",
     "fileAttachmentTitle": "Archivo adjunto: haga clic en la página y elija un archivo",
     "link": "Enlace",
-    "linkTitle": "Insertar un hipervínculo: seleccione primero el texto o arrastre un rectángulo en la página"
+    "linkTitle": "Insertar un hipervínculo: seleccione primero el texto o arrastre un rectángulo en la página",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool"
   },
   "view": {
     "pageDisplay": "Visualización de página",
@@ -579,7 +581,11 @@
     "layer": "Capa",
     "symbolTypeGroup": "Tipo de símbolo",
     "editType": "Editar tipo",
-    "editTypeHint": "Editar las líneas de este tipo de símbolo"
+    "editTypeHint": "Editar las líneas de este tipo de símbolo",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "Alineación",

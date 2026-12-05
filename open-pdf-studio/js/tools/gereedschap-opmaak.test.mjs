@@ -106,6 +106,11 @@ function kies(tool) {
   state.toolOverrides = null;
 }
 
+// De werkbalk volgt het gereedschap via een effect; hier meteen.
+function syncNaarGereedschap() {
+  opmaak.syncFormatStore([]);
+}
+
 // ── De pure regels ──────────────────────────────────────────────────────────
 
 test('welke opties een gereedschap krijgt', () => {
@@ -125,6 +130,10 @@ test('welke opties een gereedschap krijgt', () => {
   // De ellips leest de cirkelvoorkeuren.
   assert.equal(go.stijlTypeVanGereedschap('ellipse'), 'circle');
   assert.ok(go.gereedschapOndersteunt('ellipse', 'fillColor'));
+  // Lettergrootte (#1370) alleen bij de tekstgereedschappen; de maatlijn
+  // heeft een eigen lettergrootte die niet bij de tekstopmaak hoort.
+  for (const tool of ['textbox', 'callout']) assert.ok(go.gereedschapOndersteunt(tool, 'fontSize'), tool);
+  for (const tool of ['measureDistance', 'box', 'line']) assert.ok(!go.gereedschapOndersteunt(tool, 'fontSize'), tool);
   // Gereedschappen zonder instelbare stijl: geen doel voor de werkbalk.
   for (const tool of ['select', 'hand', 'stamp', 'parametricSymbol', 'redaction', 'eraser', '', null]) {
     assert.deepEqual(go.gereedschapOpmaakOpties(tool), [], String(tool));
@@ -147,7 +156,7 @@ test('schrijven en lezen gaan via de stijlvoorkeuren van het gereedschap', () =>
   assert.deepEqual(prefs, { rectStrokeColor: '#00aa00', rectBorderWidth: 4.5, rectOpacity: 25,
     rectBorderStyle: 'dashed', rectFillColor: '#abcdef', rectFillNone: false, rectFillOpacity: 100 });
   assert.deepEqual(go.leesGereedschapOpmaak(prefs, 'box'), {
-    textColor: '#000000',
+    textColor: '#000000', fontSize: 14,
     strokeColor: '#00aa00', lineWidth: 4.5, opacity: 25, fillOpacity: 100, borderStyle: 'dashed',
     fillColor: '#abcdef', startHead: 'none', endHead: 'none',
   });
@@ -173,12 +182,13 @@ test('schrijven en lezen gaan via de stijlvoorkeuren van het gereedschap', () =>
 // ── Elke aangeboden optie komt op de nieuwe annotatie ───────────────────────
 
 const WAARDE = {
-  textColor: '#123456',
+  textColor: '#123456', fontSize: 22,
   strokeColor: '#12ab34', lineWidth: 7.5, opacity: 0.4, borderStyle: 'dashed',
   fillColor: '#abcdef', fillOpacity: 0.25, startHead: 'diamond', endHead: 'square',
 };
 const KLOPT = {
   textColor: (a) => a.textColor === WAARDE.textColor,
+  fontSize: (a) => a.fontSize === WAARDE.fontSize,
   strokeColor: (a) => a.color === WAARDE.strokeColor && (a.strokeColor ?? a.color) === WAARDE.strokeColor,
   lineWidth: (a) => a.lineWidth === WAARDE.lineWidth,
   opacity: (a) => Math.abs(a.opacity - WAARDE.opacity) < 1e-9,
@@ -250,6 +260,7 @@ for (const [tool, pad] of Object.entries(BRONNEN)) {
     const tekst = bron(pad);
     const m = getStyleMapping(go.stijlTypeVanGereedschap(tool));
     const achtervoegsel = {
+      textColor: m.textColor, fontSize: m.fontSize,
       strokeColor: m.stroke || m.color, lineWidth: m.width, opacity: m.opacity, borderStyle: m.borderStyle,
       fillColor: m.fill, fillOpacity: m.fillOpacity, startHead: m.startHead, endHead: m.endHead,
     };
@@ -445,3 +456,133 @@ for (const type of ['textbox', 'callout']) {
     assert.equal(opmaak.hasTextColor(), false);
   });
 }
+
+// ── Lettergrootte en geen rand in het lint (#1370) ──────────────────────────
+
+test('lettergrootte: hele punten tussen 1 en 999, anders niets', () => {
+  assert.equal(go.geldigeLettergrootte(12), 12);
+  assert.equal(go.geldigeLettergrootte('10.6'), 11);
+  assert.equal(go.geldigeLettergrootte(999), 999);
+  for (const fout of [0, -3, 1000, 'abc', '', null, undefined, NaN, true]) {
+    assert.equal(go.geldigeLettergrootte(fout), null, String(fout));
+  }
+  const prefs = { textboxFontSize: 8 };
+  assert.equal(go.zetGereedschapOpmaak(prefs, 'textbox', { fontSize: 0 }), false);
+  assert.equal(go.zetGereedschapOpmaak(prefs, 'textbox', { fontSize: 18.4 }), true);
+  assert.equal(prefs.textboxFontSize, 18);
+  assert.equal(go.leesGereedschapOpmaak(prefs, 'textbox').fontSize, 18);
+  // De maatlijn houdt haar eigen lettergrootte: de werkbalk raakt die niet.
+  const maat = { measureDistFontSize: 9 };
+  assert.equal(go.zetGereedschapOpmaak(maat, 'measureDistance', { fontSize: 30 }), false);
+  assert.equal(maat.measureDistFontSize, 9);
+});
+
+test('geen rand alleen voor gereedschappen waarvan de omtrek weg kan', () => {
+  for (const tool of ['textbox', 'callout', 'box', 'ellipse', 'polygon', 'cloud']) {
+    assert.ok(go.gereedschapKanZonderRand(tool), tool);
+  }
+  for (const tool of ['line', 'arrow', 'draw', 'polyline', 'highlight', 'select', null]) {
+    assert.ok(!go.gereedschapKanZonderRand(tool), String(tool));
+  }
+  const prefs = { lineStrokeColor: '#ff0000', textboxStrokeColor: '#ff0000' };
+  // Een lijn zonder kleur zou elk volgend object onzichtbaar maken.
+  assert.equal(go.zetGereedschapOpmaak(prefs, 'line', { strokeColor: 'none' }), false);
+  assert.equal(prefs.lineStrokeColor, '#ff0000');
+  assert.equal(go.zetGereedschapOpmaak(prefs, 'textbox', { strokeColor: 'none' }), true);
+  assert.equal(prefs.textboxStrokeColor, 'none');
+});
+
+test('tekstvak-gereedschap: lettergrootte en geen rand uit het lint komen op het volgende vak', () => {
+  openen();
+  verseVoorkeuren();
+  kies('textbox');
+  syncNaarGereedschap();
+  assert.equal(opmaak.opmaakDoel(), 'gereedschap');
+  assert.equal(opmaak.hasTextColor(), true);
+  assert.equal(opmaak.kanGeenRand(), true);
+  opmaak.setFormatFontSize(20);
+  opmaak.setFormatNoStroke();
+  assert.equal(state.preferences.textboxFontSize, 20);
+  assert.equal(state.preferences.textboxStrokeColor, 'none');
+  assert.equal(opmaak.fontSize(), 20);
+  assert.equal(opmaak.strokeColor(), 'none');
+  const vak = createAnnotationFromTool('textbox', 10, 10, 160, 60, null);
+  assert.equal(vak.fontSize, 20);
+  assert.equal(vak.strokeColor, 'none', 'geen kader');
+  // De eigen kleur blijft zichtbaar (aanhaallijnen, kruis).
+  assert.match(vak.color, /^#[0-9a-f]{6}$/i);
+  // Ook het vak daarna, tot er weer een randkleur gekozen wordt.
+  assert.equal(createAnnotationFromTool('textbox', 10, 100, 160, 160, null).strokeColor, 'none');
+  opmaak.zetOpmaak({ strokeColor: '#0000ff' }, () => assert.fail('geen selectie'));
+  assert.equal(createAnnotationFromTool('textbox', 10, 200, 160, 260, null).strokeColor, '#0000ff');
+
+  // Een lijn kent geen "geen rand" en geen lettergrootte.
+  kies('line');
+  syncNaarGereedschap();
+  assert.equal(opmaak.kanGeenRand(), false);
+  assert.equal(opmaak.hasTextColor(), false);
+  opmaak.setFormatNoStroke();
+  opmaak.setFormatFontSize(30);
+  assert.notEqual(state.preferences.lineStrokeColor, 'none');
+});
+
+test('selectie: lettergrootte en geen rand wijzigen de geselecteerde tekstvakken, met ongedaan maken', () => {
+  const doc = openen();
+  verseVoorkeuren();
+  kies('select');
+  const a = { id: 'tb-a', type: 'textbox', page: 1, x: 10, y: 10, width: 100, height: 40, text: 'a',
+    fontSize: 8, strokeColor: '#ff0000', color: '#ff0000', lineWidth: 1 };
+  const b = { id: 'co-b', type: 'callout', page: 1, x: 10, y: 80, width: 100, height: 40, text: 'b',
+    fontSize: 12, strokeColor: '#00ff00', color: '#00ff00', lineWidth: 1 };
+  doc.annotations = [a, b];
+  doc.selectedAnnotations = [a, b];
+  opmaak.syncFormatStore(doc.selectedAnnotations);
+  assert.equal(opmaak.hasTextColor(), true);
+  assert.equal(opmaak.kanGeenRand(), true);
+  assert.equal(opmaak.fontSize(), 8);
+  opmaak.setFormatFontSize(16);
+  assert.equal(a.fontSize, 16);
+  assert.equal(b.fontSize, 16);
+  opmaak.setFormatNoStroke();
+  assert.equal(a.strokeColor, 'none');
+  assert.equal(b.strokeColor, 'none');
+  assert.equal(a.color, '#ff0000', 'de eigen kleur blijft');
+  assert.equal(b.color, '#00ff00');
+  assert.equal(opmaak.strokeColor(), 'none');
+  assert.ok(doc.undoStack.length >= 2, 'elke wijziging is een ongedaan-stap');
+  // De standaardstijl verandert niet door een selectie.
+  assert.equal(state.preferences.textboxFontSize, STANDAARD.textboxFontSize);
+  assert.equal(state.preferences.textboxStrokeColor, STANDAARD.textboxStrokeColor);
+
+  // Een selectie met een lijn erin: geen "geen rand", geen lettergrootte.
+  const lijn = { id: 'ln', type: 'line', page: 1, startX: 0, startY: 0, endX: 50, endY: 0,
+    strokeColor: '#000000', color: '#000000', lineWidth: 1 };
+  doc.annotations.push(lijn);
+  doc.selectedAnnotations = [a, lijn];
+  opmaak.syncFormatStore(doc.selectedAnnotations);
+  assert.equal(opmaak.kanGeenRand(), false);
+  assert.equal(opmaak.hasTextColor(), false);
+  opmaak.setFormatNoStroke();
+  opmaak.setFormatFontSize(40);
+  assert.equal(lijn.strokeColor, '#000000');
+  assert.equal(a.fontSize, 16);
+
+  // Vergrendeld: niets.
+  doc.selectedAnnotations = [a];
+  a.locked = true;
+  opmaak.syncFormatStore(doc.selectedAnnotations);
+  opmaak.setFormatFontSize(30);
+  assert.equal(a.fontSize, 16);
+});
+
+test('lint: lettergrootte en geen rand staan op Opmaak en Annotatie', () => {
+  const werkbalk = bron('../solid/components/ribbon/FormatTab.jsx');
+  assert.match(werkbalk, /showNoneButton=\{kanGeenRand\(\) && !isLocked\(\)\}/);
+  assert.match(werkbalk, /onNone=\{setFormatNoStroke\}/);
+  assert.match(werkbalk, /setValue=\{setFormatFontSize\}/);
+  const annotatie = bron('../solid/components/ribbon/CommentTab.jsx');
+  assert.match(annotatie, /id="comment-font-size"/);
+  assert.match(annotatie, /setValue=\{setFormatFontSize\}/);
+  // De knop "geen" van de kleurkiezer heeft een eigen tekst.
+  assert.match(bron('../solid/components/ribbon/ColorPickerButton.jsx'), /props\.noneLabel/);
+});

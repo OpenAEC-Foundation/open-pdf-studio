@@ -184,7 +184,9 @@
     "fileAttachment": "แนบไฟล์",
     "fileAttachmentTitle": "ไฟล์แนบ: คลิกบนหน้าแล้วเลือกไฟล์",
     "link": "Link",
-    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page"
+    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool"
   },
   "view": {
     "pageDisplay": "การแสดงหน้า",
@@ -579,7 +581,11 @@
     "layer": "ชั้น",
     "symbolTypeGroup": "ประเภทสัญลักษณ์",
     "editType": "แก้ไขประเภท",
-    "editTypeHint": "แก้ไขเส้นของประเภทสัญลักษณ์นี้"
+    "editTypeHint": "แก้ไขเส้นของประเภทสัญลักษณ์นี้",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "การจัดตำแหน่ง",

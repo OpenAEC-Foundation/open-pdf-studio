@@ -184,7 +184,9 @@
     "fileAttachment": "فائل منسلک کریں",
     "fileAttachmentTitle": "فائل منسلکہ: صفحے پر کلک کریں اور ایک فائل منتخب کریں",
     "link": "Link",
-    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page"
+    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool"
   },
   "view": {
     "pageDisplay": "صفحہ کی نمائش",
@@ -579,7 +581,11 @@
     "layer": "پرت",
     "symbolTypeGroup": "علامت کی قسم",
     "editType": "قسم میں ترمیم کریں",
-    "editTypeHint": "اس علامت کی قسم کی لکیروں میں ترمیم کریں"
+    "editTypeHint": "اس علامت کی قسم کی لکیروں میں ترمیم کریں",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "سیدھ",

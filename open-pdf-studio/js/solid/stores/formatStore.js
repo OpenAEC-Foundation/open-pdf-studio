@@ -13,9 +13,10 @@ import {
 } from '../../symbols/symbol-insert-format-store.js';
 import {
   gereedschapMetOpmaak, gereedschapOndersteunt, leesGereedschapOpmaak,
-  zetGereedschapOpmaak, stijlTypeVanGereedschap,
+  zetGereedschapOpmaak, stijlTypeVanGereedschap, gereedschapKanZonderRand, geldigeLettergrootte,
 } from '../../tools/gereedschap-opmaak.js';
 import { heeftVulDekking, vulDekking } from '../../annotations/vul-dekking.js';
+import { kanZonderRand } from '../../annotations/fill-utils.js';
 
 // Een symbool (SVG-stempel) wordt als raster getekend: kleur en lijndikte
 // moeten na de wijziging de SVG in, anders heeft de werkbalk geen effect (#398).
@@ -30,6 +31,13 @@ function applyFnToAnnotation(ann, applyFn) {
 // Format property signals
 const [textColor, setTextColor] = createSignal('#000000');
 const [hasTextColor, setHasTextColor] = createSignal(false);
+// Lettergrootte (pt) van een tekstvak of callout (#1370): de selectie, of het
+// volgende object van het tekstgereedschap. Alleen in gebruik als
+// hasTextColor() (dezelfde doelen).
+const [fontSize, setFontSize] = createSignal(14);
+// Kan de omtrek van het doel weg ("geen rand", #1370)? Tekstvak, callout,
+// rechthoek, ellips ... wel; een lijn of pijl niet (fill-utils.js).
+const [kanGeenRand, setKanGeenRand] = createSignal(false);
 const [fillColor, setFillColor] = createSignal('#ffffff');
 const [strokeColor, setStrokeColor] = createSignal('#000000');
 const [fmtLineWidth, setFmtLineWidth] = createSignal(1);
@@ -119,6 +127,7 @@ function syncFromSymbolInsert(selectedAnnotations) {
   setIsLocked(false);
   setAnnotationType('symbolInsert');
   setHasTextColor(false);
+  setKanGeenRand(false);
   setFillColor('#ffffff');
   setHasFill(false);
   setStrokeColor(d.strokeColor);
@@ -192,6 +201,8 @@ function syncFromGereedschap(tool) {
   setAnnotationType(stijlTypeVanGereedschap(tool) || '');
   setHasTextColor(gereedschapOndersteunt(tool, 'textColor'));
   setTextColor(o.textColor);
+  setFontSize(o.fontSize);
+  setKanGeenRand(gereedschapKanZonderRand(tool));
   setFillColor(o.fillColor || '#ffffff');
   setHasFill(!!o.fillColor);
   setStrokeColor(o.strokeColor);
@@ -242,7 +253,7 @@ function zetGereedschapOpmaakEnBewaar(tool, patch) {
  * van het actieve tekengereedschap, of de selectie (`applyFn`, met undo).
  * `patch` gebruikt de namen van de werkbalk: strokeColor, lineWidth, opacity
  * (0..1), fillOpacity (0..1), blendMode, borderStyle, fillColor (null = geen),
- * startHead, endHead.
+ * startHead, endHead, textColor, fontSize (pt); strokeColor 'none' = geen rand.
  */
 export function zetOpmaak(patch, applyFn) {
   switch (opmaakDoel()) {
@@ -280,6 +291,36 @@ export function setFormatTextColor(color) {
   });
 }
 
+/**
+ * Lettergrootte in punten (#1370) voor de selectie (tekstvakken en callouts)
+ * of het volgende object van het tekstgereedschap. Hele punten, zoals het
+ * eigenschappenpaneel; een open editor neemt de grootte meteen over.
+ */
+export function setFormatFontSize(waarde) {
+  if (!hasTextColor()) return;
+  const grootte = geldigeLettergrootte(waarde);
+  if (grootte === null) return;
+  zetOpmaak({ fontSize: grootte }, ann => {
+    if (ann.type !== 'textbox' && ann.type !== 'callout') return;
+    ann.fontSize = grootte;
+    import('../../tools/text-editing.js').then(m => m.werkEditorStijlBij(ann));
+  });
+}
+
+/**
+ * "Geen rand" (#1370): de omtrek van de selectie of van het volgende object
+ * van het gereedschap weg, zoals "Geen" bij de randkleur in het
+ * eigenschappenpaneel. De eigen kleur (.color) blijft: daarin tekenen
+ * aanhaallijn, kruis en maatlabel. De saver schrijft zo'n vorm met /BS /W 0
+ * en zonder randkleur.
+ */
+export function setFormatNoStroke() {
+  if (!kanGeenRand()) return;
+  zetOpmaak({ strokeColor: 'none' }, ann => {
+    if (kanZonderRand(ann.type)) ann.strokeColor = 'none';
+  });
+}
+
 // Sync format store from selected annotations
 export function syncFormatStore(selectedAnnotations) {
   if (symbolInsertActive()) {
@@ -294,6 +335,7 @@ export function syncFormatStore(selectedAnnotations) {
     }
     setHasSelection(false);
     setHasTextColor(false);
+    setKanGeenRand(false);
     setIsSingleSymbolStamp(false);
     setAparteVulDekking(false);
     return;
@@ -311,6 +353,8 @@ export function syncFormatStore(selectedAnnotations) {
   setAnnotationType(ann.type || '');
   setHasTextColor(selectedAnnotations.every(a => a.type === 'textbox' || a.type === 'callout'));
   setTextColor(ann.textColor || '#000000');
+  setFontSize(geldigeLettergrootte(ann.fontSize) ?? 14);
+  setKanGeenRand(selectedAnnotations.every(a => kanZonderRand(a.type)));
 
   const fc = ann.fillColor || '#ffffff';
   setFillColor(fc);
@@ -341,6 +385,7 @@ export function syncFormatStore(selectedAnnotations) {
 
 export {
   textColor, hasTextColor,
+  fontSize, kanGeenRand,
   fillColor, setFillColor,
   strokeColor, setStrokeColor,
   fmtLineWidth, setFmtLineWidth,

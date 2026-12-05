@@ -184,7 +184,9 @@
     "fileAttachment": "파일 첨부",
     "fileAttachmentTitle": "파일 첨부: 페이지를 클릭하고 파일을 선택하세요",
     "link": "Link",
-    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page"
+    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool"
   },
   "view": {
     "pageDisplay": "페이지 표시",
@@ -579,7 +581,11 @@
     "layer": "레이어",
     "symbolTypeGroup": "기호 유형",
     "editType": "유형 편집",
-    "editTypeHint": "이 기호 유형의 선 편집"
+    "editTypeHint": "이 기호 유형의 선 편집",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "맞춤",

@@ -9,6 +9,7 @@ import { selectieLaagKeuze } from '../../../annotations/laag-keuze.js';
 import { layersVersion } from '../../stores/annotationLayersStore.js';
 import {
   textColor, hasTextColor, setFormatTextColor,
+  fontSize, setFormatFontSize, kanGeenRand, setFormatNoStroke,
   fillColor, strokeColor, fmtLineWidth, opacity, fillOpacity, aparteVulDekking, hasFill, borderStyle, blendMode,
   arrowStart, arrowEnd, isLocked, isSingleSymbolStamp,
   STYLE_DEFS, applyToSelected, zetOpmaak, opmaakVoorNieuw, opmaakOndersteunt,
@@ -27,12 +28,15 @@ import { zetRanddikte } from '../../../annotations/rendering/textbox-layout.js';
 import {
   styleToolsIcon, resetLocationIcon, openPropertiesIcon, hideAnnotationIcon, editTypeIcon
 } from '../../data/ribbonIcons.js';
-import { useTranslation } from '../../../i18n/useTranslation.js';
+import { useTranslation, language } from '../../../i18n/useTranslation.js';
 import { paginaMaat } from '../../../pdf/weergave-ruimte.js';
 import { zetLijnkoppen } from '../../../pdf/lijnkoppen.js';
 import { BLEND_MODES } from '../../../annotations/blend-modes.js';
 import { volgPopup } from './ribbon-popup.js';
 import { heeftVulDekking, zetLijnDekking } from '../../../annotations/vul-dekking.js';
+import PrefComboBox from '../preferences/PrefComboBox.jsx';
+import { LETTERGROOTTES, lettergrootteInMm } from './lettergrootte.js';
+import { toonGetal } from '../../../core/getal-invoer.js';
 
 const STYLE_GALLERY = [
   { name: 'red', labelKey: 'format.styleRed', color: '#ff0000', cloudy: false },
@@ -242,6 +246,7 @@ export default function FormatTab() {
               dropdownId="fmt-fill-dropdown"
               paletteId="fmt-fill-palette"
               showNoneButton={true}
+              noneLabel={t('format.noFill')}
               disabled={nietOndersteund('fillColor')}
               currentColor={fillColor()}
               onColorSelect={(color) => {
@@ -261,7 +266,11 @@ export default function FormatTab() {
               iconSvg={strokeIconSvg()}
               dropdownId="fmt-stroke-dropdown"
               paletteId="fmt-stroke-palette"
-              showNoneButton={false}
+              /* Geen rand (#1370): een tekstvak zonder kader, ook voor het
+                 volgende object van het gereedschap. */
+              showNoneButton={kanGeenRand() && !isLocked()}
+              noneLabel={t('format.noBorder')}
+              onNone={setFormatNoStroke}
               disabled={nietOndersteund('strokeColor')}
               currentColor={strokeColor()}
               onColorSelect={(color) => {
@@ -290,6 +299,19 @@ export default function FormatTab() {
                 onColorSelect={setFormatTextColor}
                 onCustom={setFormatTextColor}
               />
+              {/* Lettergrootte (#1370), in punten; de titel geeft de hoogte
+                  op papier in mm. */}
+              <div class="ribbon-form-row ribbon-font-size-row" id="fmt-font-size"
+                title={t('format.fontSizeHint', { mm: toonGetal(lettergrootteInMm(fontSize()), language()) })}>
+                <label>{t('format.fontSizeLabel')}</label>
+                <PrefComboBox
+                  value={() => fontSize()}
+                  setValue={setFormatFontSize}
+                  options={LETTERGROOTTES}
+                  min={1} max={999} fallback={14} suffix="pt" integer
+                  disabled={isLocked}
+                />
+              </div>
               <button class="ribbon-row-btn" id="fmt-text-default"
                 disabled={invoegen() || isLocked() || layerSelection().length !== 1}
                 onClick={() => {
