@@ -184,7 +184,9 @@
     "fileAttachment": "Bifoga fil",
     "fileAttachmentTitle": "Filbilaga: klicka på sidan och välj en fil",
     "link": "Link",
-    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page"
+    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool"
   },
   "view": {
     "pageDisplay": "Sidvisning",
@@ -579,7 +581,11 @@
     "layer": "Lager",
     "symbolTypeGroup": "Symboltyp",
     "editType": "Redigera typ",
-    "editTypeHint": "Redigera linjerna i den här symboltypen"
+    "editTypeHint": "Redigera linjerna i den här symboltypen",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "Justering",

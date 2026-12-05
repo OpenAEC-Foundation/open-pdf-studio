@@ -184,7 +184,9 @@
     "fileAttachment": "Fájl csatolása",
     "fileAttachmentTitle": "Fájlmelléklet: kattintson az oldalra, és válasszon fájlt",
     "link": "Link",
-    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page"
+    "linkTitle": "Insert a hyperlink: select text first, or drag a rectangle on the page",
+    "fontSize": "Size",
+    "fontSizeHint": "Font size of a text box or callout: select one, or choose the Text Box or Callout tool"
   },
   "view": {
     "pageDisplay": "Oldal megjelenítés",
@@ -579,7 +581,11 @@
     "layer": "Réteg",
     "symbolTypeGroup": "Szimbólumtípus",
     "editType": "Típus szerkesztése",
-    "editTypeHint": "A szimbólumtípus vonalainak szerkesztése"
+    "editTypeHint": "A szimbólumtípus vonalainak szerkesztése",
+    "noFill": "No fill",
+    "noBorder": "No border",
+    "fontSizeLabel": "Size:",
+    "fontSizeHint": "Font size in points ({{mm}} mm on paper)"
   },
   "arrange": {
     "alignment": "Igazítás",

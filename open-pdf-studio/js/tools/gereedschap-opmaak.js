@@ -12,15 +12,20 @@
 // node-testbaar is.
 
 import { getStyleMapping } from '../core/stijl-mapping.js';
-import { hasFill } from '../annotations/fill-utils.js';
+import { hasFill, hasStroke, kanZonderRand } from '../annotations/fill-utils.js';
 import { lintZetLijnkoppen } from '../pdf/lijnkoppen.js';
 
 /** De opties van de werkbalk die een tekengereedschap kan krijgen. */
 export const GEREEDSCHAP_OPMAAK_SLEUTELS = Object.freeze([
-  'textColor', 'strokeColor', 'lineWidth', 'opacity', 'borderStyle', 'fillColor', 'fillOpacity', 'startHead', 'endHead',
+  'textColor', 'fontSize', 'strokeColor', 'lineWidth', 'opacity', 'borderStyle', 'fillColor', 'fillOpacity', 'startHead', 'endHead',
 ]);
 
 const MAX_LIJNDIKTE = 50;
+// Lettergrootte van een tekstgereedschap (#1370): dezelfde grenzen en hele
+// punten als het veld in het eigenschappenpaneel.
+const MIN_LETTERGROOTTE = 1;
+const MAX_LETTERGROOTTE = 999;
+const STANDAARD_LETTERGROOTTE = 14;
 
 // Gereedschappen die een ander annotatietype tekenen dan hun naam zegt. De
 // ellips is een cirkel en leest de cirkelvoorkeuren (annotation-creators.js).
@@ -57,6 +62,9 @@ export function gereedschapOpmaakOpties(tool) {
   const koppen = lintZetLijnkoppen(stijlTypeVanGereedschap(tool));
   const opties = [];
   if (m.textColor) opties.push('textColor');
+  // Alleen bij de tekstgereedschappen (tekstvak, callout); de maatlijn heeft
+  // ook een lettergrootte, maar die hoort niet bij de tekstopmaak.
+  if (m.fontSize && m.textColor) opties.push('fontSize');
   if (m.stroke || m.color) opties.push('strokeColor');
   if (m.width) opties.push('lineWidth');
   if (m.opacity) opties.push('opacity');
@@ -72,6 +80,22 @@ export function gereedschapOpmaakOpties(tool) {
 /** Ondersteunt dit gereedschap deze optie van de werkbalk? */
 export function gereedschapOndersteunt(tool, key) {
   return gereedschapOpmaakOpties(tool).includes(key);
+}
+
+/**
+ * Kan de werkbalk dit gereedschap op "geen rand" zetten (#1370)? Alleen een
+ * soort waarvan de omtrek weg kan (fill-utils.js): bij een lijn of pijl zou
+ * de voorkeur 'none' elk volgend object onzichtbaar maken.
+ */
+export function gereedschapKanZonderRand(tool) {
+  return gereedschapOndersteunt(tool, 'strokeColor') && kanZonderRand(stijlTypeVanGereedschap(tool));
+}
+
+/** Een lettergrootte zoals het veld hem bewaart: hele punten, of null. */
+export function geldigeLettergrootte(waarde) {
+  if (waarde === null || waarde === '' || typeof waarde === 'boolean') return null;
+  const n = Math.round(Number(waarde));
+  return Number.isFinite(n) && n >= MIN_LETTERGROOTTE && n <= MAX_LETTERGROOTTE ? n : null;
 }
 
 /**
@@ -94,12 +118,14 @@ export function leesGereedschapOpmaak(prefs, tool) {
   const p = prefs || {};
   const lees = (achtervoegsel) => (achtervoegsel ? p[m.prefix + achtervoegsel] : undefined);
   const dikte = Number(lees(m.width));
+  const grootte = geldigeLettergrootte(lees(m.fontSize));
   const dekking = lees(m.opacity);
   const vulling = lees(m.fill);
   const vulDekking = lees(m.fillOpacity);
   const lijnPct = typeof dekking === 'number' && Number.isFinite(dekking) ? Math.round(dekking) : 100;
   return {
     textColor: lees(m.textColor) || '#000000',
+    fontSize: grootte ?? STANDAARD_LETTERGROOTTE,
     strokeColor: lees(m.stroke) || lees(m.color) || '#000000',
     lineWidth: Number.isFinite(dikte) && dikte > 0 ? dikte : 1,
     opacity: lijnPct,
@@ -134,8 +160,14 @@ export function zetGereedschapOpmaak(prefs, tool, patch) {
   if (opties.has('textColor') && typeof patch.textColor === 'string' && patch.textColor.trim() && patch.textColor !== 'mixed') {
     zet(p + m.textColor, patch.textColor.trim());
   }
+  if (opties.has('fontSize') && 'fontSize' in patch) {
+    const grootte = geldigeLettergrootte(patch.fontSize);
+    if (grootte !== null) zet(p + m.fontSize, grootte);
+  }
   if (opties.has('strokeColor') && typeof patch.strokeColor === 'string' && patch.strokeColor.trim()) {
-    zet(p + (m.stroke || m.color), patch.strokeColor.trim());
+    const kleur = patch.strokeColor.trim();
+    // "Geen rand" ('none') alleen waar de omtrek weg kan.
+    if (hasStroke(kleur) || gereedschapKanZonderRand(tool)) zet(p + (m.stroke || m.color), kleur);
   }
   if (opties.has('lineWidth') && 'lineWidth' in patch) {
     const dikte = Number(patch.lineWidth);

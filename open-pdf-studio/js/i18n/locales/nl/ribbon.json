@@ -184,7 +184,9 @@
     "fileAttachment": "Bestand bijvoegen",
     "fileAttachmentTitle": "Bestandsbijlage: klik op de pagina en kies een bestand",
     "link": "Link",
-    "linkTitle": "Hyperlink invoegen: selecteer eerst tekst, of sleep een vak op de pagina"
+    "linkTitle": "Hyperlink invoegen: selecteer eerst tekst, of sleep een vak op de pagina",
+    "fontSize": "Grootte",
+    "fontSizeHint": "Lettergrootte van een tekstvak of callout: selecteer er een, of kies het gereedschap Tekstvak of Callout"
   },
   "view": {
     "pageDisplay": "Paginaweergave",
@@ -579,7 +581,11 @@
     "layer": "Laag",
     "symbolTypeGroup": "Symbooltype",
     "editType": "Type bewerken",
-    "editTypeHint": "Bewerk de lijnen van dit symbooltype"
+    "editTypeHint": "Bewerk de lijnen van dit symbooltype",
+    "noFill": "Geen vulling",
+    "noBorder": "Geen rand",
+    "fontSizeLabel": "Grootte:",
+    "fontSizeHint": "Lettergrootte in punten ({{mm}} mm op papier)"
   },
   "arrange": {
     "alignment": "Uitlijning",

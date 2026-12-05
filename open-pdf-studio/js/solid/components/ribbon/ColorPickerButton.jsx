@@ -114,7 +114,7 @@ export default function ColorPickerButton(props) {
                 setOpen(false);
               }}
             >
-              No Fill
+              {props.noneLabel || 'No Fill'}
             </button>
           )}
           <button

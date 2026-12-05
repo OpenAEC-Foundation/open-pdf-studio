@@ -682,6 +682,28 @@
   min-width: 50px;
 }
 
+/* Lettergrootte van een tekstvak (#1370): label en invoer op één regel
+   onder de tekstkleur, in de compacte maat van het lint. */
+.ribbon-font-size-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.ribbon-font-size-row .pref-combo {
+  width: 72px;
+  height: 20px;
+  border-radius: 0;
+}
+
+/* Lettergrootte op het tabblad Annotatie, naast Kleur en Breedte. */
+.ribbon-input-row .pref-combo {
+  width: 64px;
+  height: 20px;
+  border-radius: 0;
+}
+
 .ribbon-form-select:disabled {
   opacity: 0.4;
   pointer-events: none;
