@@ -1666,6 +1666,9 @@ async function _renderContinuousPageImpl(pageNum) {
         previewCtx.drawImage(lowRes.canvas, 0, 0, pdfCanvasEl.width, pdfCanvasEl.height);
       }
     }
+    // Ook meteen, niet pas na de render: bij snel scrollen door zware bladen
+    // komen er pagina's bij lang voordat de eerste render klaar is.
+    _houdPaginaBudget();
   }
 
   if (!annotationCanvasEl) {
