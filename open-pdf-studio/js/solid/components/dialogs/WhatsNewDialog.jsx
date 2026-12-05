@@ -86,12 +86,13 @@ export default function WhatsNewDialog() {
   };
 
   // Page Up/Down, Home and End move the list wherever the focus is in this
-  // window. With the focus in the list the browser does it itself.
+  // window, also inside the list: the browser on macOS does not move a
+  // scrolling element for Home and End by itself.
   const onKeyDown = (e) => {
     if (!listRef || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || !LIST_KEYS.includes(e.key)) return;
     const active = document.activeElement;
-    if (active && listRef.contains(active)) return;
     if (active && active !== document.body && !active.closest?.('.whats-new-dialog')) return;
+    if (active?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active?.tagName || '')) return;
     e.preventDefault();
     const page = Math.max(40, listRef.clientHeight - 40);
     if (e.key === 'PageDown') listRef.scrollTop += page;
