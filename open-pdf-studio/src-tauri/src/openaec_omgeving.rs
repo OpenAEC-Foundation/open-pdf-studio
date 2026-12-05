@@ -281,6 +281,18 @@ pub fn omgevingswijzigingen(o: &Omgeving, w: &Waarneming) -> Vec<(&'static str, 
 /// crash met meegeleverde Wayland-bibliotheken; die zitten sinds #362 niet meer
 /// in de AppImage). Zonder X-server, of in OpenAEC Linux waar labwc de
 /// compositor is, start GTK dan niet. Op een bureaublad met X blijft x11 staan.
+///
+/// Bewust zo gelaten na #924 (pagina's onscherp onder XWayland met
+/// fractionele schaal): GTK 3 rendert onder Wayland op de naar boven
+/// afgeronde schaal (1,1 wordt 2), dus elk paginacanvas krijgt vier keer zoveel
+/// pixels als onder XWayland. Dat vergroot juist de geheugen- en IPC-last
+/// waarbij de crashes uit #924 optraden, en de maatregelen daartegen
+/// (linux_runtime.rs) zijn nog niet op een getroffen systeem bevestigd. Verder
+/// kan een Wayland-client de schermpositie van een venster niet lezen of
+/// zetten, waar het terugzetten van vensters en het terugslepen van een
+/// losgemaakt tabblad op leunen. Wie scherpte wil, kiest Wayland met
+/// `OPDS_GDK_BACKEND=wayland`; het .deb-pakket en de Flatpak volgen de sessie
+/// al zelf.
 pub fn gdk_backend(o: &Omgeving, w: &Waarneming) -> Option<String> {
     if let Some(eigen) = w.var(VAR_GDK) {
         return (w.var("GDK_BACKEND") != Some(eigen)).then(|| eigen.to_string());

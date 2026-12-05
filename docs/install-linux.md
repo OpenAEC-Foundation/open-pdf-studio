@@ -121,8 +121,14 @@ internal threads to realtime priority when the session allows it (many
 audio-tuned distributions give the `audio` group `rtprio 99`) and then gives them
 a 200 ms CPU budget; a busy thread past that budget makes the kernel kill the
 whole app without a message. The app therefore lowers its own `RLIMIT_RTPRIO` to
-0 at startup, the same as starting it with `prlimit --rtprio=0`. Set
-`OPDS_ALLOW_REALTIME=1` to keep the session's limit.
+0 at startup, the same as starting it with `prlimit --rtprio=0`. When that is
+refused, WebKitGTK asks the RealtimeKit service (or the Realtime portal in a
+Flatpak or Snap) instead, so the app also lowers `RLIMIT_RTTIME` to 100 ms soft
+and 200 ms hard (`prlimit --rttime=100000:200000`): a thread that still becomes
+realtime then gets a warning signal first, and WebKitGTK moves its threads back
+to normal scheduling instead of the kernel killing the app. Both limits only
+affect realtime threads. Set `OPDS_ALLOW_REALTIME=1` to keep the session's
+limits. WebKitGTK 2.54.1 and later no longer use realtime threads.
 
 **The window goes blank while zooming (GPU canvas).** The web process could
 crash in the GPU path that draws the page canvas, where the WebKitGTK in the
@@ -147,7 +153,16 @@ scrolling: any sliding on after you lift your fingers comes from GTK and the
 desktop. Issue [#1007](https://github.com/OpenAEC-Foundation/open-pdf-studio/issues/1007).
 
 **Choosing Wayland or X11.** The AppImage's GTK hook overwrites `GDK_BACKEND`.
-Set `OPDS_GDK_BACKEND=wayland` (or `x11`) to choose the backend instead.
+Set `OPDS_GDK_BACKEND=wayland` (or `x11`) to choose the backend instead. On a
+desktop with X or XWayland the AppImage stays on X11 by default; it only uses
+Wayland when there is no X server. The `.deb` package and the Flatpak follow
+the session by themselves. With fractional scaling (for example 110 %) pages
+look softer under X11, because XWayland draws the window at scale 1 and the
+desktop enlarges it. Wayland is sharper, but GTK 3 then draws at the next whole
+scale (2), so every page canvas has four times the pixels, which costs memory
+and makes zooming heavier. Under Wayland the app also cannot read or set
+window positions, so restoring a window's position and dragging a detached tab
+back into another window may not work there.
 
 For containers without FUSE or a GPU, and for centrally managed installs, see
 [docs/managed-deployments.md](managed-deployments.md) and

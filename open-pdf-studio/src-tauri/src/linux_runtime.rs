@@ -84,19 +84,56 @@ pub fn running_in_snap() -> bool {
     }
 }
 
-/// Realtime scheduling for WebKit's IPC threads (#924). WebKitGTK promotes its
-/// `ReceiveQueue` threads to SCHED_RR when RLIMIT_RTPRIO allows it, and sets
-/// RLIMIT_RTTIME to 200 ms. A thread that then spends more than 200 ms of CPU
-/// without blocking (page-faulting in a large IPC payload while zooming) gets
-/// the whole app SIGKILLed by the kernel, without a message. Many audio-tuned
-/// distributions give the `audio` group `rtprio 99`, so this hits ordinary
-/// desktops. Lowering RLIMIT_RTPRIO to 0 at startup, before GTK and WebKit
-/// create threads, keeps every thread on normal scheduling (the same as
+/// Realtime scheduling for WebKit's IPC threads (#924). WebKitGTK up to 2.54.0
+/// (`WTF::RealTimeThreads`) promotes its `ReceiveQueue` threads to SCHED_RR
+/// when RLIMIT_RTPRIO allows it. With an RLIMIT_RTTIME of 200 ms (seen in the
+/// report), a thread that spends more than 200 ms of CPU without blocking
+/// (page-faulting in a large IPC payload while zooming) gets the whole app
+/// SIGKILLed by the kernel, without a message. Many audio-tuned distributions
+/// give the `audio` group `rtprio 99`, so this hits ordinary desktops.
+/// Lowering RLIMIT_RTPRIO to 0 at startup, before GTK and WebKit create
+/// threads, keeps WebKit from promoting threads itself (the same as
 /// `prlimit --rtprio=0`); the web process inherits the limit.
-/// `OPDS_ALLOW_REALTIME=1` keeps the limit as the session set it.
+///
+/// That alone does not close every path. When `sched_setscheduler` is refused,
+/// the same WebKit versions ask RealtimeKit over D-Bus instead (the Realtime
+/// portal inside a Flatpak or Snap). Before that call WebKit sets RLIMIT_RTTIME
+/// to RealtimeKit's `RTTimeUSecMax` (200 ms by default) as soft AND hard limit,
+/// so a thread that runs past it is SIGKILLed at once. WebKit does install a
+/// SIGXCPU handler that demotes all its realtime threads, but the kernel only
+/// sends SIGXCPU at a soft limit below the hard one. So the app also lowers
+/// RLIMIT_RTTIME to at most 200 ms hard and half of that soft
+/// ([`rttime_met_waarschuwing`]): a thread that still becomes realtime then
+/// gets SIGXCPU first and WebKit demotes it instead of the kernel killing the
+/// app. WebKit only rewrites the limit when the hard limit is above
+/// RealtimeKit's maximum, which it then no longer is. RLIMIT_RTTIME only counts
+/// CPU time of realtime threads; normal threads are not affected. WebKitGTK
+/// 2.54.1 and later make no realtime threads at all.
+///
+/// `OPDS_ALLOW_REALTIME=1` keeps both limits as the session set them.
 #[cfg(any(target_os = "linux", test))]
 fn realtime_toegestaan(waarde: Option<&OsStr>) -> bool {
     omgevingsvlag_aan(waarde)
+}
+
+/// RealtimeKit's default `RTTimeUSecMax`, the budget WebKitGTK asks for.
+#[cfg(any(target_os = "linux", test))]
+const RTTIME_MAX_US: u64 = 200_000;
+
+/// The new RLIMIT_RTTIME as (soft, hard) in microseconds, or `None` when the
+/// current limits already give a SIGXCPU warning before the kill. Only ever
+/// lowers (an unprivileged process may always lower both limits): the hard
+/// limit to at most [`RTTIME_MAX_US`], the soft limit to at most half the hard
+/// limit. RLIM_INFINITY is the largest value, so `min` handles it.
+#[cfg(any(target_os = "linux", test))]
+fn rttime_met_waarschuwing(soft: u64, hard: u64) -> Option<(u64, u64)> {
+    let nieuw_hard = hard.min(RTTIME_MAX_US);
+    let nieuw_soft = soft.min(nieuw_hard / 2);
+    // Een harde grens van 0 of 1 µs laat geen ruimte voor een waarschuwing.
+    if nieuw_soft == 0 {
+        return None;
+    }
+    ((nieuw_soft, nieuw_hard) != (soft, hard)).then_some((nieuw_soft, nieuw_hard))
 }
 
 /// "1", "true", "yes" of "on" (hoofdletters en spaties maken niet uit).
@@ -122,6 +159,25 @@ pub fn disable_realtime_threads() {
                 "[startup] could not lower RLIMIT_RTPRIO: {}",
                 std::io::Error::last_os_error()
             );
+        }
+
+        let mut rttime = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
+        // SAFETY: getrlimit writes one rlimit struct that we own.
+        if unsafe { libc::getrlimit(libc::RLIMIT_RTTIME, &mut rttime) } != 0 {
+            return;
+        }
+        let Some((soft, hard)) = rttime_met_waarschuwing(rttime.rlim_cur as u64, rttime.rlim_max as u64) else {
+            return;
+        };
+        let rttime = libc::rlimit { rlim_cur: soft as libc::rlim_t, rlim_max: hard as libc::rlim_t };
+        // SAFETY: as above; both values are at or below the current limits.
+        if unsafe { libc::setrlimit(libc::RLIMIT_RTTIME, &rttime) } != 0 {
+            eprintln!(
+                "[startup] could not lower RLIMIT_RTTIME: {}",
+                std::io::Error::last_os_error()
+            );
+        } else {
+            eprintln!("[startup] RLIMIT_RTTIME {soft}/{hard} us (#924)");
         }
     }
 }
@@ -263,7 +319,8 @@ pub fn sandbox() -> Option<&'static str> {
 mod tests {
     use super::{
         canvas_gpu_toegestaan, is_flatpak_sandbox, is_snap_omgeving, packaged_gio_module_dir,
-        realtime_toegestaan, vloeiend_scrollen_in_voorkeuren, CANVAS_VERSNELLING, VLOEIEND_SCROLLEN,
+        realtime_toegestaan, rttime_met_waarschuwing, vloeiend_scrollen_in_voorkeuren, CANVAS_VERSNELLING,
+        RTTIME_MAX_US, VLOEIEND_SCROLLEN,
     };
     use std::env;
     use std::ffi::OsStr;
@@ -388,6 +445,32 @@ mod tests {
         assert!(!realtime_toegestaan(Some(OsStr::new("false"))));
         for aan in ["1", "true", "YES", " on "] {
             assert!(realtime_toegestaan(Some(OsStr::new(aan))), "{aan}");
+        }
+    }
+
+    #[test]
+    fn realtime_time_limit_leaves_room_for_a_sigxcpu_warning() {
+        const ONBEPERKT: u64 = u64::MAX;
+        // Standaard onbeperkt: 100 ms waarschuwing, 200 ms grens. WebKit
+        // herschrijft de grens dan niet meer (alleen boven RTTimeUSecMax).
+        assert_eq!(rttime_met_waarschuwing(ONBEPERKT, ONBEPERKT), Some((100_000, RTTIME_MAX_US)));
+        // Uit het rapport: 200 ms als zachte en harde grens, dus direct SIGKILL.
+        assert_eq!(rttime_met_waarschuwing(200_000, 200_000), Some((100_000, 200_000)));
+        // Een lagere harde grens blijft; de zachte gaat naar de helft.
+        assert_eq!(rttime_met_waarschuwing(50_000, 50_000), Some((25_000, 50_000)));
+        // Al een waarschuwing vóór de grens: niets doen, ook niet verhogen.
+        assert_eq!(rttime_met_waarschuwing(100_000, 200_000), None);
+        assert_eq!(rttime_met_waarschuwing(20_000, 200_000), None);
+        assert_eq!(rttime_met_waarschuwing(20_000, ONBEPERKT), Some((20_000, RTTIME_MAX_US)));
+        // Geen ruimte voor een waarschuwing: laten staan.
+        assert_eq!(rttime_met_waarschuwing(0, 0), None);
+        assert_eq!(rttime_met_waarschuwing(1, 1), None);
+        assert_eq!(rttime_met_waarschuwing(0, ONBEPERKT), None);
+        // Nooit hoger dan wat er stond.
+        for (soft, hard) in [(ONBEPERKT, ONBEPERKT), (200_000, 200_000), (300_000, 900_000), (7, 9)] {
+            if let Some((s, h)) = rttime_met_waarschuwing(soft, hard) {
+                assert!(s <= soft && h <= hard && s < h, "{soft}/{hard} -> {s}/{h}");
+            }
         }
     }
 
