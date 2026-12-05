@@ -5,7 +5,7 @@ import { account, heeftAccount, openAccountVenster } from '../stores/accountStor
 import { korteNaam } from '../../account/account-model.js';
 import { toggleFullscreen } from '../../ui/chrome/fullscreen.js';
 import { isFullscreen } from '../stores/ribbonStore.js';
-import { Show, createSignal, onCleanup, onMount } from 'solid-js';
+import { Show, For, createSignal, onCleanup, onMount } from 'solid-js';
 import { watchState, onWatchState } from '../../workflows/watch-status.js';
 import { reviewStatus, onReviewStatus } from '../../review/shared-review-status.js';
 import { state, getActiveDocument } from '../../core/state.js';
@@ -16,6 +16,11 @@ import { isTauri } from '../../core/platform.js';
 import { mcpIndicator, mcpSignaalInfo, startMcpSignaal } from '../stores/mcpSignaalStore.js';
 import { mcpTooltip } from '../../core/mcp-signaal.js';
 import { activeCountCategory } from '../stores/countStore.js';
+import { selectedPages } from '../stores/panels/thumbnailStore.js';
+import {
+  schaalVanPagina, schaalWeergave, statusSchaalOpties, doelPaginas, besluitStatusSchaal,
+  KEUZE_HUIDIG, KEUZE_WIS, KEUZE_KALIBREER,
+} from '../../pdf/pagina-schaal-statusbalk.js';
 
 // All page navigation goes through goToPage() so the side effects
 // (active thumbnail update, hide properties, fire events) happen in one
@@ -189,6 +194,76 @@ function McpSignaal(props) {
   );
 }
 
+// Paginaschaal van de huidige pagina (#1325): toont de schaal van het blad
+// (of de documentschaal, of "Niet ingesteld") en zet er een standaardschaal
+// op via dezelfde weg als de miniaturen (zetPaginaSchalen: een undo-stap, in
+// het bestand bewaard, het schaallabel op de miniatuur volgt). Met meerdere
+// geselecteerde miniaturen waar de huidige pagina bij hoort: de hele selectie,
+// zoals Enter in de schaalbewerker van een miniatuur.
+function PaginaSchaalVeld(props) {
+  const t = props.t;
+  const doc = () => state.documents[state.activeDocumentIndex];
+  const pagina = () => doc()?.currentPage || 1;
+  const stand = () => schaalVanPagina(doc(), pagina());
+  const opties = () => { state.preferences?.scaleUnitSystem; return statusSchaalOpties(stand()); };
+  const waarde = () => (stand().bron === 'page' ? stand().ratio : KEUZE_HUIDIG);
+  const doel = () => doelPaginas({ pageNum: pagina(), selectie: selectedPages(), numPages: doc()?.pdfDoc?.numPages || 0 });
+  const huidigLabel = () => {
+    const s = stand();
+    if (s.bron !== 'document') return t('pageScale.notSet');
+    return t('pageScale.document', { scale: s.ratio ? schaalWeergave(s) : t('pageScale.calibrated') });
+  };
+  const titel = () => {
+    const s = stand();
+    const basis = s.bron === 'page' ? t('pageScale.titlePage', { page: pagina(), scale: s.ratio })
+      : s.bron === 'document' ? t('pageScale.titleDocument', { page: pagina(), scale: s.ratio || t('pageScale.calibrated') })
+        : t('pageScale.titleNone', { page: pagina() });
+    return doel().length > 1 ? `${basis} ${t('pageScale.selectionHint', { count: doel().length })}` : basis;
+  };
+  const kies = async (e) => {
+    const el = e.currentTarget;
+    const d = doc();
+    const besluit = besluitStatusSchaal({
+      keuze: el.value,
+      pageNum: pagina(),
+      selectie: selectedPages(),
+      schalen: d?.pageScales || null,
+      numPages: d?.pdfDoc?.numPages || 0,
+    });
+    // De lijst toont altijd de schaal van de pagina, ook na een actie-item.
+    el.value = waarde();
+    if (besluit.actie === 'kalibreer') {
+      const { openDialog } = await import('../stores/dialogStore.js');
+      openDialog('calibration', { referencePixelLength: null });
+    } else if (besluit.actie === 'zet' && d?.pdfDoc) {
+      const { zetPaginaSchalen } = await import('../../pdf/pagina-schalen-app.js');
+      zetPaginaSchalen(d, besluit.paginas, besluit.ratio, besluit.unit);
+    }
+    if (el.isConnected) el.value = waarde();
+  };
+  return (
+    <div class="status-item status-page-scale" id="status-page-scale" title={titel()}>
+      <span class="status-item-label">{t('pageScale.label')}</span>
+      <select class="status-scale-select" id="status-scale-select" tabIndex={-1}
+        classList={{ 'status-scale-own': stand().bron === 'page', 'status-scale-none': !stand().bron }}
+        aria-label={t('pageScale.label')} onChange={kies}>
+        <Show when={stand().bron !== 'page'}>
+          <option value={KEUZE_HUIDIG} selected={waarde() === KEUZE_HUIDIG}>{huidigLabel()}</option>
+        </Show>
+        <Show when={doel().length > 1}>
+          <option disabled value="__selection">{t('pageScale.selectionHint', { count: doel().length })}</option>
+        </Show>
+        <For each={opties()}>
+          {(o) => <option value={o.value} selected={o.value === waarde()}>{o.label}</option>}
+        </For>
+        <option disabled value="__separator">{'─'.repeat(8)}</option>
+        <option value={KEUZE_WIS} disabled={!doel().some((p) => doc()?.pageScales?.[p])}>{t('pageScale.clear')}</option>
+        <option value={KEUZE_KALIBREER}>{t('pageScale.calibrate')}</option>
+      </select>
+    </div>
+  );
+}
+
 export default function StatusBar() {
   const { t } = useTranslation('statusbar');
   const { t: tRibbon } = useTranslation('ribbon');
@@ -330,6 +405,9 @@ export default function StatusBar() {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M6 5l7 7-7 7"/>
             </svg>
           </button>
+
+          {/* Schaal van de huidige pagina (#1325), naast de paginanavigatie. */}
+          <PaginaSchaalVeld t={t} />
 
           {/* Paginaweergave-modi (issue #164) — enkel / doorlopend / twee
               pagina's doorlopend (boek) / twee pagina's naast elkaar

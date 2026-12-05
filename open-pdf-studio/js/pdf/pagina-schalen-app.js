@@ -44,11 +44,15 @@ function zetEnRegistreer(doc, oud, nieuw) {
   return true;
 }
 
-/** Set (or clear, ratio null) the scale of `pages`; one undo step. */
-export function zetPaginaSchalen(doc, pages, ratio) {
+/**
+ * Set (or clear, ratio null) the scale of `pages`; one undo step. `unit` is
+ * the unit measurements on those pages get (an imperial preset from the
+ * status bar measures in feet); millimetres by default.
+ */
+export function zetPaginaSchalen(doc, pages, ratio, unit = 'mm') {
   if (!doc?.pdfDoc || !pages?.length) return false;
   const oud = kloon(doc.pageScales);
-  return zetEnRegistreer(doc, oud, ofNull(metPaginaSchaal(oud, pages, ratio, 'manual')));
+  return zetEnRegistreer(doc, oud, ofNull(metPaginaSchaal(oud, pages, ratio, 'manual', unit || 'mm')));
 }
 
 /** Text items of a page as { text } lines. */
