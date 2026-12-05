@@ -167,5 +167,17 @@
   "sharedReviewError": "Совместная проверка: папка недоступна",
   "pdfaReadOnly": "Этот документ соответствует стандарту {{label}} и открыт только для чтения, чтобы предотвратить его изменение.",
   "pdfaValidate": "Проверить",
-  "countGroupTip": "Active count group: the next marker goes into this group"
+  "countGroupTip": "Active count group: the next marker goes into this group",
+  "pageScale": {
+    "label": "Scale:",
+    "notSet": "Not set",
+    "document": "{{scale}} (document)",
+    "calibrated": "Calibrated",
+    "titlePage": "Page {{page}} has its own scale {{scale}}. Choose a scale to change it, or Clear Page Scale to use the document scale.",
+    "titleDocument": "Page {{page}} has no scale of its own: the document scale {{scale}} applies. Choose a scale to set one for this page.",
+    "titleNone": "Page {{page}} has no scale. Choose a scale to set one for this page.",
+    "selectionHint": "Applies to the {{count}} selected pages",
+    "clear": "Clear Page Scale",
+    "calibrate": "Scale Calibration..."
+  }
 }
