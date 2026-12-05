@@ -35,7 +35,7 @@ import { maakOpslagAnnulering, isOpslagGeannuleerd, GEEN_ANNULERING } from './sa
 import { bereidIncrementeelVoor, bouwIncrementeleUpdate, vereistVolledigeHerschrijving, herstelOngewijzigdeOutline } from './saver/incrementeel.js';
 import { schrijfDocumentgegevens } from './saver/documentgegevens-opslaan.js';
 import { schrijfHatchMeta } from './saver/hatch-meta.js';
-import { randBinnenRect, rectRondHartlijn } from './vorm-rand-inzet.js';
+import { randBinnenRect, rectRondHartlijn, isGedraaideVorm, gedraaideVormRect } from './vorm-rand-inzet.js';
 import { schrijfWandJoinMeta } from './saver/wand-join-meta.js';
 import { schrijfPlattegrondMeta } from './saver/plattegrond-meta.js';
 import { schrijfSchalenInPdf } from './schaal-in-pdf.js';
@@ -844,21 +844,14 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             let bx2 = convertX(ann.x + ann.width);
             let by2 = convertY(ann.y);
 
-            // Expand Rect to axis-aligned bounding box of rotated shape
+            // Gedraaid: /Rect is de omhullende van de gedraaide vorm MET de
+            // halve rand rondom, net als de /BBox van de appearance
+            // (vorm-rand-inzet.js, #1330).
+            // Een markering voor weglakken heeft geen appearance: zonder marge.
             if (ann.rotation) {
-              const rad = ann.rotation * Math.PI / 180;
-              const cos = Math.abs(Math.cos(rad));
-              const sin = Math.abs(Math.sin(rad));
-              const pw = Math.abs(bx2 - bx1);
-              const ph = Math.abs(by2 - by1);
-              const newW = pw * cos + ph * sin;
-              const newH = pw * sin + ph * cos;
-              const cx = (bx1 + bx2) / 2;
-              const cy = (by1 + by2) / 2;
-              bx1 = cx - newW / 2;
-              bx2 = cx + newW / 2;
-              by1 = cy - newH / 2;
-              by2 = cy + newH / 2;
+              [bx1, by1, bx2, by2] = gedraaideVormRect({
+                cx: (bx1 + bx2) / 2, cy: (by1 + by2) / 2, w: bx2 - bx1, h: by2 - by1,
+              }, ann.rotation, isGedraaideVorm(ann) && !randSleutelZonderRand(ann) ? borderWidth / 2 : 0);
             }
 
             // Stroke color
@@ -1001,21 +994,11 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             let ccx2 = convertX(ann.x + ann.width);
             let ccy2 = convertY(ann.y);
 
-            // Expand Rect to axis-aligned bounding box of rotated ellipse
+            // Gedraaid: de omhullende met de halve rand, zie de rechthoek.
             if (ann.rotation) {
-              const rad = ann.rotation * Math.PI / 180;
-              const cos = Math.abs(Math.cos(rad));
-              const sin = Math.abs(Math.sin(rad));
-              const pw = Math.abs(ccx2 - ccx1);
-              const ph = Math.abs(ccy2 - ccy1);
-              const newW = pw * cos + ph * sin;
-              const newH = pw * sin + ph * cos;
-              const cmx = (ccx1 + ccx2) / 2;
-              const cmy = (ccy1 + ccy2) / 2;
-              ccx1 = cmx - newW / 2;
-              ccx2 = cmx + newW / 2;
-              ccy1 = cmy - newH / 2;
-              ccy2 = cmy + newH / 2;
+              [ccx1, ccy1, ccx2, ccy2] = gedraaideVormRect({
+                cx: (ccx1 + ccx2) / 2, cy: (ccy1 + ccy2) / 2, w: ccx2 - ccx1, h: ccy2 - ccy1,
+              }, ann.rotation, isGedraaideVorm(ann) && !randSleutelZonderRand(ann) ? borderWidth / 2 : 0);
             }
 
             const strokeColorArr = ann.strokeColor ? hexToColorArray(ann.strokeColor) : colorArr;
@@ -1443,7 +1426,11 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const polygonDict = {
               Type: 'Annot',
               Subtype: 'Polygon',
-              Rect: [polyMinX - borderWidth, polyMinY - borderWidth, polyMaxX + borderWidth, polyMaxY + borderWidth],
+              // Met de verstekpunten van scherpe hoeken (#1330): de appearance
+              // wordt op /Rect geknipt, zoals bij de polylijn.
+              Rect: polyVertices.length >= 4
+                ? polylijnOmhullende(polyVertices, borderWidth, { gesloten: true })
+                : [polyMinX - borderWidth, polyMinY - borderWidth, polyMaxX + borderWidth, polyMaxY + borderWidth],
               Vertices: polyVertices,
               C: polyStrokeColor,
               CA: opacity,
