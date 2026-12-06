@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Rediger sider",
-    "hint": "Træk sider for at flytte dem; slip en PDF-fil for at indsætte dens sider. Ctrl+klik, Skift+klik eller afkrydsningsfelterne vælger flere sider. Intet ændres før Anvend.",
+    "hint": "Træk sider for at flytte dem; slip en PDF-fil eller et billede (PNG, JPG, GIF…) for at indsætte dens sider. Ctrl+klik, Skift+klik eller afkrydsningsfelterne vælger flere sider. Intet ændres før Anvend.",
     "moveLeft": "Flyt til venstre",
     "moveRight": "Flyt til højre",
     "moveToStart": "Flyt til start",

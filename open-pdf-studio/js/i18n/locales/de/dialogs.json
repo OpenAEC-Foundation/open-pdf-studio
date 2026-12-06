@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Seiten bearbeiten",
-    "hint": "Seiten ziehen, um sie zu verschieben; eine PDF-Datei ablegen, um ihre Seiten einzufügen. Strg+Klick, Umschalt+Klick oder die Kontrollkästchen wählen mehrere Seiten. Bis „Übernehmen“ ändert sich nichts.",
+    "hint": "Seiten ziehen, um sie zu verschieben; eine PDF-Datei oder ein Bild (PNG, JPG, GIF…) ablegen, um ihre Seiten einzufügen. Strg+Klick, Umschalt+Klick oder die Kontrollkästchen wählen mehrere Seiten. Bis „Übernehmen“ ändert sich nichts.",
     "moveLeft": "Nach links",
     "moveRight": "Nach rechts",
     "moveToStart": "An den Anfang",

@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Edytuj strony",
-    "hint": "Przeciągnij strony, aby je przenieść; upuść plik PDF, aby wstawić jego strony. Ctrl+klik, Shift+klik lub pola wyboru zaznaczają wiele stron. Nic się nie zmienia do kliknięcia Zastosuj.",
+    "hint": "Przeciągnij strony, aby je przenieść; upuść plik PDF lub obraz (PNG, JPG, GIF…), aby wstawić jego strony. Ctrl+klik, Shift+klik lub pola wyboru zaznaczają wiele stron. Nic się nie zmienia do kliknięcia Zastosuj.",
     "moveLeft": "Przesuń w lewo",
     "moveRight": "Przesuń w prawo",
     "moveToStart": "Przesuń na początek",

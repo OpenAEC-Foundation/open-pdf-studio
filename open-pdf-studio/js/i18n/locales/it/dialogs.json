@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Modifica pagine",
-    "hint": "Trascina le pagine per spostarle; rilascia un file PDF per inserirne le pagine. Ctrl+clic, Maiusc+clic o le caselle selezionano più pagine. Nulla cambia fino ad Applica.",
+    "hint": "Trascina le pagine per spostarle; rilascia un file PDF o un'immagine (PNG, JPG, GIF…) per inserirne le pagine. Ctrl+clic, Maiusc+clic o le caselle selezionano più pagine. Nulla cambia fino ad Applica.",
     "moveLeft": "Sposta a sinistra",
     "moveRight": "Sposta a destra",
     "moveToStart": "Sposta all'inizio",

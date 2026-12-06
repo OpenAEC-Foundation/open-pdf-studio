@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Editar páginas",
-    "hint": "Arrastre las páginas para moverlas; suelte un archivo PDF para insertar sus páginas. Ctrl+clic, Mayús+clic o las casillas seleccionan varias páginas. Nada cambia hasta Aplicar.",
+    "hint": "Arrastre las páginas para moverlas; suelte un archivo PDF o una imagen (PNG, JPG, GIF…) para insertar sus páginas. Ctrl+clic, Mayús+clic o las casillas seleccionan varias páginas. Nada cambia hasta Aplicar.",
     "moveLeft": "Mover a la izquierda",
     "moveRight": "Mover a la derecha",
     "moveToStart": "Mover al principio",

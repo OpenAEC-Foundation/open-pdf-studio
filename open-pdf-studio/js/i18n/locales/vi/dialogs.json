@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Chỉnh sửa trang",
-    "hint": "Kéo trang để di chuyển; thả một tệp PDF để chèn các trang của nó. Ctrl+nhấp, Shift+nhấp hoặc các hộp kiểm chọn nhiều trang. Không có gì thay đổi cho đến khi Áp dụng.",
+    "hint": "Kéo trang để di chuyển; thả một tệp PDF hoặc hình ảnh (PNG, JPG, GIF…) để chèn các trang của nó. Ctrl+nhấp, Shift+nhấp hoặc các hộp kiểm chọn nhiều trang. Không có gì thay đổi cho đến khi Áp dụng.",
     "moveLeft": "Chuyển sang trái",
     "moveRight": "Chuyển sang phải",
     "moveToStart": "Chuyển lên đầu",

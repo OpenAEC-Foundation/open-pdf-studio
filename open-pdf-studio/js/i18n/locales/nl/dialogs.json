@@ -2079,7 +2079,7 @@
   },
   "pageOrganizer": {
     "title": "Pagina's bewerken",
-    "hint": "Sleep pagina's om ze te verplaatsen; zet een PDF-bestand neer om de pagina's ervan in te voegen. Ctrl+klik, Shift+klik of de selectievakjes kiezen meer pagina's. Er verandert niets tot Toepassen.",
+    "hint": "Sleep pagina's om ze te verplaatsen; zet een PDF-bestand of een afbeelding (PNG, JPG, GIF…) neer om de pagina's ervan in te voegen. Ctrl+klik, Shift+klik of de selectievakjes kiezen meer pagina's. Er verandert niets tot Toepassen.",
     "moveLeft": "Naar links",
     "moveRight": "Naar rechts",
     "moveToStart": "Naar begin",

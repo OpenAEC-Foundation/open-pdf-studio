@@ -97,13 +97,19 @@ test('virtualised grid: only the tiles in view are rendered, thumbnails asked fo
   assert.match(bron('../../../../styles/page-organizer.css'), /\.page-organizer-tile \{[^}]*position: absolute/);
 });
 
-test('an external PDF dropped on the grid is inserted at the drop position', () => {
+test('an external PDF or image dropped on the grid is inserted at the drop position', () => {
   // Browser: HTML drop with files.
   const drop = dlg.slice(dlg.indexOf('const handleDrop'), dlg.indexOf('const handleDragLeave'));
   assert.match(drop, /gapAtPoint\(layout\(\), x, y\)/);
   assert.match(drop, /addFromBrowserFiles\(files, g\)/);
+  assert.match(drop, /isPdfName\(f\.name\) \|\| isAfbeeldingBestand\(f\)/, 'a dropped image is not filtered out');
   assert.match(dlg, /addSource\(file\.name, new Uint8Array\(await file\.arrayBuffer\(\)\), at\)/);
   assert.match(dlg, /insertSource\(plan\(\), gap, id, pdf\.numPages\)/);
+  // An image becomes a one-page PDF of its own size, inserted like a PDF.
+  assert.match(dlg, /isAfbeeldingBestand\(file\)\s*\n?\s*\? await addImageSource\(file\.name/);
+  assert.match(dlg, /afbeeldingNaarPdfBytes\(bytes, name\)/);
+  assert.match(dlg, /isPdf \? await addSource\(path, bytes, g\) : await addImageSource\(path, bytes, g\)/);
+  assert.match(dlg, /openFileDialog\(\['pdf', \.\.\.AFBEELDING_EXTENSIES\]/);
   // Desktop: setup.js routes the webview's file drop to the organizer.
   assert.match(dlg, /setPageDropTarget\(\{/);
   const setup = bron('../../../ui/setup.js');

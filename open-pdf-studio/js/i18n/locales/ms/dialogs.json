@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Edit Halaman",
-    "hint": "Seret halaman untuk mengalihkannya; lepaskan fail PDF untuk menyisipkan halamannya. Ctrl+klik, Shift+klik atau kotak semak memilih beberapa halaman. Tiada apa yang berubah sehingga Guna.",
+    "hint": "Seret halaman untuk mengalihkannya; lepaskan fail PDF atau imej (PNG, JPG, GIF…) untuk menyisipkan halamannya. Ctrl+klik, Shift+klik atau kotak semak memilih beberapa halaman. Tiada apa yang berubah sehingga Guna.",
     "moveLeft": "Alih ke kiri",
     "moveRight": "Alih ke kanan",
     "moveToStart": "Alih ke permulaan",

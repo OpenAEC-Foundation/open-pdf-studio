@@ -2078,7 +2078,7 @@
   },
   "pageOrganizer": {
     "title": "Edit Pages",
-    "hint": "Drag pages to move them; drop a PDF file to insert its pages. Ctrl+click, Shift+click or the checkboxes select several pages. Nothing changes until Apply.",
+    "hint": "Drag pages to move them; drop a PDF file or an image (PNG, JPG, GIF…) to insert its pages. Ctrl+click, Shift+click or the checkboxes select several pages. Nothing changes until Apply.",
     "moveLeft": "Move left",
     "moveRight": "Move right",
     "moveToStart": "Move to start",

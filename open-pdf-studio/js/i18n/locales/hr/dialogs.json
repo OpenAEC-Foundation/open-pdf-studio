@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Uredi stranice",
-    "hint": "Povucite stranice da biste ih premjestili; ispustite PDF datoteku da biste umetnuli njezine stranice. Ctrl+klik, Shift+klik ili potvrdni okviri odabiru više stranica. Ništa se ne mijenja do Primijeni.",
+    "hint": "Povucite stranice da biste ih premjestili; ispustite PDF datoteku ili sliku (PNG, JPG, GIF…) da biste umetnuli njezine stranice. Ctrl+klik, Shift+klik ili potvrdni okviri odabiru više stranica. Ništa se ne mijenja do Primijeni.",
     "moveLeft": "Pomakni lijevo",
     "moveRight": "Pomakni desno",
     "moveToStart": "Pomakni na početak",

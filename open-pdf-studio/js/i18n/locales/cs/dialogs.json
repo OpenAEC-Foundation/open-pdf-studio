@@ -2074,7 +2074,7 @@
   },
   "pageOrganizer": {
     "title": "Upravit stránky",
-    "hint": "Přetažením stránky přesunete; přetažením souboru PDF vložíte jeho stránky. Ctrl+klik, Shift+klik nebo zaškrtávací políčka vyberou více stránek. Do Použít se nic nezmění.",
+    "hint": "Přetažením stránky přesunete; přetažením souboru PDF nebo obrázku (PNG, JPG, GIF…) vložíte jeho stránky. Ctrl+klik, Shift+klik nebo zaškrtávací políčka vyberou více stránek. Do Použít se nic nezmění.",
     "moveLeft": "Posunout doleva",
     "moveRight": "Posunout doprava",
     "moveToStart": "Přesunout na začátek",
