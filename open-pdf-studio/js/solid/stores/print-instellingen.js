@@ -47,6 +47,11 @@ export const PRINT_STANDAARD = Object.freeze({
   posterCutMarks: true,
   posterLabels: true,
   posterOnlyLarge: true,
+  // Schaal van het verdelen over vellen (#1409): een vast percentage
+  // ('scale') of passend op posterFitCols × posterFitRows vellen ('sheets').
+  posterFit: 'scale',
+  posterFitCols: 2,
+  posterFitRows: 2,
   // Folder (#607): kopieën van dezelfde pagina per vel, met snijtekens.
   flyerCount: '4',
   flyerCutMarks: true,
@@ -73,6 +78,7 @@ export const PRINT_KEUZES = Object.freeze({
   sheetOrder: ['horizontal', 'horizontal-reversed', 'vertical', 'vertical-reversed'],
   bookletBinding: [...BOEKJE_BINDINGEN],
   bookletSides: [...BOEKJE_KANTEN],
+  posterFit: ['scale', 'sheets'],
 });
 
 const KEUZES = PRINT_KEUZES;
@@ -118,6 +124,8 @@ export function herstelPrintInstellingen(opgeslagen) {
   if (o.sheetCols !== undefined) s.sheetCols = geheelGetal(o.sheetCols, 1, 10, PRINT_STANDAARD.sheetCols);
   if (o.sheetRows !== undefined) s.sheetRows = geheelGetal(o.sheetRows, 1, 10, PRINT_STANDAARD.sheetRows);
   if (o.posterScale !== undefined) s.posterScale = geheelGetal(o.posterScale, 10, 400, PRINT_STANDAARD.posterScale);
+  if (o.posterFitCols !== undefined) s.posterFitCols = geheelGetal(o.posterFitCols, 1, 10, PRINT_STANDAARD.posterFitCols);
+  if (o.posterFitRows !== undefined) s.posterFitRows = geheelGetal(o.posterFitRows, 1, 10, PRINT_STANDAARD.posterFitRows);
   if (o.posterOverlap !== undefined) {
     const n = Number(o.posterOverlap);
     if (Number.isFinite(n)) s.posterOverlap = Math.min(50, Math.max(0, Math.round(n * 10) / 10));

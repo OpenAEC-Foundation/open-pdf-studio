@@ -304,6 +304,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-print-dialog-browser.mjs
 
+      - name: Test tiling a page across sheets in the print dialog (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-print-tiles-browser.mjs
+
       - name: Test reverse font substitutions and save roundtrip (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-fontkit-reverse-browser.mjs
