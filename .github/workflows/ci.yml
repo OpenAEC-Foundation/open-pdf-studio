@@ -289,6 +289,11 @@ jobs:
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bidi-currency-browser.mjs
+
+      - name: Test PDF.js shading and mapped-space consumers (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-pdfjs-monitor-browser.mjs
+
       - name: Test crop margins coordinates (Linux)
         run: node scripts/test-crop-margins-browser.mjs
 
