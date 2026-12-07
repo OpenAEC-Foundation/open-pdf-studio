@@ -46,6 +46,8 @@ export const CORE_COMMANDS = Object.freeze([
   { id: 'edit.stylePainter', category: 'edit', labelKey: 'properties:stylePresets.stylePainter', label: 'Style painter' },
   { id: 'edit.pasteStyle', category: 'edit', labelKey: 'properties:stylePresets.pasteStyle', label: 'Paste style' },
   { id: 'edit.setDefaultStyle', category: 'edit', labelKey: 'context:annotation.setAsDefaultStyle', label: 'Set as default style' },
+  // Lock or unlock the selected annotations, like the context menu (#1398). No default key.
+  { id: 'edit.toggleLock', category: 'edit', labelKey: 'context:annotation.locked', label: 'Lock / unlock' },
 
   // View
   { id: 'view.zoomIn', category: 'view', labelKey: 'ribbon:home.zoomIn', label: 'Zoom In', defaults: ['Ctrl+='] },

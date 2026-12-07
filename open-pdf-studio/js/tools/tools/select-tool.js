@@ -291,9 +291,14 @@ export const selectTool = {
         }
         ctx.redraw();
       } else if (e.shiftKey) {
-        // Shift+click: additive selection (do not start drag)
+        // Shift+click: toggles the annotation in the selection (no drag). A
+        // click on a selected one removes it, and with it the rest of its
+        // group (groupId), since a group is selected as one unit.
         if (ctx.isSelected(clickedAnnotation)) {
-          // Already selected — leave as is (additive doesn't remove)
+          const uitTeHalen = clickedAnnotation.groupId && doc
+            ? doc.annotations.filter(a => a.groupId === clickedAnnotation.groupId)
+            : [clickedAnnotation];
+          for (const a of uitTeHalen) ctx.removeFromSelection(a);
         } else {
           ctx.addToSelection(clickedAnnotation);
         }

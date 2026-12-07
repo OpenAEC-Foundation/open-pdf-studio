@@ -154,6 +154,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   defaultLineWidth: 2,
   defaultFontSize: 16,
   highlightOpacity: 50,
+  highlightBlendMode: 'multiply',
 
   // TextBox defaults — witte achtergrond, zodat een tekstvak op een drukke
   // (CAD-)ondergrond leesbaar is zonder eerst een vulling aan te zetten.
@@ -163,6 +164,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   textboxBorderWidth: 1,
   textboxBorderStyle: 'solid',
   textboxOpacity: 100,
+  textboxBlendMode: 'normal',
   textboxFontSize: 8,
   // Kader na het typen passend om de tekst (#1328), tekstvak en aanhaalvak.
   textboxAutoFit: false,
@@ -183,6 +185,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   calloutBorderWidth: 1,
   calloutBorderStyle: 'solid',
   calloutOpacity: 100,
+  calloutBlendMode: 'normal',
   calloutFontSize: 14,
   calloutFontFamily: 'Arial',
   calloutTextColor: '#000000',
@@ -200,6 +203,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   rectBorderWidth: 1,
   rectBorderStyle: 'solid',
   rectOpacity: 100,
+  rectBlendMode: 'normal',
 
   // Circle/Ellipse defaults
   circleFillColor: '#FFFBEB',
@@ -208,6 +212,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   circleBorderWidth: 1,
   circleBorderStyle: 'solid',
   circleOpacity: 100,
+  circleBlendMode: 'normal',
 
   // Arrow defaults
   arrowFillColor: '#FF0000',
@@ -219,11 +224,13 @@ export const DEFAULT_PREFERENCES: Preferences = {
   arrowEndHead: 'open',
   arrowHeadSize: 10,
   arrowOpacity: 100,
+  arrowBlendMode: 'normal',
 
   // Draw/Freehand defaults
   drawStrokeColor: '#FF0000',
   drawLineWidth: 2,
   drawOpacity: 100,
+  drawBlendMode: 'normal',
   // Drukgevoelige inkt (#385): pendruk stuurt de breedte (een muis blijft
   // vast), minimale breedte in % van de lijndikte, gladheid 0..100, en
   // alleen de pen tekent (aanraking genegeerd).
@@ -237,6 +244,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   lineLineWidth: 2,
   lineBorderStyle: 'solid',
   lineOpacity: 100,
+  lineBlendMode: 'normal',
 
   // Highlight defaults
   highlightColor: '#FFFF00',
@@ -248,6 +256,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   polygonLineWidth: 2,
   polygonBorderStyle: 'solid',
   polygonOpacity: 100,
+  polygonBlendMode: 'normal',
 
   // Cloud defaults
   cloudFillColor: '#FFFBEB',
@@ -258,11 +267,13 @@ export const DEFAULT_PREFERENCES: Preferences = {
   cloudArcSize: 0,
   cloudBorderStyle: 'solid',
   cloudOpacity: 100,
+  cloudBlendMode: 'normal',
 
   // Cloud Polyline defaults
   cloudPolylineStrokeColor: '#FF0000',
   cloudPolylineLineWidth: 2,
   cloudPolylineOpacity: 100,
+  cloudPolylineBlendMode: 'normal',
   cloudAttachNote: false,
 
   // Comment/Note defaults
@@ -274,6 +285,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   polylineLineWidth: 2,
   polylineBorderStyle: 'solid',
   polylineOpacity: 100,
+  polylineBlendMode: 'normal',
 
   // Redaction defaults
   redactionOverlayColor: '#000000',
@@ -305,6 +317,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureDistLineWidth: 2,
   measureDistBorderStyle: 'solid',
   measureDistOpacity: 100,
+  measureDistBlendMode: 'normal',
   measureDistStartHead: 'openCircle',
   measureDistEndHead: 'openCircle',
   measureDistHeadSize: 12,
@@ -319,6 +332,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaLineWidth: 2,
   measureAreaBorderStyle: 'solid',
   measureAreaOpacity: 100,
+  measureAreaBlendMode: 'normal',
   measureAreaDimScale: 1,
   measureAreaDimUnit: 'mm',
   measureAreaDimPrecision: 2,
@@ -335,6 +349,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   filledAreaLineWidth: 1,
   filledAreaBorderStyle: 'solid',
   filledAreaOpacity: 100,
+  filledAreaBlendMode: 'normal',
   filledAreaHatchPattern: 'none',
   filledAreaHatchColor: '#000000',
   filledAreaHatchScale: 100,
@@ -345,6 +360,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measurePerimLineWidth: 2,
   measurePerimBorderStyle: 'solid',
   measurePerimOpacity: 100,
+  measurePerimBlendMode: 'normal',
   measurePerimStartHead: 'none',
   measurePerimEndHead: 'none',
   measurePerimHeadSize: 12,

@@ -26,6 +26,8 @@ import { getEffectiveScale } from './effective-scale.js';
 import { randkleurenUitVoorkeur } from '../annotations/fill-utils.js';
 import { tekststijlUitVoorkeur } from '../core/style-prefs.js';
 import { vulDekkingUitVoorkeur } from '../annotations/vul-dekking.js';
+import { effectiveBlendMode, isBlendMode } from '../annotations/blend-modes.js';
+import { getStyleMapping } from '../core/stijl-mapping.js';
 import { rechtopRotatie } from '../pdf/weergave-ruimte.js';
 import { rechtopVak, nieuweMaatHoekVast } from '../pdf/weergave-rotatie.js';
 import { documentHeeftSchaal } from '../annotations/schaal-op-punt.js';
@@ -658,6 +660,17 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
   }
 }
 
+// Mengmodus uit de stijlvoorkeuren (#1379), net als de dekking: alleen als de
+// voorkeur afwijkt van wat de soort zelf al doet (een markering mengt standaard
+// met 'multiply'), en nooit over een modus heen die al is opgegeven.
+function metMengmodusUitVoorkeur(props) {
+  if (!props || props.blendMode !== undefined) return props;
+  const m = getStyleMapping(props.type);
+  const modus = m && m.blendMode ? state.preferences?.[m.prefix + m.blendMode] : undefined;
+  if (!isBlendMode(modus) || modus === effectiveBlendMode({ type: props.type })) return props;
+  return { ...props, blendMode: modus };
+}
+
 function finalizeAnnotation(tool, props) {
   if (!props) return null;
 
@@ -665,6 +678,7 @@ function finalizeAnnotation(tool, props) {
   // tekenroutes komen hier langs): buildAnnotationProps blijft zonder, zodat
   // een symbool of wand via MCP of een plug-in de standaardopmaak houdt.
   props = withSymbolInsertFormat(tool, props);
+  props = metMengmodusUitVoorkeur(props);
 
   // Geen ondergrens in paginapunten meer voor wolk (was 10 pt: een wolk van
   // 8 x 100 pt verviel stil) en redactiemarkering (was 5 pt: een smalle strook

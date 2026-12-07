@@ -12,6 +12,7 @@ js/pdf/loader/maatlijn-uit-bestand.test.mjs
 js/pdf/saver/maatlijn-opslaan.test.mjs
 js/pdf/saver/dimension-measure.test.mjs
 js/pdf/maatlijn-rondgang.test.mjs
+js/pdf/maatlijn-koppen-rondgang.test.mjs
 js/annotations/corrections/geometry.test.mjs
 js/annotations/corrections/model.test.mjs
 js/pdf/saver/correction-dicts.test.mjs
@@ -373,6 +374,7 @@ js/annotations/vlak-zijdematen-wiring.test.mjs
 js/pdf/meetvlak-rondgang.test.mjs
 js/pdf/meting-uitwisseling.test.mjs
 js/tools/tools/meetvlak-hoeksnap.test.mjs
+js/tools/tools/dubbelklik-afronden.test.mjs
 js/core/standaardstijl-meetvlak.test.mjs
 js/ui/chrome/tab-sneltoets.test.mjs
 js/pdf/weergave-per-document.test.mjs
@@ -1050,3 +1052,4 @@ js/help/feedback-contact.test.mjs
 js/pdf/weergave-geschiedenis.test.mjs
 js/annotations/spline-krommen.test.mjs
 js/annotations/hoekgrepen-verhouding.test.mjs
+js/core/standaardstijl-mengmodus.test.mjs

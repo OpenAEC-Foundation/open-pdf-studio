@@ -174,7 +174,7 @@ export default function AppearanceSection() {
           />
         </Show>
 
-        <Show when={sectionVis.opacityGroup && (annotProps.multiCount > 0 || annotProps.id !== '__tool-defaults__')}>
+        <Show when={sectionVis.opacityGroup}>
           <div class="property-group">
             <label for="prop-blend-mode">{tRibbon('format.blendLabel')}</label>
             <select id="prop-blend-mode" value={annotProps.blendMode} disabled={isLocked()}

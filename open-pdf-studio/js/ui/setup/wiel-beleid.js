@@ -82,6 +82,10 @@ export function ctrlIngedrukt() {
 
 /** The decision for a wheel event, with the preferences and the size of the current page. */
 export function wielZoomtBij(e, voorkeuren, paginaMaat) {
+  // A horizontal wheel (thumb wheel, deltaX dominant) pans sideways in every
+  // setting; only a pinch (Ctrl set without the key held) still zooms (#1405).
+  const knijp = !!(e.ctrlKey || e.metaKey) && !ctrlIngedrukt();
+  if (!knijp && Math.abs(e.deltaX || 0) > Math.abs(e.deltaY || 0)) return false;
   return wielZoomt({
     ctrl: !!(e.ctrlKey || e.metaKey),
     ctrlIngedrukt: ctrlIngedrukt(),

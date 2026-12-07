@@ -286,6 +286,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-zichtkader-browser.mjs
 
+      - name: Test round 35 (ribbon, properties panel, status bar) (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-round35-browser.mjs
+
       - name: Text highlight blending regression
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-highlight-blending-browser.mjs

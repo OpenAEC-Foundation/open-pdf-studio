@@ -7,6 +7,7 @@
 
 import { getStyleMapping } from './stijl-mapping.js';
 import { randkleurVoorVoorkeur } from '../annotations/fill-utils.js';
+import { effectiveBlendMode, isBlendMode } from '../annotations/blend-modes.js';
 
 /**
  * Write the style of `annotation` into `prefs` (the per-type keys from
@@ -33,6 +34,11 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
   if (m.width) prefs[p + m.width] = annotation.lineWidth ?? prefs[p + m.width];
   if (m.borderStyle && annotation.borderStyle) prefs[p + m.borderStyle] = annotation.borderStyle;
   if (m.opacity && annotation.opacity !== undefined) prefs[p + m.opacity] = Math.round(annotation.opacity * 100);
+  // Mengmodus (#1379): bewaard naast de dekking.
+  if (m.blendMode) {
+    const modus = effectiveBlendMode(annotation);
+    if (isBlendMode(modus)) prefs[p + m.blendMode] = modus;
+  }
   // Eigen vul-dekking (#685); zonder eigen waarde volgt de vulling de dekking.
   if (m.fillOpacity) {
     if (typeof annotation.fillOpacity === 'number') prefs[p + m.fillOpacity] = Math.round(annotation.fillOpacity * 100);

@@ -65,14 +65,26 @@ export default function HatchPatternSection() {
   // Button ref + computed dropdown position (Portal needs absolute viewport
   // coords because it's rendered outside the panel's overflow:hidden context).
   let buttonRef = null;
-  const [dropdownPos, setDropdownPos] = createSignal({ top: 0, right: 0 });
+  const [dropdownPos, setDropdownPos] = createSignal({ top: 0, right: 0, maxHeight: 420 });
 
   // Recompute Portal position whenever the dropdown opens AND on scroll/resize
   // (so it tracks the button if the user scrolls the property panel).
   function updateDropdownPos() {
     if (!buttonRef) return;
     const r = buttonRef.getBoundingClientRect();
-    setDropdownPos({ top: r.bottom, right: window.innerWidth - r.right });
+    // Past de lijst niet onder het veld, dan opent hij naar boven (als daar meer
+    // ruimte is); de hoogte volgt altijd de ruimte aan die kant (#1378).
+    const MARGE = 8;
+    const MAX = 420;
+    const onder = window.innerHeight - r.bottom - MARGE;
+    const boven = r.top - MARGE;
+    const naarBoven = onder < MAX && boven > onder;
+    const ruimte = Math.max(80, Math.min(MAX, naarBoven ? boven : onder));
+    setDropdownPos({
+      right: window.innerWidth - r.right,
+      maxHeight: ruimte,
+      ...(naarBoven ? { bottom: window.innerHeight - r.top } : { top: r.bottom }),
+    });
   }
   createEffect(() => {
     if (pickerOpen()) {
@@ -145,7 +157,8 @@ export default function HatchPatternSection() {
                 border: '1px solid var(--theme-border, #7a7a7a)',
                 'border-radius': '0',
                 cursor: isLocked() ? 'default' : 'pointer',
-                font: 'inherit',
+                'font-family': 'inherit',
+                'font-size': '11px',
               }}
             >
               <Show when={annotProps.hatchPattern && annotProps.hatchPattern !== 'none' && annotProps.hatchPattern !== 'mixed'}>
@@ -171,10 +184,12 @@ export default function HatchPatternSection() {
                   class="hatch-pattern-portal-dropdown"
                   style={{
                     position: 'fixed',
-                    top: `${dropdownPos().top}px`,
+                    ...(dropdownPos().bottom != null
+                      ? { bottom: `${dropdownPos().bottom}px` }
+                      : { top: `${dropdownPos().top}px` }),
                     right: `${dropdownPos().right}px`,
                     width: '320px',
-                    'max-height': '420px',
+                    'max-height': `${dropdownPos().maxHeight}px`,
                     'overflow-y': 'auto',
                     background: 'var(--theme-surface, #fff)',
                     color: 'var(--theme-text, #333)',
