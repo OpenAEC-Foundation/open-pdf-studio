@@ -63,6 +63,12 @@ export default function PosterOverview(props) {
           onClick={() => choose(tile)} onKeyDown={e => {
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(tile); }
           }}><title>{props.tileLabel(tile)}</title></rect>}</For>
+        {/* Het volgnummer van elk vel (#1409), zoals het uit de printer komt. */}
+        <For each={g().tiles}>{tile => <text class="poster-grid-number" aria-hidden="true"
+          classList={{ selected: tile.number === props.selected }}
+          x={tile.x + tile.width / 2} y={tile.y + tile.height / 2}
+          font-size={Math.min(tile.width, tile.height) * 0.4}
+          text-anchor="middle" dominant-baseline="central">{tile.number}</text>}</For>
       </svg>
     </div>
     <Show when={g().overlaps.length}><div class="poster-overlap-legend">{props.overlapLabel}</div></Show>

@@ -40,6 +40,9 @@ test('alle gekozen instellingen komen terug', () => {
     posterCutMarks: false,
     posterLabels: false,
     posterOnlyLarge: false,
+    posterFit: 'sheets',
+    posterFitCols: 3,
+    posterFitRows: 4,
     flyerCount: '8',
     flyerCutMarks: false,
     bookletSheets: 4,
@@ -267,4 +270,13 @@ test('duplex choices round-trip; old and invalid preferences preserve the printe
   for (const duplex of [undefined,null,'both','long-edge -o copies=100',2]) {
     assert.equal(herstelPrintInstellingen({duplex}).duplex,'printer');
   }
+});
+
+test('verdelen over vellen (#1409): schaal of passend op N x M vellen, rommel valt terug', () => {
+  const s = herstelPrintInstellingen({ posterFit: 'sheets', posterFitCols: 4, posterFitRows: '3' });
+  assert.deepEqual([s.posterFit, s.posterFitCols, s.posterFitRows], ['sheets', 4, 3]);
+  const r = herstelPrintInstellingen({ posterFit: 'groot', posterFitCols: 0, posterFitRows: 99 });
+  assert.deepEqual([r.posterFit, r.posterFitCols, r.posterFitRows], ['scale', 1, 10]);
+  const leeg = herstelPrintInstellingen({ posterFitCols: 'x' });
+  assert.equal(leeg.posterFitCols, 2);
 });
