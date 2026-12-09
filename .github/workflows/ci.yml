@@ -282,9 +282,21 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-status-scale-browser.mjs
 
+      - name: Test the view frame on the page thumbnails (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-zichtkader-browser.mjs
+
+      - name: Test round 35 (ribbon, properties panel, status bar) (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-round35-browser.mjs
+
       - name: Text highlight blending regression
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-highlight-blending-browser.mjs
+
+      - name: Test text highlight mode on running text (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-text-highlight-prose-browser.mjs
 
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -303,6 +315,10 @@ jobs:
       - name: Test print dialog size, Pages field and one-off settings (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-print-dialog-browser.mjs
+
+      - name: Test tiling a page across sheets in the print dialog (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-print-tiles-browser.mjs
 
       - name: Test reverse font substitutions and save roundtrip (Linux)
         if: matrix.platform == 'ubuntu-22.04'

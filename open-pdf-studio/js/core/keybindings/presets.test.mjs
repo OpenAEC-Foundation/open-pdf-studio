@@ -65,6 +65,31 @@ test('every preset is a valid shortcuts file and survives Export and Import unch
   }
 });
 
+test('the markup-style preset binds arrange, lock, group and hyperlink keys without taking a default', () => {
+  const r = registry();
+  const voor = new Map();
+  for (const c of r.commands()) for (const k of r.bindingsOf(c.id)) voor.set(k, c.id);
+  r.setOverrides(presetOverrides(preset));
+  const verwacht = {
+    'Ctrl+J': 'ribbon:#arr-bring-forward',
+    'Ctrl+Shift+J': 'ribbon:#arr-bring-front',
+    'Ctrl+[': 'ribbon:#arr-send-backward',
+    'Ctrl+Shift+[': 'ribbon:#arr-send-back',
+    'Ctrl+Shift+L': 'edit.toggleLock',
+    'Ctrl+Alt+H': 'ribbon:#arr-flip-h',
+    'Ctrl+Alt+V': 'ribbon:#arr-flip-v',
+    'Shift+H': 'ribbon:#tool-link',
+    'Ctrl+G': 'ribbon:#dr-coll-create',
+    'Ctrl+Shift+G': 'ribbon:#dr-coll-explode',
+  };
+  for (const [combo, id] of Object.entries(verwacht)) {
+    assert.equal(r.ownerOf(combo), id, combo);
+    assert.ok(!voor.has(combo), `${combo} was a default of ${voor.get(combo)}`);
+  }
+  assert.ok(CORE_COMMANDS.find((c) => c.id === 'edit.toggleLock'));
+  assert.deepEqual(CORE_COMMANDS.find((c) => c.id === 'edit.toggleLock').defaults || [], []);
+});
+
 test('Reset all after the preset restores the displaced defaults', () => {
   const r = registry();
   r.setOverrides(presetOverrides(preset));

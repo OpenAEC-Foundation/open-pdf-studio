@@ -63,6 +63,31 @@ export function aaneengeslotenReeksen(geraakt) {
   return uit;
 }
 
+/**
+ * Staan de vakken (schermpixels, in volgorde van de tekstlaag) in gewone
+ * leesvolgorde? Elk volgend vak ligt dan verder op dezelfde regel, of op de
+ * regel eronder. Lopende tekst is zo; op een tekening springt de selectie
+ * van de browser naar labels elders op het blad en dan is het niet zo.
+ * @param {{left:number,top:number,right:number,bottom:number}[]} vakken
+ */
+export function inLeesvolgorde(vakken) {
+  for (let i = 1; i < vakken.length; i++) {
+    const a = vakken[i - 1], b = vakken[i];
+    const h = Math.max(1, Math.min(a.bottom - a.top, b.bottom - b.top));
+    const ma = (a.top + a.bottom) / 2, mb = (b.top + b.bottom) / 2;
+    const zelfdeRegel = Math.abs(mb - ma) < h * 0.6;
+    if (zelfdeRegel) {
+      // Verder naar rechts, zonder groot gat (een ander label op dezelfde hoogte).
+      if (b.left < a.left - h * 0.5 || b.left - a.right > h * 10) return false;
+      continue;
+    }
+    // De volgende regel: eronder, hooguit een alinea-afstand, terug naar links.
+    const omlaag = b.top - a.bottom;
+    if (mb <= ma || omlaag > h * 1.5 || b.left > a.right + h * 10) return false;
+  }
+  return true;
+}
+
 const wit = (c) => /\s/.test(c);
 
 /**

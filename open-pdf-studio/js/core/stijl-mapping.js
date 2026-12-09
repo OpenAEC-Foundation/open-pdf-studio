@@ -20,48 +20,48 @@ export function getStyleMapping(type) {
   const hasHatch = ['box', 'circle', 'polygon', 'cloud'].includes(type);
   switch (type) {
     case 'draw':
-      return { prefix: 'draw', stroke: 'StrokeColor', width: 'LineWidth', opacity: 'Opacity', ink: true };
+      return { prefix: 'draw', stroke: 'StrokeColor', width: 'LineWidth', opacity: 'Opacity', blendMode: 'BlendMode', ink: true };
     case 'highlight':
-      return { prefix: 'highlight', color: 'Color', opacity: 'Opacity' };
+      return { prefix: 'highlight', color: 'Color', opacity: 'Opacity', blendMode: 'BlendMode' };
     case 'line':
-      return { prefix: 'line', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity' };
+      return { prefix: 'line', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode' };
     case 'arrow':
-      return { prefix: 'arrow', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize' };
+      return { prefix: 'arrow', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize' };
     // fillOpacity: de eigen dekking van de vulling (#685); zonder voorkeur
     // volgt de vulling de dekking.
     case 'box':
-      return { prefix: 'rect', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', fillOpacity: 'FillOpacity', hatch: hasHatch };
+      return { prefix: 'rect', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', hatch: hasHatch };
     case 'circle':
-      return { prefix: 'circle', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', fillOpacity: 'FillOpacity', hatch: hasHatch };
+      return { prefix: 'circle', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', hatch: hasHatch };
     // fontFamily: het gekozen lettertype gaat mee in de standaardstijl (#765).
     case 'textbox':
-      return { prefix: 'textbox', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', fontSize: 'FontSize', fontFamily: 'FontFamily', textColor: 'TextColor', ...TEKSTSTIJL };
+      return { prefix: 'textbox', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fontSize: 'FontSize', fontFamily: 'FontFamily', textColor: 'TextColor', ...TEKSTSTIJL };
     case 'callout':
-      return { prefix: 'callout', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', fontSize: 'FontSize', fontFamily: 'FontFamily', textColor: 'TextColor', ...TEKSTSTIJL };
+      return { prefix: 'callout', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fontSize: 'FontSize', fontFamily: 'FontFamily', textColor: 'TextColor', ...TEKSTSTIJL };
     case 'polygon':
-      return { prefix: 'polygon', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', fillOpacity: 'FillOpacity', hatch: hasHatch };
+      return { prefix: 'polygon', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', hatch: hasHatch };
     case 'cloud':
-      return { prefix: 'cloud', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', fillOpacity: 'FillOpacity', hatch: hasHatch };
+      return { prefix: 'cloud', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', hatch: hasHatch };
     case 'comment':
       return { prefix: 'comment', color: 'Color', icon: 'Icon' };
     case 'polyline':
-      return { prefix: 'polyline', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity' };
+      return { prefix: 'polyline', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode' };
     case 'filledArea':
       // Keys match what filled-area-tool.js reads at draw time
       // (filledAreaStrokeColor, filledAreaHatchPattern, …).
-      return { prefix: 'filledArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', hatch: true };
+      return { prefix: 'filledArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', hatch: true };
     case 'redaction':
       return { prefix: 'redaction', overlayColor: 'OverlayColor' };
     case 'measureDistance':
-      return { prefix: 'measureDist', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', fontSize: 'FontSize', dimension: true };
+      return { prefix: 'measureDist', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', fontSize: 'FontSize', dimension: true };
     // noDimScale: schaal en eenheid van een meetvlak zijn geen stijl. Een
     // nieuw vlak rekent met de schaal van het document; een eigen schaal
     // hoort bij dat ene vlak en mag niet via de standaardstijl naar een
     // ander vlak (#536).
     case 'measureArea':
-      return { prefix: 'measureArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', dimension: true, noDimScale: true, edgeLengths: 'ShowEdgeLengths', areaUnit: 'DisplayUnit' };
+      return { prefix: 'measureArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', dimension: true, noDimScale: true, edgeLengths: 'ShowEdgeLengths', areaUnit: 'DisplayUnit' };
     case 'measurePerimeter':
-      return { prefix: 'measurePerim', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', dimension: true };
+      return { prefix: 'measurePerim', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', dimension: true };
     default:
       return null;
   }

@@ -3088,6 +3088,12 @@
 .poster-grid-tile { fill: transparent; stroke: #555; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; cursor: default; }
 .poster-grid-tile.selected { stroke: #0078d4; stroke-width: 2; fill: rgba(0,120,215,0.08); }
 .poster-grid-tile:focus { outline: none; stroke: #000; stroke-width: 3; }
+.poster-grid-number { fill: rgba(0,0,0,0.45); font-family: var(--ui-font); font-weight: 600; pointer-events: none; user-select: none; }
+.poster-grid-number.selected { fill: #0078d4; }
+.print-tile-fit-scale { margin-left: 4px; white-space: nowrap; }
+.print-tile-scale-row { gap: 4px; }
+.print-tile-scale-row .print-tile-fit-select { flex: 0 1 auto; min-width: 0; width: auto; max-width: 170px; }
+.print-tile-scale-row .print-tile-count { width: 36px; }
 .poster-overlap { fill: rgba(0,120,215,0.18); pointer-events: none; }
 .poster-overlap-legend { margin: 4px 0 0; }
 .poster-overlap-legend::before { content: ''; display: inline-block; width: 10px; height: 10px; background: rgba(0,120,215,0.3); margin-inline-end: 4px; }

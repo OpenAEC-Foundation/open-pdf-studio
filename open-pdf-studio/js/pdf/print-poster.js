@@ -47,6 +47,9 @@ export const POSTER_STANDAARD = Object.freeze({
   labels: true,
   alleenGroot: true,
   randAfsnijden: true,
+  // "Passend op N × M vellen" (#1409): de stand van de vellen waarin de
+  // pagina binnen dit raster blijft gaat voor; null = de minste vellen.
+  raster: null,
 });
 
 /** Strook binnen het bedrukbare gebied voor snijtekens en labels (mm). */
@@ -112,6 +115,9 @@ export function posterOpties(o = {}) {
     labels: b(o.labels, POSTER_STANDAARD.labels),
     alleenGroot: b(o.alleenGroot, POSTER_STANDAARD.alleenGroot),
     randAfsnijden: b(o.randAfsnijden, POSTER_STANDAARD.randAfsnijden),
+    raster: o.raster && typeof o.raster === 'object'
+      ? { kolommen: geldigAantalVellen(o.raster.kolommen, 1), rijen: geldigAantalVellen(o.raster.rijen, 1) }
+      : null,
   };
 }
 
@@ -380,8 +386,12 @@ export function posterIndeling({ papier, orientatie = 'auto', pagina, opties }) 
   const standen = orientatie === 'portrait' || orientatie === 'landscape'
     ? [orientatie]
     : (paginaMm.breedte > paginaMm.hoogte ? ['landscape', 'portrait'] : ['portrait', 'landscape']);
-  const r = standen
-    .map((or) => rasterVoorStand(vel, or, paginaMm, o))
+  const kandidaten = standen.map((or) => rasterVoorStand(vel, or, paginaMm, o));
+  // Met een gevraagd raster (#1409) eerst de standen die erbinnen blijven.
+  const binnen = o.raster
+    ? kandidaten.filter((k) => k.x.aantal <= o.raster.kolommen && k.y.aantal <= o.raster.rijen)
+    : [];
+  const r = (binnen.length ? binnen : kandidaten)
     .reduce((beste, kandidaat) => (kandidaat.aantal < beste.aantal ? kandidaat : beste));
 
   const vellen = [];
@@ -429,6 +439,56 @@ export function posterRandAfsnijding(indelingen) {
     if (tegel) max = Math.max(max, tegel.x, tegel.y);
   }
   return max;
+}
+
+/** Grenzen van "passend op N × M vellen" (#1409), per richting. */
+export const VELLEN_MIN = 1;
+export const VELLEN_MAX = 10;
+
+/** Een aantal vellen per richting begrensd op 1..10, heel; onzin → `terugval`. */
+export function geldigAantalVellen(v, terugval = 2) {
+  const n = getal(v);
+  if (!Number.isFinite(n)) return terugval;
+  return Math.min(VELLEN_MAX, Math.max(VELLEN_MIN, Math.round(n)));
+}
+
+/**
+ * De tegelschaal voor "passend op `kolommen` × `rijen` vellen" (#1409): de
+ * grootste hele procent (10..400) waarbij elke pagina in hooguit `kolommen`
+ * vellen breed en `rijen` vellen hoog komt. Dezelfde regel als de afdruk
+ * (posterIndeling), dus het voorbeeld en de printer tellen gelijk. Past het
+ * zelfs op 10 % niet, dan 10. null zonder bruikbare pagina.
+ *
+ * @param {{ papier: object|null, orientatie?: string,
+ *           paginas: {breedtePt:number, hoogtePt:number}[],
+ *           kolommen: number, rijen: number, opties?: object }} p
+ * @returns {number|null}
+ */
+export function posterSchaalVoorVellen({ papier, orientatie = 'auto', paginas, kolommen, rijen, opties }) {
+  const k = geldigAantalVellen(kolommen, 1);
+  const r = geldigAantalVellen(rijen, 1);
+  const uniek = new Map();
+  for (const p of paginas || []) {
+    if (p && geldig(p.breedtePt) && geldig(p.hoogtePt)) uniek.set(`${p.breedtePt.toFixed(2)}x${p.hoogtePt.toFixed(2)}`, p);
+  }
+  if (!uniek.size) return null;
+  const lijst = [...uniek.values()];
+  const past = (schaal) => lijst.every((pagina) => {
+    const i = posterIndeling({ papier, orientatie, pagina, opties: { ...opties, schaal, raster: { kolommen: k, rijen: r } } });
+    return !i || (i.kolommen <= k && i.rijen <= r);
+  });
+  // Het aantal tegels groeit met de schaal: de grootste schaal die past
+  // ligt tussen MIN en MAX; halveren, daarna een stap terug zolang de
+  // automatische stand van het vel de rij net anders legt.
+  let laag = POSTER_SCHAAL_MIN;
+  let hoog = POSTER_SCHAAL_MAX;
+  if (!past(laag)) return POSTER_SCHAAL_MIN;
+  while (laag < hoog) {
+    const midden = Math.ceil((laag + hoog) / 2);
+    if (past(midden)) laag = midden;
+    else hoog = midden - 1;
+  }
+  return laag;
 }
 
 /** Hoeveel vellen de afdruk wordt. */

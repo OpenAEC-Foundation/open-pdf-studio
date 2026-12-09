@@ -20,6 +20,7 @@ import { PDFName, PDFString } from 'pdf-lib';
 import { hexToColorArray } from '../../utils/colors.js';
 import { buildBorderStyle, computeAnnotFlags } from './utils.js';
 import { pdfTextString } from './pdf-text.js';
+import { maatKopNaarLE, maatKoppenSleutel } from '../lijnkoppen.js';
 import { schrijfPlattegrondMeta } from './plattegrond-meta.js';
 import { buildMeasureDistanceAP, buildInlineMaatAP } from './appearance-vectors.js';
 import { attachVectorAP } from './vector-ap.js';
@@ -63,21 +64,7 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
   const overgenomen = heeftOvergenomenOpmaak(ann);
   const inline = ann.dimTextPosition === 'inline';
   const draaiing = (Number(paginaRotatie) || 0) * Math.PI / 180;
-  const mapDimHead = (h) => {
-    switch (h) {
-      case 'open': return 'OpenArrow';
-      case 'closed': return 'ClosedArrow';
-      case 'diamond': return 'Diamond';
-      case 'circle': return 'Circle';
-      case 'openCircle': return 'Circle';
-      case 'square': return 'Square';
-      case 'slash': return 'Slash';
-      case 'butt': return 'Butt';
-      case 'openReversed': return 'ROpenArrow';
-      case 'closedReversed': return 'RClosedArrow';
-      default: return 'Circle';
-    }
-  };
+  const mapDimHead = maatKopNaarLE;
   // Save as Line annotation with Measure dictionary
   // Data model: startX/Y = dimension line, leaderX/Y = base object points
   const mdx1 = convertX(ann.startX);
@@ -141,6 +128,9 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
   };
 
   // Save custom properties for exact round-trip
+  // De exacte koppen (none, gevulde punt) die /LE niet kan zeggen (#1413).
+  const koppenSleutel = maatKoppenSleutel(ann.startHead, ann.endHead);
+  if (koppenSleutel) mdDict.OPS_LineHeads = pdfTextString(koppenSleutel);
   if (ann.headSize && ann.headSize !== 12) mdDict.OPS_HeadSize = ann.headSize;
   if (ann.measurePrecision != null && ann.measurePrecision !== 2) mdDict.OPS_Precision = ann.measurePrecision;
   // Uitdrukkelijk decimaal (measureFraction 0, core/maat-opmaak.js): een

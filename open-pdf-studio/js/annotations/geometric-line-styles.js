@@ -81,16 +81,17 @@ export function geometricLinePaths(annotation, lineWidth = annotation.lineWidth 
     // Eén doorlopende isolatielus: brede afgeronde lobben wisselen van kant,
     // met teruglopende verbindingsbogen (geen losse, afgeschuinde ellipsen).
     // De referentie in #1284 heeft een steek van 0,4 maal de strookbreedte.
-    const usable = length - 2 * half;
-    if (usable <= 0) {
+    // Het patroon loopt over de hele lengte (0..length) en de steek rekt mee
+    // tot een heel aantal slagen, zodat de lus tot in de eindpunten reikt (#1397).
+    if (length <= 0) {
       along(0, length);
     } else {
-      const turns = Math.min(1000, Math.max(1, Math.floor(usable / (3.2 * u) + 1e-9)));
-      const pitch = usable / turns;
+      const turns = Math.min(1000, Math.max(1, Math.floor(length / (3.2 * u) + 1e-9)));
+      const pitch = length / turns;
       const p = [];
       for (let j = 0; j <= turns * 64; j++) {
         const phase = (j % 64) * 2 * Math.PI / 64;
-        const d = half + j * pitch / 64 + 1.2 * u * Math.sin(2 * phase);
+        const d = j * pitch / 64 + 1.2 * u * Math.sin(2 * phase);
         p.push(at(d, -half * Math.cos(phase)));
       }
       add(p);
