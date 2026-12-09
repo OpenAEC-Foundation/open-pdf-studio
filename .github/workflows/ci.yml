@@ -298,6 +298,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-text-highlight-prose-browser.mjs
 
+      - name: Test mirroring an arc (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-arc-mirror-browser.mjs
+
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bidi-currency-browser.mjs

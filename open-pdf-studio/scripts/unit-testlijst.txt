@@ -1053,3 +1053,4 @@ js/pdf/weergave-geschiedenis.test.mjs
 js/annotations/spline-krommen.test.mjs
 js/annotations/hoekgrepen-verhouding.test.mjs
 js/core/standaardstijl-mengmodus.test.mjs
+js/annotations/boog-spiegelen.test.mjs
