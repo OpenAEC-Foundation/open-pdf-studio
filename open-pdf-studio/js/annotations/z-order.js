@@ -12,6 +12,7 @@ import { showProperties, showMultiSelectionProperties } from '../ui/panels/prope
 import { isPointPolygon, rotatePointPolygon, flipPointPolygon } from './polygon-transform.js';
 import { isBewerkbareVeelhoek, spiegelVeelhoek, pasVeelhoekToe } from './veelhoek-punten.js';
 import { hasCurves, rotateCurves, transformCurves } from './curve-path.js';
+import { isBoog, spiegelBoog } from './boog-spiegelen.js';
 
 function normalizeTargets(annotationOrAnnotations, doc) {
   const requested = Array.isArray(annotationOrAnnotations)
@@ -182,6 +183,8 @@ export function flipHorizontal(annotation) {
     annotation.points = annotation.points.map(p => ({ x: 2 * cx - p.x, y: p.y }));
     if (hasCurves(annotation.curves)) annotation.curves = transformCurves(annotation.curves, -1, 0, 0, 1);
     updatePolylineBounds(annotation);
+  } else if (isBoog(annotation)) {
+    Object.assign(annotation, spiegelBoog(annotation, 'x'));
   } else if (isPointPolygon(annotation)) {
     flipPointPolygon(annotation, 'x');
   } else if (isBewerkbareVeelhoek(annotation)) {
@@ -209,6 +212,8 @@ export function flipVertical(annotation) {
     annotation.points = annotation.points.map(p => ({ x: p.x, y: 2 * cy - p.y }));
     if (hasCurves(annotation.curves)) annotation.curves = transformCurves(annotation.curves, 1, 0, 0, -1);
     updatePolylineBounds(annotation);
+  } else if (isBoog(annotation)) {
+    Object.assign(annotation, spiegelBoog(annotation, 'y'));
   } else if (isPointPolygon(annotation)) {
     flipPointPolygon(annotation, 'y');
   } else if (isBewerkbareVeelhoek(annotation)) {
