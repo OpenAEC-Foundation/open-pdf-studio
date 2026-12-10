@@ -1,6 +1,7 @@
 [package]
 name = "opds-updater-native-tests"
-version = "0.0.0"
+# No version: this crate is never released, so it stays out of the version
+# fields that bump-version.js keeps in step (scripts/versievelden.test.mjs).
 edition = "2021"
 publish = false
 
