@@ -1,0 +1,11 @@
+[package]
+name = "opds-updater-native-tests"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+base64 = "0.22"
+serde_json = "1"
