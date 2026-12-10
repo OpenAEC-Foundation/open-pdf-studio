@@ -1054,3 +1054,4 @@ js/annotations/spline-krommen.test.mjs
 js/annotations/hoekgrepen-verhouding.test.mjs
 js/core/standaardstijl-mengmodus.test.mjs
 js/annotations/boog-spiegelen.test.mjs
+js/ui/chrome/update-sleutel.test.mjs

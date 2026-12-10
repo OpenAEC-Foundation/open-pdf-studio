@@ -4,12 +4,13 @@
  */
 
 import { invoke, isTauri } from '../../core/platform.js';
-import { check } from '@tauri-apps/plugin-updater';
+import { Update } from '@tauri-apps/plugin-updater';
 import { openDialog } from '../../bridge.js';
-import { leesOpslag } from '../../core/opslag.js';
+import { leesOpslag, schrijfOpslag } from '../../core/opslag.js';
 import { magMelden } from '../../core/beheerd.js';
 import { isDraagbaar, RELEASES_URL, zipNaam } from '../../core/draagbaar.js';
 import { updateRoute } from './update-route.js';
+import { isOnbekendeSleutel, versieUitFout, meldOnbekendeSleutel } from './update-sleutel.js';
 
 let checking = false;
 
@@ -38,7 +39,7 @@ export async function checkForUpdates(silent = true) {
 
     const draagbaar = await isDraagbaar();
     const route = updateRoute({ draagbaar });
-    const update = await check();
+    const update = await controleerVertrouwd();
 
     if (update && route === 'draagbaar') {
       // Draagbaar (#881): de updater zou een installer starten. Alleen melden
@@ -57,9 +58,45 @@ export async function checkForUpdates(silent = true) {
     }
   } catch (e) {
     console.warn('Update check failed:', e);
-    if (!silent) showUpdateError(e);
+    if (isOnbekendeSleutel(e)) await showUnknownKeyMessage(e, silent);
+    else if (!silent) showUpdateError(e);
   } finally {
     checking = false;
+  }
+}
+
+/**
+ * The update check that accepts either of the trusted updater keys (see
+ * src-tauri/src/updater_controle.rs). The backend returns the update bound to
+ * the key that signed it; the plugin's own Update object then downloads,
+ * verifies and installs it as before.
+ */
+async function controleerVertrouwd() {
+  const gegevens = await invoke('check_update_trusted');
+  return gegevens ? new Update(gegevens) : null;
+}
+
+/**
+ * The newest version is signed with a key this version does not know, so it
+ * cannot update itself. Say so, also after a silent check (once per version),
+ * and offer the download page.
+ */
+async function showUnknownKeyMessage(error, silent) {
+  const versie = versieUitFout(error);
+  const sleutel = 'openpdfstudio-unknown-key-version';
+  if (!meldOnbekendeSleutel({ silent, versie, alGemeld: leesOpslag(sleutel) })) return;
+  if (versie) schrijfOpslag(sleutel, versie);
+  const ask = window.__TAURI__?.dialog?.ask;
+  if (!ask) return;
+  const open = await ask(
+    `A newer version${versie ? ` (${versie})` : ''} is available, but this version cannot install it by itself: `
+    + 'the update is signed with a key this version does not know.\n\n'
+    + 'Download the installer from the releases page to update. Open that page now?',
+    { title: 'Update', kind: 'warning' }
+  );
+  if (open) {
+    const { openExtern } = await import('../../core/extern-openen.js');
+    await openExtern(RELEASES_URL);
   }
 }
 

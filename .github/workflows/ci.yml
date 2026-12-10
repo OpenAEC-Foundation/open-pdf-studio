@@ -400,6 +400,11 @@ jobs:
         if: matrix.platform == 'windows-latest'
         run: npm run tauri build -- --no-bundle
 
+      - name: Test the choice of the trusted updater key
+        if: matrix.platform == 'ubuntu-22.04'
+        working-directory: .
+        run: cargo test --locked --manifest-path open-pdf-studio/scripts/updater-native-tests/Cargo.toml
+
       - name: Test Windows duplex buffer handling (no print jobs)
         if: matrix.platform == 'windows-latest'
         working-directory: .
