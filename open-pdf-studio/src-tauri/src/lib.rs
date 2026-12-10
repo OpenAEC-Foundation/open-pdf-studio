@@ -3607,6 +3607,10 @@ pub fn run(opts: StartupOpts) {
     // een start die net te vroeg kijkt als eigen app verder.
     #[cfg(target_os = "windows")]
     if !instantie::slaat_single_instance_over(&args, std::env::var("OPDS_DETACHED").ok().as_deref()) {
+        // Eerst het startslot: gelijktijdige starts gaan een voor een verder
+        // (zie instantie::neem_startslot). Het komt vrij in setup, zodra het
+        // hoofdvenster bestaat.
+        instantie::neem_startslot(&context.config().identifier);
         instantie::wacht_op_hoofdinstantie(&context.config().identifier);
     }
 
@@ -3628,7 +3632,14 @@ pub fn run(opts: StartupOpts) {
         .setup(move |app| {
             // First: the main window, with its new-window handler (#1331).
             #[cfg(desktop)]
-            hoofdvenster::maak(app.handle())?;
+            let gemaakt = hoofdvenster::maak(app.handle());
+            // Het ontvangstvenster van de single-instance-plugin en het
+            // hoofdvenster bestaan nu: de volgende gelijktijdige start mag
+            // verder en geeft haar bestanden aan deze instantie.
+            #[cfg(target_os = "windows")]
+            instantie::geef_startslot_vrij();
+            #[cfg(desktop)]
+            gemaakt?;
 
             // Set before any detached process is launched: children inherit the
             // private loopback endpoint. No document data is put in the environment.
