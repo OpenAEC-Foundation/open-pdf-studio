@@ -334,6 +334,9 @@ jobs:
       - name: Test What's New list, paging and monthly statistic (Linux)
         run: node scripts/test-whats-new-browser.mjs
 
+      - name: Test the running numbers in What's New (Linux)
+        run: node scripts/test-whats-new-numbers-browser.mjs
+
       - name: Test Windows user updater configuration
         run: node --test scripts/windows-user-update.test.mjs
 

@@ -5382,6 +5382,13 @@
   font-size: 10px;
   font-weight: 600;
 }
+.whats-new-dialog .wn-nr {
+  color: var(--theme-text-secondary, #888);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 2px;
+  user-select: none;
+}
 .whats-new-dialog .wn-release-pending {
   color: var(--theme-text-secondary, #888);
   font-size: 11px;

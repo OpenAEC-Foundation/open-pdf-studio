@@ -213,10 +213,30 @@ function itemKey(text) {
  * @returns {{items: Array<{key:string, kind:('fix'|'added'|'other'|null)}>, total:number, fixes:number, added:number, split:boolean}}
  */
 export function countNotes(bodyMarkdown) {
-  const text = notesVoorTaal(parseBilingualBody(bodyMarkdown), 'en')
+  const items = scanNotes(notesVoorTaal(parseBilingualBody(bodyMarkdown), 'en'))
+    .map(({ key, kind }) => ({ key, kind }));
+  const fixes = items.filter((it) => it.kind === 'fix').length;
+  const other = items.some((it) => it.kind === 'other');
+  const allKnown = items.every((it) => it.kind !== null);
+  const split = items.length > 0 && !other && (allKnown || fixes > 0);
+  return { items, total: items.length, fixes, added: split ? items.length - fixes : 0, split };
+}
+
+/**
+ * The items of notes in one language, each with the line it starts on and
+ * the column where its own text begins. Code blocks and comments are blanked,
+ * not removed, so `line` counts in the text as given (a line end may be
+ * "\r\n"). See countNotes for what counts as an item.
+ *
+ * @param {string} notes
+ * @returns {Array<{key:string, kind:('fix'|'added'|'other'|null), line:number, at:number}>}
+ */
+export function scanNotes(notes) {
+  const blank = (m) => m.replace(/[^\n]/g, '');
+  const text = String(notes || '')
     .replace(/\r/g, '')
-    .replace(/```[\s\S]*?```/g, '')
-    .replace(/<!--[\s\S]*?-->/g, '');
+    .replace(/```[\s\S]*?```/g, blank)
+    .replace(/<!--[\s\S]*?-->/g, blank);
   const lines = text.split('\n');
   const stack = []; // open sections: { level, skipped, kind }
   const items = [];
@@ -253,14 +273,9 @@ export function countNotes(bodyMarkdown) {
     if (!found || section?.skipped) continue;
     const key = itemKey(found[1]);
     if (!key) continue;
-    items.push({ key, kind: section?.kind || null });
+    items.push({ key, kind: section?.kind || null, line: i, at: line.length - found[1].length });
   }
-
-  const fixes = items.filter((it) => it.kind === 'fix').length;
-  const other = items.some((it) => it.kind === 'other');
-  const allKnown = items.every((it) => it.kind !== null);
-  const split = items.length > 0 && !other && (allKnown || fixes > 0);
-  return { items, total: items.length, fixes, added: split ? items.length - fixes : 0, split };
+  return items;
 }
 
 /**
