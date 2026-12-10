@@ -10,7 +10,7 @@
 # (src-tauri/src/account.rs).
 [package]
 name = "openaec-account"
-version = "2026.49.4"
+version = "2026.50.1"
 edition = "2021"
 description = "Sign in with the OpenAEC account: OIDC with PKCE in the system browser, tokens in the credential store of the operating system, shared by every OpenAEC tool"
 license = "LGPL-3.0-only"
