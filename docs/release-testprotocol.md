@@ -140,3 +140,11 @@ uitzoomen, moduswissel enkel↔doorlopend, annotaties op de juiste plek.
   op een rustige machine.
 - Sommige bestanden rastert de render-engine bewust wit (ook in de
   onafhankelijke referentie); die horen niet in de inkt-poortlijst.
+
+## Nummering van verbeteringen in "What's New"
+
+Elke verbetering in de release-notes krijgt in het venster een doorlopend nummer (`js/help/release-nummers.js`). De nummers van alle uitgebrachte versies staan vast in `js/help/release-nummers.generated.json`.
+
+Bij elke versiebump: `node scripts/genereer-release-nummers.mjs` draaien in `open-pdf-studio/` en het bijgewerkte bestand meecommitten. Wordt dat overgeslagen, dan telt de app de nieuwere versies zelf door vanaf de tabel; dat blijft kloppen zolang de eerste pagina met releases (30 stuks) tot aan de tabel reikt.
+
+Release-notes van een uitgebrachte versie achteraf wijzigen kan, maar verandert het aantal punten, dan toont die versie geen nummers meer tot de tabel opnieuw is gemaakt; de nummers van latere versies kunnen dan verschuiven.
