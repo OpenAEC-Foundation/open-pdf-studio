@@ -1,0 +1,12 @@
+[package]
+name = "opds-updater-native-tests"
+# No version: this crate is never released, so it stays out of the version
+# fields that bump-version.js keeps in step (scripts/versievelden.test.mjs).
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+base64 = "0.22"
+serde_json = "1"

@@ -334,6 +334,9 @@ jobs:
       - name: Test What's New list, paging and monthly statistic (Linux)
         run: node scripts/test-whats-new-browser.mjs
 
+      - name: Test the running numbers in What's New (Linux)
+        run: node scripts/test-whats-new-numbers-browser.mjs
+
       - name: Test Windows user updater configuration
         run: node --test scripts/windows-user-update.test.mjs
 
@@ -399,6 +402,11 @@ jobs:
       - name: Build Tauri app
         if: matrix.platform == 'windows-latest'
         run: npm run tauri build -- --no-bundle
+
+      - name: Test the choice of the trusted updater key
+        if: matrix.platform == 'ubuntu-22.04'
+        working-directory: .
+        run: cargo test --locked --manifest-path open-pdf-studio/scripts/updater-native-tests/Cargo.toml
 
       - name: Test Windows duplex buffer handling (no print jobs)
         if: matrix.platform == 'windows-latest'

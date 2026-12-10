@@ -5,6 +5,10 @@
 
 // The OpenAEC account by the standard of every OpenAEC tool (openaec-account).
 mod account;
+#[allow(dead_code)]
+mod updater_sleutels;
+#[cfg(desktop)]
+mod updater_controle;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod verkenner_pad;
 mod systeem_lettertypen;
@@ -3863,6 +3867,8 @@ pub fn run(opts: StartupOpts) {
             take_handed_over_files,
             verkenner_acties::get_shell_action,
             updates_managed_externally,
+            #[cfg(desktop)]
+            updater_controle::check_update_trusted,
             save_session,
             load_session,
             get_username,
