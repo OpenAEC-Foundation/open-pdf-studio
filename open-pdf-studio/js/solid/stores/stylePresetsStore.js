@@ -5,6 +5,10 @@ import { getActiveDocument } from '../../core/state.js';
 import { applyToSelected } from './formatStore.js';
 import { annotProps, updateAnnotProp } from './propertiesStore.js';
 import { heeftVulDekking } from '../../annotations/vul-dekking.js';
+import {
+  BASIS_STIJLSLEUTELS, TEKST_STIJLSLEUTELS, KLEMBORD_STIJLSLEUTELS,
+  vangExtraStijl, plakExtraStijl, ondersteuntExtraStijl, EXTRA_STIJLSLEUTELS,
+} from '../../annotations/stijl-klembord.js';
 
 /**
  * Named line-style presets (WEERGAVE-stijlen).
@@ -26,10 +30,7 @@ import { heeftVulDekking } from '../../annotations/vul-dekking.js';
  */
 
 // Keys a preset may carry. Anything else in a loaded preset is ignored.
-export const STYLE_PRESET_KEYS = [
-  'fillColor', 'strokeColor', 'color', 'opacity', 'fillOpacity', 'lineWidth',
-  'borderStyle', 'startHead', 'endHead', 'headSize',
-];
+export const STYLE_PRESET_KEYS = [...BASIS_STIJLSLEUTELS];
 
 // Mirror of propertiesStore's stroke-colour-driven types: for these,
 // setting 'color' must also set strokeColor (rendering resolves
@@ -42,10 +43,7 @@ const _STROKE_COLOR_DRIVEN = new Set([
 const _HEAD_TYPES = new Set(['arrow', 'line', 'polyline', 'measureDistance']);
 
 // Text appearance belongs to the transient clipboard, not the named line presets.
-const TEXT_STYLE_KEYS = [
-  'fontFamily', 'fontSize', 'fontBold', 'fontItalic', 'fontUnderline',
-  'fontStrikethrough', 'textColor', 'textAlign', 'textVAlign',
-];
+const TEXT_STYLE_KEYS = TEKST_STIJLSLEUTELS;
 const TEXT_TYPES = new Set(['textbox', 'callout', 'text', 'measureDistance',
   'measureArea', 'measurePerimeter', 'measureAngle']);
 function applyClipboardText(ann, props) {
@@ -172,6 +170,10 @@ export function applyStyleToSelection(props) {
     applyToSelected((ann) => {
       _applyPropsToAnnotation(ann, props);
       applyClipboardText(ann, props);
+      // Blend mode, hatching, cloud border, box shape, line spacing, ... (#1429).
+      // The size of the target is not style: a pasted line spacing leaves the
+      // box as high as it was, like a pasted font size does.
+      plakExtraStijl(ann, props);
     });
     return;
   }
@@ -190,6 +192,11 @@ export function applyStyleToSelection(props) {
     if (props.headSize !== undefined) updateAnnotProp('headSize', props.headSize);
     for (const key of TEXT_STYLE_KEYS) {
       if (props[key] !== undefined && TEXT_TYPES.has(annotProps.type)) updateAnnotProp(key, props[key]);
+    }
+    // null = "standaard" in de bron; in het paneel is dat geen waarde om te zetten.
+    for (const key of EXTRA_STIJLSLEUTELS) {
+      if (props[key] === undefined || props[key] === null) continue;
+      if (ondersteuntExtraStijl({ type: annotProps.type }, key)) updateAnnotProp(key, props[key]);
     }
   }
 }
@@ -268,12 +275,17 @@ export function copyStyleFromSelection() {
       for (const key of TEXT_STYLE_KEYS) {
         if (ann[key] !== undefined && ann[key] !== 'mixed') props[key] = ann[key];
       }
+      Object.assign(props, vangExtraStijl(ann));
       // Missing booleans mean plain text, not 'retain the recipient's bold'.
       if (TEXT_TYPES.has(ann.type)) {
         for (const key of ['fontBold', 'fontItalic', 'fontUnderline', 'fontStrikethrough']) props[key] = !!ann[key];
         props.textAlign = ann.textAlign || 'left';
         props.textVAlign = ann.textVAlign || 'top';
       }
+    }
+    // Only appearance travels: never geometry, text content, ids or flags.
+    for (const k of Object.keys(props)) {
+      if (!KLEMBORD_STIJLSLEUTELS.includes(k)) delete props[k];
     }
     setCopiedStyle(props);
   }

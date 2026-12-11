@@ -31,6 +31,11 @@ export function bouwTellingDict(context, ann, X, Y, { opacity = 1, flags = 4 } =
   const cy = Y(ann.y);
   const rect = [cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1];
   const kleur = hexToRgb(ann.color || ann.strokeColor || '#e11d48');
+  // De opmerking van de gebruiker (ann.text, #1452): /Contents is wat andere
+  // lezers als opmerking tonen, dus daar komt de opmerking; het onderwerp gaat
+  // dan naar /Subj. Zonder opmerking blijft het zoals voorheen (/Contents =
+  // onderwerp) en laadt een bestand van een oudere versie ongewijzigd.
+  const opmerking = typeof ann.text === 'string' ? ann.text : '';
   const dict = context.obj({
     Type: 'Annot',
     Subtype: 'Circle',
@@ -39,12 +44,16 @@ export function bouwTellingDict(context, ann, X, Y, { opacity = 1, flags = 4 } =
     IC: kleur,
     CA: opacity,
     T: pdfTextString(ann.author || 'User'),
-    Contents: pdfTextString(ann.subject || ''),
+    Contents: pdfTextString(opmerking || ann.subject || ''),
     M: PDFString.fromDate(new Date()),
     F: flags,
     BS: context.obj({ W: 1.5 * maat, S: PDFName.of('S') }),
     OPS_Subtype: PDFString.of('count'),
   });
+  if (opmerking) {
+    dict.set(PDFName.of('OPS_Comment'), pdfTextString(opmerking));
+    if (ann.subject) dict.set(PDFName.of('Subj'), pdfTextString(String(ann.subject)));
+  }
   if (Number.isFinite(ann.number)) dict.set(PDFName.of('OPS_CountNumber'), context.obj(ann.number));
   if (ann.categoryId) dict.set(PDFName.of('OPS_CountCategory'), pdfTextString(String(ann.categoryId)));
   // Groepsnaam (#935): de groep komt bij heropenen terug met haar naam.
@@ -88,8 +97,12 @@ export function bouwTellingDict(context, ann, X, Y, { opacity = 1, flags = 4 } =
 export function tellingUitExtra(extra, rect) {
   const e = extra || {};
   if (e.opsSubtype !== 'count' || !rect) return null;
+  // Met /OPS_Comment is /Contents de opmerking en staat het onderwerp in
+  // /Subj; zonder (oudere bestanden) is /Contents het onderwerp, zoals voorheen.
+  const metOpmerking = typeof e.opsComment === 'string' && e.opsComment !== '';
   return {
     type: 'count',
+    ...(metOpmerking ? { text: e.opsComment, subject: typeof e.subj === 'string' ? e.subj : '' } : {}),
     x: rect.x + rect.width / 2,
     y: rect.y + rect.height / 2,
     number: Number.isFinite(e.opsCountNumber) ? e.opsCountNumber : undefined,
