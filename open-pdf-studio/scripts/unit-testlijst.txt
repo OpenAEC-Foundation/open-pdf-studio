@@ -1058,3 +1058,10 @@ js/ui/chrome/update-sleutel.test.mjs
 js/help/release-nummers.test.mjs
 js/pdf/opmerking-telling-maat-rondgang.test.mjs
 js/annotations/stijl-klembord.test.mjs
+js/compare/compare-report-fonts.test.mjs
+js/annotations/punt-vorm-draaien.test.mjs
+js/pdf/form-layer/getal-opmaak.test.mjs
+js/pdf/form-layer/veld-ongedaan.test.mjs
+js/pdf/form-layer/veld-grootte.test.mjs
+js/pdf/saver/veld-opmaak.test.mjs
+js/pdf/gedraaide-vorm-bijwerken-rondgang.test.mjs

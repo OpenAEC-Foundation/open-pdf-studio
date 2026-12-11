@@ -407,6 +407,7 @@
       "sourcePixel": "نقشه",
       "sourceText": "متن",
       "cloudSubject": "مقایسه",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "پیش",
       "after": "پس",
       "col": {

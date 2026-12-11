@@ -7,6 +7,7 @@ import { getTemplate } from '../symbols/registry.js';
 import { twoPointEndpoints } from '../symbols/two-point.js';
 import { handleAnchors } from './stavenreeks.js';
 import { isPointPolygon } from './polygon-transform.js';
+import { isPuntVorm, puntVormVak } from './punt-vorm-draaien.js';
 import { betonbalkTagAnchor } from './betonbalk.js';
 import { betonbalkHalfWidthPx } from './betonbalk-scale.js';
 import { buildSysteemraster, segmentPoint, rotToWorld } from './systeemraster.js';
@@ -416,6 +417,11 @@ export function getAnnotationHandles(annotation, scale = 1) {
         handles.push({ type: HANDLE_TYPES.TOP_RIGHT, x: maxX - hs/2, y: minY - hs/2 });
         handles.push({ type: HANDLE_TYPES.BOTTOM_LEFT, x: minX - hs/2, y: maxY - hs/2 });
         handles.push({ type: HANDLE_TYPES.BOTTOM_RIGHT, x: maxX - hs/2, y: maxY - hs/2 });
+        // Rotation handle above the strokes: turns the points themselves
+        if (isPuntVorm(annotation)) {
+          const dv = puntVormVak(annotation);
+          handles.push({ type: HANDLE_TYPES.ROTATE, x: dv.cx - hs/2, y: dv.minY - 25 / scale - hs/2 });
+        }
       }
       break;
 
@@ -497,6 +503,11 @@ export function getAnnotationHandles(annotation, scale = 1) {
       // Free-angle rotate handle above closed area polygons (drag to rotate)
       if (isPointPolygon(annotation) && annotation.height != null) {
         handles.push({ type: HANDLE_TYPES.ROTATE, x: annotation.x + annotation.width/2 - hs/2, y: annotation.y - 25 / scale - hs/2 });
+      }
+      // Same for a polyline: the handle turns its points about the box centre
+      if (annotation.type === 'polyline' && isPuntVorm(annotation)) {
+        const pv = puntVormVak(annotation);
+        handles.push({ type: HANDLE_TYPES.ROTATE, x: pv.cx - hs/2, y: pv.minY - 25 / scale - hs/2 });
       }
       // Per-node handles for holes in measureArea / filledArea
       if ((annotation.type === 'measureArea' || annotation.type === 'filledArea') && annotation.holes && annotation.holes.length > 0) {

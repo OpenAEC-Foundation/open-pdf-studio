@@ -13,6 +13,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { embedPngSnel } from '../pdf/embed-png-rust.js';
 import { bouwCsv } from '../annotations/opmerkingen-export.js';
 import { toWinAnsiText, heeftNietWinAnsi } from '../pdf/saver/pdf-text.js';
+import { laadFontkit } from '../pdf/saver/ocr-text-layer.js';
 import { MM_PER_PT } from './detect-plan.js';
 
 export const REPORT_COLUMNS = Object.freeze([
@@ -103,10 +104,101 @@ export function buildReportCsv(rows, headers, typeNames = {}) {
   return bouwCsv(head, body);
 }
 
-/** Choose report labels that the standard PDF font can show. */
-export function pdfSafeLabels(labels, fallback) {
+/**
+ * Choose report labels that the available fonts can show: the interface
+ * language when every label can be drawn, otherwise the fallback (English).
+ * `kan(text)` says whether a text can be shown; the default is the standard
+ * PDF font alone.
+ */
+export function pdfSafeLabels(labels, fallback, kan = (v) => !heeftNietWinAnsi(v)) {
   const values = Object.values(labels || {}).filter((v) => typeof v === 'string');
-  return values.some((v) => heeftNietWinAnsi(v)) ? fallback : labels;
+  return values.every((v) => kan(v)) ? labels : fallback;
+}
+
+const hasLostChar = (ch) => toWinAnsiText(ch) !== ch && toWinAnsiText(ch).includes('?');
+
+/** Parse the given font files (TrueType/OpenType) for their glyph coverage. */
+async function parseFonts(fontBytes) {
+  const fontkit = await laadFontkit();
+  const out = [];
+  for (const bytes of fontBytes || []) {
+    try {
+      const glyphs = fontkit.create(bytes);
+      if (glyphs?.fonts) continue; // a collection: not usable as one face
+      out.push({ bytes, glyphs });
+    } catch (_) { /* an unreadable font is left out */ }
+  }
+  return out;
+}
+
+/**
+ * Which characters of a text no font can show: the standard font covers
+ * WinAnsi, `fontBytes` add their own coverage. Returns a predicate that says
+ * whether a text can be shown without a replacement character.
+ * @param {Uint8Array[]} fontBytes
+ * @returns {Promise<(text:string)=>boolean>}
+ */
+export async function dekkingVoor(fontBytes) {
+  const fonts = await parseFonts(fontBytes);
+  const dekt = (ch) => !hasLostChar(ch) || fonts.some((f) => f.glyphs.hasGlyphForCodePoint(ch.codePointAt(0)));
+  return (text) => { for (const ch of String(text ?? '')) if (!dekt(ch)) return false; return true; };
+}
+
+/**
+ * Text drawing for the report: the standard font for what WinAnsi can show,
+ * the embedded (subsetted) fonts for the rest, one run per font. Widths come
+ * from the font that draws the run, so wrapping and truncation stay right.
+ */
+async function maakRapportTekst(pdf, fontBytes) {
+  const std = await pdf.embedFont(StandardFonts.Helvetica);
+  const stdBold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const parsed = await parseFonts(fontBytes);
+  const extra = [];
+  if (parsed.length) {
+    pdf.registerFontkit(await laadFontkit());
+    for (const f of parsed) {
+      try {
+        extra.push({ font: await pdf.embedFont(f.bytes, { subset: !f.glyphs.directory?.tables?.fvar }), glyphs: f.glyphs });
+      } catch (_) { /* a font that cannot be embedded is left out */ }
+    }
+  }
+  const clean = (s) => String(s ?? '').replace(/[\r\n]+/g, ' ');
+  const kies = (ch) => {
+    if (toWinAnsiText(ch) === ch) return -1;
+    const cp = ch.codePointAt(0);
+    return extra.findIndex((f) => f.glyphs.hasGlyphForCodePoint(cp));
+  };
+  const runs = (text) => {
+    const out = [];
+    for (const ch of clean(text)) {
+      const i = kies(ch);
+      const last = out[out.length - 1];
+      if (last && last.i === i) last.t += ch; else out.push({ i, t: ch });
+    }
+    return out;
+  };
+  const fontOf = (i, bold) => (i < 0 ? (bold ? stdBold : std) : extra[i].font);
+  const textOf = (r) => (r.i < 0 ? toWinAnsiText(r.t) : r.t);
+  const width = (text, size, bold = false) => runs(text).reduce((w, r) => w + fontOf(r.i, bold).widthOfTextAtSize(textOf(r), size), 0);
+  return {
+    lost: (text) => Array.from(clean(text)).some((ch) => hasLostChar(ch) && kies(ch) < 0),
+    width,
+    fit(text, size, max, bold = false) {
+      let chars = Array.from(clean(text));
+      if (width(chars.join(''), size, bold) <= max) return chars.join('');
+      while (chars.length > 1 && width(chars.join('') + '...', size, bold) > max) chars = chars.slice(0, -1);
+      return chars.join('') + '...';
+    },
+    draw(page, text, { x, y, size, bold = false, color }) {
+      let cx = x;
+      for (const r of runs(text)) {
+        const font = fontOf(r.i, bold);
+        const t = textOf(r);
+        page.drawText(t, { x: cx, y, size, font, color });
+        cx += font.widthOfTextAtSize(t, size);
+      }
+    },
+  };
 }
 
 const A4L = [841.89, 595.28];
@@ -120,36 +212,31 @@ const A4L = [841.89, 595.28];
  * @param {Record<string,string>} [opts.typeNames]
  * @param {{oldName:string,newName:string,date:string,settings?:string}} opts.meta
  * @param {Map<number,{old?:Uint8Array,new?:Uint8Array}>} [opts.crops] row no -> PNG/JPEG bytes
+ * @param {Uint8Array[]} [opts.fontBytes] font files for characters the standard
+ *   font lacks (CJK, Cyrillic, ...); embedded as subsets, only when needed.
+ *   labels.charsMissing: the line printed when some characters still have no font.
  * @returns {Promise<Uint8Array>}
  */
-export async function buildReportPdf({ rows, labels, typeNames = {}, meta, crops = new Map() }) {
+export async function buildReportPdf({ rows, labels, typeNames = {}, meta, crops = new Map(), fontBytes = [] }) {
   const pdf = await PDFDocument.create();
-  pdf.setTitle(toWinAnsiText(labels.title || 'Compare report'));
+  pdf.setTitle(String(labels.title || 'Compare report'));
   pdf.setCreator('Open PDF Studio');
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const T = await maakRapportTekst(pdf, fontBytes);
   const [W, H] = A4L;
   const M = 36;
-  const txt = (s) => toWinAnsiText(String(s ?? ''), { newlines: 'space' });
-  const fit = (s, f, size, max) => {
-    let t = txt(s);
-    if (f.widthOfTextAtSize(t, size) <= max) return t;
-    while (t.length > 1 && f.widthOfTextAtSize(t + '...', size) > max) t = t.slice(0, -1);
-    return t + '...';
-  };
   const colors = { added: rgb(0.09, 0.64, 0.29), removed: rgb(0.86, 0.15, 0.15), modified: rgb(0.79, 0.54, 0.02) };
 
   let page = pdf.addPage(A4L);
   let y = H - M;
   const newPage = () => { page = pdf.addPage(A4L); y = H - M; };
-  const line = (text, { f = font, size = 10, color = rgb(0, 0, 0), x = M } = {}) => {
+  const line = (text, { bold = false, size = 10, color = rgb(0, 0, 0), x = M } = {}) => {
     if (y < M + size) newPage();
-    page.drawText(fit(text, f, size, W - x - M), { x, y: y - size, size, font: f, color });
+    T.draw(page, T.fit(text, size, W - x - M, bold), { x, y: y - size, size, bold, color });
     y -= size + 4;
   };
 
   // Summary.
-  line(labels.title || 'Compare report', { f: bold, size: 16 });
+  line(labels.title || 'Compare report', { bold: true, size: 16 });
   y -= 4;
   line(`${labels.oldDoc || 'Old'}: ${meta?.oldName || ''}`);
   line(`${labels.newDoc || 'New'}: ${meta?.newName || ''}`);
@@ -158,6 +245,14 @@ export async function buildReportPdf({ rows, labels, typeNames = {}, meta, crops
   const counts = { added: 0, removed: 0, modified: 0 };
   for (const r of rows) if (counts[r.type] !== undefined) counts[r.type]++;
   line(`${labels.changes || 'Changes'}: ${rows.length}  (${typeNames.added || 'added'} ${counts.added}, ${typeNames.removed || 'removed'} ${counts.removed}, ${typeNames.modified || 'modified'} ${counts.modified})`);
+  // Characters no available font can show: say so instead of a silent "?".
+  const shown = [
+    ...Object.values(labels || {}), ...Object.values(typeNames || {}), meta?.oldName, meta?.newName, meta?.settings,
+    ...rows.flatMap((r) => [r.sheet, r.oldText, r.newText]),
+  ];
+  if (shown.some((v) => typeof v === 'string' && T.lost(v))) {
+    line(labels.charsMissing || 'Some characters could not be shown in this report. The CSV report has the full text.', { color: rgb(0.75, 0.1, 0.1) });
+  }
   y -= 8;
   if (!rows.length) line(labels.none || 'No changes');
 
@@ -172,7 +267,7 @@ export async function buildReportPdf({ rows, labels, typeNames = {}, meta, crops
     let x = M;
     page.drawRectangle({ x: M, y: y - 14, width: W - 2 * M, height: 14, color: rgb(0.93, 0.93, 0.93) });
     for (const c of cols) {
-      page.drawText(fit(labels[c.k] || c.k, bold, 8, c.w - 4), { x: x + 2, y: y - 10, size: 8, font: bold });
+      T.draw(page, T.fit(labels[c.k] || c.k, 8, c.w - 4, true), { x: x + 2, y: y - 10, size: 8, bold: true });
       x += c.w;
     }
     y -= 18;
@@ -188,7 +283,7 @@ export async function buildReportPdf({ rows, labels, typeNames = {}, meta, crops
       let v = r[c.k];
       if (c.k === 'type') v = typeNames[r.type] || r.type;
       const color = c.k === 'type' ? (colors[r.type] || rgb(0, 0, 0)) : rgb(0, 0, 0);
-      page.drawText(fit(v ?? '', font, 8, c.w - 4), { x: x + 2, y: y - 10, size: 8, font, color });
+      T.draw(page, T.fit(v ?? '', 8, c.w - 4), { x: x + 2, y: y - 10, size: 8, color });
       x += c.w;
     }
     y -= 14;
@@ -207,7 +302,7 @@ export async function buildReportPdf({ rows, labels, typeNames = {}, meta, crops
         const h = img.height * s;
         page.drawImage(img, { x: cx, y: y - h, width: w, height: h });
         page.drawRectangle({ x: cx, y: y - h, width: w, height: h, borderColor: rgb(0.6, 0.6, 0.6), borderWidth: 0.5 });
-        page.drawText(txt(side === 'old' ? (labels.oldDoc || 'Old') : (labels.newDoc || 'New')), { x: cx, y: y - h - 9, size: 7, font, color: rgb(0.3, 0.3, 0.3) });
+        T.draw(page, side === 'old' ? (labels.oldDoc || 'Old') : (labels.newDoc || 'New'), { x: cx, y: y - h - 9, size: 7, color: rgb(0.3, 0.3, 0.3) });
         cx += w + 16;
       }
       y -= CROP_H + 12;
@@ -218,8 +313,8 @@ export async function buildReportPdf({ rows, labels, typeNames = {}, meta, crops
   // Page numbers.
   const pages = pdf.getPages();
   pages.forEach((p, i) => {
-    const s = txt(`${labels.page || 'Page'} ${i + 1} / ${pages.length}`);
-    p.drawText(s, { x: W - M - font.widthOfTextAtSize(s, 8), y: M / 2, size: 8, font, color: rgb(0.4, 0.4, 0.4) });
+    const s = `${labels.page || 'Page'} ${i + 1} / ${pages.length}`;
+    T.draw(p, s, { x: W - M - T.width(s, 8), y: M / 2, size: 8, color: rgb(0.4, 0.4, 0.4) });
   });
   return pdf.save();
 }

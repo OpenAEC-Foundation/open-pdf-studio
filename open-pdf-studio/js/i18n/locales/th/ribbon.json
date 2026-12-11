@@ -407,6 +407,7 @@
       "sourcePixel": "แบบ",
       "sourceText": "ข้อความ",
       "cloudSubject": "การเปรียบเทียบ",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "ก่อน",
       "after": "หลัง",
       "col": {
