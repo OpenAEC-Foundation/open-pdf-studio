@@ -28,6 +28,7 @@ import { bytesUitBase64 } from '../annotations/afbeelding-bron.js';
 import { kopNaarLE, koppenSleutel, koppenVan, calloutKoppenNaarBestand, leiderKoppen, leiderKoppenNaarBestand } from './lijnkoppen.js';
 import { tekstvakRotate, daKleuren, apSom, TEKSTVAK_RANDSLEUTEL } from './tekstvak-interop.js';
 import { werkOudTekstvakBij } from './saver/tekstvak-bijwerken.js';
+import { werkOudeGedraaideVormBij } from './saver/gedraaide-vorm-bijwerken.js';
 import { bouwKnipselAppearance, tekenKnipselInPagina, alInBasis, markeerGebakken, ruimKnipselRestenOp, CATALOGUS_SLEUTEL as KNIPSEL_CATALOGUS } from './saver/vector-snippet.js';
 import { ruimOngebruikteObjectenOpMetPauzes } from './saver/objecten-opruimen.js';
 import { deelResourcesWeer } from './saver/gedeelde-resources.js';
@@ -740,7 +741,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
           // dictionary then has a new fingerprint. Not in an incremental
           // save: that adds only what the user changed, and a signed file
           // may not allow a change to an annotation at all.
-          const bijgewerkt = !incrementeelPlan && werkOudTekstvakBij(context, bronPlan.dict, pageRot);
+          // A rotated shape of an earlier version gets room for its border in
+          // the /BBox of its appearance (saver/gedraaide-vorm-bijwerken.js).
+          const bijgewerkt = !incrementeelPlan && (werkOudTekstvakBij(context, bronPlan.dict, pageRot)
+            || werkOudeGedraaideVormBij(context, bronPlan.dict));
           geschreven.push({
             ann: annRaw, dict: bronPlan.dict, dfp: bijgewerkt ? undefined : bronPlan.dfp, velden: bronPlan.velden, anker: ankerVan(kaalModel(annRaw)),
             mee: {
@@ -3546,6 +3550,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               });
               // A text box of an earlier version: see the unchanged case above.
               werkOudTekstvakBij(context, annotDict, pageRot);
+              // A rotated shape of an earlier version: likewise.
+              if (!incrementeelPlan) werkOudeGedraaideVormBij(context, annotDict);
               vasteDicts.add(annotDict);
             } else {
               // Herschreven: wat nooit verandert (aanmaakdatum, popup) blijft.
