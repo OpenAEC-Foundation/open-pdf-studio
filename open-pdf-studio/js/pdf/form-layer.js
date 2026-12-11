@@ -12,6 +12,9 @@ import {
 } from './form-layer/validation-ui.js';
 import { bindBlurValidation } from './form-layer/blur-validation.js';
 import { pasVeldLettertypenToe } from './form-layer/veld-lettertype.js';
+import { leesOpmaakScript, formatteerWaarde, ruweWaarde } from './form-layer/getal-opmaak.js';
+import { recordVeldWijziging, zetVeldToepasser, pasVeldWaardeToe } from './form-layer/veld-ongedaan.js';
+import { autoGrootteEenRegel, isEenRegelHoog } from './form-layer/veld-grootte.js';
 
 // Map of annotation ID → field name (for saving)
 const fieldNamesByPdf = new WeakMap();
@@ -167,11 +170,15 @@ function applyFieldRestrictions(formLayerDiv, widgetAnnotations) {
     // Handle checkbox/radio actions (enable/disable other fields)
     const toggleInput = section.querySelector('input[type="checkbox"], input[type="radio"]');
     if (toggleInput) {
+      if (toggleInput.type === 'checkbox') koppelOngedaan(toggleInput, ann);
       if (ann.actions) {
         applyToggleActions(toggleInput, ann, formLayerDiv);
         continue;
       }
     }
+
+    const keuzelijst = section.querySelector('select');
+    if (keuzelijst && !keuzelijst.multiple) koppelOngedaan(keuzelijst, ann);
 
     const input = section.querySelector('input[type="text"], input[type="password"], textarea');
     if (!input) continue;
@@ -211,8 +218,147 @@ function applyFieldRestrictions(formLayerDiv, widgetAnnotations) {
     }
 
     applyBlurValidation(input, validators, ann);
+
+    // Na de blur-validatie, zodat die de getypte waarde ziet en niet de opmaak.
+    koppelTekstveld(input, ann);
   }
 }
+
+// ─── Getalopmaak, ongedaan maken en lettergrootte (#1442) ─────────────────────
+
+// Per invoervak de getalopmaak uit de opmaakactie van het veld (alleen het
+// vaste patroon uit getal-opmaak.js; er wordt nooit documenttekst uitgevoerd).
+const opmaakPerInvoer = new WeakMap();
+
+// Per document de laatst bevestigde waarde per annotatie-id: het begin van de
+// volgende ongedaan-stap.
+const bevestigdPerPdf = new WeakMap();
+
+function bevestigdeWaarden(doc = getActiveDocument()) {
+  if (!doc?.pdfDoc) return new Map();
+  let m = bevestigdPerPdf.get(doc.pdfDoc);
+  if (!m) {
+    m = new Map();
+    bevestigdPerPdf.set(doc.pdfDoc, m);
+  }
+  return m;
+}
+
+const isVinkje = (el) => el.type === 'checkbox';
+
+function leesInvoer(el) {
+  return isVinkje(el) ? el.checked : el.value;
+}
+
+/** Zet een waarde in een invoervak: opgemaakt zolang het geen focus heeft. */
+function toonInInvoer(el, waarde) {
+  if (isVinkje(el)) {
+    el.checked = !!waarde;
+    return;
+  }
+  const tekst = waarde == null ? '' : String(waarde);
+  const opmaak = opmaakPerInvoer.get(el);
+  if (opmaak) {
+    el.value = el === document.activeElement ? ruweWaarde(tekst, opmaak) : formatteerWaarde(tekst, opmaak);
+  } else {
+    el.value = tekst;
+  }
+}
+
+/** Een bevestigde wijziging (verlaten van het veld, niet per toetsaanslag) wordt één ongedaan-stap. */
+function koppelOngedaan(el, ann) {
+  const doc = getActiveDocument();
+  const bevestigd = bevestigdeWaarden(doc);
+  if (!bevestigd.has(ann.id)) {
+    const opgeslagen = getAnnotationStorage(doc)?.getRawValue(ann.id);
+    bevestigd.set(ann.id, opgeslagen?.value !== undefined ? opgeslagen.value : leesInvoer(el));
+  }
+  el.addEventListener('change', () => {
+    const nieuw = leesInvoer(el);
+    const oud = bevestigd.get(ann.id);
+    bevestigd.set(ann.id, nieuw);
+    recordVeldWijziging({ annotationId: ann.id, fieldName: ann.fieldName, oldValue: oud, newValue: nieuw });
+  });
+}
+
+function koppelTekstveld(input, ann) {
+  koppelOngedaan(input, ann);
+
+  const opmaak = ann.actions ? leesOpmaakScript(ann.actions.Format?.[0]) : null;
+  if (opmaak) {
+    opmaakPerInvoer.set(input, opmaak);
+    if (input !== document.activeElement) input.value = formatteerWaarde(input.value, opmaak);
+    input.addEventListener('focus', () => { input.value = ruweWaarde(input.value, opmaak); });
+    input.addEventListener('blur', () => { input.value = formatteerWaarde(input.value, opmaak); });
+  }
+
+  pasLettergrootteToe(input, ann);
+}
+
+let meetCanvas = null;
+function tekstBreedteBij1(input) {
+  const tekst = input.value || input.placeholder || '';
+  if (!tekst) return 0;
+  try {
+    meetCanvas ||= document.createElement('canvas').getContext('2d');
+    meetCanvas.font = `100px ${getComputedStyle(input).fontFamily || 'sans-serif'}`;
+    return meetCanvas.measureText(tekst).width / 100;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Een veld op één regel blijft op één regel: een veld zonder meerdere regels
+ * is een invoervak dat niet afbreekt; een veld met automatische lettergrootte
+ * (/DA grootte 0) krijgt een grootte die in zijn hoogte (en breedte) past in
+ * plaats van de vaste 9 punten. Een veld met meerdere regels dat maar één
+ * regel hoog is, breekt zijn tekst niet af.
+ */
+function pasLettergrootteToe(input, ann) {
+  const rect = ann.rect;
+  if (!Array.isArray(rect) || rect.length < 4 || ann.comb) return;
+  const hoogte = Math.abs(rect[3] - rect[1]);
+  const breedte = Math.abs(rect[2] - rect[0]);
+  const auto = !ann.defaultAppearanceData?.fontSize;
+  const meerRegels = input.tagName === 'TEXTAREA';
+  if (meerRegels) {
+    if (!isEenRegelHoog(hoogte, ann.defaultAppearanceData?.fontSize || 9)) return;
+    input.wrap = 'off';
+    input.style.whiteSpace = 'pre';
+    input.style.overflow = 'hidden';
+  }
+  if (!auto) return;
+  const pas = () => {
+    const grootte = autoGrootteEenRegel({ hoogte, breedte, tekstBreedte: tekstBreedteBij1(input) });
+    input.style.fontSize = `calc(${grootte}px * var(--total-scale-factor))`;
+  };
+  pas();
+  input.addEventListener('input', pas);
+  input.addEventListener('focus', pas);
+  input.addEventListener('blur', pas);
+}
+
+// Ongedaan maken en opnieuw zetten de waarde terug in de opslag en in alle
+// invoervakken van het veld.
+zetVeldToepasser((annotationId, fieldName, waarde) => {
+  const doc = getActiveDocument();
+  bevestigdeWaarden(doc).set(annotationId, waarde);
+  pasVeldWaardeToe({
+    opslag: getAnnotationStorage(doc),
+    veldNamen: getAnnotIdToFieldName(doc),
+    annotationId,
+    fieldName,
+    waarde,
+    toon: (id, w) => {
+      bevestigdeWaarden(doc).set(id, w);
+      const secties = document.querySelectorAll(`.formLayer [data-annotation-id="${id}"]`);
+      for (const sectie of secties) {
+        for (const el of sectie.querySelectorAll('input:not([type="radio"]), textarea, select')) toonInInvoer(el, w);
+      }
+    },
+  });
+});
 
 // ─── Toggle actions (checkbox/radio → enable/disable fields) ─────────────────
 
