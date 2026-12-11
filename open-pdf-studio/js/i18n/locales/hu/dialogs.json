@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "Oldalak szerkesztése",
-    "hint": "Húzza az oldalakat az áthelyezéshez; ejtsen ide egy PDF-fájlt az oldalai beszúrásához. Ctrl+kattintás, Shift+kattintás vagy a jelölőnégyzetek több oldalt jelölnek ki. Az Alkalmaz gombig semmi sem változik.",
+    "hint": "Húzza az oldalakat az áthelyezéshez; ejtsen ide egy PDF-fájlt vagy egy képet (PNG, JPG, GIF…) az oldalai beszúrásához. Ctrl+kattintás, Shift+kattintás vagy a jelölőnégyzetek több oldalt jelölnek ki. Az Alkalmaz gombig semmi sem változik.",
     "moveLeft": "Mozgatás balra",
     "moveRight": "Mozgatás jobbra",
     "moveToStart": "Mozgatás az elejére",

@@ -23,6 +23,7 @@ import {
 } from '../../../pdf/organizer-grid.js';
 import { createOrganizerPointerDrag } from '../../../pdf/organizer-pointer-drag.js';
 import { setPageDropTarget } from '../../../ui/page-drop-target.js';
+import { AFBEELDING_EXTENSIES, isAfbeeldingNaam, isAfbeeldingBestand, afbeeldingNaarPdfBytes } from '../../../pdf/image-to-pdf.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 
 const ICON = {
@@ -365,19 +366,36 @@ export default function PageOrganizerDialog(props) {
   };
 
   const isPdfName = (name) => /\.pdf$/i.test(String(name || ''));
+  const fileName = (name) => String(name).split(/[\\/]/).pop();
+
+  // An image (PNG, JPEG, GIF, BMP, WebP) becomes a one-page PDF of its own
+  // size and is inserted just like the pages of another PDF.
+  const addImageSource = async (name, bytes, gap) => {
+    try {
+      return await addSource(name, await afbeeldingNaarPdfBytes(bytes, name), gap);
+    } catch (e) {
+      console.warn('[edit-pages] could not read image', name, e);
+      showMessage(t('pageOrganizer.fileFailed', { name: fileName(name), error: e?.message ?? String(e) }));
+      return gap;
+    }
+  };
 
   const addFromPaths = async (paths, gap) => {
     const platform = await import('../../../core/platform.js');
     let g = gap;
-    for (const path of paths.filter(isPdfName)) {
+    for (const path of paths) {
+      const isPdf = isPdfName(path);
+      if (!isPdf && !isAfbeeldingNaam(path)) continue;
       try {
         if (platform.isTauri()) {
           try { await window.__TAURI__?.core?.invoke?.('allow_fs_scope', { path }); } catch { /* scope already open */ }
         }
         const data = await platform.readBinaryFile(path);
-        if (data) g = await addSource(path, new Uint8Array(data), g);
+        if (!data) continue;
+        const bytes = new Uint8Array(data);
+        g = isPdf ? await addSource(path, bytes, g) : await addImageSource(path, bytes, g);
       } catch (e) {
-        showMessage(t('pageOrganizer.fileFailed', { name: String(path).split(/[\\/]/).pop(), error: e?.message ?? String(e) }));
+        showMessage(t('pageOrganizer.fileFailed', { name: fileName(path), error: e?.message ?? String(e) }));
       }
     }
     gridRef?.focus();
@@ -388,7 +406,9 @@ export default function PageOrganizerDialog(props) {
     for (const file of files) {
       if (closed) return;
       try {
-        at = await addSource(file.name, new Uint8Array(await file.arrayBuffer()), at);
+        at = isAfbeeldingBestand(file)
+          ? await addImageSource(file.name, new Uint8Array(await file.arrayBuffer()), at)
+          : await addSource(file.name, new Uint8Array(await file.arrayBuffer()), at);
       } catch (error) {
         showMessage(t('pageOrganizer.fileFailed', { name: file.name, error: String(error) }));
       }
@@ -399,7 +419,7 @@ export default function PageOrganizerDialog(props) {
   const addFromFile = async (gap) => {
     setInsertMenu(null);
     const { openFileDialog } = await import('../../../core/platform.js');
-    const picked = await openFileDialog(['pdf'], { multiple: true });
+    const picked = await openFileDialog(['pdf', ...AFBEELDING_EXTENSIES], { multiple: true });
     if (!picked) return;
     await addFromPaths(Array.isArray(picked) ? picked : [picked], gap);
   };
@@ -514,8 +534,8 @@ export default function PageOrganizerDialog(props) {
     const { x, y } = contentPoint(e.clientX, e.clientY);
     const g = gapAtPoint(layout(), x, y);
     endDrag();
-    // An external PDF (browser): its pages go in at the drop position.
-    const files = Array.from(e.dataTransfer?.files || []).filter((f) => isPdfName(f.name));
+    // An external PDF or image (browser): it goes in at the drop position.
+    const files = Array.from(e.dataTransfer?.files || []).filter((f) => isPdfName(f.name) || isAfbeeldingBestand(f));
     await addFromBrowserFiles(files, g);
   };
 

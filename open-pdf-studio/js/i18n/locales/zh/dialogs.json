@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "编辑页面",
-    "hint": "拖动页面即可移动；拖放 PDF 文件可插入其页面。Ctrl+单击、Shift+单击或复选框可选择多个页面。在“应用”之前不会有任何更改。",
+    "hint": "拖动页面即可移动；拖放 PDF 文件或图片（PNG、JPG、GIF…）可插入其页面。Ctrl+单击、Shift+单击或复选框可选择多个页面。在“应用”之前不会有任何更改。",
     "moveLeft": "左移",
     "moveRight": "右移",
     "moveToStart": "移到开头",

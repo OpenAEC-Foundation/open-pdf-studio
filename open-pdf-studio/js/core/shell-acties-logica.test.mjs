@@ -1,12 +1,12 @@
 // Rekenregels van de Verkenner-acties (#945): natuurlijke volgorde, verdelen
-// van de Rust-wachtrij, PDF-naam naast de bron (nooit overschrijven), de
-// paginamaat, het verzamelvenster, de modus van het samenvoegvenster en
-// combineren tot een NIEUW document.
+// van de Rust-wachtrij, PDF-naam naast de bron (nooit overschrijven), het
+// verzamelvenster, de modus van het samenvoegvenster en combineren tot een
+// NIEUW document.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   AFBEELDING, CAD, PDF, vergelijkNatuurlijk, natuurlijkGesorteerd, verdeelActies, pdfPadNaast,
-  schrijfNaastBron, paginaMaatVoorAfbeelding, maakVerzamelaar, mergeVensterModus,
+  schrijfNaastBron, maakVerzamelaar, mergeVensterModus,
   combineerTotNieuwDocument, naamVan,
 } from './shell-acties-logica.js';
 
@@ -61,10 +61,6 @@ test('schrijfNaastBron overschrijft nooit en neemt het eerste vrije pad', async 
   assert.deepEqual(geschreven, [['C:\\m\\foto (3).pdf', 'B']]);
   // Een andere fout gaat door, zonder verder te proberen.
   await assert.rejects(schrijfNaastBron('x.jpg', 'B', async () => { throw new Error('EACCES'); }), /EACCES/);
-});
-
-test('paginamaat: de afbeelding op 96 dpi', () => {
-  assert.deepEqual(paginaMaatVoorAfbeelding(800, 600), { breedte: 600, hoogte: 450 });
 });
 
 test('verzamelaar: één verwerking na de laatste start van een selectie', () => {

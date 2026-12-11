@@ -231,7 +231,8 @@ recognize English** (for example Dutch + English).
 - Insert blank pages (standard or custom sizes) or pages from another file.
 - Delete, extract, split and replace pages.
 - **Edit Pages**: a page organiser with thumbnails to reorder, rotate, delete and
-  insert pages; nothing changes until you apply.
+  insert pages — blank, from another PDF or from an image (PNG, JPG, GIF…) you
+  drop on the grid; nothing changes until you apply.
 - **Straighten** a skewed scan by drawing a line along something that should be level.
 - **Shift page content** by dragging the preview or typing an offset in
   millimetres, for one page, all pages, or the odd or even pages from a chosen page.

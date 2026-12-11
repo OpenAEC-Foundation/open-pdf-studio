@@ -77,11 +77,6 @@ export async function schrijfNaastBron(bron, bytes, schrijfNieuw, { maxPogingen 
   throw new Error(`no free PDF name next to ${bron}`);
 }
 
-/** Paginamaat in punten voor een afbeelding van `breedte` x `hoogte` pixels op 96 dpi. */
-export function paginaMaatVoorAfbeelding(breedte, hoogte) {
-  return { breedte: breedte * 0.75, hoogte: hoogte * 0.75 };
-}
-
 /**
  * Verzamelt de bestanden van één Verkenner-selectie: elke `seintje()` schuift
  * de verwerking `wachtMs` op; daarna roept hij `verwerk()` een keer aan.

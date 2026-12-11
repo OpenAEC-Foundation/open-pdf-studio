@@ -13,8 +13,9 @@
 import { invoke, isTauri } from './platform.js';
 import {
   AFBEELDING, CAD, naamVan, natuurlijkGesorteerd, verdeelActies, maakVerzamelaar,
-  schrijfNaastBron, paginaMaatVoorAfbeelding,
+  schrijfNaastBron,
 } from './shell-acties-logica.js';
+import { afbeeldingNaarPdfBytes } from '../pdf/image-to-pdf.js';
 
 const wachtrij = { combine: [], convert: [], combineHere: [] };
 let klaar = false;
@@ -99,7 +100,7 @@ async function meldBestandsfout(pad, fout) {
 async function afbeeldingNaarPdfNaastBron(pad) {
   await staToe(pad);
   const { readBinaryFile, writeBinaryFileNew } = await import('./platform.js');
-  const pdfBytes = await afbeeldingNaarPdf(new Uint8Array(await readBinaryFile(pad)), pad);
+  const pdfBytes = await afbeeldingNaarPdfBytes(new Uint8Array(await readBinaryFile(pad)), pad);
   const doel = await schrijfNaastBron(pad, pdfBytes, async (kandidaat, bytes) => {
     await staToe(kandidaat);
     await writeBinaryFileNew(kandidaat, bytes);
@@ -113,7 +114,7 @@ let tijdelijkeMap = null;
 async function afbeeldingNaarTijdelijkePdf(pad) {
   await staToe(pad);
   const { readBinaryFile, writeBinaryFileNew } = await import('./platform.js');
-  const pdfBytes = await afbeeldingNaarPdf(new Uint8Array(await readBinaryFile(pad)), pad);
+  const pdfBytes = await afbeeldingNaarPdfBytes(new Uint8Array(await readBinaryFile(pad)), pad);
   if (!tijdelijkeMap) {
     const temp = await window.__TAURI__.path.tempDir();
     const map = `${temp}${/[\\/]$/.test(temp) ? '' : '/'}opds-combine-${Date.now()}`;
@@ -127,40 +128,6 @@ async function afbeeldingNaarTijdelijkePdf(pad) {
     await staToe(kandidaat);
     await writeBinaryFileNew(kandidaat, bytes);
   });
-}
-
-// Afbeelding naar een PDF van één pagina, zo groot als de afbeelding op 96 dpi.
-// JPEG en PNG gaan er zoals ze zijn in; andere formaten (en een JPEG/PNG die
-// pdf-lib niet leest) worden eerst via een canvas een PNG.
-async function afbeeldingNaarPdf(bytes, pad) {
-  const { PDFDocument } = await import('pdf-lib');
-  const { embedPngSnel } = await import('../pdf/embed-png-rust.js');
-  const pdf = await PDFDocument.create();
-  let beeld = null;
-  try {
-    if (/\.(?:jpe?g|jpe|jfif)$/i.test(pad)) beeld = await pdf.embedJpg(bytes);
-    else if (/\.png$/i.test(pad)) beeld = await embedPngSnel(pdf, bytes);
-  } catch (e) {
-    console.warn('[convert-to-pdf] direct embed failed, via canvas', pad, e);
-    beeld = null;
-  }
-  if (!beeld) beeld = await embedPngSnel(pdf, await naarPng(bytes));
-  const { breedte, hoogte } = paginaMaatVoorAfbeelding(beeld.width, beeld.height);
-  const pagina = pdf.addPage([breedte, hoogte]);
-  pagina.drawImage(beeld, { x: 0, y: 0, width: breedte, height: hoogte });
-  pdf.setTitle(naamVan(pad).replace(/\.[^.]+$/, ''));
-  return pdf.save();
-}
-
-async function naarPng(bytes) {
-  const bmp = await createImageBitmap(new Blob([bytes]));
-  const canvas = document.createElement('canvas');
-  canvas.width = bmp.width;
-  canvas.height = bmp.height;
-  canvas.getContext('2d').drawImage(bmp, 0, 0);
-  bmp.close?.();
-  const blob = await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('canvas.toBlob failed'))), 'image/png'));
-  return new Uint8Array(await blob.arrayBuffer());
 }
 
 // Alleen het hoofdvenster haalt de wachtrij leeg (een ander venster in

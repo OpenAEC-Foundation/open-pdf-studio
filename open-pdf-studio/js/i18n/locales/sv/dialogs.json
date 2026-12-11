@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "Redigera sidor",
-    "hint": "Dra sidor för att flytta dem; släpp en PDF-fil för att infoga dess sidor. Ctrl+klick, Skift+klick eller kryssrutorna markerar flera sidor. Inget ändras förrän Verkställ.",
+    "hint": "Dra sidor för att flytta dem; släpp en PDF-fil eller en bild (PNG, JPG, GIF…) för att infoga dess sidor. Ctrl+klick, Skift+klick eller kryssrutorna markerar flera sidor. Inget ändras förrän Verkställ.",
     "moveLeft": "Flytta åt vänster",
     "moveRight": "Flytta åt höger",
     "moveToStart": "Flytta till början",

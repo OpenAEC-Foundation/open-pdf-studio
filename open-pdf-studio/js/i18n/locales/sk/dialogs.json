@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "Upraviť strany",
-    "hint": "Presuňte strany potiahnutím; pustením súboru PDF vložíte jeho strany. Ctrl+klik, Shift+klik alebo začiarkavacie políčka vyberú viac strán. Do Použiť sa nič nezmení.",
+    "hint": "Presuňte strany potiahnutím; pustením súboru PDF alebo obrázka (PNG, JPG, GIF…) vložíte jeho strany. Ctrl+klik, Shift+klik alebo začiarkavacie políčka vyberú viac strán. Do Použiť sa nič nezmení.",
     "moveLeft": "Posunúť doľava",
     "moveRight": "Posunúť doprava",
     "moveToStart": "Presunúť na začiatok",

@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "Editare pagini",
-    "hint": "Trageți paginile pentru a le muta; plasați un fișier PDF pentru a-i insera paginile. Ctrl+clic, Shift+clic sau casetele de selectare aleg mai multe pagini. Nimic nu se schimbă până la Aplicare.",
+    "hint": "Trageți paginile pentru a le muta; plasați un fișier PDF sau o imagine (PNG, JPG, GIF…) pentru a-i insera paginile. Ctrl+clic, Shift+clic sau casetele de selectare aleg mai multe pagini. Nimic nu se schimbă până la Aplicare.",
     "moveLeft": "Mută la stânga",
     "moveRight": "Mută la dreapta",
     "moveToStart": "Mută la început",

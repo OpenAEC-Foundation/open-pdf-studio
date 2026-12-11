@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "Sayfaları Düzenle",
-    "hint": "Sayfaları taşımak için sürükleyin; sayfalarını eklemek için bir PDF dosyası bırakın. Ctrl+tıklama, Shift+tıklama veya onay kutuları birden çok sayfa seçer. Uygula'ya kadar hiçbir şey değişmez.",
+    "hint": "Sayfaları taşımak için sürükleyin; sayfalarını eklemek için bir PDF dosyası veya görsel (PNG, JPG, GIF…) bırakın. Ctrl+tıklama, Shift+tıklama veya onay kutuları birden çok sayfa seçer. Uygula'ya kadar hiçbir şey değişmez.",
     "moveLeft": "Sola taşı",
     "moveRight": "Sağa taşı",
     "moveToStart": "Başa taşı",

@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "Muokkaa sivuja",
-    "hint": "Siirrä sivuja vetämällä; pudota PDF-tiedosto lisätäksesi sen sivut. Ctrl+napsautus, Vaihto+napsautus tai valintaruudut valitsevat useita sivuja. Mikään ei muutu ennen Käytä-painiketta.",
+    "hint": "Siirrä sivuja vetämällä; pudota PDF-tiedosto tai kuva (PNG, JPG, GIF…) lisätäksesi sen sivut. Ctrl+napsautus, Vaihto+napsautus tai valintaruudut valitsevat useita sivuja. Mikään ei muutu ennen Käytä-painiketta.",
     "moveLeft": "Siirrä vasemmalle",
     "moveRight": "Siirrä oikealle",
     "moveToStart": "Siirrä alkuun",

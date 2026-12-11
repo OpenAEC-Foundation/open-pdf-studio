@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "Edit Halaman",
-    "hint": "Seret halaman untuk memindahkannya; jatuhkan file PDF untuk menyisipkan halamannya. Ctrl+klik, Shift+klik, atau kotak centang memilih beberapa halaman. Tidak ada yang berubah sampai Terapkan.",
+    "hint": "Seret halaman untuk memindahkannya; jatuhkan file PDF atau gambar (PNG, JPG, GIF…) untuk menyisipkan halamannya. Ctrl+klik, Shift+klik, atau kotak centang memilih beberapa halaman. Tidak ada yang berubah sampai Terapkan.",
     "moveLeft": "Pindah ke kiri",
     "moveRight": "Pindah ke kanan",
     "moveToStart": "Pindah ke awal",

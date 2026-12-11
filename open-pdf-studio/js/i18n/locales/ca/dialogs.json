@@ -2086,7 +2086,7 @@
   },
   "pageOrganizer": {
     "title": "Edita les pàgines",
-    "hint": "Arrossegueu les pàgines per moure-les; deixeu anar un fitxer PDF per inserir-ne les pàgines. Ctrl+clic, Maj+clic o les caselles seleccionen diverses pàgines. Res no canvia fins a Aplica.",
+    "hint": "Arrossegueu les pàgines per moure-les; deixeu anar un fitxer PDF o una imatge (PNG, JPG, GIF…) per inserir-ne les pàgines. Ctrl+clic, Maj+clic o les caselles seleccionen diverses pàgines. Res no canvia fins a Aplica.",
     "moveLeft": "Mou a l'esquerra",
     "moveRight": "Mou a la dreta",
     "moveToStart": "Mou a l'inici",
