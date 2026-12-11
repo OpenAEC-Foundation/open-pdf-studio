@@ -407,6 +407,7 @@
       "sourcePixel": "Rajz",
       "sourceText": "Szöveg",
       "cloudSubject": "Összehasonlítás",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Előtte",
       "after": "Utána",
       "col": {

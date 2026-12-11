@@ -407,6 +407,7 @@
       "sourcePixel": "வரைபடம்",
       "sourceText": "உரை",
       "cloudSubject": "ஒப்பீடு",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "முன்",
       "after": "பின்",
       "col": {
