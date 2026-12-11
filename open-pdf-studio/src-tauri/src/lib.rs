@@ -3632,14 +3632,13 @@ pub fn run(opts: StartupOpts) {
         .setup(move |app| {
             // First: the main window, with its new-window handler (#1331).
             #[cfg(desktop)]
-            let gemaakt = hoofdvenster::maak(app.handle());
+            hoofdvenster::maak(app.handle())?;
             // Het ontvangstvenster van de single-instance-plugin en het
             // hoofdvenster bestaan nu: de volgende gelijktijdige start mag
-            // verder en geeft haar bestanden aan deze instantie.
+            // verder en geeft haar bestanden aan deze instantie. Mislukt het
+            // venster, dan stopt de app en komt het slot vanzelf vrij.
             #[cfg(target_os = "windows")]
             instantie::geef_startslot_vrij();
-            #[cfg(desktop)]
-            gemaakt?;
 
             // Set before any detached process is launched: children inherit the
             // private loopback endpoint. No document data is put in the environment.
