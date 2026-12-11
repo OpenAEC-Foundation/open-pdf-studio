@@ -74,6 +74,7 @@ import { eigenVulDekking, normaliseerVulkleur } from '../annotations/vul-dekking
 import { saveTextEditsToPages } from './saver/text-edits.js';
 import { isOntbrekendeGlyfenFout, tekensVoorMelding } from '../text/glyf-dekking.js';
 import { tekstOngewijzigd, werkVeldWeergavenBij } from './saver/veld-lettertype.js';
+import { zetOpgemaaktTekstveld, rondOpgemaakteVeldenAf } from './saver/veld-opmaak.js';
 import { hostFoutMelding } from '../core/host-brug.js';
 import { runsToText, dsMargeUitInzet, verticaleVerschuiving } from '../annotations/rendering/textbox-layout.js';
 import { saveWatermarksToPages } from './saver/watermarks.js';
@@ -267,6 +268,7 @@ function schrijfFormulierWaarden(pdfDocLib, activeDoc, { weigerOntbrekend = fals
   const storage = getAnnotationStorage(activeDoc);
   const fieldNameMap = getAnnotIdToFieldName(activeDoc);
   let gezet = 0;
+  const opgemaakt = [];
   if (storage && storage.size > 0 && fieldNameMap.size > 0) {
     try {
       const form = pdfDocLib.getForm();
@@ -279,7 +281,9 @@ function schrijfFormulierWaarden(pdfDocLib, activeDoc, { weigerOntbrekend = fals
           if (field instanceof PDFTextField) {
             // Een ongewijzigde waarde houdt zijn bestaande weergave (#1154).
             const tekst = storedValue.value != null ? String(storedValue.value) : '';
-            if (!tekstOngewijzigd(field, tekst)) field.setText(tekst);
+            // Getalopmaak (#1442): de weergave toont de opgemaakte tekst, de waarde blijft het getal.
+            if (zetOpgemaaktTekstveld(field, tekst, opgemaakt)) { /* afgehandeld */ }
+            else if (!tekstOngewijzigd(field, tekst)) field.setText(tekst);
           } else if (field instanceof PDFCheckBox) {
             storedValue.value ? field.check() : field.uncheck();
           } else if (field instanceof PDFDropdown) {
@@ -303,6 +307,7 @@ function schrijfFormulierWaarden(pdfDocLib, activeDoc, { weigerOntbrekend = fals
   // De nieuwe weergaven in het lettertype van het veld zelf (#1154); wat
   // daarna nog een weergave nodig heeft, maakt pdf-lib bij het opslaan.
   if (gezet > 0) werkVeldWeergavenBij(pdfDocLib, { weigerOntbrekend });
+  if (opgemaakt.length > 0) rondOpgemaakteVeldenAf(pdfDocLib, opgemaakt);
   return gezet;
 }
 
