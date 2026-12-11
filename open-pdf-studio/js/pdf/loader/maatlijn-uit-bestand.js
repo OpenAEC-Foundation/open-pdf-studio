@@ -289,5 +289,7 @@ export function maatlijnUitBestand({ annot, extra = {}, convertPoint }) {
     mdProps.endY = dimY2;
   }
   Object.assign(mdProps, overgenomenOpmaak(extraColors));
+  // De opmerking van de gebruiker (OPS_Comment, #1452); /Contents is de meettekst.
+  if (extraColors.opsComment) mdProps.text = extraColors.opsComment;
   return mdProps;
 }

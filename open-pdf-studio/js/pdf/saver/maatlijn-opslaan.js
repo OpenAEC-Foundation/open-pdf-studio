@@ -127,6 +127,9 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
     F: computeAnnotFlags(ann)
   };
 
+  // De opmerking van de gebruiker (#1452): /Contents houdt de meettekst, die
+  // andere lezers daar verwachten, dus de opmerking krijgt een eigen sleutel.
+  if (typeof ann.text === 'string' && ann.text) mdDict.OPS_Comment = pdfTextString(ann.text);
   // Save custom properties for exact round-trip
   // De exacte koppen (none, gevulde punt) die /LE niet kan zeggen (#1413).
   const koppenSleutel = maatKoppenSleutel(ann.startHead, ann.endHead);

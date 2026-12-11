@@ -1,4 +1,5 @@
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
+import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
 import { zetCalloutRotatie } from '../../annotations/callout-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
@@ -334,7 +335,7 @@ function computeSectionVisibility(type, annotation) {
   const hasFillColor = ['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'measureArea', 'filledArea', 'scaleRegion'].includes(type);
   const hideColor = ['line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea', 'vectorSnippet'].includes(type);
   const hasBorderStyle = ['textbox', 'callout', 'arrow', 'line', 'box', 'circle', 'polygon', 'cloud', 'draw', 'polyline', 'splineArrow', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea'].includes(type);
-  const hasHatchPattern = ['box', 'circle', 'polygon', 'cloud', 'measureArea', 'filledArea'].includes(type);
+  const hasHatchPattern = HATCH_TYPES.includes(type);
   const hasRotation = ['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature'].includes(type);
   const isMeasurement = ['measureDistance', 'measureArea', 'measurePerimeter'].includes(type);
   const isScaleBar = type === 'scaleBar';
@@ -380,7 +381,7 @@ function computeSectionVisibility(type, annotation) {
     textGroup: isTextContent,
     fontSizeGroup: type === 'text',
     // Een link (#953) heeft geen doorzichtigheid in het bestand.
-    opacityGroup: !isScaleBar && type !== 'link',
+    opacityGroup: heeftDekkingsgroep(type),
     fillOpacityGroup: isScaleRegion || heeftVulDekking(type),
     aparteDekking: heeftVulDekking(type),
     rotationGroup: hasRotation,
@@ -909,7 +910,7 @@ export function storeShowMultiSelection(selected) {
   const hideColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud']);
   const hideLineWidthTypes = new Set(['highlight', 'comment', 'fileAttachment', 'image', 'textHighlight', 'caret']);
   const borderStyleTypes = new Set(['textbox', 'callout', 'arrow', 'line', 'box', 'circle', 'polygon', 'cloud', 'draw', 'polyline', 'splineArrow']);
-  const hatchPatternTypes = new Set(['box', 'circle', 'polygon', 'cloud', 'measureArea', 'filledArea']);
+  const hatchPatternTypes = new Set(HATCH_TYPES);
   const rotationTypes = new Set(['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature']);
   const textboxTypes = new Set(['textbox', 'callout']);
 

@@ -541,6 +541,10 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (nm) colors.nm = nm;
       const subj = leesTekstString(context, annotDict.get(PDFName.of('Subj')));
       if (subj !== undefined) colors.subj = subj;
+      // De opmerking van een telmarkering of maat (#1452, saver/telling.js en
+      // saver/maatlijn-opslaan.js); /Contents is daar het onderwerp of de meettekst.
+      const opmerking = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_Comment')));
+      if (opmerking) colors.opsComment = opmerking;
       const altTekst = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_AltText')));
       if (altTekst) colors.opsAltText = altTekst;
       const zoneText = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_SpatialZone')));
