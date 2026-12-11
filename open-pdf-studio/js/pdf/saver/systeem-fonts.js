@@ -41,7 +41,7 @@ export async function wordtIngebed(familie) {
   return { ingebed: !!r.insluitbaar, reden: r.reden || null };
 }
 
-async function leesBytes(pad, gezicht = 0) {
+export async function leesBytes(pad, gezicht = 0) {
   const data = await invoke('systeem_lettertype_lezen', { pad, gezicht });
   return data instanceof Uint8Array ? data : new Uint8Array(data);
 }

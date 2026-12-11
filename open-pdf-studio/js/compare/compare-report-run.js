@@ -11,7 +11,8 @@ import { saveFileDialog, writeBinaryFile } from '../core/platform.js';
 import { computePairChanges, createBatchClients, renderCompareCrop } from './compare-viewport.js';
 import { runTextCompare } from './text-compare.js';
 import { diffAnnotationsForPair } from './compare-annotations.js';
-import { buildReportRows, buildReportCsv, buildReportPdf, pdfSafeLabels, cloudComment, REPORT_COLUMNS } from './change-report.js';
+import { buildReportRows, buildReportCsv, buildReportPdf, pdfSafeLabels, dekkingVoor, cloudComment, REPORT_COLUMNS } from './change-report.js';
+import { laadRapportFontBytes } from './report-fonts.js';
 import { getPairAlignment, applyAutoAlignment } from './compare-store.js';
 import { compareSourceInfo } from './compare-sources.js';
 import { precisionSettings, PRECISION_NAMES } from './detect-plan.js';
@@ -132,11 +133,18 @@ export async function exportReportPdf(o, pairResults, { maxCrops = 150, onProgre
       crops.set(r.no, { old: oldPng, new: newPng });
     } catch (_) { /* a crop that fails only leaves the row without picture */ }
   }
-  // The standard PDF font covers Latin scripts; other languages get the
-  // English headings (the CSV keeps every language).
+  // The standard PDF font covers Latin scripts. For other scripts (CJK,
+  // Cyrillic, ...) a font that has the characters is looked up and embedded;
+  // the headings stay in the interface language when it can show them, and
+  // only fall back to English when no font does (#1431).
   const local = { ...columnLabels(), ...reportLabels() };
   const english = { ...columnLabels(tEn), ...reportLabels(tEn) };
-  const labels = pdfSafeLabels(local, english);
+  const wanted = [
+    ...Object.values(local), compareDocName(o.oldPath), compareDocName(o.newPath),
+    ...Object.values(typeNames()), ...rows.flatMap((r) => [r.sheet, r.oldText, r.newText]),
+  ];
+  const fontBytes = await laadRapportFontBytes(wanted);
+  const labels = pdfSafeLabels(local, english, await dekkingVoor(fontBytes));
   const tr = labels === local ? t : tEn;
   const names = typeNames(tr);
   const p = precisionSettings(o.preset, o.precision);
@@ -155,6 +163,7 @@ export async function exportReportPdf(o, pairResults, { maxCrops = 150, onProgre
       settings: `${labels.preset || 'Preset'}: ${tr(`preset.${o.preset || 'line'}`)} (${mm(p.toleranceMm)} mm, ${mm(p.minAreaMm2)} mm2, ${mm(p.mergeMm)} mm)${level}${method}`,
     },
     crops,
+    fontBytes,
   });
   const path = await saveFileDialog(`${baseName(o.newPath)}-${t('report.fileSuffix')}.pdf`, [{ name: 'PDF', extensions: ['pdf'] }]);
   if (!path) return false;
@@ -173,6 +182,7 @@ function reportLabels(tr = t) {
     preset: tr('sensitivity'),
     page: tr('page'),
     none: tr('noChanges'),
+    charsMissing: tr('report.charsMissing'),
   };
 }
 

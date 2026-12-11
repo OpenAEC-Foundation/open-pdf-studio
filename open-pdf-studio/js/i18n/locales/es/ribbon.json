@@ -407,6 +407,7 @@
       "sourcePixel": "Dibujo",
       "sourceText": "Texto",
       "cloudSubject": "Comparación",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Antes",
       "after": "Después",
       "col": {

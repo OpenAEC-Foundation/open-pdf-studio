@@ -407,6 +407,7 @@
       "sourcePixel": "도면",
       "sourceText": "텍스트",
       "cloudSubject": "비교",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "이전",
       "after": "이후",
       "col": {
