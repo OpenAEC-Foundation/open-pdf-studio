@@ -1058,3 +1058,4 @@ js/ui/chrome/update-sleutel.test.mjs
 js/help/release-nummers.test.mjs
 js/pdf/opmerking-telling-maat-rondgang.test.mjs
 js/annotations/stijl-klembord.test.mjs
+js/ui/panels/bookmark-theme-contrast.test.mjs

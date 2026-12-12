@@ -615,28 +615,69 @@
 }
 
 .bookmark-item:hover {
-  background: var(--theme-thumbnail-hover);
+  background: var(--bookmark-hover-bg);
 }
 
-.bookmark-item.selected {
-  background: var(--theme-thumbnail-active-bg);
-}
-
-/* Bladwijzer van de pagina in beeld (#578): zachte achtergrond. Na .selected,
-   zodat hij ook na een klik op de bladwijzer zichtbaar blijft (in het
-   standaardthema is de selectiekleur gelijk aan de paneelachtergrond). */
+/* Bladwijzer van de pagina in beeld (#578): eigen achtergrond, zodat de
+   selectie eronder zichtbaar blijft. */
 .bookmark-item.current {
-  background: var(--theme-thumbnail-hover);
+  background: var(--bookmark-current-bg);
+  box-shadow: inset 0 0 0 1px var(--theme-panel-tab-active-text);
 }
 
-/* Treffer van het zoekveld: streep links, de lijst blijft volledig */
+/* Selectie (#1458): staat na .current, dus de selectieachtergrond wint. */
+.bookmark-item.selected {
+  background: var(--bookmark-selected-bg);
+  box-shadow: inset 3px 0 0 var(--bookmark-selected-border);
+}
+
+/* Anchor van de selectie houdt een zichtbare ring. */
+.bookmark-item.focused {
+  outline: 2px solid var(--theme-panel-tab-active-text);
+  outline-offset: -2px;
+}
+
+/* Treffer van het zoekveld: streep rechts, zodat hij naast de selectiestreep
+   links blijft staan en de lijst volledig blijft. */
 .bookmark-item.found {
-  box-shadow: inset 3px 0 0 var(--theme-thumbnail-active-border);
+  box-shadow: inset -3px 0 0 var(--theme-thumbnail-active-border);
+}
+
+/* box-shadow vervangt eerdere waarden in plaats van ze samen te voegen, dus
+   elke combinatie van current, selected en found krijgt een eigen regel. */
+.bookmark-item.current.found {
+  box-shadow:
+    inset 0 0 0 1px var(--theme-panel-tab-active-text),
+    inset -3px 0 0 var(--theme-thumbnail-active-border);
+}
+
+.bookmark-item.selected.found {
+  box-shadow:
+    inset 3px 0 0 var(--bookmark-selected-border),
+    inset -3px 0 0 var(--theme-thumbnail-active-border);
+}
+
+.bookmark-item.selected.current {
+  box-shadow:
+    inset 3px 0 0 var(--bookmark-selected-border),
+    inset 0 0 0 1px var(--theme-panel-tab-active-text);
+}
+
+.bookmark-item.selected.current.found {
+  box-shadow:
+    inset 3px 0 0 var(--bookmark-selected-border),
+    inset 0 0 0 1px var(--theme-panel-tab-active-text),
+    inset -3px 0 0 var(--theme-thumbnail-active-border);
 }
 
 /* Slepen en nesten (#690). De streep begint op het niveau van de rij. */
 .bookmarks-container:focus {
   outline: none;
+}
+
+.bookmarks-container:focus-visible {
+  outline: 2px solid var(--theme-panel-tab-active-text);
+  outline-offset: -2px;
 }
 
 .bookmark-item {
