@@ -2068,9 +2068,18 @@ const result = {};
       }
       // Een rechthoek of ellips van een ander programma met de hoek alleen in
       // /Rotate (#1330); een /Matrix-draaiing leest matrixAngle hierboven.
+      // Zonder /Rotate kan de hoek in /Rotation staan (#1456): een sleutel die
+      // andere programma's voor de vorm draaien, apart gehouden van de eigen
+      // /OPS_Rotation zodat de eigen-sleutelcontroles hierboven blijven kloppen.
+      // Bij tekst heet /Rotation de tekststand en hij blijft daar genegeerd.
       if ((subtypeName === '/Square' || subtypeName === '/Circle') && colors.rotation === undefined) {
         const rot = pdfNum(context.lookup(annotDict.get(PDFName.of('Rotate'))) || annotDict.get(PDFName.of('Rotate')));
         if (Number.isFinite(rot) && rot % 360 !== 0) colors.annotRotate = rot;
+        else if (!annotDict.get(PDFName.of('Rotate'))) {
+          const vreemd = pdfNum(context.lookup(annotDict.get(PDFName.of('Rotation')))
+            || annotDict.get(PDFName.of('Rotation')));
+          if (Number.isFinite(vreemd) && vreemd % 360 !== 0) colors.vreemdeRotatie = vreemd;
+        }
       }
 
       // Convert absolute line-height (pt) to multiplier using font size
