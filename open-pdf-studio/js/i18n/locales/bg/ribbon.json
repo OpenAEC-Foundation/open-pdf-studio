@@ -407,6 +407,7 @@
       "sourcePixel": "Чертеж",
       "sourceText": "Текст",
       "cloudSubject": "Сравнение",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Преди",
       "after": "След",
       "col": {

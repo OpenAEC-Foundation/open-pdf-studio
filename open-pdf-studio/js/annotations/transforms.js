@@ -17,6 +17,7 @@ import {
 } from '../symbols/two-point.js';
 import { isQuad, markeringUitQuads } from './markering-quads.js';
 import { isPointPolygon, rotatePointPolygon } from './polygon-transform.js';
+import { isPuntVorm, puntVormVak, rotatePuntVorm } from './punt-vorm-draaien.js';
 import { isBewerkbareVeelhoek, verplaatsVeelhoekHoekpunt, pasVeelhoekToe } from './veelhoek-punten.js';
 import { hasCurves, rotateCurves } from './curve-path.js';
 import { kanKrommen, stuurpunten, isVloeiendeKnoop, verzetStuurpunt, buigZijde, pasPadToe } from './curve-shape.js';
@@ -1365,18 +1366,27 @@ export function applyRotation(annotation, mouseX, mouseY, originalAnn) {
   // field: the drag turns the real points, about the original bbox centre.
   // The caller restores `annotation` from `originalAnn` before every call.
   const pointPolygon = isPointPolygon(originalAnn);
+  // Polylijn en vrije hand draaien ook via hun punten (geen rotatieveld).
+  const puntVorm = isPuntVorm(originalAnn);
 
   // Supported types for rotation
   const rotationTypes = ['image', 'stamp', 'signature', 'comment', 'box', 'mask', 'circle', 'highlight', 'polygon', 'cloud', 'textbox', 'parametricSymbol'];
-  if (!pointPolygon && !rotationTypes.includes(annotation.type)) return;
+  if (!pointPolygon && !puntVorm && !rotationTypes.includes(annotation.type)) return;
 
   // Calculate center of annotation
   let width, height, centerX, centerY;
 
-  width = originalAnn.width || 24;
-  height = originalAnn.height || 24;
-  centerX = originalAnn.x + width / 2;
-  centerY = originalAnn.y + height / 2;
+  if (puntVorm) {
+    // Het midden van het omhullende vak van de punten: daar draait de vorm om.
+    const vak = puntVormVak(originalAnn);
+    centerX = vak.cx;
+    centerY = vak.cy;
+  } else {
+    width = originalAnn.width || 24;
+    height = originalAnn.height || 24;
+    centerX = originalAnn.x + width / 2;
+    centerY = originalAnn.y + height / 2;
+  }
 
   // Calculate angle from center to mouse position
   // +90 offset because the rotation handle is above the annotation (at -90°)
@@ -1401,6 +1411,8 @@ export function applyRotation(annotation, mouseX, mouseY, originalAnn) {
 
   if (pointPolygon) {
     rotatePointPolygon(annotation, degrees);
+  } else if (puntVorm) {
+    rotatePuntVorm(annotation, degrees);
   } else if (annotation.type === 'callout') {
     // De draaigreep: doos, knie en pijl samen (#1240). `annotation` is hier
     // telkens de stand van vóór het slepen, dus de pijl draait één keer mee.

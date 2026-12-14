@@ -11,7 +11,8 @@ import { redrawAnnotations, redrawContinuous } from './rendering.js';
 import { showProperties, showMultiSelectionProperties } from '../ui/panels/properties-panel.js';
 import { isPointPolygon, rotatePointPolygon, flipPointPolygon } from './polygon-transform.js';
 import { isBewerkbareVeelhoek, spiegelVeelhoek, pasVeelhoekToe } from './veelhoek-punten.js';
-import { hasCurves, rotateCurves, transformCurves } from './curve-path.js';
+import { hasCurves, transformCurves } from './curve-path.js';
+import { isPuntVorm, rotatePuntVorm } from './punt-vorm-draaien.js';
 import { isBoog, spiegelBoog } from './boog-spiegelen.js';
 
 function normalizeTargets(annotationOrAnnotations, doc) {
@@ -151,12 +152,10 @@ export function rotateAnnotation(annotation, degrees) {
     annotation.startY = s.y;
     annotation.endX = e.x;
     annotation.endY = e.y;
-  } else if (annotation.type === 'polyline' && annotation.points && annotation.points.length >= 2) {
-    const { cx, cy } = polylineCenter(annotation.points);
-    annotation.points = annotation.points.map(p => rotatePoint(p.x, p.y, cx, cy, degrees));
-    // Krommen (#1169) draaien mee.
-    if (hasCurves(annotation.curves)) annotation.curves = rotateCurves(annotation.curves, degrees);
-    updatePolylineBounds(annotation);
+  } else if (isPuntVorm(annotation)) {
+    // Polylijn en vrije hand: de punten draaien zelf (krommen, druk en
+    // streekgrenzen volgen), zie punt-vorm-draaien.js.
+    rotatePuntVorm(annotation, degrees);
   } else if (isPointPolygon(annotation)) {
     rotatePointPolygon(annotation, degrees);
   } else if (annotation.type === 'callout') {

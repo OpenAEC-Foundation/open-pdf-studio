@@ -330,6 +330,7 @@ export default function AppearanceSection() {
               setValue={(val) => updateAnnotProp('rotation', val)}
               options={[0, 45, 90, 135, 180, 225, 270, 315]}
               min={-360} max={360} fallback={0} suffix="°"
+              commitOnly={sectionVis.rotationRelative}
               disabled={isLocked}
             />
           </div>

@@ -407,6 +407,7 @@
       "sourcePixel": "Σχέδιο",
       "sourceText": "Κείμενο",
       "cloudSubject": "Σύγκριση",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Πριν",
       "after": "Μετά",
       "col": {

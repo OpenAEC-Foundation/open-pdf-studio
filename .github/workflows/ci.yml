@@ -306,6 +306,14 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round38-browser.mjs
 
+      - name: Test rotating a polyline and a freehand drawing (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-rotate-polyline-freehand-browser.mjs
+
+      - name: Test the number format and undo of form fields (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-form-number-format-browser.mjs
+
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bidi-currency-browser.mjs
