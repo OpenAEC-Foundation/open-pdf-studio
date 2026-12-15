@@ -1026,6 +1026,7 @@ js/annotations/paste-source.test.mjs
 js/annotations/signature-storage.test.mjs
 js/annotations/signature-image.test.mjs
 scripts/pdfjs-bidi-currency.test.mjs
+scripts/pdfjs-bounded-loops.test.mjs
 js/pdf/crop-margins-geometrie.test.mjs
 js/pdf/save-commands.test.mjs
 js/pdf/content-view.test.mjs
