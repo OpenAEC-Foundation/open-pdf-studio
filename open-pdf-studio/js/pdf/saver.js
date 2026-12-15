@@ -1,6 +1,7 @@
 import { syncCloudNote } from '../annotations/cloud-note.js';
 import { boogRechteWolk, boogVrijeWolk, isWolkVeelhoek, isWolkTekstvak, heeftWolkrand, eigenBoog, buitenom } from '../annotations/wolk-boog.js';
 import { leaderAnchor } from '../annotations/linked-leaders.js';
+import { leiderZijde } from '../annotations/callout-draaien.js';
 import { inkStrokes } from '../annotations/ink-strokes.js';
 import { buildGeometricLineAP } from './saver/appearance-vectors.js';
 import { hasPageRotations, rotationRenderCopy } from './saver/rotation-render-copy.js';
@@ -1820,6 +1821,12 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // to the straight /CL polyline.
               if (ann.leaderStyle === 'curved') {
                 annotDict.set(PDFName.of('OPS_LeaderStyle'), PDFName.of('curved'));
+              }
+              // The side the leader leaves the box from (private key; /CL and
+              // the appearance carry the real line for other readers). No key
+              // = Automatic, like a file of before.
+              if (leiderZijde(ann) !== 'auto') {
+                annotDict.set(PDFName.of('OPS_LeaderSide'), PDFName.of(leiderZijde(ann)));
               }
             }
 
