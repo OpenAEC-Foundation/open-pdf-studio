@@ -1,9 +1,11 @@
+import { useTranslation } from '../../../i18n/useTranslation.js';
 import { createSignal, onCleanup, Show } from 'solid-js';
 
 import { PALETTE_COLUMNS } from '../../../core/kleurpalet.js';
 import FavorieteKleuren from '../FavorieteKleuren.jsx';
 
 export default function PrefColorPicker(props) {
+  const { t } = useTranslation('properties');
   const [dropdownOpen, setDropdownOpen] = createSignal(false);
   let colorInputRef;
   let wrapperRef;
@@ -112,7 +114,7 @@ export default function PrefColorPicker(props) {
             <circle cx="12" cy="12" r="10"/>
             <path d="M12 2a10 10 0 0 1 0 20"/>
           </svg>
-          More Colors...
+          {t('moreColors')}
         </button>
       </div>
       <input

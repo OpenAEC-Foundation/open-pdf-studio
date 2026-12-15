@@ -425,7 +425,7 @@
   },
   "favorites": {
     "title": "Favorieten",
-    "addCurrent": "Huidige kleur aan favorieten toevoegen",
+    "addCurrent": "Aan favorieten toevoegen",
     "duplicate": "Deze kleur is al een favoriet.",
     "full": "De lijst met favorieten is vol.",
     "deleteHint": "rechtsklik om te verwijderen"
