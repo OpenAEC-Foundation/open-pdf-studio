@@ -248,6 +248,12 @@
   },
   "lineEndings": {
     "title": "Line Endings",
+    "leaderSide": "Leader side",
+    "leaderSideAuto": "Automatic",
+    "leaderSideLeft": "Left",
+    "leaderSideRight": "Right",
+    "leaderSideTop": "Top",
+    "leaderSideBottom": "Bottom",
     "start": "Start",
     "end": "End",
     "openArrow": "Open Arrow",

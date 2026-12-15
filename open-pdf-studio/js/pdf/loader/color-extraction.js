@@ -648,6 +648,12 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
         const ls = leesPdfTekst(context, opsLeaderStyleRaw);
         if (ls !== undefined) colors.opsLeaderStyle = ls;
       }
+      // Callout leader side: /OPS_LeaderSide (left, right, top, bottom); no key = automatic.
+      const opsLeaderSideRaw = annotDict.get(PDFName.of('OPS_LeaderSide'));
+      if (opsLeaderSideRaw) {
+        const lz = leesPdfTekst(context, opsLeaderSideRaw);
+        if (['left', 'right', 'top', 'bottom'].includes(lz)) colors.opsLeaderSide = lz;
+      }
 
       // Textbox leaders: /OPS_LeaderId + /IRT (in-reply-to parent textbox Rect)
       const opsLidRaw = annotDict.get(PDFName.of('OPS_LeaderId'));

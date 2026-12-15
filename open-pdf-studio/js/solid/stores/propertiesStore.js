@@ -1,7 +1,8 @@
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
 import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
-import { zetCalloutRotatie } from '../../annotations/callout-draaien.js';
+import { zetCalloutRotatie, leiderZijde } from '../../annotations/callout-draaien.js';
+import { zetLeiderZijde } from '../../annotations/leider-bewerken.js';
 import { isPuntVorm, rotatePuntVorm } from '../../annotations/punt-vorm-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
 import { laagKeuzeWaarde, leesLaagKeuze } from '../../annotations/laag-keuze.js';
@@ -183,6 +184,8 @@ const [annotProps, setAnnotProps] = createStore({
   startHead: 'none',
   endHead: 'open',
   headSize: 12,
+  // Callout: the side the leader leaves from ('auto', 'left', 'right', 'top', 'bottom').
+  leaderSide: 'auto',
   // Vrije hand (#385): drukgevoeligheid, minimale breedte (%), gladheid.
   inkPressure: true,
   inkHasPressure: false,
@@ -560,6 +563,7 @@ export function storeShowProperties(annotation) {
       endHead: annotation.endHead || (annotation.type === 'measureDistance' ? 'openCircle' : 'open'),
       headSize: annotation.headSize || 12,
     }),
+    leaderSide: annotation.type === 'callout' ? leiderZijde(annotation) : 'auto',
     ...inktPaneelWaarden(annotation),
     arrowLength: (annotation.type === 'arrow' || annotation.type === 'line')
       ? (() => {
@@ -899,6 +903,7 @@ export function storeShowMultiSelection(selected) {
     startHead: sharedValue(selected, a => koppenVan(a).startHead, 'mixed'),
     endHead: sharedValue(selected, a => koppenVan(a).endHead, 'mixed'),
     headSize: sharedValue(selected, a => koppenVan(a).headSize, 'mixed'),
+    leaderSide: sharedValue(selected, a => (a.type === 'callout' ? leiderZijde(a) : 'auto'), 'mixed'),
     inkPressure: sharedValue(selected, a => a.inkPressure !== false, 'mixed'),
     inkMinWidth: sharedValue(selected, a => inktPaneelWaarden(a).inkMinWidth, 'mixed'),
     inkSmoothing: sharedValue(selected, a => inktPaneelWaarden(a).inkSmoothing, 'mixed'),
@@ -1506,6 +1511,7 @@ function applyPropToAnnotation(ann, key, value) {
     case 'scaleRegionLabel': ann.label = String(value || ''); break;
     case 'tintColor': ann.tintColor = value || undefined; break;
     case 'measureDepth': zetMeetDiepte(ann, value); break;
+    case 'leaderSide': zetLeiderZijde(ann, value); break;
     default:
       ann[key] = ((key === 'width' || key === 'height') && RECHTHOEK_VORMEN.has(ann.type))
         ? klemMaat(value) : value;
@@ -1981,6 +1987,7 @@ function applyAnnotProp(key, value) {
     }
     case 'startHead': currentAnnotation.startHead = value; break;
     case 'endHead': currentAnnotation.endHead = value; break;
+    case 'leaderSide': zetLeiderZijde(currentAnnotation, value); break;
     case 'headSize': currentAnnotation.headSize = leesGeheelGetal(value); break;
     case 'inkPressure': case 'inkMinWidth': case 'inkSmoothing':
       Object.assign(currentAnnotation, inktPropWaarde(key, value));

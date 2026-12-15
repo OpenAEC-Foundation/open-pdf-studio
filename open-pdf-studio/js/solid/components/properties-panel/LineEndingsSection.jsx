@@ -70,6 +70,24 @@ export default function LineEndingsSection() {
             disabled={isLocked}
           />
         </div>
+
+        <Show when={annotProps.type === 'callout'}>
+          <div class="property-group">
+            <label>{t('lineEndings.leaderSide')}</label>
+            <select value={annotProps.leaderSide} disabled={isLocked()}
+              onDblClick={cycleSelectNext}
+              onChange={(e) => updateAnnotProp('leaderSide', e.target.value)}>
+              <Show when={annotProps.leaderSide === 'mixed'}>
+                <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
+              </Show>
+              <option value="auto">{t('lineEndings.leaderSideAuto')}</option>
+              <option value="left">{t('lineEndings.leaderSideLeft')}</option>
+              <option value="right">{t('lineEndings.leaderSideRight')}</option>
+              <option value="top">{t('lineEndings.leaderSideTop')}</option>
+              <option value="bottom">{t('lineEndings.leaderSideBottom')}</option>
+            </select>
+          </div>
+        </Show>
       </CollapsibleSection>
     </Show>
   );

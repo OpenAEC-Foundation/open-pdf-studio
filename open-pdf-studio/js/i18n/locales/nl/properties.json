@@ -181,6 +181,12 @@
   },
   "lineEndings": {
     "title": "Lijneinden",
+    "leaderSide": "Zijde van aanhaallijn",
+    "leaderSideAuto": "Automatisch",
+    "leaderSideLeft": "Links",
+    "leaderSideRight": "Rechts",
+    "leaderSideTop": "Boven",
+    "leaderSideBottom": "Onder",
     "start": "Begin",
     "end": "Einde",
     "openArrow": "Open pijl",

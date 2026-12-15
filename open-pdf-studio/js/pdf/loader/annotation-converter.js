@@ -1719,6 +1719,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           armOriginY: clArmVy,
           // Ronde aanhaallijn: restore curved leader when the private key is set.
           ...(extraColors.opsLeaderStyle === 'curved' ? { leaderStyle: 'curved' } : {}),
+          ...(extraColors.opsLeaderSide ? { leaderSide: extraColors.opsLeaderSide } : {}),
           // Koppen (#612): /LE (de punt) en /OPS_LineHeads (beide), kopgrootte.
           ...calloutKoppenUitBestand(extraColors.calloutLE, extraColors.opsLineHeads, { eigenBestand: !!extraColors.opsRotationKey }),
           ...(extraColors.opsHeadSize > 0 ? { headSize: extraColors.opsHeadSize } : {}),

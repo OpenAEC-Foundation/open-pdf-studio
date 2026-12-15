@@ -1,4 +1,4 @@
-import { zetCalloutLeider, zetCalloutRotatie } from './callout-draaien.js';
+import { zetCalloutLeider, zetCalloutRotatie, calloutVerticaal } from './callout-draaien.js';
 import { HANDLE_TYPES } from '../core/constants.js';
 import { state } from '../core/state.js';
 import { snapAngle } from '../utils/helpers.js';
@@ -402,7 +402,7 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
           break;
         case HANDLE_TYPES.CALLOUT_KNEE:
           // Constrain to the arm direction: horizontal arm → move X only, vertical arm → move Y only
-          if (annotation._leaderVertical) {
+          if (calloutVerticaal(annotation)) {
             annotation.kneeY = (originalAnn.kneeY ?? originalAnn.y + originalAnn.height / 2) + deltaY;
           } else {
             annotation.kneeX = (originalAnn.kneeX ?? originalAnn.x - 30) + deltaX;
@@ -414,7 +414,7 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
         // Everything moved together, no recalc needed
       } else if (handleType === HANDLE_TYPES.CALLOUT_KNEE) {
         // Preserve user's knee offset in the arm direction, recalc everything else
-        const isVert = annotation._leaderVertical;
+        const isVert = calloutVerticaal(annotation);
         const userKneeX = annotation.kneeX;
         const userKneeY = annotation.kneeY;
         recalcCalloutLeader(annotation);

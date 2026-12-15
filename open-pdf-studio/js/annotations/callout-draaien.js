@@ -38,11 +38,30 @@ export function calloutPunt(ann) {
   };
 }
 
+/** The sides a callout leader can be told to leave from; 'auto' follows the arrow tip. */
+export const LEIDER_ZIJDEN = ['auto', 'left', 'right', 'top', 'bottom'];
+
+/** The chosen side of a callout (`leaderSide`); anything unknown or absent is 'auto'. */
+export function leiderZijde(ann) {
+  const z = ann?.leaderSide;
+  return z !== 'auto' && LEIDER_ZIJDEN.includes(z) ? z : 'auto';
+}
+
+/** True when the arm of the callout runs up or down (the elbow then moves along Y). */
+export function calloutVerticaal(ann) {
+  const z = leiderZijde(ann);
+  if (z === 'top' || z === 'bottom') return true;
+  if (z === 'left' || z === 'right') return false;
+  return !!ann?._leaderVertical;
+}
+
 /**
  * Where the leader leaves the box and where its knee is, for the box as it
  * lies on the page (rotated or not) and the arrow tip where it is.
  * `wasVertical` keeps the side from flipping while the tip is dragged past a
- * corner (the same hysteresis as before).
+ * corner (the same hysteresis as before). With a chosen side (`leaderSide`
+ * left, right, top or bottom) the leader leaves the middle of that side
+ * wherever the tip is; 'auto' (or no value) is the choice by the tip.
  * @returns {{armOriginX:number, armOriginY:number, kneeX:number, kneeY:number, vertical:boolean}}
  */
 export function calloutLeider(ann, wasVertical = false) {
@@ -53,23 +72,33 @@ export function calloutLeider(ann, wasVertical = false) {
   const tip = calloutPunt(ann);
   // The tip in the frame of the box.
   const t = hoek ? draaiPunt(tip.x, tip.y, cx, cy, -hoek) : tip;
+  const zijde = leiderZijde(ann);
 
-  const hDist = t.x < ann.x ? ann.x - t.x : t.x > ann.x + w ? t.x - (ann.x + w) : 0;
-  const vDist = t.y < ann.y ? ann.y - t.y : t.y > ann.y + h ? t.y - (ann.y + h) : 0;
-  const drempel = 20;
-  const vertical = wasVertical ? !(hDist > vDist + drempel) : vDist > hDist + drempel;
+  let vertical;
+  if (zijde === 'auto') {
+    const hDist = t.x < ann.x ? ann.x - t.x : t.x > ann.x + w ? t.x - (ann.x + w) : 0;
+    const vDist = t.y < ann.y ? ann.y - t.y : t.y > ann.y + h ? t.y - (ann.y + h) : 0;
+    const drempel = 20;
+    vertical = wasVertical ? !(hDist > vDist + drempel) : vDist > hDist + drempel;
+  } else {
+    vertical = zijde === 'top' || zijde === 'bottom';
+  }
 
   let arm;
   let knie;
   if (!vertical) {
-    const links = t.x < cx;
+    const links = zijde === 'auto' ? t.x < cx : zijde === 'left';
     arm = { x: links ? ann.x : ann.x + w, y: cy };
-    const lengte = Math.min(30, Math.abs(t.x - arm.x) * 0.4);
+    const buiten = links ? arm.x - t.x : t.x - arm.x;
+    const lengte = zijde === 'auto' ? Math.min(30, Math.abs(t.x - arm.x) * 0.4)
+      : buiten > 0 ? Math.min(30, buiten * 0.4) : 30;
     knie = { x: links ? arm.x - lengte : arm.x + lengte, y: arm.y };
   } else {
-    const boven = t.y < cy;
+    const boven = zijde === 'auto' ? t.y < cy : zijde === 'top';
     arm = { x: cx, y: boven ? ann.y : ann.y + h };
-    const lengte = Math.min(30, Math.abs(t.y - arm.y) * 0.4);
+    const buiten = boven ? arm.y - t.y : t.y - arm.y;
+    const lengte = zijde === 'auto' ? Math.min(30, Math.abs(t.y - arm.y) * 0.4)
+      : buiten > 0 ? Math.min(30, buiten * 0.4) : 30;
     knie = { x: arm.x, y: boven ? arm.y - lengte : arm.y + lengte };
   }
   // Back onto the page.

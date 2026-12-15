@@ -56,6 +56,9 @@ import { getSysteemTypeById } from '../../annotations/systeem-typen-registry.js'
 import { getSelectedText, clearTextSelection } from '../../text/text-selection.js';
 import { heeftTekstselectie } from '../../ui/panels/bladwijzer-plek.js';
 import { isPdfAReadOnly } from '../../pdf/loader.js';
+import { leiderWeigering, leiderAantal, leiderOmTeVerwijderen } from '../../annotations/leider-bewerken.js';
+import { leiderZijde } from '../../annotations/callout-draaien.js';
+import { leiderToevoegenOpKlik, leiderVerwijderenOpKlik, leiderZijdeKiezen } from '../../annotations/leider-menu.js';
 import { showCalibrationDialog, herberekenVlakMaat } from '../../annotations/measurement.js';
 import { openDialog } from '../stores/dialogStore.js';
 import { getSelectedPagesArray, formatPageRangeString, selectAllPages, clearPageSelection } from '../stores/panels/thumbnailStore.js';
@@ -190,6 +193,14 @@ function AnnotationMenuContent() {
   const isLineType = () => ['line', 'arrow'].includes(ann()?.type);
   const isMeasureDistance = () => ann()?.type === 'measureDistance';
   const isMeasureArea = () => ann()?.type === 'measureArea' || ann()?.type === 'filledArea';
+  // "Remove Leader": the leader under the right click, or the only one.
+  const kanLeiderVerwijderen = () => {
+    const a = ann();
+    if (!a || leiderWeigering(a, 'verwijderen')) return false;
+    const v = vertexContext();
+    const op = v?.kind === 'tekstkader' && v.annotationId === a.id;
+    return !!leiderOmTeVerwijderen(a, op ? v.appX : NaN, op ? v.appY : NaN, op ? v.tol : 0);
+  };
   // Wand (#476): het uiteinde bij de rechtsklik. Zonder klikpunt (menu via
   // een ander pad geopend) geen join-schakelaar — dan is niet duidelijk welk
   // uiteinde bedoeld is.
@@ -233,7 +244,7 @@ function AnnotationMenuContent() {
       </>;
     }
     // Wand-context draagt alleen het klikpunt (zie wandEind hieronder).
-    if (v.kind === 'wand') return null;
+    if (v.kind === 'wand' || v.kind === 'tekstkader') return null;
     // Veelhoek (#622): rechtsklik op een hoekpunt haalt het weg (er blijven
     // er minstens drie), op een zijde komt er een hoekpunt bij, op de plek
     // van de klik.
@@ -549,6 +560,55 @@ function AnnotationMenuContent() {
           if (!a) return;
           if (fitBoxToText([a]) && getActiveDocument()?.selectedAnnotation === a) showProperties(a);
         }} />
+        <Separator />
+      </Show>
+
+      <Show when={['textbox', 'callout'].includes(ann()?.type)}>
+        {/* The click point (vertexContext) tells the side of "Add Leader" and
+            the leader of "Remove Leader"; locked or rotated boxes: disabled. */}
+        <MenuItem label={t('annotation.addLeader')}
+          disabled={!!leiderWeigering(ann(), 'toevoegen')}
+          onClick={async () => {
+            const a = ann();
+            const v = vertexContext();
+            const klik = v?.kind === 'tekstkader' && v.annotationId === a?.id ? { x: v.appX, y: v.appY } : null;
+            if (!a || await leiderToevoegenOpKlik(a, klik) === null) return;
+            const d = getActiveDocument();
+            if (d) { d.selectedAnnotations = [a]; d.selectedAnnotation = a; }
+            showProperties(a);
+            redraw();
+          }} />
+        <Show when={leiderAantal(ann()) > 0}>
+          <MenuItem label={t('annotation.removeLeader')}
+            disabled={!kanLeiderVerwijderen()}
+            onClick={() => {
+              const a = ann();
+              const v = vertexContext();
+              if (!a || v?.kind !== 'tekstkader') return;
+              if (leiderVerwijderenOpKlik(a, { x: v.appX, y: v.appY }, v.tol) === null) return;
+              const d = getActiveDocument();
+              if (d) { d.selectedAnnotations = [a]; d.selectedAnnotation = a; }
+              showProperties(a);
+              redraw();
+            }} />
+        </Show>
+        <Show when={ann()?.type === 'callout'}>
+          <Submenu label={t('annotation.leaderSide')} disabled={isLocked()}>
+            <For each={['auto', 'left', 'right', 'top', 'bottom']}>
+              {(z) => (
+                <MenuItem label={t('annotation.leaderSide' + z[0].toUpperCase() + z.slice(1))}
+                  checkbox checked={leiderZijde(ann()) === z}
+                  onClick={() => {
+                    const a = ann();
+                    if (!a) return;
+                    leiderZijdeKiezen(a, z);
+                    if (getActiveDocument()?.selectedAnnotation === a) showProperties(a);
+                    redraw();
+                  }} />
+              )}
+            </For>
+          </Submenu>
+        </Show>
         <Separator />
       </Show>
 
