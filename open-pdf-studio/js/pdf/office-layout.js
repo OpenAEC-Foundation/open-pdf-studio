@@ -24,7 +24,12 @@ export function textItemsToBoxes(items, viewport) {
   });
 }
 
-export function recoverLayout(boxes, { joinParagraphs = false } = {}) {
+// `meta`: give every table and paragraph block the vertical position of its
+// rows (y, bottom, height in the units of the boxes), for callers that need to
+// tell a wrapped line from a new row. Without it the blocks are unchanged.
+const rowMeta = (row) => ({ y: row.y, bottom: row.bottom, height: row.height, x: row.cells[0]?.x, cells: row.cells.map(cell => cell.text) });
+
+export function recoverLayout(boxes, { joinParagraphs = false, meta = false } = {}) {
   const sorted = boxes.filter(b => b.text?.trim() && [b.x, b.y, b.width, b.height].every(Number.isFinite))
     .map(b => ({ ...b, text: b.text.trim() })).sort((a, b) => a.y - b.y || a.x - b.x);
   const rows = [];
@@ -80,7 +85,7 @@ export function recoverLayout(boxes, { joinParagraphs = false } = {}) {
         }
         return values;
       });
-      blocks.push({ type: 'table', rows: cells });
+      blocks.push({ type: 'table', rows: cells, ...(meta ? { meta: pending.map(rowMeta) } : {}) });
     }
     pending = [];
   };
@@ -103,7 +108,7 @@ export function recoverLayout(boxes, { joinParagraphs = false } = {}) {
     }
   }
   flush();
-  if (!joinParagraphs) return blocks.map(({ _row, _continuationX, ...block }) => block);
+  if (!joinParagraphs) return blocks.map(({ _row, _continuationX, ...block }) => (meta && _row ? { ...block, meta: [rowMeta(_row)] } : block));
   const joined = [];
   for (const block of blocks) {
     const previous = joined.at(-1);

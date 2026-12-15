@@ -27,7 +27,9 @@ test('Tool Sets is a tab of the left sidebar, next to the other panels', () => {
 
 test('right-click on a measurement offers "Save to Tool Set"', () => {
   const menu = source('../solid/components/ContextMenu.jsx');
-  assert.match(menu, /<Show when=\{canSaveToToolSet\(ann\(\)\)\}>/);
+  // Visible for every annotation; disabled with a reason when the type cannot be saved (#1435).
+  assert.match(menu, /disabled=\{!canSaveToToolSet\(ann\(\)\)\}/);
+  assert.match(menu, /t\('annotation\.saveToToolSetUnavailable'\)/);
   assert.match(menu, /label=\{t\('annotation\.saveToToolSet'\)\}/);
   assert.match(menu, /saveAnnotationToToolSet\(a\)/);
 });

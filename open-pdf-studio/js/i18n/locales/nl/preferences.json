@@ -238,6 +238,10 @@
     "handClickZoom": "Klikken met het handgereedschap zoomt in",
     "handClickZoomHint": "Een klik met het handgereedschap zoomt één stap in op het aangeklikte punt; Shift+klik zoomt uit. Slepen blijft pannen. Ctrl+klik en Ctrl+slepen (zoomrechthoek) zoomen altijd, ook als dit uit staat.",
     "ribbonWheelSwitchesTabs": "Linttabbladen wisselen met het muiswiel",
+    "ribbonLayout": "Lintindeling",
+    "ribbonLayoutNormal": "Normaal lint",
+    "ribbonLayoutSingleRow": "Lint van één regel (kleine pictogrammen, meer ruimte voor het document)",
+    "ribbonLayoutCollapsed": "Ingeklapt lint (alleen de tabstrook)",
     "smoothScrolling": "Vloeiend scrollen",
     "smoothScrollingHint": "Scrollen met het muiswiel en sprongen naar een pagina animeren, zodat de pagina nog even doorglijdt. Uit: de pagina staat stil zodra het wiel stilstaat. Op Linux kan een herstart nodig zijn.",
     "dynamicScaling": "Markeringen automatisch schalen"
@@ -368,6 +372,7 @@
     "areaUnitAuto": "Volgt de schaal",
     "precision": "Precisie",
     "showEdgeLengths": "Zijdelengtes tonen",
+    "showPerimeter": "Omtrek tonen in label",
     "lineEndings": "Lijnuiteinden (afstand / omtrek)",
     "start": "Begin",
     "end": "Eind",
@@ -459,5 +464,24 @@
       "splitPaneLarger": "Actief paneel groter maken",
       "splitPaneSmaller": "Actief paneel kleiner maken"
     }
+  },
+  "favoriteColors": {
+    "title": "Favoriete kleuren",
+    "hint": "Favorieten staan onder het palet in elke kleurkeuzelijst. Wijzigingen gelden direct en veranderen nooit kleuren die al in een markering zijn gebruikt.",
+    "empty": "Nog geen favoriete kleuren.",
+    "hex": "Hex",
+    "rgb": "RGB",
+    "hsv": "HSV",
+    "name": "Naam (optioneel)",
+    "add": "Toevoegen",
+    "update": "Geselecteerde kleur vervangen",
+    "errorHex": "Geen geldige hex-kleur. Gebruik #RRGGBB, bijvoorbeeld #1A2B3C.",
+    "errorRgb": "Geen geldige RGB-kleur. Gebruik R, G, B met elke waarde van 0 tot 255.",
+    "errorHsv": "Geen geldige HSV-kleur. Gebruik H, S, V met tint 0-360 en verzadiging en waarde 0-100.",
+    "duplicate": "Deze kleur is al een favoriet.",
+    "full": "De lijst met favorieten is vol.",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "delete": "Verwijderen"
   }
 }

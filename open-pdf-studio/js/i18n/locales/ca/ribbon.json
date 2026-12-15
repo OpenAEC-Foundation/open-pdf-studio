@@ -14,6 +14,8 @@
     "annotate": "Dibuix i anotació"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Escala",
     "selectPoints": "Defineix l'escala",
     "selectPointsTitle": "Seleccioneu 2 punts de referència per definir l'escala",
@@ -698,6 +700,9 @@
     "comingSoon": "Aviat disponible",
     "collapseRibbon": "Redueix la cinta",
     "expandRibbon": "Amplia la cinta",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Més",
     "moreTabs": "Més pestanyes",
     "extensionTabFailed": "No s'ha pogut mostrar aquesta pestanya de l'extensió."

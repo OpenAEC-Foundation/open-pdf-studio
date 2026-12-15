@@ -2167,6 +2167,8 @@
     "insertField": "Inserare camp...",
     "syntaxHelp": "Campuri: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Orice alt nume intre acolade, de exemplu {Aprobat de}, este cerut la plasare; {Nume:valoare} stabileste o valoare implicita.",
     "color": "Culoare",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Fundal",
     "border": "Chenar",
     "border_none": "Fara",

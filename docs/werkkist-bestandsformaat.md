@@ -81,6 +81,20 @@ of `props` die geen object zijn, maakt het hele bestand ongeldig.
 | `cloud` | wolk |
 | `filledArea` | gevuld vlak |
 | `wall` | wand |
+| `textbox` | tekstvak |
+| `callout` | callout |
+| `comment` | notitie |
+| `draw` | vrije hand |
+| `arc` | boog |
+| `splineArrow` | gebogen pijl |
+| `cloudPolyline` | wolklijn |
+
+De soorten `textbox` tot en met `cloudPolyline` zijn erbij gekomen zonder de
+versie op te hogen (#1435). Een oudere versie van de app slaat zulke items
+over en telt ze, zoals hierboven beschreven; de rest van het bestand leest ze
+gewoon. Bij een tekstvak of callout hoort de tekst zelf niet bij het item,
+alleen de opmaak. De stempel kan niet in een werkkist: die heeft zijn
+afbeelding of tekst nodig, en een item bewaart alleen losse waarden.
 
 ## Eigenschappen (`props`)
 
@@ -94,9 +108,10 @@ punten op schaal 1 (onafhankelijk van de zoomstand).
 | --- | --- |
 | Uiterlijk | `color`, `strokeColor`, `fillColor`, `fillNone`, `fillOpacity`, `opacity`, `lineWidth`, `borderWidth`, `borderStyle`, `styleType`, `printable` |
 | Lijnkoppen | `startHead`, `endHead`, `headSize`, `lineTail` |
-| Arcering en vorm | `hatchPattern`, `hatchColor`, `hatchScale`, `hatchAngle`, `cloudIntensity`, `boxShape` |
-| Tekst van het label | `fontSize`, `fontFamily`, `fontBold`, `fontItalic`, `fontUnderline`, `fontStrikethrough`, `textColor`, `textFontSize`, `textAlign`, `textVAlign`, `textPadding`, `labelColor` |
-| Meten | `measureUnit`, `measurePrecision`, `measureDepth`, `measureName`, `measureShowLabel`, `measureShowEdgeLengths`, `measureAreaUnit` |
+| Arcering en vorm | `hatchPattern`, `hatchColor`, `hatchScale`, `hatchAngle`, `cloudIntensity`, `boxShape`, `blendMode`, `borderEffect`, `cloudArcSize` |
+| Tekst van het label of tekstvak | `fontSize`, `fontFamily`, `fontBold`, `fontItalic`, `fontUnderline`, `fontStrikethrough`, `textColor`, `textFontSize`, `textAlign`, `textVAlign`, `textPadding`, `labelColor`, `lineSpacing` |
+| Notitie en vrije hand | `icon`, `inkPressure`, `inkMinWidth`, `inkSmoothing` |
+| Meten | `measureUnit`, `measurePrecision`, `measureDepth`, `measureName`, `measureShowLabel`, `measureShowEdgeLengths`, `measureShowPerimeter`, `measureAreaUnit` |
 | Maatvoering | `dimType`, `dimExtension`, `dimShowUnit`, `dimExtOvershootMm`, `dimExtGapMm`, `dimLineOvershootMm`, `dimOvershootEnds` |
 | Omschrijving en classificatie | `subject`, `ifcCategory` |
 | Wand | `dikteMm`, `isolatieType` |

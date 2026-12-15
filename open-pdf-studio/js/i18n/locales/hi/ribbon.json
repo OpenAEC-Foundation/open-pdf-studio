@@ -14,6 +14,8 @@
     "annotate": "ड्रॉइंग और एनोटेशन"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "स्केल",
     "selectPoints": "स्केल परिभाषित करें",
     "selectPointsTitle": "स्केल परिभाषित करने के लिए 2 संदर्भ बिंदु चुनें",
@@ -698,6 +700,9 @@
     "comingSoon": "जल्द आ रहा है",
     "collapseRibbon": "रिबन संक्षिप्त करें",
     "expandRibbon": "रिबन विस्तृत करें",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "और",
     "moreTabs": "और टैब",
     "extensionTabFailed": "यह एक्सटेंशन टैब प्रदर्शित नहीं किया जा सका।"

@@ -135,7 +135,7 @@ test('line width and font size are saved without the viewport auto-scaling', () 
 });
 
 test('only types with their own drawing tool can be saved', () => {
-  assert.equal(captureItem({ type: 'textbox', text: 'x' }), null);
+  assert.equal(captureItem({ type: 'stamp', stampName: 'Draft' }), null);
   assert.equal(captureItem({ type: 'count', number: 3 }), null);
   for (const type of Object.keys(TOOL_FOR_TYPE)) {
     assert.ok(isToolSetType(type));
@@ -349,7 +349,7 @@ test('items: add, rename, move between tool sets', () => {
   catalog = one.catalog;
   const two = addItem(catalog, a, captureItem({ type: 'measureArea', measureName: 'Floor' }));
   catalog = two.catalog;
-  assert.equal(addItem(catalog, a, { type: 'textbox' }).error, 'invalid-item');
+  assert.equal(addItem(catalog, a, { type: 'stamp' }).error, 'invalid-item');
   assert.equal(renameItem(catalog, one.item.id, ' ').error, 'name-empty');
   catalog = renameItem(catalog, one.item.id, 'Wall 100 mm').catalog;
   catalog = moveItem(catalog, one.item.id, b).catalog;

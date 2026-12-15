@@ -481,6 +481,8 @@
     "showUnit": "একক দেখান",
     "showLabel": "লেবেল দেখান",
     "showEdgeLengths": "বাহুর দৈর্ঘ্য দেখান",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "ডাইমেনশন লাইনের বাড়তি অংশ (mm)",
     "extGap": "এক্সটেনশন লাইনের ফাঁক (mm)",
     "extOvershoot": "এক্সটেনশন লাইনের বাড়তি অংশ (mm)",

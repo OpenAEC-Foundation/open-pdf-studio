@@ -1,4 +1,5 @@
 import { HANDLE_SIZE, HANDLE_TYPES } from '../core/constants.js';
+import { calloutVerticaal } from './callout-draaien.js';
 import { kanDraaipunt, heeftEigenDraaipunt, draaipuntLokaal } from './draaipunt.js';
 import { annotationCtx } from '../ui/dom-elements.js';
 import { state, getActiveDocument } from '../core/state.js';
@@ -981,7 +982,7 @@ export function getCursorForHandle(handleType, rotation, annotation) {
     case HANDLE_TYPES.CALLOUT_ARROW:
       return 'crosshair';
     case HANDLE_TYPES.CALLOUT_KNEE:
-      return annotation && annotation._leaderVertical ? 'ns-resize' : 'ew-resize';
+      return annotation && calloutVerticaal(annotation) ? 'ns-resize' : 'ew-resize';
   }
 
   // Map each handle to its base angle (0° = vertical/N-S)

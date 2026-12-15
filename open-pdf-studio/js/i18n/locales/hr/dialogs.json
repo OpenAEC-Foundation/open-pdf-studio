@@ -2167,6 +2167,8 @@
     "insertField": "Umetni polje...",
     "syntaxHelp": "Polja: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Svaki drugi naziv u vitičastim zagradama, npr. {Odobrio}, traži se pri postavljanju; {Naziv:vrijednost} postavlja zadanu vrijednost.",
     "color": "Boja",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Pozadina",
     "border": "Obrub",
     "border_none": "Bez obruba",

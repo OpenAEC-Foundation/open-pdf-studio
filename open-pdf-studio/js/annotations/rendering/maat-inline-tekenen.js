@@ -50,6 +50,7 @@ export function tekenInlineMaat(ctx, o) {
     }
     ctx.stroke();
   }
+  ctx.setLineDash([]);
   ctx.fillStyle = o.color;
   for (const k of il.koppen) {
     drawDimensionLineEnding(ctx, k.x, k.y, k.hoek, kop, k.stijl, { hol: o.headFill === false });

@@ -481,6 +481,8 @@
     "showUnit": "Tunjukkan unit",
     "showLabel": "Tunjukkan label",
     "showEdgeLengths": "Tunjukkan panjang sisi",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Lebihan garis dimensi (mm)",
     "extGap": "Celah garis unjuran (mm)",
     "extOvershoot": "Lebihan garis unjuran (mm)",

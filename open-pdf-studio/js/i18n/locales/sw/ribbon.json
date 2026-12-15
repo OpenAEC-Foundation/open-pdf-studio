@@ -14,6 +14,8 @@
     "annotate": "Uchoraji na Maelezo"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Kipimo",
     "selectPoints": "Fafanua kipimo",
     "selectPointsTitle": "Chagua nukta 2 za marejeleo kufafanua kipimo",
@@ -698,6 +700,9 @@
     "comingSoon": "Inakuja hivi karibuni",
     "collapseRibbon": "Kunja utepe",
     "expandRibbon": "Panua utepe",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Zaidi",
     "moreTabs": "Vichupo zaidi",
     "extensionTabFailed": "Kichupo hiki cha kiendelezi hakikuweza kuonyeshwa."

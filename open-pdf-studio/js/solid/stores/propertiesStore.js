@@ -1,7 +1,8 @@
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
 import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
-import { zetCalloutRotatie } from '../../annotations/callout-draaien.js';
+import { zetCalloutRotatie, leiderZijde } from '../../annotations/callout-draaien.js';
+import { zetLeiderZijde } from '../../annotations/leider-bewerken.js';
 import { isPuntVorm, rotatePuntVorm } from '../../annotations/punt-vorm-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
 import { laagKeuzeWaarde, leesLaagKeuze } from '../../annotations/laag-keuze.js';
@@ -55,6 +56,7 @@ import { recalculateAllMeasurements, calculateArea, calculatePerimeter, calculat
 import { geldigeFractie, maatEenheid } from '../../core/maat-opmaak.js';
 import { lengteEenheid, schaalInEenheid } from '../../annotations/vlak-zijden.js';
 import { oppervlakteEenheid } from '../../annotations/oppervlakte-eenheid.js';
+import { vlakOmtrekTekst } from '../../annotations/vlak-label.js';
 import { parseDepth } from '../../annotations/measure-depth.js';
 import {
   isRuimteVlak, isRuimteTag, ruimteVanTag, tagWeergaveParams, tagWijziging,
@@ -183,6 +185,8 @@ const [annotProps, setAnnotProps] = createStore({
   startHead: 'none',
   endHead: 'open',
   headSize: 12,
+  // Callout: the side the leader leaves from ('auto', 'left', 'right', 'top', 'bottom').
+  leaderSide: 'auto',
   // Vrije hand (#385): drukgevoeligheid, minimale breedte (%), gladheid.
   inkPressure: true,
   inkHasPressure: false,
@@ -202,6 +206,8 @@ const [annotProps, setAnnotProps] = createStore({
   dimShowUnit: true,
   measureShowLabel: true,
   measureShowEdgeLengths: false,
+  measureShowPerimeter: false,
+  measurePerimeterText: '',
   measureAreaUnit: '',
   isRuimte: false,
   opsRuimteNummer: '',
@@ -560,6 +566,7 @@ export function storeShowProperties(annotation) {
       endHead: annotation.endHead || (annotation.type === 'measureDistance' ? 'openCircle' : 'open'),
       headSize: annotation.headSize || 12,
     }),
+    leaderSide: annotation.type === 'callout' ? leiderZijde(annotation) : 'auto',
     ...inktPaneelWaarden(annotation),
     arrowLength: (annotation.type === 'arrow' || annotation.type === 'line')
       ? (() => {
@@ -596,6 +603,8 @@ export function storeShowProperties(annotation) {
     measureShowLabel: annotation.measureShowLabel !== false,
     // Zijdematen van een meetvlak: standaard uit (#536).
     measureShowEdgeLengths: annotation.measureShowEdgeLengths === true,
+    measureShowPerimeter: annotation.measureShowPerimeter === true,
+    measurePerimeterText: vlakOmtrekTekst(annotation) || '',
     // Weergave-eenheid van de oppervlakte (#1129); leeg volgt de schaal.
     measureAreaUnit: annotation.measureAreaUnit || '',
     // Uitloop en hulplijnen in mm op papier; leeg = automatisch (oude beeld).
@@ -899,6 +908,7 @@ export function storeShowMultiSelection(selected) {
     startHead: sharedValue(selected, a => koppenVan(a).startHead, 'mixed'),
     endHead: sharedValue(selected, a => koppenVan(a).endHead, 'mixed'),
     headSize: sharedValue(selected, a => koppenVan(a).headSize, 'mixed'),
+    leaderSide: sharedValue(selected, a => (a.type === 'callout' ? leiderZijde(a) : 'auto'), 'mixed'),
     inkPressure: sharedValue(selected, a => a.inkPressure !== false, 'mixed'),
     inkMinWidth: sharedValue(selected, a => inktPaneelWaarden(a).inkMinWidth, 'mixed'),
     inkSmoothing: sharedValue(selected, a => inktPaneelWaarden(a).inkSmoothing, 'mixed'),
@@ -1331,6 +1341,8 @@ function applyPropToAnnotation(ann, key, value) {
     case 'ifcCategory': ann.ifcCategory = value || undefined; break;
     case 'color':
       ann.color = value;
+      // Een notitie tekent met fillColor; zonder dit lijkt de kleur niet te veranderen (#1469).
+      if (ann.type === 'comment') ann.fillColor = value;
       // Een stempel wordt als raster getekend; de kleur moet de SVG in en
       // opnieuw gerasterd worden (#341) — zelfde pad als de lijndikte.
       if (ann.type === 'stamp') applyStampColor(ann);
@@ -1506,6 +1518,7 @@ function applyPropToAnnotation(ann, key, value) {
     case 'scaleRegionLabel': ann.label = String(value || ''); break;
     case 'tintColor': ann.tintColor = value || undefined; break;
     case 'measureDepth': zetMeetDiepte(ann, value); break;
+    case 'leaderSide': zetLeiderZijde(ann, value); break;
     default:
       ann[key] = ((key === 'width' || key === 'height') && RECHTHOEK_VORMEN.has(ann.type))
         ? klemMaat(value) : value;
@@ -1869,6 +1882,7 @@ function applyAnnotProp(key, value) {
     case 'ifcCategory': currentAnnotation.ifcCategory = value || undefined; break;
     case 'color':
       currentAnnotation.color = value;
+      if (currentAnnotation.type === 'comment') currentAnnotation.fillColor = value;
       // Stroke-rendered types resolve their colour as `strokeColor || color`
       // (rendering.js). If such an annotation already carries a strokeColor
       // (set by its creator), changing only `color` has NO visible effect —
@@ -1981,6 +1995,7 @@ function applyAnnotProp(key, value) {
     }
     case 'startHead': currentAnnotation.startHead = value; break;
     case 'endHead': currentAnnotation.endHead = value; break;
+    case 'leaderSide': zetLeiderZijde(currentAnnotation, value); break;
     case 'headSize': currentAnnotation.headSize = leesGeheelGetal(value); break;
     case 'inkPressure': case 'inkMinWidth': case 'inkSmoothing':
       Object.assign(currentAnnotation, inktPropWaarde(key, value));

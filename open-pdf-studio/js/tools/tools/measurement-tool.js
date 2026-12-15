@@ -1,11 +1,13 @@
 import { state, getActiveDocument } from '../../core/state.js';
 import { cloneAnnotation } from '../../annotations/factory.js';
 import { recordModify } from '../../core/undo-manager.js';
-import { maatlijnTekst, expandArcPoints, herberekenVlakMaat, vlakMeting, vlakZijdeTeksten, vlakTekst } from '../../annotations/measurement.js';
+import { getMeasureScale, maatlijnTekst, expandArcPoints, herberekenVlakMaat, vlakMeting, vlakZijdeTeksten, vlakTekst } from '../../annotations/measurement.js';
 import { drawVlakZijdematen } from '../../annotations/rendering/measurements.js';
 import { applyToolTransform } from '../tool-context.js';
 import { randkleurenUitVoorkeur } from '../../annotations/fill-utils.js';
-import { zetRechtopRond } from '../../pdf/weergave-ruimte.js';
+import { zetRechtopRond, weergaveVectorNaarPagina, paginaVectorNaarWeergave } from '../../pdf/weergave-ruimte.js';
+import { isKlikSleep } from '../../annotations/minimummaat.js';
+import { rechthoekPunten, rechthoekEindUitTekst } from './meetvlak-rechthoek.js';
 import { documentHeeftSchaal } from '../../annotations/schaal-op-punt.js';
 import { handmatigeSchaal } from '../../annotations/eenhedenstelsel.js';
 import { meldMetingZonderSchaal } from '../meting-zonder-schaal.js';
@@ -16,6 +18,8 @@ import {
   setTypeLengthStart,
   applyToEndpoint,
   typeLengthHasBuffer,
+  typeLengthBuffer,
+  setTypeLengthTabSeparator,
 } from '../type-length-input.js';
 
 // Last cursor position for measurement tools — used when Enter commits at
@@ -354,16 +358,153 @@ function _commitMeasureDistanceClick2(ctx, e) {
   ctx.redraw();
 }
 
+// ── Meetvlak als rechthoek in twee klikken (#1374) ──────────────────────────
+// Schakelaar in het lint (voorkeur measureAreaRectangle, standaard uit). Klik
+// de eerste hoek, dan klik of sleep naar de overliggende hoek; of typ breedte
+// en diepte (`5400,3600`, of `5400` Tab `3600`) + Enter. Het resultaat gaat
+// door dezelfde aanmaakroutine als de veelhoek, dus label, omtrek, schaal,
+// eenheid, hoeveelheden en bewerken volgen vanzelf. De veelhoekwerkwijze is
+// ongewijzigd: staat de schakelaar uit, of is er al een veelhoek begonnen,
+// dan doet dit niets.
+const _rechthoek = { actief: false, start: null, cursor: null, eersteDruk: false };
+
+function _rechthoekBezig(state) {
+  if (_rechthoek.actief) return true;
+  if (state.preferences?.measureAreaRectangle !== true) return false;
+  const veelhoekBezig = (state.measurePoints && state.measurePoints.length > 0)
+    || state.measurePhase === 'holes';
+  return !veelhoekBezig;
+}
+
+function _rechthoekStop(ctx) {
+  if (!_rechthoek.actief) return;
+  _rechthoek.actief = false;
+  _rechthoek.start = null;
+  _rechthoek.cursor = null;
+  _rechthoek.eersteDruk = false;
+  exitTypeLengthMode();
+  if (ctx?.state) ctx.state._typeLengthCommit = null;
+  if (ctx?.state) ctx.state.lastSnapResult = null;
+  if (ctx?.redraw) ctx.redraw();
+}
+
+// De tegenoverliggende hoek: de getypte maten, anders de gesnapte cursor.
+function _rechthoekEind(ctx, x, y) {
+  const start = _rechthoek.start;
+  const buf = typeLengthBuffer();
+  if (buf) {
+    const page = getActiveDocument()?.currentPage || 1;
+    const schaal = getMeasureScale(page, start.x, start.y);
+    const eind = rechthoekEindUitTekst({
+      buffer: buf, eenheid: schaal.unit, start, cursor: { x, y }, ppu: schaal.pixelsPerUnit || 1,
+      naarWeergave: (dx, dy) => paginaVectorNaarWeergave(dx, dy),
+      naarPagina: (du, dv) => weergaveVectorNaarPagina(du, dv),
+    });
+    if (eind) return { eind, snap: null };
+  }
+  const snap = ctx.snap(x, y, null, [start]);
+  return { eind: snap.snapped ? { x: snap.x, y: snap.y } : { x, y }, snap: snap.snapped ? snap : null };
+}
+
+function _rechthoekDown(ctx, e) {
+  const { x, y, state } = ctx;
+  if (e.button === 2) {
+    // Rechtsklik annuleert een rechthoek in aanbouw.
+    if (_rechthoek.actief) _rechthoekStop(ctx);
+    return;
+  }
+  // De dubbelklik die de dispatcher doorgeeft hoort bij de veelhoek.
+  if (e.detail === 2 || (e.button !== undefined && e.button !== 0)) return;
+  if (!_rechthoek.actief) {
+    const snap = ctx.snap(x, y, null, []);
+    const start = snap.snapped ? { x: snap.x, y: snap.y } : { x, y };
+    _rechthoek.actief = true;
+    _rechthoek.start = start;
+    _rechthoek.cursor = { x: start.x, y: start.y };
+    _rechthoek.eersteDruk = true;
+    enterTypeLengthMode(start.x, start.y);
+    setTypeLengthTabSeparator(true);
+    state._typeLengthCommit = () => _rechthoekVoltooi(ctx, _rechthoek.cursor.x, _rechthoek.cursor.y);
+    ctx.redraw();
+    return;
+  }
+  _rechthoekVoltooi(ctx, x, y);
+}
+
+function _rechthoekUp(ctx) {
+  if (!_rechthoek.eersteDruk) return false;
+  _rechthoek.eersteDruk = false;
+  const start = _rechthoek.start;
+  // Zonder sleep blijft de rechthoek wachten op de tweede klik (of getypte maten).
+  if (isKlikSleep(ctx.x - start.x, ctx.y - start.y, ctx.scale)) return true;
+  _rechthoekVoltooi(ctx, ctx.x, ctx.y);
+  return true;
+}
+
+function _rechthoekVoltooi(ctx, x, y) {
+  if (!_rechthoek.actief) return;
+  const start = _rechthoek.start;
+  const { eind } = _rechthoekEind(ctx, x, y);
+  const punten = rechthoekPunten(start, eind);
+  if (!punten) {
+    // Zonder breedte of diepte ontstaat er niets; de eerste hoek blijft staan.
+    if (ctx.redraw) ctx.redraw();
+    return;
+  }
+  const doc = ctx.state.documents[ctx.state.activeDocumentIndex];
+  const ann = ctx.createMeasureAreaAnnotation(punten);
+  if (ann) { if (doc) doc.annotations.push(ann); ctx.recordAdd(ann); meldMetingZonderSchaal(doc); }
+  _rechthoekStop(ctx);
+  import('../../tools/manager.js').then(m => m.maybeRevertToSelect && m.maybeRevertToSelect());
+}
+
+function _rechthoekMove(ctx, e) {
+  const { x, y, state, canvasCtx } = ctx;
+  _measureCursor.x = x; _measureCursor.y = y;
+  if (!_rechthoek.actief) { _drawHoverSnap(ctx, x, y); return; }
+  _rechthoek.cursor = { x, y };
+  const { eind, snap } = _rechthoekEind(ctx, x, y);
+  state.lastSnapResult = snap;
+  ctx.redraw();
+  const punten = rechthoekPunten(_rechthoek.start, eind);
+  if (!punten) { if (snap) ctx.drawSnapIndicator(snap); return; }
+  const prefs = state.preferences;
+  const kleur = randkleurenUitVoorkeur(prefs, 'measureArea', 'measureArea', '#FF0000').color;
+  const randStijl = prefs.measureAreaBorderStyle || 'solid';
+  const vulling = prefs.measureAreaFillNone ? 'none' : (prefs.measureAreaFillColor || null);
+  canvasCtx.save();
+  applyToolTransform(canvasCtx);
+  canvasCtx.strokeStyle = kleur;
+  canvasCtx.lineWidth = prefs.measureAreaLineWidth || 1;
+  canvasCtx.globalAlpha = (prefs.measureAreaOpacity || 100) / 100;
+  canvasCtx.lineCap = 'round';
+  canvasCtx.lineJoin = 'round';
+  ctx.drawMeasureAreaShape(canvasCtx, punten, kleur, canvasCtx.lineWidth, vulling, randStijl, undefined, DEFAULT_AREA_HATCH);
+  const page = getActiveDocument()?.currentPage || 1;
+  ctx.drawCentroidLabel(canvasCtx, punten, _nieuwVlakTekst(ctx.calculateArea(punten, undefined, page)), kleur);
+  _voorvertoningZijdematen(canvasCtx, punten, kleur);
+  canvasCtx.globalAlpha = 1;
+  canvasCtx.restore();
+  if (snap) ctx.drawSnapIndicator(snap);
+}
+
 export const measureAreaTool = {
   name: 'measureArea',
   cursor: 'crosshair',
 
   onPointerDown(ctx, e) {
+    if (_rechthoekBezig(ctx.state)) { _rechthoekDown(ctx, e); return; }
     _measureMultiClickDown(ctx, e, 'measureArea');
   },
 
   onPointerMove(ctx, e) {
+    if (_rechthoekBezig(ctx.state)) { _rechthoekMove(ctx, e); return; }
     _measureMultiClickMove(ctx, e, 'measureArea');
+  },
+
+  // Rechthoekmodus: een sleep van hoek naar hoek rondt bij het loslaten af.
+  onPointerUp(ctx, e) {
+    return _rechthoek.actief ? _rechthoekUp(ctx, e) : false;
   },
 
   onKeyDown(ctx, e) {
@@ -392,6 +533,8 @@ export const measureAreaTool = {
   onEscape(ctx) {
     const { state } = ctx;
     arcState.active = false;
+    // Rechthoek in aanbouw: Esc annuleert, er ontstaat niets.
+    if (_rechthoek.actief) { _rechthoekStop(ctx); return true; }
     if (state.measurePhase === 'holes' && state.measureOuterPoints) {
       _finishMeasureWithHoles(ctx);
       return true;
@@ -406,6 +549,7 @@ export const measureAreaTool = {
   onDeactivate(ctx) {
     arcState.active = false;
     arcState.bulge = 0.3;
+    _rechthoekStop(ctx);
     _measureDeactivate(ctx);
   },
 };
@@ -1003,6 +1147,9 @@ function _drawHoverSnap(ctx, x, y) {
 
 // Export arc state for keyboard/wheel handler access from tool-dispatcher
 export { arcState };
+
+// Voor de browsertest en het lint: staat er een rechthoek in aanbouw?
+export function rechthoekInAanbouw() { return _rechthoek.actief; }
 
 // ─── Add Hole to existing measureArea annotation ───
 

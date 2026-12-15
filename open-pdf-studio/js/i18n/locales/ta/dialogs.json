@@ -2167,6 +2167,8 @@
     "insertField": "புலத்தைச் செருகு...",
     "syntaxHelp": "புலங்கள்: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. அடைப்புக்குறிக்குள் உள்ள வேறு எந்தப் பெயரும், எ.கா. {அங்கீகரித்தவர்}, வைக்கும்போது கேட்கப்படும்; {பெயர்:மதிப்பு} இயல்புநிலை மதிப்பை அமைக்கும்.",
     "color": "நிறம்",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "பின்னணி",
     "border": "விளிம்பு",
     "border_none": "எதுவுமில்லை",

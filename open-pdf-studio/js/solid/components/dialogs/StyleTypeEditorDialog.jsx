@@ -6,6 +6,7 @@ import { savePreferences } from '../../../core/preferences.js';
 import { styleTypesFor, styleTypeLabel, STYLE_TYPES } from '../../../annotations/style-types.js';
 import { PreviewSwatch } from '../properties-panel/DimensionTypeSection.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
+import { LIJNTYPEN } from '../../../annotations/line-types.js';
 import { leesGetalBegin } from '../../../core/getal-invoer.js';
 
 // Style-type editor — "Bewerken…" from the type picker. Edits are stored as
@@ -24,6 +25,7 @@ const KIND_TITLE_KEYS = {
 export default function StyleTypeEditorDialog(props) {
   const { t } = useTranslation('dialogs');
   const { t: tProps } = useTranslation('properties');
+  const { t: tCommon } = useTranslation('common');
   const annType = props.data?.annType || 'line';
   const [version, setVersion] = createSignal(0); // bump to refresh list
 
@@ -161,6 +163,7 @@ export default function StyleTypeEditorDialog(props) {
                   <option value="dotted">dotted</option>
                   <option value="dash-dot">dash-dot</option>
                   <option value="long-dash">long-dash</option>
+                  <For each={LIJNTYPEN.filter((lt) => lt.groep === 'extra')}>{(lt) => <option value={lt.id}>{tCommon(lt.i18n)}</option>}</For>
                 </select>
               </Show>
 

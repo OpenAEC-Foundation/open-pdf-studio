@@ -2166,6 +2166,8 @@
     "insertField": "ແຊກຊ່ອງຂໍ້ມູນ...",
     "syntaxHelp": "ຊ່ອງຂໍ້ມູນ: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. ຊື່ອື່ນໃດໃນວົງເລັບປີກກາ ເຊັ່ນ {ຜູ້ອະນຸມັດ} ຈະຖືກຖາມເມື່ອວາງ; {ຊື່:ຄ່າ} ກຳນົດຄ່າເລີ່ມຕົ້ນ.",
     "color": "ສີ",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "ພື້ນຫຼັງ",
     "border": "ຂອບ",
     "border_none": "ບໍ່ມີ",

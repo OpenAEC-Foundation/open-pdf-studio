@@ -13,7 +13,7 @@ import { migreerStandaardWeergave } from './standaard-weergave.js';
  * The one-time migration flags. A set flag says "the values next to it were
  * migrated"; stored preferences always have them set after the first load.
  */
-export const MIGRATIE_VLAGGEN = Object.freeze(['unitsDefaultMetric', 'viewModeDefaultSingle']);
+export const MIGRATIE_VLAGGEN = Object.freeze(['unitsDefaultMetric', 'viewModeDefaultSingle', 'highlightOpacityLive']);
 
 /** @param {Record<string, unknown>} geladen  the stored preferences */
 export function migreerGeladenVoorkeuren(geladen) {
@@ -43,6 +43,14 @@ export function migreerGeladenVoorkeuren(geladen) {
   // naar enkele pagina; wat de gebruiker daarna in Voorkeuren kiest
   // blijft staan.
   migreerStandaardWeergave(geladen);
+  // Dekking van de vlakmarkering: de voorkeur werd niet gelezen en stond op 50
+  // terwijl een markering altijd 30 was. Nu hij werkt, wordt de oude
+  // onaangeroerde 50 eenmalig 30, zodat bestaande markeringen er hetzelfde
+  // uitzien; een daarna gekozen waarde blijft staan.
+  if (geladen.highlightOpacityLive !== true) {
+    if (geladen.highlightOpacity === 50) geladen.highlightOpacity = 30;
+    geladen.highlightOpacityLive = true;
+  }
   // Eenheden: de oude standaard 'both' wordt eenmalig 'metric'.
   migreerStelselStandaard(geladen);
   return geladen;

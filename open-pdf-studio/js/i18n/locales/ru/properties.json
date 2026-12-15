@@ -481,6 +481,8 @@
     "showUnit": "Показывать единицу",
     "showLabel": "Показывать подпись",
     "showEdgeLengths": "Показывать длины сторон",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Выступ размерной линии (mm)",
     "extGap": "Отступ выносной линии (mm)",
     "extOvershoot": "Выступ выносной линии (mm)",

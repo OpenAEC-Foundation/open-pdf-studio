@@ -148,12 +148,17 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Ribbon collapsed state: when true the ribbon body is hidden and only the
   // tab strip is shown (toggled by the chevron at the end of the tab strip).
   ribbonCollapsed: false,
+  // Lint van één regel (#1477): kleine pictogrammen, geen groepsnamen.
+  ribbonSingleRow: false,
 
   // Appearance
   defaultAnnotationColor: '#FF0000',
   defaultLineWidth: 2,
   defaultFontSize: 16,
-  highlightOpacity: 50,
+  // Dekking van een nieuwe vlakmarkering in procenten; eerder stond hier 50 maar
+  // las het tekengereedschap hem niet (de markering was altijd 30).
+  highlightOpacity: 30,
+  highlightOpacityLive: true,
   highlightBlendMode: 'multiply',
 
   // TextBox defaults — witte achtergrond, zodat een tekstvak op een drukke
@@ -338,6 +343,10 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaDimPrecision: 2,
   // Lengte van elke rechte zijde tonen (#536); standaard uit.
   measureAreaShowEdgeLengths: false,
+  // Omtrek achter de oppervlakte in het label van nieuwe meetvlakken (#1464); standaard aan.
+  measureAreaShowPerimeter: true,
+  // Meetvlak als rechthoek in twee klikken (#1374); standaard uit (veelhoek).
+  measureAreaRectangle: false,
   // Weergave-eenheid van de oppervlakte (#1129): '' volgt de schaal (het
   // kwadraat van de lengte-eenheid), anders 'm²', 'ha', 'ft²' of 'ac'.
   measureAreaDisplayUnit: '',
@@ -440,6 +449,9 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // (#859): '' = the default (light grey #e0e0e0, the theme around continuous
   // pages), or '#rrggbb'. Display only: never the page, print or export.
   pageBackgroundColor: '',
+  // Favoriete kleuren (#1433): [{ color: '#rrggbb', name? }], gedeeld door alle
+  // kleurkeuzelijsten; opschonen bij het lezen in core/favoriete-kleuren.js.
+  favoriteColors: [],
   // Zware raster-pagina's (grote content-stream, bv. CAD-tekeningen met
   // miljoenen segmenten) progressief tegel-voor-tegel invullen via de
   // multi-proces worker-pool: parallelle eerste render (sneller), geen

@@ -481,6 +481,8 @@
     "showUnit": "Visa enhet",
     "showLabel": "Visa etikett",
     "showEdgeLengths": "Visa sidlängder",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Måttlinjens överskjutning (mm)",
     "extGap": "Hjälplinjens avstånd (mm)",
     "extOvershoot": "Hjälplinjens överskjutning (mm)",

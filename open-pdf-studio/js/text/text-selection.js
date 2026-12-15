@@ -7,6 +7,7 @@ import {
   MEERKLIK_MS, lijnRaaktRect, aaneengeslotenReeksen, inLeesvolgorde, woordGrenzen, dichtsteLetter, labelBereik, quadLangsTekst, markeerKleur,
 } from './tekst-markeren.js';
 import { isSchuin, markeringUitQuads } from '../annotations/markering-quads.js';
+import { heeftBlokSelectie } from './blok-selectie-dom.js';
 
 /**
  * Text Selection Module
@@ -53,6 +54,8 @@ function handleSelectionChange() {
   const selection = window.getSelection();
 
   if (!selection || selection.isCollapsed) {
+    // Een blokselectie (#1448) staat niet in de selectie van de browser.
+    if (heeftBlokSelectie()) return;
     // No selection or selection collapsed
     state.textSelection.hasSelection = false;
     state.textSelection.selectedText = '';

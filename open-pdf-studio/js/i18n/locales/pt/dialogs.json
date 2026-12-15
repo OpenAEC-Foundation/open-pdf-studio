@@ -2167,6 +2167,8 @@
     "insertField": "Inserir campo...",
     "syntaxHelp": "Campos: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Qualquer outro nome entre chaves, como {Aprovado por}, é perguntado ao colocar; {Nome:valor} define um valor padrão.",
     "color": "Cor",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Fundo",
     "border": "Borda",
     "border_none": "Nenhuma",

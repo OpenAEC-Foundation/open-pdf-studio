@@ -14,6 +14,8 @@
     "annotate": "Crtanje i oznake"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Mjerilo",
     "selectPoints": "Definiraj mjerilo",
     "selectPointsTitle": "Odaberite 2 referentne točke za definiranje mjerila",
@@ -698,6 +700,9 @@
     "comingSoon": "Uskoro",
     "collapseRibbon": "Sažmi vrpcu",
     "expandRibbon": "Proširi vrpcu",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Više",
     "moreTabs": "Više kartica",
     "extensionTabFailed": "Ovu karticu proširenja nije moguće prikazati."

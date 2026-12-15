@@ -481,6 +481,8 @@
     "showUnit": "הצגת יחידה",
     "showLabel": "הצגת תווית",
     "showEdgeLengths": "הצג את אורכי הצלעות",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "חריגת קו המידה (mm)",
     "extGap": "מרווח קו העזר (mm)",
     "extOvershoot": "חריגת קו העזר (mm)",

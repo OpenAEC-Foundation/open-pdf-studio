@@ -194,11 +194,20 @@ export function vlakMeting(ann) {
  * het vlak (`measureAreaUnit`: acres, hectares, ..., #1129). Zonder die keuze
  * het kwadraat van de schaal-eenheid, zoals altijd. `ann` mag ook alleen
  * `{ measureAreaUnit }` zijn (de voorvertoning van een nieuw vlak).
- * @param {{measureAreaUnit?: string}|null} ann
+ * @param {{measureAreaUnit?: string, measurePrecision?: number}|null} ann
  * @param {{value: number, unit: string}} meting  in het kwadraat van de schaal-eenheid
  */
 export function vlakTekst(ann, meting) {
-  return formatMeasurement(vlakWeergave(meting, ann?.measureAreaUnit));
+  const weergave = vlakWeergave(meting, ann?.measureAreaUnit);
+  const precisie = ann?.measurePrecision;
+  if (!Number.isInteger(precisie) || precisie < 0 || precisie > 9) {
+    return formatMeasurement(weergave);
+  }
+  // #1443: rond pas af in de eenheid van het label. De afrondingsstap van
+  // lengtematen mag de oppervlakte niet al vóór deze keuze afronden.
+  const unit = weergave.unit === 'mm²' ? 'm²' : weergave.unit;
+  const value = weergave.unit === 'mm²' ? weergave.value / 1e6 : weergave.value;
+  return `${formatGetal(value, precisie)} ${eenheidNotatie(unit)}`;
 }
 
 /**

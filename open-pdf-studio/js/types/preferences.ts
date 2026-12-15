@@ -61,12 +61,15 @@ export interface Preferences {
   lineContinue: boolean;
   wallLocationLine: 'center' | 'left' | 'right';
   ribbonCollapsed: boolean;
+  ribbonSingleRow: boolean;
 
   // Appearance
   defaultAnnotationColor: string;
   defaultLineWidth: number;
   defaultFontSize: number;
   highlightOpacity: number;
+  // Eenmalige overgang: de dekking van de markering werkt nu echt (standaard 30).
+  highlightOpacityLive?: boolean;
   highlightBlendMode: string;
 
   // TextBox defaults
@@ -250,6 +253,8 @@ export interface Preferences {
   measureAreaDimUnit: string;
   measureAreaDimPrecision: number;
   measureAreaShowEdgeLengths: boolean;
+  measureAreaShowPerimeter: boolean;
+  measureAreaRectangle: boolean;
   measureAreaDisplayUnit: string;
 
   // Measure Perimeter defaults
@@ -321,6 +326,8 @@ export interface Preferences {
   showScrollbars: boolean;
   // '' = default, or '#rrggbb' (#859).
   pageBackgroundColor: string;
+  /** Favorite colors (#1433), shown under the palette of every color dropdown. */
+  favoriteColors: Array<{ color: string; name?: string }>;
   progressiveRender: boolean;
   /** Incrementeel opslaan van annotatie- en formulierwijzigingen (#679), standaard uit. */
   incrementalSave: boolean;

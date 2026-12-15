@@ -25,6 +25,7 @@ import { koppenVan, leiderKoppen } from '../pdf/lijnkoppen.js';
 import { tekenLeider } from './rendering/leider-tekenen.js';
 import { drawDimension, drawMeasureAreaShape, drawCentroidLabel, drawMeasurePerimeterShape, drawVlakZijdematen } from './rendering/measurements.js';
 import { vlakZijdeTeksten } from './measurement.js';
+import { vlakLabelTekst } from './vlak-label.js';
 import { vormVan, bouwVakPad } from './rendering/textbox-vorm.js';
 import { maatlijnTekst } from './maat-label.js';
 import { formatGetal, formatMaat } from '../core/maat-notatie.js';
@@ -2136,7 +2137,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       // Distance measurement line with label
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = thinLw(annotation.lineWidth ?? 1);
-      ctx.setLineDash([]);
+      applyBorderStyle(ctx, annotation.borderStyle);
 
       drawDimension(ctx, {
         startX: annotation.startX, startY: annotation.startY,
@@ -2193,7 +2194,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       // measureShowLabel === false: de oppervlakte staat elders (bijvoorbeeld
       // in de ruimtetag van een plattegrond) en het vlak toont geen eigen label.
       if (annotation.measureText && annotation.measureShowLabel !== false) {
-        drawCentroidLabel(ctx, annotation.points, annotation.measureText, strokeColor, annotation);
+        drawCentroidLabel(ctx, annotation.points, vlakLabelTekst(annotation), strokeColor, annotation);
       }
       // Zijdematen (#536): alleen als ze voor dit vlak aanstaan; dezelfde
       // schaal, eenheid en afronding als de oppervlaktetekst.
@@ -2739,7 +2740,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       // Draw two rays from vertex
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = thinLw(annotation.lineWidth ?? 1);
-      ctx.setLineDash([]);
+      applyBorderStyle(ctx, annotation.borderStyle);
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(v.x, v.y);
@@ -2755,6 +2756,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       ctx.beginPath();
       ctx.arc(v.x, v.y, r, a1, a2, counterclockwise);
       ctx.stroke();
+      ctx.setLineDash([]);
 
       // Draw angle label near the arc midpoint
       if (annotation.measureText) {

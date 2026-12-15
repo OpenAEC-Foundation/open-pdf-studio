@@ -15,6 +15,7 @@ import { showConfirm } from '../../../ui/chrome/confirm-dialog.js';
 import { leesGetal } from '../../../core/getal-invoer.js';
 import i18next from '../../../i18n/config.js';
 import StampTemplatePreview from './StampTemplatePreview.jsx';
+import { systemFontList } from '../../stores/fontStore.js';
 import { fieldLabel } from './DynamicStampFieldsDialog.jsx';
 
 const SCOPES = ['builtin', 'personal', 'shared'];
@@ -83,6 +84,12 @@ export default function StampTemplatesDialog() {
   // Deep read: also tracks every property for the memo and the preview.
   const plain = () => JSON.parse(JSON.stringify(draft));
   const fields = createMemo(() => customFields(plain()));
+  // Dezelfde lettertypelijst als bij de tekst-eigenschappen; het gekozen lettertype staat er altijd in.
+  const fonts = createMemo(() => {
+    const lijst = systemFontList();
+    const gekozen = draft.fontFamily;
+    return !gekozen || lijst.includes(gekozen) ? lijst : [gekozen, ...lijst];
+  });
   const fail = (e) => showMessage(tx('saveFailed', { error: e?.code || e?.message || String(e) }), tx('title'));
 
   async function save() {
@@ -288,6 +295,14 @@ export default function StampTemplatesDialog() {
           <div class="stamp-templates-grid">
             <label>{tx('color')}</label>
             <input type="color" value={draft.color} disabled={readOnly()} onInput={(e) => change('color', e.currentTarget.value)} />
+            <label for="stpl-font">{tx('font')}</label>
+            <select id="stpl-font" class="stpl-font" value={draft.fontFamily || ''} disabled={readOnly()}
+              onChange={(e) => change('fontFamily', e.currentTarget.value)}>
+              <option value="">{tx('fontDefault')}</option>
+              <For each={fonts()}>
+                {(f) => <option value={f} selected={f === draft.fontFamily} style={{ 'font-family': `'${f}', sans-serif` }}>{f}</option>}
+              </For>
+            </select>
             <label>{tx('fill')}</label>
             <span class="stamp-templates-inline">
               <input type="checkbox" checked={!!draft.fillColor} disabled={readOnly()}

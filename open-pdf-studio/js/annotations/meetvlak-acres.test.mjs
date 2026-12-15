@@ -27,6 +27,7 @@ const { writeStylePrefs } = await import('../core/style-prefs.js');
 const { applyItemToAnnotation, isSavedProperty, prefKeyToAnnKeys } = await import('./tool-sets.js');
 const { buildSchedule } = await import('../quantities/engine.js');
 
+// #1443: het testvlak kiest twee decimalen; ook acres/hectares volgen die.
 // Een terreintekening 1" = 100': 72 punt per 100 voet.
 const VOET = { pixelsPerUnit: 72 / 100, unit: 'ft' };
 // Een situatietekening 1:500 in meters.
@@ -79,7 +80,7 @@ function metVoorkeur(sleutel, waarde, fn) {
 test('a sheet in feet: the area in acres, computed by the app (1 ac = 43,560 ft²)', () => {
   const ann = meetvlak({ measureAreaUnit: 'ac' });
   assert.ok(bijna(ACRES, 2.6570418), 'the fixture is 2.657 acres');
-  assert.equal(ann.measureText, '2.657 ac');
+  assert.equal(ann.measureText, '2.66 ac');
   // The value and unit of the area stay in the square of the scale unit.
   assert.ok(bijna(ann.measureValue, FT2));
   assert.equal(ann.measureUnit, 'ft²');
@@ -91,17 +92,17 @@ test('a sheet in metres: the area in hectares (1 ha = 10,000 m²)', () => {
   const m2 = (300 / METER.pixelsPerUnit) * (200 / METER.pixelsPerUnit);
   assert.ok(bijna(ann.measureValue, m2));
   assert.equal(ann.measureUnit, 'm²');
-  assert.equal(ann.measureText, `${(m2 / 10_000).toFixed(3)} ha`);
-  assert.equal(ann.measureText, '0.187 ha');
+  assert.equal(ann.measureText, `${(m2 / 10_000).toFixed(2)} ha`);
+  assert.equal(ann.measureText, '0.19 ha');
 });
 
 test('a sheet in millimetres also reports hectares and acres', () => {
   const mm = { pixelsPerUnit: 72 / 25.4 / 500, unit: 'mm' };
   const ha = meetvlak({ measureAreaUnit: 'ha' }, mm);
   assert.equal(ha.measureUnit, 'mm²');
-  assert.equal(ha.measureText, '0.187 ha');
+  assert.equal(ha.measureText, '0.19 ha');
   const ac = meetvlak({ measureAreaUnit: 'ac' }, mm);
-  assert.equal(ac.measureText, '0.461 ac');
+  assert.equal(ac.measureText, '0.46 ac');
 });
 
 test('an existing area without the field is shown exactly as before', () => {
@@ -132,7 +133,7 @@ test('the properties panel: choosing acres changes the label only, and back agai
   updateAnnotProp('measureAreaUnit', 'ac');
   assert.equal(ann.measureAreaUnit, 'ac');
   assert.equal(annotProps.measureAreaUnit, 'ac');
-  assert.equal(ann.measureText, '2.657 ac');
+  assert.equal(ann.measureText, '2.66 ac');
   assert.equal(ann.measureUnit, 'ft²');
   assert.ok(bijna(ann.measureValue, FT2));
   assert.equal(annotProps.measureUnit, 'ft', 'the length unit of the area is unchanged');
@@ -155,7 +156,7 @@ test('a new scale keeps the acres and recomputes them', () => {
   assert.equal(ann.measureAreaUnit, 'ac');
   assert.equal(ann.measureUnit, 'ft²');
   assert.ok(bijna(ann.measureValue, FT2 / 4));
-  assert.equal(ann.measureText, `${(ACRES / 4).toFixed(3)} ac`);
+  assert.equal(ann.measureText, `${(ACRES / 4).toFixed(2)} ac`);
 });
 
 test('an own scale and another length unit keep the acres', () => {
@@ -164,7 +165,7 @@ test('an own scale and another length unit keep the acres', () => {
   updateAnnotProp('measureUnit', 'm');
   assert.equal(ann.measureUnit, 'm²');
   assert.ok(bijna(ann.measureValue, FT2 * 0.09290304, 1e-9));
-  assert.equal(ann.measureText, '2.657 ac', 'the same area, whatever the length unit');
+  assert.equal(ann.measureText, '2.66 ac', 'the same area, whatever the length unit');
 });
 
 test('the tool: new areas take the display unit of the tool defaults', () => {
@@ -172,7 +173,7 @@ test('the tool: new areas take the display unit of the tool defaults', () => {
   metVoorkeur('measureAreaDisplayUnit', 'ac', () => {
     const ann = createMeasureAreaAnnotation(punten());
     assert.equal(ann.measureAreaUnit, 'ac');
-    assert.equal(ann.measureText, '2.657 ac');
+    assert.equal(ann.measureText, '2.66 ac');
     assert.equal(ann.measureUnit, 'ft²');
   });
   metVoorkeur('measureAreaDisplayUnit', '', () => {

@@ -2,6 +2,7 @@ import { Show, For, createSignal, createMemo, onCleanup } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { annotProps, applyStyleType } from '../../stores/propertiesStore.js';
 import { styleTypesFor, styleTypeLabel } from '../../../annotations/style-types.js';
+import { streepPatroon, isExtraLijntype } from '../../../annotations/line-types.js';
 import { getHatchSwatchDataUrl, styleTypeSwatchParams } from '../../../annotations/rendering/hatch-patterns.js';
 import { hatchSwatchColors } from './HatchPatternSection.jsx';
 import { openDialog } from '../../stores/dialogStore.js';
@@ -20,7 +21,7 @@ function _dashFor(style) {
     case 'dash-dot': return '9,4,2,4';
     case 'dash-dot-dot': return '9,4,2,4,2,4';
     case 'long-dash': return '14,5';
-    default: return '';
+    default: return isExtraLijntype(style) ? streepPatroon(style).join(',') : '';
   }
 }
 

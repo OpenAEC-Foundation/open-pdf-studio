@@ -2167,6 +2167,8 @@
     "insertField": "فیلڈ داخل کریں...",
     "syntaxHelp": "فیلڈز: {date} {time} {datetime} {user} {page} {pages} {filename} {title}۔ قوسین میں کوئی بھی دوسرا نام، جیسے {منظور کنندہ}، لگاتے وقت پوچھا جاتا ہے؛ {نام:قدر} طے شدہ قدر مقرر کرتا ہے۔",
     "color": "رنگ",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "پس منظر",
     "border": "کنارہ",
     "border_none": "کوئی نہیں",

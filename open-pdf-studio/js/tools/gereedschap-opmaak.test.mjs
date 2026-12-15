@@ -124,9 +124,9 @@ test('welke opties een gereedschap krijgt', () => {
   assert.ok(!go.gereedschapOndersteunt('ellipse', 'fillOpacity'));
   assert.ok(!go.gereedschapOndersteunt('cloud', 'fillOpacity'));
   assert.ok(!go.gereedschapOndersteunt('line', 'fillOpacity'));
-  // Markeren en notitie hebben alleen een kleur.
-  assert.deepEqual(go.gereedschapOpmaakOpties('highlight'), ['strokeColor']);
-  assert.deepEqual(go.gereedschapOpmaakOpties('comment'), ['strokeColor']);
+  // Markeren en notitie hebben een kleur en een dekking (#1469).
+  assert.deepEqual(go.gereedschapOpmaakOpties('highlight'), ['strokeColor', 'opacity']);
+  assert.deepEqual(go.gereedschapOpmaakOpties('comment'), ['strokeColor', 'opacity']);
   // De ellips leest de cirkelvoorkeuren.
   assert.equal(go.stijlTypeVanGereedschap('ellipse'), 'circle');
   assert.ok(go.gereedschapOndersteunt('ellipse', 'fillColor'));
@@ -257,7 +257,8 @@ for (const [tool, maak] of Object.entries(MAKEN)) {
 
 for (const [tool, pad] of Object.entries(BRONNEN)) {
   test(`${tool}: de module van het gereedschap leest elke voorkeur die de werkbalk schrijft`, () => {
-    const tekst = bron(pad);
+    // De notitie haalt zijn opmaak uit een gedeelde helper (#1469).
+    const tekst = bron(pad) + (tool === 'comment' ? bron('../core/style-prefs.js') : '');
     const m = getStyleMapping(go.stijlTypeVanGereedschap(tool));
     const achtervoegsel = {
       textColor: m.textColor, fontSize: m.fontSize,

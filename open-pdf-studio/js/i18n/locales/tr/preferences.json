@@ -234,6 +234,10 @@
     "handClickZoom": "El aracıyla tıklamak yakınlaştırır",
     "handClickZoomHint": "El aracıyla tıklamak, tıklanan noktada bir adım yakınlaştırır; Shift+tıklama uzaklaştırır. Sürüklemek görünümü kaydırmaya devam eder. Ctrl+tıklama ve Ctrl+sürükleme (yakınlaştırma dikdörtgeni), bu seçenek kapalıyken de her zaman çalışır.",
     "ribbonWheelSwitchesTabs": "Şerit sekmelerini fare tekerleğiyle değiştir",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Yumuşak kaydırma",
     "smoothScrollingHint": "Fare tekerleğiyle kaydırmayı ve bir sayfaya atlamayı canlandırır; sayfa kısa bir süre kaymaya devam eder. Kapalı: tekerlek durduğunda sayfa da durur. Linux'ta yeniden başlatma gerekebilir.",
     "dynamicScaling": "İşaretlemeleri otomatik ölçekle"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Hassasiyet",
     "showEdgeLengths": "Kenar uzunluklarını göster",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Çizgi Uçları (Mesafe / Çevre)",
     "start": "Başlangıç",
     "end": "Bitiş",

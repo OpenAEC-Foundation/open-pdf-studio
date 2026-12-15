@@ -103,6 +103,9 @@ const _mode = {
   startY: 0,
   // { acceptsKey(buffer, key) -> boolean, read(buffer) -> { valid, label } }
   reader: null,
+  // Tab typed after a plain length starts the second field (`5400` Tab `3600`
+  // = `5400,3600`); set by a tool that takes width and depth (rectangle area).
+  tabScheidt: false,
 };
 
 /** Returns true if a tool has called enterTypeLengthMode and not yet exited. */
@@ -125,11 +128,21 @@ export function enterTypeLengthMode(startX, startY) {
   _mode.startX = startX;
   _mode.startY = startY;
   _mode.reader = null;
+  _mode.tabScheidt = false;
   _setBuffer('');
   _setFormat('empty');
   _setFocus('end');
   _setLabel('');
   _setNote(null);
+}
+
+/**
+ * Tab as field separator: a tool that takes width and depth lets Tab turn a
+ * typed length into `width,` so the depth follows. Call it after
+ * enterTypeLengthMode; entering or leaving the mode resets it.
+ */
+export function setTypeLengthTabSeparator(aan) {
+  _mode.tabScheidt = aan === true;
 }
 
 /**
@@ -151,6 +164,7 @@ export function exitTypeLengthMode() {
   _mode.startX = 0;
   _mode.startY = 0;
   _mode.reader = null;
+  _mode.tabScheidt = false;
   _setBuffer('');
   _setFormat('empty');
   _setFocus('end');
@@ -307,6 +321,11 @@ export function consumeKey(key) {
     // Tab is consumed while active (spec mentions field cycling for v2).
     // For v1 just swallow it so it doesn't break tool focus, no buffer change.
     if (_buffer().length === 0) return { handled: false };
+    const buf = _buffer();
+    if (_mode.tabScheidt && !/[,<=]/.test(buf) && parseTypeLengthBuffer().kind === 'length') {
+      _setBuffer(buf + ',');
+      _reparse();
+    }
     return { handled: true, committed: false };
   }
   if (key === 'Enter') {

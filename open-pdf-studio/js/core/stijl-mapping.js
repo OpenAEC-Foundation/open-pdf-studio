@@ -43,7 +43,9 @@ export function getStyleMapping(type) {
     case 'cloud':
       return { prefix: 'cloud', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', hatch: hasHatch };
     case 'comment':
-      return { prefix: 'comment', color: 'Color', icon: 'Icon' };
+      // opacity en size (de zijde van het pictogram): de notitie kreeg bij het volgende
+      // exemplaar anders de gewone dekking en maat (#1469).
+      return { prefix: 'comment', color: 'Color', icon: 'Icon', opacity: 'Opacity', size: 'Size' };
     case 'polyline':
       return { prefix: 'polyline', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode' };
     case 'filledArea':

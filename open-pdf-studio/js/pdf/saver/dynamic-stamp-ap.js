@@ -13,7 +13,7 @@
 // Only pdf-lib: testable in node.
 
 import { PDFName, PDFHexString, PDFBool } from 'pdf-lib';
-import { layoutDynamicStamp, fitLayout } from '../../annotations/dynamic-stamp-layout.js';
+import { layoutDynamicStamp, fitLayout, measureStampTextStandard, stempelStandaardFonts } from '../../annotations/dynamic-stamp-layout.js';
 import { dynamicStampText } from '../../annotations/dynamic-stamp.js';
 import { winAnsiLiteral } from './pdf-text.js';
 
@@ -51,7 +51,10 @@ function boxOps(x, y, w, h, r) {
 export function dynamicStampContent(ds, placement, { image = false } = {}) {
   const t = ds.template;
   const { prefix = '', visW, visH } = placement;
-  const layout = layoutDynamicStamp(t, ds.values || {});
+  // Een stempel met een eigen lettertype krijgt in de PDF het standaardfont dat erop lijkt
+  // (stempelStandaardFonts) en wordt ook met zijn maten opgebouwd; zonder lettertype is
+  // alles zoals altijd.
+  const layout = layoutDynamicStamp(t, ds.values || {}, t.fontFamily ? measureStampTextStandard : undefined);
   const { scale, dx, dy } = fitLayout(layout, visW, visH);
   const [r, g, b] = rgb(t.color);
   const bw = layout.borderWidth * scale;
@@ -93,7 +96,8 @@ export async function writeDynamicStamp({ context, annotDict, ds, placement, emb
   }
   const content = dynamicStampContent(ds, placement, { image: !!imageRef });
   const font = (base) => context.obj({ Type: 'Font', Subtype: 'Type1', BaseFont: base, Encoding: 'WinAnsiEncoding' });
-  const resources = { Font: context.obj({ F1: font('Helvetica'), F2: font('Helvetica-Bold') }) };
+  const standaard = stempelStandaardFonts(ds.template.fontFamily);
+  const resources = { Font: context.obj({ F1: font(standaard.regular), F2: font(standaard.bold) }) };
   if (imageRef) resources.XObject = context.obj({ Im: imageRef });
   const ap = context.stream(content, {
     Type: 'XObject', Subtype: 'Form', BBox: [0, 0, placement.bboxW, placement.bboxH],

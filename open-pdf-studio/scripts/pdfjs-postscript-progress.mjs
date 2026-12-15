@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { patchBoundedLoops } from './pdfjs-bounded-loops.mjs';
 import { patchXrefStreamOffsets } from './pdfjs-xref-offsets.mjs';
 import { patchSampledFunction32 } from './pdfjs-sampled-function.mjs';
 import { patchBidiCurrency } from './pdfjs-bidi-currency.mjs';
@@ -95,9 +96,10 @@ export function patchZeroInitialFont(source) {
 // decoded Form XObject bytes cached per page operation (PDF.js #22265, see
 // pdfjs-form-xobject-cache.mjs). #1078: preserve RTL glyph boundaries (PDF.js #22521).
 // #1266: Currency Symbols have class ET (narrow subset of PDF.js #22593).
+// #1428 / #1466: counts and ranges from the document are bounded (see pdfjs-bounded-loops.mjs).
 export function patchPdfjsWorker(source) {
-  return patchBidiCurrency(patchBidiGlyphs(patchFormXObjectCache(patchBidiCombiningMarks(patchSampledFunction32(
-    patchXrefStreamOffsets(patchZeroInitialFont(patchPostscriptProgress(source))))))));
+  return patchBoundedLoops(patchBidiCurrency(patchBidiGlyphs(patchFormXObjectCache(patchBidiCombiningMarks(patchSampledFunction32(
+    patchXrefStreamOffsets(patchZeroInitialFont(patchPostscriptProgress(source)))))))));
 }
 
 // Every backport the display library (pdf.mjs, main thread) needs. #637:
@@ -123,7 +125,7 @@ export function pdfjsPostscriptProgress({ workerPath = 'legacy/build/pdf.worker.
       build = config.command === 'build';
       const require = createRequire(resolve(config.root, 'package.json'));
       const version = JSON.parse(readFileSync(require.resolve('pdfjs-dist/package.json'), 'utf8')).version;
-      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #636 and #637 / #1028 backports.`);
+      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #636 and #637 / #1028 backports.`);
       worker = patchPdfjsWorker(readFileSync(require.resolve(`pdfjs-dist/${workerPath}`), 'utf8'));
       devPath = `${config.base.startsWith('/') ? config.base : '/'}node_modules/pdfjs-dist/${workerPath}`;
     },

@@ -122,6 +122,25 @@ export function zetLijnkoppen(ann) {
 }
 
 /**
+ * Maatlijnen en omtrekken hebben eigen koppen (Eigenschappen: "Lijneinden").
+ * Het lint (Start/Einde) stelt ze op een geselecteerde maat ook in (#1443).
+ */
+export const MAAT_KOPPEN_TYPES = new Set(['measureDistance', 'measurePerimeter']);
+
+export function maatKoppen(ann) {
+  return !!ann && MAAT_KOPPEN_TYPES.has(ann.type);
+}
+
+/** De koppen van een maat of omtrek zoals het scherm ze tekent (zonder eigen kop: de standaard van het type). */
+export function maatKoppenVan(ann) {
+  const maat = ann?.type === 'measureDistance';
+  return {
+    startHead: ann?.startHead || (maat ? 'openCircle' : 'none'),
+    endHead: ann?.endHead || (maat ? 'openCircle' : 'open'),
+  };
+}
+
+/**
  * De koppen en kopgrootte zoals het scherm ze tekent: die van de annotatie,
  * anders de standaard van het type (een callout of de aanhaallijn van een
  * tekstvak: dichte punt van 7, een pijl: open punt van 8).

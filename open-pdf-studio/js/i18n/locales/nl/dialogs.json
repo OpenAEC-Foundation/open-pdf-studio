@@ -300,6 +300,18 @@
     "pagesCount": "pagina's.",
     "deleteAfterExtraction": "Pagina's uit bron verwijderen na extractie"
   },
+  "applyToPages": {
+    "title": "Toepassen op pagina's",
+    "allPages": "Alle pagina's",
+    "pageRange": "Paginabereik:",
+    "currentExcluded": "De pagina van de selectie (pagina {{page}}) blijft buiten beschouwing.",
+    "sameSizeOnly": "Pagina's van een ander formaat overslaan",
+    "apply": "Toepassen",
+    "left": "{{count}} geselecteerde onderdelen kunnen niet op andere pagina's komen (koppelingen, formuliervelden, antwoorden, aan tekst verankerde markeringen) en zijn weggelaten.",
+    "skipped": "Pagina's van een ander formaat overgeslagen: {{pages}}.",
+    "nothing": "Er is niets toegepast.",
+    "done": "{{count}} annotaties toegepast op andere pagina's"
+  },
   "choosePages": {
     "title": "Pagina's kiezen",
     "from": "{{name}} heeft {{count}} pagina's. Kies de pagina's die je wilt gebruiken.",
@@ -323,7 +335,7 @@
     "browse": "Bladeren…",
     "chooseFolder": "Kies de uitvoermap",
     "fileNames": "Bestandsnamen:",
-    "placeholders": "{name} = documentnaam, {n} = volgnummer, {bookmark} = titel van de bladwijzer, {start} en {end} = paginanummers",
+    "placeholders": "{name} = documentnaam, {n} = volgnummer, {bookmark} = titel van de bladwijzer, {start} en {end} = paginanummers, {label} = paginalabel (of paginanummer)",
     "browserDownloads": "In de browser wordt elk deel als apart bestand gedownload.",
     "summary": "Aantal bestanden: {{count}}",
     "sizeSummary": "Het aantal bestanden hangt af van de grootte en wordt tijdens het splitsen bepaald.",
@@ -2172,6 +2184,8 @@
     "insertField": "Veld invoegen...",
     "syntaxHelp": "Velden: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Elke andere naam tussen accolades, zoals {Goedgekeurd door}, wordt bij het plaatsen gevraagd; {Naam:waarde} geeft een standaardwaarde.",
     "color": "Kleur",
+    "font": "Lettertype",
+    "fontDefault": "Standaard (Helvetica)",
     "fill": "Achtergrond",
     "border": "Rand",
     "border_none": "Geen",

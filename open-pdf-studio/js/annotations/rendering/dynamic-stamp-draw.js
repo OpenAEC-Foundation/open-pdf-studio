@@ -2,7 +2,7 @@
 // appearance (dynamic-stamp-layout.js): border on the full box, content
 // scaled uniformly and centred.
 
-import { layoutDynamicStamp, fitLayout } from '../dynamic-stamp-layout.js';
+import { layoutDynamicStamp, fitLayout, stempelFontCss } from '../dynamic-stamp-layout.js';
 
 // Decoded template images, by data URL (shared by all stamps of a template).
 const images = new Map();
@@ -74,7 +74,7 @@ export function drawDynamicStamp(ctx, ann, { onImageLoad } = {}) {
   ctx.textBaseline = 'alphabetic';
   for (const line of layout.lines) {
     if (!line.text) continue;
-    ctx.font = `${line.bold ? 'bold ' : ''}${line.fontSize * scale}px Helvetica, Arial, sans-serif`;
+    ctx.font = `${line.bold ? 'bold ' : ''}${line.fontSize * scale}px ${stempelFontCss(t.fontFamily)}`;
     ctx.fillText(line.text, dx + line.x * scale, dy + line.baseline * scale);
   }
   ctx.restore();
