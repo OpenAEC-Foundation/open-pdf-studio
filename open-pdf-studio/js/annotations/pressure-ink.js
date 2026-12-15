@@ -29,6 +29,8 @@
 // een getrokken, gestreepte middellijn met de volle breedte, op het scherm en
 // in de appearance, ook als hij druk heeft.
 
+import { streepPatroon } from './line-types.js';
+
 export const INK_STANDAARD = Object.freeze({
   minBreedtePct: 30,
   gladheid: 50,
@@ -38,20 +40,11 @@ const EPS = 1e-6;
 
 // Streeppatronen per borderStyle, gelijk aan applyBorderStyle in
 // rendering/decorations.js (schermpixels = PDF-punten bij schaal 1).
-const STREEPPATRONEN = Object.freeze({
-  'dashed': [3, 4],
-  'dotted': [2, 4],
-  'dash-dot': [10, 8, 2, 8],
-  'dash-dot-dot': [10, 8, 2, 8, 2, 8],
-  'long-dash': [20, 10],
-  'long-dash-dot': [20, 10, 2, 10],
-  'long-dash-dot-dot': [20, 10, 2, 10, 2, 10],
-});
+// De patronen staan in line-types.js.
 
 /** Streeppatroon van een borderStyle, of null voor een doorgetrokken lijn. */
 export function inktStreepPatroon(borderStyle) {
-  const d = STREEPPATRONEN[borderStyle];
-  return d ? d.slice() : null;
+  return streepPatroon(borderStyle);
 }
 
 /** Druk naar 0..1; een ontbrekende of ongeldige waarde is de helft (de waarde die een browser zonder druk meldt). */

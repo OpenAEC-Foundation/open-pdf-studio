@@ -1,3 +1,5 @@
+import { canvasStreep } from '../line-types.js';
+
 // Draw arrowhead at specified position. `hol`: a closed shape without a fill
 // (PDF /LE without /IC): only its outline, drawn at the full line width so its
 // mitred tip lands one line width past the geometric tip.
@@ -113,30 +115,6 @@ export function drawDimensionLineEnding(ctx, x, y, angle, size, style, { hol = f
 
 // Apply border style (dashed/dotted/solid and extended patterns) to canvas context
 export function applyBorderStyle(ctx, borderStyle) {
-  switch (borderStyle) {
-    case 'dashed':
-      ctx.setLineDash([3, 4]);
-      break;
-    case 'dotted':
-      ctx.setLineDash([2, 4]);
-      break;
-    case 'dash-dot':
-      ctx.setLineDash([10, 8, 2, 8]);
-      break;
-    case 'dash-dot-dot':
-      ctx.setLineDash([10, 8, 2, 8, 2, 8]);
-      break;
-    case 'long-dash':
-      ctx.setLineDash([20, 10]);
-      break;
-    case 'long-dash-dot':
-      ctx.setLineDash([20, 10, 2, 10]);
-      break;
-    case 'long-dash-dot-dot':
-      ctx.setLineDash([20, 10, 2, 10, 2, 10]);
-      break;
-    default:
-      ctx.setLineDash([]);
-      break;
-  }
+  // De patronen staan in annotations/line-types.js (één tabel voor scherm, opslaan en laden).
+  ctx.setLineDash(canvasStreep(borderStyle));
 }
