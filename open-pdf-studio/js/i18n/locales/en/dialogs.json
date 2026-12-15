@@ -319,6 +319,18 @@
     "pagesCount": "pages.",
     "deleteAfterExtraction": "Delete pages from source after extraction"
   },
+  "applyToPages": {
+    "title": "Apply to Pages",
+    "allPages": "All pages",
+    "pageRange": "Page range:",
+    "currentExcluded": "The page of the selection (page {{page}}) is left out.",
+    "sameSizeOnly": "Skip pages of a different size",
+    "apply": "Apply",
+    "left": "{{count}} selected item(s) cannot be placed on other pages (links, form fields, replies, text-anchored markup) and were left out.",
+    "skipped": "Skipped pages of a different size: {{pages}}.",
+    "nothing": "Nothing was applied.",
+    "done": "{{count}} annotations applied to other pages"
+  },
   "choosePages": {
     "title": "Choose Pages",
     "from": "{{name}} has {{count}} pages. Choose the pages to use.",
@@ -342,7 +354,7 @@
     "browse": "Browse…",
     "chooseFolder": "Choose the output folder",
     "fileNames": "File names:",
-    "placeholders": "{name} = document name, {n} = part number, {bookmark} = bookmark title, {start} and {end} = page numbers",
+    "placeholders": "{name} = document name, {n} = part number, {bookmark} = bookmark title, {start} and {end} = page numbers, {label} = page label (or page number)",
     "browserDownloads": "In the browser, every part is downloaded as a separate file.",
     "summary": "Number of files: {{count}}",
     "sizeSummary": "The number of files depends on the size and is determined while splitting.",

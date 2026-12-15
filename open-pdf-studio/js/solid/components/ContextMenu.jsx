@@ -589,6 +589,7 @@ function AnnotationMenuContent() {
       <MenuItem icon={copyIcon} label={tCommon('copy')} shortcut={sneltoetsVoor('edit.copy')} onClick={() => copyAnnotation(ann())} />
       <MenuItem icon={pasteIcon} label={tCommon('paste')} shortcut={sneltoetsVoor('edit.paste')} onClick={() => pasteFromClipboard()} />
       <MenuItem icon={pasteIcon} label={tCommon('pasteInPlace')} shortcut={sneltoetsVoor('edit.pasteInPlace')} onClick={() => pasteAnnotationsInPlace()} />
+      <MenuItem label={t('annotation.applyToPages')} disabled={(getActiveDocument()?.pdfDoc?.numPages || 1) < 2} onClick={() => openApplyToPages()} />
 
       <Separator />
 
@@ -908,6 +909,15 @@ function AnnotationMenuContent() {
   );
 }
 
+// Apply to Pages (#1471): open the dialog for the current selection.
+function openApplyToPages() {
+  const doc = getActiveDocument();
+  const sel = doc?.selectedAnnotations?.length ? doc.selectedAnnotations : (doc?.selectedAnnotation ? [doc.selectedAnnotation] : []);
+  import('../stores/dialogStore.js').then(m => m.openDialog('apply-to-pages', {
+    totalPages: doc?.pdfDoc?.numPages, currentPage: sel[0]?.page || doc?.currentPage || 1, ids: sel.map(a => a.id),
+  }));
+}
+
 function MultiAnnotationMenuContent() {
   const { t } = useTranslation('context');
   const count = () => multiSelectCount();
@@ -942,6 +952,8 @@ function MultiAnnotationMenuContent() {
         hideProperties();
         redraw();
       }} />
+
+      <MenuItem label={t('annotation.applyToPages')} disabled={(getActiveDocument()?.pdfDoc?.numPages || 1) < 2} onClick={() => openApplyToPages()} />
 
       <Separator />
 
