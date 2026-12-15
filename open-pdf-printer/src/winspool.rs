@@ -9,9 +9,11 @@ use std::mem::{size_of, zeroed};
 use std::ptr::{null, null_mut};
 
 use windows_sys::Win32::Foundation::{GetLastError, HANDLE, RECTL, SIZE};
-use windows_sys::Win32::Graphics::Gdi::{DMPAPER_A4, DM_PAPERSIZE};
+use windows_sys::Win32::Graphics::Gdi::{
+    DEVMODEW, DMPAPER_A4, DM_FORMNAME, DM_IN_BUFFER, DM_OUT_BUFFER, DM_PAPERLENGTH, DM_PAPERSIZE, DM_PAPERWIDTH,
+};
 use windows_sys::Win32::Graphics::Printing::{
-    AddFormW, AddPrinterW, ClosePrinter, DeleteFormW, DeletePrinter, EnumPortsW, GetFormW, GetPrinterW,
+    AddFormW, AddPrinterW, ClosePrinter, DeleteFormW, DeletePrinter, DocumentPropertiesW, EnumPortsW, GetFormW, GetPrinterW,
     OpenPrinterW, SetPrinterW, XcvDataW, FORM_INFO_1W, PORT_INFO_1W, PRINTER_ALL_ACCESS, PRINTER_CONTROL_PURGE,
     PRINTER_DEFAULTSW, PRINTER_INFO_2W, SERVER_ACCESS_ADMINISTER,
 };
@@ -101,6 +103,40 @@ fn printer_info(greep: &Greep) -> Result<Vec<u64>, u32> {
     Ok(buffer)
 }
 
+/// De standaardinstellingen van de driver met A4 als papier, door de driver
+/// zelf samengevoegd: die heeft ook eigen gegevens achter de DEVMODE staan, en
+/// alleen het papierveld wijzigen laat hij anders liggen.
+fn instellingen_met_a4(greep: &Greep, printer: &str) -> Result<Vec<u64>, String> {
+    let naam = breed(printer);
+    let grootte = unsafe { DocumentPropertiesW(null_mut(), greep.0, naam.as_ptr(), null_mut(), null(), 0) };
+    if grootte <= 0 {
+        return Err(foutmelding("Reading the driver settings", laatste_fout()));
+    }
+    let woorden = (grootte as usize).div_ceil(8);
+    let mut invoer = vec![0u64; woorden];
+    let mut uitvoer = vec![0u64; woorden];
+    let invoer_ptr = invoer.as_mut_ptr() as *mut DEVMODEW;
+    unsafe {
+        if DocumentPropertiesW(null_mut(), greep.0, naam.as_ptr(), invoer_ptr, null(), DM_OUT_BUFFER) < 0 {
+            return Err(foutmelding("Reading the driver settings", laatste_fout()));
+        }
+        // Een formuliernaam of eigen maat ("Letter") gaat bij de driver vóór
+        // de papiercode: die velden gelden niet meer.
+        (*invoer_ptr).dmFields &= !(DM_FORMNAME | DM_PAPERLENGTH | DM_PAPERWIDTH);
+        (*invoer_ptr).dmFields |= DM_PAPERSIZE;
+        (*invoer_ptr).Anonymous1.Anonymous1.dmPaperSize = DMPAPER_A4 as i16;
+        let uitvoer_ptr = uitvoer.as_mut_ptr() as *mut DEVMODEW;
+        if DocumentPropertiesW(null_mut(), greep.0, naam.as_ptr(), uitvoer_ptr, invoer_ptr, DM_IN_BUFFER | DM_OUT_BUFFER) < 0 {
+            return Err(foutmelding("Merging the driver settings", laatste_fout()));
+        }
+        let gekozen = (*uitvoer_ptr).Anonymous1.Anonymous1.dmPaperSize;
+        if gekozen != DMPAPER_A4 as i16 {
+            return Err(format!("The driver kept paper size {gekozen}."));
+        }
+    }
+    Ok(uitvoer)
+}
+
 /// Voegt een lokale poort toe of haalt hem weg, via de poortmonitor.
 fn poortopdracht(opdracht: &str, naam: &str) -> Result<(), String> {
     let greep = open(Some(",XcvMonitor Local Port"), SERVER_ACCESS_ADMINISTER)
@@ -176,15 +212,11 @@ impl Printserver for Spooler {
     fn zet_papier_a4(&mut self, naam: &str) -> Result<(), String> {
         let greep = open(Some(naam), PRINTER_ALL_ACCESS)
             .map_err(|fout| foutmelding(&format!("Opening the printer '{naam}'"), fout))?;
+        let mut instellingen = instellingen_met_a4(&greep, naam)?;
         let mut buffer = printer_info(&greep).map_err(|fout| foutmelding("Reading the printer settings", fout))?;
         let info = buffer.as_mut_ptr() as *mut PRINTER_INFO_2W;
         unsafe {
-            let instellingen = (*info).pDevMode;
-            if instellingen.is_null() {
-                return Err("The printer has no default settings to change.".to_string());
-            }
-            (*instellingen).dmFields |= DM_PAPERSIZE;
-            (*instellingen).Anonymous1.Anonymous1.dmPaperSize = DMPAPER_A4 as i16;
+            (*info).pDevMode = instellingen.as_mut_ptr() as *mut DEVMODEW;
             // De beveiliging blijft zoals hij is.
             (*info).pSecurityDescriptor = null_mut::<c_void>();
             if SetPrinterW(greep.0, 2, info as *const u8, 0) == 0 {
