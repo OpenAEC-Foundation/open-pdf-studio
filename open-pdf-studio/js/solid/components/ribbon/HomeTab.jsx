@@ -8,7 +8,7 @@ import { state, noPdf, getActiveDocument } from '../../../core/state.js';
 import { zoomIn, zoomOut, fitWidth, fitPage, actualSize, goToPage } from '../../../pdf/renderer.js';
 import { openFindBar } from '../../../search/find-bar.js';
 import {
-  handIcon, selectTextIcon, screenshotIcon,
+  handIcon, selectTextIcon, blockSelectIcon, screenshotIcon,
   zoomInIcon, zoomOutIcon, fitWidthIcon, actualSizeIcon, fitPageIcon,
   editTextIcon, addTextIcon, cropMarginsIcon,
   firstPageIcon, prevPageIcon, nextPageIcon, lastPageIcon, findIcon,
@@ -81,6 +81,12 @@ export default function HomeTab() {
               // Arm the marquee so the next pointerdown anywhere on the canvas
               // starts a rubber-band selection — including landing on an annotation.
               state.armedMarquee = true;
+            }} />
+          {/* Blokselectie zonder toets (#1448): de sleep trekt een rechthoek om tekst. */}
+          <RibbonButton id="tool-block-select" title={t('home.blockSelectTitle')} icon={blockSelectIcon} label={t('home.blockSelect')}
+            disabled={noPdf()} active={state.blokSelectieAan} onClick={() => {
+              state.blokSelectieAan = !state.blokSelectieAan;
+              if (state.blokSelectieAan && state.currentTool !== 'select') setTool('select');
             }} />
           <SplitButton
             id="screenshot-split-btn"

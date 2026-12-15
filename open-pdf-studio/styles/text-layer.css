@@ -143,6 +143,13 @@
   background: transparent !important;
 }
 
+/* Blokselectie (#1448): een rechthoek om tekst, getoond met de CSS-highlight-API
+   (js/text/blok-selectie-dom.js). Dezelfde pastel als de gewone selectie. */
+::highlight(opds-blok) {
+  background-color: #b8d8ff;
+  color: transparent;
+}
+
 /* Search highlight styles */
 .textLayer .highlight {
   margin: -1px;

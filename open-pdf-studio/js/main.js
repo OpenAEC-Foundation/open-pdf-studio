@@ -71,6 +71,7 @@ import { createFileOpenQueue } from './pdf/queued-load.js';
 
 // Text selection
 import { initTextSelection } from './text/text-selection.js';
+import { initBlokSelectie } from './text/blok-selectie-dom.js';
 
 // Tab management
 import { initTabs, createTab, switchToTab, closeActiveTab } from './ui/chrome/tabs.js';
@@ -399,6 +400,8 @@ async function init() {
 
   // Initialize text selection
   initTextSelection();
+  // Blokselectie en Kopieer als tabel (#1448).
+  initBlokSelectie();
 
   // Initialize tab management
   initTabs();

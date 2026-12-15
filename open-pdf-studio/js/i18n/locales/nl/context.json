@@ -169,6 +169,7 @@
     "scaleInvalid": "Geen schaal. Typ 1:N of N, bijvoorbeeld 1:100."
   },
   "textSelection": {
+    "copyAsTable": "Kopieer als tabel",
     "highlightSelection": "Selectie markeren",
     "strikethroughSelection": "Selectie doorhalen",
     "underlineSelection": "Selectie onderstrepen",

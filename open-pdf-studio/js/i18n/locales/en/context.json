@@ -169,6 +169,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "copyAsTable": "Copy as Table",
     "highlightSelection": "Highlight Selection",
     "strikethroughSelection": "Strikethrough Selection",
     "underlineSelection": "Underline Selection",
