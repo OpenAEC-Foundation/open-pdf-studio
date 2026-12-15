@@ -37,7 +37,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: '1.99.1'
-      - run: cargo build -p open-pdf-printer --example printer
+      - run: cargo build -p open-pdf-printer --examples
       - run: |
           New-Item -ItemType Directory -Force old | Out-Null
           Invoke-WebRequest "https://raw.githubusercontent.com/${{ github.repository }}/$env:OLD_TAG/open-pdf-studio/src-tauri/nsis/install-printer.ps1" -OutFile old/install-printer.ps1
