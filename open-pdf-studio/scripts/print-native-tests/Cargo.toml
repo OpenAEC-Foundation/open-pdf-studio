@@ -10,6 +10,7 @@ publish = false
 
 [dependencies]
 log = "0.4"
+open-pdf-printer = { path = "../../../open-pdf-printer" }
 serde = { version = "1", features = ["derive"] }
 
 [target.'cfg(windows)'.dependencies]
