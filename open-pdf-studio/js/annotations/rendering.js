@@ -2137,7 +2137,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       // Distance measurement line with label
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = thinLw(annotation.lineWidth ?? 1);
-      ctx.setLineDash([]);
+      applyBorderStyle(ctx, annotation.borderStyle);
 
       drawDimension(ctx, {
         startX: annotation.startX, startY: annotation.startY,
@@ -2740,7 +2740,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       // Draw two rays from vertex
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = thinLw(annotation.lineWidth ?? 1);
-      ctx.setLineDash([]);
+      applyBorderStyle(ctx, annotation.borderStyle);
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(v.x, v.y);
@@ -2756,6 +2756,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       ctx.beginPath();
       ctx.arc(v.x, v.y, r, a1, a2, counterclockwise);
       ctx.stroke();
+      ctx.setLineDash([]);
 
       // Draw angle label near the arc midpoint
       if (annotation.measureText) {

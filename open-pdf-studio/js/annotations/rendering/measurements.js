@@ -80,6 +80,8 @@ export function drawDimension(ctx, opts) {
   ctx.moveTo(geo.maatlijn.x1, geo.maatlijn.y1);
   ctx.lineTo(geo.maatlijn.x2, geo.maatlijn.y2);
   ctx.stroke();
+  // The line style is for the lines; the endings are solid, as in the saved file.
+  ctx.setLineDash([]);
 
   // Line endings (hollow: a closed ending without /IC from another program)
   ctx.fillStyle = color;
