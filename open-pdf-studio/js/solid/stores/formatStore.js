@@ -3,7 +3,8 @@ import { createSignal, createRoot, createEffect } from 'solid-js';
 import { state, getActiveDocument } from '../../core/state.js';
 import { recordPropertyChange, recordBulkModify } from '../../core/undo-manager.js';
 import { cloneAnnotation } from '../../annotations/factory.js';
-import { zetLijnkoppen, koppenVan } from '../../pdf/lijnkoppen.js';
+import { zetLijnkoppen, koppenVan, maatKoppen, maatKoppenVan } from '../../pdf/lijnkoppen.js';
+import { getStyleMapping } from '../../core/stijl-mapping.js';
 import { redrawAnnotations, redrawContinuous } from '../../annotations/rendering.js';
 import { showProperties, showMultiSelectionProperties } from '../../ui/panels/properties-panel.js';
 import { applyStampLineWidth, applyStampColor } from '../../annotations/stamp-line-width.js';
@@ -71,16 +72,6 @@ export const STYLE_DEFS = {
   'purple-cloudy':  { strokeColor: '#800080', color: '#800080', fillColor: 'rgba(128,0,128,0.08)', borderStyle: 'solid' },
   'indigo-cloudy':  { strokeColor: '#7b68ee', color: '#7b68ee', fillColor: 'rgba(123,104,238,0.15)', borderStyle: 'solid' },
 };
-
-export const PALETTE_COLUMNS = [
-  ['#ffffff', '#d9d9d9', '#999999', '#666666', '#333333', '#000000'],
-  ['#f4cccc', '#ea9999', '#e06666', '#ff0000', '#cc0000', '#660000'],
-  ['#fce5cd', '#f9cb9c', '#ffff00', '#ffd966', '#f1c232', '#bf9000'],
-  ['#d9ead3', '#b6d7a8', '#93c47d', '#00ff00', '#38761d', '#274e13'],
-  ['#d0e0e3', '#a2c4c9', '#76a5af', '#00ffff', '#45818e', '#134f5c'],
-  ['#c9daf8', '#6d9eeb', '#4a86e8', '#0000ff', '#1155cc', '#073763'],
-  ['#d9d2e9', '#b4a7d6', '#9900ff', '#ff00ff', '#a64d79', '#741b47'],
-];
 
 function redraw() {
   if (getActiveDocument()?.viewMode === 'continuous') {
@@ -248,6 +239,28 @@ function zetGereedschapOpmaakEnBewaar(tool, patch) {
 }
 
 /**
+ * Start- of eindkop (`kant`: 'startHead' | 'endHead') uit het lint. Op een
+ * pijl, callout of tekstvak met aanhaallijnen, en op een geselecteerde maat
+ * of omtrek (#1443): dezelfde toewijzing als het eigenschappenpaneel, in één
+ * ongedaan-stap. Bij een maat of omtrek wordt de kop ook de standaard voor de
+ * volgende van dat soort (voorkeuren measureDistStartHead enz.).
+ */
+export function zetLijnkop(kant, kop) {
+  const geselecteerd = opmaakDoel() === 'selectie'
+    ? [...(getActiveDocument()?.selectedAnnotations || [])] : [];
+  zetOpmaak({ [kant]: kop }, ann => { if (zetLijnkoppen(ann) || maatKoppen(ann)) ann[kant] = kop; });
+  const typen = new Set(geselecteerd.filter(a => maatKoppen(a) && !a.locked).map(a => a.type));
+  let veranderd = false;
+  for (const type of typen) {
+    const m = getStyleMapping(type);
+    if (!m || !m[kant]) continue;
+    const sleutel = m.prefix + m[kant];
+    if (state.preferences[sleutel] !== kop) { state.preferences[sleutel] = kop; veranderd = true; }
+  }
+  if (veranderd) bewaarVoorkeurenStraks();
+}
+
+/**
  * Eén optie van de werkbalk (of van kleur/breedte in het lint) instellen op
  * wat er nu het doel is: de invoegsessie van symbolen, het volgende object
  * van het actieve tekengereedschap, of de selectie (`applyFn`, met undo).
@@ -378,6 +391,11 @@ export function syncFormatStore(selectedAnnotations) {
   // de koppen zoals het scherm ze tekent.
   if (zetLijnkoppen(ann)) {
     const koppen = koppenVan(ann);
+    setArrowStart(koppen.startHead);
+    setArrowEnd(koppen.endHead);
+  } else if (maatKoppen(ann)) {
+    // Maatlijn en omtrek (#1443): hun eigen koppen.
+    const koppen = maatKoppenVan(ann);
     setArrowStart(koppen.startHead);
     setArrowEnd(koppen.endHead);
   }

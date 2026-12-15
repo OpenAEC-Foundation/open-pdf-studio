@@ -29,8 +29,11 @@ import {
  *    (routes into preferences, like every other panel control).
  */
 
-// Keys a preset may carry. Anything else in a loaded preset is ignored.
-export const STYLE_PRESET_KEYS = [...BASIS_STIJLSLEUTELS];
+// Keys a preset may carry: the same list as Copy Style / Paste Style (basic,
+// text and extra keys, issue 1469). Anything else is not saved. A preset saved
+// by an older version holds only the basic keys; a key a preset does not hold
+// leaves the target alone when it is applied.
+export const STYLE_PRESET_KEYS = [...KLEMBORD_STIJLSLEUTELS];
 
 // Mirror of propertiesStore's stroke-colour-driven types: for these,
 // setting 'color' must also set strokeColor (rendering resolves
@@ -94,7 +97,27 @@ function _captureFromPanel() {
   }
   if (p.lineWidth !== 'mixed' && p.lineWidth !== undefined) props.lineWidth = parseFloat(p.lineWidth);
   if (p.borderStyle && p.borderStyle !== 'mixed') props.borderStyle = p.borderStyle;
+  if (TEXT_TYPES.has(p.type)) {
+    for (const key of TEXT_STYLE_KEYS) {
+      if (p[key] !== undefined && p[key] !== 'mixed') props[key] = p[key];
+    }
+  }
   return props;
+}
+
+// Text and extra appearance of an annotation, on top of the basic keys: what
+// Copy Style takes, with the rule per type (a key only when the source has it).
+function _addTextAndExtraStyle(ann, props) {
+  for (const key of TEXT_STYLE_KEYS) {
+    if (ann[key] !== undefined && ann[key] !== 'mixed') props[key] = ann[key];
+  }
+  Object.assign(props, vangExtraStijl(ann));
+  // Missing booleans mean plain text, not 'retain the recipient's bold'.
+  if (TEXT_TYPES.has(ann.type)) {
+    for (const key of ['fontBold', 'fontItalic', 'fontUnderline', 'fontStrikethrough']) props[key] = !!ann[key];
+    props.textAlign = ann.textAlign || 'left';
+    props.textVAlign = ann.textVAlign || 'top';
+  }
 }
 
 /**
@@ -107,6 +130,7 @@ export function captureCurrentStyle() {
   const sel = doc ? doc.selectedAnnotations : [];
   const ann = (sel && sel.length > 0) ? sel[0] : doc?.selectedAnnotation;
   const props = ann ? _captureFromAnnotation(ann) : _captureFromPanel();
+  if (ann) _addTextAndExtraStyle(ann, props);
   // Drop 'mixed' leftovers defensively.
   for (const k of Object.keys(props)) {
     if (props[k] === 'mixed') delete props[k];
@@ -271,22 +295,8 @@ export function copyStyleFromSelection() {
   if (props) {
     const doc = getActiveDocument();
     const ann = doc?.selectedAnnotations?.[0] || doc?.selectedAnnotation;
-    if (ann) {
-      for (const key of TEXT_STYLE_KEYS) {
-        if (ann[key] !== undefined && ann[key] !== 'mixed') props[key] = ann[key];
-      }
-      Object.assign(props, vangExtraStijl(ann));
-      // Missing booleans mean plain text, not 'retain the recipient's bold'.
-      if (TEXT_TYPES.has(ann.type)) {
-        for (const key of ['fontBold', 'fontItalic', 'fontUnderline', 'fontStrikethrough']) props[key] = !!ann[key];
-        props.textAlign = ann.textAlign || 'left';
-        props.textVAlign = ann.textVAlign || 'top';
-      }
-    }
-    // Only appearance travels: never geometry, text content, ids or flags.
-    for (const k of Object.keys(props)) {
-      if (!KLEMBORD_STIJLSLEUTELS.includes(k)) delete props[k];
-    }
+    // captureCurrentStyle already holds the full list (text and extra keys) and
+    // only appearance travels: never geometry, text content, ids or flags.
     setCopiedStyle(props);
   }
   return props;

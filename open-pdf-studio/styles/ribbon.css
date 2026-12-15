@@ -1809,3 +1809,160 @@
   justify-content: center;
   padding: 4px 6px;
 }
+
+/* ─── Lint van één regel (#1477) ───────────────────────────────────────────
+   De tabstrook blijft; de groepen van het actieve tabblad staan op één regel
+   van zo'n 30 px: kleine pictogrammen van 16 px (de naam staat in de tooltip),
+   geen groepsnamen, een scheidingslijn tussen de groepen. Keuzelijsten,
+   schuifregelaars en kleurknoppen blijven bruikbaar. Wat niet past gaat naar
+   de »-knop (AdaptiveGroups), niet naar een schuifbalk.
+   Alles staat onder .ribbon-eenregel op de container: zonder die klasse
+   verandert het gewone lint niet. */
+.ribbon-container.ribbon-eenregel .ribbon-content {
+  height: 30px;
+  padding: 2px 4px;
+  align-items: center;
+}
+.ribbon-container.ribbon-eenregel .ribbon-groups {
+  align-items: center;
+  height: 100%;
+}
+.ribbon-container.ribbon-eenregel .ribbon-group {
+  flex-direction: row;
+  align-items: center;
+  height: 24px;
+  min-width: 0;
+  padding: 0 4px;
+}
+.ribbon-container.ribbon-eenregel .ribbon-group-label { display: none; }
+.ribbon-container.ribbon-eenregel .ribbon-group-content,
+.ribbon-container.ribbon-eenregel .ribbon-group-compact .ribbon-group-content,
+.ribbon-container.ribbon-eenregel .ribbon-group-compact.ribbon-group-ruim .ribbon-group-content {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  align-content: center;
+  width: auto;
+  max-width: none;
+  gap: 1px 2px;
+  padding: 0;
+}
+.ribbon-container.ribbon-eenregel .ribbon-btn-stack,
+.ribbon-container.ribbon-eenregel .ribbon-grid-col,
+.ribbon-container.ribbon-eenregel .ribbon-transform-grid {
+  flex-direction: row;
+  align-items: center;
+  height: auto;
+  gap: 1px;
+}
+.ribbon-container.ribbon-eenregel .ribbon-grid-spacer { display: none; }
+
+/* Knoppen: een vierkantje met alleen het pictogram. */
+.ribbon-container.ribbon-eenregel .ribbon-btn,
+.ribbon-container.ribbon-eenregel .ribbon-btn.small,
+.ribbon-container.ribbon-eenregel .ribbon-btn.medium {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 3px;
+  margin: 0;
+  gap: 0;
+}
+.ribbon-container.ribbon-eenregel .ribbon-btn-label,
+.ribbon-container.ribbon-eenregel .ribbon-btn-label-alt,
+.ribbon-container.ribbon-eenregel .ribbon-group-ruim .ribbon-btn-label-alt { display: none; }
+.ribbon-container.ribbon-eenregel .ribbon-btn .ribbon-btn-icon,
+.ribbon-container.ribbon-eenregel .ribbon-btn.small .ribbon-btn-icon,
+.ribbon-container.ribbon-eenregel .ribbon-btn.medium .ribbon-btn-icon {
+  width: 16px;
+  height: 16px;
+}
+.ribbon-container.ribbon-eenregel .ribbon-btn .ribbon-btn-icon svg,
+.ribbon-container.ribbon-eenregel .ribbon-btn.small .ribbon-btn-icon svg,
+.ribbon-container.ribbon-eenregel .ribbon-btn.medium .ribbon-btn-icon svg {
+  width: 16px;
+  height: 16px;
+}
+/* Het grote pictogram naast een kolom knoppen is versiering. */
+.ribbon-container.ribbon-eenregel .ribbon-big-icon { display: none; }
+
+/* Knoppen met pictogram en tekst naast elkaar: alleen het pictogram. */
+.ribbon-container.ribbon-eenregel .ribbon-row-btn { height: 24px; padding: 3px; }
+.ribbon-container.ribbon-eenregel .ribbon-row-btn > span:not(:first-child):not(.dropdown-arrow) { display: none; }
+
+/* Invoer: de naam weg, het veld blijft. */
+.ribbon-container.ribbon-eenregel .ribbon-form-grid,
+.ribbon-container.ribbon-eenregel .ribbon-slider-grid {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+}
+.ribbon-container.ribbon-eenregel .ribbon-form-row,
+.ribbon-container.ribbon-eenregel .ribbon-slider-row,
+.ribbon-container.ribbon-eenregel .ribbon-transform-row,
+.ribbon-container.ribbon-eenregel .ribbon-input-row,
+.ribbon-container.ribbon-eenregel .ribbon-font-size-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ribbon-container.ribbon-eenregel .ribbon-form-row > label,
+.ribbon-container.ribbon-eenregel .ribbon-slider-row > label,
+.ribbon-container.ribbon-eenregel .ribbon-transform-row > label,
+.ribbon-container.ribbon-eenregel .ribbon-input-row > .ribbon-input-label,
+.ribbon-container.ribbon-eenregel .ribbon-input-label { display: none; }
+.ribbon-container.ribbon-eenregel .ribbon-slider { width: 48px; }
+.ribbon-container.ribbon-eenregel .ribbon-form-number { width: 44px; min-width: 0; }
+.ribbon-container.ribbon-eenregel .ribbon-slider-number { width: 36px; }
+.ribbon-container.ribbon-eenregel .ribbon-form-select { min-width: 0; width: auto; max-width: 104px; }
+.ribbon-container.ribbon-eenregel #fmt-layer { max-width: 96px; }
+
+/* Stijlgalerij: kleine tegels zonder naam. */
+.ribbon-container.ribbon-eenregel .ribbon-style-gallery { padding: 0; gap: 1px; }
+.ribbon-container.ribbon-eenregel .ribbon-style-item { padding: 1px; min-width: 0; }
+.ribbon-container.ribbon-eenregel .ribbon-style-preview { width: 20px; height: 18px; font-size: 11px; border-width: 1px; }
+.ribbon-container.ribbon-eenregel .ribbon-style-label { display: none; }
+.ribbon-container.ribbon-eenregel .ribbon-group-wide .ribbon-group-content { max-width: none; }
+
+/* Overflow: een »-knop in plaats van "Meer". */
+.ribbon-container.ribbon-eenregel .ribbon-group-overflow { min-width: 0; padding: 0 2px; }
+.ribbon-container.ribbon-eenregel .ribbon-overflow-btn {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+.ribbon-container.ribbon-eenregel .ribbon-overflow-btn-icon,
+.ribbon-container.ribbon-eenregel .ribbon-overflow-btn-label,
+.ribbon-container.ribbon-eenregel .ribbon-overflow-btn-chevron { display: none; }
+.ribbon-container.ribbon-eenregel .ribbon-overflow-btn::before {
+  content: '\00bb';
+  font-size: 16px;
+  line-height: 1;
+}
+.ribbon-container.ribbon-eenregel .ribbon-overflow-flyout-inner { flex-wrap: wrap; gap: 2px 0; }
+.ribbon-container.ribbon-eenregel .ribbon-overflow-flyout-inner > .ribbon-group { height: auto; min-height: 28px; }
+
+/* Extensietabbladen (#551): kolommen van drie rijen worden een rij. */
+.ribbon-container.ribbon-eenregel .ribbon-ext-kolom { flex-direction: row; align-items: center; align-self: center; gap: 2px; }
+.ribbon-container.ribbon-eenregel .ribbon-ext-row { height: 24px; }
+.ribbon-container.ribbon-eenregel .ribbon-overflow-btn { color: var(--theme-ribbon-text); }
+.ribbon-container.ribbon-eenregel .ribbon-overflow-btn:hover,
+.ribbon-container.ribbon-eenregel .ribbon-overflow-btn.open {
+  background: var(--theme-ribbon-btn-hover);
+  border-color: var(--theme-ribbon-btn-hover-border);
+}
+
+/* Knop met uitklappijltje (SplitButton): naast elkaar in plaats van onder elkaar. */
+.ribbon-container.ribbon-eenregel .ribbon-split-btn { flex-direction: row; align-items: center; height: 24px; }
+.ribbon-container.ribbon-eenregel .ribbon-split-btn > .ribbon-btn { flex: 0 0 auto; border-bottom: 1px solid transparent; padding: 3px; }
+.ribbon-container.ribbon-eenregel .ribbon-split-btn-arrow { width: 12px; height: 24px; }

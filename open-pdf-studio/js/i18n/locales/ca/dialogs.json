@@ -2167,6 +2167,8 @@
     "insertField": "Insereix un camp...",
     "syntaxHelp": "Camps: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Qualsevol altre nom entre claus, com {Aprovat per}, es demana en col·locar; {Nom:valor} defineix un valor per defecte.",
     "color": "Color",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Fons",
     "border": "Vora",
     "border_none": "Cap",

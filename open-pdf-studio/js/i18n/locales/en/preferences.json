@@ -148,6 +148,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Precision",
     "showEdgeLengths": "Show edge lengths",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Line Endings (Distance / Perimeter)",
     "start": "Start",
     "end": "End",
@@ -292,6 +293,10 @@
     "handClickZoom": "Click with the Hand tool to zoom in",
     "handClickZoomHint": "A click with the Hand tool zooms in one step at the clicked point; Shift+click zooms out. Dragging still pans. Ctrl+click and Ctrl+drag (zoom rectangle) always zoom, also when this is off.",
     "ribbonWheelSwitchesTabs": "Switch ribbon tabs with the mouse wheel",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Smooth scrolling",
     "smoothScrollingHint": "Animate mouse-wheel scrolling and jumps to a page, so the page glides on briefly. Off: the page stops when the wheel stops. On Linux a restart may be needed.",
     "dynamicScaling": "Auto-scale markups"
@@ -452,5 +457,24 @@
       "splitPaneLarger": "Make Active Pane Larger",
       "splitPaneSmaller": "Make Active Pane Smaller"
     }
+  },
+  "favoriteColors": {
+    "title": "Favorite colors",
+    "hint": "Favorites appear under the palette in every color dropdown. Changes apply at once and never change colors already used in a markup.",
+    "empty": "No favorite colors yet.",
+    "hex": "Hex",
+    "rgb": "RGB",
+    "hsv": "HSV",
+    "name": "Name (optional)",
+    "add": "Add",
+    "update": "Replace selected color",
+    "errorHex": "Not a valid hex color. Use #RRGGBB, for example #1A2B3C.",
+    "errorRgb": "Not a valid RGB color. Use R, G, B with each value from 0 to 255.",
+    "errorHsv": "Not a valid HSV color. Use H, S, V with hue 0-360 and saturation and value 0-100.",
+    "duplicate": "This color is already a favorite.",
+    "full": "The list of favorites is full.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "delete": "Delete"
   }
 }

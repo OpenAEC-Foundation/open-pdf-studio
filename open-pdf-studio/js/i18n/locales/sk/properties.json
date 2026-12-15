@@ -481,6 +481,8 @@
     "showUnit": "Zobraziť jednotku",
     "showLabel": "Zobraziť popis",
     "showEdgeLengths": "Zobraziť dĺžky strán",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Presah kótovacej čiary (mm)",
     "extGap": "Medzera vynášacej čiary (mm)",
     "extOvershoot": "Presah vynášacej čiary (mm)",

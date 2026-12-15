@@ -9,6 +9,9 @@
 //   OPS_EdgeLengths true   meetvlak toont de lengte van elke zijde
 //                          (measureShowEdgeLengths, #536); de maten zelf
 //                          staan in de appearance
+//   OPS_ShowPerimeter true meetvlak toont de omtrek achter de oppervlakte in
+//                          zijn label (measureShowPerimeter, #1464); /Contents
+//                          blijft de oppervlakte alleen. Zonder sleutel: uit
 //   OPS_Depth       getal  diepte van een maat, omtrek of meetvlak (#311), in
 //                          de eenheid van de meting (measureDepth)
 //   OPS_AreaUnit    tekst  eenheid waarin een meetvlak zijn oppervlakte toont
@@ -97,6 +100,7 @@ export function schrijfPlattegrondMeta(annotDict, ann, context, X, Y) {
   if (ann.type === 'measureArea') {
     if (ann.measureShowLabel === false) zet('OPS_NoLabel', context.obj(true));
     if (ann.measureShowEdgeLengths === true) zet('OPS_EdgeLengths', context.obj(true));
+    if (ann.measureShowPerimeter === true) zet('OPS_ShowPerimeter', context.obj(true));
     const vlakEenheid = oppervlakteEenheid(ann.measureAreaUnit);
     if (vlakEenheid) zet('OPS_AreaUnit', pdfTextString(vlakEenheid));
     // De naam uit het eigenschappenpaneel (#1320): die stond nergens in het

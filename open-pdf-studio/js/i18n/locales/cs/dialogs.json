@@ -2167,6 +2167,8 @@
     "insertField": "Vložit pole...",
     "syntaxHelp": "Pole: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Jakýkoli jiný název ve složených závorkách, např. {Schválil}, se zadává při umístění; {Název:hodnota} nastaví výchozí hodnotu.",
     "color": "Barva",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Pozadí",
     "border": "Ohraničení",
     "border_none": "Žádné",

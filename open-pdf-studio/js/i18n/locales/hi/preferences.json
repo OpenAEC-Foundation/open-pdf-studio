@@ -234,6 +234,10 @@
     "handClickZoom": "हैंड टूल से क्लिक करने पर ज़ूम इन",
     "handClickZoomHint": "हैंड टूल से क्लिक करने पर क्लिक किए गए बिंदु पर एक चरण ज़ूम इन होता है; Shift+क्लिक ज़ूम आउट करता है। खींचने से दृश्य पहले की तरह खिसकता है। Ctrl+क्लिक और Ctrl+खींचना (ज़ूम आयत) हमेशा काम करते हैं, भले ही यह विकल्प बंद हो।",
     "ribbonWheelSwitchesTabs": "माउस व्हील से रिबन टैब बदलें",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "स्मूद स्क्रॉलिंग",
     "smoothScrollingHint": "माउस व्हील से स्क्रॉल करने और किसी पृष्ठ पर जाने को एनिमेट करता है, जिससे पृष्ठ थोड़ी देर और खिसकता है। बंद: व्हील रुकते ही पृष्ठ रुक जाता है। Linux पर पुनः आरंभ आवश्यक हो सकता है।",
     "dynamicScaling": "मार्कअप स्वतः स्केल करें"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "परिशुद्धता",
     "showEdgeLengths": "भुजाओं की लंबाई दिखाएँ",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "रेखा सिरे (दूरी / परिधि)",
     "start": "आरंभ",
     "end": "अंत",

@@ -53,7 +53,8 @@
     "dimChainRemove": "ลบเส้นช่วยบอกขนาดออกจากโซ่",
     "selectRoom": "เลือกห้อง",
     "checkScale": "ตรวจสอบมาตราส่วนด้วยเส้นนี้...",
-    "saveToToolSet": "บันทึกลงชุดเครื่องมือ"
+    "saveToToolSet": "บันทึกลงชุดเครื่องมือ",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "คัดลอก {{count}} คำอธิบายประกอบ",

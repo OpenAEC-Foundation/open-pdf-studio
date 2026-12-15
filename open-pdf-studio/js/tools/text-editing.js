@@ -18,6 +18,7 @@ import { layerForNewAnnotation } from '../annotations/annotatie-lagen.js';
 import { deleteAnnotationsWithUndo } from '../annotations/mutations.js';
 import { besluitBijEsc, ESC_VERWIJDEREN } from './text-edit-esc.js';
 import { pasKaderNaTypen } from '../annotations/alignment.js';
+import { notitieOpmaakUitVoorkeur } from '../core/style-prefs.js';
 import {
   showTextEditOverlay, hideTextEditOverlay,
   getTextEditValue as getTextValue, getTextEditHeightGrowth as getHeightGrowth,
@@ -496,12 +497,8 @@ export function addComment(x, y) {
     page: getActiveDocument()?.currentPage || 1,
     x: x,
     y: y,
-    width: 24,
-    height: 24,
     text: '',
-    color: state.preferences.commentColor || '#FFFF00',
-    fillColor: state.preferences.commentColor || '#FFFF00',
-    icon: state.preferences.commentIcon || 'comment',
+    ...notitieOpmaakUitVoorkeur(state.preferences),
     author: state.defaultAuthor,
     createdAt: new Date().toISOString(),
     modifiedAt: new Date().toISOString(),

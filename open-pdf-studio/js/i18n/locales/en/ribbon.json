@@ -14,6 +14,8 @@
     "annotate": "Drawing & Annotation"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Scale",
     "selectPoints": "Define scale",
     "selectPointsTitle": "Select 2 reference points to define the scale",
@@ -53,6 +55,8 @@
     "scaleCheckTitle": "Measure a known dimension and show the scale deviation in percent"
   },
   "home": {
+    "blockSelectTitle": "Block selection: drag a rectangle round the text to select. Ctrl+Alt does this without the button.",
+    "blockSelect": "Block selection",
     "document": "Document",
     "new": "New",
     "newDocument": "New document (frame or blank)",
@@ -651,6 +655,9 @@
     "comingSoon": "Coming soon",
     "collapseRibbon": "Collapse ribbon",
     "expandRibbon": "Expand ribbon",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "More",
     "moreTabs": "More tabs",
     "extensionTabFailed": "This extension tab could not be displayed."

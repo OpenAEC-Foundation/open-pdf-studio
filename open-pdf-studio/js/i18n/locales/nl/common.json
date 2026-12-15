@@ -71,6 +71,12 @@
   "longDash": "Lang gestreept",
   "longDashDot": "Lange streep-punt",
   "longDashDotDot": "Lange streep-punt-punt",
+  "dash2x2": "Fijne streep (2-2)",
+  "dash3x3": "Korte streep (3-3)",
+  "dash4x4": "Middellange streep (4-4)",
+  "dash4x3x2x3": "Fijne streep-punt (4-3-2-3)",
+  "dash4x3x16x3": "Korte-lange streep (4-3-16-3)",
+  "dash8x4x4x4": "Lange-korte streep (8-4-4-4)",
   "portrait": "Staand",
   "landscape": "Liggend",
   "custom": "Aangepast",
@@ -416,5 +422,12 @@
     "errorGeneric": "Inloggen is niet gelukt. Probeer het opnieuw.",
     "statusSignedIn": "Ingelogd: {{name}}",
     "statusSignedOut": "Niet ingelogd"
+  },
+  "favorites": {
+    "title": "Favorieten",
+    "addCurrent": "Aan favorieten toevoegen",
+    "duplicate": "Deze kleur is al een favoriet.",
+    "full": "De lijst met favorieten is vol.",
+    "deleteHint": "rechtsklik om te verwijderen"
   }
 }

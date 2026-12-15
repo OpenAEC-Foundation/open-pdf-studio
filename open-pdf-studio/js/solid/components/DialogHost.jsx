@@ -27,6 +27,7 @@ const InsertPageDialog = lazy(() => import('./dialogs/InsertPageDialog.jsx'));
 const DeletePagesDialog = lazy(() => import('./dialogs/DeletePagesDialog.jsx'));
 const PagePropertiesDialog = lazy(() => import('./dialogs/PagePropertiesDialog.jsx'));
 const ExtractPagesDialog = lazy(() => import('./dialogs/ExtractPagesDialog.jsx'));
+const ApplyToPagesDialog = lazy(() => import('./dialogs/ApplyToPagesDialog.jsx'));
 const ChoosePagesDialog = lazy(() => import('./dialogs/ChoosePagesDialog.jsx'));
 const SplitDocumentDialog = lazy(() => import('./dialogs/SplitDocumentDialog.jsx'));
 const MergePdfsDialog = lazy(() => import('./dialogs/MergePdfsDialog.jsx'));
@@ -137,6 +138,7 @@ const DIALOG_MAP = {
   'page-organizer': PageOrganizerDialog,
   'page-properties': PagePropertiesDialog,
   'extract-pages': ExtractPagesDialog,
+  'apply-to-pages': ApplyToPagesDialog,
   'choose-pages': ChoosePagesDialog,
   'split-document': SplitDocumentDialog,
   'merge-pdfs': MergePdfsDialog,

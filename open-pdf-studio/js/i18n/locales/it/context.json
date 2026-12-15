@@ -53,7 +53,8 @@
     "dimChainRemove": "Rimuovi linea di estensione dalla catena",
     "selectRoom": "Seleziona locale",
     "checkScale": "Verifica scala con questa linea...",
-    "saveToToolSet": "Salva nel set di strumenti"
+    "saveToToolSet": "Salva nel set di strumenti",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Copia {{count}} annotazioni",

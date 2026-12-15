@@ -4,7 +4,9 @@ import PrefColorPicker from './PrefColorPicker.jsx';
 import PrefComboBox from './PrefComboBox.jsx';
 import PrefSelect from './PrefSelect.jsx';
 import MarkupStatusesEditor from './MarkupStatusesEditor.jsx';
+import FavorieteKleurenEditor from './FavorieteKleurenEditor.jsx';
 import UnitSystemRow from './UnitSystemRow.jsx';
+import { LIJNTYPEN } from '../../../annotations/line-types.js';
 import { PAPIER_EENHEDEN } from '../../../annotations/papiermaat-eenheid.js';
 import { BREUK_PRECISIES } from '../../../core/voet-inch.js';
 import { OPPERVLAKTE_KEUZES } from '../../../annotations/oppervlakte-eenheid.js';
@@ -34,16 +36,7 @@ export default function AnnotationsTab(props) {
   const p = props.prefs;
   const [subTab, setSubTab] = createSignal('general');
 
-  const borderStyleOpts = [
-    { value: 'solid', label: tCommon('solid') },
-    { value: 'dashed', label: tCommon('dashed') },
-    { value: 'dotted', label: tCommon('dotted') },
-    { value: 'dash-dot', label: tCommon('dashDot') },
-    { value: 'dash-dot-dot', label: tCommon('dashDotDot') },
-    { value: 'long-dash', label: tCommon('longDash') },
-    { value: 'long-dash-dot', label: tCommon('longDashDot') },
-    { value: 'long-dash-dot-dot', label: tCommon('longDashDotDot') },
-  ];
+  const borderStyleOpts = LIJNTYPEN.map((lt) => ({ value: lt.id, label: tCommon(lt.i18n) }));
 
   const lineEndingOpts = (ns) => [
     { value: 'none', label: tCommon('none') },
@@ -245,6 +238,7 @@ export default function AnnotationsTab(props) {
                 <PrefColorPicker value={p.redactionOverlayColor[0]} setValue={p.redactionOverlayColor[1]} />
               </div>
             </fieldset>
+            <FavorieteKleurenEditor />
           </Match>
 
           <Match when={subTab() === 'comments'}>
@@ -712,6 +706,13 @@ export default function AnnotationsTab(props) {
                 <label class="pref-checkbox-label">
                   <input type="checkbox" checked={p.measureAreaShowEdgeLengths[0]()} onChange={e => p.measureAreaShowEdgeLengths[1](e.target.checked)} />
                   <span>{t('measurement.showEdgeLengths')}</span>
+                </label>
+              </div>
+              {/* Omtrek achter de oppervlakte in het label (#1464): standaard voor nieuwe meetvlakken, aan. */}
+              <div class="pref-row pref-checkbox-row">
+                <label class="pref-checkbox-label">
+                  <input type="checkbox" checked={p.measureAreaShowPerimeter[0]()} onChange={e => p.measureAreaShowPerimeter[1](e.target.checked)} />
+                  <span>{t('measurement.showPerimeter')}</span>
                 </label>
               </div>
             </fieldset>

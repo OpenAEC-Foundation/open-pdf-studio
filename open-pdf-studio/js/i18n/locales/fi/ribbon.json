@@ -14,6 +14,8 @@
     "annotate": "Piirustus ja merkinnät"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Mittakaava",
     "selectPoints": "Määritä mittakaava",
     "selectPointsTitle": "Valitse 2 viitepistettä mittakaavan määrittämiseksi",
@@ -698,6 +700,9 @@
     "comingSoon": "Tulossa pian",
     "collapseRibbon": "Kutista valintanauha",
     "expandRibbon": "Laajenna valintanauha",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Lisää",
     "moreTabs": "Lisää välilehtiä",
     "extensionTabFailed": "Tätä laajennuksen välilehteä ei voitu näyttää."

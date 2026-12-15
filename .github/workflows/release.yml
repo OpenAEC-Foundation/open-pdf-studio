@@ -9,7 +9,7 @@ on:
       version:
         description: 'Version tag vYYYY.W.N (year, ISO week, sequence); must match the version fields'
         required: true
-        default: 'v2026.51.7'
+        default: 'v2026.51.8'
 
 concurrency:
   group: release-${{ inputs.version || github.ref_name }}
@@ -199,7 +199,7 @@ jobs:
       # open-pdf-studio.exe imports MSVCP140.dll: the OCR library compiles
       # Tesseract/Leptonica with /MD. Windows 11 IoT Enterprise LTSC and clean
       # installs have no Visual C++ redistributable, so the app would not start
-      # (#1480). The runner has it, so a plain smoke start cannot see this. Ship
+      # (#1486). The runner has it, so a plain smoke start cannot see this. Ship
       # the DLLs next to the exe (app-local deployment) from this runner's
       # Visual Studio redist, as an extra Tauri config merged into the build.
       - name: Collect Visual C++ runtime DLLs (Windows)
@@ -600,7 +600,7 @@ jobs:
           Write-Output "installed to: $dir"
 
           # Every Visual C++ runtime DLL the installed binaries import must be
-          # installed next to them (#1480).
+          # installed next to them (#1486).
           node scripts/controleer-vc-runtime.mjs "$dir"
           if ($LASTEXITCODE -ne 0) { Write-Error 'The installation lacks a Visual C++ runtime DLL'; exit 1 }
 
@@ -1195,7 +1195,7 @@ jobs:
         run: bash scripts/sign-linux-release.sh release "$VERSION" ../docs/keys/openaec-signing-public-key.asc
 
   # Does the portable zip start on a Windows without the Visual C++ runtime,
-  # like Windows 11 IoT Enterprise LTSC (#1480)? See windows-clean-start.yml.
+  # like Windows 11 IoT Enterprise LTSC (#1486)? See windows-clean-start.yml.
   # Not a gate for publish-release: it reports, like the other checks.
   windows-clean-start:
     needs: [create-release, build]

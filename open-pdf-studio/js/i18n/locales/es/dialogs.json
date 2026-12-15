@@ -2167,6 +2167,8 @@
     "insertField": "Insertar campo...",
     "syntaxHelp": "Campos: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Cualquier otro nombre entre llaves, como {Aprobado por}, se pregunta al colocar; {Nombre:valor} define un valor predeterminado.",
     "color": "Color",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Fondo",
     "border": "Borde",
     "border_none": "Ninguno",

@@ -859,6 +859,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             color: colorArrayToHex(annot.color, '#ff0000'),
             strokeColor: colorArrayToHex(annot.color, '#ff0000'),
             lineWidth: extraColors.borderWidth ?? annot.borderStyle?.width ?? 1,
+            borderStyle: mapBorderStyle(annot, extraColors),
           });
         }
 
@@ -1256,10 +1257,11 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           const maAEenheid = oppervlakteEenheid(extraColors.measureAreaUnit);
           const maVlakEenheid = oppervlakteEenheid(extraColors.opsAreaUnit)
             || (maAEenheid && isAlleenOppervlakte(maAEenheid) ? maAEenheid : null);
+          const maPrecision = extraColors.opsPrecision ?? extraColors.measureAreaPrecision ?? extraColors.measurePrecision;
           if (!maText) {
             // Zonder opgeslagen tekst zelf rekenen - inclusief de extra ringen,
             // anders staat er de oppervlakte van alleen de buitenring (#457).
-            maText = vlakTekst({ measureAreaUnit: maVlakEenheid }, maMeting);
+            maText = vlakTekst({ measureAreaUnit: maVlakEenheid, measurePrecision: maPrecision }, maMeting);
           }
           const maProps = {
             ...baseProps,
@@ -1282,11 +1284,9 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             // hem in de lengte-eenheid van measureUnit (#536). Die twee laten
             // kloppen, ook bij /X in mm en /A in m² of /X in voet + inch.
             Object.assign(maProps, maSchaal);
-            const areaPrecision = extraColors.measureAreaPrecision !== undefined
-              ? extraColors.measureAreaPrecision : extraColors.measurePrecision;
-            if (areaPrecision !== undefined) maProps.measurePrecision = areaPrecision;
           }
-          if (extraColors.opsPrecision != null) maProps.measurePrecision = extraColors.opsPrecision;
+          // De precisie is van het label, ook als het vlak de documentschaal volgt (#1443).
+          if (maPrecision !== undefined) maProps.measurePrecision = maPrecision;
           if (maHoles) maProps.holes = maHoles;
           if (maVlakEenheid) maProps.measureAreaUnit = maVlakEenheid;
           Object.assign(maProps, randloosUitExtra(extraColors)); // zonder rand (#431)
@@ -1719,6 +1719,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           armOriginY: clArmVy,
           // Ronde aanhaallijn: restore curved leader when the private key is set.
           ...(extraColors.opsLeaderStyle === 'curved' ? { leaderStyle: 'curved' } : {}),
+          ...(extraColors.opsLeaderSide ? { leaderSide: extraColors.opsLeaderSide } : {}),
           // Koppen (#612): /LE (de punt) en /OPS_LineHeads (beide), kopgrootte.
           ...calloutKoppenUitBestand(extraColors.calloutLE, extraColors.opsLineHeads, { eigenBestand: !!extraColors.opsRotationKey }),
           ...(extraColors.opsHeadSize > 0 ? { headSize: extraColors.opsHeadSize } : {}),

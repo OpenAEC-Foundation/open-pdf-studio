@@ -1,7 +1,7 @@
 name: Windows clean start
 
 # Does a release start on a Windows without the Visual C++ redistributable,
-# like Windows 11 IoT Enterprise LTSC (#1480)? The GitHub runners have the
+# like Windows 11 IoT Enterprise LTSC (#1486)? The GitHub runners have the
 # redistributable installed, so a start on the runner itself proves nothing.
 #
 # GitHub has no LTSC runner. This job starts the app in a Windows Server Core

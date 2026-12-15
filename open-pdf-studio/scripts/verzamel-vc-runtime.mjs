@@ -1,7 +1,7 @@
-// Verzamelt de Visual C++-runtime-DLL's voor de Windows-bundel (#1480) en
+// Verzamelt de Visual C++-runtime-DLL's voor de Windows-bundel (#1486) en
 // schrijft de Tauri-configuratie die ze als resource naast de exe zet.
 //
-//   node scripts/verzamel-vc-runtime.mjs [--redist <map>]
+//   node scripts/verzamel-vc-runtime.mjs [--arch x64|arm64] [--redist <map>]
 //
 // Waarom: de OCR-bibliotheek (tesseract-rs) compileert Tesseract en Leptonica
 // met /MD, dus open-pdf-studio.exe importeert MSVCP140.dll. Windows 11 IoT
@@ -18,7 +18,8 @@
 //
 // De redist-map komt uit --redist, de omgevingsvariabele VC_REDIST_DIR, of
 // vswhere (Visual Studio met de C++-werklast): de nieuwste
-// VC\Redist\MSVC\<versie>\x64\Microsoft.VC*.CRT.
+// VC\Redist\MSVC\<versie>\<arch>\Microsoft.VC*.CRT. --arch is x64 (standaard)
+// of arm64 (de ARM64-bouw, windows-arm64.yml).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,8 +31,12 @@ export const SRC_TAURI = path.join(APP, 'src-tauri');
 export const DOELMAP = 'binaries/vcruntime';
 export const CONFIG_NAAM = 'tauri.vcruntime.conf.json';
 
-/** msvcp140 heeft de andere twee nodig; msvcp140_1 dekt nieuwere STL-onderdelen. */
-export const DLLS = ['msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'];
+/** Altijd nodig: msvcp140 en wat die zelf importeert. */
+export const VERPLICHT = ['msvcp140.dll', 'vcruntime140.dll'];
+/** Mee als de redist ze heeft: nieuwere STL-onderdelen en de x64-uitzonderingsafhandeling. */
+export const OPTIONEEL = ['msvcp140_1.dll', 'vcruntime140_1.dll'];
+export const DLLS = [...VERPLICHT.slice(0, 1), OPTIONEEL[0], VERPLICHT[1], OPTIONEEL[1]];
+export const ARCHITECTUREN = ['x64', 'arm64'];
 
 function versieSleutel(naam) {
   return naam.split('.').map((d) => Number(d) || 0);
@@ -45,8 +50,8 @@ function vergelijk(a, b) {
   return 0;
 }
 
-/** De map met de x64-CRT-DLL's onder een VC\Redist\MSVC-map, of null. */
-export function crtMapIn(redistMsvc) {
+/** De map met de CRT-DLL's van `arch` onder een VC\Redist\MSVC-map, of null. */
+export function crtMapIn(redistMsvc, arch = 'x64') {
   if (!fs.existsSync(redistMsvc)) return null;
   const versies = fs.readdirSync(redistMsvc, { withFileTypes: true })
     .filter((e) => e.isDirectory() && /^\d+\./.test(e.name))
@@ -54,42 +59,58 @@ export function crtMapIn(redistMsvc) {
     .sort(vergelijk)
     .reverse();
   for (const v of versies) {
-    const x64 = path.join(redistMsvc, v, 'x64');
-    if (!fs.existsSync(x64)) continue;
-    const crt = fs.readdirSync(x64, { withFileTypes: true })
+    const archMap = path.join(redistMsvc, v, arch);
+    if (!fs.existsSync(archMap)) continue;
+    const crt = fs.readdirSync(archMap, { withFileTypes: true })
       .find((e) => e.isDirectory() && /^Microsoft\.VC\d+\.CRT$/i.test(e.name));
-    if (crt) return path.join(x64, crt.name);
+    if (crt) return path.join(archMap, crt.name);
   }
   return null;
 }
 
-function viaVswhere() {
+function viaVswhere(arch) {
   const pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
   const vswhere = path.join(pf86, 'Microsoft Visual Studio', 'Installer', 'vswhere.exe');
   if (!fs.existsSync(vswhere)) return null;
-  const r = spawnSync(vswhere, ['-latest', '-products', '*', '-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64', '-property', 'installationPath'], { encoding: 'utf8' });
-  const install = String(r.stdout || '').trim().split(/\r?\n/)[0];
-  return install ? crtMapIn(path.join(install, 'VC', 'Redist', 'MSVC')) : null;
+  // Eerst een installatie met de C++-werklast, dan elke installatie (op een
+  // ARM64-runner heet die component anders).
+  for (const eisen of [['-requires', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'], []]) {
+    const r = spawnSync(vswhere, ['-latest', '-products', '*', ...eisen, '-property', 'installationPath'], { encoding: 'utf8' });
+    const install = String(r.stdout || '').trim().split(/\r?\n/)[0];
+    const crt = install ? crtMapIn(path.join(install, 'VC', 'Redist', 'MSVC'), arch) : null;
+    if (crt) return crt;
+  }
+  return null;
+}
+
+/** De architectuur uit --arch (standaard x64). */
+export function leesArch(argv = []) {
+  const i = argv.indexOf('--arch');
+  const arch = i >= 0 ? argv[i + 1] : 'x64';
+  if (!ARCHITECTUREN.includes(arch)) throw new Error(`--arch must be one of: ${ARCHITECTUREN.join(', ')}`);
+  return arch;
 }
 
 export function zoekCrtMap(argv = [], env = process.env) {
+  const arch = leesArch(argv);
   const i = argv.indexOf('--redist');
   const gegeven = i >= 0 ? argv[i + 1] : env.VC_REDIST_DIR;
   if (gegeven) {
     // Een CRT-map zelf, of de MSVC-map erboven.
-    return DLLS.every((d) => fs.existsSync(path.join(gegeven, d))) ? gegeven : crtMapIn(gegeven);
+    return VERPLICHT.every((d) => fs.existsSync(path.join(gegeven, d))) ? gegeven : crtMapIn(gegeven, arch);
   }
-  return viaVswhere();
+  return viaVswhere(arch);
 }
 
 /** Kopieert de DLL's en schrijft de configuratie; geeft de bronmap. */
 export function verzamel({ crtMap, srcTauri = SRC_TAURI }) {
-  const ontbreekt = DLLS.filter((d) => !fs.existsSync(path.join(crtMap, d)));
+  const ontbreekt = VERPLICHT.filter((d) => !fs.existsSync(path.join(crtMap, d)));
   if (ontbreekt.length) throw new Error(`Missing in ${crtMap}: ${ontbreekt.join(', ')}`);
   const doel = path.join(srcTauri, DOELMAP);
   fs.mkdirSync(doel, { recursive: true });
   const resources = {};
-  for (const d of DLLS) {
+  const mee = [...VERPLICHT, ...OPTIONEEL.filter((d) => fs.existsSync(path.join(crtMap, d)))];
+  for (const d of mee) {
     fs.copyFileSync(path.join(crtMap, d), path.join(doel, d));
     resources[`${DOELMAP}/${d}`] = d;
   }
@@ -100,7 +121,7 @@ export function verzamel({ crtMap, srcTauri = SRC_TAURI }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const crt = zoekCrtMap(process.argv.slice(2));
   if (!crt) {
-    console.error('Visual C++ redistributable folder not found (VC\\Redist\\MSVC\\<version>\\x64\\Microsoft.VC*.CRT). Pass --redist or set VC_REDIST_DIR.');
+    console.error('Visual C++ redistributable folder not found (VC\\Redist\\MSVC\\<version>\\<arch>\\Microsoft.VC*.CRT). Pass --arch and --redist, or set VC_REDIST_DIR.');
     process.exit(1);
   }
   verzamel({ crtMap: crt });

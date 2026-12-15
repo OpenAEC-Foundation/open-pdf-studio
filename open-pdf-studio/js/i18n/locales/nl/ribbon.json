@@ -14,6 +14,8 @@
     "annotate": "Tekenen & annotatie"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "SCHAAL",
     "selectPoints": "Definieer schaal",
     "selectPointsTitle": "Selecteer 2 referentiepunten om de schaal te definiëren",
@@ -53,6 +55,8 @@
     "scaleCheckTitle": "Meet een bekende maat en toon de afwijking van de schaal in procenten"
   },
   "home": {
+    "blockSelectTitle": "Blokselectie: sleep een rechthoek om de tekst om te selecteren. Ctrl+Alt doet dit zonder de knop.",
+    "blockSelect": "Blokselectie",
     "document": "Document",
     "new": "Nieuw",
     "newDocument": "Nieuw document (kader of blanco)",
@@ -653,6 +657,9 @@
     "comingSoon": "Binnenkort beschikbaar",
     "collapseRibbon": "Lint inklappen",
     "expandRibbon": "Lint uitklappen",
+    "layoutNormal": "Normaal lint",
+    "layoutSingleRow": "Lint van één regel",
+    "layoutCollapsed": "Ingeklapt lint",
     "more": "Meer",
     "moreTabs": "Meer tabbladen",
     "extensionTabFailed": "Dit tabblad van de extensie kon niet worden weergegeven."

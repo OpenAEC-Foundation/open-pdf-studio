@@ -481,6 +481,8 @@
     "showUnit": "显示单位",
     "showLabel": "显示标签",
     "showEdgeLengths": "显示边长",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "尺寸线超出量 (mm)",
     "extGap": "尺寸界线间隙 (mm)",
     "extOvershoot": "尺寸界线超出量 (mm)",

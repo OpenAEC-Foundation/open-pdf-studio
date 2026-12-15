@@ -2167,6 +2167,8 @@
     "insertField": "הוספת שדה...",
     "syntaxHelp": "שדות: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. כל שם אחר בסוגריים מסולסלים, כגון {אושר על ידי}, נשאל בעת ההצבה; {שם:ערך} קובע ערך ברירת מחדל.",
     "color": "צבע",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "רקע",
     "border": "מסגרת",
     "border_none": "ללא",

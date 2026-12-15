@@ -234,6 +234,10 @@
     "handClickZoom": "Klik dengan alat Tangan untuk zum masuk",
     "handClickZoomHint": "Klik dengan alat Tangan mengezum masuk satu langkah pada titik yang diklik; Shift+klik mengezum keluar. Menyeret masih menganjak paparan. Ctrl+klik dan Ctrl+seret (segi empat zum) sentiasa berfungsi, walaupun pilihan ini dimatikan.",
     "ribbonWheelSwitchesTabs": "Tukar tab reben dengan roda tetikus",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Tatal lancar",
     "smoothScrollingHint": "Menganimasikan tatal dengan roda tetikus dan lompatan ke halaman, supaya halaman masih meluncur seketika. Mati: halaman berhenti apabila roda berhenti. Di Linux mungkin perlu dimulakan semula.",
     "dynamicScaling": "Skala automatik penanda"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Ketepatan",
     "showEdgeLengths": "Tunjukkan panjang sisi",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Hujung Garisan (Jarak / Perimeter)",
     "start": "Mula",
     "end": "Hujung",

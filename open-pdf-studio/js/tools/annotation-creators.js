@@ -130,7 +130,9 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         page: getActiveDocument()?.currentPage || 1,
         ...b,
         color: prefs.highlightColor || getColorPickerValue(),
-        fillColor: prefs.highlightColor || getColorPickerValue()
+        fillColor: prefs.highlightColor || getColorPickerValue(),
+        // De dekking uit de voorkeuren (#1469); eerder altijd 30 procent.
+        opacity: (Number(prefs.highlightOpacity) > 0 ? Number(prefs.highlightOpacity) : 30) / 100
       };
     }
 
@@ -760,6 +762,9 @@ export function createMeasureAreaAnnotation(points, holes) {
   }
   // Zijdematen (#536): alleen als de gebruiker ze als standaard aanzette.
   if (mPrefs.measureAreaShowEdgeLengths === true) annProps.measureShowEdgeLengths = true;
+  // Omtrek in het label (#1464): voor NIEUWE vlakken beslist de voorkeur (standaard aan);
+  // bestaande vlakken en bestanden zonder de sleutel tonen de oppervlakte alleen.
+  if (mPrefs.measureAreaShowPerimeter !== false) annProps.measureShowPerimeter = true;
   // Always use calculateArea (which resolves scale from scaleBar / document / prefs)
   // followed by formatMeasurement (which auto-converts mm² → m²).
   const currentPage = getActiveDocument()?.currentPage || 1;
@@ -768,12 +773,12 @@ export function createMeasureAreaAnnotation(points, holes) {
   // waarde en eenheid zelf blijven in het kwadraat van de schaal-eenheid.
   const weergave = oppervlakteEenheid(mPrefs.measureAreaDisplayUnit);
   if (weergave) annProps.measureAreaUnit = weergave;
-  annProps.measureText = vlakTekst(annProps, area);
-  annProps.measureValue = area.value;
-  annProps.measureUnit = area.unit;
   if (mPrefs.measureAreaDimPrecision != null) {
     annProps.measurePrecision = mPrefs.measureAreaDimPrecision;
   }
+  annProps.measureText = vlakTekst(annProps, area);
+  annProps.measureValue = area.value;
+  annProps.measureUnit = area.unit;
   applyDynamicScaling(annProps, currentPage, points[0]?.x || 0, points[0]?.y || 0);
   return createAnnotation(metLabelVooraf(annProps));
 }

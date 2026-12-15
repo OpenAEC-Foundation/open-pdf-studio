@@ -53,7 +53,8 @@
     "dimChainRemove": "Segédvonal eltávolítása a láncból",
     "selectRoom": "Helyiség kijelölése",
     "checkScale": "Lépték ellenőrzése ezzel a vonallal...",
-    "saveToToolSet": "Mentés eszközkészletbe"
+    "saveToToolSet": "Mentés eszközkészletbe",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "{{count}} annotáció másolása",

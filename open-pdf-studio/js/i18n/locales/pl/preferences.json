@@ -234,6 +234,10 @@
     "handClickZoom": "Kliknięcie narzędziem Rączka powiększa",
     "handClickZoomHint": "Kliknięcie narzędziem Rączka powiększa o jeden krok w klikniętym punkcie; Shift+kliknięcie pomniejsza. Przeciąganie nadal przesuwa widok. Ctrl+kliknięcie i Ctrl+przeciąganie (prostokąt powiększenia) działają zawsze, także gdy ta opcja jest wyłączona.",
     "ribbonWheelSwitchesTabs": "Przełączaj karty wstążki kółkiem myszy",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Płynne przewijanie",
     "smoothScrollingHint": "Animuje przewijanie kółkiem myszy i skoki do strony, która jeszcze chwilę się przesuwa. Wyłączone: strona zatrzymuje się, gdy kółko się zatrzyma. W systemie Linux może być potrzebne ponowne uruchomienie.",
     "dynamicScaling": "Automatyczne skalowanie adnotacji"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Dokładność",
     "showEdgeLengths": "Pokaż długości boków",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Zakończenia linii (odległość / obwód)",
     "start": "Początek",
     "end": "Koniec",

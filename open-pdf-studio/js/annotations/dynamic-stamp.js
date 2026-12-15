@@ -49,6 +49,7 @@ export const LIMITS = Object.freeze({
   imageBytes: 1_500_000,
   imagePixels: 10000,
   customFormat: 60,
+  fontFamily: 100,
 });
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -407,6 +408,9 @@ export function normalizeTemplate(raw) {
       if (v && typeof v === 'object' && v.default !== undefined) fields[k] = { default: clampValue(v.default) };
     }
   }
+  // Lettertype van de hele stempel (#1472); zonder waarde het standaardlettertype.
+  const fontFamily = typeof raw.fontFamily === 'string'
+    ? raw.fontFamily.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, LIMITS.fontFamily) : '';
   if (errors.length) return { template: null, errors };
   const t = {
     id: typeof raw.id === 'string' && /^[\w-]{1,64}$/.test(raw.id) ? raw.id : newTemplateId(),
@@ -422,6 +426,7 @@ export function normalizeTemplate(raw) {
     lockOnPlace: !!raw.lockOnPlace,
     fields,
   };
+  if (fontFamily) t.fontFamily = fontFamily;
   if (typeof raw.owner === 'string' && raw.owner) t.owner = raw.owner.slice(0, 120);
   return { template: t, errors: [] };
 }

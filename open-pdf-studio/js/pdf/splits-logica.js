@@ -11,6 +11,7 @@
 // Een deel is { start, eind } met paginanummers vanaf 1, beide inclusief.
 
 import { leesGetal } from '../core/getal-invoer.js';
+import { heeftEigenLabel, labelVan } from './pagina-labels.js';
 
 /** Langste bestandsnaam (zonder .pdf) die we maken; ruim binnen 255 en MAX_PATH. */
 export const MAX_NAAM_LENGTE = 120;
@@ -179,6 +180,45 @@ export function veiligeBestandsnaam(tekst, terugval = 'document') {
   return naam;
 }
 
+/**
+ * De naam die de paginalabels geven aan een stel pagina's (paginanummers vanaf
+ * 1, in volgorde): het label van de pagina, of bij meer pagina's het label van
+ * de eerste en de laatste ("S101 - S105"). Heeft geen van beide een eigen
+ * label (alleen het paginanummer), dan null: de aanroeper valt terug op het
+ * paginanummer. Dit is de ene naamregel voor uitnemen en splitsen.
+ * @param {string[]|null} labels
+ * @param {number[]} paginas
+ */
+export function labelNaamVoorPaginas(labels, paginas) {
+  const lijst = Array.isArray(paginas) ? paginas.filter((p) => Number.isInteger(p) && p >= 1) : [];
+  if (!lijst.length) return null;
+  const eerste = lijst[0];
+  const laatste = lijst[lijst.length - 1];
+  if (!heeftEigenLabel(labels, eerste) && !heeftEigenLabel(labels, laatste)) return null;
+  const a = labelVan(labels, eerste);
+  const b = labelVan(labels, laatste);
+  return a === b ? a : `${a} - ${b}`;
+}
+
+/**
+ * Bestandsnamen (met .pdf) voor uitgenomen pagina's: per groep het label
+ * (zie labelNaamVoorPaginas), anders `terugval(groep, i)` zonder .pdf.
+ * Opgeschoond en uniek zonder op hoofdletters te letten (" (2)", ...).
+ * @param {number[][]} groepen
+ * @param {{labels:(string[]|null), terugval:(groep:number[], i:number)=>string}} opties
+ */
+export function bestandsnamenVoorUittreksels(groepen, { labels = null, terugval }) {
+  const gebruikt = new Set();
+  return groepen.map((groep, i) => {
+    const eigen = labelNaamVoorPaginas(labels, groep);
+    const basis = veiligeBestandsnaam(eigen ?? terugval(groep, i), terugval(groep, i));
+    let kandidaat = basis;
+    for (let volg = 2; gebruikt.has(kandidaat.toLowerCase()); volg++) kandidaat = `${basis} (${volg})`;
+    gebruikt.add(kandidaat.toLowerCase());
+    return `${kandidaat}.pdf`;
+  });
+}
+
 /** Het standaardpatroon voor een manier van splitsen. */
 export function standaardPatroon(modus) {
   return modus === 'bookmarks' ? '{bookmark}' : '{name}-{n}';
@@ -198,7 +238,7 @@ function kaleNaam(naam) {
  * @param {string} patroon
  * @param {{naam:string, n:number, aantal:number, titel?:string|null, start:number, eind:number}} w
  */
-export function vulPatroon(patroon, { naam, n, aantal, titel = null, start, eind }) {
+export function vulPatroon(patroon, { naam, n, aantal, titel = null, start, eind, label = null }) {
   const kaal = kaleNaam(naam);
   const breedte = String(Math.max(1, aantal || 1)).length;
   const waarden = {
@@ -207,9 +247,10 @@ export function vulPatroon(patroon, { naam, n, aantal, titel = null, start, eind
     bookmark: titel && String(titel).trim() ? String(titel) : kaal,
     start: String(start),
     end: String(eind),
+    label: label && String(label).trim() ? String(label) : (start === eind ? String(start) : `${start}-${eind}`),
   };
   const bron = String(patroon ?? '').trim() || '{name}-{n}';
-  return bron.replace(/\{(name|n|bookmark|start|end)\}/gi, (_, sleutel) => waarden[sleutel.toLowerCase()]);
+  return bron.replace(/\{(name|n|bookmark|start|end|label)\}/gi, (_, sleutel) => waarden[sleutel.toLowerCase()]);
 }
 
 /**
@@ -219,12 +260,13 @@ export function vulPatroon(patroon, { naam, n, aantal, titel = null, start, eind
  * @param {{start:number, eind:number, titel?:string|null}[]} delen
  * @param {{patroon:string, naam:string}} opties
  */
-export function bestandsnamenVoorDelen(delen, { patroon, naam }) {
+export function bestandsnamenVoorDelen(delen, { patroon, naam, labels = null }) {
   const gebruikt = new Set();
   const kaal = kaleNaam(naam);
   return delen.map((deel, i) => {
     const gevuld = vulPatroon(patroon, {
       naam, n: i + 1, aantal: delen.length, titel: deel.titel ?? null, start: deel.start, eind: deel.eind,
+      label: labelNaamVoorPaginas(labels, [deel.start, deel.eind]),
     }).replace(/\.pdf$/i, '');
     const basis = veiligeBestandsnaam(gevuld, `${kaal}-${i + 1}`);
     let kandidaat = basis;

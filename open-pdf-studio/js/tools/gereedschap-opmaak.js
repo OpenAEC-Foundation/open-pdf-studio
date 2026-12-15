@@ -36,7 +36,6 @@ const GEREEDSCHAP_TYPE = Object.freeze({ rectangle: 'box', rect: 'box', ellipse:
 // effect te hebben. De test zet elke aangeboden optie en kijkt of ze op de
 // nieuwe annotatie terechtkomt.
 const NIET_BIJ_TEKENEN = Object.freeze({
-  highlight: ['opacity'],              // markeren tekent met een vaste dekking
   ellipse: ['opacity', 'fillOpacity'], // de ellips tekent op de halve cirkeldekking
   arrow: ['fillColor'],                // de pijlpunt negeert "geen vulling"
   cloud: ['fillColor', 'fillOpacity', 'borderStyle'], // de wolk tekent zonder vulling

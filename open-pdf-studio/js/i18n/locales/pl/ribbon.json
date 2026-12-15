@@ -14,6 +14,8 @@
     "annotate": "Rysunek i adnotacje"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Skala",
     "selectPoints": "Zdefiniuj skalę",
     "selectPointsTitle": "Wybierz 2 punkty odniesienia, aby zdefiniować skalę",
@@ -698,6 +700,9 @@
     "comingSoon": "Wkrótce",
     "collapseRibbon": "Zwiń wstążkę",
     "expandRibbon": "Rozwiń wstążkę",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Więcej",
     "moreTabs": "Więcej kart",
     "extensionTabFailed": "Nie można wyświetlić tej karty rozszerzenia."

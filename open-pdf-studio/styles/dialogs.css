@@ -7614,3 +7614,81 @@ select.ste-field { padding: 2px 4px; cursor: pointer; }
   gap: 8px;
   width: 100%;
 }
+
+/* Preferences > Favorite colors (#1433). */
+.fav-pref-list {
+  max-height: 180px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  border: 1px solid var(--theme-border, #d4d4d4);
+}
+
+.fav-pref-list > .pref-hint {
+  padding: 6px 8px;
+}
+
+.fav-pref-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+}
+
+.fav-pref-item.selected {
+  background: var(--theme-hover, #e5f1fb);
+}
+
+.fav-pref-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.fav-pref-item .fav-pref-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.fav-pref-hex {
+  font-family: var(--ui-font-mono);
+  font-size: 11px;
+  width: 60px;
+}
+
+.pref-btn.fav-pref-small {
+  min-width: 0;
+  padding: 1px 7px;
+}
+
+.fav-pref-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fav-pref-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--theme-text, #333);
+}
+
+.fav-pref-form input[type="text"] {
+  width: 110px;
+}
+
+.fav-pref-form .fav-pref-preview {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 1px;
+}
+
+.fav-pref-error {
+  font-size: 11px;
+  color: #c42b1c;
+}

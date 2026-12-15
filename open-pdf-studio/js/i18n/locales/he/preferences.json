@@ -234,6 +234,10 @@
     "handClickZoom": "לחיצה עם כלי היד מגדילה את התצוגה",
     "handClickZoomHint": "לחיצה עם כלי היד מגדילה בצעד אחד בנקודת הלחיצה; Shift+לחיצה מקטינה. גרירה ממשיכה להזיז את התצוגה. Ctrl+לחיצה ו-Ctrl+גרירה (מלבן זום) פועלים תמיד, גם כשאפשרות זו כבויה.",
     "ribbonWheelSwitchesTabs": "מעבר בין כרטיסיות רצועת הכלים בגלגלת העכבר",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "גלילה חלקה",
     "smoothScrollingHint": "הנפשת גלילה בגלגלת העכבר וקפיצות לעמוד, כך שהעמוד ממשיך לגלוש לרגע. כבוי: העמוד נעצר כשהגלגלת נעצרת. ב-Linux ייתכן שתידרש הפעלה מחדש.",
     "dynamicScaling": "שינוי קנה מידה אוטומטי של סימונים"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "דיוק",
     "showEdgeLengths": "הצג את אורכי הצלעות",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "קצוות קו (מרחק / היקף)",
     "start": "התחלה",
     "end": "סיום",

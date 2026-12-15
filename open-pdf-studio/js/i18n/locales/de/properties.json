@@ -481,6 +481,8 @@
     "showUnit": "Einheit anzeigen",
     "showLabel": "Beschriftung anzeigen",
     "showEdgeLengths": "Seitenlängen anzeigen",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Überstand Maßlinie (mm)",
     "extGap": "Abstand Maßhilfslinie (mm)",
     "extOvershoot": "Überstand Maßhilfslinie (mm)",

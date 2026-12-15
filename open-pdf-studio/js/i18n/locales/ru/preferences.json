@@ -234,6 +234,10 @@
     "handClickZoom": "Щелчок инструментом «Рука» увеличивает масштаб",
     "handClickZoomHint": "Щелчок инструментом «Рука» увеличивает масштаб на один шаг в точке щелчка; Shift+щелчок уменьшает. Перетаскивание по-прежнему сдвигает вид. Ctrl+щелчок и Ctrl+перетаскивание (рамка масштабирования) работают всегда, даже если этот параметр выключен.",
     "ribbonWheelSwitchesTabs": "Переключать вкладки ленты колёсиком мыши",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Плавная прокрутка",
     "smoothScrollingHint": "Анимирует прокрутку колесом мыши и переходы к странице, которая ещё немного скользит. Выкл.: страница останавливается вместе с колесом. В Linux может потребоваться перезапуск.",
     "dynamicScaling": "Автомасштабирование пометок"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Точность",
     "showEdgeLengths": "Показывать длины сторон",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Окончания линий (расстояние / периметр)",
     "start": "Начало",
     "end": "Конец",

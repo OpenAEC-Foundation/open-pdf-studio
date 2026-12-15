@@ -53,7 +53,8 @@
     "dimChainRemove": "Odobrať vynášaciu čiaru z reťazca",
     "selectRoom": "Vybrať miestnosť",
     "checkScale": "Skontrolovať mierku touto čiarou...",
-    "saveToToolSet": "Uložiť do sady nástrojov"
+    "saveToToolSet": "Uložiť do sady nástrojov",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Kopírovať {{count}} anotácií",

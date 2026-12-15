@@ -53,7 +53,8 @@
     "dimChainRemove": "Вилучити виносну лінію з ланцюга",
     "selectRoom": "Вибрати приміщення",
     "checkScale": "Перевірити масштаб цією лінією...",
-    "saveToToolSet": "Зберегти в набір інструментів"
+    "saveToToolSet": "Зберегти в набір інструментів",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Копіювати {{count}} анотацій",

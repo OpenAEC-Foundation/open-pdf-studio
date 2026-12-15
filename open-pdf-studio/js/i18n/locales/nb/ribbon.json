@@ -14,6 +14,8 @@
     "annotate": "Tegning og merknader"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Målestokk",
     "selectPoints": "Definer målestokk",
     "selectPointsTitle": "Velg 2 referansepunkter for å definere målestokken",
@@ -698,6 +700,9 @@
     "comingSoon": "Kommer snart",
     "collapseRibbon": "Skjul båndet",
     "expandRibbon": "Vis båndet",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Mer",
     "moreTabs": "Flere faner",
     "extensionTabFailed": "Denne utvidelsesfanen kunne ikke vises."

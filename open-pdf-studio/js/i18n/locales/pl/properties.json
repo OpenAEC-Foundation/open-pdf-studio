@@ -481,6 +481,8 @@
     "showUnit": "Pokaż jednostkę",
     "showLabel": "Pokaż etykietę",
     "showEdgeLengths": "Pokaż długości boków",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Wysunięcie linii wymiarowej (mm)",
     "extGap": "Odstęp linii pomocniczej (mm)",
     "extOvershoot": "Wysunięcie linii pomocniczej (mm)",

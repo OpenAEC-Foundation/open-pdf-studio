@@ -53,7 +53,8 @@
     "dimChainRemove": "Uzatma Çizgisini Zincirden Kaldır",
     "selectRoom": "Mahal Seç",
     "checkScale": "Ölçeği bu çizgiyle denetle...",
-    "saveToToolSet": "Araç setine kaydet"
+    "saveToToolSet": "Araç setine kaydet",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "{{count}} Açıklamayı Kopyala",
