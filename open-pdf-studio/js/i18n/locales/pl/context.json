@@ -53,7 +53,8 @@
     "dimChainRemove": "Usuń linię pomocniczą z łańcucha",
     "selectRoom": "Wybierz pomieszczenie",
     "checkScale": "Sprawdź skalę tą linią...",
-    "saveToToolSet": "Zapisz w zestawie narzędzi"
+    "saveToToolSet": "Zapisz w zestawie narzędzi",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Kopiuj {{count}} adnotacji",

@@ -1331,6 +1331,8 @@ function applyPropToAnnotation(ann, key, value) {
     case 'ifcCategory': ann.ifcCategory = value || undefined; break;
     case 'color':
       ann.color = value;
+      // Een notitie tekent met fillColor; zonder dit lijkt de kleur niet te veranderen (#1469).
+      if (ann.type === 'comment') ann.fillColor = value;
       // Een stempel wordt als raster getekend; de kleur moet de SVG in en
       // opnieuw gerasterd worden (#341) — zelfde pad als de lijndikte.
       if (ann.type === 'stamp') applyStampColor(ann);
@@ -1869,6 +1871,7 @@ function applyAnnotProp(key, value) {
     case 'ifcCategory': currentAnnotation.ifcCategory = value || undefined; break;
     case 'color':
       currentAnnotation.color = value;
+      if (currentAnnotation.type === 'comment') currentAnnotation.fillColor = value;
       // Stroke-rendered types resolve their colour as `strokeColor || color`
       // (rendering.js). If such an annotation already carries a strokeColor
       // (set by its creator), changing only `color` has NO visible effect —

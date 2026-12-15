@@ -101,6 +101,7 @@ function MenuItem(props) {
   return (
     <div
       class={`context-menu-item${props.disabled ? ' disabled' : ''}${props.checkbox ? ' context-menu-checkbox' : ''}${props.checked ? ' checked' : ''}`}
+      title={props.title}
       onClick={handleClick}
     >
       <span class="context-menu-icon" innerHTML={props.icon || ''} />
@@ -868,11 +869,15 @@ function AnnotationMenuContent() {
       </Show>
 
       {/* Tool Sets (#311): everything except the drawn geometry becomes a reusable item. */}
-      <Show when={canSaveToToolSet(ann())}>
-        <MenuItem icon={toolSetsMenuIcon} label={t('annotation.saveToToolSet')} onClick={() => {
-          const a = ann();
-          if (a) saveAnnotationToToolSet(a);
-        }} />
+      {/* A type that cannot be saved yet shows the item disabled, with the reason (#1435). */}
+      <Show when={ann()}>
+        <MenuItem icon={toolSetsMenuIcon} label={t('annotation.saveToToolSet')}
+          disabled={!canSaveToToolSet(ann())}
+          title={canSaveToToolSet(ann()) ? undefined : t('annotation.saveToToolSetUnavailable')}
+          onClick={() => {
+            const a = ann();
+            if (a) saveAnnotationToToolSet(a);
+          }} />
       </Show>
 
       <Submenu icon={styleToolsIcon} label={t('annotation.styleTools')}>

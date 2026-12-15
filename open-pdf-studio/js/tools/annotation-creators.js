@@ -130,7 +130,9 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         page: getActiveDocument()?.currentPage || 1,
         ...b,
         color: prefs.highlightColor || getColorPickerValue(),
-        fillColor: prefs.highlightColor || getColorPickerValue()
+        fillColor: prefs.highlightColor || getColorPickerValue(),
+        // De dekking uit de voorkeuren (#1469); eerder altijd 30 procent.
+        opacity: (Number(prefs.highlightOpacity) > 0 ? Number(prefs.highlightOpacity) : 30) / 100
       };
     }
 

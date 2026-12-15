@@ -62,7 +62,8 @@
     "properties": "Properties...",
     "editViewportScale": "Edit Viewport Scale",
     "checkScale": "Check Scale with this Line...",
-    "saveToToolSet": "Save to Tool Set"
+    "saveToToolSet": "Save to Tool Set",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Copy {{count}} Annotations",

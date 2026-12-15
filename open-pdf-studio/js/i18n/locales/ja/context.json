@@ -53,7 +53,8 @@
     "dimChainRemove": "寸法チェーンから補助線を削除",
     "selectRoom": "部屋を選択",
     "checkScale": "この線で縮尺を確認...",
-    "saveToToolSet": "ツールセットに保存"
+    "saveToToolSet": "ツールセットに保存",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "{{count}} 個の注釈をコピー",

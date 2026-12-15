@@ -86,8 +86,8 @@ test('Save to Tool Set stores the measurement without its geometry, and persists
   assert.ok(!('points' in item.props) && !('measureValue' in item.props) && !('measureText' in item.props));
   await settled(() => stored().sets[0].items.some((i) => i.id === id));
   assert.deepEqual(stored().sets[0].items.find((i) => i.id === id), item);
-  assert.equal(store.canSaveToToolSet({ type: 'textbox' }), false);
-  assert.equal(await store.saveAnnotationToToolSet({ type: 'textbox' }), null);
+  assert.equal(store.canSaveToToolSet({ type: 'stamp' }), false);
+  assert.equal(await store.saveAnnotationToToolSet({ type: 'stamp' }), null);
 });
 
 test('without a tool set, saving creates one', async () => {

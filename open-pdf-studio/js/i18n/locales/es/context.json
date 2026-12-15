@@ -53,7 +53,8 @@
     "dimChainRemove": "Quitar la línea de referencia de la cadena",
     "selectRoom": "Seleccionar espacio",
     "checkScale": "Comprobar escala con esta línea...",
-    "saveToToolSet": "Guardar en conjunto de herramientas"
+    "saveToToolSet": "Guardar en conjunto de herramientas",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Copiar {{count}} anotaciones",

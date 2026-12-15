@@ -54,6 +54,16 @@ export const TOOL_FOR_TYPE = Object.freeze({
   cloud: 'cloud',
   filledArea: 'filledArea',
   wall: 'wall',
+  // Markup with its own tool (#1435). The spline tool is not here: it draws a
+  // curved 'polyline', so a polyline item covers it. The stamp is not here:
+  // it needs its image or text, which an item (plain values only) cannot hold.
+  textbox: 'textbox',
+  callout: 'callout',
+  comment: 'comment',
+  draw: 'draw',
+  arc: 'arc',
+  splineArrow: 'splineArrow',
+  cloudPolyline: 'cloudPolyline',
 });
 
 /** Translation key of each type's name (shared with the ribbon). */
@@ -71,6 +81,13 @@ export const TYPE_LABEL_KEYS = Object.freeze({
   cloud: 'ribbon:compareAnnType.cloud',
   filledArea: 'ribbon:comment.filledArea',
   wall: 'properties:toolSets.typeWall',
+  textbox: 'ribbon:compareAnnType.textbox',
+  callout: 'ribbon:compareAnnType.callout',
+  comment: 'ribbon:compareAnnType.comment',
+  draw: 'ribbon:compareAnnType.draw',
+  arc: 'ribbon:drawing.arc',
+  splineArrow: 'ribbon:comment.splineArrow',
+  cloudPolyline: 'ribbon:comment.cloudPolyline',
 });
 
 export function isToolSetType(type) {
@@ -94,10 +111,12 @@ const SAVED_KEYS = new Set([
   'lineWidth', 'borderWidth', 'borderStyle', 'styleType', 'printable',
   'startHead', 'endHead', 'headSize', 'lineTail',
   'hatchPattern', 'hatchColor', 'hatchScale', 'hatchAngle',
-  'cloudIntensity', 'boxShape',
+  'cloudIntensity', 'boxShape', 'blendMode', 'borderEffect', 'cloudArcSize',
   // text of the label
   'fontSize', 'fontFamily', 'fontBold', 'fontItalic', 'fontUnderline', 'fontStrikethrough',
-  'textColor', 'textFontSize', 'textAlign', 'textVAlign', 'textPadding', 'labelColor',
+  'textColor', 'textFontSize', 'textAlign', 'textVAlign', 'textPadding', 'labelColor', 'lineSpacing',
+  // note icon, freehand pen
+  'icon', 'inkPressure', 'inkMinWidth', 'inkSmoothing',
   // measurement
   'measureUnit', 'measurePrecision', 'measureDepth', 'measureName', 'measureShowLabel',
   'measureShowEdgeLengths', 'measureAreaUnit', 'dimType', 'dimExtension', 'dimShowUnit',
@@ -209,6 +228,12 @@ export function prefKeyToAnnKeys(type) {
   add(m.endHead, ['endHead']);
   add(m.headSize, ['headSize']);
   add(m.fontSize, ['fontSize']);
+  add(m.fontFamily, ['fontFamily']);
+  add(m.textColor, ['textColor']);
+  add(m.blendMode, ['blendMode']);
+  for (const field of ['fontBold', 'fontItalic', 'fontUnderline', 'fontStrikethrough', 'textAlign', 'textVAlign', 'lineSpacing']) {
+    add(m[field], [field]);
+  }
   add(m.icon, ['icon']);
   add(m.overlayColor, ['overlayColor']);
   if (m.hatch) {
