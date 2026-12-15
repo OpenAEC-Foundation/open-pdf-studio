@@ -3802,7 +3802,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-printer"
-version = "2026.49.4"
+version = "2026.51.1"
 dependencies = [
  "windows-sys 0.59.0",
  "winreg",
