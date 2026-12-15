@@ -321,6 +321,8 @@ export interface Preferences {
   showScrollbars: boolean;
   // '' = default, or '#rrggbb' (#859).
   pageBackgroundColor: string;
+  /** Favorite colors (#1433), shown under the palette of every color dropdown. */
+  favoriteColors: Array<{ color: string; name?: string }>;
   progressiveRender: boolean;
   /** Incrementeel opslaan van annotatie- en formulierwijzigingen (#679), standaard uit. */
   incrementalSave: boolean;

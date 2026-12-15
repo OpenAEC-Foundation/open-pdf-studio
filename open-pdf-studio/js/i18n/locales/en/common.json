@@ -416,5 +416,12 @@
     "errorGeneric": "Signing in did not work. Please try again.",
     "statusSignedIn": "Signed in: {{name}}",
     "statusSignedOut": "Not signed in"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "addCurrent": "Add current color to favorites",
+    "duplicate": "This color is already a favorite.",
+    "full": "The list of favorites is full.",
+    "deleteHint": "right-click to delete"
   }
 }

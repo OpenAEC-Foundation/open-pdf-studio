@@ -416,5 +416,12 @@
     "errorGeneric": "Inloggen is niet gelukt. Probeer het opnieuw.",
     "statusSignedIn": "Ingelogd: {{name}}",
     "statusSignedOut": "Niet ingelogd"
+  },
+  "favorites": {
+    "title": "Favorieten",
+    "addCurrent": "Huidige kleur aan favorieten toevoegen",
+    "duplicate": "Deze kleur is al een favoriet.",
+    "full": "De lijst met favorieten is vol.",
+    "deleteHint": "rechtsklik om te verwijderen"
   }
 }

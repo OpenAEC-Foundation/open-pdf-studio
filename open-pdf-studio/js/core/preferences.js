@@ -194,6 +194,11 @@ export function applyPreferences() {
     .then((m) => m.applyPrintScreenHotkeyPref())
     .catch(() => {});
 
+  // Favorite colors (#1433): the dropdowns follow a load, a profile or a reset.
+  import('../solid/stores/favorieteKleurenStore.js')
+    .then((m) => m.herlaadFavorieten())
+    .catch(() => {});
+
   // Unit for paper sizes in the properties panel (#598).
   import('../solid/stores/papierEenheidStore.js')
     .then((m) => m.hydratePapierEenheid())

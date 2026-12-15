@@ -452,5 +452,24 @@
       "splitPaneLarger": "Make Active Pane Larger",
       "splitPaneSmaller": "Make Active Pane Smaller"
     }
+  },
+  "favoriteColors": {
+    "title": "Favorite colors",
+    "hint": "Favorites appear under the palette in every color dropdown. Changes apply at once and never change colors already used in a markup.",
+    "empty": "No favorite colors yet.",
+    "hex": "Hex",
+    "rgb": "RGB",
+    "hsv": "HSV",
+    "name": "Name (optional)",
+    "add": "Add",
+    "update": "Replace selected color",
+    "errorHex": "Not a valid hex color. Use #RRGGBB, for example #1A2B3C.",
+    "errorRgb": "Not a valid RGB color. Use R, G, B with each value from 0 to 255.",
+    "errorHsv": "Not a valid HSV color. Use H, S, V with hue 0-360 and saturation and value 0-100.",
+    "duplicate": "This color is already a favorite.",
+    "full": "The list of favorites is full.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "delete": "Delete"
   }
 }
