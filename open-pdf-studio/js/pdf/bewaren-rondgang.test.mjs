@@ -298,3 +298,36 @@ test('na een vormwijziging in de app vallen de vormsleutels weg, de rest blijft'
   assert.equal(dicts.filter(({ dict }) => dict.get(PDFName.of('Curves'))).length, 0, 'geen oude kromme');
   assert.equal(dicts.filter(({ dict }) => dict.get(PDFName.of('LineStyle'))).length, 1, 'de lijnstijl van de andere lijn blijft');
 });
+
+// #1483: het paneel en het canvas gebruiken de lijnkleur zolang geen eigen
+// arceringskleur gekozen is. Ook die zichtbare kleur moet de rondgang overleven.
+for (const [soort, vorm] of Object.entries(VORMEN)) {
+  const bron = { ...vorm, strokeColor: '#ff4600', color: '#ff4600',
+    hatchPattern: 'diagonal-left', hatchScale: 100, hatchAngle: 0 };
+  test(`${soort}: geërfde arceringskleur blijft oranje na twee saves`, async () => {
+    let bytes = await leegBlad();
+    let modellen = [bron];
+    for (let keer = 0; keer < 2; keer++) {
+      bytes = await opslaan(bytes, modellen);
+      const dicts = await woordenboeken(bytes);
+      assert.equal(tekst(dicts[0].dict, 'OPS_HatchColor'), '#ff4600');
+      const kleuren = [...apInhoud(dicts.doc, dicts[0].dict).matchAll(/([\d.]+) ([\d.]+) ([\d.]+) RG/g)]
+        .map(m => m.slice(1).map(v => Math.round(Number(v) * 255)));
+      assert.ok(kleuren.some(c => c.join(',') === '255,70,0'), 'oranje arcering in de appearance');
+      modellen = await laad(bytes);
+      assert.equal(modellen[0].hatchColor, '#ff4600');
+      assert.equal(modellen[0].hatchPattern, 'diagonal-left');
+    }
+  });
+  test(`${soort}: oud bestand zonder arceringskleur gebruikt de lijnkleur`, async () => {
+    const bytes = await opslaan(await leegBlad(), [bron]);
+    const pdf = await PDFDocument.load(bytes);
+    const dict = pdf.getPage(0).node.lookup(PDFName.of('Annots')).lookup(0);
+    dict.delete(PDFName.of('OPS_HatchColor'));
+    const oud = await pdf.save();
+    const geladen = await laad(oud);
+    assert.equal(geladen[0].hatchColor, '#ff4600');
+    const opnieuw = await opslaan(oud, geladen);
+    assert.equal((await laad(opnieuw))[0].hatchColor, '#ff4600');
+  });
+}

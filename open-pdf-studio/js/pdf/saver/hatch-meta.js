@@ -7,12 +7,16 @@
 
 import { PDFName } from 'pdf-lib';
 import { pdfTextString } from './pdf-text.js';
+import { hexToColorArray, colorArrayToHex } from '../../utils/colors.js';
 
 /** Zet OPS_HatchPattern/Color/Scale/Angle op de annotatie (niets bij 'none'). */
-export function schrijfHatchMeta(annotDict, ann, context) {
+export function schrijfHatchMeta(annotDict, ann, context, standaardKleur = null) {
   if (!ann?.hatchPattern || ann.hatchPattern === 'none') return false;
   annotDict.set(PDFName.of('OPS_HatchPattern'), pdfTextString(ann.hatchPattern));
-  if (ann.hatchColor) annotDict.set(PDFName.of('OPS_HatchColor'), pdfTextString(ann.hatchColor));
+  // Vormen erven de lijnkleur totdat een eigen arceringskleur gekozen is.
+  // Bewaar ook die zichtbare kleur, zoals de appearance haar tekent (#1483).
+  const kleur = ann.hatchColor || (standaardKleur ? colorArrayToHex(hexToColorArray(standaardKleur)) : null);
+  if (kleur) annotDict.set(PDFName.of('OPS_HatchColor'), pdfTextString(kleur));
   if (ann.hatchScale != null) annotDict.set(PDFName.of('OPS_HatchScale'), context.obj(ann.hatchScale));
   if (ann.hatchAngle != null) annotDict.set(PDFName.of('OPS_HatchAngle'), context.obj(ann.hatchAngle));
   return true;
@@ -64,9 +68,10 @@ export function hatchUitPatroonNaam(naam) {
  * van een ander programma (kleur uit /PatternColor). Zonder arcering niets, zodat
  * het model van een gewone vorm hetzelfde blijft.
  */
-export function vormHatchUitExtra(extra) {
+export function vormHatchUitExtra(extra, standaardKleur = '#000000') {
   const e = extra || {};
-  if (e.opsHatchPattern && e.opsHatchPattern !== 'none') return hatchUitExtra(e);
+  // Oudere saves schreven de geërfde kleur niet als OPS_HatchColor.
+  if (e.opsHatchPattern && e.opsHatchPattern !== 'none') return hatchUitExtra(e, standaardKleur);
   const patroon = hatchUitPatroonNaam(e.pdfPatternName);
   if (!patroon) return {};
   return { hatchPattern: patroon, hatchColor: e.pdfPatternColor || '#000000', hatchScale: 100, hatchAngle: 0 };
