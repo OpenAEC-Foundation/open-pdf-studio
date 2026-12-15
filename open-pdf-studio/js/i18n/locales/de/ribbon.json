@@ -698,6 +698,9 @@
     "comingSoon": "Demnächst verfügbar",
     "collapseRibbon": "Menüband einklappen",
     "expandRibbon": "Menüband ausklappen",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Mehr",
     "moreTabs": "Weitere Registerkarten",
     "extensionTabFailed": "Diese Registerkarte der Erweiterung konnte nicht angezeigt werden."

@@ -234,6 +234,10 @@
     "handClickZoom": "Clicar com a ferramenta Mão para ampliar",
     "handClickZoomHint": "Um clique com a ferramenta Mão amplia um passo no ponto clicado; Shift+clique reduz. Arrastar continua a deslocar a vista. Ctrl+clique e Ctrl+arrastar (retângulo de zoom) ampliam sempre, mesmo com esta opção desligada.",
     "ribbonWheelSwitchesTabs": "Alternar guias da faixa de opções com a roda do mouse",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Deslocamento suave",
     "smoothScrollingHint": "Anima o deslocamento com a roda do rato e os saltos para uma página, que continua a deslizar por instantes. Desligado: a página para quando a roda para. No Linux pode ser necessário reiniciar.",
     "dynamicScaling": "Dimensionar marcações automaticamente"

@@ -234,6 +234,10 @@
     "handClickZoom": "Napsautus käsityökalulla lähentää",
     "handClickZoomHint": "Napsautus käsityökalulla lähentää yhden askeleen napsautettuun kohtaan; Vaihto+napsautus loitontaa. Vetäminen panoroi edelleen. Ctrl+napsautus ja Ctrl+veto (zoomaussuorakulmio) zoomaavat aina, vaikka tämä olisi pois päältä.",
     "ribbonWheelSwitchesTabs": "Vaihda valintanauhan välilehteä hiiren rullalla",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Pehmeä vieritys",
     "smoothScrollingHint": "Animoi hiiren rullalla vierittämisen ja hypyt sivulle, jolloin sivu liukuu vielä hetken. Pois: sivu pysähtyy, kun rulla pysähtyy. Linuxissa uudelleenkäynnistys voi olla tarpeen.",
     "dynamicScaling": "Skaalaa merkinnät automaattisesti"

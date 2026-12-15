@@ -698,6 +698,9 @@
     "comingSoon": "În curând",
     "collapseRibbon": "Restrângere panglică",
     "expandRibbon": "Extindere panglică",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Mai multe",
     "moreTabs": "Mai multe file",
     "extensionTabFailed": "Această filă a extensiei nu a putut fi afișată."

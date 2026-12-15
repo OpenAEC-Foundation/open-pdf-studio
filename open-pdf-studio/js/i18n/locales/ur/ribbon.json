@@ -698,6 +698,9 @@
     "comingSoon": "جلد آ رہا ہے",
     "collapseRibbon": "ربن سمیٹیں",
     "expandRibbon": "ربن پھیلائیں",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "مزید",
     "moreTabs": "مزید ٹیبز",
     "extensionTabFailed": "اس ایکسٹینشن کا ٹیب دکھایا نہیں جا سکا۔"

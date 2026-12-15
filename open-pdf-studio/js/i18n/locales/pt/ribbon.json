@@ -698,6 +698,9 @@
     "comingSoon": "Em breve",
     "collapseRibbon": "Recolher faixa de opções",
     "expandRibbon": "Expandir faixa de opções",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Mais",
     "moreTabs": "Mais abas",
     "extensionTabFailed": "Não foi possível exibir esta aba da extensão."

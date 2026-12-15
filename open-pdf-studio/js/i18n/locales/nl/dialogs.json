@@ -2172,6 +2172,8 @@
     "insertField": "Veld invoegen...",
     "syntaxHelp": "Velden: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Elke andere naam tussen accolades, zoals {Goedgekeurd door}, wordt bij het plaatsen gevraagd; {Naam:waarde} geeft een standaardwaarde.",
     "color": "Kleur",
+    "font": "Lettertype",
+    "fontDefault": "Standaard (Helvetica)",
     "fill": "Achtergrond",
     "border": "Rand",
     "border_none": "Geen",

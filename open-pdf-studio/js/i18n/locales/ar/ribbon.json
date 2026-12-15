@@ -698,6 +698,9 @@
     "comingSoon": "قريبًا",
     "collapseRibbon": "طي الشريط",
     "expandRibbon": "توسيع الشريط",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "المزيد",
     "moreTabs": "مزيد من علامات التبويب",
     "extensionTabFailed": "تعذّر عرض علامة تبويب هذه الإضافة."

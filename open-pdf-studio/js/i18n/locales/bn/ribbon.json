@@ -698,6 +698,9 @@
     "comingSoon": "শীঘ্রই আসছে",
     "collapseRibbon": "রিবন সংকুচিত করুন",
     "expandRibbon": "রিবন প্রসারিত করুন",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "আরও",
     "moreTabs": "আরও ট্যাব",
     "extensionTabFailed": "এই এক্সটেনশন ট্যাবটি দেখানো যায়নি।"

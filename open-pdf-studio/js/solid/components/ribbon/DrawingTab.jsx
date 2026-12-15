@@ -5,11 +5,6 @@ import RibbonButton from './RibbonButton.jsx';
 import RibbonButtonStack from './RibbonButtonStack.jsx';
 import { setTool } from '../../../tools/manager.js';
 import { startRemoveImageTool } from '../../../tools/tools/remove-image-tool.js';
-import { startOffsetTool } from '../../../tools/tools/offset-tool.js';
-import { startExtendTool } from '../../../tools/tools/extend-tool.js';
-import { startStretchTool } from '../../../tools/tools/stretch-tool.js';
-import { startEnlargeTool } from '../../../tools/tools/enlarge-tool.js';
-import { startFilletTool, startChamferTool } from '../../../tools/tools/corner-tools.js';
 import { startSpotCoordTool } from '../../../tools/tools/spot-coord-tool.js';
 import { startWallOpeningTool } from '../../../tools/tools/wall-opening-tool.js';
 import { tryStartGMove } from '../../../tools/g-move-mode.js';
@@ -25,14 +20,13 @@ import { copyAnnotation, copyAnnotations, pasteFromClipboard, pasteAnnotationsIn
 import { flipHorizontal, flipVertical, rotateAnnotation } from '../../../annotations/z-order.js';
 import { cloneAnnotation } from '../../../annotations/factory.js';
 import { recordBulkModify } from '../../../core/undo-manager.js';
-import { alignLeft } from '../../../annotations/alignment.js';
-import { explodeSelection, joinSelection, createCollection, explodeCollection } from '../../../annotations/segment-ops.js';
+import { createCollection, explodeCollection } from '../../../annotations/segment-ops.js';
 import {
   handIcon, selectCommentsIcon, findIcon,
   lineIcon, arrowIcon, drawIcon, eraserIcon, rectIcon, polylineIcon, polygonIcon, textboxIcon, noteIcon, ellipseIcon, circleIcon, countIcon,
   calloutIcon, cloudIcon, cloudPolylineIcon,
   measureDistanceIcon, measureAngleIcon, measurePerimeterIcon, measureAreaIcon,
-  alignLeftIcon, alignTopIcon, alignBottomIcon,
+  alignTopIcon, alignBottomIcon,
   flipHIcon, flipVIcon, rotateCwIcon,
   clearAllIcon, calibrateIcon
 } from '../../data/ribbonIcons.js';
@@ -40,6 +34,7 @@ import { useTranslation } from '../../../i18n/useTranslation.js';
 import { createFullPageScaleRegion, invalidateScaleRegionCache } from '../../../annotations/scale-region.js';
 import { redrawAnnotations, redrawContinuous } from '../../../annotations/rendering.js';
 import { openDialog } from '../../../bridge.js';
+import BewerkGroep from './BewerkGroep.jsx';
 import CountGroupRibbonControls from './CountGroupRibbonControls.jsx';
 import WallRibbonControls from './WallRibbonControls.jsx';
 import { startNewCount } from '../../stores/countStore.js';
@@ -65,12 +60,8 @@ const imageIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const removeImageIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="13" height="13"/><circle cx="7" cy="7" r="1.3"/><path d="M3 12l3.5-3.5 3 3"/><path d="M14.5 14.5l6.5 6.5M21 14.5l-6.5 6.5"/></svg>`;
 const moveIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>`;
 const spotCoordIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20 L 11 13 M8 20 h8 M12 17 v6"/><circle cx="13" cy="11" r="3.2"/><path d="M13 6.5 v1.5 M13 14 v1.5 M8.5 11 h1.5 M16 11 h1.5"/></svg>`;
-const filletIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20 H 9.5 A 6.5 6.5 0 0 0 16 13.5 V 4"/><path d="M4 4 H 10.5 M20 20 H 13.5" stroke-dasharray="2 2" stroke-width="1"/></svg>`;
-const chamferIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20 H 8 L 16 4 H 20"/><path d="M4 4 H 8 M20 20 H 16" stroke-dasharray="2 2" stroke-width="1"/></svg>`;
 const copyAnnIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="8" width="12" height="12"/><rect x="4" y="4" width="12" height="12"/></svg>`;
 const arrayIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="15" y="15" width="6" height="6"/></svg>`;
-const trimIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 L20 4 M16 16 L4 4"/></svg>`;
-const extendIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h14M14 8l4 4-4 4M19 4v16" stroke-linecap="round"/></svg>`;
 const pasteIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="4" width="12" height="16"/><rect x="9" y="2" width="6" height="3"/></svg>`;
 // Plakken op plaats: klembord-icoon met richtkruis (exacte positie).
 const pasteInPlaceIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="4" width="12" height="16"/><rect x="9" y="2" width="6" height="3"/><circle cx="12" cy="13" r="2.5"/><path d="M12 8.5v2M12 15.5v2M7.5 13h2M14.5 13h2"/></svg>`;
@@ -87,22 +78,6 @@ const lShapeIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const radiusIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="13" r="8"/><path d="M11 13 L19 8"/><text x="4" y="8" font-size="8" font-weight="bold" fill="currentColor" stroke="none">R</text></svg>`;
 // Diameter dimension: circle with a through line and diameter glyph
 const diameterIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M4 12 H20"/><path d="M8 5 L16 19" stroke-width="1"/></svg>`;
-// Explode: a shape bursting into separate segments
-const explodeIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4 L9 9 M20 4 L15 9 M4 20 L9 15 M20 20 L15 15"/><rect x="10" y="10" width="4" height="4"/></svg>`;
-// Join: two segments merging into one at a node
-const joinIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7 L12 12 L21 7"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>`;
-// Split: a line divided at a mid node
-const splitIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 16 L11 16 M13 16 L21 16"/><path d="M12 10 L12 22" stroke-width="1"/><circle cx="12" cy="16" r="1.6" fill="currentColor"/></svg>`;
-// Break: a line with a removed middle span (gap)
-const breakIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12 L9 12 M15 12 L21 12"/><path d="M9 8 L9 16 M15 8 L15 16" stroke-width="1"/></svg>`;
-// Lengthen: a line with a double arrow along its axis
-const lengthenIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 H21"/><path d="M6 9 L3 12 L6 15"/><path d="M18 9 L21 12 L18 15"/></svg>`;
-// Offset: two parallel lines with an arrow between them
-const offsetIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M3 17h18"/><path d="M12 7v10"/><path d="M9 14l3 3 3-3"/></svg>`;
-// Stretch: a solid box being pulled into a dashed box
-const stretchIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="7" height="9"/><rect x="14" y="8" width="7" height="9" stroke-dasharray="3 2"/><path d="M11 12.5h2.5"/><path d="M13 10.5l2 2-2 2"/></svg>`;
-// Enlarge: small square growing into a big square
-const enlargeIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="14" width="6" height="6"/><rect x="15" y="3" width="6" height="6" stroke-dasharray="3 2"/><path d="M9.5 17.5L14 13"/><path d="M14 8.5v4.5h-4.5"/></svg>`;
 // Collection create: group objects into a bracketed set
 const collectionCreateIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/><path d="M11 7 H16 V13" stroke-width="1" stroke-dasharray="2 2"/></svg>`;
 // Collection explode: dissolve a group back into loose objects
@@ -524,45 +499,7 @@ export function DrawingGroups() {
             == selectedAnnotations.length > 0. Bij deselectie verdwijnt de
             volledige RibbonGroup (geen lege groep-kop). (issue #280) */}
         <Show when={contextualTabsVisible()}>
-        <RibbonGroup label={t('drawing.edit')}>
-          <RibbonButtonStack>
-            <RibbonButton size="small" id="dr-trim" title={t('drawing.trim')} icon={trimIcon} label={t('drawing.trim')}
-              disabled={ro()} active={state.currentTool === 'trim'} onClick={() => setTool('trim')} />
-            <RibbonButton size="small" id="dr-extend" title={t('drawing.extend')} icon={extendIcon} label={t('drawing.extend')}
-              disabled={ro()} active={state.currentTool === 'extend'} onClick={() => startExtendTool()} />
-            <RibbonButton size="small" id="dr-offset" title={t('drawing.offset')} icon={offsetIcon} label={t('drawing.offset')}
-              disabled={ro()} active={state.currentTool === 'offset'} onClick={() => startOffsetTool()} />
-          </RibbonButtonStack>
-          <RibbonButtonStack>
-            <RibbonButton size="small" id="dr-fillet" title={t('drawing.fillet')} icon={filletIcon} label={t('drawing.fillet')}
-              disabled={ro()} active={state.currentTool === 'fillet'} onClick={() => startFilletTool()} />
-            <RibbonButton size="small" id="dr-chamfer" title={t('drawing.chamfer')} icon={chamferIcon} label={t('drawing.chamfer')}
-              disabled={ro()} active={state.currentTool === 'chamfer'} onClick={() => startChamferTool()} />
-            <RibbonButton size="small" id="dr-stretch" title={t('drawing.stretch')} icon={stretchIcon} label={t('drawing.stretch')}
-              disabled={ro()} active={state.currentTool === 'stretch'} onClick={() => startStretchTool()} />
-          </RibbonButtonStack>
-          <RibbonButtonStack>
-            {/* Vergroten/verkleinen (CAD-stijl schalen) rond een basispunt */}
-            <RibbonButton size="small" id="dr-enlarge" title={t('drawing.enlarge')} icon={enlargeIcon} label={t('drawing.enlarge')}
-              disabled={ro()} active={state.currentTool === 'enlarge'} onClick={() => startEnlargeTool()} />
-          </RibbonButtonStack>
-          <RibbonButtonStack>
-            <RibbonButton size="small" id="dr-split" title={t('drawing.split')} icon={splitIcon} label={t('drawing.split')}
-              disabled={ro()} active={state.currentTool === 'split'} onClick={() => setTool('split')} />
-            <RibbonButton size="small" id="dr-align" title={t('arrange.alignLeft')} icon={alignLeftIcon} label={t('drawing.align')}
-              disabled={ro()} onClick={() => alignLeft()} />
-            <RibbonButton size="small" id="dr-explode" title={t('drawing.explode')} icon={explodeIcon} label={t('drawing.explode')}
-              disabled={ro()} onClick={() => explodeSelection()} />
-          </RibbonButtonStack>
-          <RibbonButtonStack>
-            <RibbonButton size="small" id="dr-break" title={t('drawing.break')} icon={breakIcon} label={t('drawing.break')}
-              disabled={ro()} active={state.currentTool === 'break'} onClick={() => setTool('break')} />
-            <RibbonButton size="small" id="dr-join" title={t('drawing.join')} icon={joinIcon} label={t('drawing.join')}
-              disabled={ro()} onClick={() => joinSelection()} />
-            <RibbonButton size="small" id="dr-lengthen" title={t('drawing.lengthen')} icon={lengthenIcon} label={t('drawing.lengthen')}
-              disabled={ro()} active={state.currentTool === 'lengthen'} onClick={() => setTool('lengthen')} />
-          </RibbonButtonStack>
-        </RibbonGroup>
+        <BewerkGroep />
         </Show>
 
         {/* CLIPBOARD */}

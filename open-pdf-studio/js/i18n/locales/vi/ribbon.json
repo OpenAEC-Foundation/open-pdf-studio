@@ -698,6 +698,9 @@
     "comingSoon": "Sắp ra mắt",
     "collapseRibbon": "Thu gọn ribbon",
     "expandRibbon": "Mở rộng ribbon",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Thêm",
     "moreTabs": "Thêm thẻ",
     "extensionTabFailed": "Không thể hiển thị thẻ của tiện ích mở rộng này."

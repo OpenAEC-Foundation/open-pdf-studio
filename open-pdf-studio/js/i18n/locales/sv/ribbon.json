@@ -698,6 +698,9 @@
     "comingSoon": "Kommer snart",
     "collapseRibbon": "Fäll ihop menyfliksområdet",
     "expandRibbon": "Fäll ut menyfliksområdet",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Mer",
     "moreTabs": "Fler flikar",
     "extensionTabFailed": "Den här tilläggsfliken kunde inte visas."

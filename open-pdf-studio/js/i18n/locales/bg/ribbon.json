@@ -698,6 +698,9 @@
     "comingSoon": "Очаквайте скоро",
     "collapseRibbon": "Свиване на лентата",
     "expandRibbon": "Разгъване на лентата",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Още",
     "moreTabs": "Още раздели",
     "extensionTabFailed": "Този раздел на разширението не можа да бъде показан."

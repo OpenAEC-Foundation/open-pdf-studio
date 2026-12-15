@@ -197,7 +197,9 @@ test('panelen bewaren hun stand en de opstart zet hem terug', () => {
   const main = lees('../main.js');
   assert.match(main, /herstelLinkerPaneel\(\)/);
   const lint = lees('../solid/components/ribbon/Ribbon.jsx');
-  assert.match(lint, /state\.preferences\.ribbonCollapsed = !ribbonCollapsed\(\);\s*savePreferences\(\);/);
+  // Het pijltje en het contextmenu (#1477) zetten de stand via één plek die bewaart.
+  assert.match(lint, /Object\.assign\(state\.preferences, wijziging\);\s*savePreferences\(\);/);
+  assert.match(lint, /toggleCollapsed = \(\) => zetStand\(standNaPijltje\(state\.preferences\)\)/);
 });
 
 test('standaardwaarden in de voorkeuren wissen de werkruimten niet', () => {

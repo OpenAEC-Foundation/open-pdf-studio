@@ -698,6 +698,9 @@
     "comingSoon": "விரைவில்",
     "collapseRibbon": "ரிப்பனைச் சுருக்கு",
     "expandRibbon": "ரிப்பனை விரி",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "மேலும்",
     "moreTabs": "மேலும் தாவல்கள்",
     "extensionTabFailed": "இந்த நீட்டிப்புத் தாவலைக் காட்ட முடியவில்லை."

@@ -2167,6 +2167,8 @@
     "insertField": "Feld einfügen...",
     "syntaxHelp": "Felder: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Jeder andere Name in geschweiften Klammern, etwa {Genehmigt von}, wird beim Platzieren abgefragt; {Name:Wert} legt einen Standardwert fest.",
     "color": "Farbe",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Hintergrund",
     "border": "Rahmen",
     "border_none": "Keiner",

@@ -1,5 +1,6 @@
 import { wielModus, wielVoorkeuren } from '../../../ui/setup/wiel-beleid.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
+import { lintStand, wijzigingVoorStand } from '../ribbon/ribbon-stand.js';
 
 export default function BehaviorTab(props) {
   const { t } = useTranslation('preferences');
@@ -249,6 +250,21 @@ export default function BehaviorTab(props) {
             <input type="checkbox" id="pref-hand-click-zoom" checked={p.handClickZoom[0]()} onChange={e => p.handClickZoom[1](e.target.checked)} />
             <span>{t('behavior.handClickZoom')}</span>
           </label>
+        </div>
+        {/* Lintindeling (#1477): normaal, één regel of ingeklapt. */}
+        <div class="pref-row">
+          <label for="pref-ribbon-stand">{t('behavior.ribbonLayout')}</label>
+          <select id="pref-ribbon-stand"
+            value={lintStand({ ribbonCollapsed: p.ribbonCollapsed[0](), ribbonSingleRow: p.ribbonSingleRow[0]() })}
+            onChange={e => {
+              const w = wijzigingVoorStand(e.target.value);
+              if (w.ribbonCollapsed !== undefined) p.ribbonCollapsed[1](w.ribbonCollapsed);
+              if (w.ribbonSingleRow !== undefined) p.ribbonSingleRow[1](w.ribbonSingleRow);
+            }}>
+            <option value="normaal">{t('behavior.ribbonLayoutNormal')}</option>
+            <option value="eenregel">{t('behavior.ribbonLayoutSingleRow')}</option>
+            <option value="ingeklapt">{t('behavior.ribbonLayoutCollapsed')}</option>
+          </select>
         </div>
         <div class="pref-row pref-checkbox-row">
           <label class="pref-checkbox-label">

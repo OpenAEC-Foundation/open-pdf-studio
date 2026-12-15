@@ -234,6 +234,10 @@
     "handClickZoom": "Clic cu instrumentul Mână pentru a mări",
     "handClickZoomHint": "Un clic cu instrumentul Mână mărește cu un pas în punctul apăsat; Shift+clic micșorează. Tragerea deplasează în continuare vizualizarea. Ctrl+clic și Ctrl+tragere (dreptunghi de zoom) funcționează mereu, chiar dacă această opțiune este dezactivată.",
     "ribbonWheelSwitchesTabs": "Comută filele panglicii cu rotița mouse-ului",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Derulare lină",
     "smoothScrollingHint": "Animează derularea cu rotița mouse-ului și salturile la o pagină, care mai alunecă puțin. Dezactivat: pagina se oprește când se oprește rotița. Pe Linux poate fi necesară o repornire.",
     "dynamicScaling": "Scalare automată a marcajelor"

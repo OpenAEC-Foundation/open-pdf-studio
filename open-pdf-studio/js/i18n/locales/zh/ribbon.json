@@ -698,6 +698,9 @@
     "comingSoon": "即将推出",
     "collapseRibbon": "折叠功能区",
     "expandRibbon": "展开功能区",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "更多",
     "moreTabs": "更多选项卡",
     "extensionTabFailed": "无法显示此扩展的选项卡。"

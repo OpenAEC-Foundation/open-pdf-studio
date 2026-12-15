@@ -25,6 +25,8 @@ import { kiesLintIndeling } from './lint-indeling.js';
  * - measure() is throttled to once per animation frame.
  */
 const OVERFLOW_RESERVE_PX = 80; // width of the "More" button incl. spacing
+// Lint van één regel (#1477): de »-knop is een vierkantje van 24 px.
+const OVERFLOW_RESERVE_EENREGEL_PX = 36;
 
 export default function AdaptiveGroups(props) {
   const { t } = useTranslation('ribbon');
@@ -143,7 +145,8 @@ export default function AdaptiveGroups(props) {
       cutoff = nodes.length; // everything fits
     } else {
       // The "More" button grows with the interface size (#883).
-      const budget = Math.max(0, containerW - OVERFLOW_RESERVE_PX * uiSchaalFactor());
+      const reserve = containerRef.closest('.ribbon-eenregel') ? OVERFLOW_RESERVE_EENREGEL_PX : OVERFLOW_RESERVE_PX;
+      const budget = Math.max(0, containerW - reserve * uiSchaalFactor());
       let used = 0;
       cutoff = nodes.length;
       for (let i = 0; i < nodes.length; i++) {

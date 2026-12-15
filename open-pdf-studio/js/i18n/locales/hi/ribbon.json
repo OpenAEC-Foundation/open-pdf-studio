@@ -698,6 +698,9 @@
     "comingSoon": "जल्द आ रहा है",
     "collapseRibbon": "रिबन संक्षिप्त करें",
     "expandRibbon": "रिबन विस्तृत करें",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "और",
     "moreTabs": "और टैब",
     "extensionTabFailed": "यह एक्सटेंशन टैब प्रदर्शित नहीं किया जा सका।"

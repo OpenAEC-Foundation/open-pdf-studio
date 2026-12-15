@@ -698,6 +698,9 @@
     "comingSoon": "Uskoro",
     "collapseRibbon": "Sažmi vrpcu",
     "expandRibbon": "Proširi vrpcu",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Više",
     "moreTabs": "Više kartica",
     "extensionTabFailed": "Ovu karticu proširenja nije moguće prikazati."

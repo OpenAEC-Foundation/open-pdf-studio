@@ -698,6 +698,9 @@
     "comingSoon": "Akan datang",
     "collapseRibbon": "Kuncupkan reben",
     "expandRibbon": "Kembangkan reben",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Lagi",
     "moreTabs": "Lagi tab",
     "extensionTabFailed": "Tab sambungan ini tidak dapat dipaparkan."

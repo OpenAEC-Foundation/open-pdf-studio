@@ -148,6 +148,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Ribbon collapsed state: when true the ribbon body is hidden and only the
   // tab strip is shown (toggled by the chevron at the end of the tab strip).
   ribbonCollapsed: false,
+  // Lint van één regel (#1477): kleine pictogrammen, geen groepsnamen.
+  ribbonSingleRow: false,
 
   // Appearance
   defaultAnnotationColor: '#FF0000',

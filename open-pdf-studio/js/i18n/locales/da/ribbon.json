@@ -698,6 +698,9 @@
     "comingSoon": "Kommer snart",
     "collapseRibbon": "Skjul båndet",
     "expandRibbon": "Udvid båndet",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Flere",
     "moreTabs": "Flere faner",
     "extensionTabFailed": "Denne udvidelsesfane kunne ikke vises."

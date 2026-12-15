@@ -698,6 +698,9 @@
     "comingSoon": "เร็วๆ นี้",
     "collapseRibbon": "ยุบริบบอน",
     "expandRibbon": "ขยายริบบอน",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "เพิ่มเติม",
     "moreTabs": "แท็บเพิ่มเติม",
     "extensionTabFailed": "ไม่สามารถแสดงแท็บของส่วนขยายนี้ได้"

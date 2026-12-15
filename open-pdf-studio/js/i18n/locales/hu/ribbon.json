@@ -698,6 +698,9 @@
     "comingSoon": "Hamarosan",
     "collapseRibbon": "Menüszalag összecsukása",
     "expandRibbon": "Menüszalag kibontása",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Több",
     "moreTabs": "További lapok",
     "extensionTabFailed": "Ezt a bővítménylapot nem sikerült megjeleníteni."

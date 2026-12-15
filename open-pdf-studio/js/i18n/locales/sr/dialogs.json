@@ -2167,6 +2167,8 @@
     "insertField": "Уметни поље...",
     "syntaxHelp": "Поља: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Сваки други назив у витичастим заградама, нпр. {Одобрио}, тражи се при постављању; {Назив:вредност} поставља подразумевану вредност.",
     "color": "Боја",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Позадина",
     "border": "Оквир",
     "border_none": "Без оквира",

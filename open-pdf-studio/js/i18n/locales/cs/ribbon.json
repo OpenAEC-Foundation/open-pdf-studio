@@ -698,6 +698,9 @@
     "comingSoon": "Již brzy",
     "collapseRibbon": "Sbalit pás karet",
     "expandRibbon": "Rozbalit pás karet",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Více",
     "moreTabs": "Další karty",
     "extensionTabFailed": "Tuto kartu rozšíření nelze zobrazit."

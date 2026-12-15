@@ -698,6 +698,9 @@
     "comingSoon": "בקרוב",
     "collapseRibbon": "כיווץ רצועת הכלים",
     "expandRibbon": "הרחבת רצועת הכלים",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "עוד",
     "moreTabs": "כרטיסיות נוספות",
     "extensionTabFailed": "לא ניתן היה להציג את הכרטיסייה של ההרחבה הזו."

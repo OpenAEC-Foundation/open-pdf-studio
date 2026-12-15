@@ -651,6 +651,9 @@
     "comingSoon": "Coming soon",
     "collapseRibbon": "Collapse ribbon",
     "expandRibbon": "Expand ribbon",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "More",
     "moreTabs": "More tabs",
     "extensionTabFailed": "This extension tab could not be displayed."

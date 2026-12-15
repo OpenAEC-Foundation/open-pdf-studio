@@ -234,6 +234,10 @@
     "handClickZoom": "Cliquer avec l’outil Main pour zoomer",
     "handClickZoomHint": "Un clic avec l’outil Main agrandit d’un cran à l’endroit cliqué ; Maj+clic réduit. Faire glisser déplace toujours la vue. Ctrl+clic et Ctrl+glisser (rectangle de zoom) zooment toujours, même si cette option est désactivée.",
     "ribbonWheelSwitchesTabs": "Changer d’onglet du ruban avec la molette de la souris",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Défilement fluide",
     "smoothScrollingHint": "Anime le défilement à la molette et les sauts vers une page, qui glisse encore un instant. Désactivé : la page s'arrête dès que la molette s'arrête. Sous Linux, un redémarrage peut être nécessaire.",
     "dynamicScaling": "Mise à l'échelle automatique des annotations"
