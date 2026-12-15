@@ -68,7 +68,7 @@ export function leesBundelConfig(srcTauri = SRC_TAURI) {
   const basis = leesJson(path.join(srcTauri, 'tauri.conf.json'));
   const winPad = path.join(srcTauri, 'tauri.windows.conf.json');
   const win = fs.existsSync(winPad) ? leesJson(winPad) : {};
-  // De VC++-runtime-DLL's (#1480): door de releasebouw gemaakt, dezelfde
+  // De VC++-runtime-DLL's (#1486): door de releasebouw gemaakt, dezelfde
   // resources als de installer krijgt via zijn extra --config.
   const vcPad = path.join(srcTauri, 'tauri.vcruntime.conf.json');
   const vc = fs.existsSync(vcPad) ? leesJson(vcPad) : {};

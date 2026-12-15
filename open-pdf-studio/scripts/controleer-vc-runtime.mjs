@@ -1,5 +1,5 @@
 // Controleert dat een Windows-bundel zelfvoorzienend is voor de Visual C++-
-// runtime (#1480): elke .exe en .dll in de map die een VC-runtime-DLL
+// runtime (#1486): elke .exe en .dll in de map die een VC-runtime-DLL
 // (MSVCP140.dll, VCRUNTIME140.dll, ...) importeert, moet die DLL naast zich
 // hebben liggen. Windows 11 IoT Enterprise LTSC en schone installaties hebben
 // de redistributable niet; de app start dan niet ("MSVCP140.dll was not

@@ -1,4 +1,4 @@
-// Verzamelt de Visual C++-runtime-DLL's voor de Windows-bundel (#1480) en
+// Verzamelt de Visual C++-runtime-DLL's voor de Windows-bundel (#1486) en
 // schrijft de Tauri-configuratie die ze als resource naast de exe zet.
 //
 //   node scripts/verzamel-vc-runtime.mjs [--arch x64|arm64] [--redist <map>]

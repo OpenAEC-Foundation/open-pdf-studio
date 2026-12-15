@@ -171,7 +171,7 @@ jobs:
           Copy-Item target/release/pdfium-worker.exe open-pdf-studio/src-tauri/binaries/pdfium-worker-x86_64-pc-windows-msvc.exe -Force
 
       # open-pdf-studio.exe imports MSVCP140.dll (the OCR library is built with /MD);
-      # clean Windows installs lack it (#1480). Ship the DLLs next to the exe.
+      # clean Windows installs lack it (#1486). Ship the DLLs next to the exe.
       - name: Collect Visual C++ runtime DLLs (Windows)
         if: contains(matrix.target, 'windows')
         shell: pwsh

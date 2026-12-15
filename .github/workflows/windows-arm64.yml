@@ -38,7 +38,7 @@ jobs:
 
       # open-pdf-studio.exe imports MSVCP140.dll (the OCR library is built with
       # /MD) and Windows 11 IoT Enterprise LTSC and clean installs lack the
-      # Visual C++ redistributable (#1480). Ship the ARM64 DLLs next to the exe,
+      # Visual C++ redistributable (#1486). Ship the ARM64 DLLs next to the exe,
       # from this runner's Visual Studio redist (scripts/verzamel-vc-runtime.mjs).
       - name: Collect Visual C++ runtime DLLs (ARM64)
         run: node scripts/verzamel-vc-runtime.mjs --arch arm64
@@ -101,7 +101,7 @@ jobs:
 
       # Install the ARM64 installer silently (this runner is ARM64) and check
       # that every Visual C++ runtime DLL the installed programs import is
-      # installed next to them, built for ARM64 (#1480). The runner has the
+      # installed next to them, built for ARM64 (#1486). The runner has the
       # redistributable itself, so a plain start would not show a gap.
       - name: Verify the Visual C++ runtime is installed (ARM64)
         shell: pwsh
