@@ -81,3 +81,37 @@ test('een samengevoegd veld/widget zonder Kids kan worden gekozen', async () => 
   schrijfRadioWaarde(group, true, `${group.ref.objectNumber}R`);
   assert.equal(group.acroField.getValue(), widget.getOnValue());
 });
+
+test('weergave onderscheidt dubbele exportteksten zonder actiegegevens te veranderen', async () => {
+  const { radioWeergaveData } = await import('./radio-fields.js');
+  const { pdf, group } = await fixture({ duplicate: true });
+  const widgets = group.acroField.getWidgets();
+  group.acroField.dict.set(PDFName.of('DV'), widgets[2].getOnValue());
+  for (const [index, widget] of widgets.entries()) {
+    const ann = Object.freeze({ radioButton: true, fieldName: 'choice', id: `${group.acroField.Kids().get(index).objectNumber}R`, buttonValue: index < 2 ? 'same' : 'third', fieldValue: 'same', defaultFieldValue: 'third', actions: { MouseUp: ['unchanged'] } });
+    const display = radioWeergaveData(pdf, ann);
+    assert.equal(display.buttonValue, widget.getOnValue().decodeText());
+    assert.equal(display.fieldValue, widgets[0].getOnValue().decodeText());
+    assert.equal(display.defaultFieldValue, widgets[2].getOnValue().decodeText());
+    assert.equal(ann.fieldValue, 'same');
+    assert.equal(display.actions, ann.actions);
+  }
+});
+
+test('weergave blijft documentgebonden bij dezelfde widgetreferenties', async () => {
+  const { radioWeergaveData } = await import('./radio-fields.js');
+  const a = await fixture({ duplicate: true });
+  const b = await fixture({ duplicate: true });
+  b.group.acroField.setValue(b.group.acroField.getWidgets()[1].getOnValue());
+  const ann = { radioButton: true, fieldName: 'choice', id: `${a.group.acroField.Kids().get(0).objectNumber}R` };
+  assert.notEqual(radioWeergaveData(a.pdf, ann).fieldValue, radioWeergaveData(b.pdf, ann).fieldValue);
+});
+
+test('onbekende en andere velden behouden de oorspronkelijke weergavegegevens', async () => {
+  const { radioWeergaveData } = await import('./radio-fields.js');
+  const { pdf } = await fixture();
+  for (const ann of [{ radioButton: false }, { radioButton: true, fieldName: 'unknown', id: '1R' }, { radioButton: true, fieldName: 'choice', id: 'missing' }]) {
+    assert.equal(radioWeergaveData(pdf, ann), ann);
+    assert.equal(radioWeergaveData(null, ann), ann);
+  }
+});

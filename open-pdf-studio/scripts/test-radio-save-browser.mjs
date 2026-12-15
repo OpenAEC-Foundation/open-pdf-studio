@@ -53,7 +53,9 @@ try {
   }
   await open(bytes);
   const radios = () => page.locator(`.formLayer input[type="radio"][name="${name}"]`).filter({visible:true});
-  for (const index of [2, 1, 2]) {
+  assert.equal(await radios().nth(0).isChecked(), true, 'initial selection is the first raw PDF widget, despite duplicate export text');
+  assert.equal(await radios().nth(1).isChecked(), false, 'the second duplicate is not selected on opening');
+  for (const index of [2, 1, 0, 2]) {
     await radios().nth(index).check();
     assert.equal(await radios().nth(index).isChecked(), true);
     const saved = await page.evaluate(async () => {
