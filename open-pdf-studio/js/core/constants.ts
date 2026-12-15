@@ -445,6 +445,9 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // (#859): '' = the default (light grey #e0e0e0, the theme around continuous
   // pages), or '#rrggbb'. Display only: never the page, print or export.
   pageBackgroundColor: '',
+  // Favoriete kleuren (#1433): [{ color: '#rrggbb', name? }], gedeeld door alle
+  // kleurkeuzelijsten; opschonen bij het lezen in core/favoriete-kleuren.js.
+  favoriteColors: [],
   // Zware raster-pagina's (grote content-stream, bv. CAD-tekeningen met
   // miljoenen segmenten) progressief tegel-voor-tegel invullen via de
   // multi-proces worker-pool: parallelle eerste render (sneller), geen

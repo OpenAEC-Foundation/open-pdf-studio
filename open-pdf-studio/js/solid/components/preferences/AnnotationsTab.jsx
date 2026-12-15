@@ -4,6 +4,7 @@ import PrefColorPicker from './PrefColorPicker.jsx';
 import PrefComboBox from './PrefComboBox.jsx';
 import PrefSelect from './PrefSelect.jsx';
 import MarkupStatusesEditor from './MarkupStatusesEditor.jsx';
+import FavorieteKleurenEditor from './FavorieteKleurenEditor.jsx';
 import UnitSystemRow from './UnitSystemRow.jsx';
 import { LIJNTYPEN } from '../../../annotations/line-types.js';
 import { PAPIER_EENHEDEN } from '../../../annotations/papiermaat-eenheid.js';
@@ -237,6 +238,7 @@ export default function AnnotationsTab(props) {
                 <PrefColorPicker value={p.redactionOverlayColor[0]} setValue={p.redactionOverlayColor[1]} />
               </div>
             </fieldset>
+            <FavorieteKleurenEditor />
           </Match>
 
           <Match when={subTab() === 'comments'}>

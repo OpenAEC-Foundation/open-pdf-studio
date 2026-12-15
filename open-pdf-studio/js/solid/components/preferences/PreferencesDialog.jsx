@@ -108,6 +108,8 @@ export default function PreferencesDialog(props) {
       state.preferences.markupStatuses, state.preferences.showStatusBadges]);
     const prevStatus = statusVoorkeuren();
     for (const key of Object.keys(DEFAULT_PREFERENCES)) {
+      // Favorite colors (#1433) are saved at once by their own store.
+      if (key === 'favoriteColors') continue;
       state.preferences[key] = prefs[key][0]();
     }
     savePreferences();
@@ -176,6 +178,8 @@ export default function PreferencesDialog(props) {
         if (key === 'markupStatuses' || key === 'markupStatusSets' || key === 'activeMarkupStatusSet') continue;
         // Net zo wat de gebruiker al eens heeft uitgesteld bij het herstellen.
         if (key === 'recoveryPostponed') continue;
+        // Favorite colors (#1433) are the user's own work, like the status lists.
+        if (key === 'favoriteColors') continue;
         prefs[key][1](DEFAULT_PREFERENCES[key]);
       }
       // Resolve OS username for authorName since default is empty
