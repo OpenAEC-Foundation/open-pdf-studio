@@ -326,6 +326,14 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-render-helpers-notice-browser.mjs
 
+      - name: Test in the browser - blokselectie (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-blokselectie-browser.mjs
+
+      - name: Test in the browser - lint eenregel (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-lint-eenregel-browser.mjs
+
       - name: Test in the browser - app frame scroll (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-app-frame-scroll-browser.mjs

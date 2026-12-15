@@ -10,6 +10,7 @@ export const RIBBON_COMMANDS = Object.freeze([
   {"id":"btn-home-raster-pdf","tab":"home","label":"Raster-PDF"},
   {"id":"tool-hand","tab":"home","labelKey":"ribbon:home.hand"},
   {"id":"tool-select","tab":"home","labelKey":"ribbon:home.select","label":"Select"},
+  {"id":"tool-block-select","tab":"home","labelKey":"ribbon:home.blockSelect"},
   {"id":"zoom-in-ribbon","tab":"home","labelKey":"ribbon:home.zoomIn"},
   {"id":"zoom-out-ribbon","tab":"home","labelKey":"ribbon:home.zoomOut"},
   {"id":"fit-width","tab":"home","labelKey":"ribbon:home.fitWidth"},

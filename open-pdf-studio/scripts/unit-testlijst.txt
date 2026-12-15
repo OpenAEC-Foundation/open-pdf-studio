@@ -1089,3 +1089,6 @@ js/pdf/pagina-kopie-links.test.mjs
 js/pdf/uitnemen-label-namen.test.mjs
 js/solid/stores/stijl-preset-tekst.test.mjs
 js/tools/tools/meetvlak-rechthoek.test.mjs
+js/annotations/dynamic-stamp-lettertype.test.mjs
+js/solid/components/ribbon/ribbon-stand.test.mjs
+js/text/blok-selectie.test.mjs
