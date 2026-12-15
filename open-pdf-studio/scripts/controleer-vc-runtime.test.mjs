@@ -1,0 +1,124 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { VC_RUNTIME_DLL, leesImports, ontbrekendeRuntime } from './controleer-vc-runtime.mjs';
+import { crtMapIn, verzamel, DLLS, DOELMAP, CONFIG_NAAM } from './verzamel-vc-runtime.mjs';
+import { leesBundelConfig } from './draagbare-zip.mjs';
+
+// Een minimale PE32+ met één sectie waarin de importtabel (en optioneel de
+// delay-importtabel) staat.
+function maakPe({ imports = [], delay = [] }) {
+  const SECTIE_VA = 0x1000;
+  const SECTIE_RAW = 0x400;
+  const PE = 0x80;
+  const opt = PE + 24;
+  const optGrootte = 112 + 16 * 8;
+  const koppen = opt + optGrootte + 40;
+  const buf = Buffer.alloc(SECTIE_RAW + 0x400);
+  buf.writeUInt16LE(0x5a4d, 0);
+  buf.writeUInt32LE(PE, 0x3c);
+  buf.writeUInt32LE(0x00004550, PE);
+  buf.writeUInt16LE(1, PE + 6);
+  buf.writeUInt16LE(optGrootte, PE + 20);
+  buf.writeUInt16LE(0x20b, opt);
+  buf.writeUInt32LE(16, opt + 108);
+  const s = opt + optGrootte;
+  buf.writeUInt32LE(0x400, s + 8);
+  buf.writeUInt32LE(SECTIE_VA, s + 12);
+  buf.writeUInt32LE(0x400, s + 16);
+  buf.writeUInt32LE(SECTIE_RAW, s + 20);
+  assert.ok(koppen <= SECTIE_RAW);
+
+  let schrijfPos = 0x200; // namen
+  const rvaVan = (raw) => SECTIE_VA + (raw - SECTIE_RAW);
+  const naam = (n) => {
+    const raw = SECTIE_RAW + schrijfPos;
+    buf.write(`${n}\0`, raw, 'latin1');
+    schrijfPos += n.length + 1;
+    return rvaVan(raw);
+  };
+  if (imports.length) {
+    const tabel = SECTIE_RAW;
+    imports.forEach((n, i) => buf.writeUInt32LE(naam(n), tabel + i * 20 + 12));
+    buf.writeUInt32LE(rvaVan(tabel), opt + 112 + 1 * 8);
+  }
+  if (delay.length) {
+    const tabel = SECTIE_RAW + 0x100;
+    delay.forEach((n, i) => {
+      buf.writeUInt32LE(1, tabel + i * 32);
+      buf.writeUInt32LE(naam(n), tabel + i * 32 + 4);
+    });
+    buf.writeUInt32LE(rvaVan(tabel), opt + 112 + 13 * 8);
+  }
+  return buf;
+}
+
+const tijdelijk = () => fs.mkdtempSync(path.join(os.tmpdir(), 'opds-vc-'));
+
+test('importtabel: gewone en delay-load imports worden gelezen', () => {
+  const pe = maakPe({ imports: ['KERNEL32.dll', 'MSVCP140.dll'], delay: ['VCRUNTIME140_1.dll'] });
+  assert.deepEqual(leesImports(pe).sort(), ['kernel32.dll', 'msvcp140.dll', 'vcruntime140_1.dll']);
+});
+
+test('een bestand dat geen PE is, heeft geen imports', () => {
+  assert.deepEqual(leesImports(Buffer.from('geen programma')), []);
+  assert.deepEqual(leesImports(Buffer.alloc(0)), []);
+});
+
+test('welke DLL\'s tellen als VC-runtime', () => {
+  for (const d of ['MSVCP140.dll', 'msvcp140_1.dll', 'VCRUNTIME140.dll', 'vcruntime140_1.dll', 'concrt140.dll', 'vcomp140.dll']) {
+    assert.match(d, VC_RUNTIME_DLL, d);
+  }
+  for (const d of ['kernel32.dll', 'ucrtbase.dll', 'api-ms-win-crt-runtime-l1-1-0.dll', 'pdfium.dll', 'WebView2Loader.dll']) {
+    assert.doesNotMatch(d, VC_RUNTIME_DLL, d);
+  }
+});
+
+test('de map: een ontbrekende runtime-DLL wordt gemeld, een meegeleverde niet', () => {
+  const map = tijdelijk();
+  fs.writeFileSync(path.join(map, 'app.exe'), maakPe({ imports: ['KERNEL32.dll', 'MSVCP140.dll'] }));
+  fs.writeFileSync(path.join(map, 'andere.dll'), maakPe({ imports: ['KERNEL32.dll'] }));
+  assert.deepEqual(ontbrekendeRuntime(map), [{ bestand: 'app.exe', dll: 'msvcp140.dll' }]);
+
+  // De DLL ligt ernaast (hoofdletters maken niet uit), en haar eigen
+  // afhankelijkheid wordt ook gecontroleerd.
+  fs.writeFileSync(path.join(map, 'MSVCP140.dll'), maakPe({ imports: ['VCRUNTIME140.dll'] }));
+  assert.deepEqual(ontbrekendeRuntime(map), [{ bestand: 'MSVCP140.dll', dll: 'vcruntime140.dll' }]);
+  fs.writeFileSync(path.join(map, 'vcruntime140.dll'), maakPe({ imports: ['KERNEL32.dll'] }));
+  assert.deepEqual(ontbrekendeRuntime(map), []);
+});
+
+test('verzamelen: de nieuwste redist wordt gekozen en de DLL\'s worden resources', () => {
+  const redist = tijdelijk();
+  const crtVan = (versie) => {
+    const crt = path.join(redist, versie, 'x64', 'Microsoft.VC145.CRT');
+    fs.mkdirSync(crt, { recursive: true });
+    for (const d of DLLS) fs.writeFileSync(path.join(crt, d), versie);
+    return crt;
+  };
+  crtVan('14.9.1');
+  const nieuwste = crtVan('14.10.2');
+  assert.equal(crtMapIn(redist), nieuwste);
+  assert.equal(crtMapIn(path.join(redist, 'bestaat-niet')), null);
+
+  const srcTauri = tijdelijk();
+  verzamel({ crtMap: nieuwste, srcTauri });
+  for (const d of DLLS) assert.equal(fs.readFileSync(path.join(srcTauri, DOELMAP, d), 'utf8'), '14.10.2');
+  const conf = JSON.parse(fs.readFileSync(path.join(srcTauri, CONFIG_NAAM), 'utf8'));
+  assert.equal(conf.bundle.resources[`${DOELMAP}/msvcp140.dll`], 'msvcp140.dll');
+
+  // Ontbreekt er een DLL, dan stopt het.
+  fs.rmSync(path.join(nieuwste, 'msvcp140.dll'));
+  assert.throws(() => verzamel({ crtMap: nieuwste, srcTauri: tijdelijk() }), /msvcp140\.dll/);
+});
+
+test('de draagbare zip krijgt dezelfde runtime-resources als de installer', () => {
+  const srcTauri = tijdelijk();
+  fs.writeFileSync(path.join(srcTauri, 'tauri.conf.json'), JSON.stringify({ bundle: { resources: { 'a.txt': 'a.txt' } } }));
+  assert.deepEqual(leesBundelConfig(srcTauri).resources, { 'a.txt': 'a.txt' });
+  fs.writeFileSync(path.join(srcTauri, CONFIG_NAAM), JSON.stringify({ bundle: { resources: { [`${DOELMAP}/msvcp140.dll`]: 'msvcp140.dll' } } }));
+  assert.equal(leesBundelConfig(srcTauri).resources[`${DOELMAP}/msvcp140.dll`], 'msvcp140.dll');
+  assert.equal(leesBundelConfig(srcTauri).resources['a.txt'], 'a.txt');
+});

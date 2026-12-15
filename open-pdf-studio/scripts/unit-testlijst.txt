@@ -811,6 +811,7 @@ js/pdf/shx-text.test.mjs
 js/core/draagbaar.test.mjs
 js/i18n/draagbaar-i18n.test.mjs
 scripts/draagbare-zip.test.mjs
+scripts/controleer-vc-runtime.test.mjs
 # Updateroute: beheerd, draagbaar of de eigen updater
 js/ui/chrome/update-route.test.mjs
 js/pdf/annotatie-uitsnede.test.mjs
