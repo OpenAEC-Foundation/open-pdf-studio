@@ -1,10 +1,10 @@
 # Runs the real installer and the real printer actions (printer-installer.yml).
 # It adds and removes printers, so it refuses to run outside GitHub Actions.
+param([string]$PrinterExe = '')  # the bare printer program: compare with the old script only
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Only for a disposable GitHub Actions runner: this adds and removes printers.' }
 $ErrorActionPreference = 'Stop'
 $name = 'Open PDF Printer'; $driver = 'Microsoft Print To PDF'
 $dir = "$env:ProgramFiles\Open PDF Studio"; $exe = "$dir\open-pdf-studio.exe"
-$forms = 'A1', 'A0', 'A3L', 'A2L', 'A1L', 'A0L'
 $script:failed = 0
 function Check([string]$what, [bool]$ok, $detail = '') {
   if ($ok) { "PASS  $what" } else { $script:failed++; "FAIL  $what  [$detail]" }
@@ -17,6 +17,10 @@ function Run([string]$file, [string[]]$arguments) {
 function Printer { Get-Printer -Name $name -ErrorAction SilentlyContinue }
 Add-Type -AssemblyName System.Drawing
 function Form-Names { $s = New-Object System.Drawing.Printing.PrinterSettings; $s.PrinterName = $name; @($s.PaperSizes | ForEach-Object PaperName) }
+# What we added to the print server, and the paper a new job starts with.
+function Added-Forms { $k = Get-Item 'HKLM:\SOFTWARE\OpenPDFPrinter\Forms' -ErrorAction SilentlyContinue; if ($k) { ($k.GetValueNames() | Sort-Object | ForEach-Object { "$_=$($k.GetValue($_))" }) -join ';' } else { '' } }
+function Default-Paper { "$((Get-PrintConfiguration -PrinterName $name).PaperSize)" }
+function Action([string]$file, [string]$action) { $log = "$env:RUNNER_TEMP\printer.log"; Remove-Item $log -ErrorAction SilentlyContinue; $code = Run $file @('--printer', $action, '--log', $log); if (Test-Path $log) { Get-Content $log | ForEach-Object { "      $_" } | Out-Host }; $code }
 function Others { (Get-Printer | Where-Object Name -ne $name | ForEach-Object Name | Sort-Object) -join ';' }
 # A real job through the printer, to a file instead of the Save As window.
 function Print-Test([string]$label) {
@@ -33,16 +37,32 @@ function Print-Test([string]$label) {
 Start-Service Spooler
 if (-not (Get-PrinterDriver -Name $driver -ErrorAction SilentlyContinue)) { Add-PrinterDriver -Name $driver }
 "Windows: $((Get-CimInstance Win32_OperatingSystem).Caption)"
-$new = (Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1).FullName
-$old = (Get-ChildItem old/*-setup.exe | Select-Object -First 1).FullName
 Add-Printer -Name 'Printer of the user' -DriverName $driver -PortName 'PORTPROMPT:'
 $others = Others
 
+if ($PrinterExe) {
+  '=== old script'
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File old/install-printer.ps1 | Out-Host
+  $paper = Default-Paper; $added = Added-Forms; "old script: paper $paper, added $added"
+  Check 'remove what the old script made' ((Action $PrinterExe 'remove') -eq 0 -and -not (Printer) -and (Added-Forms) -eq '') (Added-Forms)
+  '=== new program'
+  Check 'install' ((Action $PrinterExe 'install') -eq 0)
+  Check 'same default paper as the old script' ((Default-Paper) -eq $paper) (Default-Paper)
+  Check 'A4' ((Default-Paper) -eq 'A4') (Default-Paper)
+  Check 'same added paper sizes as the old script' ((Added-Forms) -eq $added) (Added-Forms)
+  Print-Test 'quick'
+  Check 'paper is still A4 after printing' ((Default-Paper) -eq 'A4') (Default-Paper)
+  Check 'remove' ((Action $PrinterExe 'remove') -eq 0 -and -not (Printer) -and (Added-Forms) -eq '')
+  Check 'other printers are untouched' ((Others) -eq $others) (Others)
+  "=== $script:failed failed"; if ($script:failed) { exit 1 }; exit 0
+}
+$new = (Get-ChildItem target/release/bundle/nsis/*-setup.exe | Select-Object -First 1).FullName
+$old = (Get-ChildItem old/*-setup.exe | Select-Object -First 1).FullName
 '=== 1. update over the last release, with the printer its script made'
 Check 'old release installs' ((Run $old @('/S')) -eq 0)
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File old/install-printer.ps1 | Out-Host
 Check 'the old script made the printer' ([bool](Printer))
-$oldForms = Form-Names; $oldPort = (Printer).PortName
+$oldForms = Form-Names; $oldAdded = Added-Forms; $oldPaper = Default-Paper; $oldPort = (Printer).PortName
 $assoc = (Get-ItemProperty 'HKLM:\Software\Classes\.pdf' -ErrorAction SilentlyContinue).'(default)'
 $version = (Get-Item $exe).VersionInfo.ProductVersion
 Check 'update runs' ((Run $new @('/S', '/UPDATE')) -eq 0)
@@ -52,6 +72,8 @@ Check 'on the same port' ((Printer).PortName -eq $oldPort) (Printer).PortName
 Check 'with the same driver' ((Printer).DriverName -eq $driver) (Printer).DriverName
 $missing = $oldForms | Where-Object { $_ -notin (Form-Names) }
 Check 'no paper size is lost' (-not $missing) ($missing -join ',')
+Check 'the added paper sizes are still listed as ours' ((Added-Forms) -eq $oldAdded) (Added-Forms)
+Check 'the default paper is unchanged' ((Default-Paper) -eq $oldPaper) (Default-Paper)
 Check 'the default app for .pdf is untouched' ((Get-ItemProperty 'HKLM:\Software\Classes\.pdf' -ErrorAction SilentlyContinue).'(default)' -eq $assoc)
 Print-Test 'after-update'
 
@@ -66,13 +88,11 @@ Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
 '=== 3. from scratch'
 Check 'new version installs' ((Run $new @('/S')) -eq 0)
 Check 'no printer without asking' (-not (Printer))
-Check 'printer install' ((Run $exe @('--printer', 'install')) -eq 0)
+Check 'printer install' ((Action $exe 'install') -eq 0)
 Check 'the printer is there' ([bool](Printer))
 Check 'on the Save As port' ((Printer).PortName -eq 'PORTPROMPT:') (Printer).PortName
-$missing = $forms | Where-Object { $_ -notin (Form-Names) }
-Check 'with all extra paper sizes' (-not $missing) ($missing -join ',')
-$size = (Get-PrintConfiguration -PrinterName $name).PaperSize
-Check 'A4 is the default paper' ("$size" -eq 'A4') $size
+Check 'with the same extra paper sizes as before' ((Added-Forms) -eq $oldAdded) (Added-Forms)
+Check 'A4 is the default paper' ((Default-Paper) -eq 'A4') (Default-Paper)
 Check 'installing twice is fine' ((Run $exe @('--printer', 'install')) -eq 0)
 Check 'and leaves one printer' (@(Get-Printer | Where-Object Name -like "$name*").Count -eq 1)
 Print-Test 'fresh'

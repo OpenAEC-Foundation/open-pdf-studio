@@ -25,7 +25,26 @@ env:
   OLD_TAG: v2026.51.1
 
 jobs:
+  # Quick: the printer program alone, next to the script it replaces.
+  spooler:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.99.1'
+      - run: cargo build -p open-pdf-printer --example printer
+      - run: |
+          New-Item -ItemType Directory -Force old | Out-Null
+          Invoke-WebRequest "https://raw.githubusercontent.com/${{ github.repository }}/$env:OLD_TAG/open-pdf-studio/src-tauri/nsis/install-printer.ps1" -OutFile old/install-printer.ps1
+      - run: ./open-pdf-studio/scripts/printer-installer-ci.ps1 -PrinterExe (Resolve-Path target/debug/examples/printer.exe)
+
   installer:
+    needs: spooler
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:

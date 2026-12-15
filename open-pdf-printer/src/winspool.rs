@@ -9,9 +9,11 @@ use std::mem::{size_of, zeroed};
 use std::ptr::{null, null_mut};
 
 use windows_sys::Win32::Foundation::{GetLastError, HANDLE, RECTL, SIZE};
-use windows_sys::Win32::Graphics::Gdi::{DMPAPER_A4, DM_PAPERSIZE};
+use windows_sys::Win32::Graphics::Gdi::{
+    DEVMODEW, DMPAPER_A4, DM_FORMNAME, DM_IN_BUFFER, DM_OUT_BUFFER, DM_PAPERLENGTH, DM_PAPERSIZE, DM_PAPERWIDTH,
+};
 use windows_sys::Win32::Graphics::Printing::{
-    AddFormW, AddPrinterW, ClosePrinter, DeleteFormW, DeletePrinter, EnumPortsW, GetFormW, GetPrinterW,
+    AddFormW, AddPrinterW, ClosePrinter, DeleteFormW, DeletePrinter, DocumentPropertiesW, EnumPortsW, GetFormW, GetPrinterW,
     OpenPrinterW, SetPrinterW, XcvDataW, FORM_INFO_1W, PORT_INFO_1W, PRINTER_ALL_ACCESS, PRINTER_CONTROL_PURGE,
     PRINTER_DEFAULTSW, PRINTER_INFO_2W, SERVER_ACCESS_ADMINISTER,
 };
@@ -176,15 +178,40 @@ impl Printserver for Spooler {
     fn zet_papier_a4(&mut self, naam: &str) -> Result<(), String> {
         let greep = open(Some(naam), PRINTER_ALL_ACCESS)
             .map_err(|fout| foutmelding(&format!("Opening the printer '{naam}'"), fout))?;
+        let naam_breed = breed(naam);
+        // De instellingen bestaan uit een openbaar deel en een eigen deel van
+        // de driver. Alleen het openbare deel wijzigen en terugschrijven werkt
+        // niet: de driver leest dan zijn eigen deel, waar nog het papier van
+        // de landinstelling staat (gemeten op een Windows met Letter). Daarom
+        // voegt de driver de wijziging zelf samen (DocumentProperties).
+        let driver = |uit: *mut DEVMODEW, invoer: *const DEVMODEW, stand: u32| unsafe {
+            DocumentPropertiesW(null_mut(), greep.0, naam_breed.as_ptr(), uit, invoer, stand)
+        };
+        let bytes = driver(null_mut(), null(), 0);
+        if bytes < size_of::<DEVMODEW>() as i32 {
+            return Err("The printer has no default settings to change.".to_string());
+        }
+        let woorden = (bytes as usize).div_ceil(8);
+        let mut nu = vec![0u64; woorden];
+        let mut nieuw = vec![0u64; woorden];
+        const IDOK: i32 = 1;
+        if driver(nu.as_mut_ptr() as *mut DEVMODEW, null(), DM_OUT_BUFFER) != IDOK {
+            return Err(foutmelding("Reading the printer settings", laatste_fout()));
+        }
+        unsafe {
+            let instellingen = nu.as_mut_ptr() as *mut DEVMODEW;
+            // Een formuliernaam of eigen maat gaat bij de driver vóór de code.
+            (*instellingen).dmFields &= !(DM_FORMNAME | DM_PAPERLENGTH | DM_PAPERWIDTH);
+            (*instellingen).dmFields |= DM_PAPERSIZE;
+            (*instellingen).Anonymous1.Anonymous1.dmPaperSize = DMPAPER_A4 as i16;
+        }
+        if driver(nieuw.as_mut_ptr() as *mut DEVMODEW, nu.as_ptr() as *const DEVMODEW, DM_IN_BUFFER | DM_OUT_BUFFER) != IDOK {
+            return Err(foutmelding("Merging the printer settings", laatste_fout()));
+        }
         let mut buffer = printer_info(&greep).map_err(|fout| foutmelding("Reading the printer settings", fout))?;
         let info = buffer.as_mut_ptr() as *mut PRINTER_INFO_2W;
         unsafe {
-            let instellingen = (*info).pDevMode;
-            if instellingen.is_null() {
-                return Err("The printer has no default settings to change.".to_string());
-            }
-            (*instellingen).dmFields |= DM_PAPERSIZE;
-            (*instellingen).Anonymous1.Anonymous1.dmPaperSize = DMPAPER_A4 as i16;
+            (*info).pDevMode = nieuw.as_mut_ptr() as *mut DEVMODEW;
             // De beveiliging blijft zoals hij is.
             (*info).pSecurityDescriptor = null_mut::<c_void>();
             if SetPrinterW(greep.0, 2, info as *const u8, 0) == 0 {
