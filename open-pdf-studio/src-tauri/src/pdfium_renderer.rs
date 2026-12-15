@@ -55,6 +55,12 @@ pub fn bibliotheek_pad() -> Option<std::path::PathBuf> {
     PDFIUM_BIBLIOTHEEK.get().cloned()
 }
 
+/// Path where the PDFium library is expected in `dll_dir`: the one
+/// `init_pdfium` loads, and the one the missing-files check looks at.
+pub fn bibliotheek_verwacht_pad(dll_dir: &Path) -> std::path::PathBuf {
+    Pdfium::pdfium_platform_library_name_at_path(dll_dir)
+}
+
 /// Initialise the PDFium runtime by dynamically loading the DLL at the
 /// given directory. Call this exactly once during app startup, before
 /// any Tauri command runs.
@@ -68,7 +74,7 @@ pub fn init_pdfium(dll_dir: &Path) -> Result<(), String> {
         return Ok(()); // Already initialised — idempotent.
     }
 
-    let bibliotheek = Pdfium::pdfium_platform_library_name_at_path(dll_dir);
+    let bibliotheek = bibliotheek_verwacht_pad(dll_dir);
     let bindings = Pdfium::bind_to_library(&bibliotheek)
         .map_err(|e| format!("Failed to load PDFium DLL from {:?}: {}", dll_dir, e))?;
 
