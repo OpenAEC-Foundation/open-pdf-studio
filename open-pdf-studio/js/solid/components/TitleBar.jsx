@@ -17,9 +17,15 @@ import { ifcxOpslaanLabel, opslaanAlsIfcx } from '../../pdf/ifcx-opslaan.js';
 async function handleClose() {
   const { closeActiveTab } = await import('../../ui/chrome/tabs.js');
   const { closeWindow } = await import('../../core/platform.js');
+  // De sessie naar schijf vóór de tabbladen sluiten: na het laatste is de
+  // lijst leeg, en dat mag het herstellen bij de volgende start niet leegmaken (#1463).
+  await window.__OPDS_SESSIE_AFSLUITEN__?.begin();
   while (state.documents.length > 0) {
     const closed = await closeActiveTab();
-    if (!closed) return;
+    if (!closed) {
+      await window.__OPDS_SESSIE_AFSLUITEN__?.annuleer();
+      return;
+    }
   }
   // Alle documenten zijn dicht: een nette afsluiting, net als via het app-menu.
   // closeWindow() is destroy(), dus de close-requested in main.js komt hier niet.

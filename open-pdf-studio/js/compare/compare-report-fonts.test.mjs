@@ -8,7 +8,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { buildReportRows, buildReportPdf, dekkingVoor, pdfSafeLabels } from './change-report.js';
-import { laadRapportFontBytes, tekensZonderStandaardFont } from './report-fonts.js';
+import * as rapportFonts from './report-fonts.js';
+import { PDFDocument, PDFName } from 'pdf-lib';
+
+const { laadRapportFontBytes, tekensZonderStandaardFont } = rapportFonts;
 import { PT_PER_MM } from './detect-plan.js';
 
 const mm = (v) => v * PT_PER_MM;
@@ -116,4 +119,104 @@ test('font lookup: Latin text loads nothing; the first font that has the charact
 
   const geen = await laadRapportFontBytes(['前'], { bundeld: async () => { throw new Error('no file'); }, zoek: async () => null, lees: async () => LIBERATION });
   assert.deepEqual(geen, []);
+});
+
+// --- Font order by script and interface language (#1431 follow-up) ---
+
+const JA_TEKST = ['б かな'];       // Cyrillic is covered by the stand-in font, kana is not
+const SYSTEEM = ['Segoe UI', 'Yu Gothic', 'Meiryo', 'Malgun Gothic', 'Noto Sans CJK JP'];
+const BESTANDEN = ['NotoSansTC-Regular.ttf', 'NotoSansSC-Regular.otf'];
+
+/** Injected sources that log the order in which they are asked; every font is the stand-in. */
+function bronnen(installed) {
+  const log = [];
+  return {
+    log,
+    opties: {
+      bestanden: BESTANDEN, families: SYSTEEM,
+      bundeld: async (f) => { log.push(f); return LIBERATION; },
+      zoek: async (f) => { log.push(f); return installed.includes(f) ? { pad: `/f/${f}`, exact: true, insluitbaar: true, gezicht: 1 } : null; },
+      lees: async () => LIBERATION,
+    },
+  };
+}
+const namen = (lijst) => lijst.map((b) => b.bundeld || b.familie);
+
+test('order: kana puts the installed Japanese families before the bundled fonts', () => {
+  const o = namen(rapportFonts.rapportFontVolgorde(['かな'], 'en', { bestanden: BESTANDEN, families: SYSTEEM }));
+  assert.deepEqual(o.slice(0, 5), ['Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'NotoSansTC-Regular.ttf', 'NotoSansSC-Regular.otf']);
+  assert.equal(new Set(o).size, o.length, 'no source twice');
+});
+
+test('order: interface ja with only kanji also starts with the Japanese families', () => {
+  const o = namen(rapportFonts.rapportFontVolgorde(['日本語'], 'ja', { bestanden: BESTANDEN, families: SYSTEEM }));
+  assert.equal(o[0], 'Yu Gothic');
+  assert.ok(o.indexOf('Noto Sans CJK JP') < o.indexOf('NotoSansTC-Regular.ttf'));
+});
+
+test('order: Hangul or interface ko starts with the Korean families; kana outweighs ko', () => {
+  assert.equal(namen(rapportFonts.rapportFontVolgorde(['한국어'], 'en', { bestanden: BESTANDEN, families: SYSTEEM }))[0], 'Malgun Gothic');
+  assert.equal(namen(rapportFonts.rapportFontVolgorde(['漢字'], 'ko', { bestanden: BESTANDEN, families: SYSTEEM }))[0], 'Malgun Gothic');
+  assert.equal(namen(rapportFonts.rapportFontVolgorde(['かな'], 'ko', { bestanden: BESTANDEN, families: SYSTEEM }))[0], 'Yu Gothic');
+});
+
+test('order: Simplified interface puts the bundled SC first, Traditional puts TC first, kana outweighs zh', () => {
+  const eerste = (tekst, taal) => namen(rapportFonts.rapportFontVolgorde([tekst], taal, { bestanden: BESTANDEN, families: SYSTEEM }))[0];
+  for (const taal of ['zh', 'zh-CN', 'zh-Hans', 'zh_CN']) assert.equal(eerste('漢字', taal), 'NotoSansSC-Regular.otf', taal);
+  for (const taal of ['zh-TW', 'zh-HK', 'zh-Hant']) assert.equal(eerste('漢字', taal), 'NotoSansTC-Regular.ttf', taal);
+  assert.equal(eerste('かな', 'zh-CN'), 'Yu Gothic');
+  assert.equal(eerste('漢字', 'en'), 'NotoSansTC-Regular.ttf', 'otherwise the old order');
+});
+
+test('lookup: kana asks the installed Japanese family first and reads the requested face', async () => {
+  const { log, opties } = bronnen(['Yu Gothic']);
+  const gelezen = [];
+  const lees = opties.lees;
+  opties.lees = async (pad, gezicht) => { gelezen.push([pad, gezicht]); return lees(); };
+  const bytes = await laadRapportFontBytes(JA_TEKST, { ...opties, taal: 'en' });
+  assert.equal(log[0], 'Yu Gothic');
+  assert.ok(log.indexOf('NotoSansTC-Regular.ttf') > 0, 'bundled fonts come after the Japanese family');
+  assert.deepEqual(gelezen[0], ['/f/Yu Gothic', 1]);
+  assert.equal(bytes[0], LIBERATION);
+});
+
+test('lookup: interface ja with no kana asks the Japanese families first', async () => {
+  const { log, opties } = bronnen(['Yu Gothic']);
+  await laadRapportFontBytes(['б 日本'], { ...opties, taal: 'ja' });
+  assert.equal(log[0], 'Yu Gothic');
+});
+
+test('lookup: without an installed Japanese font the bundled font is used', async () => {
+  const { log, opties } = bronnen([]);
+  const bytes = await laadRapportFontBytes(['б かな'], { ...opties, taal: 'ja' });
+  assert.deepEqual(log.slice(0, 4), ['Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'NotoSansTC-Regular.ttf']);
+  assert.equal(bytes.length, 1, 'bundled stand-in covers the Cyrillic');
+});
+
+test('lookup: a font that covers everything is the only one loaded', async () => {
+  const { log, opties } = bronnen(['Yu Gothic']);
+  const bytes = await laadRapportFontBytes(['б'], { ...opties, taal: 'ja' });
+  assert.equal(bytes.length, 1);
+  assert.deepEqual(log, ['Yu Gothic']);
+});
+
+test('lookup: Zh interface asks the bundled SC before TC', async () => {
+  const { log, opties } = bronnen([]);
+  await laadRapportFontBytes(['б 前'], { ...opties, taal: 'zh-CN' });
+  assert.ok(log.indexOf('NotoSansSC-Regular.otf') < log.indexOf('NotoSansTC-Regular.ttf'));
+  const t = bronnen([]);
+  await laadRapportFontBytes(['б 前'], { ...t.opties, taal: 'zh-TW' });
+  assert.ok(t.log.indexOf('NotoSansTC-Regular.ttf') < t.log.indexOf('NotoSansSC-Regular.otf'));
+});
+
+test('the same font file is embedded once per report', async () => {
+  const fontNamen = async (fonts) => {
+    const bytes = await buildReportPdf({ rows: rowsMet('до', 'после', 'Лист'), labels: LABELS, meta: meta('старый.pdf', 'новый.pdf'), fontBytes: fonts });
+    const doc = await PDFDocument.load(bytes);
+    const out = [];
+    for (const [, o] of doc.context.enumerateIndirectObjects()) { const n = o.get?.(PDFName.of('FontName')); if (n) out.push(String(n)); }
+    return out;
+  };
+  assert.equal((await fontNamen([LIBERATION])).length, 1);
+  assert.equal((await fontNamen([LIBERATION, new Uint8Array(LIBERATION)])).length, 1, 'a second copy adds no second subset');
 });

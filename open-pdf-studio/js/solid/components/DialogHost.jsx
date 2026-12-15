@@ -63,6 +63,7 @@ const FeedbackDialog = lazy(() => import('./dialogs/FeedbackDialog.jsx'));
 const AboutDialog = lazy(() => import('./dialogs/AboutDialog.jsx'));
 const WhatsNewDialog = lazy(() => import('./dialogs/WhatsNewDialog.jsx'));
 const VirusScannerDialog = lazy(() => import('./dialogs/VirusScannerDialog.jsx'));
+const RenderHelpersDialog = lazy(() => import('./dialogs/RenderHelpersDialog.jsx'));
 const ShortcutsDialog = lazy(() => import('./dialogs/ShortcutsDialog.jsx'));
 const ExtensionsDialog = lazy(() => import('./dialogs/ExtensionsDialog.jsx'));
 const HandtekeningDetailDialog = lazy(() => import('./dialogs/HandtekeningDetailDialog.jsx'));
@@ -177,6 +178,7 @@ const DIALOG_MAP = {
   'whats-new': WhatsNewDialog,
   'account': AccountDialog,
   'virus-scanner-notice': VirusScannerDialog,
+  'render-helpers-notice': RenderHelpersDialog,
   'shortcuts': ShortcutsDialog,
   'extensions': ExtensionsDialog,
   'confirm': ConfirmDialog,

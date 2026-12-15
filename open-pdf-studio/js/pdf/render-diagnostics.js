@@ -10,6 +10,9 @@ const get = path => {
   }
   return documents.get(path);
 };
+// Wie wil weten dat een pagina niet getekend kon worden (RENDER_FAILED).
+const failListeners = new Set();
+export function onRenderFailed(fn) {failListeners.add(fn);return ()=>failListeners.delete(fn);}
 export function subscribeRenderDiagnostics(fn) {listeners.add(fn);return ()=>listeners.delete(fn);}
 export function beginRenderObservation(path,page,backend,quality='unknown') {
   if(!path || !Number.isInteger(page) || page<1) return null;
@@ -63,6 +66,7 @@ export async function observeNativeRender(cmd,args,run) {
     const code=resourceCode || (message.includes('PDF_OUTPUT_LIMIT')||message.includes('bitmap too large')?'PDF_OUTPUT_LIMIT':
       message.includes('PDF_INVALID_GEOMETRY')?'PDF_INVALID_GEOMETRY':message.includes('PDF_INVALID_RENDER_BUFFER')?'PDF_INVALID_RENDER_BUFFER':'RENDER_FAILED');
     reportRenderObservation(token,{code,status:'failed',severity:'warning'});
+    if(code==='RENDER_FAILED') for(const fn of failListeners){try{fn();}catch{}}
     throw error;
   }
 }
