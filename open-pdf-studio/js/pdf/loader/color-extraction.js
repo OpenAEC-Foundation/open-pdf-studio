@@ -1300,7 +1300,12 @@ const result = {};
               // dashed (older [8 4]).
               const d = [];
               for (let i = 0; i < dArr.size(); i++) d.push(pdfNum(dArr.get(i)));
-              colors.borderStyle = lijnstijlUitStreep(d);
+              // /W (line width) and the private /OPS_LineType key help to
+              // tell the extra line types apart (annotations/line-types.js).
+              const bsW = pdfNum(context.lookup(bsDict.get(PDFName.of('W'))) || bsDict.get(PDFName.of('W')));
+              const sleutelRaw = bsDict.get(PDFName.of('OPS_LineType'));
+              const sleutel = sleutelRaw ? String(context.lookup(sleutelRaw) || sleutelRaw).replace(/^\//, '') : null;
+              colors.borderStyle = lijnstijlUitStreep(d, bsW, sleutel);
             }
           }
         }

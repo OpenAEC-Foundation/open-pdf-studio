@@ -1,4 +1,5 @@
 import { drawDimensionLineEnding } from './decorations.js';
+import { isExtraLijntype, streepPatroon } from '../line-types.js';
 import { applyHatchFillPolygon } from './hatch-patterns.js';
 import { arcControlPoint } from '../arc-points.js';
 import { ringenRichten } from '../vlak-ringen.js';
@@ -138,6 +139,8 @@ export function drawMeasureAreaShape(ctx, points, color, lineWidth, fillColor, b
     ctx.setLineDash([4, 2]);
   } else if (borderStyle === 'dotted') {
     ctx.setLineDash([2, 2]);
+  } else if (isExtraLijntype(borderStyle)) {
+    ctx.setLineDash(streepPatroon(borderStyle));
   } else if (borderStyle) {
     // 'solid' or other explicit styles → solid line
     ctx.setLineDash([]);
@@ -284,6 +287,8 @@ export function drawMeasurePerimeterShape(ctx, points, color, borderStyle) {
     ctx.setLineDash([4, 2]);
   } else if (borderStyle === 'dotted') {
     ctx.setLineDash([2, 2]);
+  } else if (isExtraLijntype(borderStyle)) {
+    ctx.setLineDash(streepPatroon(borderStyle));
   } else if (borderStyle) {
     ctx.setLineDash([]);
   } else {

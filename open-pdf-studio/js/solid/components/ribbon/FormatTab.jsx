@@ -1,3 +1,4 @@
+import { LIJNTYPEN } from '../../../annotations/line-types.js';
 import { GEOMETRIC_LINE_STYLES, supportsGeometricLineStyle, canApplyLineStyle } from '../../../annotations/geometric-line-styles.js';
 import { For, Show, createSignal, onMount, onCleanup } from 'solid-js';
 import RibbonGroup from './RibbonGroup.jsx';
@@ -350,6 +351,7 @@ export default function FormatTab() {
                 <option value="solid">{tc('solid')}</option>
                 <option value="dashed">{tc('dashed')}</option>
                 <option value="dotted">{tc('dotted')}</option>
+                <For each={LIJNTYPEN.filter((lt) => lt.groep === 'extra')}>{(lt) => <option value={lt.id}>{tc(lt.i18n)}</option>}</For>
                 <Show when={geometricStylesAvailable()}><For each={GEOMETRIC_LINE_STYLES}>{style =>
                   <option value={style}>{tp(`linePatterns.${style}`)}</option>
                 }</For></Show>
