@@ -15,7 +15,7 @@ use windows_sys::Win32::Graphics::Gdi::{
 use windows_sys::Win32::Graphics::Printing::{
     AddFormW, AddPrinterW, ClosePrinter, DeleteFormW, DeletePrinter, DocumentPropertiesW, EnumPortsW, GetFormW, GetPrinterW,
     OpenPrinterW, SetPrinterW, XcvDataW, FORM_INFO_1W, PORT_INFO_1W, PRINTER_ALL_ACCESS, PRINTER_CONTROL_PURGE,
-    PRINTER_DEFAULTSW, PRINTER_INFO_2W, SERVER_ACCESS_ADMINISTER,
+    PRINTER_DEFAULTSW, PRINTER_INFO_2W, PRINTER_INFO_8W, SERVER_ACCESS_ADMINISTER,
 };
 use windows_sys::Win32::Storage::Xps::{DeviceCapabilitiesW, DC_MAXEXTENT, DC_PAPERSIZE};
 use winreg::enums::{HKEY_LOCAL_MACHINE, KEY_READ, KEY_SET_VALUE, KEY_WOW64_64KEY, KEY_WRITE};
@@ -208,15 +208,12 @@ impl Printserver for Spooler {
         if driver(nieuw.as_mut_ptr() as *mut DEVMODEW, nu.as_ptr() as *const DEVMODEW, DM_IN_BUFFER | DM_OUT_BUFFER) != IDOK {
             return Err(foutmelding("Merging the printer settings", laatste_fout()));
         }
-        let mut buffer = printer_info(&greep).map_err(|fout| foutmelding("Reading the printer settings", fout))?;
-        let info = buffer.as_mut_ptr() as *mut PRINTER_INFO_2W;
-        unsafe {
-            (*info).pDevMode = nieuw.as_mut_ptr() as *mut DEVMODEW;
-            // De beveiliging blijft zoals hij is.
-            (*info).pSecurityDescriptor = null_mut::<c_void>();
-            if SetPrinterW(greep.0, 2, info as *const u8, 0) == 0 {
-                return Err(foutmelding("Writing the printer settings", laatste_fout()));
-            }
+        // Niveau 8 is de standaard van de printer voor iedereen op deze
+        // computer. Via niveau 2 komt de wijziging alleen bij de gebruiker die
+        // installeert (niveau 9) en houden de anderen het oude papier.
+        let info = PRINTER_INFO_8W { pDevMode: nieuw.as_mut_ptr() as *mut DEVMODEW };
+        if unsafe { SetPrinterW(greep.0, 8, &info as *const PRINTER_INFO_8W as *const u8, 0) } == 0 {
+            return Err(foutmelding("Writing the printer settings", laatste_fout()));
         }
         Ok(())
     }
