@@ -122,7 +122,7 @@ test('/A of the measure dictionary: the factor from the length unit to the displ
 
 test('an area in acres on a sheet in feet survives save and reopen', async () => {
   const bron = await leegBlad();
-  const doc = openen([meetvlak({ measureAreaUnit: 'ac' })]);
+  const doc = openen([meetvlak({ measureAreaUnit: 'ac', measurePrecision: 3 })]);
   const ann = doc.annotations[0];
   meas.herberekenVlakMaat(ann);
   assert.equal(ann.measureText, `${(FT2 / 43_560).toFixed(3)} ac`);
@@ -151,7 +151,7 @@ test('an area in acres on a sheet in feet survives save and reopen', async () =>
 test('an area with its own scale in metres, shown in hectares, survives save and reopen', async () => {
   const bron = await leegBlad();
   // Eigen schaal: 0,5 m per punt; 200 × 200 punt = 100 × 100 m = 1 ha.
-  const doc = openen([meetvlak({ measureScale: 0.5, measureUnit: 'm²', measureAreaUnit: 'ha' })]);
+  const doc = openen([meetvlak({ measureScale: 0.5, measureUnit: 'm²', measureAreaUnit: 'ha', measurePrecision: 3 })]);
   const ann = doc.annotations[0];
   meas.herberekenVlakMaat(ann);
   assert.equal(ann.measureText, '1.000 ha');
@@ -187,7 +187,7 @@ test('an area without its own unit is saved as before', async () => {
 
 test('a file from another program with /A in acres opens in acres', async () => {
   const bron = await leegBlad();
-  const doc = openen([meetvlak({ measureAreaUnit: 'ac' })]);
+  const doc = openen([meetvlak({ measureAreaUnit: 'ac', measurePrecision: 3 })]);
   meas.herberekenVlakMaat(doc.annotations[0]);
   const f = await bestand(await opslaan(bron, doc));
   // Zonder de eigen sleutels van de app blijft alleen het standaard /Measure over.
@@ -200,3 +200,32 @@ test('a file from another program with /A in acres opens in acres', async () => 
   meas.herberekenVlakMaat(terug);
   assert.equal(terug.measureText, '1.771 ac');
 });
+
+
+// #1443: geërfde schaal mag de opgeslagen precisie niet laten verdwijnen.
+for (const ownScale of [false, true]) {
+  for (const precision of [0, 3, 8]) {
+    test(`area precision ${precision} survives save/reopen, own scale=${ownScale}`, async () => {
+      const bron = await leegBlad();
+      const doc = openen([meetvlak({
+        measurePrecision: precision,
+        ...(ownScale ? { measureScale: 0.5, measureUnit: 'm²' } : {}),
+      })]);
+      const ann = doc.annotations[0];
+      meas.herberekenVlakMaat(ann);
+      const expected = ann.measureText;
+      const f = await bestand(await opslaan(bron, doc));
+      // Ook zonder /Contents moet de lader dezelfde precisie toepassen.
+      for (const withoutContents of [false, true]) {
+        if (withoutContents) f.dict.delete(PDFName.of('Contents'));
+        const [back] = await laad(await f.doc.save());
+        assert.equal(back.measurePrecision, precision);
+        assert.equal(back.measureText, expected);
+        assert.equal(Number(back.measureScale) > 0, ownScale, 'schaal blijft geërfd of eigen');
+        openen([back]);
+        meas.herberekenVlakMaat(back);
+        assert.equal(back.measureText, expected, 'herberekenen bewaart de labelopmaak');
+      }
+    });
+  }
+}
