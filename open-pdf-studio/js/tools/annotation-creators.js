@@ -768,12 +768,12 @@ export function createMeasureAreaAnnotation(points, holes) {
   // waarde en eenheid zelf blijven in het kwadraat van de schaal-eenheid.
   const weergave = oppervlakteEenheid(mPrefs.measureAreaDisplayUnit);
   if (weergave) annProps.measureAreaUnit = weergave;
-  annProps.measureText = vlakTekst(annProps, area);
-  annProps.measureValue = area.value;
-  annProps.measureUnit = area.unit;
   if (mPrefs.measureAreaDimPrecision != null) {
     annProps.measurePrecision = mPrefs.measureAreaDimPrecision;
   }
+  annProps.measureText = vlakTekst(annProps, area);
+  annProps.measureValue = area.value;
+  annProps.measureUnit = area.unit;
   applyDynamicScaling(annProps, currentPage, points[0]?.x || 0, points[0]?.y || 0);
   return createAnnotation(metLabelVooraf(annProps));
 }

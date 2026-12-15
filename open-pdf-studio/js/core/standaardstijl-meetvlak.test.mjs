@@ -109,7 +109,7 @@ test('de eigen schaal van een vlak lekt niet via de standaardstijl naar een ande
   const ander = meetvlak();
   applyDefaultStyle(ander);
   assert.ok(!(Number(ander.measureScale) > 0), `geen eigen schaal (${ander.measureScale})`);
-  assert.equal(versleepNul(ander), '6.22 m²', 'de schaal van het document');
+  assert.equal(versleepNul(ander), '6.223 m²', 'de documentschaal met de drie decimalen van de stijl');
   state.preferences.measureAreaDimPrecision = 2;
 });
 
