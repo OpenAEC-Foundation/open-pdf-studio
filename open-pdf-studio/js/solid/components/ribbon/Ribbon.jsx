@@ -232,6 +232,20 @@ export default function Ribbon() {
 
   return (
     <>
+      <Show when={menu()}>
+        <div class="tp-ctx-menu ribbon-stand-menu" role="menu"
+          style={{ left: `${menu().x}px`, top: `${menu().y}px` }}
+          onContextMenu={(e) => e.preventDefault()}>
+          <For each={STANDEN}>{([stand, sleutel]) => (
+            <div class="tp-ctx-menu-item" role="menuitemradio" data-stand={stand}
+              aria-checked={lintStand(state.preferences) === stand ? 'true' : 'false'}
+              onClick={() => { zetStand(wijzigingVoorStand(stand)); setMenu(null); }}>
+              <span class="tp-ctx-check">{lintStand(state.preferences) === stand ? '\u2713' : ''}</span>
+              <span>{t(sleutel)}</span>
+            </div>
+          )}</For>
+        </div>
+      </Show>
       <div class="ribbon-tabs" role="tablist" ref={tablistEl}
         onKeyDown={opToets} onFocusIn={opFocusIn} onFocusOut={opFocusUit}>
         <RibbonTab label={t('tabs.file')} isFileTab={true} id="file-tab"
@@ -299,21 +313,6 @@ export default function Ribbon() {
           omhulling: bestaande extensies verbergen de ingebouwde inhoud met
           een kindselector (`.x > .ribbon-content`). Elke tabknop wijst met
           aria-controls naar de inhoud van zijn eigen tabblad (#tab-<id>). */}
-      <Show when={menu()}>
-        <div class="tp-ctx-menu ribbon-stand-menu" role="menu"
-          style={{ left: `${menu().x}px`, top: `${menu().y}px` }}
-          onContextMenu={(e) => e.preventDefault()}>
-          <For each={STANDEN}>{([stand, sleutel]) => (
-            <div class="tp-ctx-menu-item" role="menuitemradio" data-stand={stand}
-              aria-checked={lintStand(state.preferences) === stand ? 'true' : 'false'}
-              onClick={() => { zetStand(wijzigingVoorStand(stand)); setMenu(null); }}>
-              <span class="tp-ctx-check">{lintStand(state.preferences) === stand ? '\u2713' : ''}</span>
-              <span>{t(sleutel)}</span>
-            </div>
-          )}</For>
-        </div>
-      </Show>
-
       <Show when={inhoudZichtbaar()}>
         <Switch>
           <Match when={activeTab() === 'drawing'}><DrawingTab /></Match>

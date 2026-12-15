@@ -145,8 +145,9 @@ export default function AdaptiveGroups(props) {
       cutoff = nodes.length; // everything fits
     } else {
       // The "More" button grows with the interface size (#883).
-      const reserve = containerRef.closest('.ribbon-eenregel') ? OVERFLOW_RESERVE_EENREGEL_PX : OVERFLOW_RESERVE_PX;
-      const budget = Math.max(0, containerW - reserve * uiSchaalFactor());
+      const reserve = containerRef.closest('.ribbon-eenregel')
+        ? OVERFLOW_RESERVE_EENREGEL_PX * uiSchaalFactor() : OVERFLOW_RESERVE_PX * uiSchaalFactor();
+      const budget = Math.max(0, containerW - reserve);
       let used = 0;
       cutoff = nodes.length;
       for (let i = 0; i < nodes.length; i++) {
