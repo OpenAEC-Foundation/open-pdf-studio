@@ -67,6 +67,8 @@ export interface Preferences {
   defaultLineWidth: number;
   defaultFontSize: number;
   highlightOpacity: number;
+  // Eenmalige overgang: de dekking van de markering werkt nu echt (standaard 30).
+  highlightOpacityLive?: boolean;
   highlightBlendMode: string;
 
   // TextBox defaults

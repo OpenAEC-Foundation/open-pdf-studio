@@ -235,7 +235,11 @@ export function applyDefaultStyle(annotation) {
   if (m.stroke && prefs[p + m.stroke]) {
     annotation.strokeColor = randkleurenUitVoorkeur(prefs, p, annotation.type, annotation.color).strokeColor;
   }
-  if (m.color && prefs[p + m.color]) annotation.color = prefs[p + m.color];
+  if (m.color && prefs[p + m.color]) {
+    annotation.color = prefs[p + m.color];
+    // Een notitie of markering tekent met fillColor (#1469).
+    if ('fillColor' in annotation) annotation.fillColor = prefs[p + m.color];
+  }
   if (m.fill) {
     if (prefs[p + m.fillNone]) {
       annotation.fillColor = null;
@@ -257,6 +261,7 @@ export function applyDefaultStyle(annotation) {
   // Teken- en alineastijl van tekstvak en callout (#1150).
   pasTekststijlToe(annotation, prefs);
   if (m.icon && prefs[p + m.icon]) annotation.icon = prefs[p + m.icon];
+  if (m.size && prefs[p + m.size] > 0) annotation.width = annotation.height = prefs[p + m.size];
   if (m.overlayColor && prefs[p + m.overlayColor]) annotation.overlayColor = prefs[p + m.overlayColor];
 
   // Hatch properties

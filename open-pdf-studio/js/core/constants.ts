@@ -153,7 +153,10 @@ export const DEFAULT_PREFERENCES: Preferences = {
   defaultAnnotationColor: '#FF0000',
   defaultLineWidth: 2,
   defaultFontSize: 16,
-  highlightOpacity: 50,
+  // Dekking van een nieuwe vlakmarkering in procenten; eerder stond hier 50 maar
+  // las het tekengereedschap hem niet (de markering was altijd 30).
+  highlightOpacity: 30,
+  highlightOpacityLive: true,
   highlightBlendMode: 'multiply',
 
   // TextBox defaults — witte achtergrond, zodat een tekstvak op een drukke

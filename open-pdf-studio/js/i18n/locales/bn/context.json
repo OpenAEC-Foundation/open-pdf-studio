@@ -53,7 +53,8 @@
     "dimChainRemove": "চেইন থেকে এক্সটেনশন লাইন সরান",
     "selectRoom": "কক্ষ নির্বাচন করুন",
     "checkScale": "এই রেখা দিয়ে স্কেল যাচাই করুন...",
-    "saveToToolSet": "টুল সেটে সংরক্ষণ করুন"
+    "saveToToolSet": "টুল সেটে সংরক্ষণ করুন",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "{{count}} টীকা অনুলিপি করুন",

@@ -53,7 +53,8 @@
     "dimChainRemove": "Maßhilfslinie aus der Kette entfernen",
     "selectRoom": "Raum auswählen",
     "checkScale": "Maßstab mit dieser Linie prüfen...",
-    "saveToToolSet": "In Werkzeugsatz speichern"
+    "saveToToolSet": "In Werkzeugsatz speichern",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "{{count}} Anmerkungen kopieren",

@@ -53,7 +53,8 @@
     "dimChainRemove": "Αφαίρεση βοηθητικής γραμμής από την αλυσίδα",
     "selectRoom": "Επιλογή χώρου",
     "checkScale": "Έλεγχος κλίμακας με αυτή τη γραμμή...",
-    "saveToToolSet": "Αποθήκευση σε σύνολο εργαλείων"
+    "saveToToolSet": "Αποθήκευση σε σύνολο εργαλείων",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Αντιγραφή {{count}} σχολιασμών",

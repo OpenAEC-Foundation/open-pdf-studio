@@ -53,7 +53,8 @@
     "dimChainRemove": "حذف خط رابط از زنجیره",
     "selectRoom": "انتخاب اتاق",
     "checkScale": "بررسی مقیاس با این خط...",
-    "saveToToolSet": "ذخیره در مجموعه ابزار"
+    "saveToToolSet": "ذخیره در مجموعه ابزار",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "کپی {{count}} حاشیه‌نویسی",

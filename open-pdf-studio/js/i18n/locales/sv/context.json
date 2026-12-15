@@ -53,7 +53,8 @@
     "dimChainRemove": "Ta bort hjälplinje från kedjan",
     "selectRoom": "Välj rum",
     "checkScale": "Kontrollera skala med denna linje...",
-    "saveToToolSet": "Spara i verktygsuppsättning"
+    "saveToToolSet": "Spara i verktygsuppsättning",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Kopiera {{count}} anteckningar",

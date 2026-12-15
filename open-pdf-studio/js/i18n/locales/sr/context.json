@@ -53,7 +53,8 @@
     "dimChainRemove": "Уклони помоћну линију из ланца",
     "selectRoom": "Изабери просторију",
     "checkScale": "Провери размеру овом линијом...",
-    "saveToToolSet": "Сачувај у скуп алата"
+    "saveToToolSet": "Сачувај у скуп алата",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Копирај {{count}} анотација",

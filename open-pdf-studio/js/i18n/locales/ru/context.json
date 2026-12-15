@@ -53,7 +53,8 @@
     "dimChainRemove": "Удалить выносную линию из цепи",
     "selectRoom": "Выбрать помещение",
     "checkScale": "Проверить масштаб по этой линии...",
-    "saveToToolSet": "Сохранить в набор инструментов"
+    "saveToToolSet": "Сохранить в набор инструментов",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Копировать {{count}} аннотаций",

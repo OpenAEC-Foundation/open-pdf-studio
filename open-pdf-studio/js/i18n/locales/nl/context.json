@@ -63,7 +63,8 @@
     "applyToPages": "Toepassen op pagina's...",
     "editViewportScale": "Viewport-schaal bewerken",
     "checkScale": "Schaal controleren met deze lijn...",
-    "saveToToolSet": "Opslaan in werkkist"
+    "saveToToolSet": "Opslaan in werkkist",
+    "saveToToolSetUnavailable": "Dit objecttype kan nog niet in een werkkist worden bewaard"
   },
   "multiSelect": {
     "copyAnnotations": "{{count}} annotaties kopiëren",

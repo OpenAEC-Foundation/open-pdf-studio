@@ -53,7 +53,8 @@
     "dimChainRemove": "چین سے ایکسٹینشن لائن ہٹائیں",
     "selectRoom": "کمرہ منتخب کریں",
     "checkScale": "اس لکیر سے پیمانہ جانچیں...",
-    "saveToToolSet": "ٹول سیٹ میں محفوظ کریں"
+    "saveToToolSet": "ٹول سیٹ میں محفوظ کریں",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "{{count}} تشریحات نقل کریں",
