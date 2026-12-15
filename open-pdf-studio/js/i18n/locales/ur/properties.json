@@ -481,6 +481,8 @@
     "showUnit": "اکائی دکھائیں",
     "showLabel": "لیبل دکھائیں",
     "showEdgeLengths": "اضلاع کی لمبائی دکھائیں",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "ڈائمینشن لائن کا اضافی حصہ (mm)",
     "extGap": "ایکسٹینشن لائن کا فاصلہ (mm)",
     "extOvershoot": "ایکسٹینشن لائن کا اضافی حصہ (mm)",

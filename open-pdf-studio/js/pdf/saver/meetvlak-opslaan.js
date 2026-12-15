@@ -16,14 +16,36 @@
 import { vlakRect } from './utils.js';
 import { vlakZijden, zijdeLabel, zijdeLabelKader } from '../../annotations/vlak-zijden.js';
 
+// Het vak van het label zoals de appearance het tekent (labelOps in
+// appearance-vectors.js: 11 pt, 0,5 em per teken, 2 pt witruimte), zodat een
+// lang label ("12.00 m² · P 14.00 m") op een smal vlak niet wordt afgeknipt
+// (#1464). Alleen aangeroepen als het label de omtrek toont.
+function labelVak(rect, ann, X, Y, tekst) {
+  const pts = ann.points || [];
+  if (pts.length === 0) return;
+  let cx = 0, cy = 0;
+  for (const p of pts) { cx += p.x; cy += p.y; }
+  const px = X(ann.labelX != null ? ann.labelX : cx / pts.length);
+  const py = Y(ann.labelY != null ? ann.labelY : cy / pts.length);
+  const fs = 11;
+  const halfB = (tekst.length * fs * 0.5) / 2 + 2 + 1;
+  const halfH = fs / 2 + 2 + 1;
+  rect[0] = Math.min(rect[0], px - halfB);
+  rect[1] = Math.min(rect[1], py - halfH);
+  rect[2] = Math.max(rect[2], px + halfB);
+  rect[3] = Math.max(rect[3], py + halfH);
+}
+
 /**
  * De /Rect van een meetvlak: de omhullende van alle ringen (vlakRect) en,
  * met zijdematen, ook het vak van elke maat. `zijdeTeksten` is een lijst
  * { index, tekst } (measurement.js, vlakZijdeTeksten); `draaiing` de
- * paginarotatie in radialen, zoals de appearance hem gebruikt.
+ * paginarotatie in radialen, zoals de appearance hem gebruikt. `labelTekst`
+ * (alleen met omtrek in het label) maakt de /Rect ook het label omvattend.
  */
-export function meetvlakRect(ann, X, Y, zijdeTeksten, draaiing = 0) {
+export function meetvlakRect(ann, X, Y, zijdeTeksten, draaiing = 0, labelTekst) {
   const rect = vlakRect(ann, X, Y, 2);
+  if (labelTekst) labelVak(rect, ann, X, Y, labelTekst);
   if (!Array.isArray(zijdeTeksten) || zijdeTeksten.length === 0) return rect;
   const tekstVan = new Map(zijdeTeksten.map((z) => [z.index, z.tekst]));
   const marge = 1;

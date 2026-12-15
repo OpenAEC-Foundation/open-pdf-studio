@@ -197,6 +197,8 @@
     "showUnit": "Show unit",
     "showLabel": "Show label",
     "showEdgeLengths": "Show edge lengths",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Dimension line overshoot (mm)",
     "extGap": "Extension line gap (mm)",
     "extOvershoot": "Extension line overshoot (mm)",

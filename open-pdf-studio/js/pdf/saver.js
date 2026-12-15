@@ -44,6 +44,7 @@ import { maatlijnAnnotatie, kopVullingSleutels } from './saver/maatlijn-opslaan.
 import { meetvlakRect } from './saver/meetvlak-opslaan.js';
 import { writeDimensionMeasure } from './saver/dimension-measure.js';
 import { vlakZijdeTeksten } from '../annotations/measurement.js';
+import { vlakLabelTekst, toontOmtrek } from '../annotations/vlak-label.js';
 import { verzamelSchaalBronnen } from '../annotations/schaal-op-punt.js';
 import { attachVectorAP } from './saver/vector-ap.js';
 import { isGladdeInkt, inktAppearanceInhoud } from '../annotations/pressure-ink.js';
@@ -2994,6 +2995,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               ? vlakZijdeTeksten(annRaw).map(z => ({ index: z.index, tekst: z.tekst }))
               : null;
             const maDraaiing = ((pageRot || 0) * Math.PI) / 180;
+            // Omtrek in het label (#1464): alleen de appearance en de /Rect
+            // dragen de langere tekst; /Contents blijft de oppervlakte alleen.
+            const maOmtrek = toontOmtrek(annRaw) && ann.measureShowLabel !== false;
+            const maLabel = maOmtrek ? vlakLabelTekst(annRaw) : ann.measureText;
 
             const maDict = {
               Type: 'Annot',
@@ -3001,7 +3006,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // Over alle ringen, dus ook over een tweede deel naast de
               // buitenring: buiten de /Rect knipt een andere lezer het weg (#457).
               // Met zijdematen ook over hun tekst.
-              Rect: meetvlakRect(ann, convertX, convertY, maZijden, maDraaiing),
+              Rect: meetvlakRect(ann, convertX, convertY, maZijden, maDraaiing, maOmtrek ? maLabel : undefined),
               Vertices: maVertices,
               C: hexToColorArray(ann.strokeColor || '#ff0000'),
               CA: opacity,
@@ -3052,7 +3057,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               lineWidth: borderWidth, borderStyle: ann.borderStyle,
               hatchPattern: ann.hatchPattern, hatchColorHex: ann.hatchColor,
               hatchScale: ann.hatchScale, hatchAngle: (ann.hatchAngle || 0) - pageRot,
-              text: ann.measureShowLabel === false ? '' : ann.measureText,
+              text: ann.measureShowLabel === false ? '' : maLabel,
               labelX: ann.labelX, labelY: ann.labelY,
               zijdeTeksten: maZijden, draaiing: maDraaiing,
               // Eigen vul-alfa (bv. een extern meetvlak op 30%) ook in de

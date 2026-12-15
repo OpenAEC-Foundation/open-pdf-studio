@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Dokładność",
     "showEdgeLengths": "Pokaż długości boków",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Zakończenia linii (odległość / obwód)",
     "start": "Początek",
     "end": "Koniec",

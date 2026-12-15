@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Usahihi",
     "showEdgeLengths": "Onyesha urefu wa pande",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Ncha za Mstari (Umbali / Mzunguko)",
     "start": "Mwanzo",
     "end": "Mwisho",

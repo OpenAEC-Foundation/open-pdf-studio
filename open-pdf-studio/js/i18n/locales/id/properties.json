@@ -481,6 +481,8 @@
     "showUnit": "Tampilkan satuan",
     "showLabel": "Tampilkan label",
     "showEdgeLengths": "Tampilkan panjang sisi",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Kelebihan garis dimensi (mm)",
     "extGap": "Celah garis bantu (mm)",
     "extOvershoot": "Kelebihan garis bantu (mm)",

@@ -481,6 +481,8 @@
     "showUnit": "Birimi göster",
     "showLabel": "Etiketi göster",
     "showEdgeLengths": "Kenar uzunluklarını göster",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Ölçü çizgisi taşması (mm)",
     "extGap": "Uzatma çizgisi boşluğu (mm)",
     "extOvershoot": "Uzatma çizgisi taşması (mm)",

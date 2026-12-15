@@ -291,7 +291,7 @@ function lengteEenheidVan(eenheid) {
 // schaalgebied, PDF-viewport of documentschaal, /UserUnit inbegrepen. Lukt
 // dat niet, dan de schaal die de store meegaf; zonder schaal blijft de cel
 // leeg in plaats van een getal in pagina-eenheden te tonen.
-function omtrekMeting(el) {
+export function omtrekMeting(el) {
   const px = pixelOmtrek(el);
   if (px == null) return null;
   if (el.type === 'measureArea') {

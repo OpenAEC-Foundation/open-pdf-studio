@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Pontosság",
     "showEdgeLengths": "Oldalhosszak megjelenítése",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Vonalvégek (távolság / kerület)",
     "start": "Kezdet",
     "end": "Vég",

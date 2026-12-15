@@ -488,6 +488,8 @@
     "showUnit": "Mostrar unidad",
     "showLabel": "Mostrar etiqueta",
     "showEdgeLengths": "Mostrar longitudes de los lados",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Prolongación de la línea de cota (mm)",
     "extGap": "Separación de la línea de referencia (mm)",
     "extOvershoot": "Prolongación de la línea de referencia (mm)",

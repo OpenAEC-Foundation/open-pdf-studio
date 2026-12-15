@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Précision",
     "showEdgeLengths": "Afficher la longueur des côtés",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Extrémités de ligne (distance / périmètre)",
     "start": "Début",
     "end": "Fin",

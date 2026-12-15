@@ -481,6 +481,8 @@
     "showUnit": "Показувати одиницю",
     "showLabel": "Показувати підпис",
     "showEdgeLengths": "Показувати довжини сторін",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Виступ розмірної лінії (mm)",
     "extGap": "Відступ виносної лінії (mm)",
     "extOvershoot": "Виступ виносної лінії (mm)",

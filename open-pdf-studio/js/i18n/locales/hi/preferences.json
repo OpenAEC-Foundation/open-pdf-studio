@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "परिशुद्धता",
     "showEdgeLengths": "भुजाओं की लंबाई दिखाएँ",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "रेखा सिरे (दूरी / परिधि)",
     "start": "आरंभ",
     "end": "अंत",

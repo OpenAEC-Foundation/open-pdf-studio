@@ -481,6 +481,8 @@
     "showUnit": "Εμφάνιση μονάδας",
     "showLabel": "Εμφάνιση ετικέτας",
     "showEdgeLengths": "Εμφάνιση μηκών πλευρών",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Προεξοχή γραμμής διάστασης (mm)",
     "extGap": "Κενό βοηθητικής γραμμής (mm)",
     "extOvershoot": "Προεξοχή βοηθητικής γραμμής (mm)",

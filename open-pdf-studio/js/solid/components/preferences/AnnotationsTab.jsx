@@ -714,6 +714,13 @@ export default function AnnotationsTab(props) {
                   <span>{t('measurement.showEdgeLengths')}</span>
                 </label>
               </div>
+              {/* Omtrek achter de oppervlakte in het label (#1464): standaard voor nieuwe meetvlakken, aan. */}
+              <div class="pref-row pref-checkbox-row">
+                <label class="pref-checkbox-label">
+                  <input type="checkbox" checked={p.measureAreaShowPerimeter[0]()} onChange={e => p.measureAreaShowPerimeter[1](e.target.checked)} />
+                  <span>{t('measurement.showPerimeter')}</span>
+                </label>
+              </div>
             </fieldset>
 
             <fieldset class="pref-fieldset">

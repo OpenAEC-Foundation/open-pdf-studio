@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Tarkkuus",
     "showEdgeLengths": "Näytä sivujen pituudet",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Viivan päät (etäisyys / piiri)",
     "start": "Alku",
     "end": "Loppu",

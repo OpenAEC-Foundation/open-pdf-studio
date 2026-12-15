@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "ความแม่นยำ",
     "showEdgeLengths": "แสดงความยาวด้าน",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "ปลายเส้น (ระยะทาง / เส้นรอบรูป)",
     "start": "ต้น",
     "end": "ปลาย",

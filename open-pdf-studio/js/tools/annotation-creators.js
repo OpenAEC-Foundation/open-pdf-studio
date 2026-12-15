@@ -760,6 +760,9 @@ export function createMeasureAreaAnnotation(points, holes) {
   }
   // Zijdematen (#536): alleen als de gebruiker ze als standaard aanzette.
   if (mPrefs.measureAreaShowEdgeLengths === true) annProps.measureShowEdgeLengths = true;
+  // Omtrek in het label (#1464): voor NIEUWE vlakken beslist de voorkeur (standaard aan);
+  // bestaande vlakken en bestanden zonder de sleutel tonen de oppervlakte alleen.
+  if (mPrefs.measureAreaShowPerimeter !== false) annProps.measureShowPerimeter = true;
   // Always use calculateArea (which resolves scale from scaleBar / document / prefs)
   // followed by formatMeasurement (which auto-converts mm² → m²).
   const currentPage = getActiveDocument()?.currentPage || 1;

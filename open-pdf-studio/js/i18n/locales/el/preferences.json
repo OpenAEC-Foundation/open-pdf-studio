@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Ακρίβεια",
     "showEdgeLengths": "Εμφάνιση μηκών πλευρών",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Άκρα γραμμής (απόσταση / περίμετρος)",
     "start": "Αρχή",
     "end": "Τέλος",

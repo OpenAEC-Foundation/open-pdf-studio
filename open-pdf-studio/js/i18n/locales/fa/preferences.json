@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "دقت",
     "showEdgeLengths": "نمایش طول اضلاع",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "انتهای خطوط (فاصله / محیط)",
     "start": "شروع",
     "end": "پایان",

@@ -368,6 +368,7 @@
     "areaUnitAuto": "Según la escala",
     "precision": "Precisión",
     "showEdgeLengths": "Mostrar longitudes de los lados",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Extremos de línea (distancia / perímetro)",
     "start": "Inicio",
     "end": "Final",

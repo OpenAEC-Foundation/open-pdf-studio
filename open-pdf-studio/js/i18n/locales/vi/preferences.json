@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Độ chính xác",
     "showEdgeLengths": "Hiển thị chiều dài các cạnh",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Đầu đường (Khoảng cách / Chu vi)",
     "start": "Đầu",
     "end": "Cuối",

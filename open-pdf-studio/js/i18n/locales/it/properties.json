@@ -481,6 +481,8 @@
     "showUnit": "Mostra unità",
     "showLabel": "Mostra etichetta",
     "showEdgeLengths": "Mostra le lunghezze dei lati",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Prolungamento linea di quota (mm)",
     "extGap": "Distacco linea di estensione (mm)",
     "extOvershoot": "Prolungamento linea di estensione (mm)",

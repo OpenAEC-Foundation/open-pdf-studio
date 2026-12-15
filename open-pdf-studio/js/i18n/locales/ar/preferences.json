@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "الدقة",
     "showEdgeLengths": "إظهار أطوال الأضلاع",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "نهايات الخطوط (المسافة / المحيط)",
     "start": "البداية",
     "end": "النهاية",

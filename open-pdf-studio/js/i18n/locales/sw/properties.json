@@ -481,6 +481,8 @@
     "showUnit": "Onyesha kizio",
     "showLabel": "Onyesha lebo",
     "showEdgeLengths": "Onyesha urefu wa pande",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Mzidisho wa mstari wa kipimo (mm)",
     "extGap": "Pengo la mstari wa nyongeza (mm)",
     "extOvershoot": "Mzidisho wa mstari wa nyongeza (mm)",

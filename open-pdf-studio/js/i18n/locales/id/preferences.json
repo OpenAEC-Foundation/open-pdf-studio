@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Presisi",
     "showEdgeLengths": "Tampilkan panjang sisi",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Ujung Garis (Jarak / Keliling)",
     "start": "Awal",
     "end": "Akhir",

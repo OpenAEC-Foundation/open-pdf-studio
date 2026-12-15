@@ -481,6 +481,8 @@
     "showUnit": "Afișare unitate",
     "showLabel": "Afișare etichetă",
     "showEdgeLengths": "Afișează lungimile laturilor",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Depășire linie de cotă (mm)",
     "extGap": "Distanță linie ajutătoare (mm)",
     "extOvershoot": "Depășire linie ajutătoare (mm)",

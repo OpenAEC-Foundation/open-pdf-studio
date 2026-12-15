@@ -478,6 +478,8 @@
     "showUnit": "Eenheid tonen",
     "showLabel": "Label tonen",
     "showEdgeLengths": "Zijdelengtes tonen",
+    "showPerimeter": "Omtrek tonen in label",
+    "perimeter": "Omtrek",
     "lineOvershoot": "Uitloop maatlijn (mm)",
     "extGap": "Hulplijn: vrije afstand (mm)",
     "extOvershoot": "Hulplijn: doorloop (mm)",

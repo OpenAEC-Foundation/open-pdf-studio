@@ -55,6 +55,7 @@ import { recalculateAllMeasurements, calculateArea, calculatePerimeter, calculat
 import { geldigeFractie, maatEenheid } from '../../core/maat-opmaak.js';
 import { lengteEenheid, schaalInEenheid } from '../../annotations/vlak-zijden.js';
 import { oppervlakteEenheid } from '../../annotations/oppervlakte-eenheid.js';
+import { vlakOmtrekTekst } from '../../annotations/vlak-label.js';
 import { parseDepth } from '../../annotations/measure-depth.js';
 import {
   isRuimteVlak, isRuimteTag, ruimteVanTag, tagWeergaveParams, tagWijziging,
@@ -202,6 +203,8 @@ const [annotProps, setAnnotProps] = createStore({
   dimShowUnit: true,
   measureShowLabel: true,
   measureShowEdgeLengths: false,
+  measureShowPerimeter: false,
+  measurePerimeterText: '',
   measureAreaUnit: '',
   isRuimte: false,
   opsRuimteNummer: '',
@@ -596,6 +599,8 @@ export function storeShowProperties(annotation) {
     measureShowLabel: annotation.measureShowLabel !== false,
     // Zijdematen van een meetvlak: standaard uit (#536).
     measureShowEdgeLengths: annotation.measureShowEdgeLengths === true,
+    measureShowPerimeter: annotation.measureShowPerimeter === true,
+    measurePerimeterText: vlakOmtrekTekst(annotation) || '',
     // Weergave-eenheid van de oppervlakte (#1129); leeg volgt de schaal.
     measureAreaUnit: annotation.measureAreaUnit || '',
     // Uitloop en hulplijnen in mm op papier; leeg = automatisch (oude beeld).

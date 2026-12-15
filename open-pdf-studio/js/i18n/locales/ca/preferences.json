@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Precisió",
     "showEdgeLengths": "Mostra les longituds dels costats",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Extrems de línia (distància / perímetre)",
     "start": "Inici",
     "end": "Final",

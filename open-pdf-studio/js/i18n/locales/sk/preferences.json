@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Presnosť",
     "showEdgeLengths": "Zobraziť dĺžky strán",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Zakončenia čiar (vzdialenosť / obvod)",
     "start": "Začiatok",
     "end": "Koniec",

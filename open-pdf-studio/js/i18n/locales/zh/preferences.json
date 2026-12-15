@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "精度",
     "showEdgeLengths": "显示边长",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "线端（距离/周长）",
     "start": "起点",
     "end": "终点",
