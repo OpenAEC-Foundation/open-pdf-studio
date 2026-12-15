@@ -1068,3 +1068,4 @@ js/pdf/gedraaide-vorm-bijwerken-rondgang.test.mjs
 js/ui/panels/bookmark-theme-contrast.test.mjs
 
 js/solid/data/fit-view-icons.test.mjs
+js/annotations/clipboard-stacking-order.test.mjs
