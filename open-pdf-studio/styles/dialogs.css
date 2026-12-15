@@ -4218,7 +4218,7 @@
   padding: 0;
 }
 .render-helpers-path {
-  font-family: Consolas, 'Courier New', monospace;
+  font-family: var(--ui-font-mono);
   word-break: break-all;
   user-select: text;
 }

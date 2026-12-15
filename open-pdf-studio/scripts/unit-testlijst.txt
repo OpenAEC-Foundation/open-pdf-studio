@@ -1069,3 +1069,6 @@ js/ui/panels/bookmark-theme-contrast.test.mjs
 
 js/solid/data/fit-view-icons.test.mjs
 js/annotations/clipboard-stacking-order.test.mjs
+js/help/render-helpers-melding.test.mjs
+js/core/sessie-bewaren.test.mjs
+js/core/bestand-bestaat.test.mjs

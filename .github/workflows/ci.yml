@@ -314,6 +314,14 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-form-number-format-browser.mjs
 
+      - name: Test the fit mode per tab (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-fit-mode-per-tab-browser.mjs
+
+      - name: Test the notice for missing page files (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-render-helpers-notice-browser.mjs
+
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bidi-currency-browser.mjs
@@ -419,6 +427,11 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         working-directory: .
         run: cargo test --locked --manifest-path open-pdf-studio/scripts/updater-native-tests/Cargo.toml
+
+      - name: Test the check for missing page files
+        if: matrix.platform == 'ubuntu-22.04'
+        working-directory: .
+        run: cargo test --locked --manifest-path open-pdf-studio/scripts/render-helpers-native-tests/Cargo.toml
 
       - name: Test Windows duplex buffer handling (no print jobs)
         if: matrix.platform == 'windows-latest'

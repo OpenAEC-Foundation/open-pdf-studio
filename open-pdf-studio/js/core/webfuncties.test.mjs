@@ -133,6 +133,9 @@ const DIENSTEN = {
   'js/help/release-notes.js': 'js/help/release-notes.js',
   'js/help/previous-version.js': null, // knop ribbon-previous-version
   'js/core/draagbaar.js': null, // releasepagina via openExtern, knop ribbon-check-updates (#881)
+  // Uitleg bij ontbrekende hulpbestanden (#1427): de gebruiker opent hem zelf
+  // via openExtern; de melding bestaat alleen in de desktop-app.
+  'js/help/render-helpers-melding.js': null,
   // OpenAEC-account: alleen in de desktop-app (accountStore.heeftAccount); de
   // browserversie heeft de knop niet. Het inloggen zelf loopt via Rust.
   'js/account/account-model.js': null,
