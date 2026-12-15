@@ -489,7 +489,8 @@
     "editPagesTitle": "Edit pages visually: reorder, rotate, insert, delete, extract and split",
     "protect": "Protect",
     "security": "Security",
-    "securityTitle": "Set or remove passwords and permissions"
+    "securityTitle": "Set or remove passwords and permissions",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Settings",

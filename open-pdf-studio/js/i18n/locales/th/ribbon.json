@@ -487,7 +487,8 @@
     "editPagesTitle": "แก้ไขหน้าแบบภาพ: จัดลำดับ หมุน แทรก ลบ แยกออก และแบ่ง",
     "protect": "ป้องกัน",
     "security": "ความปลอดภัย",
-    "securityTitle": "ตั้งหรือเอารหัสผ่านและสิทธิ์ออก"
+    "securityTitle": "ตั้งหรือเอารหัสผ่านและสิทธิ์ออก",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "การตั้งค่า",

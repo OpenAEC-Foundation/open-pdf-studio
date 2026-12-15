@@ -487,7 +487,8 @@
     "editPagesTitle": "Seiten visuell bearbeiten: anordnen, drehen, einfügen, löschen, extrahieren und teilen",
     "protect": "Schützen",
     "security": "Sicherheit",
-    "securityTitle": "Kennwörter und Berechtigungen festlegen oder entfernen"
+    "securityTitle": "Kennwörter und Berechtigungen festlegen oder entfernen",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Einstellungen",

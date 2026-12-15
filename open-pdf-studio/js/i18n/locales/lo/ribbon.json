@@ -487,7 +487,8 @@
     "editPagesTitle": "ແກ້ໄຂໜ້າແບບເຫັນພາບ: ຈັດລຽງ, ໝູນ, ແຊກ, ລຶບ, ແຍກອອກ ແລະ ແບ່ງ",
     "protect": "ປ້ອງກັນ",
     "security": "ຄວາມປອດໄພ",
-    "securityTitle": "ຕັ້ງ ຫຼື ເອົາລະຫັດຜ່ານ ແລະ ສິດອອກ"
+    "securityTitle": "ຕັ້ງ ຫຼື ເອົາລະຫັດຜ່ານ ແລະ ສິດອອກ",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "ການຕັ້ງຄ່າ",

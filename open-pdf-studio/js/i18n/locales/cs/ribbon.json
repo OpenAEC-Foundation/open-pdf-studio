@@ -487,7 +487,8 @@
     "editPagesTitle": "Upravit stránky vizuálně: změnit pořadí, otočit, vložit, odstranit, extrahovat a rozdělit",
     "protect": "Chránit",
     "security": "Zabezpečení",
-    "securityTitle": "Nastavit nebo odebrat hesla a oprávnění"
+    "securityTitle": "Nastavit nebo odebrat hesla a oprávnění",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Nastavení",

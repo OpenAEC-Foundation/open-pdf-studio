@@ -487,7 +487,8 @@
     "editPagesTitle": "صفحات میں بصری ترمیم: ترتیب، گھمانا، داخل کرنا، حذف، نکالنا اور تقسیم",
     "protect": "حفاظت",
     "security": "سیکیورٹی",
-    "securityTitle": "پاس ورڈ اور اجازتیں مقرر کریں یا ہٹائیں"
+    "securityTitle": "پاس ورڈ اور اجازتیں مقرر کریں یا ہٹائیں",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "ترتیبات",

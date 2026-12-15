@@ -487,7 +487,8 @@
     "editPagesTitle": "Edit halaman secara visual: susun semula, putar, sisip, padam, ekstrak dan pisah",
     "protect": "Lindungi",
     "security": "Keselamatan",
-    "securityTitle": "Tetapkan atau buang kata laluan dan kebenaran"
+    "securityTitle": "Tetapkan atau buang kata laluan dan kebenaran",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Tetapan",

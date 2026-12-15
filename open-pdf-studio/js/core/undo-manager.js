@@ -1302,11 +1302,11 @@ export function recordDocumentInfoChange(oldInfo, newInfo) {
 // `extra.ocrShift` ({pages, dx, dy}) is set by Shift Page: the pending OCR word
 // boxes of those pages moved with the content and move back on undo.
 export function recordPageStructure(oldBytes, oldAnnotations, oldRotations, oldPage, newBytes, newAnnotations, newRotations, newPage, extra = {}) {
-  const doc = getActiveDocument();
+  const doc = extra.doc || getActiveDocument();
   const naSchalen = doc?.pageScales ?? null;
   const voorSchalen = doc && '_paginaSchalenVoorHerladen' in doc ? doc._paginaSchalenVoorHerladen : naSchalen;
   vergeetPaginaSchalenVoorHerladen(doc);
-  execute({
+  const cmd = {
     type: 'pageStructure',
     oldBytes: oldBytes,
     oldAnnotations: oldAnnotations.map(a => ({ ...a })),
@@ -1323,7 +1323,15 @@ export function recordPageStructure(oldBytes, oldAnnotations, oldRotations, oldP
       old: extra.bookmarks.old.map((b) => ({ ...b })),
       new: extra.bookmarks.new.map((b) => ({ ...b })),
     } } : {}),
-  });
+  };
+  if (doc === getActiveDocument()) execute(cmd);
+  else if (doc) {
+    doc.undoStack.push(cmd);
+    if (doc.undoStack.length > MAX_UNDO_STACK) doc.undoStack.shift();
+    doc.redoStack = [];
+    doc.savedUndoStackLength = -1;
+    verhoogInhoudRevisie(doc);
+  }
 }
 
 

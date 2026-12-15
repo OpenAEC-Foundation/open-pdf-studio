@@ -487,7 +487,8 @@
     "editPagesTitle": "Edit halaman secara visual: susun ulang, putar, sisipkan, hapus, ekstrak, dan pisahkan",
     "protect": "Lindungi",
     "security": "Keamanan",
-    "securityTitle": "Atur atau hapus kata sandi dan izin"
+    "securityTitle": "Atur atau hapus kata sandi dan izin",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Pengaturan",

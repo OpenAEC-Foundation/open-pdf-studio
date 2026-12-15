@@ -487,7 +487,8 @@
     "editPagesTitle": "Chỉnh sửa trang trực quan: sắp xếp lại, xoay, chèn, xóa, trích xuất và tách",
     "protect": "Bảo vệ",
     "security": "Bảo mật",
-    "securityTitle": "Đặt hoặc gỡ mật khẩu và quyền"
+    "securityTitle": "Đặt hoặc gỡ mật khẩu và quyền",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Cài đặt",

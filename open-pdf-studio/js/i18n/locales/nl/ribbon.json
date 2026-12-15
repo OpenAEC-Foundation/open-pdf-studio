@@ -489,7 +489,8 @@
     "editPagesTitle": "Pagina's visueel bewerken: ordenen, draaien, invoegen, verwijderen, uitnemen en splitsen",
     "protect": "Beveiligen",
     "security": "Beveiliging",
-    "securityTitle": "Wachtwoorden en rechten instellen of verwijderen"
+    "securityTitle": "Wachtwoorden en rechten instellen of verwijderen",
+    "cropSelection": "Bijsnijden tot selectie"
   },
   "help": {
     "information": "Informatie",

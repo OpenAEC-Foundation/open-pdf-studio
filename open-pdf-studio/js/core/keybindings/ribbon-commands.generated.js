@@ -152,6 +152,7 @@ export const RIBBON_COMMANDS = Object.freeze([
   {"id":"ep-scan-text","tab":"organize","labelKey":"ribbon:organize.scanText"},
   {"id":"ep-ocr","tab":"organize","labelKey":"ribbon:organize.ocr"},
   {"id":"ep-crop-margins","tab":"organize","labelKey":"ribbon:home.crop"},
+  {"id":"ep-crop-selection","tab":"organize","labelKey":"ribbon:organize.cropSelection"},
   {"id":"ep-straighten","tab":"organize","labelKey":"ribbon:organize.straighten"},
   {"id":"ep-shift-page","tab":"organize","labelKey":"ribbon:organize.shiftPage"},
   {"id":"ep-resize-pages","tab":"organize","labelKey":"ribbon:home.resize"},

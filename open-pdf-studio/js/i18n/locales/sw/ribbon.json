@@ -487,7 +487,8 @@
     "editPagesTitle": "Hariri kurasa kwa kuona: panga upya, zungusha, ingiza, futa, toa na gawanya",
     "protect": "Linda",
     "security": "Usalama",
-    "securityTitle": "Weka au ondoa manenosiri na ruhusa"
+    "securityTitle": "Weka au ondoa manenosiri na ruhusa",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Mipangilio",

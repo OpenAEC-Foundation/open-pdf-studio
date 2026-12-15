@@ -487,7 +487,8 @@
     "editPagesTitle": "페이지를 시각적으로 편집: 순서 변경, 회전, 삽입, 삭제, 추출 및 분할",
     "protect": "보호",
     "security": "보안",
-    "securityTitle": "암호 및 권한 설정 또는 제거"
+    "securityTitle": "암호 및 권한 설정 또는 제거",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "설정",

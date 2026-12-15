@@ -487,7 +487,8 @@
     "editPagesTitle": "Rediger sider visuelt: omorganiser, roter, sett inn, slett, trekk ut og del opp",
     "protect": "Beskytt",
     "security": "Sikkerhet",
-    "securityTitle": "Angi eller fjern passord og rettigheter"
+    "securityTitle": "Angi eller fjern passord og rettigheter",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Innstillinger",
