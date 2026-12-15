@@ -36,12 +36,68 @@ import {
 import { herschikControles } from '../annotations/schaalcontrole.js';
 import { herschikNulpunten } from '../annotations/coord-nulpunt.js';
 import { herschikLinkDoel } from '../annotations/link/link-model.js';
+import { getLayers, findLayer, resolveLayer, addLayer, DEFAULT_LAYER_ID } from '../annotations/annotatie-lagen.js';
+import { verzamelLinkDoelen, zetLinkDoelen } from './pagina-kopie-links.js';
 
 // Page clipboard for cut/copy/paste
-let pageClipboard = null; // { bytes: Uint8Array, cut: boolean, sourcePageNum: number }
+let pageClipboard = null; // { bytes, cut, sourcePageNum, pageScales, layers, paginas, linkDoelen, pdfDoc }
 
 export function getPageClipboard() {
   return pageClipboard;
+}
+
+// The bytes a page is copied from. The cached bytes are the last saved or
+// reloaded state; annotations added, changed or deleted since then live only
+// in the model, so a copy of the cached bytes loses them (#1399). A document
+// with changes is therefore copied from what saving would write now, which is
+// what the user sees; the file itself is not touched. When that cannot be
+// built (a document opened with a password) the cached bytes stay the source.
+async function bytesVoorPaginaKopie(doc, opgeslagen) {
+  if (!doc?.modified) return opgeslagen;
+  try {
+    const { bouwMomentopname } = await import('./saver.js');
+    return await bouwMomentopname(doc);
+  } catch (e) {
+    console.warn('[page copy] the unsaved state could not be built, copying the saved pages', e?.message || e);
+    return opgeslagen;
+  }
+}
+
+// The page scale of each copied page (null where it has none): it lives in the
+// document, not in the page, so the clipboard has to carry it.
+function paginaSchalenVan(doc, pageNumbers) {
+  return pageNumbers.map((p) => (doc.pageScales?.[p] ? { ...doc.pageScales[p] } : null));
+}
+
+// The annotation layers the copied pages use, as they are in this document.
+function lagenVan(doc, pageNumbers) {
+  const paginas = new Set(pageNumbers);
+  const ids = new Set(doc.annotations.filter((a) => paginas.has(a.page) && a.layer).map((a) => a.layer));
+  return getLayers(doc).filter((l) => l.id !== DEFAULT_LAYER_ID && ids.has(l.id)).map((l) => ({ ...l }));
+}
+
+// A document that does not have a layer of the pasted pages gets it, or the
+// annotations fall back on the default layer. A layer with the same name that
+// the document does have takes them instead.
+function zorgVoorKopieLagen(doc, lagen, annotations, paginas) {
+  for (const laag of lagen || []) {
+    if (findLayer(doc, laag.id)) continue;
+    const zelfdeNaam = resolveLayer(doc, laag.name);
+    if (zelfdeNaam) {
+      for (const a of annotations) if (paginas.has(a.page) && a.layer === laag.id) a.layer = zelfdeNaam.id;
+    } else {
+      addLayer(doc, laag);
+    }
+  }
+}
+
+// Pasted annotations are new objects; the replies in them get their own ids too,
+// or a reply of the copy would carry the id of a reply of the original.
+function geefKopieAntwoordenEigenId(annotations, paginas) {
+  for (const a of annotations) {
+    if (!paginas.has(a.page) || !Array.isArray(a.replies)) continue;
+    a.replies = a.replies.map((r) => ({ ...r, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 9) }));
+  }
 }
 
 /**
@@ -49,37 +105,26 @@ export function getPageClipboard() {
  * Extracts the page as a standalone single-page PDF.
  */
 export async function copyPage(pageNum) {
-  if (!getActiveDocument()?.pdfDoc) return;
-
-  const cacheKey = getCacheKey();
-  const currentBytes = getCachedPdfBytes(cacheKey);
-  if (!currentBytes) return;
-
-  const srcDoc = await PDFDocument.load(currentBytes, { ignoreEncryption: true });
-  const newDoc = await PDFDocument.create();
-  const [copiedPage] = await newDoc.copyPages(srcDoc, [pageNum - 1]);
-  newDoc.addPage(copiedPage);
-
-  pageClipboard = {
-    bytes: new Uint8Array(await newDoc.save()),
-    cut: false,
-    sourcePageNum: pageNum,
-  };
+  return copyPages([pageNum]);
 }
 
 /**
  * Copy multiple pages to the page clipboard.
  */
 export async function copyPages(pageNumbers) {
-  if (!getActiveDocument()?.pdfDoc || !pageNumbers || pageNumbers.length === 0) return;
+  const doc = getActiveDocument();
+  if (!doc?.pdfDoc || !pageNumbers || pageNumbers.length === 0) return;
 
   const cacheKey = getCacheKey();
-  const currentBytes = getCachedPdfBytes(cacheKey);
-  if (!currentBytes) return;
+  const cachedBytes = getCachedPdfBytes(cacheKey);
+  if (!cachedBytes) return;
+  const currentBytes = await bytesVoorPaginaKopie(doc, cachedBytes);
+  if (getActiveDocument() !== doc) return;
 
   const srcDoc = await PDFDocument.load(currentBytes, { ignoreEncryption: true });
   const newDoc = await PDFDocument.create();
   const indices = pageNumbers.map(p => p - 1);
+  const linkDoelen = verzamelLinkDoelen(srcDoc, indices);
   const copiedPages = await newDoc.copyPages(srcDoc, indices);
   for (const page of copiedPages) newDoc.addPage(page);
 
@@ -87,6 +132,14 @@ export async function copyPages(pageNumbers) {
     bytes: new Uint8Array(await newDoc.save()),
     cut: false,
     sourcePageNum: pageNumbers[0],
+    // What belongs to the pages but is not in their bytes (#1399).
+    pageScales: paginaSchalenVan(doc, pageNumbers),
+    layers: lagenVan(doc, pageNumbers),
+    // Links to a page of this document can only be pointed at it again while
+    // the page structure is the one they were copied from.
+    paginas: [...pageNumbers],
+    linkDoelen,
+    pdfDoc: doc.pdfDoc,
   };
 }
 
@@ -162,6 +215,21 @@ export async function pastePage(afterPageNum) {
       }
     }
 
+    // Links to a page of this document: to the copy when the target was copied
+    // too, otherwise to the page itself. Only in the document they were copied
+    // from, as it still is; otherwise they stay as the copy has them.
+    const klem = pageClipboard;
+    const zelfdeStructuur = !!klem.pdfDoc && klem.pdfDoc === doc.pdfDoc;
+    if (zelfdeStructuur && klem.linkDoelen?.length) {
+      const allePaginas = destDoc.getPages();
+      zetLinkDoelen(copiedPages, klem.linkDoelen, (doel) => {
+        const kopie = klem.paginas.indexOf(doel + 1);
+        if (kopie >= 0) return copiedPages[kopie].ref;
+        const nieuw = pageMapping[doel + 1];
+        return nieuw ? allePaginas[nieuw - 1]?.ref ?? null : null;
+      });
+    }
+
     const newAnnotations = remapAnnotations(doc.annotations, pageMapping);
     const newRotations = remapRotations(doc.pageRotations, pageMapping);
     const newBytes = new Uint8Array(await destDoc.save());
@@ -170,6 +238,24 @@ export async function pastePage(afterPageNum) {
     // Meetschalen van de ingevoegde pagina's komen uit die pagina's zelf (#400).
     const newViewports = viewportsVanPaginas(copiedPages, insertIdx + 1);
     const inModel = await reloadFromBytes(newBytes, newAnnotations, newRotations, targetPage, { pageMapping, newViewports });
+
+    // What the user saw on the copied pages that is not in their bytes: the page
+    // scale, and the replies' ids. After the reload and before the undo step, so
+    // undo and redo carry them.
+    const nieuwePaginas = new Set(copiedPages.map((_, i) => insertIdx + 1 + i));
+    (pageClipboard.pageScales || []).forEach((schaal, i) => {
+      if (!schaal) return;
+      doc.pageScales = { ...(doc.pageScales || {}), [insertIdx + 1 + i]: { ...schaal } };
+    });
+    geefKopieAntwoordenEigenId(doc.annotations, nieuwePaginas);
+    zorgVoorKopieLagen(doc, klem.layers, doc.annotations, nieuwePaginas);
+    // The clipboard follows the pages to their new numbers, so a second paste of
+    // it still points its links right.
+    if (zelfdeStructuur) {
+      klem.pdfDoc = doc.pdfDoc;
+      klem.paginas = klem.paginas.map((p) => pageMapping[p]);
+      klem.linkDoelen = klem.linkDoelen.map((l) => ({ ...l, doel: (pageMapping[l.doel + 1] || 1) - 1 }));
+    }
     recordPageStructure(currentBytes, oldAnnotations, oldRotations, oldPage, newBytes, inModel || newAnnotations, newRotations, targetPage);
   } finally {
     hideLoading();

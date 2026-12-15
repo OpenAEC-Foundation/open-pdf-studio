@@ -1,0 +1,791 @@
+▲ [WARNING] "import.meta" is not available with the "cjs" output format and will be empty [empty-import-meta]
+
+    js/core/gehost.js:16:12:
+      16 │ const env = import.meta.env || {};
+         ╵             ~~~~~~~~~~~
+
+  You need to set the output format to "esm" for "import.meta" to work correctly.
+
+type              a-nooit-opgeslagen      ctrl-opslaan-heropenen  b-opgeslagen-heropend   c-gewijzigd-niet-opges  d-verwijderd            e1-ander-document       f-pagina-niet-bezocht   g-na-redo               g-opslaan-heropenen-p2  
+box               ok                      ok                      ok                      ~color                  -                       ok                      ok                      ok                      ok                      
+circle            ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+line              ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+arrow             ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+polyline          ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+polygon           ~x,~width,~height       ~x,~width,~height       ok                      ~color,~p0              ok                      ~x,~width,~height       ~x,~width,~height       ~x,~width,~height       ~x,~width,~height       
+cloud             ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+cloudPolyline     ok                      ok                      ok                      ~color,~x               ok                      ok                      ok                      ok                      ok                      
+draw              ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+textbox           ok                      ok                      ok                      ~color                  -                       ok                      ok                      ok                      ok                      
+callout           ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+comment           -strokeColor            -strokeColor            ok                      ok                      ok                      -strokeColor            -strokeColor            -strokeColor            -strokeColor            
+highlight         MISSING                 MISSING                 -                       -                       -                       MISSING                 MISSING                 MISSING                 MISSING                 
+textHighlight     -text,-quadPoints# EXT  -text,-quadPoints# EXT  ok                      ~x                      ok                      -text,-quadPoints# EXT  -text,-quadPoints# EXT  -text,-quadPoints# EXT  -text,-quadPoints# EXT  
+textUnderline     -quadPoints#            -quadPoints#            ok                      ~x                      ok                      -quadPoints#            -quadPoints#            -quadPoints#            -quadPoints#            
+textStrikethrough -quadPoints#            -quadPoints#            ok                      ~x                      ok                      -quadPoints#            -quadPoints#            -quadPoints#            -quadPoints#            
+textSquiggly      -quadPoints#            -quadPoints#            ok                      ~x                      ok                      -quadPoints#            -quadPoints#            -quadPoints#            -quadPoints#            
+stamp             ~strokeColor,~color,-l  ~strokeColor,~color,-l  ok                      ~strokeColor            -                       ~strokeColor,~color,-l  ~strokeColor,~color,-l  ~strokeColor,~color,-l  ~strokeColor,~color,-l  
+image             ~strokeColor,~color,-l  ~strokeColor,~color,-l  ok                      ~strokeColor            ok                      ~strokeColor,~color,-l  ~strokeColor,~color,-l  ~strokeColor,~color,-l  ~strokeColor,~color,-l  
+count             ok                      ok                      ok                      ~strokeColor            -                       ok                      ok                      ok                      ok                      
+measureDistance   ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+measureArea       ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+measurePerimeter  ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+measureAngle      ~measureText            ~measureText            ok                      ~color                  ok                      ~measureText            ~measureText            ~measureText            ~measureText            
+arc               ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+spline            MISSING                 MISSING                 -                       -                       -                       MISSING                 MISSING                 MISSING                 MISSING                 
+redaction         -strokeColor,-color,-l  -strokeColor,-color,-l  ok                      ok                      ok                      -strokeColor,-color,-l  -strokeColor,-color,-l  -strokeColor,-color,-l  -strokeColor,-color,-l  
+link              ~strokeColor,~color     ~strokeColor,~color     ok                      ~strokeColor            ok                      ~strokeColor,~color     ~strokeColor,~color     ~strokeColor,~color     ~strokeColor,~color     
+scaleBar          -strokeColor            -strokeColor            ok                      ok                      ok                      -strokeColor            -strokeColor            -strokeColor            -strokeColor            
+betonbalk         ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+stavenreeks       ok                      ok                      ok                      ~color                  ok                      ok                      ok                      ok                      ok                      
+{"f":{"gereed":[1,2,3],"geladenVoor":31},"g":{"totaalVoorPlakken":32,"totaalNa":63,"totaalUndo":32,"totaalRedo":63,"heropenTotaal":62,"p1":31,"p2":31,"dubbeleIds":0,"dubbeleIdsInModel":0}}
+{
+ "bron": {
+  "aantal": 8,
+  "ids": [
+   "rel-box",
+   "rel-note",
+   "rel-tb",
+   "rel-laag",
+   "rel-link",
+   "rel-c1",
+   "rel-c2",
+   "rel-meet"
+  ],
+  "replies": [
+   "first reply",
+   "second reply"
+  ],
+  "replyIds": [
+   "rel-r1",
+   "rel-r2"
+  ],
+  "groepNootVerwijstNaarKopieBox": true,
+  "groepNootVerwijstNaarBron": true,
+  "leaders": 2,
+  "laag": "lmxogfb953gffmk",
+  "linkDoel": "{\"kind\":\"page\",\"page\":2,\"fit\":\"xyz\",\"left\":0,\"top\":500,\"zoom\":0}",
+  "tellingen": [
+   "Doors#1",
+   "Doors#2"
+  ],
+  "meet": "5292",
+  "paginaSchaal": "1:50",
+  "pdfViewport": null
+ },
+ "zelfde": {
+  "aantal": 8,
+  "ids": [
+   "mxogfbek3km5ot3tr",
+   "mxogfbekdkl13sxhy",
+   "mxogfbek30y2opx5h",
+   "mxogfbelfordyyh7e",
+   "mxogfbel0f35zesih",
+   "mxogfbeliu4ymcm91",
+   "mxogfbel247rb4z8r",
+   "mxogfbela7eti89g6"
+  ],
+  "replies": [
+   "first reply",
+   "second reply"
+  ],
+  "replyIds": [
+   "rel-r1",
+   "rel-r2"
+  ],
+  "groepNootVerwijstNaarKopieBox": true,
+  "groepNootVerwijstNaarBron": false,
+  "leaders": 2,
+  "laag": "lmxogfb953gffmk",
+  "linkDoel": "{\"kind\":\"page\",\"page\":null,\"broken\":true,\"fit\":\"xyz\"}",
+  "tellingen": [
+   "Doors#1",
+   "Doors#2"
+  ],
+  "meet": "5292",
+  "paginaSchaal": null,
+  "pdfViewport": null
+ },
+ "bronNa": {
+  "aantal": 8,
+  "ids": [
+   "rel-box",
+   "rel-note",
+   "rel-tb",
+   "rel-laag",
+   "rel-link",
+   "rel-c1",
+   "rel-c2",
+   "rel-meet"
+  ],
+  "replies": [
+   "first reply",
+   "second reply"
+  ],
+  "replyIds": [
+   "rel-r1",
+   "rel-r2"
+  ],
+  "groepNootVerwijstNaarKopieBox": true,
+  "groepNootVerwijstNaarBron": true,
+  "leaders": 2,
+  "laag": "lmxogfb953gffmk",
+  "linkDoel": "{\"kind\":\"page\",\"page\":3,\"fit\":\"xyz\",\"left\":0,\"top\":500,\"zoom\":0}",
+  "tellingen": [
+   "Doors#1",
+   "Doors#2"
+  ],
+  "meet": "5292",
+  "paginaSchaal": "1:50",
+  "pdfViewport": null
+ },
+ "alleIds": 0,
+ "anderDoc": {
+  "aantal": 8,
+  "ids": [
+   "mxogfccqavaytec6r",
+   "mxogfccr3xuhcrjbx",
+   "mxogfccracg0b6xe6",
+   "mxogfccr20tzzl0hg",
+   "mxogfccrt8hfv26fv",
+   "mxogfccrj62zvtlsa",
+   "mxogfccrner9pvi63",
+   "mxogfccrh6jtf2apl"
+  ],
+  "replies": [
+   "first reply",
+   "second reply"
+  ],
+  "replyIds": [
+   "rel-r1",
+   "rel-r2"
+  ],
+  "groepNootVerwijstNaarKopieBox": true,
+  "groepNootVerwijstNaarBron": false,
+  "leaders": 2,
+  "laag": "lmxogfb953gffmk",
+  "linkDoel": "{\"kind\":\"page\",\"page\":null,\"broken\":true,\"fit\":\"xyz\"}",
+  "tellingen": [
+   "Doors#1",
+   "Doors#2"
+  ],
+  "meet": "5292",
+  "paginaSchaal": null,
+  "pdfViewport": null
+ },
+ "heropend": {
+  "p1": {
+   "aantal": 8,
+   "ids": [
+    "mxogfcs1enhk78pok",
+    "mxogfcs1ca5xuq43q",
+    "mxogfcs2yc82tla6b",
+    "mxogfcs2gsui58scp",
+    "mxogfcs2pi6c25j1r",
+    "mxogfcs2de5uv7nq1",
+    "mxogfcs2hp3jy6tip",
+    "mxogfcs20xdkluj3p"
+   ],
+   "replies": [
+    "first reply",
+    "second reply"
+   ],
+   "replyIds": [
+    "rel-r1",
+    "rel-r2"
+   ],
+   "groepNootVerwijstNaarKopieBox": true,
+   "groepNootVerwijstNaarBron": false,
+   "leaders": 2,
+   "laag": "lmxogfb953gffmk",
+   "linkDoel": "{\"kind\":\"page\",\"page\":3,\"fit\":\"xyz\",\"left\":0,\"top\":500,\"zoom\":null}",
+   "tellingen": [
+    "Doors#1",
+    "Doors#2"
+   ],
+   "meet": "5292",
+   "paginaSchaal": "1:50",
+   "pdfViewport": null
+  },
+  "p2": {
+   "aantal": 8,
+   "ids": [
+    "mxogfcu8dlilk4ll8",
+    "mxogfcu8vrlpqd2iy",
+    "mxogfcu9jq6dhcw0h",
+    "mxogfcu9rt52kh5qt",
+    "mxogfcu9zyhu55ksb",
+    "mxogfcu9tr4iz2yr7",
+    "mxogfcu9i6w3em11u",
+    "mxogfcu9nq9pwt9kv"
+   ],
+   "replies": [
+    "first reply",
+    "second reply"
+   ],
+   "replyIds": [
+    "rel-r1",
+    "rel-r2"
+   ],
+   "groepNootVerwijstNaarKopieBox": true,
+   "groepNootVerwijstNaarBron": false,
+   "leaders": 2,
+   "laag": "lmxogfb953gffmk",
+   "linkDoel": "{\"kind\":\"page\",\"page\":null,\"broken\":true,\"fit\":\"xyz\"}",
+   "tellingen": [
+    "Doors#1",
+    "Doors#2"
+   ],
+   "meet": "5292",
+   "paginaSchaal": null,
+   "pdfViewport": null
+  },
+  "dubbeleIds": 0
+ }
+}
+{
+ "a-nooit-opgeslagen": {
+  "box": "ok",
+  "circle": "ok",
+  "line": "ok",
+  "arrow": "ok",
+  "polyline": "ok",
+  "polygon": "~x,~width,~height",
+  "cloud": "ok",
+  "cloudPolyline": "ok",
+  "draw": "ok",
+  "textbox": "ok",
+  "callout": "ok",
+  "comment": "-strokeColor",
+  "highlight": "MISSING",
+  "textHighlight": "-text,-quadPoints# EXTRA1",
+  "textUnderline": "-quadPoints#",
+  "textStrikethrough": "-quadPoints#",
+  "textSquiggly": "-quadPoints#",
+  "stamp": "~strokeColor,~color,-lineWidth,-stampType",
+  "image": "~strokeColor,~color,-lineWidth",
+  "count": "ok",
+  "measureDistance": "ok",
+  "measureArea": "ok",
+  "measurePerimeter": "ok",
+  "measureAngle": "~measureText",
+  "arc": "ok",
+  "spline": "MISSING",
+  "redaction": "-strokeColor,-color,-lineWidth",
+  "link": "~strokeColor,~color",
+  "scaleBar": "-strokeColor",
+  "betonbalk": "ok",
+  "stavenreeks": "ok"
+ },
+ "__typen": [
+  "box",
+  "circle",
+  "line",
+  "arrow",
+  "polyline",
+  "polygon",
+  "cloud",
+  "cloudPolyline",
+  "draw",
+  "textbox",
+  "callout",
+  "comment",
+  "highlight",
+  "textHighlight",
+  "textUnderline",
+  "textStrikethrough",
+  "textSquiggly",
+  "stamp",
+  "image",
+  "count",
+  "measureDistance",
+  "measureArea",
+  "measurePerimeter",
+  "measureAngle",
+  "arc",
+  "spline",
+  "redaction",
+  "link",
+  "scaleBar",
+  "betonbalk",
+  "stavenreeks"
+ ],
+ "ctrl-opslaan-heropenen": {
+  "box": "ok",
+  "circle": "ok",
+  "line": "ok",
+  "arrow": "ok",
+  "polyline": "ok",
+  "polygon": "~x,~width,~height",
+  "cloud": "ok",
+  "cloudPolyline": "ok",
+  "draw": "ok",
+  "textbox": "ok",
+  "callout": "ok",
+  "comment": "-strokeColor",
+  "highlight": "MISSING",
+  "textHighlight": "-text,-quadPoints# EXTRA1",
+  "textUnderline": "-quadPoints#",
+  "textStrikethrough": "-quadPoints#",
+  "textSquiggly": "-quadPoints#",
+  "stamp": "~strokeColor,~color,-lineWidth,-stampType",
+  "image": "~strokeColor,~color,-lineWidth",
+  "count": "ok",
+  "measureDistance": "ok",
+  "measureArea": "ok",
+  "measurePerimeter": "ok",
+  "measureAngle": "~measureText",
+  "arc": "ok",
+  "spline": "MISSING",
+  "redaction": "-strokeColor,-color,-lineWidth",
+  "link": "~strokeColor,~color",
+  "scaleBar": "-strokeColor",
+  "betonbalk": "ok",
+  "stavenreeks": "ok"
+ },
+ "b-opgeslagen-heropend": {
+  "box": "ok",
+  "circle": "ok",
+  "line": "ok",
+  "arrow": "ok",
+  "polyline": "ok",
+  "polygon": "ok",
+  "cloud": "ok",
+  "cloudPolyline": "ok",
+  "draw": "ok",
+  "textbox": "ok",
+  "callout": "ok",
+  "comment": "ok",
+  "textHighlight": "ok",
+  "textUnderline": "ok",
+  "textStrikethrough": "ok",
+  "textSquiggly": "ok",
+  "stamp": "ok",
+  "image": "ok",
+  "count": "ok",
+  "measureDistance": "ok",
+  "measureArea": "ok",
+  "measurePerimeter": "ok",
+  "measureAngle": "ok",
+  "arc": "ok",
+  "redaction": "ok",
+  "link": "ok",
+  "scaleBar": "ok",
+  "betonbalk": "ok",
+  "stavenreeks": "ok"
+ },
+ "c-gewijzigd-niet-opgeslagen": {
+  "box": "~color",
+  "circle": "~color",
+  "line": "~color",
+  "arrow": "~color",
+  "polyline": "~color",
+  "polygon": "~color,~p0",
+  "cloud": "~color",
+  "cloudPolyline": "~color,~x",
+  "draw": "~color",
+  "textbox": "~color",
+  "callout": "~color",
+  "comment": "ok",
+  "textHighlight": "~x",
+  "textUnderline": "~x",
+  "textStrikethrough": "~x",
+  "textSquiggly": "~x",
+  "stamp": "~strokeColor",
+  "image": "~strokeColor",
+  "count": "~strokeColor",
+  "measureDistance": "~color",
+  "measureArea": "~color",
+  "measurePerimeter": "~color",
+  "measureAngle": "~color",
+  "arc": "~color",
+  "redaction": "ok",
+  "link": "~strokeColor",
+  "scaleBar": "ok",
+  "betonbalk": "~color",
+  "stavenreeks": "~color"
+ },
+ "d-verwijderd": {
+  "circle": "ok",
+  "line": "ok",
+  "arrow": "ok",
+  "polyline": "ok",
+  "polygon": "ok",
+  "cloud": "ok",
+  "cloudPolyline": "ok",
+  "draw": "ok",
+  "callout": "ok",
+  "comment": "ok",
+  "textHighlight": "ok",
+  "textUnderline": "ok",
+  "textStrikethrough": "ok",
+  "textSquiggly": "ok",
+  "image": "ok",
+  "measureDistance": "ok",
+  "measureArea": "ok",
+  "measurePerimeter": "ok",
+  "measureAngle": "ok",
+  "arc": "ok",
+  "redaction": "ok",
+  "link": "ok",
+  "scaleBar": "ok",
+  "betonbalk": "ok",
+  "stavenreeks": "ok"
+ },
+ "e1-ander-document": {
+  "box": "ok",
+  "circle": "ok",
+  "line": "ok",
+  "arrow": "ok",
+  "polyline": "ok",
+  "polygon": "~x,~width,~height",
+  "cloud": "ok",
+  "cloudPolyline": "ok",
+  "draw": "ok",
+  "textbox": "ok",
+  "callout": "ok",
+  "comment": "-strokeColor",
+  "highlight": "MISSING",
+  "textHighlight": "-text,-quadPoints# EXTRA1",
+  "textUnderline": "-quadPoints#",
+  "textStrikethrough": "-quadPoints#",
+  "textSquiggly": "-quadPoints#",
+  "stamp": "~strokeColor,~color,-lineWidth,-stampType",
+  "image": "~strokeColor,~color,-lineWidth",
+  "count": "ok",
+  "measureDistance": "ok",
+  "measureArea": "ok",
+  "measurePerimeter": "ok",
+  "measureAngle": "~measureText",
+  "arc": "ok",
+  "spline": "MISSING",
+  "redaction": "-strokeColor,-color,-lineWidth",
+  "link": "~strokeColor,~color",
+  "scaleBar": "-strokeColor",
+  "betonbalk": "ok",
+  "stavenreeks": "ok"
+ },
+ "f-pagina-niet-bezocht": {
+  "box": "ok",
+  "circle": "ok",
+  "line": "ok",
+  "arrow": "ok",
+  "polyline": "ok",
+  "polygon": "~x,~width,~height",
+  "cloud": "ok",
+  "cloudPolyline": "ok",
+  "draw": "ok",
+  "textbox": "ok",
+  "callout": "ok",
+  "comment": "-strokeColor",
+  "highlight": "MISSING",
+  "textHighlight": "-text,-quadPoints# EXTRA1",
+  "textUnderline": "-quadPoints#",
+  "textStrikethrough": "-quadPoints#",
+  "textSquiggly": "-quadPoints#",
+  "stamp": "~strokeColor,~color,-lineWidth,-stampType",
+  "image": "~strokeColor,~color,-lineWidth",
+  "count": "ok",
+  "measureDistance": "ok",
+  "measureArea": "ok",
+  "measurePerimeter": "ok",
+  "measureAngle": "~measureText",
+  "arc": "ok",
+  "spline": "MISSING",
+  "redaction": "-strokeColor,-color,-lineWidth",
+  "link": "~strokeColor,~color",
+  "scaleBar": "-strokeColor",
+  "betonbalk": "ok",
+  "stavenreeks": "ok"
+ },
+ "__f": {
+  "gereed": [
+   1,
+   2,
+   3
+  ],
+  "geladenVoor": 31
+ },
+ "g-na-redo": {
+  "box": "ok",
+  "circle": "ok",
+  "line": "ok",
+  "arrow": "ok",
+  "polyline": "ok",
+  "polygon": "~x,~width,~height",
+  "cloud": "ok",
+  "cloudPolyline": "ok",
+  "draw": "ok",
+  "textbox": "ok",
+  "callout": "ok",
+  "comment": "-strokeColor",
+  "highlight": "MISSING",
+  "textHighlight": "-text,-quadPoints# EXTRA1",
+  "textUnderline": "-quadPoints#",
+  "textStrikethrough": "-quadPoints#",
+  "textSquiggly": "-quadPoints#",
+  "stamp": "~strokeColor,~color,-lineWidth,-stampType",
+  "image": "~strokeColor,~color,-lineWidth",
+  "count": "ok",
+  "measureDistance": "ok",
+  "measureArea": "ok",
+  "measurePerimeter": "ok",
+  "measureAngle": "~measureText",
+  "arc": "ok",
+  "spline": "MISSING",
+  "redaction": "-strokeColor,-color,-lineWidth",
+  "link": "~strokeColor,~color",
+  "scaleBar": "-strokeColor",
+  "betonbalk": "ok",
+  "stavenreeks": "ok"
+ },
+ "g-opslaan-heropenen-p2": {
+  "box": "ok",
+  "circle": "ok",
+  "line": "ok",
+  "arrow": "ok",
+  "polyline": "ok",
+  "polygon": "~x,~width,~height",
+  "cloud": "ok",
+  "cloudPolyline": "ok",
+  "draw": "ok",
+  "textbox": "ok",
+  "callout": "ok",
+  "comment": "-strokeColor",
+  "highlight": "MISSING",
+  "textHighlight": "-text,-quadPoints# EXTRA1",
+  "textUnderline": "-quadPoints#",
+  "textStrikethrough": "-quadPoints#",
+  "textSquiggly": "-quadPoints#",
+  "stamp": "~strokeColor,~color,-lineWidth,-stampType",
+  "image": "~strokeColor,~color,-lineWidth",
+  "count": "ok",
+  "measureDistance": "ok",
+  "measureArea": "ok",
+  "measurePerimeter": "ok",
+  "measureAngle": "~measureText",
+  "arc": "ok",
+  "spline": "MISSING",
+  "redaction": "-strokeColor,-color,-lineWidth",
+  "link": "~strokeColor,~color",
+  "scaleBar": "-strokeColor",
+  "betonbalk": "ok",
+  "stavenreeks": "ok"
+ },
+ "__g": {
+  "totaalVoorPlakken": 32,
+  "totaalNa": 63,
+  "totaalUndo": 32,
+  "totaalRedo": 63,
+  "heropenTotaal": 62,
+  "p1": 31,
+  "p2": 31,
+  "dubbeleIds": 0,
+  "dubbeleIdsInModel": 0
+ },
+ "__h": {
+  "bron": {
+   "aantal": 8,
+   "ids": [
+    "rel-box",
+    "rel-note",
+    "rel-tb",
+    "rel-laag",
+    "rel-link",
+    "rel-c1",
+    "rel-c2",
+    "rel-meet"
+   ],
+   "replies": [
+    "first reply",
+    "second reply"
+   ],
+   "replyIds": [
+    "rel-r1",
+    "rel-r2"
+   ],
+   "groepNootVerwijstNaarKopieBox": true,
+   "groepNootVerwijstNaarBron": true,
+   "leaders": 2,
+   "laag": "lmxogfb953gffmk",
+   "linkDoel": "{\"kind\":\"page\",\"page\":2,\"fit\":\"xyz\",\"left\":0,\"top\":500,\"zoom\":0}",
+   "tellingen": [
+    "Doors#1",
+    "Doors#2"
+   ],
+   "meet": "5292",
+   "paginaSchaal": "1:50",
+   "pdfViewport": null
+  },
+  "zelfde": {
+   "aantal": 8,
+   "ids": [
+    "mxogfbek3km5ot3tr",
+    "mxogfbekdkl13sxhy",
+    "mxogfbek30y2opx5h",
+    "mxogfbelfordyyh7e",
+    "mxogfbel0f35zesih",
+    "mxogfbeliu4ymcm91",
+    "mxogfbel247rb4z8r",
+    "mxogfbela7eti89g6"
+   ],
+   "replies": [
+    "first reply",
+    "second reply"
+   ],
+   "replyIds": [
+    "rel-r1",
+    "rel-r2"
+   ],
+   "groepNootVerwijstNaarKopieBox": true,
+   "groepNootVerwijstNaarBron": false,
+   "leaders": 2,
+   "laag": "lmxogfb953gffmk",
+   "linkDoel": "{\"kind\":\"page\",\"page\":null,\"broken\":true,\"fit\":\"xyz\"}",
+   "tellingen": [
+    "Doors#1",
+    "Doors#2"
+   ],
+   "meet": "5292",
+   "paginaSchaal": null,
+   "pdfViewport": null
+  },
+  "bronNa": {
+   "aantal": 8,
+   "ids": [
+    "rel-box",
+    "rel-note",
+    "rel-tb",
+    "rel-laag",
+    "rel-link",
+    "rel-c1",
+    "rel-c2",
+    "rel-meet"
+   ],
+   "replies": [
+    "first reply",
+    "second reply"
+   ],
+   "replyIds": [
+    "rel-r1",
+    "rel-r2"
+   ],
+   "groepNootVerwijstNaarKopieBox": true,
+   "groepNootVerwijstNaarBron": true,
+   "leaders": 2,
+   "laag": "lmxogfb953gffmk",
+   "linkDoel": "{\"kind\":\"page\",\"page\":3,\"fit\":\"xyz\",\"left\":0,\"top\":500,\"zoom\":0}",
+   "tellingen": [
+    "Doors#1",
+    "Doors#2"
+   ],
+   "meet": "5292",
+   "paginaSchaal": "1:50",
+   "pdfViewport": null
+  },
+  "alleIds": 0,
+  "anderDoc": {
+   "aantal": 8,
+   "ids": [
+    "mxogfccqavaytec6r",
+    "mxogfccr3xuhcrjbx",
+    "mxogfccracg0b6xe6",
+    "mxogfccr20tzzl0hg",
+    "mxogfccrt8hfv26fv",
+    "mxogfccrj62zvtlsa",
+    "mxogfccrner9pvi63",
+    "mxogfccrh6jtf2apl"
+   ],
+   "replies": [
+    "first reply",
+    "second reply"
+   ],
+   "replyIds": [
+    "rel-r1",
+    "rel-r2"
+   ],
+   "groepNootVerwijstNaarKopieBox": true,
+   "groepNootVerwijstNaarBron": false,
+   "leaders": 2,
+   "laag": "lmxogfb953gffmk",
+   "linkDoel": "{\"kind\":\"page\",\"page\":null,\"broken\":true,\"fit\":\"xyz\"}",
+   "tellingen": [
+    "Doors#1",
+    "Doors#2"
+   ],
+   "meet": "5292",
+   "paginaSchaal": null,
+   "pdfViewport": null
+  },
+  "heropend": {
+   "p1": {
+    "aantal": 8,
+    "ids": [
+     "mxogfcs1enhk78pok",
+     "mxogfcs1ca5xuq43q",
+     "mxogfcs2yc82tla6b",
+     "mxogfcs2gsui58scp",
+     "mxogfcs2pi6c25j1r",
+     "mxogfcs2de5uv7nq1",
+     "mxogfcs2hp3jy6tip",
+     "mxogfcs20xdkluj3p"
+    ],
+    "replies": [
+     "first reply",
+     "second reply"
+    ],
+    "replyIds": [
+     "rel-r1",
+     "rel-r2"
+    ],
+    "groepNootVerwijstNaarKopieBox": true,
+    "groepNootVerwijstNaarBron": false,
+    "leaders": 2,
+    "laag": "lmxogfb953gffmk",
+    "linkDoel": "{\"kind\":\"page\",\"page\":3,\"fit\":\"xyz\",\"left\":0,\"top\":500,\"zoom\":null}",
+    "tellingen": [
+     "Doors#1",
+     "Doors#2"
+    ],
+    "meet": "5292",
+    "paginaSchaal": "1:50",
+    "pdfViewport": null
+   },
+   "p2": {
+    "aantal": 8,
+    "ids": [
+     "mxogfcu8dlilk4ll8",
+     "mxogfcu8vrlpqd2iy",
+     "mxogfcu9jq6dhcw0h",
+     "mxogfcu9rt52kh5qt",
+     "mxogfcu9zyhu55ksb",
+     "mxogfcu9tr4iz2yr7",
+     "mxogfcu9i6w3em11u",
+     "mxogfcu9nq9pwt9kv"
+    ],
+    "replies": [
+     "first reply",
+     "second reply"
+    ],
+    "replyIds": [
+     "rel-r1",
+     "rel-r2"
+    ],
+    "groepNootVerwijstNaarKopieBox": true,
+    "groepNootVerwijstNaarBron": false,
+    "leaders": 2,
+    "laag": "lmxogfb953gffmk",
+    "linkDoel": "{\"kind\":\"page\",\"page\":null,\"broken\":true,\"fit\":\"xyz\"}",
+    "tellingen": [
+     "Doors#1",
+     "Doors#2"
+    ],
+    "meet": "5292",
+    "paginaSchaal": null,
+    "pdfViewport": null
+   },
+   "dubbeleIds": 0
+  }
+ }
+}
+page errors: []
