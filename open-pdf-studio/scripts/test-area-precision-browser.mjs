@@ -26,6 +26,8 @@ try {
     const doc = getActiveDocument();
     doc.measureScale = { pixelsPerUnit: 72 / 2540, unit: 'mm' };
     state.preferences.measureAreaDimPrecision = 2;
+    // The perimeter next to the area (#1464) has a scenario of its own.
+    state.preferences.measureAreaShowPerimeter = false;
     state.preferences.measureDecimalNotation = 'point';
     const { createMeasureAreaAnnotation } = await import('/js/tools/annotation-creators.js');
     doc.annotations = [createMeasureAreaAnnotation([
