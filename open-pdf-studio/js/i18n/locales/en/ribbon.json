@@ -55,6 +55,8 @@
     "scaleCheckTitle": "Measure a known dimension and show the scale deviation in percent"
   },
   "home": {
+    "blockSelectTitle": "Block selection: drag a rectangle round the text to select. Ctrl+Alt does this without the button.",
+    "blockSelect": "Block selection",
     "document": "Document",
     "new": "New",
     "newDocument": "New document (frame or blank)",

@@ -54,6 +54,7 @@ import { stramienSlotStatus, schakelStramienSlot, slotLabelSleutel } from '../..
 import { createDefaultPaneelTypen } from '../../annotations/systeem-typen.js';
 import { getSysteemTypeById } from '../../annotations/systeem-typen-registry.js';
 import { getSelectedText, clearTextSelection } from '../../text/text-selection.js';
+import { kopieerAlsTabel } from '../../text/blok-selectie-dom.js';
 import { heeftTekstselectie } from '../../ui/panels/bladwijzer-plek.js';
 import { isPdfAReadOnly } from '../../pdf/loader.js';
 import { leiderWeigering, leiderAantal, leiderOmTeVerwijderen } from '../../annotations/leider-bewerken.js';
@@ -1494,15 +1495,21 @@ function ThumbnailMenuContent() {
 function TextSelectionMenuContent() {
   const { t } = useTranslation('context');
   const { t: tCommon } = useTranslation('common');
+  // Een blokselectie (#1448) staat niet in de selectie van de browser: de
+  // opmaak- en koppelopdrachten daaronder lezen die selectie, dus alleen
+  // kopiëren en kopiëren als tabel.
+  const blok = () => !!state.textSelection.blok;
 
   return (
     <>
+      {!blok() && (<>
       <MenuItem label={t('textSelection.curvedLeaderSelection')} onClick={() => {
         createCalloutFromSelection();
         clearTextSelection();
       }} />
 
       <Separator />
+      </>)}
 
       <MenuItem icon={copyIcon} label={tCommon('copy')} onClick={async () => {
         const selectedText = getSelectedText();
@@ -1520,7 +1527,10 @@ function TextSelectionMenuContent() {
           document.body.removeChild(textarea);
         }
       }} />
+      {/* Tab-gescheiden tekst en een HTML-tabel in één keer op het klembord (#1448). */}
+      <MenuItem label={t('textSelection.copyAsTable')} onClick={() => { void kopieerAlsTabel(); }} />
 
+      {!blok() && (<>
       <Separator />
 
       <MenuItem label={t('textSelection.highlightSelection')} onClick={() => {
@@ -1546,6 +1556,7 @@ function TextSelectionMenuContent() {
       <MenuItem icon={bookmarkIcon} label={t('textSelection.bookmarkSelection')} disabled={isPdfAReadOnly()} onClick={() => {
         import('../../ui/panels/bookmarks.js').then(m => m.addBookmark());
       }} />
+      </>)}
 
     </>
   );
