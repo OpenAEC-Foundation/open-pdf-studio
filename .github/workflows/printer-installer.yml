@@ -1,0 +1,90 @@
+# The real Windows installer and the real print spooler, on a disposable
+# runner: update over the last release with a printer made by its own script,
+# print through it, uninstall, and install from scratch. The unit tests of
+# open-pdf-printer use a simulated print server; this is the part they cannot
+# prove. Never run these steps on a machine whose printers matter.
+name: Printer and installer
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'open-pdf-printer/**'
+      - 'open-pdf-studio/src-tauri/nsis/**'
+      - '.github/workflows/printer-installer.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: printer-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The last release that installed the printer with a script.
+  OLD_TAG: v2026.51.1
+
+jobs:
+  # Quick: the printer program alone, next to the script it replaces.
+  spooler:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.99.1'
+      - run: cargo build -p open-pdf-printer --examples
+      - run: |
+          New-Item -ItemType Directory -Force old | Out-Null
+          Invoke-WebRequest "https://raw.githubusercontent.com/${{ github.repository }}/$env:OLD_TAG/open-pdf-studio/src-tauri/nsis/install-printer.ps1" -OutFile old/install-printer.ps1
+      - run: ./open-pdf-studio/scripts/printer-installer-ci.ps1 -PrinterExe (Resolve-Path target/debug/examples/printer.exe)
+
+  installer:
+    needs: spooler
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.99.1'
+
+      - name: Test the printer rules (simulated print server)
+        run: cargo test -p open-pdf-printer
+
+      - name: Install frontend dependencies
+        working-directory: open-pdf-studio
+        run: npm ci
+
+      - name: Build the installer (unsigned, no updater files)
+        run: |
+          cargo build --release -p pdfium-worker
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force open-pdf-studio/src-tauri/binaries | Out-Null
+          Copy-Item target/release/pdfium-worker.exe open-pdf-studio/src-tauri/binaries/pdfium-worker-x86_64-pc-windows-msvc.exe -Force
+          cd open-pdf-studio
+          '{"bundle":{"createUpdaterArtifacts":false}}' | Set-Content ci.conf.json
+          npm run tauri -- build --bundles nsis --config ci.conf.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Get the last release and its printer script
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force old | Out-Null
+          gh release download $env:OLD_TAG -p '*_x64-setup.exe' -D old
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Invoke-WebRequest "https://raw.githubusercontent.com/${{ github.repository }}/$env:OLD_TAG/open-pdf-studio/src-tauri/nsis/install-printer.ps1" -OutFile old/install-printer.ps1
+
+      - name: Install, update, print, uninstall
+        run: ./open-pdf-studio/scripts/printer-installer-ci.ps1

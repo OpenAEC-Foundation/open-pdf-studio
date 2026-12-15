@@ -21,6 +21,14 @@ struct Cli {
 }
 
 fn main() {
+    // Printer action for the installer or for the app itself with
+    // administrator rights (`--printer install|upgrade|remove`): do the work
+    // and stop, before anything of the app starts.
+    let printer_args: Vec<String> = std::env::args().collect();
+    if let Some(code) = app_lib::printer_opdracht(&printer_args) {
+        std::process::exit(code);
+    }
+
     // Draagbare modus (#881): als eerste, want hij zet omgevingsvariabelen
     // (gegevensmap, WebView2-profiel) die alles hierna leest.
     let draagbaar = app_lib::draagbaar::activeer();

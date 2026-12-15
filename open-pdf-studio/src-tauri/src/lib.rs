@@ -48,6 +48,7 @@ pub mod ocr;
 pub mod ocr_talen;
 pub mod ocr_talen_app;
 pub mod pdfium_renderer;
+pub mod render_helpers;
 pub mod pdfx_cmyk;
 pub mod handtekening;
 pub mod headless;
@@ -1257,81 +1258,47 @@ fn rename_file(old_path: String, new_path: String) -> Result<bool, String> {
     Ok(true)
 }
 
-/// Run a PowerShell script with UAC elevation by writing it to a temp .ps1
-/// file, executing it as admin, and capturing errors via a log file.
+/// Runs this program itself with administrator rights (one UAC prompt) to
+/// carry out a printer action: `--printer <actie>` plus `extra`, see the crate
+/// open-pdf-printer. No script and no other program is involved. The elevated
+/// run writes its report to a temporary file; on failure the last line of that
+/// report is the error.
 #[cfg(target_os = "windows")]
-fn run_elevated_ps_script(script: &str) -> Result<(), String> {
-    let temp_dir = std::env::temp_dir();
+fn run_elevated_printer_action(actie: &str, extra: &[String]) -> Result<(), String> {
+    let programma = std::env::current_exe().map_err(|e| format!("Own program not found: {e}"))?;
     let timestamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0);
+    let log_path = std::env::temp_dir().join(format!("ops_printer_{}.log", timestamp));
 
-    let script_path = temp_dir.join(format!("ops_printer_{}.ps1", timestamp));
-    let log_path = temp_dir.join(format!("ops_printer_{}.log", timestamp));
+    let mut argumenten = vec!["--printer".to_string(), actie.to_string()];
+    argumenten.extend(extra.iter().map(|a| {
+        if a.starts_with("--") { a.clone() } else { open_pdf_printer::citeer(a) }
+    }));
+    argumenten.push("--log".to_string());
+    argumenten.push(open_pdf_printer::citeer(&log_path.to_string_lossy()));
 
-    // Wrap the script: redirect all errors to a log file, write "OK" on success
-    let wrapped = format!(
-        r#"try {{
-{}
-'OK' | Out-File -FilePath '{}' -Encoding UTF8
-}} catch {{
-$_.Exception.Message | Out-File -FilePath '{}' -Encoding UTF8
-exit 1
-}}"#,
-        script,
-        log_path.to_string_lossy(),
-        log_path.to_string_lossy()
-    );
-
-    fs::write(&script_path, &wrapped)
-        .map_err(|e| format!("Failed to write temp script: {}", e))?;
-
-    // Launch elevated: Start-Process -Verb RunAs -Wait on the .ps1 file
-    // Build the -ArgumentList as a single quoted string with each param separated by commas.
-    // The script path is passed as a properly escaped argument, not interpolated into a command string.
-    use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x08000000;
-    let script_path_str = script_path.to_string_lossy().to_string();
-    let arg_list = format!(
-        "'-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','{}'",
-        script_path_str.replace('\'', "''")
-    );
-    let output = std::process::Command::new("powershell")
-        .arg("-NoProfile")
-        .arg("-NonInteractive")
-        .arg("-Command")
-        .arg(format!(
-            "Start-Process powershell -Verb RunAs -Wait -WindowStyle Hidden -ArgumentList {}",
-            arg_list
-        ))
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
-        .map_err(|e| format!("Failed to launch elevated process: {}", e))?;
-
-    // Read the log file written by the elevated process
-    let log_content = fs::read_to_string(&log_path).unwrap_or_default();
-    let log_trimmed = log_content.trim();
-
-    // Cleanup temp files
-    let _ = fs::remove_file(&script_path);
+    let uitkomst = open_pdf_printer::verhoogd::draai(&programma, &argumenten.join(" "));
+    let verslag = fs::read_to_string(&log_path).unwrap_or_default();
     let _ = fs::remove_file(&log_path);
-
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("UAC elevation failed: {}", stderr));
+    match uitkomst? {
+        0 => Ok(()),
+        code => Err(verslag
+            .lines()
+            .last()
+            .map(|regel| regel.trim_start_matches("Error: ").to_string())
+            .filter(|regel| !regel.is_empty())
+            .unwrap_or_else(|| format!("The printer action failed (exit code {code})."))),
     }
+}
 
-    if log_trimmed.is_empty() {
-        return Err("Elevated script produced no output — user may have cancelled UAC".to_string());
-    }
-
-    // Check BOM-prefixed "OK" (UTF-8 BOM from Out-File)
-    if log_trimmed == "OK" || log_trimmed.ends_with("OK") {
-        Ok(())
-    } else {
-        Err(format!("Elevated script error: {}", log_trimmed))
-    }
+/// The command line `--printer install|upgrade|remove` of this program: what
+/// the installer and `run_elevated_printer_action` start. Returns the exit
+/// code, or `None` when the arguments ask for no printer action and the app
+/// starts as usual.
+pub fn printer_opdracht(args: &[String]) -> Option<i32> {
+    open_pdf_printer::opdracht_van_opdrachtregel(args)
 }
 
 /// Install a virtual printer named "Open PDF Printer" using the built-in
@@ -1359,8 +1326,8 @@ exit 1
 /// Print to PDF" driver are ever removed or replaced: a printer of the
 /// user's own that happens to carry one of these names is left alone.
 ///
-/// The script text comes from print_formulieren.rs, the same source as the
-/// scripts the installer ships.
+/// The work is done by this program itself, started once with administrator
+/// rights (`--printer install`); the installer starts it the same way.
 #[tauri::command]
 fn install_virtual_printer(use_collection: Option<bool>) -> Result<bool, String> {
     // Draagbaar (#881): een Windows-printer met een poort naar een vaste map
@@ -1373,7 +1340,7 @@ fn install_virtual_printer(use_collection: Option<bool>) -> Result<bool, String>
         let use_collection = use_collection.unwrap_or(true);
         let poort = if use_collection {
             // Pre-create the spool dir. Windows file-ports require the port
-            // NAME to be the file path itself; the script adds the port.
+            // NAME to be the file path itself; the elevated run adds the port.
             let local = std::env::var("LOCALAPPDATA")
                 .map_err(|_| "LOCALAPPDATA not set".to_string())?;
             let spool_dir = std::path::Path::new(&local).join("OpenPDFPrinter").join("spool");
@@ -1386,11 +1353,10 @@ fn install_virtual_printer(use_collection: Option<bool>) -> Result<bool, String>
 
         // The user asked for this port, so an existing "Open PDF Printer" of
         // ours is re-created on it (the installer never does that).
-        let script = print_formulieren::script_installeren(&print_formulieren::Installatie {
-            poort,
-            bestaande_vervangen: true,
-        });
-        run_elevated_ps_script(&script)?;
+        run_elevated_printer_action(
+            "install",
+            &["--port".to_string(), poort, "--replace".to_string()],
+        )?;
         Ok(true)
     }
 
@@ -1409,7 +1375,7 @@ fn install_virtual_printer(use_collection: Option<bool>) -> Result<bool, String>
 fn remove_virtual_printer() -> Result<bool, String> {
     #[cfg(target_os = "windows")]
     {
-        run_elevated_ps_script(&print_formulieren::script_verwijderen())?;
+        run_elevated_printer_action("remove", &[])?;
         Ok(true)
     }
 
@@ -2257,6 +2223,39 @@ fn worker_pool_ready(
     pool: tauri::State<'_, std::sync::Arc<tokio::sync::OnceCell<worker_pool::WorkerPool>>>,
 ) -> bool {
     pool.get().is_some()
+}
+
+/// Which of the two files that draw pages (the worker and the PDFium library)
+/// are missing next to the app, for the notice about a virus scanner that took
+/// them away (#1427). Reads nothing but file metadata; on Android and iOS
+/// there is no sidecar, so nothing is missing there.
+#[tauri::command]
+fn render_helpers_status(app: tauri::AppHandle) -> serde_json::Value {
+    let worker = worker_pool::worker_exe_path();
+    let map = worker.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    let stand = {
+        let _ = &app;
+        render_helpers::niets_verwacht(&map)
+    };
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let stand = {
+        let mut verwacht: Vec<(String, std::path::PathBuf)> = Vec::new();
+        let naam = |p: &std::path::Path| p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        verwacht.push((naam(&worker), worker.clone()));
+        // Same folder and name as `init_pdfium` in the setup hook.
+        if let Ok(resource_dir) = app.path().resource_dir() {
+            let bibliotheek = pdfium_renderer::bibliotheek_verwacht_pad(&resource_dir);
+            verwacht.push((naam(&bibliotheek), bibliotheek));
+        }
+        render_helpers::bepaal(&map, &verwacht, |p| p.exists(), render_helpers::pool_stand())
+    };
+    serde_json::json!({
+        "folder": stand.map,
+        "missing": stand.ontbreekt,
+        "missingPaths": stand.ontbrekende_paden,
+        "cannotStart": stand.kan_niet_starten,
+    })
 }
 
 /// True when a pool error means the worker process itself went away (EOF or a
@@ -3377,6 +3376,7 @@ pub fn run(opts: StartupOpts) {
 
         if !worker_exe.exists() {
             eprintln!("[pool] pdfium-worker sidecar not found at {:?} — pool disabled, using in-proc PDFium", worker_exe);
+            render_helpers::zet_pool_stand(render_helpers::POOL_ZONDER_BESTAND);
             return;
         }
 
@@ -3386,6 +3386,7 @@ pub fn run(opts: StartupOpts) {
                 if pool.is_ready() {
                     eprintln!("[pool] initialised with {} workers", pool.workers.len());
                     let _ = pool_for_init.set(pool);
+                    render_helpers::zet_pool_stand(render_helpers::POOL_GEREED);
                     // Idle-trim: open pagina-handles in de workers kosten op
                     // zware CAD-pagina's ruim 1 GB per worker. Na 5 min zonder
                     // renders geven de workers die parse-state terug; de
@@ -3403,11 +3404,13 @@ pub fn run(opts: StartupOpts) {
                     });
                 } else {
                     eprintln!("[pool] no workers became ready — pool disabled");
+                    render_helpers::zet_pool_stand(render_helpers::POOL_MISLUKT);
                     pool.shutdown().await;
                 }
             }
             Err(e) => {
                 eprintln!("[pool] spawn_pool failed: {} — pool disabled", e);
+                render_helpers::zet_pool_stand(render_helpers::POOL_MISLUKT);
             }
         }
     });
@@ -3961,6 +3964,7 @@ pub fn run(opts: StartupOpts) {
             ocr_talen_app::ocr_languages_list,
             ocr_talen_app::ocr_language_download,
             worker_pool_ready,
+            render_helpers_status,
             render_pdf_page_region,
             doorlopend_scherp_beschikbaar,
             compare_pixel_pair,

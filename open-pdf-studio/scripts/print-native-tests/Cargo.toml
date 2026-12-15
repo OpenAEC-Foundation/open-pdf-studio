@@ -1,6 +1,6 @@
 [package]
 name = "print-native-tests"
-version = "2026.51.1"
+version = "2026.51.3"
 edition = "2021"
 publish = false
 
@@ -10,6 +10,7 @@ publish = false
 
 [dependencies]
 log = "0.4"
+open-pdf-printer = { path = "../../../open-pdf-printer" }
 serde = { version = "1", features = ["derive"] }
 
 [target.'cfg(windows)'.dependencies]

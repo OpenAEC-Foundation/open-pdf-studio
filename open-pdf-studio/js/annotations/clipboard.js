@@ -482,9 +482,14 @@ export function copyAnnotations(annotations) {
   // systeemklembord zolang de app sindsdien niet uit focus is geweest.
   state._internalCopyAt = Date.now();
   if (!annotations || annotations.length === 0) return;
-  state.clipboardAnnotations = annotations.map(a => cloneAnnotation(a));
+  // De selectie volgt de klikvolgorde; de documentlijst volgt de tekenvolgorde.
+  // Bewaar die laatste ook in de geschiedenis en het gedeelde klembord (#1473).
+  const order = new Map((getActiveDocument()?.annotations || []).map((a, i) => [a.id, i]));
+  const ordered = [...annotations].sort((a, b) =>
+    (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
+  state.clipboardAnnotations = ordered.map(a => cloneAnnotation(a));
   state.clipboardAnnotation = state.clipboardAnnotations[0]; // backward compat
-  addToClipboardHistory(annotations);
+  addToClipboardHistory(ordered);
   shareAnnotationClipboard(state.clipboardAnnotations);
   markSystemClipboard();
   state._pasteSeq = 0; // reset paste cascade (see copyAnnotation)

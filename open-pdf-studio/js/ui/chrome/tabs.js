@@ -12,6 +12,7 @@ import { cancelAnnotationLoading, hidePdfABar } from '../../pdf/loader.js';
 import { savePDF } from '../../pdf/save-commands.js';
 import { unlockFile, lockFile, renameFile, fileExists } from '../../core/platform.js';
 import { cancelPendingZoom } from '../setup/navigation-events.js';
+import { bewaarStandBijTabwissel } from '../../pdf/pdf-viewport.js';
 import { closeAllPopups } from '../../bridge.js';
 import { persistReaderPosition, restoreReaderPosition } from '../../pdf/reader-mode-view.js';
 import { hasPendingRestore } from '../../core/reader-mode-tracking.js';
@@ -92,6 +93,10 @@ export function switchToTab(index, { bewaarPaneel = true } = {}) {
 // De eigenlijke tabwissel; geeft de eerste render terug (zie switchToTab).
 function toonTab(index) {
   let eersteRender;
+
+  // Weergavestand (passend-modus, zoom, verschuiving) van het vertrekkende
+  // document vastleggen zolang de viewer nog zijn maat heeft (#1467).
+  bewaarStandBijTabwissel(state.documents[index]?.filePath);
 
   // Save scroll position of current document
   const currentDoc = getActiveDocument();

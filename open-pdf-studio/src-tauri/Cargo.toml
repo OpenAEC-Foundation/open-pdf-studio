@@ -1,6 +1,6 @@
 [package]
 name = "open-pdf-studio"
-version = "2026.51.1"
+version = "2026.51.3"
 description = "A free, open-source PDF annotation editor"
 authors = ["OpenAEC Foundation"]
 license = "LGPL-3.0-or-later"
@@ -64,6 +64,7 @@ open-pdf-monochrome = { path = "../../open-pdf-monochrome" }
 # commando-schil in src/beeld.rs.
 open-pdf-image = { path = "../../open-pdf-image" }
 open-pdf-scan = { path = "../../open-pdf-scan" }
+open-pdf-printer = { path = "../../open-pdf-printer" }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 # Bindings voor PDFium 7881: de nieuwste binding die niet nieuwer is dan de
 # meegeleverde PDFium (chromium/8076, binaries/pdfium-runtime.json). De
