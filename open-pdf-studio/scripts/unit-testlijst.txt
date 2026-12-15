@@ -1065,3 +1065,4 @@ js/pdf/form-layer/veld-ongedaan.test.mjs
 js/pdf/form-layer/veld-grootte.test.mjs
 js/pdf/saver/veld-opmaak.test.mjs
 js/pdf/gedraaide-vorm-bijwerken-rondgang.test.mjs
+js/ui/panels/bookmark-theme-contrast.test.mjs
