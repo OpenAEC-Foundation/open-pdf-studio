@@ -95,10 +95,10 @@ jobs:
             args: '--target universal-apple-darwin'
             target: 'macos'
           - platform: 'windows-latest'
-            args: ''
+            args: '--config src-tauri/tauri.vcruntime.conf.json'
             target: 'windows-system'
           - platform: 'windows-latest'
-            args: ''
+            args: '--config src-tauri/tauri.vcruntime.conf.json'
             target: 'windows-user'
 
     runs-on: ${{ matrix.platform }}
@@ -169,6 +169,13 @@ jobs:
           cargo build --release -p pdfium-worker
           New-Item -ItemType Directory -Force open-pdf-studio/src-tauri/binaries | Out-Null
           Copy-Item target/release/pdfium-worker.exe open-pdf-studio/src-tauri/binaries/pdfium-worker-x86_64-pc-windows-msvc.exe -Force
+
+      # open-pdf-studio.exe imports MSVCP140.dll (the OCR library is built with /MD);
+      # clean Windows installs lack it (#1480). Ship the DLLs next to the exe.
+      - name: Collect Visual C++ runtime DLLs (Windows)
+        if: contains(matrix.target, 'windows')
+        shell: pwsh
+        run: node scripts/verzamel-vc-runtime.mjs
 
       - name: Build pdfium-worker sidecar (Linux)
         if: matrix.target == 'linux'

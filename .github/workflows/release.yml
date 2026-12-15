@@ -9,7 +9,7 @@ on:
       version:
         description: 'Version tag vYYYY.W.N (year, ISO week, sequence); must match the version fields'
         required: true
-        default: 'v2026.51.5'
+        default: 'v2026.51.6'
 
 concurrency:
   group: release-${{ inputs.version || github.ref_name }}
@@ -195,6 +195,17 @@ jobs:
           New-Item -ItemType Directory -Force open-pdf-studio/src-tauri/binaries | Out-Null
           Copy-Item target/release/pdfium-worker.exe open-pdf-studio/src-tauri/binaries/pdfium-worker-x86_64-pc-windows-msvc.exe -Force
           Copy-Item target/release/open_pdf_thumbnails.dll open-pdf-studio/src-tauri/binaries/open-pdf-thumbnails.dll -Force
+
+      # open-pdf-studio.exe imports MSVCP140.dll: the OCR library compiles
+      # Tesseract/Leptonica with /MD. Windows 11 IoT Enterprise LTSC and clean
+      # installs have no Visual C++ redistributable, so the app would not start
+      # (#1480). The runner has it, so a plain smoke start cannot see this. Ship
+      # the DLLs next to the exe (app-local deployment) from this runner's
+      # Visual Studio redist, as an extra Tauri config merged into the build.
+      - name: Collect Visual C++ runtime DLLs (Windows)
+        if: contains(matrix.target, 'windows')
+        shell: pwsh
+        run: node scripts/verzamel-vc-runtime.mjs
 
       # Installs signtool and the Azure Trusted Signing dlib on the runner (and
       # signs the freshly built sidecar and thumbnail handler DLL). The build
@@ -386,7 +397,7 @@ jobs:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         with:
           projectPath: open-pdf-studio
-          args: ${{ matrix.target == 'windows-system' && '--config src-tauri/tauri.signing.conf.json' || matrix.args }}
+          args: ${{ matrix.target == 'windows-system' && '--config src-tauri/tauri.signing.conf.json --config src-tauri/tauri.vcruntime.conf.json' || matrix.args }}
           releaseId: ${{ needs.create-release.outputs.release_id }}
           includeUpdaterJson: true
 
@@ -529,7 +540,7 @@ jobs:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         with:
           projectPath: open-pdf-studio
-          args: --config src-tauri/tauri.signing.conf.json
+          args: --config src-tauri/tauri.signing.conf.json --config src-tauri/tauri.vcruntime.conf.json
 
       # Proof on what users actually get: install the signed installer silently
       # on the runner and check the signatures of the installed binaries,
@@ -588,6 +599,11 @@ jobs:
           if (-not $dir) { Write-Error 'Install location not found'; exit 1 }
           Write-Output "installed to: $dir"
 
+          # Every Visual C++ runtime DLL the installed binaries import must be
+          # installed next to them (#1480).
+          node scripts/controleer-vc-runtime.mjs "$dir"
+          if ($LASTEXITCODE -ne 0) { Write-Error 'The installation lacks a Visual C++ runtime DLL'; exit 1 }
+
           $unsigned = $false
           foreach ($exe in 'open-pdf-studio.exe', 'pdfium-worker.exe', 'open-pdf-thumbnails.dll', 'uninstall.exe') {
             $sig = Get-AuthenticodeSignature (Join-Path $dir $exe)
@@ -644,6 +660,8 @@ jobs:
 
           $probe = Join-Path $env:RUNNER_TEMP 'portable-smoke'
           Expand-Archive -Path $zip -DestinationPath $probe -Force
+          node scripts/controleer-vc-runtime.mjs (Join-Path $probe 'Open PDF Studio')
+          if ($LASTEXITCODE -ne 0) { Write-Error 'The portable zip lacks a Visual C++ runtime DLL'; exit 1 }
           $exe = Join-Path $probe 'Open PDF Studio/open-pdf-studio.exe'
           $proc = Start-Process -FilePath $exe -ArgumentList '--version' -PassThru
           if (-not $proc.WaitForExit(60000)) { $proc.Kill(); Write-Error 'Portable smoke start timed out'; exit 1 }
@@ -1175,6 +1193,19 @@ jobs:
           OPENAEC_GPG_PASSPHRASE: ${{ secrets.OPENAEC_GPG_PASSPHRASE }}
           OPENAEC_GPG_FINGERPRINT: ${{ vars.OPENAEC_GPG_FINGERPRINT }}
         run: bash scripts/sign-linux-release.sh release "$VERSION" ../docs/keys/openaec-signing-public-key.asc
+
+  # Does the portable zip start on a Windows without the Visual C++ runtime,
+  # like Windows 11 IoT Enterprise LTSC (#1480)? See windows-clean-start.yml.
+  # Not a gate for publish-release: it reports, like the other checks.
+  windows-clean-start:
+    needs: [create-release, build]
+    if: needs.create-release.outputs.release_id != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/windows-clean-start.yml
+    with:
+      repository: ${{ github.repository }}
+      tag: ${{ needs.create-release.outputs.version }}
 
   publish-release:
     permissions:

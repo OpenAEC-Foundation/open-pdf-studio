@@ -1,0 +1,151 @@
+name: Windows clean start
+
+# Does a release start on a Windows without the Visual C++ redistributable,
+# like Windows 11 IoT Enterprise LTSC (#1480)? The GitHub runners have the
+# redistributable installed, so a start on the runner itself proves nothing.
+#
+# GitHub has no LTSC runner. This job starts the app in a Windows Server Core
+# container instead: it has no Visual C++ runtime, and the windows-2025 runner
+# and the ltsc2025 image share Windows build 26100, the build of Windows 11
+# 24H2 (and so of Windows 11 IoT Enterprise LTSC 2024). The container shares the
+# host kernel (process isolation), so a missing DLL shows up as exactly the
+# error users get (status 0xC0000135).
+#
+# Server Core has no desktop, so the app cannot show a window there. The start
+# therefore runs `--version`, which exits before any window opens but after the
+# loader has resolved every DLL. Only exit codes of a failed load fail the job
+# (0xC0000135 DLL not found, 0xC0000139 entry point not found, 0xC000007B bad
+# image); any other non-zero code is reported as a warning.
+#
+# Control run: the same app with its Visual C++ runtime DLLs removed must fail
+# to load. If it does not, the container does not behave like a clean Windows
+# and the result of the real run means nothing, so the job fails.
+#
+# Reusable by the other OpenAEC tools:
+#   uses: OpenAEC-Foundation/open-pdf-studio/.github/workflows/windows-clean-start.yml@main
+#   with: { repository: OpenAEC-Foundation/<tool>, tag: v1.2.3, asset: '*_x64_portable.zip', exe: <tool>.exe }
+
+on:
+  workflow_call:
+    inputs:
+      repository:
+        description: Repository that owns the release
+        type: string
+        required: true
+      tag:
+        description: Release tag (a draft release works)
+        type: string
+        required: true
+      asset:
+        description: Pattern of the zip asset to start
+        type: string
+        default: '*_x64_portable.zip'
+      exe:
+        description: The program to start, found anywhere in the zip
+        type: string
+        default: open-pdf-studio.exe
+      args:
+        description: Arguments that make the program exit before it needs a window
+        type: string
+        default: '--version'
+  workflow_dispatch:
+    inputs:
+      repository:
+        type: string
+        default: OpenAEC-Foundation/open-pdf-studio
+      tag:
+        description: Release tag, for example v2026.51.3
+        type: string
+        required: true
+      asset:
+        type: string
+        default: '*_x64_portable.zip'
+      exe:
+        type: string
+        default: open-pdf-studio.exe
+      args:
+        type: string
+        default: '--version'
+
+permissions:
+  contents: write # reads a draft release
+
+jobs:
+  clean-start:
+    name: Start on Windows without the Visual C++ runtime
+    # Build 26100, like Windows 11 24H2 / IoT Enterprise LTSC 2024.
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      IMAGE: mcr.microsoft.com/windows/servercore:ltsc2025
+      TAG: ${{ inputs.tag }}
+      REPO: ${{ inputs.repository }}
+      ASSET: ${{ inputs.asset }}
+      EXE: ${{ inputs.exe }}
+      APP_ARGS: ${{ inputs.args }}
+    steps:
+      - name: Download the release zip
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $env:TAG --repo $env:REPO --pattern $env:ASSET --dir "$env:RUNNER_TEMP/dl"
+          if ($LASTEXITCODE -ne 0) { Write-Error 'Download failed'; exit 1 }
+          $zip = Get-ChildItem "$env:RUNNER_TEMP/dl" -Filter *.zip | Select-Object -First 1
+          if (-not $zip) { Write-Error 'No zip matched the asset pattern'; exit 1 }
+          Expand-Archive -Path $zip.FullName -DestinationPath C:\opds-clean\app -Force
+          $exe = Get-ChildItem C:\opds-clean\app -Recurse -Filter $env:EXE | Select-Object -First 1
+          if (-not $exe) { Write-Error "$env:EXE not found in the zip"; exit 1 }
+          "APPDIR=$($exe.DirectoryName)" >> $env:GITHUB_ENV
+          Write-Output "program folder: $($exe.DirectoryName)"
+
+      - name: Show the host and pull the Server Core image
+        shell: pwsh
+        run: |
+          Write-Output "host: $([Environment]::OSVersion.Version)"
+          docker version
+          docker pull $env:IMAGE
+          if ($LASTEXITCODE -ne 0) { Write-Error 'Could not pull the Server Core image'; exit 1 }
+          # No Visual C++ runtime in the image, as on a clean Windows.
+          docker run --rm --isolation=process $env:IMAGE cmd /c "dir C:\Windows\System32\msvcp140.dll"
+          if ($LASTEXITCODE -eq 0) { Write-Error 'The image has msvcp140.dll: it is not a clean Windows'; exit 1 }
+          Write-Output 'Image has no msvcp140.dll, as intended.'
+
+      - name: Start the app (as shipped)
+        id: echt
+        shell: pwsh
+        run: |
+          $exe = $env:EXE
+          $out = docker run --rm --isolation=process -v "${env:APPDIR}:C:\app" -w C:\app $env:IMAGE "C:\app\$exe" $env:APP_ARGS 2>&1
+          $code = [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$LASTEXITCODE), 0)
+          $out | Write-Output
+          "exit code: 0x{0:X8}" -f $code | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          $laden = @(0xC0000135, 0xC0000139, 0xC000007B)
+          if ($laden -contains $code) {
+            Write-Error ("The app does not load on a Windows without the Visual C++ runtime (status 0x{0:X8})." -f $code)
+            exit 1
+          }
+          if ($code -ne 0) {
+            Write-Warning ("The app exited with 0x{0:X8}, not a load failure; the container has no desktop." -f $code)
+          }
+
+      - name: Control run (runtime DLLs removed, must not load)
+        shell: pwsh
+        run: |
+          $kaal = 'C:\opds-clean\kaal'
+          Copy-Item -Recurse -Force $env:APPDIR $kaal
+          $weg = Get-ChildItem $kaal -File | Where-Object { $_.Name -match '^(msvcp|vcruntime|concrt|vcomp)\d+(_\d+)?\.dll$' }
+          if (-not $weg) {
+            Write-Output 'The app ships no Visual C++ runtime DLLs; nothing to remove for a control run.'
+            "Control run skipped: the app ships no Visual C++ runtime DLLs." >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          $weg | Remove-Item -Force
+          $exe = $env:EXE
+          docker run --rm --isolation=process -v "${kaal}:C:\app" -w C:\app $env:IMAGE "C:\app\$exe" $env:APP_ARGS 2>&1 | Write-Output
+          $code = [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$LASTEXITCODE), 0)
+          "control run exit code: 0x{0:X8}" -f $code | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          if (@(0xC0000135, 0xC0000139, 0xC000007B) -notcontains $code) {
+            Write-Error 'Without its runtime DLLs the app should not load here, but it did: the container does not reproduce a clean Windows, so the result above proves nothing.'
+            exit 1
+          }
