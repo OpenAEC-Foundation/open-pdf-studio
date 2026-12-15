@@ -52,6 +52,14 @@ if ($PrinterExe) {
   Check 'same added paper sizes as the old script' ((Added-Forms) -eq $added) (Added-Forms)
   Print-Test 'quick'
   Check 'paper is still A4 after printing' ((Default-Paper) -eq 'A4') (Default-Paper)
+  '=== capture port, as the app sets it, under a user name with a space'
+  $catch = "C:\Users\Public\Jan de Vries\OpenPDFStudio\print-catch.pdf"; New-Item -ItemType Directory -Force (Split-Path $catch) | Out-Null
+  Check 'switch to the capture port' ((Run $PrinterExe @('--printer', 'install', '--port', "`"$catch`"", '--replace')) -eq 0)
+  Check 'the printer is on the capture port' ((Printer).PortName -eq $catch) (Printer).PortName
+  Check 'still A4' ((Default-Paper) -eq 'A4') (Default-Paper)
+  'capture test' | Out-Printer -Name $name; for ($i = 0; $i -lt 60 -and -not ((Test-Path $catch) -and (Get-Item $catch).Length -gt 500); $i++) { Start-Sleep 1 }
+  Check 'a print job lands in the capture file' ((Test-Path $catch) -and (Get-Item $catch).Length -gt 500)
+  Check 'an update keeps the capture port' ((Action $PrinterExe 'upgrade') -eq 0 -and (Printer).PortName -eq $catch) (Printer).PortName
   Check 'remove' ((Action $PrinterExe 'remove') -eq 0 -and -not (Printer) -and (Added-Forms) -eq '')
   Check 'other printers are untouched' ((Others) -eq $others) (Others)
   "=== $script:failed failed"; if ($script:failed) { exit 1 }; exit 0
@@ -65,7 +73,8 @@ Check 'the old script made the printer' ([bool](Printer))
 $oldForms = Form-Names; $oldAdded = Added-Forms; $oldPaper = Default-Paper; $oldPort = (Printer).PortName
 $assoc = (Get-ItemProperty 'HKLM:\Software\Classes\.pdf' -ErrorAction SilentlyContinue).'(default)'
 $version = (Get-Item $exe).VersionInfo.ProductVersion
-Check 'update runs' ((Run $new @('/S', '/UPDATE')) -eq 0)
+# What the updater of the app does: passive, with a progress window.
+Check 'update runs' ((Run $new @('/P', '/UPDATE')) -eq 0)
 Check 'the program is replaced' ((Get-Item $exe).VersionInfo.ProductVersion -ne $version) $version
 Check 'the printer is still there' ([bool](Printer))
 Check 'on the same port' ((Printer).PortName -eq $oldPort) (Printer).PortName
@@ -76,6 +85,7 @@ Check 'the added paper sizes are still listed as ours' ((Added-Forms) -eq $oldAd
 Check 'the default paper is unchanged' ((Default-Paper) -eq $oldPaper) (Default-Paper)
 Check 'the default app for .pdf is untouched' ((Get-ItemProperty 'HKLM:\Software\Classes\.pdf' -ErrorAction SilentlyContinue).'(default)' -eq $assoc)
 Print-Test 'after-update'
+Check 'a silent update runs too' ((Run $new @('/S', '/UPDATE')) -eq 0 -and [bool](Printer) -and (Printer).PortName -eq $oldPort) (Printer).PortName
 
 '=== 2. uninstall'
 Check 'uninstaller runs' ((Run "$dir\uninstall.exe" @('/S', "_?=$dir")) -eq 0)
