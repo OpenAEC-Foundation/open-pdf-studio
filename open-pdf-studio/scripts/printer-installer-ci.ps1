@@ -21,7 +21,6 @@ function Form-Names { $s = New-Object System.Drawing.Printing.PrinterSettings; $
 function Added-Forms { $k = Get-Item 'HKLM:\SOFTWARE\OpenPDFPrinter\Forms' -ErrorAction SilentlyContinue; if ($k) { ($k.GetValueNames() | Sort-Object | ForEach-Object { "$_=$($k.GetValue($_))" }) -join ';' } else { '' } }
 function Default-Paper { "$((Get-PrintConfiguration -PrinterName $name).PaperSize)" }
 function Action([string]$file, [string]$action) { $log = "$env:RUNNER_TEMP\printer.log"; Remove-Item $log -ErrorAction SilentlyContinue; $code = Run $file @('--printer', $action, '--log', $log); if (Test-Path $log) { Get-Content $log | ForEach-Object { "      $_" } | Out-Host }; $code }
-function Dump([string]$when) { $d = "$(Split-Path $PrinterExe)\dump.exe"; if (Test-Path $d) { "  -- $when (Get-PrintConfiguration: $(Default-Paper))"; & $d } }
 function Others { (Get-Printer | Where-Object Name -ne $name | ForEach-Object Name | Sort-Object) -join ';' }
 # A real job through the printer, to a file instead of the Save As window.
 function Print-Test([string]$label) {
@@ -42,15 +41,12 @@ Add-Printer -Name 'Printer of the user' -DriverName $driver -PortName 'PORTPROMP
 $others = Others
 
 if ($PrinterExe) {
-  Add-Printer -Name $name -DriverName $driver -PortName 'PORTPROMPT:'; Dump 'a bare printer'; Remove-Printer -Name $name
   '=== old script'
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File old/install-printer.ps1 | Out-Host
-  Dump 'after the old script'
   $paper = Default-Paper; $added = Added-Forms; "old script: paper $paper, added $added"
   Check 'remove what the old script made' ((Action $PrinterExe 'remove') -eq 0 -and -not (Printer) -and (Added-Forms) -eq '') (Added-Forms)
   '=== new program'
   Check 'install' ((Action $PrinterExe 'install') -eq 0)
-  Dump 'after the new program'
   Check 'same default paper as the old script' ((Default-Paper) -eq $paper) (Default-Paper)
   Check 'A4' ((Default-Paper) -eq 'A4') (Default-Paper)
   Check 'same added paper sizes as the old script' ((Added-Forms) -eq $added) (Added-Forms)

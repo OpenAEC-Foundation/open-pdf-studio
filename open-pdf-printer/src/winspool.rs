@@ -4,7 +4,6 @@
 //! daar getest tegen een nagebootste printserver. Elke functie hier doet één
 //! ding en geeft de Win32-fout terug.
 
-use std::ffi::c_void;
 use std::mem::{size_of, zeroed};
 use std::ptr::{null, null_mut};
 
