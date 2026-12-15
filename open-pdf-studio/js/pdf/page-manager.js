@@ -859,7 +859,12 @@ export async function extractPages(pageNumbers, deleteFromOriginal, { savePath: 
   // Ask user where to save
   const doc = getActiveDocument();
   const baseName = (doc.fileName || 'document').replace(/\.pdf$/i, '');
-  const defaultPath = `${baseName}_extracted.pdf`;
+  // The label of the first/last extracted page names the file (#1470).
+  const { bestandsnamenVoorUittreksels } = await import('./splits-logica.js');
+  const defaultPath = bestandsnamenVoorUittreksels([pageNumbers], {
+    labels: Array.isArray(doc.pageLabels) ? doc.pageLabels : null,
+    terugval: () => `${baseName}_extracted`,
+  })[0];
 
   const savePath = gegevenPad || await saveFileDialog(defaultPath, [{ name: 'PDF Files', extensions: ['pdf'] }]);
   if (!savePath) return null;
@@ -1185,7 +1190,12 @@ export async function extractPlannedPages(plan, keys, { sources = {}, savePath =
   let pad = savePath;
   if (!pad) {
     const baseName = (doc.fileName || 'document').replace(/\.pdf$/i, '');
-    pad = await saveFileDialog(`${baseName}_extracted.pdf`, [{ name: 'PDF Files', extensions: ['pdf'] }]);
+    const { bestandsnamenVoorUittreksels } = await import('./splits-logica.js');
+    const [voorstel] = bestandsnamenVoorUittreksels([gekozen.filter((e) => e.kind === 'page').map((e) => e.page)], {
+      labels: Array.isArray(doc.pageLabels) ? doc.pageLabels : null,
+      terugval: () => `${baseName}_extracted`,
+    });
+    pad = await saveFileDialog(voorstel, [{ name: 'PDF Files', extensions: ['pdf'] }]);
   }
   if (!pad) return false;
 
