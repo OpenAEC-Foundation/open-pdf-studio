@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "নির্ভুলতা",
     "showEdgeLengths": "বাহুর দৈর্ঘ্য দেখান",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "রেখার প্রান্ত (দূরত্ব / পরিধি)",
     "start": "শুরু",
     "end": "শেষ",

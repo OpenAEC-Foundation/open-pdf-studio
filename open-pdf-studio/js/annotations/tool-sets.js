@@ -100,7 +100,7 @@ const SAVED_KEYS = new Set([
   'textColor', 'textFontSize', 'textAlign', 'textVAlign', 'textPadding', 'labelColor',
   // measurement
   'measureUnit', 'measurePrecision', 'measureDepth', 'measureName', 'measureShowLabel',
-  'measureShowEdgeLengths', 'measureAreaUnit', 'dimType', 'dimExtension', 'dimShowUnit',
+  'measureShowEdgeLengths', 'measureShowPerimeter', 'measureAreaUnit', 'dimType', 'dimExtension', 'dimShowUnit',
   'dimExtOvershootMm', 'dimExtGapMm', 'dimLineOvershootMm', 'dimOvershootEnds',
   // description and classification
   'subject', 'ifcCategory',

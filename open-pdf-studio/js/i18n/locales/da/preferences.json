@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Præcision",
     "showEdgeLengths": "Vis sidelængder",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Linjeender (afstand / omkreds)",
     "start": "Start",
     "end": "Slut",

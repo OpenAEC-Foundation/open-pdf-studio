@@ -481,6 +481,8 @@
     "showUnit": "แสดงหน่วย",
     "showLabel": "แสดงป้ายกำกับ",
     "showEdgeLengths": "แสดงความยาวด้าน",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "ระยะเลยของเส้นบอกขนาด (mm)",
     "extGap": "ระยะห่างเส้นช่วยบอกขนาด (mm)",
     "extOvershoot": "ระยะเลยของเส้นช่วยบอกขนาด (mm)",

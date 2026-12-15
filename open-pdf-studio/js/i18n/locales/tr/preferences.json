@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Hassasiyet",
     "showEdgeLengths": "Kenar uzunluklarını göster",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Çizgi Uçları (Mesafe / Çevre)",
     "start": "Başlangıç",
     "end": "Bitiş",

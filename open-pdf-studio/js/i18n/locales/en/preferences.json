@@ -148,6 +148,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Precision",
     "showEdgeLengths": "Show edge lengths",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Line Endings (Distance / Perimeter)",
     "start": "Start",
     "end": "End",

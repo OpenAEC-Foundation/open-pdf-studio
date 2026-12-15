@@ -13,7 +13,7 @@ import {
   fontSize, setFormatFontSize, kanGeenRand, setFormatNoStroke,
   fillColor, strokeColor, fmtLineWidth, opacity, fillOpacity, aparteVulDekking, hasFill, borderStyle, blendMode,
   arrowStart, arrowEnd, isLocked, isSingleSymbolStamp,
-  STYLE_DEFS, applyToSelected, zetOpmaak, opmaakVoorNieuw, opmaakOndersteunt,
+  STYLE_DEFS, applyToSelected, zetOpmaak, zetLijnkop, opmaakVoorNieuw, opmaakOndersteunt,
 } from '../../stores/formatStore.js';
 import {
   getStylePresets, createStylePreset, deleteStylePreset, renameStylePreset,
@@ -31,7 +31,6 @@ import {
 } from '../../data/ribbonIcons.js';
 import { useTranslation, language } from '../../../i18n/useTranslation.js';
 import { paginaMaat } from '../../../pdf/weergave-ruimte.js';
-import { zetLijnkoppen } from '../../../pdf/lijnkoppen.js';
 import { BLEND_MODES } from '../../../annotations/blend-modes.js';
 import { volgPopup } from './ribbon-popup.js';
 import { heeftVulDekking, zetLijnDekking } from '../../../annotations/vul-dekking.js';
@@ -432,8 +431,11 @@ export default function FormatTab() {
                 disabled={nietOndersteund('startHead')}
                 onChange={(e) => {
                   const kop = e.target.value;
-                  zetOpmaak({ startHead: kop }, ann => { if (zetLijnkoppen(ann)) ann.startHead = kop; });
+                  zetLijnkop('startHead', kop);
                 }}>
+                <Show when={arrowStart() === 'openCircle'}>
+                  <option value="openCircle">{tp('lineEndings.openCircle')}</option>
+                </Show>
                 <option value="none">{tc('none')}</option>
                 <option value="open">{t('format.open')}</option>
                 <option value="closed">{t('format.closed')}</option>
@@ -451,8 +453,11 @@ export default function FormatTab() {
                 disabled={nietOndersteund('endHead')}
                 onChange={(e) => {
                   const kop = e.target.value;
-                  zetOpmaak({ endHead: kop }, ann => { if (zetLijnkoppen(ann)) ann.endHead = kop; });
+                  zetLijnkop('endHead', kop);
                 }}>
+                <Show when={arrowEnd() === 'openCircle'}>
+                  <option value="openCircle">{tp('lineEndings.openCircle')}</option>
+                </Show>
                 <option value="none">{tc('none')}</option>
                 <option value="open">{t('format.open')}</option>
                 <option value="closed">{t('format.closed')}</option>

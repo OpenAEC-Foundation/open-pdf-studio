@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "درستی",
     "showEdgeLengths": "اضلاع کی لمبائی دکھائیں",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "لکیر کے سرے (فاصلہ / احاطہ)",
     "start": "شروع",
     "end": "اختتام",

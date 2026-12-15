@@ -1274,12 +1274,12 @@ const result = {};
           // Een breuk (/F /F): voet-inch met die kleinste breuk; /D 1 is hele inches.
           const opmaakD = opmaakUitGetalopmaken(dReeks);
           if (opmaakD?.fractie) colors.measureFraction = opmaakD.fractie;
-          // /A = area display format — D value is also a denominator
+          // /A = area display format — D is a denominator; 1 means zero decimals (#1443).
           const aFmt = readNumberFormat(measureDict.get(PDFName.of('A')));
           if (aFmt && aFmt.unit) {
             colors.measureAreaUnit = aFmt.unit;
           }
-          if (aFmt && aFmt.precision !== undefined && aFmt.precision > 1) {
+          if (aFmt && aFmt.precision !== undefined && aFmt.precision >= 1) {
             colors.measureAreaPrecision = Math.round(Math.log10(aFmt.precision));
           }
         }

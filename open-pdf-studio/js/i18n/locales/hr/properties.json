@@ -481,6 +481,8 @@
     "showUnit": "Prikaži jedinicu",
     "showLabel": "Prikaži natpis",
     "showEdgeLengths": "Prikaži duljine stranica",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Prepust kotne linije (mm)",
     "extGap": "Razmak pomoćne linije (mm)",
     "extOvershoot": "Prepust pomoćne linije (mm)",

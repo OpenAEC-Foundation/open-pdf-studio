@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Precizie",
     "showEdgeLengths": "Afișează lungimile laturilor",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Capete de linie (distanță / perimetru)",
     "start": "Început",
     "end": "Sfârșit",

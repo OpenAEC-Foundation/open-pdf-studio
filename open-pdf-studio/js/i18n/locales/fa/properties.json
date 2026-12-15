@@ -481,6 +481,8 @@
     "showUnit": "نمایش واحد",
     "showLabel": "نمایش برچسب",
     "showEdgeLengths": "نمایش طول اضلاع",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "بیرون‌زدگی خط اندازه (mm)",
     "extGap": "فاصله خط رابط (mm)",
     "extOvershoot": "بیرون‌زدگی خط رابط (mm)",

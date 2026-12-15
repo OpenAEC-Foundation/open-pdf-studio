@@ -481,6 +481,8 @@
     "showUnit": "إظهار الوحدة",
     "showLabel": "إظهار التسمية",
     "showEdgeLengths": "إظهار أطوال الأضلاع",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "تجاوز خط البعد (mm)",
     "extGap": "فجوة خط الامتداد (mm)",
     "extOvershoot": "تجاوز خط الامتداد (mm)",

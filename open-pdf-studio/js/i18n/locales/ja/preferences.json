@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "精度",
     "showEdgeLengths": "辺の長さを表示",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "線の端点（距離 / 周長）",
     "start": "始点",
     "end": "終点",

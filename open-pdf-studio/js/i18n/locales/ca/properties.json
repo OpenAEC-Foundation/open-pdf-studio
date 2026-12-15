@@ -487,6 +487,8 @@
     "showUnit": "Mostra la unitat",
     "showLabel": "Mostra l'etiqueta",
     "showEdgeLengths": "Mostra les longituds dels costats",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Prolongació de la línia de cota (mm)",
     "extGap": "Separació de la línia d'extensió (mm)",
     "extOvershoot": "Prolongació de la línia d'extensió (mm)",

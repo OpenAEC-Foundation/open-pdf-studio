@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Preciznost",
     "showEdgeLengths": "Prikaži duljine stranica",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Završeci linija (udaljenost / opseg)",
     "start": "Početak",
     "end": "Kraj",

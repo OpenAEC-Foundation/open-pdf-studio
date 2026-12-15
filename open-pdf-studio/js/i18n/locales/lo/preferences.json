@@ -146,6 +146,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "ຄວາມລະອຽດ",
     "showEdgeLengths": "ສະແດງຄວາມຍາວຂອງດ້ານ",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "ຮູບແບບຫົວ/ທ້າຍເສັ້ນ (ໄລຍະຫ່າງ / ລວງຮອບ)",
     "start": "ຈຸດເລີ່ມຕົ້ນ",
     "end": "ຈຸດສິ້ນສຸດ",

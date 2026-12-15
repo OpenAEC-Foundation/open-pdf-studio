@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "துல்லியம்",
     "showEdgeLengths": "பக்க நீளங்களைக் காட்டு",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "கோட்டு முனைகள் (தூரம் / சுற்றளவு)",
     "start": "தொடக்கம்",
     "end": "முடிவு",

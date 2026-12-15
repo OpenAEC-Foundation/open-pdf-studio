@@ -481,6 +481,8 @@
     "showUnit": "Mértékegység megjelenítése",
     "showLabel": "Címke megjelenítése",
     "showEdgeLengths": "Oldalhosszak megjelenítése",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Méretvonal túlnyúlása (mm)",
     "extGap": "Segédvonal hézaga (mm)",
     "extOvershoot": "Segédvonal túlnyúlása (mm)",

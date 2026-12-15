@@ -368,6 +368,7 @@
     "areaUnitAuto": "Volgt de schaal",
     "precision": "Precisie",
     "showEdgeLengths": "Zijdelengtes tonen",
+    "showPerimeter": "Omtrek tonen in label",
     "lineEndings": "Lijnuiteinden (afstand / omtrek)",
     "start": "Begin",
     "end": "Eind",

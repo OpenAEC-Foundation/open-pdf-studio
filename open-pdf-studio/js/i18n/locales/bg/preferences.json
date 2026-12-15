@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Точност",
     "showEdgeLengths": "Показване на дължините на страните",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Окончания на линиите (разстояние / периметър)",
     "start": "Начало",
     "end": "Край",

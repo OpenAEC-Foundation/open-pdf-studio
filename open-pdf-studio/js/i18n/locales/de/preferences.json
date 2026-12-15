@@ -364,6 +364,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Genauigkeit",
     "showEdgeLengths": "Seitenlängen anzeigen",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Linienenden (Entfernung / Umfang)",
     "start": "Anfang",
     "end": "Ende",

@@ -481,6 +481,8 @@
     "showUnit": "단위 표시",
     "showLabel": "레이블 표시",
     "showEdgeLengths": "변 길이 표시",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "치수선 연장(mm)",
     "extGap": "치수 보조선 간격(mm)",
     "extOvershoot": "치수 보조선 연장(mm)",

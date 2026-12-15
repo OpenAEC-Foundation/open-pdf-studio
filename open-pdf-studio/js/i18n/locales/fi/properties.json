@@ -481,6 +481,8 @@
     "showUnit": "Näytä yksikkö",
     "showLabel": "Näytä nimiö",
     "showEdgeLengths": "Näytä sivujen pituudet",
+    "showPerimeter": "Show perimeter in label",
+    "perimeter": "Perimeter",
     "lineOvershoot": "Mittaviivan ylitys (mm)",
     "extGap": "Apuviivan rako (mm)",
     "extOvershoot": "Apuviivan ylitys (mm)",
