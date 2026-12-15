@@ -13,7 +13,7 @@ import {
   fontSize, setFormatFontSize, kanGeenRand, setFormatNoStroke,
   fillColor, strokeColor, fmtLineWidth, opacity, fillOpacity, aparteVulDekking, hasFill, borderStyle, blendMode,
   arrowStart, arrowEnd, isLocked, isSingleSymbolStamp,
-  STYLE_DEFS, applyToSelected, zetOpmaak, zetLijnkop, opmaakVoorNieuw, opmaakOndersteunt,
+  STYLE_DEFS, applyToSelected, zetLijnkop, zetOpmaak, opmaakVoorNieuw, opmaakOndersteunt,
 } from '../../stores/formatStore.js';
 import {
   getStylePresets, createStylePreset, deleteStylePreset, renameStylePreset,

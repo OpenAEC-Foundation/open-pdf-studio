@@ -6,6 +6,8 @@
 // als kleine letters '#rrggbb' bewaard, zodat een gekozen favoriet exact
 // dezelfde waarde op de annotatie zet.
 
+import { leesGetal } from './getal-invoer.js';
+
 export const MAX_FAVORIETEN = 200;
 export const MAX_NAAM = 60;
 
@@ -81,7 +83,7 @@ function driewaarden(tekst, naam) {
   if (m) t = m[1];
   const delen = t.split(/[\s,;]+/).filter(Boolean).map((d) => d.replace(/[°%]$/, ''));
   if (delen.length !== 3 || !delen.every((d) => GETAL.test(d))) return null;
-  return delen.map((d) => Number(d.replace(',', '.')));
+  return delen.map((d) => leesGetal(d));
 }
 
 /** '#rrggbb' uit "R, G, B" (elk een geheel getal 0-255), of null. */

@@ -326,6 +326,46 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-render-helpers-notice-browser.mjs
 
+      - name: Test in the browser - app frame scroll (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-app-frame-scroll-browser.mjs
+
+      - name: Test in the browser - area precision (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-area-precision-browser.mjs
+
+      - name: Test in the browser - favorite colors (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-favorite-colors-browser.mjs
+
+      - name: Test in the browser - leider (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-leider-browser.mjs
+
+      - name: Test in the browser - lijntypen (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-lijntypen-browser.mjs
+
+      - name: Test in the browser - meten omtrek kop (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-meten-omtrek-kop-browser.mjs
+
+      - name: Test in the browser - page copy (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-page-copy-browser.mjs
+
+      - name: Test in the browser - paginas (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-paginas-browser.mjs
+
+      - name: Test in the browser - rechthoek (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-rechthoek-browser.mjs
+
+      - name: Test in the browser - stijl werkkist (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-stijl-werkkist-browser.mjs
+
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bidi-currency-browser.mjs
