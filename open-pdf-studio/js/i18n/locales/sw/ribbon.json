@@ -14,6 +14,8 @@
     "annotate": "Uchoraji na Maelezo"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Kipimo",
     "selectPoints": "Fafanua kipimo",
     "selectPointsTitle": "Chagua nukta 2 za marejeleo kufafanua kipimo",

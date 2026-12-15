@@ -14,6 +14,8 @@
     "annotate": "การวาดและคำอธิบายประกอบ"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "มาตราส่วน",
     "selectPoints": "กำหนดมาตราส่วน",
     "selectPointsTitle": "เลือกจุดอ้างอิง 2 จุดเพื่อกำหนดมาตราส่วน",

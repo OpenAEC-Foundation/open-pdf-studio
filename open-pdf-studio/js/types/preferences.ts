@@ -251,6 +251,7 @@ export interface Preferences {
   measureAreaDimPrecision: number;
   measureAreaShowEdgeLengths: boolean;
   measureAreaShowPerimeter: boolean;
+  measureAreaRectangle: boolean;
   measureAreaDisplayUnit: string;
 
   // Measure Perimeter defaults

@@ -859,6 +859,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             color: colorArrayToHex(annot.color, '#ff0000'),
             strokeColor: colorArrayToHex(annot.color, '#ff0000'),
             lineWidth: extraColors.borderWidth ?? annot.borderStyle?.width ?? 1,
+            borderStyle: mapBorderStyle(annot, extraColors),
           });
         }
 

@@ -340,6 +340,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaShowEdgeLengths: false,
   // Omtrek achter de oppervlakte in het label van nieuwe meetvlakken (#1464); standaard aan.
   measureAreaShowPerimeter: true,
+  // Meetvlak als rechthoek in twee klikken (#1374); standaard uit (veelhoek).
+  measureAreaRectangle: false,
   // Weergave-eenheid van de oppervlakte (#1129): '' volgt de schaal (het
   // kwadraat van de lengte-eenheid), anders 'm²', 'ha', 'ft²' of 'ac'.
   measureAreaDisplayUnit: '',

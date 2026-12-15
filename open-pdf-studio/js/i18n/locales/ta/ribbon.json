@@ -14,6 +14,8 @@
     "annotate": "வரைதல் & குறிப்புரை"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "அளவுகோல்",
     "selectPoints": "அளவுகோலை வரையறு",
     "selectPointsTitle": "அளவுகோலை வரையறுக்க 2 குறிப்புப் புள்ளிகளைத் தேர்ந்தெடுக்கவும்",
