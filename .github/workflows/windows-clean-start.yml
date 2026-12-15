@@ -99,6 +99,23 @@ jobs:
           "APPDIR=$($exe.DirectoryName)" >> $env:GITHUB_ENV
           Write-Output "program folder: $($exe.DirectoryName)"
 
+      # The runner image has the Docker client, but its engine service is not
+      # always running.
+      - name: Start the Docker engine
+        shell: pwsh
+        run: |
+          Get-Service *docker* -ErrorAction SilentlyContinue | Format-Table Name, Status, StartType | Out-String | Write-Output
+          $svc = Get-Service docker -ErrorAction SilentlyContinue
+          if ($svc -and $svc.Status -ne 'Running') { Start-Service docker }
+          $klaar = $false
+          for ($i = 0; $i -lt 30; $i++) {
+            docker info *> $null
+            if ($LASTEXITCODE -eq 0) { $klaar = $true; break }
+            Start-Sleep -Seconds 2
+          }
+          if (-not $klaar) { Write-Error 'The Docker engine did not start'; exit 1 }
+          docker info --format 'engine OS: {{.OSType}}, isolation: {{.Isolation}}'
+
       - name: Show the host and pull the Server Core image
         shell: pwsh
         run: |
@@ -110,24 +127,107 @@ jobs:
           docker run --rm --isolation=process $env:IMAGE cmd /c "dir C:\Windows\System32\msvcp140.dll"
           if ($LASTEXITCODE -eq 0) { Write-Error 'The image has msvcp140.dll: it is not a clean Windows'; exit 1 }
           Write-Output 'Image has no msvcp140.dll, as intended.'
+          # The failing docker run above was the point; do not let its code end the step.
+          exit 0
+
+      # Which DLLs does the app import that neither ship with it nor exist in
+      # the image? Server Core has no desktop components, so a missing Windows
+      # DLL is told apart from a missing Visual C++ runtime.
+      - name: List imports the image cannot satisfy
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $dumpbin = Get-ChildItem (Join-Path $vs 'VC\Tools\MSVC') -Recurse -Filter dumpbin.exe | Where-Object { $_.FullName -match 'Hostx64.x64' } | Select-Object -First 1
+          $gelezen = @{}
+          foreach ($f in Get-ChildItem $env:APPDIR -File | Where-Object { $_.Extension -in '.exe', '.dll' }) {
+            foreach ($l in (& $dumpbin.FullName /dependents $f.FullName)) {
+              if ($l -match '^\s+(\S+\.(dll|drv))\s*$') { $gelezen[$Matches[1].ToLower()] = $f.Name }
+            }
+          }
+          $eigen = (Get-ChildItem $env:APPDIR -File).Name.ToLower()
+          $regels = @()
+          foreach ($d in $gelezen.Keys | Sort-Object) {
+            if ($d -like 'api-ms-*' -or $d -like 'ext-ms-*' -or $eigen -contains $d) { continue }
+            docker run --rm --isolation=process $env:IMAGE cmd /c "if exist C:\Windows\System32\$d (exit 0) else (exit 1)"
+            if ($LASTEXITCODE -ne 0) { $regels += "$d (imported by $($gelezen[$d]))" }
+          }
+          if ($regels) {
+            "Imports missing in the Server Core image:" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+            $regels | ForEach-Object { "- $_" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY }
+          } else {
+            'Every import exists in the image or ships with the app.' | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          }
+
+          # Server Core lacks desktop DLLs (mapi32.dll, for e-mail) that a real
+          # Windows 11 has, so the program could never start there for a reason
+          # that has nothing to do with the Visual C++ runtime. For each such
+          # DLL, build an empty stand-in that exports the names the program
+          # imports, and put it next to the program for this test only. The
+          # Visual C++ runtime is never stubbed.
+          $cl = Join-Path $dumpbin.DirectoryName 'cl.exe'
+          foreach ($r in $regels) {
+            $d = ($r -split ' ')[0]
+            if ($d -match '^(msvcp|vcruntime|concrt|vcomp|msvcr)\d') { continue }
+            $namen = @()
+            foreach ($f in Get-ChildItem $env:APPDIR -File | Where-Object { $_.Extension -in '.exe', '.dll' }) {
+              $tekst = & $dumpbin.FullName /imports $f.FullName
+              $binnen = $false
+              foreach ($l in $tekst) {
+                if ($l -match '^\s+(\S+\.(dll|drv))\s*$') { $binnen = ($Matches[1].ToLower() -eq $d); continue }
+                if ($binnen -and $l -match '^\s+[0-9A-Fa-f]+\s+(\w+)\s*$') { $namen += $Matches[1] }
+              }
+            }
+            $namen = $namen | Sort-Object -Unique
+            $map = Join-Path $env:RUNNER_TEMP "stub-$d"
+            New-Item -ItemType Directory -Force $map | Out-Null
+            $c = ($namen | ForEach-Object { "__declspec(dllexport) int $_(void){return 0;}" }) -join "`n"
+            Set-Content -Path "$map\stub.c" -Value $c
+            Push-Location $map
+            & $cl /nologo /LD /Festub.dll stub.c /link /NOENTRY /NODEFAULTLIB | Out-Null
+            Pop-Location
+            if (-not (Test-Path "$map\stub.dll")) { Write-Error "Could not build a stand-in for $d"; exit 1 }
+            Copy-Item "$map\stub.dll" (Join-Path $env:APPDIR $d) -Force
+            "Stand-in built for $d exporting: $($namen -join ', ')" | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          }
+          exit 0
 
       - name: Start the app (as shipped)
         id: echt
         shell: pwsh
         run: |
-          $exe = $env:EXE
-          $out = docker run --rm --isolation=process -v "${env:APPDIR}:C:\app" -w C:\app $env:IMAGE "C:\app\$exe" $env:APP_ARGS 2>&1
-          $code = [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$LASTEXITCODE), 0)
-          $out | Write-Output
-          "exit code: 0x{0:X8}" -f $code | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
-          $laden = @(0xC0000135, 0xC0000139, 0xC000007B)
-          if ($laden -contains $code) {
-            Write-Error ("The app does not load on a Windows without the Visual C++ runtime (status 0x{0:X8})." -f $code)
+          # Start detached and look after 30 seconds: a program that went past
+          # the loader is still running (or has exited cleanly); one the loader
+          # refused exits at once with a load status. The container has no
+          # desktop, so it may wait for a window instead of exiting.
+          $id = docker run -d --isolation=process -v "${env:APPDIR}:C:\app" -w C:\app $env:IMAGE "C:\app\$env:EXE" $env:APP_ARGS 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            "$id" | Write-Output
+            Write-Error 'The program was refused at start on a Windows without the Visual C++ runtime (a DLL could not be found).'
             exit 1
           }
-          if ($code -ne 0) {
-            Write-Warning ("The app exited with 0x{0:X8}, not a load failure; the container has no desktop." -f $code)
+          $uitslag = 'running'
+          $eind = (Get-Date).AddSeconds(30)
+          while ((Get-Date) -lt $eind) {
+            $st = (docker inspect $id --format '{{.State.Status}}|{{.State.ExitCode}}') -split '\|'
+            if ($st[0] -ne 'running') { $uitslag = [uint32]([int64]$st[1] -band 0xFFFFFFFFL); break }
+            Start-Sleep -Seconds 2
           }
+          docker logs $id 2>&1 | Write-Output
+          docker rm -f $id | Out-Null
+          if ($uitslag -eq 'running') {
+            "The app loaded and was still running after 30 seconds." | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          "The app exited with 0x{0:X8}" -f $uitslag | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          # 3221225781 = 0xC0000135 (DLL not found), 3221225785 = 0xC0000139 (entry point
+          # not found), 3221225595 = 0xC000007B (bad image). Decimal, because hex literals
+          # above 0x7FFFFFFF are negative ints in PowerShell and do not cast to uint32.
+          if (([uint32[]]@(3221225781, 3221225785, 3221225595)) -contains $uitslag) {
+            Write-Error ("The app does not load on a Windows without the Visual C++ runtime (status 0x{0:X8})." -f $uitslag)
+            exit 1
+          }
+          Write-Warning ("The app exited with 0x{0:X8}, not a load failure; the container has no desktop." -f $uitslag)
+          exit 0
 
       - name: Control run (runtime DLLs removed, must not load)
         shell: pwsh
@@ -141,11 +241,29 @@ jobs:
             exit 0
           }
           $weg | Remove-Item -Force
-          $exe = $env:EXE
-          docker run --rm --isolation=process -v "${kaal}:C:\app" -w C:\app $env:IMAGE "C:\app\$exe" $env:APP_ARGS 2>&1 | Write-Output
-          $code = [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$LASTEXITCODE), 0)
-          "control run exit code: 0x{0:X8}" -f $code | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
-          if (@(0xC0000135, 0xC0000139, 0xC000007B) -notcontains $code) {
+          $id = docker run -d --isolation=process -v "${kaal}:C:\app" -w C:\app $env:IMAGE "C:\app\$env:EXE" $env:APP_ARGS 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            # The runtime refuses to start a program whose DLL it cannot find:
+            # that is the failure this control run is waiting for.
+            "$id" | Write-Output
+            "Control run: without its runtime DLLs the program was refused at start, as intended." | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          $uitslag = 'running'
+          $eind = (Get-Date).AddSeconds(30)
+          while ((Get-Date) -lt $eind) {
+            $st = (docker inspect $id --format '{{.State.Status}}|{{.State.ExitCode}}') -split '\|'
+            if ($st[0] -ne 'running') { $uitslag = [uint32]([int64]$st[1] -band 0xFFFFFFFFL); break }
+            Start-Sleep -Seconds 2
+          }
+          docker rm -f $id | Out-Null
+          if ($uitslag -eq 'running') {
+            "Control run: the app kept running without its runtime DLLs." | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          } else {
+            "Control run exit code: 0x{0:X8}" -f $uitslag | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          }
+          if ($uitslag -eq 'running' -or ([uint32[]]@(3221225781, 3221225785, 3221225595)) -notcontains $uitslag) {
             Write-Error 'Without its runtime DLLs the app should not load here, but it did: the container does not reproduce a clean Windows, so the result above proves nothing.'
             exit 1
           }
+          exit 0
