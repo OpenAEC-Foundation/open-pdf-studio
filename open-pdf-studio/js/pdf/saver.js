@@ -53,6 +53,7 @@ import { inktSleutels } from './saver/inkt-sleutels.js';
 import { MODEL_ID_SLEUTEL } from './flatten-bytes.js';
 import { schaalgebiedAppearance } from './saver/scale-region-ap.js';
 import { bytesVan as knipselBytesVan } from '../annotations/vector-snippet-store.js';
+import { schrijfRadioWaarde } from './saver/radio-fields.js';
 import { getAnnotationStorage, getAnnotIdToFieldName } from './form-layer.js';
 import { getAnnotationType } from '../plugins/annotation-type-registry.js';
 import { laadTemplateDataVoor } from '../symbols/registry.js';
@@ -291,7 +292,7 @@ function schrijfFormulierWaarden(pdfDocLib, activeDoc, { weigerOntbrekend = fals
           } else if (field instanceof PDFDropdown) {
             if (storedValue.value != null) field.select(storedValue.value);
           } else if (field instanceof PDFRadioGroup) {
-            if (storedValue.value != null) field.select(storedValue.value);
+            schrijfRadioWaarde(field, storedValue.value, annotId);
           } else if (field instanceof PDFOptionList) {
             if (storedValue.value != null) {
               const vals = Array.isArray(storedValue.value) ? storedValue.value : [storedValue.value];
