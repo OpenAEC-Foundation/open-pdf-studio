@@ -221,17 +221,19 @@ test('virtuele printer: dezelfde namen en hetzelfde spoolbestand als installeren
   assert.match(opvang, /vp_spool_dir\(\)/);
   assert.match(opvang, /\.join\("latest\.pdf"\)/);
   assert.match(zonderCommentaar(functie(lib, 'virtual_printer_enable_catch')), /vp_spool_dir\(\)[^]*\.join\("latest\.pdf"\)/);
-  const formulieren = lees('print_formulieren.rs');
-  assert.match(formulieren, /pub const PRINTERNAAM: &str = "Open PDF Printer";/);
-  assert.match(formulieren, /pub const OUDE_PRINTERNAAM: &str = "Open PDF Studio";/);
+  // De namen staan in de crate open-pdf-printer; print_formulieren geeft ze door.
+  assert.match(lees('print_formulieren.rs'), /pub use open_pdf_printer::\{[^}]*\bOUDE_PRINTERNAAM\b[^}]*\bPRINTERNAAM\b/);
+  const printer = readFileSync(new URL('../../../open-pdf-printer/src/lib.rs', SRC), 'utf8');
+  assert.match(printer, /pub const PRINTERNAAM: &str = "Open PDF Printer";/);
+  assert.match(printer, /pub const OUDE_PRINTERNAAM: &str = "Open PDF Studio";/);
 });
 
 test('PowerShell start alleen nog na een klik van de gebruiker', () => {
-  // Installeren, verwijderen en de opvang aanzetten blijven op PowerShell:
-  // die lopen pas na een klik in Voorkeuren. (De meting in pdf_lezen.rs, een
+  // Alleen de opvang aanzetten blijft op PowerShell: dat loopt pas na een klik
+  // in Voorkeuren. Installeren en verwijderen doet het programma zelf, met
+  // beheerdersrechten (crate open-pdf-printer). (De meting in pdf_lezen.rs, een
   // test die alleen met --ignored draait, staat in de crate open-pdf-signatures.)
   const toegestaan = [
-    'lib.rs run_elevated_ps_script',
     'lib.rs virtual_printer_enable_catch',
   ];
   const gevonden = [];
@@ -242,8 +244,8 @@ test('PowerShell start alleen nog na een klik van de gebruiker', () => {
     }
   }
   assert.deepEqual(gevonden.sort(), toegestaan.sort());
-  assert.match(zonderCommentaar(functie(lib, 'install_virtual_printer')), /run_elevated_ps_script\(/);
-  assert.match(zonderCommentaar(functie(lib, 'remove_virtual_printer')), /run_elevated_ps_script\(/);
+  assert.match(zonderCommentaar(functie(lib, 'install_virtual_printer')), /run_elevated_printer_action\(/);
+  assert.match(zonderCommentaar(functie(lib, 'remove_virtual_printer')), /run_elevated_printer_action\(/);
 });
 
 test('print_lijst bestaat alleen op Windows', () => {

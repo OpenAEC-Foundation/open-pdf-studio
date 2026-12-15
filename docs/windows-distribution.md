@@ -106,7 +106,7 @@ would have to be built outside the Tauri bundler:
   `openpdfstudio:` protocol, or convert the existing installer with the MSIX
   Packaging Tool.
 - Parts of the current installer do not fit the MSIX model and need rework:
-  the virtual printer (installs a printer driver and port through PowerShell,
+  the virtual printer (adds a printer and port through the print spooler,
   needs admin), the thumbnail provider DLL (`open-pdf-thumbnails.dll`, a COM
   shell extension that MSIX would have to declare in the manifest) and the
   WebView2 bootstrapper (MSIX would declare WebView2 as a dependency instead).
@@ -166,3 +166,39 @@ scanners, and SmartScreen warnings on download.
   false positive through the Microsoft Security Intelligence portal
   (submission for analysis as a software developer). Keeping the same signing
   certificate across releases lets reputation build up.
+
+What the installer and the release do to give a scanner less to distrust:
+
+- The default app for `.pdf` changes only when the user ticks that option on
+  an interactive (or passive) install. A silent install and an update leave
+  it alone; the app is always listed under "Open with" and on the Default apps
+  page of Windows Settings.
+- The installer carries and runs no script. The virtual printer and its paper
+  sizes are added and removed by the signed main binary itself
+  (`open-pdf-studio.exe --printer install|upgrade|remove`, crate
+  `open-pdf-printer`), through the Windows print spooler API. The app's own
+  Install / Remove buttons start the same program with administrator rights.
+- The release job `attest-windows` publishes `SHA256SUMS-windows` and a build
+  provenance attestation for both installers, both updater archives
+  (`*-setup.nsis.zip`) and the portable zip.
+
+How a user verifies a download:
+
+```sh
+gh attestation verify Open.PDF.Studio_<version>_x64-setup.exe \
+  --repo OpenAEC-Foundation/open-pdf-studio
+```
+
+or, without the GitHub CLI: `Get-FileHash .\<file>` in PowerShell, compared
+with `SHA256SUMS-windows` on the release page, and Properties > Digital
+Signatures on the file.
+
+Maintainer checklist for each stable release:
+
+1. Submit both installers, the installed `uninstall.exe` and the portable zip
+   to the scanner vendors as incorrectly detected. Include the installer
+   inside each `*-setup.nsis.zip`: the in-app updater runs that one, and its
+   hash differs from the installer on the release page.
+2. Keep the number of stable releases low; every release is a new file whose
+   reputation starts at zero. Use the nightly channel for the rest.
+3. Do not replace an asset after publishing.
