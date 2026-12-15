@@ -29,7 +29,7 @@ import { alignLeft } from '../../../annotations/alignment.js';
 import { explodeSelection, joinSelection, createCollection, explodeCollection } from '../../../annotations/segment-ops.js';
 import {
   handIcon, selectCommentsIcon, findIcon,
-  lineIcon, arrowIcon, drawIcon, eraserIcon, rectIcon, polylineIcon, textboxIcon, noteIcon, ellipseIcon, circleIcon, countIcon,
+  lineIcon, arrowIcon, drawIcon, eraserIcon, rectIcon, polylineIcon, polygonIcon, textboxIcon, noteIcon, ellipseIcon, circleIcon, countIcon,
   calloutIcon, cloudIcon, cloudPolylineIcon,
   measureDistanceIcon, measureAngleIcon, measurePerimeterIcon, measureAreaIcon,
   alignLeftIcon, alignTopIcon, alignBottomIcon,
@@ -247,6 +247,8 @@ export function DrawingGroups() {
             disabled={ro()} active={state.currentTool === 'line'} onClick={() => setTool('line')} />
           <RibbonButton size="small" id="dr-polyline" title={`${t('comment.polylineTitle')} — ${t('drawing.dimHint')}`} icon={polylineIcon}
             disabled={ro()} active={state.currentTool === 'polyline'} onClick={() => setTool('polyline')} />
+          <RibbonButton size="small" id="dr-polygon" title={t('comment.polygon')} icon={polygonIcon}
+            disabled={ro()} active={state.currentTool === 'polygon'} onClick={() => setTool('polygon')} />
           <RibbonButton size="small" id="dr-wall" title={tProperties('quantities.type.wall')} icon={wallIcon}
             disabled={ro()} active={state.currentTool === 'wall'} onClick={() => {
               // Palette walls keep their overrides; the ribbon starts with the standard wall.

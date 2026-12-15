@@ -6,6 +6,8 @@ const NAAR_LE = {
   closed: 'ClosedArrow',
   diamond: 'Diamond',
   circle: 'Circle',
+  // De holle punt van een maat: /LE kent alleen Circle (zie maatKoppenSleutel).
+  openCircle: 'Circle',
   square: 'Square',
   slash: 'Slash',
   butt: 'Butt',
@@ -39,6 +41,45 @@ export function kopNaarLE(kop) {
 export function koppenSleutel(startHead, endHead) {
   const exact = (k) => !k || k === 'none' || UIT_LE[kopNaarLE(k)] === k;
   return exact(startHead) && exact(endHead) ? null : `${startHead || 'none'},${endHead || 'none'}`;
+}
+
+/**
+ * /LE-naam (zonder '/') van een kop van een maat. Een maat zonder kop
+ * (oud bestand, model zonder startHead) heeft de standaard: een punt.
+ */
+export function maatKopNaarLE(kop) {
+  return kop ? kopNaarLE(kop) : 'Circle';
+}
+
+// Wat een lezer van voor /OPS_LineHeads uit /LE van een maat maakt: de
+// standaard is de holle punt, /None bestond niet.
+const MAAT_ZONDER_SLEUTEL = new Set(['open', 'closed', 'diamond', 'square', 'slash', 'butt',
+  'openReversed', 'closedReversed', 'openCircle']);
+
+/**
+ * Waarde voor /OPS_LineHeads van een maat ('begin,eind'), of null als /LE de
+ * koppen voor een lezer zonder die sleutel al goed vastlegt (de bestanden die
+ * de app altijd schreef blijven zo ongewijzigd). Bewaart 'none', 'circle'
+ * (gevuld) en 'stealth' exact.
+ */
+export function maatKoppenSleutel(startHead, endHead) {
+  const s = startHead || 'openCircle';
+  const e = endHead || 'openCircle';
+  return MAAT_ZONDER_SLEUTEL.has(s) && MAAT_ZONDER_SLEUTEL.has(e) ? null : `${s},${e}`;
+}
+
+/**
+ * De kop van één uiteinde van een maat uit /OPS_LineHeads, of null als de
+ * sleutel ontbreekt of niet meer bij /LE past (een ander programma wijzigde
+ * /LE): dan telt /LE.
+ * @param {string|null|undefined} sleutel  /OPS_LineHeads
+ * @param {number} i  0 = begin, 1 = eind
+ * @param {string} leNaam  /LE-naam van dat uiteinde, zoals PDF.js hem geeft
+ */
+export function maatKopUitSleutel(sleutel, i, leNaam) {
+  if (typeof sleutel !== 'string') return null;
+  const kop = sleutel.split(',')[i]?.trim();
+  return BEKEND.has(kop) && kopNaarLE(kop) === (leNaam || 'None') ? kop : null;
 }
 
 /**

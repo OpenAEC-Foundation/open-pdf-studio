@@ -12,6 +12,7 @@ import { writeStylePrefs, pasTekststijlToe } from './style-prefs.js';
 import { prefsForStorage, keepPrefsAsOwn } from '../tools/tool-set-session.js';
 import { zetRanddikte } from '../annotations/rendering/textbox-layout.js';
 import { getStyleMapping } from './stijl-mapping.js';
+import { isBlendMode } from '../annotations/blend-modes.js';
 import { setZoomDpi, setZoomDpiSource, normalizeZoomDpi } from './zoom-display.js';
 import { kalibratieVoor } from '../pdf/schermkalibratie.js';
 import { pasSneltoetsVoorkeurToe } from './keybindings/app-shortcuts.js';
@@ -245,6 +246,7 @@ export function applyDefaultStyle(annotation) {
   if (m.width && prefs[p + m.width] != null) zetRanddikte(annotation, prefs[p + m.width]);
   if (m.borderStyle && prefs[p + m.borderStyle]) annotation.borderStyle = prefs[p + m.borderStyle];
   if (m.opacity && prefs[p + m.opacity] !== undefined) annotation.opacity = prefs[p + m.opacity] / 100;
+  if (m.blendMode && isBlendMode(prefs[p + m.blendMode])) annotation.blendMode = prefs[p + m.blendMode];
   if (m.fillOpacity && typeof prefs[p + m.fillOpacity] === 'number') annotation.fillOpacity = prefs[p + m.fillOpacity] / 100;
   if (m.startHead && prefs[p + m.startHead]) annotation.startHead = prefs[p + m.startHead];
   if (m.endHead && prefs[p + m.endHead]) annotation.endHead = prefs[p + m.endHead];

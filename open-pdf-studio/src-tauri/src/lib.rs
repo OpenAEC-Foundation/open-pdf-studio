@@ -5,6 +5,10 @@
 
 // The OpenAEC account by the standard of every OpenAEC tool (openaec-account).
 mod account;
+#[allow(dead_code)]
+mod updater_sleutels;
+#[cfg(desktop)]
+mod updater_controle;
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 mod verkenner_pad;
 mod systeem_lettertypen;
@@ -3568,6 +3572,10 @@ pub fn run(opts: StartupOpts) {
     // een start die net te vroeg kijkt als eigen app verder.
     #[cfg(target_os = "windows")]
     if !instantie::slaat_single_instance_over(&args, std::env::var("OPDS_DETACHED").ok().as_deref()) {
+        // Eerst het startslot: gelijktijdige starts gaan een voor een verder
+        // (zie instantie::neem_startslot). Het komt vrij in setup, zodra het
+        // hoofdvenster bestaat.
+        instantie::neem_startslot(&context.config().identifier);
         instantie::wacht_op_hoofdinstantie(&context.config().identifier);
     }
 
@@ -3590,6 +3598,12 @@ pub fn run(opts: StartupOpts) {
             // First: the main window, with its new-window handler (#1331).
             #[cfg(desktop)]
             hoofdvenster::maak(app.handle())?;
+            // Het ontvangstvenster van de single-instance-plugin en het
+            // hoofdvenster bestaan nu: de volgende gelijktijdige start mag
+            // verder en geeft haar bestanden aan deze instantie. Mislukt het
+            // venster, dan stopt de app en komt het slot vanzelf vrij.
+            #[cfg(target_os = "windows")]
+            instantie::geef_startslot_vrij();
 
             // Set before any detached process is launched: children inherit the
             // private loopback endpoint. No document data is put in the environment.
@@ -3828,6 +3842,8 @@ pub fn run(opts: StartupOpts) {
             take_handed_over_files,
             verkenner_acties::get_shell_action,
             updates_managed_externally,
+            #[cfg(desktop)]
+            updater_controle::check_update_trusted,
             save_session,
             load_session,
             get_username,

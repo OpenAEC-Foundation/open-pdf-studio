@@ -407,6 +407,7 @@
       "sourcePixel": "图纸",
       "sourceText": "文本",
       "cloudSubject": "比较",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "之前",
       "after": "之后",
       "col": {

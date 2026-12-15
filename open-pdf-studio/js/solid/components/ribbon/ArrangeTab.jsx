@@ -185,55 +185,37 @@ export default function ArrangeTab() {
         </RibbonGroup>
 
         <RibbonGroup label={t('arrange.reflect')}>
-          <div class="ribbon-grid-col">
-            <button class="ribbon-row-btn" id="arr-flip-h" title={t('arrange.flipHorizontally')} disabled={isPdfAReadOnly()}
-              onClick={() => {
+          <RibbonButtonStack>
+            <RibbonButton size="medium" id="arr-flip-h" title={t('arrange.flipHorizontally')} icon={flipHIcon} label={t('arrange.horizontally')}
+              disabled={isPdfAReadOnly()} onClick={() => {
                 const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
                 const originals = anns.map(a => cloneAnnotation(a));
                 for (const ann of anns) flipHorizontal(ann);
                 recordBulkModify(anns, originals);
-              }}>
-              <span ref={el => { el.innerHTML = flipHIcon; }} />
-              <span>{t('arrange.horizontally')}</span>
-            </button>
-            <button class="ribbon-row-btn" id="arr-flip-v" title={t('arrange.flipVertically')} disabled={isPdfAReadOnly()}
-              onClick={() => {
+              }} />
+            <RibbonButton size="medium" id="arr-flip-v" title={t('arrange.flipVertically')} icon={flipVIcon} label={t('arrange.vertically')}
+              disabled={isPdfAReadOnly()} onClick={() => {
                 const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
                 const originals = anns.map(a => cloneAnnotation(a));
                 for (const ann of anns) flipVertical(ann);
                 recordBulkModify(anns, originals);
-              }}>
-              <span ref={el => { el.innerHTML = flipVIcon; }} />
-              <span>{t('arrange.vertically')}</span>
-            </button>
-          </div>
+              }} />
+          </RibbonButtonStack>
         </RibbonGroup>
 
         <RibbonGroup label={t('arrange.zOrder')}>
-          <div class="ribbon-grid-col">
-            <button class="ribbon-row-btn" id="arr-bring-forward" title={t('arrange.bringForward')}
-              disabled={isPdfAReadOnly()} onClick={() => bringForward(getActiveDocument()?.selectedAnnotations || [])}>
-              <span ref={el => { el.innerHTML = bringForwardIcon; }} />
-              <span>{t('arrange.bringForward')}</span>
-            </button>
-            <button class="ribbon-row-btn" id="arr-bring-front" title={t('arrange.bringToFront')}
-              disabled={isPdfAReadOnly()} onClick={() => bringToFront(getActiveDocument()?.selectedAnnotations || [])}>
-              <span ref={el => { el.innerHTML = bringToFrontIcon; }} />
-              <span>{t('arrange.bringToFront')}</span>
-            </button>
-          </div>
-          <div class="ribbon-grid-col">
-            <button class="ribbon-row-btn" id="arr-send-backward" title={t('arrange.sendBackward')}
-              disabled={isPdfAReadOnly()} onClick={() => sendBackward(getActiveDocument()?.selectedAnnotations || [])}>
-              <span ref={el => { el.innerHTML = sendBackwardIcon; }} />
-              <span>{t('arrange.sendBackward')}</span>
-            </button>
-            <button class="ribbon-row-btn" id="arr-send-back" title={t('arrange.sendToBack')}
-              disabled={isPdfAReadOnly()} onClick={() => sendToBack(getActiveDocument()?.selectedAnnotations || [])}>
-              <span ref={el => { el.innerHTML = sendToBackIcon; }} />
-              <span>{t('arrange.sendToBack')}</span>
-            </button>
-          </div>
+          <RibbonButtonStack>
+            <RibbonButton size="medium" id="arr-bring-forward" title={t('arrange.bringForward')} icon={bringForwardIcon} label={t('arrange.bringForward')}
+              disabled={isPdfAReadOnly()} onClick={() => bringForward(getActiveDocument()?.selectedAnnotations || [])} />
+            <RibbonButton size="medium" id="arr-bring-front" title={t('arrange.bringToFront')} icon={bringToFrontIcon} label={t('arrange.bringToFront')}
+              disabled={isPdfAReadOnly()} onClick={() => bringToFront(getActiveDocument()?.selectedAnnotations || [])} />
+          </RibbonButtonStack>
+          <RibbonButtonStack>
+            <RibbonButton size="medium" id="arr-send-backward" title={t('arrange.sendBackward')} icon={sendBackwardIcon} label={t('arrange.sendBackward')}
+              disabled={isPdfAReadOnly()} onClick={() => sendBackward(getActiveDocument()?.selectedAnnotations || [])} />
+            <RibbonButton size="medium" id="arr-send-back" title={t('arrange.sendToBack')} icon={sendToBackIcon} label={t('arrange.sendToBack')}
+              disabled={isPdfAReadOnly()} onClick={() => sendToBack(getActiveDocument()?.selectedAnnotations || [])} />
+          </RibbonButtonStack>
         </RibbonGroup>
 
       </AdaptiveGroups>

@@ -67,6 +67,7 @@ export interface Preferences {
   defaultLineWidth: number;
   defaultFontSize: number;
   highlightOpacity: number;
+  highlightBlendMode: string;
 
   // TextBox defaults
   textboxFillColor: string;
@@ -75,6 +76,7 @@ export interface Preferences {
   textboxBorderWidth: number;
   textboxBorderStyle: string;
   textboxOpacity: number;
+  textboxBlendMode: string;
   textboxFontSize: number;
   textboxAutoFit: boolean;
   textboxFontFamily?: string;
@@ -94,6 +96,7 @@ export interface Preferences {
   calloutBorderWidth: number;
   calloutBorderStyle: string;
   calloutOpacity: number;
+  calloutBlendMode: string;
   calloutFontSize: number;
   calloutFontFamily?: string;
   calloutTextColor?: string;
@@ -112,6 +115,7 @@ export interface Preferences {
   rectBorderWidth: number;
   rectBorderStyle: string;
   rectOpacity: number;
+  rectBlendMode: string;
 
   // Circle/Ellipse defaults
   circleFillColor: string;
@@ -120,6 +124,7 @@ export interface Preferences {
   circleBorderWidth: number;
   circleBorderStyle: string;
   circleOpacity: number;
+  circleBlendMode: string;
 
   // Arrow defaults
   arrowFillColor: string;
@@ -131,11 +136,13 @@ export interface Preferences {
   arrowEndHead: string;
   arrowHeadSize: number;
   arrowOpacity: number;
+  arrowBlendMode: string;
 
   // Draw/Freehand defaults
   drawStrokeColor: string;
   drawLineWidth: number;
   drawOpacity: number;
+  drawBlendMode: string;
   drawPressure: boolean;
   drawPressureMinWidth: number;
   drawSmoothing: number;
@@ -146,6 +153,7 @@ export interface Preferences {
   lineLineWidth: number;
   lineBorderStyle: string;
   lineOpacity: number;
+  lineBlendMode: string;
 
   // Highlight defaults
   highlightColor: string;
@@ -157,6 +165,7 @@ export interface Preferences {
   polygonLineWidth: number;
   polygonBorderStyle: string;
   polygonOpacity: number;
+  polygonBlendMode: string;
 
   // Cloud defaults
   cloudFillColor: string;
@@ -166,11 +175,13 @@ export interface Preferences {
   cloudArcSize: number;
   cloudBorderStyle: string;
   cloudOpacity: number;
+  cloudBlendMode: string;
 
   // Cloud Polyline defaults
   cloudPolylineStrokeColor: string;
   cloudPolylineLineWidth: number;
   cloudPolylineOpacity: number;
+  cloudPolylineBlendMode: string;
   cloudAttachNote: boolean;
 
   // Comment/Note defaults
@@ -182,6 +193,7 @@ export interface Preferences {
   polylineLineWidth: number;
   polylineBorderStyle: string;
   polylineOpacity: number;
+  polylineBlendMode: string;
 
   // Filled Area defaults
   filledAreaStrokeColor: string;
@@ -190,6 +202,7 @@ export interface Preferences {
   filledAreaLineWidth: number;
   filledAreaBorderStyle: string;
   filledAreaOpacity: number;
+  filledAreaBlendMode: string;
   filledAreaHatchPattern: string;
   filledAreaHatchColor: string;
   filledAreaHatchScale: number;
@@ -217,6 +230,7 @@ export interface Preferences {
   measureDistLineWidth: number;
   measureDistBorderStyle: string;
   measureDistOpacity: number;
+  measureDistBlendMode: string;
   measureDistStartHead: string;
   measureDistEndHead: string;
   measureDistHeadSize: number;
@@ -231,6 +245,7 @@ export interface Preferences {
   measureAreaLineWidth: number;
   measureAreaBorderStyle: string;
   measureAreaOpacity: number;
+  measureAreaBlendMode: string;
   measureAreaDimScale: number;
   measureAreaDimUnit: string;
   measureAreaDimPrecision: number;
@@ -242,6 +257,7 @@ export interface Preferences {
   measurePerimLineWidth: number;
   measurePerimBorderStyle: string;
   measurePerimOpacity: number;
+  measurePerimBlendMode: string;
   measurePerimStartHead: string;
   measurePerimEndHead: string;
   measurePerimHeadSize: number;

@@ -1,6 +1,8 @@
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
+import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
 import { zetCalloutRotatie } from '../../annotations/callout-draaien.js';
+import { isPuntVorm, rotatePuntVorm } from '../../annotations/punt-vorm-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
 import { laagKeuzeWaarde, leesLaagKeuze } from '../../annotations/laag-keuze.js';
 import { createSignal, batch } from 'solid-js';
@@ -270,6 +272,10 @@ const [sectionVis, setSectionVis] = createStore({
   // lijndekking en de vul-dekking staat ernaast.
   aparteDekking: false,
   rotationGroup: false,
+  // Polylijn/vrije hand: het veld Rotatie is een RELATIEVE hoek (draait de
+  // punten er extra bij) en wordt pas bij Enter, wegklikken of een keuze
+  // toegepast, niet bij elk getypt cijfer.
+  rotationRelative: false,
 });
 
 // Document info store. Titel t/m maker zijn bewerkbaar (#1017) en zijn ''
@@ -334,8 +340,9 @@ function computeSectionVisibility(type, annotation) {
   const hasFillColor = ['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'measureArea', 'filledArea', 'scaleRegion'].includes(type);
   const hideColor = ['line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea', 'vectorSnippet'].includes(type);
   const hasBorderStyle = ['textbox', 'callout', 'arrow', 'line', 'box', 'circle', 'polygon', 'cloud', 'draw', 'polyline', 'splineArrow', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea'].includes(type);
-  const hasHatchPattern = ['box', 'circle', 'polygon', 'cloud', 'measureArea', 'filledArea'].includes(type);
-  const hasRotation = ['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature'].includes(type);
+  const hasHatchPattern = HATCH_TYPES.includes(type);
+  const hasRotation = ['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature'].includes(type)
+    || isPuntVorm(annotation);
   const isMeasurement = ['measureDistance', 'measureArea', 'measurePerimeter'].includes(type);
   const isScaleBar = type === 'scaleBar';
   const typeHandler = getAnnotationType(type);
@@ -380,10 +387,11 @@ function computeSectionVisibility(type, annotation) {
     textGroup: isTextContent,
     fontSizeGroup: type === 'text',
     // Een link (#953) heeft geen doorzichtigheid in het bestand.
-    opacityGroup: !isScaleBar && type !== 'link',
+    opacityGroup: heeftDekkingsgroep(type),
     fillOpacityGroup: isScaleRegion || heeftVulDekking(type),
     aparteDekking: heeftVulDekking(type),
     rotationGroup: hasRotation,
+    rotationRelative: isPuntVorm(annotation),
     lijnKleurGroup: type === 'vectorSnippet',
   });
 }
@@ -904,12 +912,12 @@ export function storeShowMultiSelection(selected) {
   // Helper: check if ALL selected annotations satisfy a predicate on their type
   const allMatch = (predicate) => selected.every(a => predicate(a.type));
 
-  const fillColorTypes = new Set(['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'scaleRegion']);
-  const strokeColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'textbox', 'callout', 'polygon', 'cloud']);
+  const fillColorTypes = new Set(['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'scaleRegion', 'filledArea', 'measureArea']);
+  const strokeColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'textbox', 'callout', 'polygon', 'cloud', 'filledArea', 'measureArea']);
   const hideColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud']);
   const hideLineWidthTypes = new Set(['highlight', 'comment', 'fileAttachment', 'image', 'textHighlight', 'caret']);
   const borderStyleTypes = new Set(['textbox', 'callout', 'arrow', 'line', 'box', 'circle', 'polygon', 'cloud', 'draw', 'polyline', 'splineArrow']);
-  const hatchPatternTypes = new Set(['box', 'circle', 'polygon', 'cloud', 'measureArea', 'filledArea']);
+  const hatchPatternTypes = new Set(HATCH_TYPES);
   const rotationTypes = new Set(['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature']);
   const textboxTypes = new Set(['textbox', 'callout']);
 
@@ -946,7 +954,11 @@ export function storeShowMultiSelection(selected) {
     opacityGroup: true,
     fillOpacityGroup: allMatch(t => t === 'scaleRegion') || allMatch(heeftVulDekking),
     aparteDekking: allMatch(heeftVulDekking),
-    rotationGroup: allMatch(t => rotationTypes.has(t)),
+    // Polylijn/vrije hand draaien hun punten met een RELATIEVE hoek; samen met
+    // een vorm met een opgeslagen hoek zou hetzelfde veld iets anders betekenen.
+    rotationGroup: selected.every(a => rotationTypes.has(a.type) || isPuntVorm(a))
+      && (selected.every(a => isPuntVorm(a)) || !selected.some(a => isPuntVorm(a))),
+    rotationRelative: selected.every(a => isPuntVorm(a)),
   });
 
   setPanelMode('multi');
@@ -1376,6 +1388,9 @@ function applyPropToAnnotation(ann, key, value) {
       const graden = Math.max(-360, Math.min(360, leesGeheelGetal(value) || 0));
       // Een callout draait met knie en pijl mee (#1240).
       if (ann.type === 'callout') zetCalloutRotatie(ann, graden);
+      // Polylijn en vrije hand hebben geen opgeslagen hoek: de getypte hoek
+      // draait de punten er EXTRA bij (het veld springt daarna terug naar 0).
+      else if (isPuntVorm(ann)) rotatePuntVorm(ann, graden);
       else ann.rotation = graden;
       break;
     }
@@ -1696,7 +1711,7 @@ function applyAnnotProp(key, value) {
       applyPropToAnnotation(ann, key, value);
     }
     recordBulkModify(selected, originals);
-    setAnnotProps(key, value);
+    setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0 : value);
 
     // After toggling lock, refresh the panel to update locked state. Bij
     // schaalgebieden volgt de getoonde vulling de kleur/doorzichtigheid (#611).
@@ -1914,6 +1929,8 @@ function applyAnnotProp(key, value) {
       const graden = Math.max(-360, Math.min(360, leesGeheelGetal(value) || 0));
       // Een callout draait met knie en pijl mee (#1240).
       if (currentAnnotation.type === 'callout') zetCalloutRotatie(currentAnnotation, graden);
+      // Zie applyPropToAnnotation: de punten draaien, er komt geen hoek in het model.
+      else if (isPuntVorm(currentAnnotation)) rotatePuntVorm(currentAnnotation, graden);
       else currentAnnotation.rotation = graden;
       break;
     }
@@ -2220,7 +2237,8 @@ function applyAnnotProp(key, value) {
   }
 
   if (!key.startsWith('tb') && !key.includes('.') && !_EIGEN_STORE_SLEUTELS.has(key)) {
-    setAnnotProps(key, value);
+    // Een punt-vorm heeft geen opgeslagen hoek: het veld staat weer op 0.
+    setAnnotProps(key, key === 'rotation' && isPuntVorm(currentAnnotation) ? 0 : value);
   }
   // Een open tekst-editor toont een nieuw lettertype, een andere grootte of
   // kleur meteen (#765), zodat wat je typt al in de gekozen stijl staat.

@@ -406,6 +406,7 @@
       "sourcePixel": "Tekening",
       "sourceText": "Tekst",
       "cloudSubject": "Vergelijking",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Voor",
       "after": "Na",
       "col": {

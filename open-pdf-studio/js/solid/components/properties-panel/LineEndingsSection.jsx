@@ -20,6 +20,9 @@ export default function LineEndingsSection() {
             <Show when={annotProps.startHead === 'mixed'}>
               <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
             </Show>
+            <Show when={annotProps.startHead === 'openCircle'}>
+              <option value="openCircle">{t('lineEndings.openCircle')}</option>
+            </Show>
             <option value="none">{tCommon('none')}</option>
             <option value="square">{t('lineEndings.square')}</option>
             <option value="circle">{t('lineEndings.circle')}</option>
@@ -40,6 +43,9 @@ export default function LineEndingsSection() {
             onChange={(e) => updateAnnotProp('endHead', e.target.value)}>
             <Show when={annotProps.endHead === 'mixed'}>
               <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
+            </Show>
+            <Show when={annotProps.endHead === 'openCircle'}>
+              <option value="openCircle">{t('lineEndings.openCircle')}</option>
             </Show>
             <option value="none">{tCommon('none')}</option>
             <option value="square">{t('lineEndings.square')}</option>

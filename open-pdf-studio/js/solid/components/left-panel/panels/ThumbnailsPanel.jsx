@@ -19,6 +19,7 @@ import { showMessage } from '../../../stores/dialogStore.js';
 
 import { gekozenKolommen, zetGekozenKolommen, bijKolomWijziging } from '../../../../ui/panels/miniatuur-kolommen.js';
 import { aantalKolommen, getoondeKolommen, MIN_KOLOM } from '../../../../ui/panels/miniatuur-maat.js';
+import { startZichtkader } from '../../../../ui/panels/zichtkader-live.js';
 
 export default function ThumbnailsPanel() {
   const { t } = useTranslation('properties');
@@ -39,6 +40,8 @@ export default function ThumbnailsPanel() {
     sliderEl.value = String(value);
   });
   onCleanup(bijKolomWijziging(setChoice));
+  // The view frame on the thumbnails follows the main window while this panel is open.
+  onMount(() => onCleanup(startZichtkader()));
 
 
   const pages = () => {

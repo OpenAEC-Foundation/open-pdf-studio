@@ -56,18 +56,19 @@ test('thin-lines display changes only the pen, not the pattern geometry', () => 
 });
 
 test('batting is a continuous alternating coil, not separate tilted ellipses (#1284)', () => {
-  // Four 3.2pt pitches between the 4pt end margins, across an 8pt strip.
+  // The pattern runs over the full length: 20.8pt holds six 3.2pt pitches,
+  // stretched to 20.8/6 so the loop reaches both end vertices (#1397).
   const paths = geometricLinePaths({ ...line, borderStyle: 'insulation', endX: 20.8 });
   assert.equal(paths.length, 1, 'one continuous stroke through all lobes');
   const p = paths[0];
-  assert.deepEqual(p[0], { x: 4, y: -4 });
-  assert.ok(Math.abs(p.at(-1).x - 16.8) < 1e-9);
+  assert.deepEqual(p[0], { x: 0, y: -4 });
+  assert.ok(Math.abs(p.at(-1).x - 20.8) < 1e-9);
   assert.ok(Math.abs(p.at(-1).y + 4) < 1e-9);
   const top = p.filter(q => Math.abs(q.y + 4) < 1e-9);
   const bottom = p.filter(q => Math.abs(q.y - 4) < 1e-9);
-  assert.equal(top.length, 5);
-  assert.equal(bottom.length, 4);
-  assert.ok(Math.abs(bottom[0].x - top[0].x - 1.6) < 1e-9, 'opposite lobes offset by half a pitch');
+  assert.equal(top.length, 7);
+  assert.equal(bottom.length, 6);
+  assert.ok(Math.abs(bottom[0].x - top[0].x - 20.8 / 12) < 1e-9, 'opposite lobes offset by half a pitch');
   // The stroke turns back longitudinally between its rounded side lobes.
   assert.ok(p.some((q, i) => i && q.x < p[i - 1].x));
 });

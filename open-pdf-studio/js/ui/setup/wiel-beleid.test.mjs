@@ -70,3 +70,19 @@ test('every wheel handler over a page asks the same rule', () => {
     assert.doesNotMatch(bron, /e\.ctrlKey \|\| e\.metaKey \|\| (!!)?state\.preferences\??\.wheelZoomWithoutCtrl/, pad);
   }
 });
+
+test('a horizontal wheel pans sideways in every setting, a pinch still zooms (#1405)', () => {
+  const maat = { breedte: 842, hoogte: 595 };
+  // The Ctrl key is followed by now (earlier test) and not held.
+  assert.equal(ctrlIngedrukt(), false);
+  for (const v of [{}, { wheelZoomWithoutCtrl: true }, { wheelAutoZoom: true }]) {
+    assert.equal(wielZoomtBij({ deltaX: 40, deltaY: 0 }, v, maat), false, JSON.stringify(v));
+    assert.equal(wielZoomtBij({ deltaX: -40, deltaY: 3 }, v, maat), false, JSON.stringify(v));
+  }
+  // Vertical or diagonal-vertical keeps the setting.
+  assert.equal(wielZoomtBij({ deltaX: 0, deltaY: 40 }, { wheelZoomWithoutCtrl: true }, maat), true);
+  assert.equal(wielZoomtBij({ deltaX: 10, deltaY: 40 }, { wheelZoomWithoutCtrl: true }, maat), true);
+  assert.equal(wielZoomtBij({ deltaX: 10, deltaY: 10 }, { wheelZoomWithoutCtrl: true }, maat), true, 'equal: not horizontal');
+  // A pinch with a sideways component still zooms.
+  assert.equal(wielZoomtBij({ ctrlKey: true, deltaX: 40, deltaY: 0 }, {}, maat), true);
+});

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  leesMarkeerModus, modusNaKlik, lijnRaaktRect, aaneengeslotenReeksen, woordGrenzen,
+  leesMarkeerModus, modusNaKlik, lijnRaaktRect, aaneengeslotenReeksen, inLeesvolgorde, woordGrenzen,
   dichtsteLetter, hoortBijLabel, labelBereik, quadLangsTekst,
 } from './tekst-markeren.js';
 import { isSchuin, quadHoek } from '../annotations/markering-quads.js';
@@ -125,4 +125,35 @@ test('a text highlight uses the preferred highlight colour, yellow without one',
     const bron = readFileSync(new URL(pad, import.meta.url), 'utf8');
     assert.match(bron, /createTextMarkupAnnotation\('textHighlight', markeerKleur\(state\.preferences\)/, pad);
   }
+});
+
+const vak = (left, top, w, h = 12) => ({ left, top, right: left + w, bottom: top + h });
+
+test('inLeesvolgorde: lopende tekst over drie regels blijft één selectie', () => {
+  const regels = [
+    vak(300, 100, 60), vak(365, 100, 80), vak(450, 100, 90),
+    vak(60, 116, 120), vak(185, 116, 200), vak(390, 116, 150),
+    vak(60, 132, 90), vak(155, 132, 40),
+  ];
+  assert.equal(inLeesvolgorde(regels), true);
+  // De rechte lijn van begin naar eind mist de regeleinden wel.
+  const lijn = { x1: 305, y1: 106, x2: 190, y2: 138 };
+  assert.equal(regels.every((r) => lijnRaaktRect(lijn, r, 6)), false);
+});
+
+test('inLeesvolgorde: een nieuwe alinea en een ingesprongen regel horen erbij', () => {
+  assert.equal(inLeesvolgorde([vak(60, 100, 400), vak(90, 128, 300), vak(60, 144, 200)]), true);
+});
+
+test('inLeesvolgorde: labels elders op een tekening niet', () => {
+  // Omhoog, ver omlaag, of op dezelfde hoogte ver naar rechts of terug naar links.
+  assert.equal(inLeesvolgorde([vak(100, 400, 80), vak(500, 120, 80)]), false);
+  assert.equal(inLeesvolgorde([vak(100, 100, 80), vak(120, 400, 80)]), false);
+  assert.equal(inLeesvolgorde([vak(100, 100, 80), vak(700, 100, 80)]), false);
+  assert.equal(inLeesvolgorde([vak(400, 100, 80), vak(100, 100, 80)]), false);
+});
+
+test('inLeesvolgorde: één vak of geen vak is altijd in volgorde', () => {
+  assert.equal(inLeesvolgorde([]), true);
+  assert.equal(inLeesvolgorde([vak(1, 1, 10)]), true);
 });
