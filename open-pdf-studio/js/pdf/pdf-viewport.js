@@ -735,6 +735,27 @@ let _vertrekAlBewaard = null;
  * bewaard is.
  */
 export function bewaarStandVoorLayoutwissel(nieuwPad) {
+  if (!bewaarHuidigeStand(nieuwPad)) return false;
+  _vertrekAlBewaard = viewport.filePath;
+  return true;
+}
+
+/**
+ * Bewaar de weergavestand (passend-modus, zoom, verschuiving) van het getoonde
+ * document op het moment dat een ander tabblad naar voren komt (#1467). Dit
+ * moet gebeuren terwijl de viewer nog zijn maat heeft: het nieuwe tabblad
+ * verbergt de pagina tijdens het laden (canvas 0 x 0) en setPage() van het
+ * nieuwe document kan de stand dan niet meer vastleggen (maakWeergaveStand
+ * geeft bij een lege canvasmaat null). Het eerste document kwam dan zonder
+ * stand terug en werd opnieuw passend gemaakt met de modus van het nieuwe.
+ * Anders dan bewaarStandVoorLayoutwissel zet dit geen vlag: setPage mag de
+ * stand nog eens bewaren als de viewer dan wel een maat heeft.
+ */
+export function bewaarStandBijTabwissel(nieuwPad) {
+  return bewaarHuidigeStand(nieuwPad);
+}
+
+function bewaarHuidigeStand(nieuwPad) {
   if (!viewport.active || !viewport.filePath || viewport.filePath === nieuwPad) return false;
   const openPaden = (state.documents || []).map((d) => d && d.filePath).filter(Boolean);
   if (!openPaden.includes(viewport.filePath)) return false;
@@ -745,7 +766,6 @@ export function bewaarStandVoorLayoutwissel(nieuwPad) {
   });
   if (!stand) return false;
   weergaveGeheugen().bewaar(stand);
-  _vertrekAlBewaard = stand.filePath;
   return true;
 }
 
