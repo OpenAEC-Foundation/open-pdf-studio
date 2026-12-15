@@ -143,7 +143,7 @@ export async function exportReportPdf(o, pairResults, { maxCrops = 150, onProgre
     ...Object.values(local), compareDocName(o.oldPath), compareDocName(o.newPath),
     ...Object.values(typeNames()), ...rows.flatMap((r) => [r.sheet, r.oldText, r.newText]),
   ];
-  const fontBytes = await laadRapportFontBytes(wanted);
+  const fontBytes = await laadRapportFontBytes(wanted, { taal: i18next.language });
   const labels = pdfSafeLabels(local, english, await dekkingVoor(fontBytes));
   const tr = labels === local ? t : tEn;
   const names = typeNames(tr);

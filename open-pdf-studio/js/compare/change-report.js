@@ -156,7 +156,13 @@ async function maakRapportTekst(pdf, fontBytes) {
   const extra = [];
   if (parsed.length) {
     pdf.registerFontkit(await laadFontkit());
+    // One embedded font per font file: the same font given twice (for example
+    // a bundled and an installed copy) would otherwise be two subsets.
+    const gezien = new Set();
     for (const f of parsed) {
+      const sleutel = `${f.glyphs.postscriptName || ''}|${f.glyphs.numGlyphs}|${f.bytes.length}`;
+      if (gezien.has(sleutel)) continue;
+      gezien.add(sleutel);
       try {
         extra.push({ font: await pdf.embedFont(f.bytes, { subset: !f.glyphs.directory?.tables?.fvar }), glyphs: f.glyphs });
       } catch (_) { /* a font that cannot be embedded is left out */ }
