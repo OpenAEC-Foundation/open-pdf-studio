@@ -540,6 +540,15 @@ async function init() {
   // Desktop-only: check default PDF app (deferred to avoid blocking startup)
   if (!mobile) {
     if (taakToegestaan('standaard-app', rol)) setTimeout(() => checkDefaultPdfApp(), 3000);
+    // Ontbreken de bestanden die pagina's tekenen (door een virusscanner
+    // weggehaald)? Eén keer vragen na het opstarten, en opnieuw bij een
+    // mislukte render (#1427).
+    setTimeout(() => {
+      import('./help/render-helpers-melding.js').then((m) => {
+        m.koppelAanRenderFouten();
+        m.startRenderHelpersControle();
+      }).catch(() => {});
+    }, 4000);
     // Draagbaar (#881): melden als de map naast het programma niet
     // beschrijfbaar is en de gegevens dus toch in het gebruikersprofiel staan.
     import('./core/draagbaar.js')

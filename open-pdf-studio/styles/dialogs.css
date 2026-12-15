@@ -4204,6 +4204,35 @@
   justify-content: flex-start;
 }
 
+/* ===== Melding: bestanden die pagina's tekenen ontbreken (#1427) ===== */
+.render-helpers-dialog {
+  width: 460px;
+  max-width: calc(100vw - 24px);
+}
+.render-helpers-body p + p,
+.render-helpers-body ul + p {
+  margin-top: 10px;
+}
+.render-helpers-body ul {
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+.render-helpers-path {
+  font-family: Consolas, 'Courier New', monospace;
+  word-break: break-all;
+  user-select: text;
+}
+.render-helpers-dialog .modal-footer {
+  justify-content: flex-end;
+}
+.render-helpers-dialog .pref-btn {
+  cursor: default;
+  border-radius: 0;
+}
+[dir="rtl"] .render-helpers-dialog .modal-footer {
+  justify-content: flex-start;
+}
+
 /* ===== Sticky Note Popup ===== */
 .sticky-popup {
   position: fixed;

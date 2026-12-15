@@ -2641,6 +2641,19 @@
     "feedbackFile": "Bestandsnaam",
     "feedbackHint": "Vul de naam van de virusscanner, de naam van de detectie en de bestandsnaam in. Een schermafbeelding van de waarschuwing helpt ook."
   },
+  "renderHelpers": {
+    "title": "Bestanden die pagina's tekenen ontbreken",
+    "titleCannotStart": "De tekenhulp voor pagina's kan niet starten",
+    "introMissing": "Open PDF Studio vindt deze bestanden niet naast de app:",
+    "introCannotStart": "Het bestand pdfium-worker is er wel, maar kon niet gestart worden. Pagina's kunnen trager tekenen.",
+    "effectBlank": "Zonder de PDFium-bibliotheek kunnen pagina's leeg blijven. Tekst en aantekeningen werken nog wel.",
+    "effectSlow": "Zonder de worker kunnen pagina's trager tekenen.",
+    "cause": "Een virusscanner haalt deze bestanden vaak weg of blokkeert ze zonder dat je het merkt.",
+    "fix": "Zet de bestanden terug uit de quarantaine van je virusscanner en voeg de installatiemap toe als uitzondering, of installeer Open PDF Studio opnieuw.",
+    "folder": "Installatiemap",
+    "explain": "Lees de uitleg",
+    "close": "Sluiten"
+  },
   "profile": {
     "title": "Gebruikersprofiel",
     "tab": {

@@ -48,6 +48,7 @@ pub mod ocr;
 pub mod ocr_talen;
 pub mod ocr_talen_app;
 pub mod pdfium_renderer;
+pub mod render_helpers;
 pub mod pdfx_cmyk;
 pub mod handtekening;
 pub mod headless;
@@ -2259,6 +2260,39 @@ fn worker_pool_ready(
     pool.get().is_some()
 }
 
+/// Which of the two files that draw pages (the worker and the PDFium library)
+/// are missing next to the app, for the notice about a virus scanner that took
+/// them away (#1427). Reads nothing but file metadata; on Android and iOS
+/// there is no sidecar, so nothing is missing there.
+#[tauri::command]
+fn render_helpers_status(app: tauri::AppHandle) -> serde_json::Value {
+    let worker = worker_pool::worker_exe_path();
+    let map = worker.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    let stand = {
+        let _ = &app;
+        render_helpers::niets_verwacht(&map)
+    };
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let stand = {
+        let mut verwacht: Vec<(String, std::path::PathBuf)> = Vec::new();
+        let naam = |p: &std::path::Path| p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        verwacht.push((naam(&worker), worker.clone()));
+        // Same folder and name as `init_pdfium` in the setup hook.
+        if let Ok(resource_dir) = app.path().resource_dir() {
+            let bibliotheek = pdfium_renderer::bibliotheek_verwacht_pad(&resource_dir);
+            verwacht.push((naam(&bibliotheek), bibliotheek));
+        }
+        render_helpers::bepaal(&map, &verwacht, |p| p.exists(), render_helpers::pool_stand())
+    };
+    serde_json::json!({
+        "folder": stand.map,
+        "missing": stand.ontbreekt,
+        "missingPaths": stand.ontbrekende_paden,
+        "cannotStart": stand.kan_niet_starten,
+    })
+}
+
 /// True when a pool error means the worker process itself went away (EOF or a
 /// broken pipe), or exceeded its resource deadline. Bitmap size can still fall back.
 fn worker_died(e: &anyhow::Error) -> bool {
@@ -3377,6 +3411,7 @@ pub fn run(opts: StartupOpts) {
 
         if !worker_exe.exists() {
             eprintln!("[pool] pdfium-worker sidecar not found at {:?} — pool disabled, using in-proc PDFium", worker_exe);
+            render_helpers::zet_pool_stand(render_helpers::POOL_ZONDER_BESTAND);
             return;
         }
 
@@ -3386,6 +3421,7 @@ pub fn run(opts: StartupOpts) {
                 if pool.is_ready() {
                     eprintln!("[pool] initialised with {} workers", pool.workers.len());
                     let _ = pool_for_init.set(pool);
+                    render_helpers::zet_pool_stand(render_helpers::POOL_GEREED);
                     // Idle-trim: open pagina-handles in de workers kosten op
                     // zware CAD-pagina's ruim 1 GB per worker. Na 5 min zonder
                     // renders geven de workers die parse-state terug; de
@@ -3403,11 +3439,13 @@ pub fn run(opts: StartupOpts) {
                     });
                 } else {
                     eprintln!("[pool] no workers became ready — pool disabled");
+                    render_helpers::zet_pool_stand(render_helpers::POOL_MISLUKT);
                     pool.shutdown().await;
                 }
             }
             Err(e) => {
                 eprintln!("[pool] spawn_pool failed: {} — pool disabled", e);
+                render_helpers::zet_pool_stand(render_helpers::POOL_MISLUKT);
             }
         }
     });
@@ -3961,6 +3999,7 @@ pub fn run(opts: StartupOpts) {
             ocr_talen_app::ocr_languages_list,
             ocr_talen_app::ocr_language_download,
             worker_pool_ready,
+            render_helpers_status,
             render_pdf_page_region,
             doorlopend_scherp_beschikbaar,
             compare_pixel_pair,
