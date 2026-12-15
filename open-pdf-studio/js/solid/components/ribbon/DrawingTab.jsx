@@ -443,6 +443,9 @@ export function DrawingGroups() {
           <RibbonButtonStack>
             <RibbonButton size="small" id="dr-area" title={t('measure.measureArea') || 'Oppervlakte meten'} icon={measureAreaIcon} label={t('drawing.area') || 'Oppervlakte'}
               disabled={ro()} active={state.currentTool === 'measureArea'} onClick={() => setTool('measureArea')} />
+            <RibbonButton size="small" id="dr-area-rect" title={t('measure.areaRectangleTitle')} icon={measureAreaIcon} label={t('measure.areaRectangle')}
+              disabled={ro()} active={state.preferences.measureAreaRectangle === true} pressed={state.preferences.measureAreaRectangle === true ? 'true' : 'false'}
+              onClick={() => { state.preferences.measureAreaRectangle = state.preferences.measureAreaRectangle !== true; savePreferences(); if (state.currentTool !== 'measureArea') setTool('measureArea'); }} />
             <RibbonButton size="small" id="dr-length" title={t('measure.measureDistance')} icon={measureDistanceIcon} label={t('drawing.length') || 'Lengte'}
               disabled={ro()} active={state.currentTool === 'measureDistance'} onClick={() => setTool('measureDistance')} />
           </RibbonButtonStack>

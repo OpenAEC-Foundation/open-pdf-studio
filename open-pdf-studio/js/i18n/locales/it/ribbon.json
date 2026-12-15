@@ -14,6 +14,8 @@
     "annotate": "Disegno e annotazione"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Scala",
     "selectPoints": "Definisci scala",
     "selectPointsTitle": "Seleziona 2 punti di riferimento per definire la scala",

@@ -14,6 +14,8 @@
     "annotate": "그리기 및 주석"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "축척",
     "selectPoints": "축척 정의",
     "selectPointsTitle": "축척을 정의할 기준점 2개 선택",

@@ -23,7 +23,7 @@
 
 import { PDFName, PDFArray, PDFHexString, PDFString } from 'pdf-lib';
 import { colorArrayToHex } from '../../utils/colors.js';
-import { pdfNum, pdfColorToHex } from './pdf-helpers.js';
+import { pdfNum, pdfColorToHex, mapBorderStyle } from './pdf-helpers.js';
 import { plattegrondUitExtra } from './plattegrond-meta.js';
 import { SPOT_COORD } from '../../annotations/spot-coord.js';
 import { maatKopUitSleutel } from '../lijnkoppen.js';
@@ -231,6 +231,8 @@ export function maatlijnUitBestand({ annot, extra = {}, convertPoint }) {
     color: colorArrayToHex(annot.color, '#ff0000'),
     strokeColor: colorArrayToHex(annot.color, '#ff0000'),
     lineWidth: lijnBreedteUitBestand(extraColors, annot, 1),
+    // Streepstijl uit /BS /D (lijnstijlUitStreep); zonder streep: doorgetrokken.
+    borderStyle: mapBorderStyle(annot, extraColors),
   };
   // Store per-annotation scale/unit/precision from PDF Measure dictionary
   if (extraColors.measureScale && !extraColors.lijn?.opsScaleInherited) {

@@ -265,6 +265,9 @@ export function CommentGroups() {
               disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === 'measureDistance'} onClick={() => setTool('measureDistance')} />
             <RibbonButton size="small" id="tool-measure-area" title={t('measure.measureArea') || 'Oppervlakte meten'} icon={measureAreaIcon} label={t('measure.area') || 'Oppervlakte'}
               disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === 'measureArea'} onClick={() => setTool('measureArea')} />
+            <RibbonButton size="small" id="tool-measure-area-rect" title={t('measure.areaRectangleTitle')} icon={measureAreaIcon} label={t('measure.areaRectangle')}
+              disabled={noPdf() || isPdfAReadOnly()} active={state.preferences.measureAreaRectangle === true} pressed={state.preferences.measureAreaRectangle === true ? 'true' : 'false'}
+              onClick={() => { state.preferences.measureAreaRectangle = state.preferences.measureAreaRectangle !== true; savePreferences(); if (state.currentTool !== 'measureArea') setTool('measureArea'); }} />
           </RibbonButtonStack>
           <RibbonButtonStack>
             <RibbonButton size="small" id="tool-measure-perimeter" title={t('measure.measurePerimeter') || 'Omtrek meten'} icon={measurePerimeterIcon} label={t('measure.perimeter') || 'Omtrek'}

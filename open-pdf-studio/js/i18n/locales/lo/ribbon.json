@@ -14,6 +14,8 @@
     "annotate": "ການແຕ້ມ ແລະ ຄຳອະທິບາຍປະກອບ"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "ມາດຕາສ່ວນ",
     "selectPoints": "ກຳນົດມາດຕາສ່ວນ",
     "selectPointsTitle": "ເລືອກ 2 ຈຸດອ້າງອີງເພື່ອຕັ້ງມາດຕາສ່ວນ",
