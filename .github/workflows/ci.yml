@@ -88,6 +88,10 @@ jobs:
       - name: Test native PNG embedding
         run: cargo test --locked -p open-pdf-image
 
+      - name: Test the virtual printer decisions on a simulated print server
+        working-directory: .
+        run: cargo test --locked -p open-pdf-printer
+
       - name: Run unit tests
         env:
           OPS_UNICODE_FONT_DIR: ${{ runner.temp }}/ops-unicode-fonts
