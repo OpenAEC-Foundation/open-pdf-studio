@@ -4,6 +4,7 @@ import { For, Show, createSignal, onMount, onCleanup } from 'solid-js';
 import RibbonGroup from './RibbonGroup.jsx';
 import AdaptiveGroups from './AdaptiveGroups.jsx';
 import ColorPickerButton from './ColorPickerButton.jsx';
+import BewerkGroep from './BewerkGroep.jsx';
 import Dialog from '../Dialog.jsx';
 import LayerField from '../properties-panel/LayerField.jsx';
 import { selectieLaagKeuze } from '../../../annotations/laag-keuze.js';
@@ -312,7 +313,7 @@ export default function FormatTab() {
                   disabled={isLocked}
                 />
               </div>
-              <button class="ribbon-row-btn" id="fmt-text-default"
+              <button class="ribbon-row-btn" id="fmt-text-default" title={tContext('annotation.setAsDefaultStyle')}
                 disabled={invoegen() || isLocked() || layerSelection().length !== 1}
                 onClick={() => {
                   const selected = layerSelection();
@@ -547,6 +548,13 @@ export default function FormatTab() {
             </button>
           </div>
         </RibbonGroup>
+
+        {/* Bewerken (#1386): de meest gebruikte gereedschappen van Tekenen > Bewerken,
+            met dezelfde knoppen en dezelfde uitgeschakeld-regel. Alleen bij een
+            selectie: zonder object valt er niets te bewerken. */}
+        <Show when={!invoegen()}>
+          <BewerkGroep kort />
+        </Show>
 
         <RibbonGroup label={t('format.propertiesGroup')}>
           <div class="ribbon-grid-col">

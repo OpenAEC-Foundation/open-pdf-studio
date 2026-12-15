@@ -700,6 +700,9 @@
     "comingSoon": "Próximamente",
     "collapseRibbon": "Contraer cinta",
     "expandRibbon": "Expandir cinta",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Más",
     "moreTabs": "Más pestañas",
     "extensionTabFailed": "No se pudo mostrar esta pestaña de la extensión."

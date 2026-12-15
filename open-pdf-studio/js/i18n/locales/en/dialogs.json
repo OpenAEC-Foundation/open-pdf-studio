@@ -2183,6 +2183,8 @@
     "insertField": "Insert field...",
     "syntaxHelp": "Fields: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Any other name in braces, such as {Approved by}, is asked when placing; {Name:value} sets a default.",
     "color": "Color",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Background",
     "border": "Border",
     "border_none": "None",

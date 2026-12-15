@@ -700,6 +700,9 @@
     "comingSoon": "Prossimamente",
     "collapseRibbon": "Comprimi barra multifunzione",
     "expandRibbon": "Espandi barra multifunzione",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Altro",
     "moreTabs": "Altre schede",
     "extensionTabFailed": "Impossibile visualizzare questa scheda dell'estensione."

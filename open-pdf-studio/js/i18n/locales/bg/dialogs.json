@@ -2167,6 +2167,8 @@
     "insertField": "Вмъкване на поле...",
     "syntaxHelp": "Полета: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Всяко друго име във фигурни скоби, напр. {Одобрил}, се пита при поставяне; {Име:стойност} задава стойност по подразбиране.",
     "color": "Цвят",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Фон",
     "border": "Рамка",
     "border_none": "Без рамка",

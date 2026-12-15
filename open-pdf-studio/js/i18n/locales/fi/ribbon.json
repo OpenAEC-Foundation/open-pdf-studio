@@ -700,6 +700,9 @@
     "comingSoon": "Tulossa pian",
     "collapseRibbon": "Kutista valintanauha",
     "expandRibbon": "Laajenna valintanauha",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Lisää",
     "moreTabs": "Lisää välilehtiä",
     "extensionTabFailed": "Tätä laajennuksen välilehteä ei voitu näyttää."

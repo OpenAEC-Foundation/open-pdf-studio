@@ -2167,6 +2167,8 @@
     "insertField": "Sisip medan...",
     "syntaxHelp": "Medan: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Sebarang nama lain dalam tanda kurung kerinting, contohnya {Diluluskan oleh}, ditanya semasa meletak; {Nama:nilai} menetapkan nilai lalai.",
     "color": "Warna",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Latar belakang",
     "border": "Sempadan",
     "border_none": "Tiada",

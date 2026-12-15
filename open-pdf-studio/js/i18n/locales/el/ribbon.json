@@ -700,6 +700,9 @@
     "comingSoon": "Σύντομα",
     "collapseRibbon": "Σύμπτυξη κορδέλας",
     "expandRibbon": "Ανάπτυξη κορδέλας",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Περισσότερα",
     "moreTabs": "Περισσότερες καρτέλες",
     "extensionTabFailed": "Δεν ήταν δυνατή η εμφάνιση αυτής της καρτέλας επέκτασης."

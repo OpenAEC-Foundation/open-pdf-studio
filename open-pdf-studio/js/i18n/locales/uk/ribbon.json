@@ -700,6 +700,9 @@
     "comingSoon": "Незабаром",
     "collapseRibbon": "Згорнути стрічку",
     "expandRibbon": "Розгорнути стрічку",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Ще",
     "moreTabs": "Інші вкладки",
     "extensionTabFailed": "Не вдалося показати цю вкладку розширення."

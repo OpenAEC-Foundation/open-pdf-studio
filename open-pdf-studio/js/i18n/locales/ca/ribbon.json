@@ -700,6 +700,9 @@
     "comingSoon": "Aviat disponible",
     "collapseRibbon": "Redueix la cinta",
     "expandRibbon": "Amplia la cinta",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Més",
     "moreTabs": "Més pestanyes",
     "extensionTabFailed": "No s'ha pogut mostrar aquesta pestanya de l'extensió."

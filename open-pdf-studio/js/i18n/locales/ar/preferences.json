@@ -234,6 +234,10 @@
     "handClickZoom": "النقر بأداة اليد للتكبير",
     "handClickZoomHint": "النقر بأداة اليد يكبّر خطوة واحدة عند النقطة المنقورة؛ Shift+نقر يصغّر. السحب يستمر في تحريك العرض. Ctrl+نقر و Ctrl+سحب (مستطيل التكبير) يعملان دائمًا، حتى عند إيقاف هذا الخيار.",
     "ribbonWheelSwitchesTabs": "التبديل بين علامات تبويب الشريط بعجلة الماوس",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "التمرير السلس",
     "smoothScrollingHint": "تحريك التمرير بعجلة الفأرة والانتقال إلى صفحة بشكل متحرك، فتستمر الصفحة في الانزلاق قليلًا. معطّل: تتوقف الصفحة عند توقف العجلة. قد يلزم إعادة التشغيل على Linux.",
     "dynamicScaling": "تغيير مقياس العلامات تلقائيًا"

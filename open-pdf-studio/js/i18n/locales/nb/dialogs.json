@@ -2167,6 +2167,8 @@
     "insertField": "Sett inn felt...",
     "syntaxHelp": "Felt: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Alle andre navn i krøllparenteser, for eksempel {Godkjent av}, blir spurt om ved plassering; {Navn:verdi} angir en standardverdi.",
     "color": "Farge",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Bakgrunn",
     "border": "Kantlinje",
     "border_none": "Ingen",

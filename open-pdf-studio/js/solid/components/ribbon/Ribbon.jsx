@@ -1,10 +1,11 @@
-import { Show, Switch, Match, ErrorBoundary, createEffect, createSignal, onMount, onCleanup, lazy } from 'solid-js';
+import { Show, For, Switch, Match, ErrorBoundary, createEffect, createSignal, onMount, onCleanup, lazy } from 'solid-js';
 import RibbonTab from './RibbonTab.jsx';
 import HomeTab from './HomeTab.jsx';
 import ExtensionRibbonTab, { ExtensionTabStrip, isExtensieTabblad } from './ExtensionRibbonTab.jsx';
 import { volgendeTab } from './ribbon-toetsenbord.js';
 import { maakWielStapper, wielTab, lintTabs, heeftEigenWiel } from './ribbon-wiel.js';
 import { tijdelijkNaTabKlik, tijdelijkSluitenBij } from './ribbon-ingeklapt.js';
+import { lintStand, wijzigingVoorStand, standNaPijltje } from './ribbon-stand.js';
 import { lintRegister } from '../../../plugins/ribbon-tab-registry.js';
 import { activeTab, setActiveTab, contextualTabsVisible } from '../../stores/ribbonStore.js';
 import { imageSelected } from '../../stores/imageEditStore.js';
@@ -155,11 +156,45 @@ export default function Ribbon() {
     activeTab() === 'comment' || activeTab() === 'measure';
 
   const ribbonCollapsed = () => state.preferences.ribbonCollapsed === true;
-  const toggleCollapsed = () => {
+  // Een stand zetten (normaal, één regel, ingeklapt) en bewaren (#1477).
+  const zetStand = (wijziging) => {
     setTijdelijk(false);
-    state.preferences.ribbonCollapsed = !ribbonCollapsed();
+    Object.assign(state.preferences, wijziging);
     savePreferences();
   };
+  const toggleCollapsed = () => zetStand(standNaPijltje(state.preferences));
+  // Lint van één regel: een klasse op de container, de rest is stijlblad.
+  createEffect(() => {
+    tablistEl?.parentElement?.classList.toggle('ribbon-eenregel', lintStand(state.preferences) === 'eenregel');
+  });
+
+  // Contextmenu op het lint: de stand kiezen. Invoervakken en keuzelijsten
+  // houden hun eigen menu.
+  const [menu, setMenu] = createSignal(null);
+  const STANDEN = [
+    ['normaal', 'common.layoutNormal'],
+    ['eenregel', 'common.layoutSingleRow'],
+    ['ingeklapt', 'common.layoutCollapsed'],
+  ];
+  onMount(() => {
+    const houder = tablistEl?.parentElement;
+    if (!houder) return;
+    const opMenu = (e) => {
+      if (e.target.closest?.('input, select, textarea, [contenteditable="true"]')) return;
+      e.preventDefault();
+      setMenu({ x: e.clientX, y: e.clientY });
+    };
+    const sluit = (e) => { if (menu() && !e.target.closest?.('.ribbon-stand-menu')) setMenu(null); };
+    const opEsc = (e) => { if (e.key === 'Escape') setMenu(null); };
+    houder.addEventListener('contextmenu', opMenu);
+    document.addEventListener('mousedown', sluit, true);
+    document.addEventListener('keydown', opEsc);
+    onCleanup(() => {
+      houder.removeEventListener('contextmenu', opMenu);
+      document.removeEventListener('mousedown', sluit, true);
+      document.removeEventListener('keydown', opEsc);
+    });
+  });
 
   // Ingeklapt lint (#960): een klik op een tabtitel klapt het tijdelijk open,
   // als paneel over het document; een klik buiten het lint, Esc of nog eens
@@ -264,6 +299,21 @@ export default function Ribbon() {
           omhulling: bestaande extensies verbergen de ingebouwde inhoud met
           een kindselector (`.x > .ribbon-content`). Elke tabknop wijst met
           aria-controls naar de inhoud van zijn eigen tabblad (#tab-<id>). */}
+      <Show when={menu()}>
+        <div class="tp-ctx-menu ribbon-stand-menu" role="menu"
+          style={{ left: `${menu().x}px`, top: `${menu().y}px` }}
+          onContextMenu={(e) => e.preventDefault()}>
+          <For each={STANDEN}>{([stand, sleutel]) => (
+            <div class="tp-ctx-menu-item" role="menuitemradio" data-stand={stand}
+              aria-checked={lintStand(state.preferences) === stand ? 'true' : 'false'}
+              onClick={() => { zetStand(wijzigingVoorStand(stand)); setMenu(null); }}>
+              <span class="tp-ctx-check">{lintStand(state.preferences) === stand ? '\u2713' : ''}</span>
+              <span>{t(sleutel)}</span>
+            </div>
+          )}</For>
+        </div>
+      </Show>
+
       <Show when={inhoudZichtbaar()}>
         <Switch>
           <Match when={activeTab() === 'drawing'}><DrawingTab /></Match>

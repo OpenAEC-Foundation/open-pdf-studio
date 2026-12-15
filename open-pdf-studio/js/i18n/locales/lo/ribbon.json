@@ -653,6 +653,9 @@
     "comingSoon": "ກຳລັງພັດທະນາ",
     "collapseRibbon": "ຫຍໍ້ແຖບເມນູ",
     "expandRibbon": "ຂະຫຍາຍແຖບເມນູ",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "ເພີ່ມເຕີມ",
     "moreTabs": "ແຖບເພີ່ມເຕີມ",
     "extensionTabFailed": "ບໍ່ສາມາດສະແດງແຖບຂອງສ່ວນຂະຫຍາຍນີ້ໄດ້."

@@ -700,6 +700,9 @@
     "comingSoon": "Bientôt disponible",
     "collapseRibbon": "Réduire le ruban",
     "expandRibbon": "Développer le ruban",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Plus",
     "moreTabs": "Plus d'onglets",
     "extensionTabFailed": "Impossible d'afficher cet onglet de l'extension."

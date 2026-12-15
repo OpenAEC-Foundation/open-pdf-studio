@@ -61,6 +61,7 @@ export interface Preferences {
   lineContinue: boolean;
   wallLocationLine: 'center' | 'left' | 'right';
   ribbonCollapsed: boolean;
+  ribbonSingleRow: boolean;
 
   // Appearance
   defaultAnnotationColor: string;

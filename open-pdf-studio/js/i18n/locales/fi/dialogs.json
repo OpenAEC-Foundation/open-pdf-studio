@@ -2167,6 +2167,8 @@
     "insertField": "Lisää kenttä...",
     "syntaxHelp": "Kentät: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Mikä tahansa muu nimi aaltosulkeissa, kuten {Hyväksyjä}, kysytään sijoitettaessa; {Nimi:arvo} asettaa oletusarvon.",
     "color": "Väri",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Tausta",
     "border": "Reunus",
     "border_none": "Ei mitään",

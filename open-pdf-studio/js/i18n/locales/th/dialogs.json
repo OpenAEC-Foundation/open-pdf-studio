@@ -2167,6 +2167,8 @@
     "insertField": "แทรกช่องข้อมูล...",
     "syntaxHelp": "ช่องข้อมูล: {date} {time} {datetime} {user} {page} {pages} {filename} {title} ชื่ออื่นใดในวงเล็บปีกกา เช่น {ผู้อนุมัติ} จะถูกถามเมื่อวาง; {ชื่อ:ค่า} กำหนดค่าเริ่มต้น",
     "color": "สี",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "พื้นหลัง",
     "border": "เส้นขอบ",
     "border_none": "ไม่มี",

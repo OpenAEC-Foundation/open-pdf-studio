@@ -657,6 +657,9 @@
     "comingSoon": "Binnenkort beschikbaar",
     "collapseRibbon": "Lint inklappen",
     "expandRibbon": "Lint uitklappen",
+    "layoutNormal": "Normaal lint",
+    "layoutSingleRow": "Lint van één regel",
+    "layoutCollapsed": "Ingeklapt lint",
     "more": "Meer",
     "moreTabs": "Meer tabbladen",
     "extensionTabFailed": "Dit tabblad van de extensie kon niet worden weergegeven."

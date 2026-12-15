@@ -700,6 +700,9 @@
     "comingSoon": "Скоро",
     "collapseRibbon": "Свернуть ленту",
     "expandRibbon": "Развернуть ленту",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Ещё",
     "moreTabs": "Другие вкладки",
     "extensionTabFailed": "Не удалось отобразить эту вкладку расширения."

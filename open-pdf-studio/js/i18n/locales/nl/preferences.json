@@ -238,6 +238,10 @@
     "handClickZoom": "Klikken met het handgereedschap zoomt in",
     "handClickZoomHint": "Een klik met het handgereedschap zoomt één stap in op het aangeklikte punt; Shift+klik zoomt uit. Slepen blijft pannen. Ctrl+klik en Ctrl+slepen (zoomrechthoek) zoomen altijd, ook als dit uit staat.",
     "ribbonWheelSwitchesTabs": "Linttabbladen wisselen met het muiswiel",
+    "ribbonLayout": "Lintindeling",
+    "ribbonLayoutNormal": "Normaal lint",
+    "ribbonLayoutSingleRow": "Lint van één regel (kleine pictogrammen, meer ruimte voor het document)",
+    "ribbonLayoutCollapsed": "Ingeklapt lint (alleen de tabstrook)",
     "smoothScrolling": "Vloeiend scrollen",
     "smoothScrollingHint": "Scrollen met het muiswiel en sprongen naar een pagina animeren, zodat de pagina nog even doorglijdt. Uit: de pagina staat stil zodra het wiel stilstaat. Op Linux kan een herstart nodig zijn.",
     "dynamicScaling": "Markeringen automatisch schalen"

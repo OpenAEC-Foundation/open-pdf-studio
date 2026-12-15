@@ -2167,6 +2167,8 @@
     "insertField": "Sisipkan kolom...",
     "syntaxHelp": "Kolom: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Nama lain apa pun dalam kurung kurawal, misalnya {Disetujui oleh}, ditanyakan saat menempatkan; {Nama:nilai} menetapkan nilai bawaan.",
     "color": "Warna",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Latar belakang",
     "border": "Bingkai",
     "border_none": "Tidak ada",

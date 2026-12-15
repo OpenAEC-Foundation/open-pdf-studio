@@ -234,6 +234,10 @@
     "handClickZoom": "হ্যান্ড টুল দিয়ে ক্লিক করলে জুম ইন",
     "handClickZoomHint": "হ্যান্ড টুল দিয়ে ক্লিক করলে ক্লিক করা বিন্দুতে এক ধাপ জুম ইন হয়; Shift+ক্লিক জুম আউট করে। টানলে আগের মতোই দৃশ্য সরে। Ctrl+ক্লিক ও Ctrl+টানা (জুম আয়তক্ষেত্র) সবসময় কাজ করে, এই বিকল্প বন্ধ থাকলেও।",
     "ribbonWheelSwitchesTabs": "মাউস হুইল দিয়ে রিবন ট্যাব বদলান",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "মসৃণ স্ক্রলিং",
     "smoothScrollingHint": "মাউস হুইলে স্ক্রল ও কোনো পৃষ্ঠায় যাওয়া অ্যানিমেট করে, ফলে পৃষ্ঠা আরও একটু গড়িয়ে যায়। বন্ধ: হুইল থামলেই পৃষ্ঠা থামে। Linux-এ পুনরায় চালু করতে হতে পারে।",
     "dynamicScaling": "মার্কআপ স্বয়ংক্রিয়ভাবে স্কেল করুন"

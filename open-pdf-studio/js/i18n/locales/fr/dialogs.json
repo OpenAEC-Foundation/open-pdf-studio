@@ -2167,6 +2167,8 @@
     "insertField": "Insérer un champ...",
     "syntaxHelp": "Champs : {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Tout autre nom entre accolades, comme {Approuvé par}, est demandé lors du placement ; {Nom:valeur} définit une valeur par défaut.",
     "color": "Couleur",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Arrière-plan",
     "border": "Bordure",
     "border_none": "Aucune",

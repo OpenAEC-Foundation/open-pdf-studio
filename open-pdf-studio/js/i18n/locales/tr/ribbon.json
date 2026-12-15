@@ -700,6 +700,9 @@
     "comingSoon": "Yakında",
     "collapseRibbon": "Şeridi daralt",
     "expandRibbon": "Şeridi genişlet",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Daha fazla",
     "moreTabs": "Diğer sekmeler",
     "extensionTabFailed": "Bu uzantı sekmesi görüntülenemedi."

@@ -700,6 +700,9 @@
     "comingSoon": "Segera hadir",
     "collapseRibbon": "Ciutkan ribbon",
     "expandRibbon": "Bentangkan ribbon",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Lainnya",
     "moreTabs": "Tab lainnya",
     "extensionTabFailed": "Tab ekstensi ini tidak dapat ditampilkan."

@@ -20,6 +20,7 @@ export const TABBLADEN = [
   ['HomeTab.jsx', 'home'],
   ['ViewTab.jsx', 'view'],
   ['DrawingTab.jsx', 'drawing'],
+  ['BewerkGroep.jsx', 'drawing'],
   ['CommentTab.jsx', 'comment'],
   ['OrganizeTab.jsx', 'organize'],
   ['ArrangeTab.jsx', 'arrange'],

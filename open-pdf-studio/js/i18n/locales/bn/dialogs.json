@@ -2167,6 +2167,8 @@
     "insertField": "ফিল্ড যোগ করুন...",
     "syntaxHelp": "ফিল্ড: {date} {time} {datetime} {user} {page} {pages} {filename} {title}। বন্ধনীর মধ্যে অন্য যেকোনো নাম, যেমন {অনুমোদনকারী}, বসানোর সময় জিজ্ঞাসা করা হয়; {নাম:মান} ডিফল্ট মান ঠিক করে।",
     "color": "রং",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "পটভূমি",
     "border": "সীমানা",
     "border_none": "কোনোটি নয়",

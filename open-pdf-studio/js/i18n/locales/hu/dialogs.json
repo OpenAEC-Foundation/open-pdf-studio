@@ -2167,6 +2167,8 @@
     "insertField": "Mező beszúrása...",
     "syntaxHelp": "Mezők: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Minden más kapcsos zárójeles nevet, például {Jóváhagyta}, elhelyezéskor kérdez meg a program; a {Név:érték} alapértéket ad.",
     "color": "Szín",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "Háttér",
     "border": "Keret",
     "border_none": "Nincs",

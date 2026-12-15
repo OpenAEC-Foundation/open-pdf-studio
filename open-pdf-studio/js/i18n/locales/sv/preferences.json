@@ -234,6 +234,10 @@
     "handClickZoom": "Klicka med handverktyget för att zooma in",
     "handClickZoomHint": "Ett klick med handverktyget zoomar in ett steg vid den klickade punkten; Skift+klick zoomar ut. Att dra panorerar fortfarande. Ctrl+klick och Ctrl+dra (zoomrektangel) zoomar alltid, även när detta är av.",
     "ribbonWheelSwitchesTabs": "Byt flik i menyfliksområdet med mushjulet",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Mjuk rullning",
     "smoothScrollingHint": "Animerar rullning med mushjulet och hopp till en sida, så att sidan glider vidare en stund. Av: sidan stannar när hjulet stannar. På Linux kan en omstart behövas.",
     "dynamicScaling": "Skala markeringar automatiskt"

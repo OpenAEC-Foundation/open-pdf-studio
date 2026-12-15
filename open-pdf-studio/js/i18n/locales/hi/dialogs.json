@@ -2167,6 +2167,8 @@
     "insertField": "फ़ील्ड डालें...",
     "syntaxHelp": "फ़ील्ड: {date} {time} {datetime} {user} {page} {pages} {filename} {title}। कोष्ठकों में कोई भी अन्य नाम, जैसे {अनुमोदक}, लगाते समय पूछा जाता है; {नाम:मान} डिफ़ॉल्ट मान तय करता है।",
     "color": "रंग",
+    "font": "Font",
+    "fontDefault": "Default (Helvetica)",
     "fill": "पृष्ठभूमि",
     "border": "किनारा",
     "border_none": "कोई नहीं",

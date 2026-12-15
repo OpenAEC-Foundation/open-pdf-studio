@@ -700,6 +700,9 @@
     "comingSoon": "Wkrótce",
     "collapseRibbon": "Zwiń wstążkę",
     "expandRibbon": "Rozwiń wstążkę",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Więcej",
     "moreTabs": "Więcej kart",
     "extensionTabFailed": "Nie można wyświetlić tej karty rozszerzenia."
