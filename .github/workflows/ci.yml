@@ -274,6 +274,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-right-button-pan-browser.mjs
 
+      - name: Test markup scaling preference persistence (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-markup-scaling-preference.mjs
+
       - name: Test polyline angle snap, read-only notice and status bar full screen (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round-notes-snap-browser.mjs

@@ -379,6 +379,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
 
   // Behavior
   autoSelectAfterCreate: true,
+  dynamicMarkupScaling: true,
   confirmBeforeDelete: true,
   // Hoekgrepen behouden de verhouding (#1323): Shift vrij, Ctrl vanuit het midden.
   cornerHandlesKeepRatio: false,
