@@ -1,7 +1,8 @@
 {
   "appMenu": {
     "exportPanel": {
-      "exportFlatDesc": "Guarda una copia en la que las anotaciones forman parte de la página, para que también se vean en la vista previa de un celular o en una aplicación de chat. El texto sigue siendo seleccionable; conserve el original para editarlo."
+      "exportFlatDesc": "Guarda una copia en la que las anotaciones forman parte de la página, para que también se vean en la vista previa de un celular o en una aplicación de chat. El texto sigue siendo seleccionable; conserve el original para editarlo.",
+      "exportFlatFormFields": "Este documento tiene campos de formulario. Sus valores no se incluyen en la copia aplanada, por lo que los campos llenados aparecerán vacíos. ¿Guardar la copia de todos modos?"
     }
   },
   "dialogs": {
@@ -16,6 +17,13 @@
     },
     "exportLoss": {
       "formFieldsAsImage": "Los campos de formulario pasan a formar parte de la imagen y ya no se pueden llenar."
+    },
+    "formRecognition": {
+      "save": "Guardar copia con campos para llenar",
+      "info": "Detecte posibles campos, revise cada propuesta y acepte los que desee conservar. Es un reconocimiento heurístico, no una garantía. Guarde primero las ediciones del origen. La copia con campos para llenar conserva el diseño gráfico; la reescritura invalida las firmas. Se conservan los campos existentes."
+    },
+    "scanner": {
+      "info": "Desde el alimentador, el resultado llega justo después del escaneo. En el cristal, escanee cada página y presione Finalizar."
     }
   },
   "preferences": {
@@ -32,10 +40,14 @@
       "middleDoubleClickFit": "Doble clic con el botón central del mouse para ajustar la página",
       "rightButtonDrag": "Arrastrar con el botón derecho del mouse",
       "ribbonWheelSwitchesTabs": "Cambiar las pestañas de la cinta con la rueda del mouse",
-      "smoothScrollingHint": "Anima el desplazamiento con la rueda del mouse y los saltos a una página, que sigue deslizándose un momento. Desactivado: la página se detiene cuando se detiene la rueda. En Linux puede ser necesario reiniciar."
+      "smoothScrollingHint": "Anima el desplazamiento con la rueda del mouse y los saltos a una página, que sigue deslizándose un momento. Desactivado: la página se detiene cuando se detiene la rueda. En Linux puede ser necesario reiniciar.",
+      "handClickZoomHint": "Un clic con la herramienta Mano acerca un paso en el punto donde hizo clic; Mayús+clic aleja. Arrastrar sigue desplazando la vista. Ctrl+clic y Ctrl+arrastrar (rectángulo de zoom) siempre hacen zoom, aunque esta opción esté desactivada."
     },
     "pageDisplay": {
-      "progressiveRender": "Renderizado progresivo (llenar dibujos pesados mosaico a mosaico)"
+      "progressiveRender": "Renderizado progresivo (dibujar los planos pesados mosaico por mosaico)"
+    },
+    "keyboardShortcuts": {
+      "recordingSequence": "{{keys}} … presione otra letra para una secuencia de teclas o espere (Esc cancela)"
     }
   },
   "properties": {
@@ -59,12 +71,30 @@
     },
     "ink": {
       "pressureHint": "La presión del lápiz varía el grosor del trazo (los trazos con mouse mantienen un grosor constante)"
+    },
+    "gevelelement": {
+      "statusHint": "Presione Tab o haga clic de nuevo para seleccionar un montante o un panel"
     }
   },
   "ribbon": {
     "clipboardPalette": {
-      "tip": "Haga clic en una copia y presione Ctrl+V en la hoja: aparece en el mouse.",
+      "tip": "Haga clic en una copia y presione Ctrl+V en la hoja: aparece junto al puntero.",
       "picked": "La copia está en el portapapeles: presione Ctrl+V en la hoja"
+    },
+    "drawing": {
+      "countDefaultSockets": "Contactos",
+      "editImageHint": "Haga clic en una imagen para seleccionarla. Arrastre para moverla, arrastre un tirador para cambiar su tamaño, haga doble clic para reemplazarla y presione Delete para eliminarla.",
+      "spotCoordDone": "Coord. punto: haga clic en otro punto para una nueva etiqueta, o presione Escape",
+      "dimInputHint": "Escriba las dimensiones (ej. 500,300 o un solo tamaño) y presione Enter — o arrastre para dibujar",
+      "offsetDistance": "Desfase: escriba la distancia y presione Enter (ej. 100)",
+      "stretchTyped": "Estirar: arrastre desde un punto base — o escriba un desplazamiento como 50,0 y presione Enter",
+      "stretchDisplacementInvalid": "Estirar: escriba un desplazamiento como 50,0 o 100<45 y presione Enter",
+      "stretchDone": "Estirado — arrastre otra ventana, o presione Escape",
+      "enlargeFactor": "Ampliar: escriba el factor de escala (ej. 1.5) y presione Enter"
+    },
+    "view": {
+      "keystrokes": "Teclas presionadas",
+      "keystrokesHint": "Mostrar los atajos de teclado presionados abajo a la izquierda (para grabaciones de pantalla)"
     }
   },
   "statusbar": {
