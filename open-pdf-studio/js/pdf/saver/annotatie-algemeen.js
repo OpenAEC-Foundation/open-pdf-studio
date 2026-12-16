@@ -57,6 +57,7 @@ export function schrijfAlgemeneSleutels(dict, ann, gebruikteNm) {
     const onderwerp = plek === 'subj' ? ann.subject : plek === 'contents' ? ann.pdfSubject : '';
     if (onderwerp || (plek === 'contents' && onderwerp === '')) dict.set(N('Subj'), pdfTextString(String(onderwerp)));
   }
+  if (typeof ann.groupId === 'string' && ann.groupId) dict.set(N('OPS_Collection'), pdfTextString(ann.groupId.slice(0, 256)));
   const zone = zoneDefinition(ann.spatialZone);
   if (zone) dict.set(N('OPS_SpatialZone'), pdfTextString(JSON.stringify(zone)));
   if (typeof ann.locationOverride === 'string') dict.set(N('OPS_LocationOverride'), pdfTextString(ann.locationOverride.slice(0, 1000)));

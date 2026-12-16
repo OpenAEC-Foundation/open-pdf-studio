@@ -2,7 +2,9 @@
 
 Een werkkist ("Tool Sets", #311) bewaart voorgeconfigureerde meet- en
 markeergereedschappen: de stijl, het label en de meetinstellingen van een
-geplaatste markering, zonder wat er getekend werd. Eén werkkist gaat als één
+geplaatste markering, zonder wat er getekend werd. Vanaf formaatversie 3 kan
+een item ook een collectie met afzonderlijk bewerkbare markeringen bewaren.
+Eén werkkist gaat als één
 bestand de deur uit: **Exporteren** in het paneel Werkkist, en **Importeren**
 leest zo'n bestand weer in. Dit document beschrijft dat bestand, zodat ook
 andere programma's het kunnen lezen en schrijven. Het formaat is open en vrij
@@ -88,13 +90,32 @@ of `props` die geen object zijn, maakt het hele bestand ongeldig.
 | `arc` | boog |
 | `splineArrow` | gebogen pijl |
 | `cloudPolyline` | wolklijn |
+| `collection` | collectie plaatsen (formaatversie 3) |
 
 De soorten `textbox` tot en met `cloudPolyline` zijn erbij gekomen zonder de
 versie op te hogen (#1435). Een oudere versie van de app slaat zulke items
 over en telt ze, zoals hierboven beschreven; de rest van het bestand leest ze
-gewoon. Bij een tekstvak of callout hoort de tekst zelf niet bij het item,
-alleen de opmaak. De stempel kan niet in een werkkist: die heeft zijn
-afbeelding of tekst nodig, en een item bewaart alleen losse waarden.
+gewoon. Bij een los tekstvak- of callout-stijlitem hoort de tekst zelf niet
+bij het item, alleen de opmaak. Een collectie bewaart wel de tekst en kan
+afbeeldingen en gewone stempels als leden bevatten.
+
+## Collecties (versie 3)
+
+Zodra een bestand een `collection`-item bevat, gebruikt het versie 3, zowel
+met `toolSet` als met `toolSets`. Zonder collecties blijven de bovengenoemde
+versies 1 en 2 gelden. Een oudere lezer weigert versie 3 volledig.
+
+Naast de gewone itemvelden bevat een collectie `members` (2–200 markeringen),
+`bounds` (`x`, `y`, `width`, `height` in paginapunten) en optioneel `thumbnail`
+(een ingesloten PNG-, JPEG- of WebP-data-URL). De leden bewaren hun type,
+geometrie, opmaak, tekst/rich-text en eventuele ingesloten rasterafbeelding
+in `imageData`. Identiteit, bronpagina, documentverwijzingen en reacties
+worden weggelaten. Iedere plaatsing krijgt nieuwe identiteiten en één groep.
+Een ongeldig of niet-ondersteund lid maakt de hele collectie ongeldig.
+
+Maximaal 3,5 MiB per collectie en 4 MiB per uitwisselbestand; te grote exports
+worden geweigerd. Zie [Collecties in de werkkist](werkkist-collecties.md) voor
+ondersteunde leden, plaatsingsgedrag en beperkingen.
 
 ## Eigenschappen (`props`)
 

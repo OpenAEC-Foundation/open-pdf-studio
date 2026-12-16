@@ -102,6 +102,7 @@ export const META_VELDEN = new Map([
   ['altText', ['OPS_AltText']],
   ['ifcCategory', ['OPS_IfcCategory']],
   ['spatialZone', ['OPS_SpatialZone']],
+  ['groupId', ['OPS_Collection']],
   ['locationOverride', ['OPS_LocationOverride']],
   ['status', []], ['statusBy', []], ['statusAt', []], ['statusHistory', []], ['statusModel', []], ['statusLabel', []], ['marked', []], ['replies', []],
 ]);
