@@ -29,6 +29,7 @@ import { handlePointerMove } from '../tool-dispatcher.js';
 import { vlakOmhullende } from '../../annotations/vlak-ringen.js';
 import { randkleurenUitVoorkeur } from '../../annotations/fill-utils.js';
 import { zetRechtopRond } from '../../pdf/weergave-ruimte.js';
+import { zonderDubbelEindpunt } from './dubbelklik-afronden.js';
 import {
   enterTypeLengthMode,
   exitTypeLengthMode,
@@ -163,6 +164,24 @@ export const filledAreaTool = {
         _finishFilledAreaWithHoles(ctx);
       } else if (state.filledAreaPoints && state.filledAreaPoints.length >= 3) {
         _closeOuterAndEnterHolesPhase(ctx);
+      } else {
+        _finishFilledArea(ctx);
+      }
+      return;
+    }
+
+    // Double-click finishes (#1375), like polyline and polygon. The second real
+    // click already added a duplicate vertex; it is dropped first.
+    if (e.detail === 2) {
+      if (!state.filledAreaPoints) return;
+      state.filledAreaPoints = zonderDubbelEindpunt(state.filledAreaPoints, ctx.scale);
+      if (state.filledAreaPhase === 'holes') {
+        // A hole in progress (3+ points) closes; otherwise the area is committed.
+        if (state.filledAreaPoints.length >= 3) _closeCurrentHole(ctx);
+        else _finishFilledAreaWithHoles(ctx);
+      } else if (state.filledAreaPoints.length >= 3) {
+        _closeOuterAndEnterHolesPhase(ctx);
+        _finishFilledAreaWithHoles(ctx);
       } else {
         _finishFilledArea(ctx);
       }

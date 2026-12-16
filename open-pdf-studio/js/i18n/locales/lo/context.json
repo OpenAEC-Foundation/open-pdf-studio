@@ -62,7 +62,8 @@
     "properties": "ຄຸນສົມບັດ...",
     "editViewportScale": "ແກ້ໄຂມາດຕາສ່ວນມຸມມອງ",
     "checkScale": "ກວດສອບມາດຕາສ່ວນດ້ວຍເສັ້ນນີ້...",
-    "saveToToolSet": "ບັນທຶກໃສ່ຊຸດເຄື່ອງມື"
+    "saveToToolSet": "ບັນທຶກໃສ່ຊຸດເຄື່ອງມື",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "ສຳເນົາ {{count}} ຄຳອະທິບາຍ",

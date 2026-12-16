@@ -53,7 +53,8 @@
     "dimChainRemove": "הסרת קו עזר מהשרשרת",
     "selectRoom": "בחירת חדר",
     "checkScale": "בדיקת קנה מידה עם קו זה...",
-    "saveToToolSet": "שמירה בערכת כלים"
+    "saveToToolSet": "שמירה בערכת כלים",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "העתקת {{count}} הערות",

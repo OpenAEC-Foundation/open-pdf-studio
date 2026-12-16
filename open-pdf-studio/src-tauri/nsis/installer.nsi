@@ -668,14 +668,20 @@ Section Install
   ; Create file associations
   {{#each file_associations as |association| ~}}
     {{#each association.ext as |ext| ~}}
+       ; Only the ProgId, never the extension's default value: the bundler's
+       ; APP_ASSOCIATE macro also made this app the default for the extension
+       ; on every run (silent runs and updates included, whatever the user
+       ; chose on the options page). The default is set in hooks.nsh, and only
+       ; when the user ticks that option on an interactive install.
        ; Quote the exe path: an unquoted path with spaces breaks stricter
        ; ShellExecute callers (some applications resolve the association but
        ; the launch dies silently). Matches the protocol registration below.
-       !insertmacro APP_ASSOCIATE "{{ext}}" "{{or association.name ext}}" "{{association-description association.description ext}}" "$INSTDIR\${MAINBINARYNAME}.exe,0" "Open with ${PRODUCTNAME}" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
-       ; APP_ASSOCIATE only writes the ProgId and the extension's default
-       ; value. On a clean machine that is not enough for the app to appear
-       ; in Explorer's "Open with > Choose another app" picker or the
-       ; Settings > Default apps page; those read OpenWithProgids, the
+       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}" "" "{{association-description association.description ext}}"
+       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}\shell\open" "" "Open with ${PRODUCTNAME}"
+       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+       ; The app appears in Explorer's "Open with > Choose another app" picker
+       ; and on the Settings > Default apps page through OpenWithProgids, the
        ; Applications key, and RegisteredApplications/Capabilities.
        WriteRegStr SHCTX "Software\Classes\.{{ext}}\OpenWithProgids" "{{or association.name ext}}" ""
     {{/each}}

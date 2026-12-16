@@ -110,6 +110,10 @@
   --theme-thumbnail-hover: rgba(217, 119, 6, 0.1);
   --theme-thumbnail-active-bg: #44444C;
   --theme-thumbnail-active-border: #D97706;
+  --bookmark-hover-bg: #4e4e57;
+  --bookmark-selected-bg: #606069;
+  --bookmark-selected-border: #fbbf24;
+  --bookmark-current-bg: #35353c;
   --theme-thumbnail-selected-bg: rgba(217, 119, 6, 0.12);
   --theme-thumbnail-selected-border: #EA580C;
   --theme-thumbnail-selected-label: #D97706;
@@ -261,6 +265,10 @@
   --theme-thumbnail-hover: #e5e7eb;
   --theme-thumbnail-active-bg: #e5e7eb;
   --theme-thumbnail-active-border: #a82d6e;
+  --bookmark-hover-bg: #eeeff2;
+  --bookmark-selected-bg: #ddd3ec;
+  --bookmark-selected-border: #a82d6e;
+  --bookmark-current-bg: #efe6f5;
   --theme-thumbnail-selected-bg: #e8e0f0;
   --theme-thumbnail-selected-border: #b07cc8;
   --theme-thumbnail-selected-label: #4a3560;
@@ -424,6 +432,10 @@
   --theme-thumbnail-hover: #334155;
   --theme-thumbnail-active-bg: #1e293b;
   --theme-thumbnail-active-border: #a82d6e;
+  --bookmark-hover-bg: #22304a;
+  --bookmark-selected-bg: #31315c;
+  --bookmark-selected-border: #f0a6dc;
+  --bookmark-current-bg: #0e1730;
   --theme-thumbnail-selected-bg: #2a2a4e;
   --theme-thumbnail-selected-border: #6b3a7d;
   --theme-thumbnail-selected-label: #c0c0c0;
@@ -580,6 +592,10 @@
   --theme-thumbnail-hover: #3d5a80;
   --theme-thumbnail-active-bg: #253a52;
   --theme-thumbnail-active-border: #00b4d8;
+  --bookmark-hover-bg: #253a52;
+  --bookmark-selected-bg: #2f5578;
+  --bookmark-selected-border: #38bdf8;
+  --bookmark-current-bg: #121c2d;
   --theme-thumbnail-selected-bg: #1a3550;
   --theme-thumbnail-selected-border: #0090b0;
   --theme-thumbnail-selected-label: #b0d8e8;
@@ -733,6 +749,10 @@
   --theme-thumbnail-hover: rgba(217, 119, 6, 0.1);
   --theme-thumbnail-active-bg: #242445;
   --theme-thumbnail-active-border: #D97706;
+  --bookmark-hover-bg: #2c2c50;
+  --bookmark-selected-bg: #3b3b68;
+  --bookmark-selected-border: #fbbf24;
+  --bookmark-current-bg: #1a1a33;
   --theme-thumbnail-selected-bg: rgba(217, 119, 6, 0.12);
   --theme-thumbnail-selected-border: #B45309;
   --theme-thumbnail-selected-label: #D97706;
@@ -884,6 +904,10 @@
   --theme-thumbnail-hover: rgba(217, 119, 6, 0.1);
   --theme-thumbnail-active-bg: #4a4242;
   --theme-thumbnail-active-border: #D97706;
+  --bookmark-hover-bg: #534949;
+  --bookmark-selected-bg: #665858;
+  --bookmark-selected-border: #fbbf24;
+  --bookmark-current-bg: #3d3636;
   --theme-thumbnail-selected-bg: rgba(217, 119, 6, 0.12);
   --theme-thumbnail-selected-border: #B45309;
   --theme-thumbnail-selected-label: #D97706;
@@ -1035,6 +1059,10 @@
   --theme-thumbnail-hover: #333333;
   --theme-thumbnail-active-bg: #0a0a0a;
   --theme-thumbnail-active-border: #ffff00;
+  --bookmark-hover-bg: #262626;
+  --bookmark-selected-bg: #1a1a00;
+  --bookmark-selected-border: #ffff00;
+  --bookmark-current-bg: #000000;
   --theme-thumbnail-selected-bg: #1a1a00;
   --theme-thumbnail-selected-border: #999900;
   --theme-thumbnail-selected-label: #cccc00;

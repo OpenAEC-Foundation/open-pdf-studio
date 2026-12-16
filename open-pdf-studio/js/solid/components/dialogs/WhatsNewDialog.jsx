@@ -11,6 +11,8 @@ import { notesVoorTaal } from '../../../help/release-notes-keuze.js';
 import {
   monthHeadings, monthLabel, isNewSince, isNewerThanInstalled, splitLongNotes
 } from '../../../help/release-notes-overzicht.js';
+import { nummersVoorLijst, nummerMarkdown, nummersNaarHtml } from '../../../help/release-nummers.js';
+import nummerTabel from '../../../help/release-nummers.generated.json';
 import { loadOlderReleases } from '../../../help/whats-new-trigger.js';
 import { state } from '../../../core/state.js';
 import { savePreferences } from '../../../core/preferences.js';
@@ -62,6 +64,8 @@ export default function WhatsNewDialog() {
 
   // The month line above the newest release of each month, by release tag.
   const headings = createMemo(() => monthHeadings(getReleases(), { moreToLoad: hasMoreToLoad() }));
+  // The running number of every improvement (release-nummers.js).
+  const nummers = createMemo(() => nummersVoorLijst(getReleases(), nummerTabel));
 
   const counted = (one, many, n) => (n === 1 ? t(one) : t(many, { n }));
   const monthSummary = (h) => {
@@ -212,8 +216,9 @@ export default function WhatsNewDialog() {
             const showsEnFallback = () => hasAnyDutch() && lang() === 'nl' && !sections.nl && !!sections.en;
             // Notes of many screens stop at a section boundary until asked.
             const [full, setFull] = createSignal(false);
-            const parts = createMemo(() => splitLongNotes(body()));
-            const html = createMemo(() => renderMarkdown(full() ? body() : parts().head));
+            const genummerd = createMemo(() => nummerMarkdown(body(), nummers().get(rel.tag)));
+            const parts = createMemo(() => splitLongNotes(genummerd()));
+            const html = createMemo(() => nummersNaarHtml(renderMarkdown(full() ? genummerd() : parts().head)));
             const month = () => headings().get(rel.tag);
             return (
               <>

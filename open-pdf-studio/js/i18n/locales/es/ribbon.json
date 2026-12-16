@@ -14,6 +14,8 @@
     "annotate": "Dibujo y anotación"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Escala",
     "selectPoints": "Definir escala",
     "selectPointsTitle": "Seleccione 2 puntos de referencia para definir la escala",
@@ -407,6 +409,7 @@
       "sourcePixel": "Dibujo",
       "sourceText": "Texto",
       "cloudSubject": "Comparación",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Antes",
       "after": "Después",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "Próximamente",
     "collapseRibbon": "Contraer cinta",
     "expandRibbon": "Expandir cinta",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Más",
     "moreTabs": "Más pestañas",
     "extensionTabFailed": "No se pudo mostrar esta pestaña de la extensión."

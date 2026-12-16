@@ -23,9 +23,10 @@
 
 import { PDFName, PDFArray, PDFHexString, PDFString } from 'pdf-lib';
 import { colorArrayToHex } from '../../utils/colors.js';
-import { pdfNum, pdfColorToHex } from './pdf-helpers.js';
+import { pdfNum, pdfColorToHex, mapBorderStyle } from './pdf-helpers.js';
 import { plattegrondUitExtra } from './plattegrond-meta.js';
 import { SPOT_COORD } from '../../annotations/spot-coord.js';
+import { maatKopUitSleutel } from '../lijnkoppen.js';
 
 const PT_NAAR_MM = 25.4 / 72;
 
@@ -230,6 +231,8 @@ export function maatlijnUitBestand({ annot, extra = {}, convertPoint }) {
     color: colorArrayToHex(annot.color, '#ff0000'),
     strokeColor: colorArrayToHex(annot.color, '#ff0000'),
     lineWidth: lijnBreedteUitBestand(extraColors, annot, 1),
+    // Streepstijl uit /BS /D (lijnstijlUitStreep); zonder streep: doorgetrokken.
+    borderStyle: mapBorderStyle(annot, extraColors),
   };
   // Store per-annotation scale/unit/precision from PDF Measure dictionary
   if (extraColors.measureScale && !extraColors.lijn?.opsScaleInherited) {
@@ -244,8 +247,10 @@ export function maatlijnUitBestand({ annot, extra = {}, convertPoint }) {
   // Read line endings from PDF LE array
   const mdLe = annot.lineEndings || [];
   if (mdLe.length >= 2) {
-    mdProps.startHead = mapMdHead(mdLe[0]);
-    mdProps.endHead = mapMdHead(mdLe[1]);
+    // /OPS_LineHeads legt de exacte koppen vast (none, gevulde punt); zonder
+    // die sleutel (oudere bestanden) geeft /LE de koppen zoals voorheen.
+    mdProps.startHead = maatKopUitSleutel(extraColors.opsLineHeads, 0, mdLe[0]) || mapMdHead(mdLe[0]);
+    mdProps.endHead = maatKopUitSleutel(extraColors.opsLineHeads, 1, mdLe[1]) || mapMdHead(mdLe[1]);
   } else {
     mdProps.startHead = 'openCircle';
     mdProps.endHead = 'openCircle';
@@ -286,5 +291,7 @@ export function maatlijnUitBestand({ annot, extra = {}, convertPoint }) {
     mdProps.endY = dimY2;
   }
   Object.assign(mdProps, overgenomenOpmaak(extraColors));
+  // De opmerking van de gebruiker (OPS_Comment, #1452); /Contents is de meettekst.
+  if (extraColors.opsComment) mdProps.text = extraColors.opsComment;
   return mdProps;
 }

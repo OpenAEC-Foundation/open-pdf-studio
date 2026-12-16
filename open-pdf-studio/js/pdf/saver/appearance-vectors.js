@@ -1,4 +1,5 @@
 import { geometricLinePaths, geometricPathsBounds } from '../../annotations/geometric-line-styles.js';
+import { streepPatroon } from '../../annotations/line-types.js';
 // Vector appearance-stream (/AP /N) builders for annotation types that OPDS
 // previously wrote WITHOUT an appearance stream. Those types render correctly
 // inside OPDS (own overlay canvas) but were INVISIBLE — or showed only a bare
@@ -48,17 +49,9 @@ const escapePdfText = (s) => winAnsiLiteral(s, { newlines: 'space' });
 // PDF pt at scale 1). Solid → null (no dash operator). The single source for
 // every saved dash pattern: the appearances here, /BS /D (utils.js
 // buildBorderStyle) and the inline appearances in saver.js.
+// The patterns live in annotations/line-types.js (one table).
 export function dashArrayForStyle(borderStyle) {
-  switch (borderStyle) {
-    case 'dashed':            return [3, 4];
-    case 'dotted':            return [2, 4];
-    case 'dash-dot':          return [10, 8, 2, 8];
-    case 'dash-dot-dot':      return [10, 8, 2, 8, 2, 8];
-    case 'long-dash':         return [20, 10];
-    case 'long-dash-dot':     return [20, 10, 2, 10];
-    case 'long-dash-dot-dot': return [20, 10, 2, 10, 2, 10];
-    default:                  return null;
-  }
+  return streepPatroon(borderStyle);
 }
 function dashOp(borderStyle) {
   const d = dashArrayForStyle(borderStyle);

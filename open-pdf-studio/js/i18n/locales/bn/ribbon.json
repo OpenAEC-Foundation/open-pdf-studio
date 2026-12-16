@@ -14,6 +14,8 @@
     "annotate": "অঙ্কন ও টীকা"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "স্কেল",
     "selectPoints": "স্কেল নির্ধারণ",
     "selectPointsTitle": "স্কেল নির্ধারণ করতে 2টি রেফারেন্স বিন্দু নির্বাচন করুন",
@@ -407,6 +409,7 @@
       "sourcePixel": "নকশা",
       "sourceText": "টেক্সট",
       "cloudSubject": "তুলনা",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "আগে",
       "after": "পরে",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "শীঘ্রই আসছে",
     "collapseRibbon": "রিবন সংকুচিত করুন",
     "expandRibbon": "রিবন প্রসারিত করুন",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "আরও",
     "moreTabs": "আরও ট্যাব",
     "extensionTabFailed": "এই এক্সটেনশন ট্যাবটি দেখানো যায়নি।"

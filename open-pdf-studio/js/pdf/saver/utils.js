@@ -4,6 +4,7 @@ import { hasFill, hasStroke, colorWithoutStroke, kanZonderRand } from '../../ann
 import { vlakOmhullende } from '../../annotations/vlak-ringen.js';
 import { blendPdfNaam } from '../../annotations/blend-modes.js';
 import { hatchFillOps, dashArrayForStyle } from './appearance-vectors.js';
+import { isExtraLijntype } from '../../annotations/line-types.js';
 import { eigenVulDekking } from '../../annotations/vul-dekking.js';
 import { STANDAARD_FONTS, tekstvakFontSoort } from './tekstvak-fontnaam.js';
 import { randBinnenRect, isGedraaideVorm } from '../vorm-rand-inzet.js';
@@ -75,6 +76,10 @@ export function buildBorderStyle(context, width, borderStyle) {
   const dash = dashArrayForStyle(borderStyle);
   const bs = { Type: 'Border', W: width, S: dash ? 'D' : 'S' };
   if (dash) bs.D = dash;
+  // Extra line types (annotations/line-types.js) also carry their id in a
+  // private key of the border dictionary, so [2 2] can be told from the
+  // [2 2] older versions wrote for dotted. Readers ignore unknown keys.
+  if (isExtraLijntype(borderStyle)) bs.OPS_LineType = borderStyle;
   return context.obj(bs);
 }
 

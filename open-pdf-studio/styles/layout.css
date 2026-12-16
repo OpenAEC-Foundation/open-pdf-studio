@@ -589,6 +589,23 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
+/* Zichtkader (ui/panels/zichtkader-live.js): het deel van de pagina dat nu in
+   beeld is. Het omhulsel heeft precies de maat van de miniatuur. */
+.thumbnail-beeld {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+}
+
+.thumbnail-zichtkader {
+  display: none;
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--theme-thumbnail-zichtkader, #e81123);
+  background: rgba(232, 17, 35, 0.08);
+  pointer-events: none;
+}
+
 .thumbnail-loading {
   display: flex;
   align-items: center;

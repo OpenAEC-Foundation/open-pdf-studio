@@ -14,6 +14,8 @@
     "annotate": "Çizim ve Açıklama"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Ölçek",
     "selectPoints": "Ölçeği tanımla",
     "selectPointsTitle": "Ölçeği tanımlamak için 2 referans noktası seçin",
@@ -407,6 +409,7 @@
       "sourcePixel": "Çizim",
       "sourceText": "Metin",
       "cloudSubject": "Karşılaştırma",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Önce",
       "after": "Sonra",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "Yakında",
     "collapseRibbon": "Şeridi daralt",
     "expandRibbon": "Şeridi genişlet",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Daha fazla",
     "moreTabs": "Diğer sekmeler",
     "extensionTabFailed": "Bu uzantı sekmesi görüntülenemedi."

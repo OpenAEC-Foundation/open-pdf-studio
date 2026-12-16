@@ -12,6 +12,7 @@ import { writeStylePrefs, pasTekststijlToe } from './style-prefs.js';
 import { prefsForStorage, keepPrefsAsOwn } from '../tools/tool-set-session.js';
 import { zetRanddikte } from '../annotations/rendering/textbox-layout.js';
 import { getStyleMapping } from './stijl-mapping.js';
+import { isBlendMode } from '../annotations/blend-modes.js';
 import { setZoomDpi, setZoomDpiSource, normalizeZoomDpi } from './zoom-display.js';
 import { kalibratieVoor } from '../pdf/schermkalibratie.js';
 import { pasSneltoetsVoorkeurToe } from './keybindings/app-shortcuts.js';
@@ -193,6 +194,11 @@ export function applyPreferences() {
     .then((m) => m.applyPrintScreenHotkeyPref())
     .catch(() => {});
 
+  // Favorite colors (#1433): the dropdowns follow a load, a profile or a reset.
+  import('../solid/stores/favorieteKleurenStore.js')
+    .then((m) => m.herlaadFavorieten())
+    .catch(() => {});
+
   // Unit for paper sizes in the properties panel (#598).
   import('../solid/stores/papierEenheidStore.js')
     .then((m) => m.hydratePapierEenheid())
@@ -234,7 +240,11 @@ export function applyDefaultStyle(annotation) {
   if (m.stroke && prefs[p + m.stroke]) {
     annotation.strokeColor = randkleurenUitVoorkeur(prefs, p, annotation.type, annotation.color).strokeColor;
   }
-  if (m.color && prefs[p + m.color]) annotation.color = prefs[p + m.color];
+  if (m.color && prefs[p + m.color]) {
+    annotation.color = prefs[p + m.color];
+    // Een notitie of markering tekent met fillColor (#1469).
+    if ('fillColor' in annotation) annotation.fillColor = prefs[p + m.color];
+  }
   if (m.fill) {
     if (prefs[p + m.fillNone]) {
       annotation.fillColor = null;
@@ -245,6 +255,7 @@ export function applyDefaultStyle(annotation) {
   if (m.width && prefs[p + m.width] != null) zetRanddikte(annotation, prefs[p + m.width]);
   if (m.borderStyle && prefs[p + m.borderStyle]) annotation.borderStyle = prefs[p + m.borderStyle];
   if (m.opacity && prefs[p + m.opacity] !== undefined) annotation.opacity = prefs[p + m.opacity] / 100;
+  if (m.blendMode && isBlendMode(prefs[p + m.blendMode])) annotation.blendMode = prefs[p + m.blendMode];
   if (m.fillOpacity && typeof prefs[p + m.fillOpacity] === 'number') annotation.fillOpacity = prefs[p + m.fillOpacity] / 100;
   if (m.startHead && prefs[p + m.startHead]) annotation.startHead = prefs[p + m.startHead];
   if (m.endHead && prefs[p + m.endHead]) annotation.endHead = prefs[p + m.endHead];
@@ -255,6 +266,7 @@ export function applyDefaultStyle(annotation) {
   // Teken- en alineastijl van tekstvak en callout (#1150).
   pasTekststijlToe(annotation, prefs);
   if (m.icon && prefs[p + m.icon]) annotation.icon = prefs[p + m.icon];
+  if (m.size && prefs[p + m.size] > 0) annotation.width = annotation.height = prefs[p + m.size];
   if (m.overlayColor && prefs[p + m.overlayColor]) annotation.overlayColor = prefs[p + m.overlayColor];
 
   // Hatch properties

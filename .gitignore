@@ -19,6 +19,9 @@ android-apk/app/build/
 open-pdf-studio/src-tauri/binaries/pdfium-worker-*
 # Verkenner-miniatuurhandler (#605): door build.rs/CI uit de target-map gekopieerd
 open-pdf-studio/src-tauri/binaries/open-pdf-thumbnails.dll
+# VC++-runtime-DLL's (#1486): door CI uit de Visual Studio-redist gekopieerd
+open-pdf-studio/src-tauri/binaries/vcruntime/
+open-pdf-studio/src-tauri/tauri.vcruntime.conf.json
 
 # macOS in-proc PDFium: door CI opgehaald (SHA-256-geverifieerd), niet gecommit
 binaries/macos-universal/

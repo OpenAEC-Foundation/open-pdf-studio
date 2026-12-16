@@ -14,6 +14,8 @@
     "annotate": "வரைதல் & குறிப்புரை"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "அளவுகோல்",
     "selectPoints": "அளவுகோலை வரையறு",
     "selectPointsTitle": "அளவுகோலை வரையறுக்க 2 குறிப்புப் புள்ளிகளைத் தேர்ந்தெடுக்கவும்",
@@ -407,6 +409,7 @@
       "sourcePixel": "வரைபடம்",
       "sourceText": "உரை",
       "cloudSubject": "ஒப்பீடு",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "முன்",
       "after": "பின்",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "விரைவில்",
     "collapseRibbon": "ரிப்பனைச் சுருக்கு",
     "expandRibbon": "ரிப்பனை விரி",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "மேலும்",
     "moreTabs": "மேலும் தாவல்கள்",
     "extensionTabFailed": "இந்த நீட்டிப்புத் தாவலைக் காட்ட முடியவில்லை."

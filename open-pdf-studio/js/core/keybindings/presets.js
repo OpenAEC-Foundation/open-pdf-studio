@@ -23,11 +23,22 @@ export const SHORTCUT_PRESETS = Object.freeze([
       'app.preferences': ['Ctrl+K'],
       'drafting.grid': ['Shift+F9'],
       'drafting.gridSnap': ['Ctrl+Shift+F9'],
+      // Lock / unlock the selected annotations (#1398).
+      'edit.toggleLock': ['Ctrl+Shift+L'],
       'file.close': ['Ctrl+F4'],
       'panels.annotationsList': ['Alt+L'],
       'panels.properties': ['Alt+P'],
       // Fit the frame of a text box or callout to its text (#1328).
       'ribbon:#arr-fit-text-box': ['Alt+Z'],
+      // Arrange: z-order and flip (#1398), group and ungroup (#1396).
+      'ribbon:#arr-bring-forward': ['Ctrl+J'],
+      'ribbon:#arr-bring-front': ['Ctrl+Shift+J'],
+      'ribbon:#arr-send-backward': ['Ctrl+['],
+      'ribbon:#arr-send-back': ['Ctrl+Shift+['],
+      'ribbon:#arr-flip-h': ['Ctrl+Alt+H'],
+      'ribbon:#arr-flip-v': ['Ctrl+Alt+V'],
+      'ribbon:#dr-coll-create': ['Ctrl+G'],
+      'ribbon:#dr-coll-explode': ['Ctrl+Shift+G'],
       'ribbon:#dr-arrow': ['A'],
       'ribbon:#dr-cloud': ['C'],
       'ribbon:#dr-count': ['Alt+Shift+C'],
@@ -35,6 +46,8 @@ export const SHORTCUT_PRESETS = Object.freeze([
       'ribbon:#dr-polyline': ['Shift+N'],
       'ribbon:#extract-pages': ['Ctrl+Shift+X'],
       'ribbon:#tool-callout': ['Q'],
+      // Hyperlink tool (#1400).
+      'ribbon:#tool-link': ['Shift+H'],
       'ribbon:#tool-measure-angle': ['Alt+Shift+G'],
       'ribbon:#tool-measure-area': ['Alt+Shift+A'],
       'ribbon:#tool-measure-distance': ['Alt+Shift+L'],

@@ -14,6 +14,8 @@
     "annotate": "ການແຕ້ມ ແລະ ຄຳອະທິບາຍປະກອບ"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "ມາດຕາສ່ວນ",
     "selectPoints": "ກຳນົດມາດຕາສ່ວນ",
     "selectPointsTitle": "ເລືອກ 2 ຈຸດອ້າງອີງເພື່ອຕັ້ງມາດຕາສ່ວນ",
@@ -407,6 +409,7 @@
       "sourcePixel": "ແບບ",
       "sourceText": "ຂໍ້ຄວາມ",
       "cloudSubject": "ການປຽບທຽບ",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "ກ່ອນ",
       "after": "ຫຼັງ",
       "col": {
@@ -650,6 +653,9 @@
     "comingSoon": "ກຳລັງພັດທະນາ",
     "collapseRibbon": "ຫຍໍ້ແຖບເມນູ",
     "expandRibbon": "ຂະຫຍາຍແຖບເມນູ",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "ເພີ່ມເຕີມ",
     "moreTabs": "ແຖບເພີ່ມເຕີມ",
     "extensionTabFailed": "ບໍ່ສາມາດສະແດງແຖບຂອງສ່ວນຂະຫຍາຍນີ້ໄດ້."

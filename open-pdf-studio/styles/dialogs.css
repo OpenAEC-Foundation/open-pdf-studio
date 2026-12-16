@@ -3088,6 +3088,12 @@
 .poster-grid-tile { fill: transparent; stroke: #555; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; cursor: default; }
 .poster-grid-tile.selected { stroke: #0078d4; stroke-width: 2; fill: rgba(0,120,215,0.08); }
 .poster-grid-tile:focus { outline: none; stroke: #000; stroke-width: 3; }
+.poster-grid-number { fill: rgba(0,0,0,0.45); font-family: var(--ui-font); font-weight: 600; pointer-events: none; user-select: none; }
+.poster-grid-number.selected { fill: #0078d4; }
+.print-tile-fit-scale { margin-left: 4px; white-space: nowrap; }
+.print-tile-scale-row { gap: 4px; }
+.print-tile-scale-row .print-tile-fit-select { flex: 0 1 auto; min-width: 0; width: auto; max-width: 170px; }
+.print-tile-scale-row .print-tile-count { width: 36px; }
 .poster-overlap { fill: rgba(0,120,215,0.18); pointer-events: none; }
 .poster-overlap-legend { margin: 4px 0 0; }
 .poster-overlap-legend::before { content: ''; display: inline-block; width: 10px; height: 10px; background: rgba(0,120,215,0.3); margin-inline-end: 4px; }
@@ -4195,6 +4201,35 @@
   border-radius: 0;
 }
 [dir="rtl"] .virus-notice-dialog .modal-footer {
+  justify-content: flex-start;
+}
+
+/* ===== Melding: bestanden die pagina's tekenen ontbreken (#1427) ===== */
+.render-helpers-dialog {
+  width: 460px;
+  max-width: calc(100vw - 24px);
+}
+.render-helpers-body p + p,
+.render-helpers-body ul + p {
+  margin-top: 10px;
+}
+.render-helpers-body ul {
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+.render-helpers-path {
+  font-family: var(--ui-font-mono);
+  word-break: break-all;
+  user-select: text;
+}
+.render-helpers-dialog .modal-footer {
+  justify-content: flex-end;
+}
+.render-helpers-dialog .pref-btn {
+  cursor: default;
+  border-radius: 0;
+}
+[dir="rtl"] .render-helpers-dialog .modal-footer {
   justify-content: flex-start;
 }
 
@@ -5376,6 +5411,13 @@
   font-size: 10px;
   font-weight: 600;
 }
+.whats-new-dialog .wn-nr {
+  color: var(--theme-text-secondary, #888);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 2px;
+  user-select: none;
+}
 .whats-new-dialog .wn-release-pending {
   color: var(--theme-text-secondary, #888);
   font-size: 11px;
@@ -7571,4 +7613,82 @@ select.ste-field { padding: 2px 4px; cursor: pointer; }
   justify-content: flex-end;
   gap: 8px;
   width: 100%;
+}
+
+/* Preferences > Favorite colors (#1433). */
+.fav-pref-list {
+  max-height: 180px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  border: 1px solid var(--theme-border, #d4d4d4);
+}
+
+.fav-pref-list > .pref-hint {
+  padding: 6px 8px;
+}
+
+.fav-pref-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+}
+
+.fav-pref-item.selected {
+  background: var(--theme-hover, #e5f1fb);
+}
+
+.fav-pref-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.fav-pref-item .fav-pref-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.fav-pref-hex {
+  font-family: var(--ui-font-mono);
+  font-size: 11px;
+  width: 60px;
+}
+
+.pref-btn.fav-pref-small {
+  min-width: 0;
+  padding: 1px 7px;
+}
+
+.fav-pref-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fav-pref-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--theme-text, #333);
+}
+
+.fav-pref-form input[type="text"] {
+  width: 110px;
+}
+
+.fav-pref-form .fav-pref-preview {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 1px;
+}
+
+.fav-pref-error {
+  font-size: 11px;
+  color: #c42b1c;
 }

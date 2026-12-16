@@ -6,7 +6,8 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { patchPdfjsDisplay, patchPdfjsWorker } from './pdfjs-postscript-progress.mjs';
 import { functionShadingFixture, axialFixture, mappedSpaceFixture, sharedBranchFixture } from './pdfjs-monitor-fixtures.mjs';
-// Node 24 lacks this modern browser API; keep the compatibility shim in the test harness.
+// Browser APIs absent in the Node 22 CI runtime; shims stay in this test process.
+Promise.try ??= function (fn, ...args) { return new Promise(resolve => resolve(fn(...args))); };
 Uint8Array.prototype.toHex ??= function () { return Buffer.from(this).toString('hex'); };
 Map.prototype.getOrInsertComputed ??= function (key, fn) { if (!this.has(key)) this.set(key, fn(key)); return this.get(key); };
 const require = createRequire(import.meta.url);

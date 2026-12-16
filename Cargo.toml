@@ -12,6 +12,7 @@ members = [
   "open-pdf-monochrome",
   "open-pdf-image",
   "open-pdf-scan",
+  "open-pdf-printer",
   "openaec-account",
 ]
 

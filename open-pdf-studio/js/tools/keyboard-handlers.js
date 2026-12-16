@@ -1,6 +1,6 @@
 import { state, getActiveDocument, selectAllOnPage, clearSelection } from '../core/state.js';
 import { isVerwijderToets } from './verwijder-toets.js';
-import { undo, redo, recordAdd, recordModify, recordBulkModify, recordClearPage } from '../core/undo-manager.js';
+import { beginUndoTransaction, endUndoTransaction, undo, redo, recordAdd, recordModify, recordBulkModify, recordClearPage } from '../core/undo-manager.js';
 import { setTool } from './manager.js';
 import { startStylePainter } from './tools/style-painter-tool.js';
 import { heeftGekozenAfbeelding, wisAfbeeldingSelectie, deleteSelectedEmbeddedImage } from './tools/remove-image-tool.js';
@@ -41,7 +41,7 @@ import { tabDoorOnderdelen, verwijderOnderdeel } from '../gevelelement/app-bewer
 import { hostingTijdensSleep } from '../plattegrond/hosting-haak.js';
 import { gevelPreset } from '../gevelelement/herkenning.js';
 import { isTextAnchored, expandCorrectionGroups, replaceParentOf } from '../annotations/corrections/model.js';
-import { deleteAnnotationsWithUndo } from '../annotations/mutations.js';
+import { deleteAnnotationsWithUndo, commitAnnotationMutation } from '../annotations/mutations.js';
 import { installProofreadingKeys, toggleProofreading } from './proofreading-mode.js';
 import { paginaSneltoetsRichting, paginaToetsVoorInvoer, paginaSprongDoel, maakPaginaBladeraar } from '../pdf/pagina-sneltoets.js';
 import { splitToetsOpdracht, splitToetsGeblokkeerd, isSplitOpdracht } from '../pdf/split-view/split-sneltoets.js';
@@ -99,6 +99,28 @@ async function voerIngebouwdeOpdrachtUit(id, e) {
     } else if (selected && !selected.locked) {
       setAsDefaultStyle(selected);
     }
+    return;
+  }
+  // Vergrendelen / ontgrendelen van de selectie (#1398): zoals het contextmenu,
+  // in één ongedaan-stap; alles volgt de nieuwe stand van de eerste annotatie.
+  if (id === 'edit.toggleLock') {
+    const doc = getActiveDocument();
+    if (!doc?.pdfDoc || modaalOpen() || isTextEntryTarget(e?.target)
+        || state.isEditingText || state.pdfTextEditState) return;
+    const gekozen = [...(doc.selectedAnnotations || [])];
+    if (gekozen.length === 0 || isPdfAReadOnly()) return;
+    const nieuw = !gekozen[0].locked;
+    beginUndoTransaction();
+    try {
+      for (const a of gekozen) {
+        if (!!a.locked !== nieuw) commitAnnotationMutation(a, (x) => { x.locked = nieuw; });
+      }
+    } finally {
+      endUndoTransaction();
+    }
+    if (gekozen.length === 1) showProperties(gekozen[0]);
+    else showMultiSelectionProperties();
+    redraw();
     return;
   }
   if (id === 'search.find') { openFindBar(); return; }

@@ -16,7 +16,7 @@ function nepCtx() {
   let huidig = null;
   const ctx = {
     lineWidth: 1, fillStyle: '#0000ff', strokeStyle: '#0000ff', font: '', textAlign: 'start', textBaseline: 'alphabetic',
-    save() {}, restore() {}, translate() {}, rotate() {}, closePath() {}, arc() {}, rect() {},
+    save() {}, restore() {}, translate() {}, rotate() {}, closePath() {}, arc() {}, rect() {}, setLineDash() {},
     beginPath() { pad = []; },
     moveTo(x, y) { huidig = [x, y]; },
     lineTo(x, y) { pad.push([...huidig, x, y]); huidig = [x, y]; },

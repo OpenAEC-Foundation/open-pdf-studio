@@ -14,6 +14,8 @@
     "annotate": "Чертане и анотации"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Мащаб",
     "selectPoints": "Определяне на мащаб",
     "selectPointsTitle": "Изберете 2 референтни точки за определяне на мащаба",
@@ -407,6 +409,7 @@
       "sourcePixel": "Чертеж",
       "sourceText": "Текст",
       "cloudSubject": "Сравнение",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Преди",
       "after": "След",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "Очаквайте скоро",
     "collapseRibbon": "Свиване на лентата",
     "expandRibbon": "Разгъване на лентата",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Още",
     "moreTabs": "Още раздели",
     "extensionTabFailed": "Този раздел на разширението не можа да бъде показан."

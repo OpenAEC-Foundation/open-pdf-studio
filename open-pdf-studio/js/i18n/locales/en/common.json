@@ -179,6 +179,12 @@
   "longDash": "Long Dash",
   "longDashDot": "Long Dash-Dot",
   "longDashDotDot": "Long Dash-Dot-Dot",
+  "dash2x2": "Fine Dash (2-2)",
+  "dash3x3": "Short Dash (3-3)",
+  "dash4x4": "Medium Dash (4-4)",
+  "dash4x3x2x3": "Fine Dash-Dot (4-3-2-3)",
+  "dash4x3x16x3": "Short-Long Dash (4-3-16-3)",
+  "dash8x4x4x4": "Long-Short Dash (8-4-4-4)",
   "portrait": "Portrait",
   "landscape": "Landscape",
   "custom": "Custom",
@@ -416,5 +422,12 @@
     "errorGeneric": "Signing in did not work. Please try again.",
     "statusSignedIn": "Signed in: {{name}}",
     "statusSignedOut": "Not signed in"
+  },
+  "favorites": {
+    "title": "Favorites",
+    "addCurrent": "Add current color to favorites",
+    "duplicate": "This color is already a favorite.",
+    "full": "The list of favorites is full.",
+    "deleteHint": "right-click to delete"
   }
 }

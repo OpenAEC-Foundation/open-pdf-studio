@@ -67,3 +67,25 @@ Lokale uitvoering op 7 december 2026: volledige unitlijst 10.010 geslaagd,
 PDF.js-regressies 21/21; kwaliteitscontroles 25/25; web-unit-bundelcontrole
 7/7. TypeScript, desktop-, hosted- en web-unit-frontendbuild zijn geslaagd.
 De Chromium-appcontrole slaagde voor alle genoemde consumenten op beide DPR's.
+
+## Bijgewerkt op 16 december 2026
+
+De branch is samengevoegd met Tauri-main `4659fcf762b18db3403b2566f9e308a2c2f17976`
+(2026.51.6). De vier oplossingen blijven beperkt tot #1319, #1347, #1354 en
+#1372. De op main toegevoegde begrenzingen voor CID-bereiken en Type 4-stackoperanden
+(#1428/#1466) blijven vóór deze oplossingen in de productiepatchketen staan.
+Versievelden zijn consistent bijgewerkt naar 2026.51.16; lagere volgnummers zijn
+al aan andere conceptreleases op de fork gekoppeld.
+
+De modern-build-proef had op de Node 22 CI-runner geen `Promise.try`. Alleen de
+testhulp vult die browser-API nu aan; de productiecompatibiliteitslaag blijft
+ongewijzigd. De zes monitorproeven slagen op Node 22.23.5. Op Node 24 slagen
+deze zes plus de drie begrensde-lustests, inclusief deadlineproeven op ongeldige
+/W-, /W2-, copy-, index- en roll-operanden. De browserproef slaagt opnieuw op
+DPR 1 en 2 voor zoektekst, selectie, klembord, DOCX/ODT en de drie shadingtypen.
+TypeScript en de 25 kwaliteitscontroles slagen. Platforminstallers blijven een
+afzonderlijke GitHub Actions-controle.
+
+De volledige unitlijst op deze main-merge: 10610 geslaagd,
+10 overgeslagen en nul fouten. Desktop-, hosted- en
+web-unit-frontendbuild zijn geslaagd.

@@ -11,7 +11,9 @@ import { redrawAnnotations, redrawContinuous } from './rendering.js';
 import { showProperties, showMultiSelectionProperties } from '../ui/panels/properties-panel.js';
 import { isPointPolygon, rotatePointPolygon, flipPointPolygon } from './polygon-transform.js';
 import { isBewerkbareVeelhoek, spiegelVeelhoek, pasVeelhoekToe } from './veelhoek-punten.js';
-import { hasCurves, rotateCurves, transformCurves } from './curve-path.js';
+import { hasCurves, transformCurves } from './curve-path.js';
+import { isPuntVorm, rotatePuntVorm } from './punt-vorm-draaien.js';
+import { isBoog, spiegelBoog } from './boog-spiegelen.js';
 
 function normalizeTargets(annotationOrAnnotations, doc) {
   const requested = Array.isArray(annotationOrAnnotations)
@@ -150,12 +152,10 @@ export function rotateAnnotation(annotation, degrees) {
     annotation.startY = s.y;
     annotation.endX = e.x;
     annotation.endY = e.y;
-  } else if (annotation.type === 'polyline' && annotation.points && annotation.points.length >= 2) {
-    const { cx, cy } = polylineCenter(annotation.points);
-    annotation.points = annotation.points.map(p => rotatePoint(p.x, p.y, cx, cy, degrees));
-    // Krommen (#1169) draaien mee.
-    if (hasCurves(annotation.curves)) annotation.curves = rotateCurves(annotation.curves, degrees);
-    updatePolylineBounds(annotation);
+  } else if (isPuntVorm(annotation)) {
+    // Polylijn en vrije hand: de punten draaien zelf (krommen, druk en
+    // streekgrenzen volgen), zie punt-vorm-draaien.js.
+    rotatePuntVorm(annotation, degrees);
   } else if (isPointPolygon(annotation)) {
     rotatePointPolygon(annotation, degrees);
   } else if (annotation.type === 'callout') {
@@ -182,6 +182,8 @@ export function flipHorizontal(annotation) {
     annotation.points = annotation.points.map(p => ({ x: 2 * cx - p.x, y: p.y }));
     if (hasCurves(annotation.curves)) annotation.curves = transformCurves(annotation.curves, -1, 0, 0, 1);
     updatePolylineBounds(annotation);
+  } else if (isBoog(annotation)) {
+    Object.assign(annotation, spiegelBoog(annotation, 'x'));
   } else if (isPointPolygon(annotation)) {
     flipPointPolygon(annotation, 'x');
   } else if (isBewerkbareVeelhoek(annotation)) {
@@ -209,6 +211,8 @@ export function flipVertical(annotation) {
     annotation.points = annotation.points.map(p => ({ x: p.x, y: 2 * cy - p.y }));
     if (hasCurves(annotation.curves)) annotation.curves = transformCurves(annotation.curves, 1, 0, 0, -1);
     updatePolylineBounds(annotation);
+  } else if (isBoog(annotation)) {
+    Object.assign(annotation, spiegelBoog(annotation, 'y'));
   } else if (isPointPolygon(annotation)) {
     flipPointPolygon(annotation, 'y');
   } else if (isBewerkbareVeelhoek(annotation)) {

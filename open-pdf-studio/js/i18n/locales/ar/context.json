@@ -53,7 +53,8 @@
     "dimChainRemove": "إزالة خط الامتداد من السلسلة",
     "selectRoom": "تحديد الغرفة",
     "checkScale": "التحقق من المقياس بهذا الخط...",
-    "saveToToolSet": "حفظ في مجموعة أدوات"
+    "saveToToolSet": "حفظ في مجموعة أدوات",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "نسخ {{count}} تعليق",

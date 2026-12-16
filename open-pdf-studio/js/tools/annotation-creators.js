@@ -26,6 +26,8 @@ import { getEffectiveScale } from './effective-scale.js';
 import { randkleurenUitVoorkeur } from '../annotations/fill-utils.js';
 import { tekststijlUitVoorkeur } from '../core/style-prefs.js';
 import { vulDekkingUitVoorkeur } from '../annotations/vul-dekking.js';
+import { effectiveBlendMode, isBlendMode } from '../annotations/blend-modes.js';
+import { getStyleMapping } from '../core/stijl-mapping.js';
 import { rechtopRotatie } from '../pdf/weergave-ruimte.js';
 import { rechtopVak, nieuweMaatHoekVast } from '../pdf/weergave-rotatie.js';
 import { documentHeeftSchaal } from '../annotations/schaal-op-punt.js';
@@ -128,7 +130,9 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         page: getActiveDocument()?.currentPage || 1,
         ...b,
         color: prefs.highlightColor || getColorPickerValue(),
-        fillColor: prefs.highlightColor || getColorPickerValue()
+        fillColor: prefs.highlightColor || getColorPickerValue(),
+        // De dekking uit de voorkeuren (#1469); eerder altijd 30 procent.
+        opacity: (Number(prefs.highlightOpacity) > 0 ? Number(prefs.highlightOpacity) : 30) / 100
       };
     }
 
@@ -658,6 +662,17 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
   }
 }
 
+// Mengmodus uit de stijlvoorkeuren (#1379), net als de dekking: alleen als de
+// voorkeur afwijkt van wat de soort zelf al doet (een markering mengt standaard
+// met 'multiply'), en nooit over een modus heen die al is opgegeven.
+function metMengmodusUitVoorkeur(props) {
+  if (!props || props.blendMode !== undefined) return props;
+  const m = getStyleMapping(props.type);
+  const modus = m && m.blendMode ? state.preferences?.[m.prefix + m.blendMode] : undefined;
+  if (!isBlendMode(modus) || modus === effectiveBlendMode({ type: props.type })) return props;
+  return { ...props, blendMode: modus };
+}
+
 function finalizeAnnotation(tool, props) {
   if (!props) return null;
 
@@ -665,6 +680,7 @@ function finalizeAnnotation(tool, props) {
   // tekenroutes komen hier langs): buildAnnotationProps blijft zonder, zodat
   // een symbool of wand via MCP of een plug-in de standaardopmaak houdt.
   props = withSymbolInsertFormat(tool, props);
+  props = metMengmodusUitVoorkeur(props);
 
   // Geen ondergrens in paginapunten meer voor wolk (was 10 pt: een wolk van
   // 8 x 100 pt verviel stil) en redactiemarkering (was 5 pt: een smalle strook
@@ -746,6 +762,9 @@ export function createMeasureAreaAnnotation(points, holes) {
   }
   // Zijdematen (#536): alleen als de gebruiker ze als standaard aanzette.
   if (mPrefs.measureAreaShowEdgeLengths === true) annProps.measureShowEdgeLengths = true;
+  // Omtrek in het label (#1464): voor NIEUWE vlakken beslist de voorkeur (standaard aan);
+  // bestaande vlakken en bestanden zonder de sleutel tonen de oppervlakte alleen.
+  if (mPrefs.measureAreaShowPerimeter !== false) annProps.measureShowPerimeter = true;
   // Always use calculateArea (which resolves scale from scaleBar / document / prefs)
   // followed by formatMeasurement (which auto-converts mm² → m²).
   const currentPage = getActiveDocument()?.currentPage || 1;
@@ -754,12 +773,12 @@ export function createMeasureAreaAnnotation(points, holes) {
   // waarde en eenheid zelf blijven in het kwadraat van de schaal-eenheid.
   const weergave = oppervlakteEenheid(mPrefs.measureAreaDisplayUnit);
   if (weergave) annProps.measureAreaUnit = weergave;
-  annProps.measureText = vlakTekst(annProps, area);
-  annProps.measureValue = area.value;
-  annProps.measureUnit = area.unit;
   if (mPrefs.measureAreaDimPrecision != null) {
     annProps.measurePrecision = mPrefs.measureAreaDimPrecision;
   }
+  annProps.measureText = vlakTekst(annProps, area);
+  annProps.measureValue = area.value;
+  annProps.measureUnit = area.unit;
   applyDynamicScaling(annProps, currentPage, points[0]?.x || 0, points[0]?.y || 0);
   return createAnnotation(metLabelVooraf(annProps));
 }

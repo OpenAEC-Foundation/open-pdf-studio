@@ -53,7 +53,8 @@
     "dimChainRemove": "Премахване на изнесената линия от веригата",
     "selectRoom": "Избор на помещение",
     "checkScale": "Проверка на мащаба с тази линия...",
-    "saveToToolSet": "Запазване в набор инструменти"
+    "saveToToolSet": "Запазване в набор инструменти",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Копиране на {{count}} анотации",

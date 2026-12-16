@@ -94,6 +94,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overflow: clip;
 }
 
 #app-root {
@@ -102,4 +103,5 @@ body {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  overflow: clip;
 }

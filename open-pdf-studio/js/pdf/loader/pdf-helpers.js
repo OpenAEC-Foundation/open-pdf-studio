@@ -1,3 +1,5 @@
+import { basisPatronen, extraLijntypeUitStreep, lijntypeUitSleutel, isOudGestippeld } from '../../annotations/line-types.js';
+
 // Map PDF internal font name to CSS font family, and extract bold/italic style info
 // Returns { family, bold, italic } or null
 export function mapPdfFontName(pdfName) {
@@ -91,28 +93,31 @@ export function rcLettertype(rc) {
 
 // Streeppatronen die de app zelf schrijft (saver/appearance-vectors.js
 // dashArrayForStyle; lijnstijl-rondgang.test.mjs houdt ze gelijk).
-const EIGEN_STREEPPATRONEN = Object.freeze({
-  dashed: [3, 4],
-  dotted: [2, 4],
-  'dash-dot': [10, 8, 2, 8],
-  'dash-dot-dot': [10, 8, 2, 8, 2, 8],
-  'long-dash': [20, 10],
-  'long-dash-dot': [20, 10, 2, 10],
-  'long-dash-dot-dot': [20, 10, 2, 10, 2, 10],
-});
+const EIGEN_STREEPPATRONEN = Object.freeze(basisPatronen());
 export { EIGEN_STREEPPATRONEN };
 
 /**
  * De lijnstijl bij een streeppatroon (/BS /D, als getallen), of null zonder
- * bruikbaar patroon. Een eigen patroon van de app geeft zijn eigen stijl;
- * anders zijn korte streepjes en gaten (beide <= 3, zoals het oude [2 2])
- * gestippeld en de rest gestreept (ook het oude [8 4]).
+ * bruikbaar patroon. Volgorde:
+ *  1. een eigen patroon van de app (de zeven oudere stijlen) geeft zijn stijl;
+ *  2. [2 2] is wat oudere versies voor gestippeld schreven: gestippeld, tenzij
+ *     de eigen sleutel /OPS_LineType het nieuwe type [2 2] noemt (`sleutel`);
+ *  3. een van de extra patronen uit annotations/line-types.js (ook door de
+ *     lijndikte `breedte` gedeeld) geeft dat type;
+ *  4. anders zijn korte streepjes en gaten (beide <= 3) gestippeld en de rest
+ *     gestreept (ook het oude [8 4]). Een onbekend patroon gaat hier dus
+ *     verloren: bij opnieuw opslaan staat er [2 4] of [3 4].
  */
-export function lijnstijlUitStreep(d) {
+export function lijnstijlUitStreep(d, breedte, sleutel) {
   if (!Array.isArray(d) || d.length < 2) return null;
   for (const [stijl, p] of Object.entries(EIGEN_STREEPPATRONEN)) {
     if (p.length === d.length && p.every((v, i) => v === d[i])) return stijl;
   }
+  const uitSleutel = sleutel ? lijntypeUitSleutel(sleutel, d) : null;
+  if (uitSleutel) return uitSleutel;
+  if (isOudGestippeld(d)) return 'dotted';
+  const extra = extraLijntypeUitStreep(d, breedte);
+  if (extra) return extra;
   const [d0, d1] = d;
   const getal = (v) => typeof v === 'number' && Number.isFinite(v);
   return getal(d0) && getal(d1) && d0 <= 3 && d1 <= 3 ? 'dotted' : 'dashed';

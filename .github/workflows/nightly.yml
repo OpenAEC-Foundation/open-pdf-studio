@@ -95,10 +95,10 @@ jobs:
             args: '--target universal-apple-darwin'
             target: 'macos'
           - platform: 'windows-latest'
-            args: ''
+            args: '--config src-tauri/tauri.vcruntime.conf.json'
             target: 'windows-system'
           - platform: 'windows-latest'
-            args: ''
+            args: '--config src-tauri/tauri.vcruntime.conf.json'
             target: 'windows-user'
 
     runs-on: ${{ matrix.platform }}
@@ -169,6 +169,13 @@ jobs:
           cargo build --release -p pdfium-worker
           New-Item -ItemType Directory -Force open-pdf-studio/src-tauri/binaries | Out-Null
           Copy-Item target/release/pdfium-worker.exe open-pdf-studio/src-tauri/binaries/pdfium-worker-x86_64-pc-windows-msvc.exe -Force
+
+      # open-pdf-studio.exe imports MSVCP140.dll (the OCR library is built with /MD);
+      # clean Windows installs lack it (#1486). Ship the DLLs next to the exe.
+      - name: Collect Visual C++ runtime DLLs (Windows)
+        if: contains(matrix.target, 'windows')
+        shell: pwsh
+        run: node scripts/verzamel-vc-runtime.mjs
 
       - name: Build pdfium-worker sidecar (Linux)
         if: matrix.target == 'linux'
@@ -357,6 +364,12 @@ jobs:
           bash scripts/macos-dylib-check.sh "$APP_PATH"
           bash scripts/macos-startup-smoke.sh "$APP_PATH"
 
+      # Built without a release id, so the action uploads nothing: both
+      # Windows builds make a file called "..._x64-setup.exe". Uploaded under
+      # that one name, the installer in the nightly release was the one of the
+      # job that finished last, per machine one day and per user the next. The
+      # step below uploads the user installer under its own name, as the
+      # releases do.
       - name: Build Tauri app (Windows user installer)
         if: matrix.target == 'windows-user'
         uses: tauri-apps/tauri-action@action-v0.6.1
@@ -365,5 +378,21 @@ jobs:
         with:
           projectPath: open-pdf-studio
           args: ${{ matrix.args }}
-          releaseId: ${{ needs.prepare-release.outputs.release_id }}
-          includeUpdaterJson: false
+
+      - name: Upload Windows user installer to the nightly release
+        if: matrix.target == 'windows-user'
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Workspace target dir lives at the repo root (src-tauri is a member)
+          $NSIS_DIR = "$env:GITHUB_WORKSPACE/target/release/bundle/nsis"
+          $EXE = Get-ChildItem "$NSIS_DIR/*-setup.exe" | Select-Object -First 1
+          if (-not $EXE) { Write-Error 'No user installer was built'; exit 1 }
+          # "Open PDF Studio_x.y.z_x64-setup.exe" -> "Open PDF Studio_x.y.z_x64_user-setup.exe"
+          $NEW_NAME = $EXE.Name -replace '_x64-setup\.exe$', '_x64_user-setup.exe'
+          $NEW_PATH = Join-Path $EXE.DirectoryName $NEW_NAME
+          Rename-Item $EXE.FullName $NEW_PATH
+          gh release upload nightly "$NEW_PATH" --clobber --repo "${{ github.repository }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "Uploaded user installer: $NEW_NAME"

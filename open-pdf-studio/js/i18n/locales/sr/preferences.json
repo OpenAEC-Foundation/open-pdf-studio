@@ -234,6 +234,10 @@
     "handClickZoom": "Клик алатком Рука увећава приказ",
     "handClickZoomHint": "Клик алатком Рука увећава приказ за један корак на кликнутом месту; Shift+клик умањује. Превлачење и даље помера приказ. Ctrl+клик и Ctrl+превлачење (правоугаоник зумирања) раде увек, и када је ова опција искључена.",
     "ribbonWheelSwitchesTabs": "Мењај картице траке точкићем миша",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Глатко померање",
     "smoothScrollingHint": "Анимира померање точкићем миша и скокове на страницу, која још мало клизи. Искључено: страница стаје када стане точкић. На Linux-у може бити потребно поновно покретање.",
     "dynamicScaling": "Аутоматски скалирај ознаке"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Прецизност",
     "showEdgeLengths": "Прикажи дужине страница",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Завршеци линија (растојање / обим)",
     "start": "Почетак",
     "end": "Крај",

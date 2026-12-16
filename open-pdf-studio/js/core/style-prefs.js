@@ -7,6 +7,7 @@
 
 import { getStyleMapping } from './stijl-mapping.js';
 import { randkleurVoorVoorkeur } from '../annotations/fill-utils.js';
+import { effectiveBlendMode, isBlendMode } from '../annotations/blend-modes.js';
 
 /**
  * Write the style of `annotation` into `prefs` (the per-type keys from
@@ -25,7 +26,9 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
   // "Geen rand" blijft alleen staan voor soorten waarvan de omtrek weg kan;
   // voor de rest zou de voorkeur op 'none' een onzichtbare lijn geven (#433).
   if (m.stroke) prefs[p + m.stroke] = randkleurVoorVoorkeur(annotation) || prefs[p + m.stroke];
-  if (m.color) prefs[p + m.color] = annotation.color || annotation.fillColor || prefs[p + m.color];
+  // Wat getekend wordt gaat voor: een notitie of markering tekent met fillColor;
+  // 'color' kan daarachter zijn aangepast (#1469).
+  if (m.color) prefs[p + m.color] = annotation.fillColor || annotation.color || prefs[p + m.color];
   if (m.fill) {
     prefs[p + m.fill] = annotation.fillColor || prefs[p + m.fill];
     if (m.fillNone) prefs[p + m.fillNone] = !annotation.fillColor || annotation.fillColor === 'transparent' || annotation.fillColor === 'none' || annotation.fillColor === null;
@@ -33,6 +36,11 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
   if (m.width) prefs[p + m.width] = annotation.lineWidth ?? prefs[p + m.width];
   if (m.borderStyle && annotation.borderStyle) prefs[p + m.borderStyle] = annotation.borderStyle;
   if (m.opacity && annotation.opacity !== undefined) prefs[p + m.opacity] = Math.round(annotation.opacity * 100);
+  // Mengmodus (#1379): bewaard naast de dekking.
+  if (m.blendMode) {
+    const modus = effectiveBlendMode(annotation);
+    if (isBlendMode(modus)) prefs[p + m.blendMode] = modus;
+  }
   // Eigen vul-dekking (#685); zonder eigen waarde volgt de vulling de dekking.
   if (m.fillOpacity) {
     if (typeof annotation.fillOpacity === 'number') prefs[p + m.fillOpacity] = Math.round(annotation.fillOpacity * 100);
@@ -46,6 +54,7 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
   if (m.textColor && annotation.textColor && annotation.textColor !== 'mixed') prefs[p + m.textColor] = annotation.textColor;
   schrijfTekststijl(annotation, prefs, m);
   if (m.icon && annotation.icon) prefs[p + m.icon] = annotation.icon;
+  if (m.size && annotation.width > 0) prefs[p + m.size] = annotation.width;
   if (m.overlayColor) prefs[p + m.overlayColor] = annotation.overlayColor || prefs[p + m.overlayColor];
 
   // Hatch properties
@@ -83,6 +92,27 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
   }
 
   return true;
+}
+
+/**
+ * Opmaak van een nieuwe notitie (comment) uit de stijlvoorkeuren: kleur,
+ * pictogram, dekking en maat (#1469). Dekking en maat alleen als de voorkeur
+ * ze kent; anders blijft de gewone maat 24 en volle dekking.
+ */
+export function notitieOpmaakUitVoorkeur(prefs) {
+  const kleur = (prefs && prefs.commentColor) || '#FFFF00';
+  const uit = {
+    color: kleur,
+    fillColor: kleur,
+    icon: (prefs && prefs.commentIcon) || 'comment',
+    width: 24,
+    height: 24,
+  };
+  const maat = prefs && Number(prefs.commentSize);
+  if (maat > 0 && Number.isFinite(maat)) { uit.width = maat; uit.height = maat; }
+  const dekking = prefs && Number(prefs.commentOpacity);
+  if (prefs && prefs.commentOpacity !== undefined && Number.isFinite(dekking)) uit.opacity = dekking / 100;
+  return uit;
 }
 
 const UITLIJNING = ['left', 'center', 'right'];

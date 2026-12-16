@@ -54,8 +54,12 @@ import { stramienSlotStatus, schakelStramienSlot, slotLabelSleutel } from '../..
 import { createDefaultPaneelTypen } from '../../annotations/systeem-typen.js';
 import { getSysteemTypeById } from '../../annotations/systeem-typen-registry.js';
 import { getSelectedText, clearTextSelection } from '../../text/text-selection.js';
+import { kopieerAlsTabel } from '../../text/blok-selectie-dom.js';
 import { heeftTekstselectie } from '../../ui/panels/bladwijzer-plek.js';
 import { isPdfAReadOnly } from '../../pdf/loader.js';
+import { leiderWeigering, leiderAantal, leiderOmTeVerwijderen } from '../../annotations/leider-bewerken.js';
+import { leiderZijde } from '../../annotations/callout-draaien.js';
+import { leiderToevoegenOpKlik, leiderVerwijderenOpKlik, leiderZijdeKiezen } from '../../annotations/leider-menu.js';
 import { showCalibrationDialog, herberekenVlakMaat } from '../../annotations/measurement.js';
 import { openDialog } from '../stores/dialogStore.js';
 import { getSelectedPagesArray, formatPageRangeString, selectAllPages, clearPageSelection } from '../stores/panels/thumbnailStore.js';
@@ -101,6 +105,7 @@ function MenuItem(props) {
   return (
     <div
       class={`context-menu-item${props.disabled ? ' disabled' : ''}${props.checkbox ? ' context-menu-checkbox' : ''}${props.checked ? ' checked' : ''}`}
+      title={props.title}
       onClick={handleClick}
     >
       <span class="context-menu-icon" innerHTML={props.icon || ''} />
@@ -190,6 +195,14 @@ function AnnotationMenuContent() {
   const isLineType = () => ['line', 'arrow'].includes(ann()?.type);
   const isMeasureDistance = () => ann()?.type === 'measureDistance';
   const isMeasureArea = () => ann()?.type === 'measureArea' || ann()?.type === 'filledArea';
+  // "Remove Leader": the leader under the right click, or the only one.
+  const kanLeiderVerwijderen = () => {
+    const a = ann();
+    if (!a || leiderWeigering(a, 'verwijderen')) return false;
+    const v = vertexContext();
+    const op = v?.kind === 'tekstkader' && v.annotationId === a.id;
+    return !!leiderOmTeVerwijderen(a, op ? v.appX : NaN, op ? v.appY : NaN, op ? v.tol : 0);
+  };
   // Wand (#476): het uiteinde bij de rechtsklik. Zonder klikpunt (menu via
   // een ander pad geopend) geen join-schakelaar — dan is niet duidelijk welk
   // uiteinde bedoeld is.
@@ -233,7 +246,7 @@ function AnnotationMenuContent() {
       </>;
     }
     // Wand-context draagt alleen het klikpunt (zie wandEind hieronder).
-    if (v.kind === 'wand') return null;
+    if (v.kind === 'wand' || v.kind === 'tekstkader') return null;
     // Veelhoek (#622): rechtsklik op een hoekpunt haalt het weg (er blijven
     // er minstens drie), op een zijde komt er een hoekpunt bij, op de plek
     // van de klik.
@@ -552,6 +565,55 @@ function AnnotationMenuContent() {
         <Separator />
       </Show>
 
+      <Show when={['textbox', 'callout'].includes(ann()?.type)}>
+        {/* The click point (vertexContext) tells the side of "Add Leader" and
+            the leader of "Remove Leader"; locked or rotated boxes: disabled. */}
+        <MenuItem label={t('annotation.addLeader')}
+          disabled={!!leiderWeigering(ann(), 'toevoegen')}
+          onClick={async () => {
+            const a = ann();
+            const v = vertexContext();
+            const klik = v?.kind === 'tekstkader' && v.annotationId === a?.id ? { x: v.appX, y: v.appY } : null;
+            if (!a || await leiderToevoegenOpKlik(a, klik) === null) return;
+            const d = getActiveDocument();
+            if (d) { d.selectedAnnotations = [a]; d.selectedAnnotation = a; }
+            showProperties(a);
+            redraw();
+          }} />
+        <Show when={leiderAantal(ann()) > 0}>
+          <MenuItem label={t('annotation.removeLeader')}
+            disabled={!kanLeiderVerwijderen()}
+            onClick={() => {
+              const a = ann();
+              const v = vertexContext();
+              if (!a || v?.kind !== 'tekstkader') return;
+              if (leiderVerwijderenOpKlik(a, { x: v.appX, y: v.appY }, v.tol) === null) return;
+              const d = getActiveDocument();
+              if (d) { d.selectedAnnotations = [a]; d.selectedAnnotation = a; }
+              showProperties(a);
+              redraw();
+            }} />
+        </Show>
+        <Show when={ann()?.type === 'callout'}>
+          <Submenu label={t('annotation.leaderSide')} disabled={isLocked()}>
+            <For each={['auto', 'left', 'right', 'top', 'bottom']}>
+              {(z) => (
+                <MenuItem label={t('annotation.leaderSide' + z[0].toUpperCase() + z.slice(1))}
+                  checkbox checked={leiderZijde(ann()) === z}
+                  onClick={() => {
+                    const a = ann();
+                    if (!a) return;
+                    leiderZijdeKiezen(a, z);
+                    if (getActiveDocument()?.selectedAnnotation === a) showProperties(a);
+                    redraw();
+                  }} />
+              )}
+            </For>
+          </Submenu>
+        </Show>
+        <Separator />
+      </Show>
+
       <Show when={wandEind()}>
         {/* wandEind() leest het klikpunt (vertexContext, bij elke
             rechtsklik nieuw), zodat het label na een wissel klopt. */}
@@ -589,6 +651,7 @@ function AnnotationMenuContent() {
       <MenuItem icon={copyIcon} label={tCommon('copy')} shortcut={sneltoetsVoor('edit.copy')} onClick={() => copyAnnotation(ann())} />
       <MenuItem icon={pasteIcon} label={tCommon('paste')} shortcut={sneltoetsVoor('edit.paste')} onClick={() => pasteFromClipboard()} />
       <MenuItem icon={pasteIcon} label={tCommon('pasteInPlace')} shortcut={sneltoetsVoor('edit.pasteInPlace')} onClick={() => pasteAnnotationsInPlace()} />
+      <MenuItem label={t('annotation.applyToPages')} disabled={(getActiveDocument()?.pdfDoc?.numPages || 1) < 2} onClick={() => openApplyToPages()} />
 
       <Separator />
 
@@ -868,11 +931,15 @@ function AnnotationMenuContent() {
       </Show>
 
       {/* Tool Sets (#311): everything except the drawn geometry becomes a reusable item. */}
-      <Show when={canSaveToToolSet(ann())}>
-        <MenuItem icon={toolSetsMenuIcon} label={t('annotation.saveToToolSet')} onClick={() => {
-          const a = ann();
-          if (a) saveAnnotationToToolSet(a);
-        }} />
+      {/* A type that cannot be saved yet shows the item disabled, with the reason (#1435). */}
+      <Show when={ann()}>
+        <MenuItem icon={toolSetsMenuIcon} label={t('annotation.saveToToolSet')}
+          disabled={!canSaveToToolSet(ann())}
+          title={canSaveToToolSet(ann()) ? undefined : t('annotation.saveToToolSetUnavailable')}
+          onClick={() => {
+            const a = ann();
+            if (a) saveAnnotationToToolSet(a);
+          }} />
       </Show>
 
       <Submenu icon={styleToolsIcon} label={t('annotation.styleTools')}>
@@ -906,6 +973,15 @@ function AnnotationMenuContent() {
       <MenuItem icon={propertiesIcon} label={t('annotation.properties')} onClick={() => showProperties(ann())} />
     </>
   );
+}
+
+// Apply to Pages (#1471): open the dialog for the current selection.
+function openApplyToPages() {
+  const doc = getActiveDocument();
+  const sel = doc?.selectedAnnotations?.length ? doc.selectedAnnotations : (doc?.selectedAnnotation ? [doc.selectedAnnotation] : []);
+  import('../stores/dialogStore.js').then(m => m.openDialog('apply-to-pages', {
+    totalPages: doc?.pdfDoc?.numPages, currentPage: sel[0]?.page || doc?.currentPage || 1, ids: sel.map(a => a.id),
+  }));
 }
 
 function MultiAnnotationMenuContent() {
@@ -942,6 +1018,8 @@ function MultiAnnotationMenuContent() {
         hideProperties();
         redraw();
       }} />
+
+      <MenuItem label={t('annotation.applyToPages')} disabled={(getActiveDocument()?.pdfDoc?.numPages || 1) < 2} onClick={() => openApplyToPages()} />
 
       <Separator />
 
@@ -1417,15 +1495,21 @@ function ThumbnailMenuContent() {
 function TextSelectionMenuContent() {
   const { t } = useTranslation('context');
   const { t: tCommon } = useTranslation('common');
+  // Een blokselectie (#1448) staat niet in de selectie van de browser: de
+  // opmaak- en koppelopdrachten daaronder lezen die selectie, dus alleen
+  // kopiëren en kopiëren als tabel.
+  const blok = () => !!state.textSelection.blok;
 
   return (
     <>
+      {!blok() && (<>
       <MenuItem label={t('textSelection.curvedLeaderSelection')} onClick={() => {
         createCalloutFromSelection();
         clearTextSelection();
       }} />
 
       <Separator />
+      </>)}
 
       <MenuItem icon={copyIcon} label={tCommon('copy')} onClick={async () => {
         const selectedText = getSelectedText();
@@ -1443,7 +1527,10 @@ function TextSelectionMenuContent() {
           document.body.removeChild(textarea);
         }
       }} />
+      {/* Tab-gescheiden tekst en een HTML-tabel in één keer op het klembord (#1448). */}
+      <MenuItem label={t('textSelection.copyAsTable')} onClick={() => { void kopieerAlsTabel(); }} />
 
+      {!blok() && (<>
       <Separator />
 
       <MenuItem label={t('textSelection.highlightSelection')} onClick={() => {
@@ -1469,6 +1556,7 @@ function TextSelectionMenuContent() {
       <MenuItem icon={bookmarkIcon} label={t('textSelection.bookmarkSelection')} disabled={isPdfAReadOnly()} onClick={() => {
         import('../../ui/panels/bookmarks.js').then(m => m.addBookmark());
       }} />
+      </>)}
 
     </>
   );

@@ -71,6 +71,7 @@ import { createFileOpenQueue } from './pdf/queued-load.js';
 
 // Text selection
 import { initTextSelection } from './text/text-selection.js';
+import { initBlokSelectie } from './text/blok-selectie-dom.js';
 
 // Tab management
 import { initTabs, createTab, switchToTab, closeActiveTab } from './ui/chrome/tabs.js';
@@ -113,6 +114,7 @@ import { instantieRol, taakToegestaan } from './core/instantie-rol.js';
 import { volgendeTaak } from './core/volgende-taak.js';
 import { meldSchoonAfsluiten } from './herstel/haken.js';
 import { sessieHerstelBeleid } from './core/sessie-herstel.js';
+import { maakSessieBewaarder } from './core/sessie-bewaren.js';
 import { sessieBestanden, bronPad } from './pdf/wachtwoord-pdf.js';
 // De brug naar de gastpagina (#694): alleen in de gehoste bouw.
 import { startHostBrug } from './core/host-brug-start.js';
@@ -398,6 +400,8 @@ async function init() {
 
   // Initialize text selection
   initTextSelection();
+  // Blokselectie en Kopieer als tabel (#1448).
+  initBlokSelectie();
 
   // Initialize tab management
   initTabs();
@@ -540,6 +544,15 @@ async function init() {
   // Desktop-only: check default PDF app (deferred to avoid blocking startup)
   if (!mobile) {
     if (taakToegestaan('standaard-app', rol)) setTimeout(() => checkDefaultPdfApp(), 3000);
+    // Ontbreken de bestanden die pagina's tekenen (door een virusscanner
+    // weggehaald)? Eén keer vragen na het opstarten, en opnieuw bij een
+    // mislukte render (#1427).
+    setTimeout(() => {
+      import('./help/render-helpers-melding.js').then((m) => {
+        m.koppelAanRenderFouten();
+        m.startRenderHelpersControle();
+      }).catch(() => {});
+    }, 4000);
     // Draagbaar (#881): melden als de map naast het programma niet
     // beschrijfbaar is en de gegevens dus toch in het gebruikersprofiel staan.
     import('./core/draagbaar.js')
@@ -599,17 +612,22 @@ function setupSessionSaveOnClose() {
       if (win) {
         const currentWindow = win.getCurrentWindow();
         currentWindow.onCloseRequested(async (event) => {
+          // De sessie gaat naar schijf VOORDAT de tabbladen sluiten (#1463):
+          // na het laatste tabblad is de lijst leeg, en een lege sessie
+          // schrijven (of een geplande bewaarronde die er nog na komt) maakte
+          // het herstellen bij de volgende start tot niets.
+          await sessieBewaarder.beginAfsluiten().catch((e) => console.warn('Failed to save session:', e));
           while (state.documents.length > 0) {
             const closed = await closeActiveTab();
             if (!closed) {
               event.preventDefault();
+              await sessieBewaarder.annuleerAfsluiten().catch((e) => console.warn('Failed to save session:', e));
               return;
             }
           }
           // Alles opgeslagen of bewust verworpen: een nette afsluiting, de
           // herstelmomentopnamen en de markering "draait" mogen weg.
           await meldSchoonAfsluiten();
-          await saveSessionData();
         });
       }
     } catch (e) {
@@ -622,28 +640,42 @@ function setupSessionSaveOnClose() {
   });
 }
 
-// Save session data to disk
-async function saveSessionData() {
-  try {
+// De sessie zoals ze nu is: de open bestanden en het actieve tabblad.
+// Skip untitled docs: their filePath is a temp file that gets deleted on
+// close — restoring it next launch would open a dangling/empty path.
+// A PDF opened with a password is stored by its ORIGINAL path, never by
+// its decrypted working copy: the next launch asks the password again.
+function huidigeSessie() {
+  const openFiles = sessieBestanden(state.documents);
+  return {
+    openFiles: openFiles,
+    activeIndex: state.activeDocumentIndex
+  };
+}
+
+// Save session data to disk. Tijdens het afsluiten bewaart dit niets meer
+// (core/sessie-bewaren.js).
+const sessieBewaarder = maakSessieBewaarder({
+  maakSessie: huidigeSessie,
+  schrijf: async (sessie) => {
     // Een tweede instantie (losgemaakt tabblad) schrijft de sessie niet: ze
     // zou de tabbladen van de hoofdinstantie overschrijven.
     if (!taakToegestaan('sessie-bewaren', await instantieRol(invoke))) return;
-    // Skip untitled docs: their filePath is a temp file that gets deleted on
-    // close — restoring it next launch would open a dangling/empty path.
-    // A PDF opened with a password is stored by its ORIGINAL path, never by
-    // its decrypted working copy: the next launch asks the password again.
-    const openFiles = sessieBestanden(state.documents);
-
-    const sessionData = {
-      openFiles: openFiles,
-      activeIndex: state.activeDocumentIndex
-    };
-
-    await saveSession(sessionData);
+    await saveSession(sessie);
+  },
+});
+async function saveSessionData() {
+  try {
+    await sessieBewaarder.bewaar();
   } catch (e) {
     console.warn('Failed to save session:', e);
   }
 }
+// Voor de afsluitroutes buiten main.js (de sluitknop van de titelbalk).
+window.__OPDS_SESSIE_AFSLUITEN__ = {
+  begin: () => sessieBewaarder.beginAfsluiten().catch((e) => console.warn('Failed to save session:', e)),
+  annuleer: () => sessieBewaarder.annuleerAfsluiten().catch((e) => console.warn('Failed to save session:', e)),
+};
 
 // Proactive (debounced) session persistence. The beforeunload hook alone is
 // unreliable: its async store-write races the page teardown, so a Vite dev

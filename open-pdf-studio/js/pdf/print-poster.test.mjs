@@ -10,6 +10,7 @@ import test from 'node:test';
 import {
   posterIndeling, posterVellen, aantalPosterVellen, rasterLangs, posterOpties, posterPapier, posterRandAfsnijding,
   geldigePosterSchaal, geldigeOverlap, posterLabel, winAnsiTekst, isWinAnsi,
+  posterSchaalVoorVellen, geldigAantalVellen,
   POSTER_STANDAARD, SPELING_PER_TEGEL_MM, RAND_MM, SNIJTEKEN_BEGIN_MM, SNIJTEKEN_EIND_MM, LABEL_BASIS_MM, STANDAARD_VEL,
 } from './print-poster.js';
 
@@ -371,7 +372,9 @@ test('alle locales hebben de posterteksten, vertaald en met dezelfde plaatshoude
   const map = join(dirname(fileURLToPath(import.meta.url)), '../i18n/locales');
   const lees = (taal) => JSON.parse(readFileSync(join(map, taal, 'dialogs.json'), 'utf8')).print;
   const en = lees('en');
-  const sleutels = ['poster', 'posterScale', 'posterOverlap', 'posterCutMarks', 'posterLabels', 'posterOnlyLarge',
+  const sleutels = ['poster', 'posterScale', 'posterOverlap', 'posterCutMarks', 'posterLabels', 'modePoster',
+    'tilePages', 'tilePagesLarge', 'tilePagesAll', 'tileFitScale', 'tileFitSheets', 'tileScalePercent', 'tileScaleHint',
+    'tileAcross', 'tileDown', 'tileFitResult', 'tileSummary', 'tileSummaryOne', 'tileTotal',
     'posterEdgeCrop', 'posterEdgeCropHint', 'posterOverview', 'posterOverlapLegend', 'posterTileInfo', 'posterNotTiled', 'posterAssumedPaper', 'perSheetPosterNote', 'posterLabelText'];
   // Woorden die in een taal hetzelfde zijn als in het Engels.
   const gelijk = { da: ['posterOverlap'], nl: ['posterOverlap'] };
@@ -571,4 +574,38 @@ test('#855: the print dialog starts with edge cropping on and never stores the c
   // Never read from or written into the saved print settings.
   assert.doesNotMatch(dialoog, /bewaard\.posterEdgeCrop|posterEdgeCrop:/);
   assert.doesNotMatch(winkel, /posterEdgeCrop|randAfsnijden/);
+});
+
+test('passend op N x M vellen (#1409): de grootste schaal waarbij elke pagina in het raster past', () => {
+  // A1 op A4 zonder rand of overlap: 100 % geeft 2 x 4 (liggende vellen).
+  const honderd = indeling();
+  assert.deepEqual([honderd.kolommen, honderd.rijen], [2, 4]);
+  const s = posterSchaalVoorVellen({ papier: A4, paginas: [A1], kolommen: 2, rijen: 2, opties: KAAL });
+  const op = (schaal) => indeling({ opties: { schaal, raster: { kolommen: 2, rijen: 2 } } });
+  assert.ok(op(s).kolommen <= 2 && op(s).rijen <= 2, `${s} % past niet in 2 x 2`);
+  const erboven = op(s + 1);
+  assert.ok(erboven.kolommen > 2 || erboven.rijen > 2, `${s + 1} % past ook nog`);
+  // 3 x 3 A4 past alleen met staande vellen; het raster kiest die stand,
+  // ook al geeft liggend (2 x 4) minder vellen.
+  const drie = posterSchaalVoorVellen({ papier: A4, paginas: [A1], kolommen: 3, rijen: 3, opties: KAAL });
+  assert.ok(drie >= 100, `3 x 3: ${drie}`);
+  const opDrie = indeling({ opties: { schaal: 100, raster: { kolommen: 3, rijen: 3 } } });
+  assert.deepEqual([opDrie.kolommen, opDrie.rijen, opDrie.vel.orientatie], [3, 3, 'portrait']);
+  // Meerdere pagina's: de grootste bepaalt de schaal.
+  const beide = posterSchaalVoorVellen({ papier: A4, paginas: [A1, A0, A1], kolommen: 2, rijen: 2, opties: KAAL });
+  assert.equal(beide, posterSchaalVoorVellen({ papier: A4, paginas: [A0], kolommen: 2, rijen: 2, opties: KAAL }));
+  assert.ok(beide < s);
+});
+
+test('passend op N x M vellen: grenzen en onbruikbare invoer', () => {
+  assert.equal(posterSchaalVoorVellen({ papier: A4, paginas: [], kolommen: 2, rijen: 2 }), null);
+  assert.equal(posterSchaalVoorVellen({ papier: A4, paginas: [{ breedtePt: 0, hoogtePt: 5 }], kolommen: 2, rijen: 2 }), null);
+  // Een kleine pagina past op 400 % nog op een groot raster: de bovengrens.
+  assert.equal(posterSchaalVoorVellen({ papier: A3, paginas: [A4_PAGINA], kolommen: 10, rijen: 10, opties: KAAL }), 400);
+  // 1 x 1 vel voor een A0 op A4 kan pas onder de ondergrens: 10.
+  assert.equal(posterSchaalVoorVellen({ papier: A4, paginas: [pagina(8410, 11890)], kolommen: 1, rijen: 1, opties: KAAL }), 10);
+  assert.equal(geldigAantalVellen(0), 1);
+  assert.equal(geldigAantalVellen(3.4), 3);
+  assert.equal(geldigAantalVellen(99), 10);
+  assert.equal(geldigAantalVellen('x', 2), 2);
 });

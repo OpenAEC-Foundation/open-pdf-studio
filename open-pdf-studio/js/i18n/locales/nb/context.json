@@ -53,7 +53,8 @@
     "dimChainRemove": "Fjern hjelpelinje fra kjeden",
     "selectRoom": "Velg rom",
     "checkScale": "Kontroller målestokk med denne linjen...",
-    "saveToToolSet": "Lagre i verktøysett"
+    "saveToToolSet": "Lagre i verktøysett",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Kopier {{count}} merknader",

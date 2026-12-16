@@ -106,3 +106,20 @@ test('de drie menunamen bestaan in elke installertaal', () => {
   }
   assert.match(strings, /LangString opdsVerbCombine \$\{LANG_ENGLISH\} "Combine into one PDF \(\$\{PRODUCTNAME\}\)"/);
 });
+
+test('de standaard-app voor .pdf wijzigt alleen op verzoek, nooit bij een update', () => {
+  const installer = lees('src-tauri/nsis/installer.nsi');
+  // De macro van de bundelaar zet bij elke run de standaardwaarde van de extensie.
+  assert.doesNotMatch(installer, /!insertmacro APP_ASSOCIATE\b/);
+  assert.doesNotMatch(installer, /WriteRegStr SHCTX "Software\\Classes\\\.\{\{ext\}\}" ""/);
+  assert.match(installer, /WriteRegStr SHCTX "Software\\Classes\\\.\{\{ext\}\}\\OpenWithProgids"/);
+
+  const post = macro('NSIS_HOOK_POSTINSTALL');
+  const schrijft = [...post.matchAll(/WriteRegStr SHCTX "Software\\Classes\\\.pdf" ""/g)];
+  assert.equal(schrijft.length, 1);
+  const update = post.indexOf('${If} $UpdateMode = 1');
+  const keuze = post.indexOf('${ElseIf} $AssocPDFState == ${BST_CHECKED}');
+  assert.ok(update > 0 && update < keuze && keuze < schrijft[0].index, 'eerst de update-tak, dan de keuze');
+  // Tussen de update-tak en de keuze wordt niets in het register geschreven.
+  assert.doesNotMatch(post.slice(update, keuze), /WriteReg/);
+});

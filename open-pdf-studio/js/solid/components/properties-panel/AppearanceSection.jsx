@@ -1,4 +1,5 @@
 import { BLEND_MODES } from '../../../annotations/blend-modes.js';
+import { LIJNTYPEN } from '../../../annotations/line-types.js';
 import { GEOMETRIC_LINE_STYLES, supportsGeometricLineStyle } from '../../../annotations/geometric-line-styles.js';
 import { getActiveDocument } from '../../../core/state.js';
 import { Show, For, createSignal, createEffect } from 'solid-js';
@@ -174,7 +175,7 @@ export default function AppearanceSection() {
           />
         </Show>
 
-        <Show when={sectionVis.opacityGroup && (annotProps.multiCount > 0 || annotProps.id !== '__tool-defaults__')}>
+        <Show when={sectionVis.opacityGroup}>
           <div class="property-group">
             <label for="prop-blend-mode">{tRibbon('format.blendLabel')}</label>
             <select id="prop-blend-mode" value={annotProps.blendMode} disabled={isLocked()}
@@ -257,14 +258,7 @@ export default function AppearanceSection() {
               <Show when={annotProps.borderStyle === 'mixed'}>
                 <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
               </Show>
-              <option value="solid">{tCommon('solid')}</option>
-              <option value="dashed">{tCommon('dashed')}</option>
-              <option value="dotted">{tCommon('dotted')}</option>
-              <option value="dash-dot">{tCommon('dashDot')}</option>
-              <option value="dash-dot-dot">{tCommon('dashDotDot')}</option>
-              <option value="long-dash">{tCommon('longDash')}</option>
-              <option value="long-dash-dot">{tCommon('longDashDot')}</option>
-              <option value="long-dash-dot-dot">{tCommon('longDashDotDot')}</option>
+              <For each={LIJNTYPEN}>{(lt) => <option value={lt.id}>{tCommon(lt.i18n)}</option>}</For>
                 <Show when={geometricStylesAvailable()}><For each={GEOMETRIC_LINE_STYLES}>{style =>
                   <option value={style}>{t(`linePatterns.${style}`)}</option>
                 }</For></Show>
@@ -330,6 +324,7 @@ export default function AppearanceSection() {
               setValue={(val) => updateAnnotProp('rotation', val)}
               options={[0, 45, 90, 135, 180, 225, 270, 315]}
               min={-360} max={360} fallback={0} suffix="°"
+              commitOnly={sectionVis.rotationRelative}
               disabled={isLocked}
             />
           </div>

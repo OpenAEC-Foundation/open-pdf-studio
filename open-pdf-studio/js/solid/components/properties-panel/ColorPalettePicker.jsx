@@ -1,5 +1,6 @@
 import { createSignal, onMount, onCleanup, For, Show } from 'solid-js';
-import { PALETTE_COLUMNS } from '../../stores/formatStore.js';
+import { PALETTE_COLUMNS } from '../../../core/kleurpalet.js';
+import FavorieteKleuren from '../FavorieteKleuren.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 
 export default function ColorPalettePicker(props) {
@@ -103,6 +104,10 @@ export default function ColorPalettePicker(props) {
               )}
             </For>
           </div>
+          <FavorieteKleuren
+            current={() => { const c = props.color?.(); return c === 'mixed' ? null : c; }}
+            onPick={(color) => { props.onColorChange?.(color); setOpen(false); }}
+          />
           <button type="button" class="color-custom-btn" tabIndex={-1}
             onClick={(e) => {
               e.stopPropagation();

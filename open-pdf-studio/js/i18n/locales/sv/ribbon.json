@@ -14,6 +14,8 @@
     "annotate": "Ritning och anteckningar"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Skala",
     "selectPoints": "Definiera skala",
     "selectPointsTitle": "Välj 2 referenspunkter för att definiera skalan",
@@ -407,6 +409,7 @@
       "sourcePixel": "Ritning",
       "sourceText": "Text",
       "cloudSubject": "Jämförelse",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Före",
       "after": "Efter",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "Kommer snart",
     "collapseRibbon": "Fäll ihop menyfliksområdet",
     "expandRibbon": "Fäll ut menyfliksområdet",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Mer",
     "moreTabs": "Fler flikar",
     "extensionTabFailed": "Den här tilläggsfliken kunde inte visas."

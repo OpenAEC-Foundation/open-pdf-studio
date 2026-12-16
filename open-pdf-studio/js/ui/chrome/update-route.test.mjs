@@ -21,7 +21,7 @@ test('route: beheerd gaat voor draagbaar, anders de eigen updater', () => {
 test('updater.js: beheerde modus eerst, daarna alleen de eigen updater', () => {
   const src = lees('js', 'ui', 'chrome', 'updater.js');
   assert.ok(src.indexOf("magMelden('update-controle')") < src.indexOf('updateRoute('), 'beheerd wordt eerst gevraagd');
-  assert.match(src, /const update = await check\(\);/);
+  assert.match(src, /const update = await controleerVertrouwd\(\);/);
   assert.doesNotMatch(src, /plugin:openaec-update|installer_present|update_now/);
 });
 

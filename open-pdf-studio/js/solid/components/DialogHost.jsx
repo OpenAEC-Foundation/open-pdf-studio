@@ -27,6 +27,7 @@ const InsertPageDialog = lazy(() => import('./dialogs/InsertPageDialog.jsx'));
 const DeletePagesDialog = lazy(() => import('./dialogs/DeletePagesDialog.jsx'));
 const PagePropertiesDialog = lazy(() => import('./dialogs/PagePropertiesDialog.jsx'));
 const ExtractPagesDialog = lazy(() => import('./dialogs/ExtractPagesDialog.jsx'));
+const ApplyToPagesDialog = lazy(() => import('./dialogs/ApplyToPagesDialog.jsx'));
 const ChoosePagesDialog = lazy(() => import('./dialogs/ChoosePagesDialog.jsx'));
 const SplitDocumentDialog = lazy(() => import('./dialogs/SplitDocumentDialog.jsx'));
 const MergePdfsDialog = lazy(() => import('./dialogs/MergePdfsDialog.jsx'));
@@ -63,6 +64,7 @@ const FeedbackDialog = lazy(() => import('./dialogs/FeedbackDialog.jsx'));
 const AboutDialog = lazy(() => import('./dialogs/AboutDialog.jsx'));
 const WhatsNewDialog = lazy(() => import('./dialogs/WhatsNewDialog.jsx'));
 const VirusScannerDialog = lazy(() => import('./dialogs/VirusScannerDialog.jsx'));
+const RenderHelpersDialog = lazy(() => import('./dialogs/RenderHelpersDialog.jsx'));
 const ShortcutsDialog = lazy(() => import('./dialogs/ShortcutsDialog.jsx'));
 const ExtensionsDialog = lazy(() => import('./dialogs/ExtensionsDialog.jsx'));
 const HandtekeningDetailDialog = lazy(() => import('./dialogs/HandtekeningDetailDialog.jsx'));
@@ -136,6 +138,7 @@ const DIALOG_MAP = {
   'page-organizer': PageOrganizerDialog,
   'page-properties': PagePropertiesDialog,
   'extract-pages': ExtractPagesDialog,
+  'apply-to-pages': ApplyToPagesDialog,
   'choose-pages': ChoosePagesDialog,
   'split-document': SplitDocumentDialog,
   'merge-pdfs': MergePdfsDialog,
@@ -177,6 +180,7 @@ const DIALOG_MAP = {
   'whats-new': WhatsNewDialog,
   'account': AccountDialog,
   'virus-scanner-notice': VirusScannerDialog,
+  'render-helpers-notice': RenderHelpersDialog,
   'shortcuts': ShortcutsDialog,
   'extensions': ExtensionsDialog,
   'confirm': ConfirmDialog,

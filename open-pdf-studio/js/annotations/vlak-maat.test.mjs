@@ -178,3 +178,86 @@ test('gereedschapsstandaard: nieuwe meetvlakken volgen de voorkeur, standaard ui
     state.preferences.measureAreaShowEdgeLengths = oud;
   }
 });
+
+// #1443: het paneel bewaarde de precisie, maar vlakTekst negeerde haar.
+test('decimalen in het paneel wijzigen het geselecteerde meetvlak en zijn undo/redo', async () => {
+  const { undo, redo, flushPropertyChange } = await import('../core/undo-manager.js');
+  const ann = meetvlak();
+  const doc = selecteer(ann);
+  const waarde = ann.measureValue;
+  updateAnnotProp('measurePrecision', '0');
+  assert.equal(ann.measureText, '6 m²');
+  assert.equal(ann.measureValue, waarde, 'de meetwaarde wordt niet afgerond');
+  assert.equal(ann.measurePrecision, 0);
+  flushPropertyChange();
+  assert.equal(doc.undoStack.length, 1);
+  await undo();
+  assert.equal(doc.annotations[0].measureText, '6.22 m²');
+  assert.equal(doc.annotations[0].measurePrecision, 2);
+  await redo();
+  assert.equal(doc.annotations[0].measureText, '6 m²');
+  assert.equal(doc.annotations[0].measurePrecision, 0);
+});
+
+test('alle precisiekeuzes werken na omrekening van mm² naar m²', () => {
+  const ann = meetvlak();
+  selecteer(ann);
+  for (let precision = 0; precision <= 9; precision++) {
+    updateAnnotProp('measurePrecision', String(precision));
+    assert.equal(ann.measureText, `${(ann.measureValue / 1e6).toFixed(precision)} m²`);
+  }
+  applyResize(ann, 'polyline_node_2', 0, 0, cloneAnnotation(ann));
+  assert.equal(ann.measureText, '6.222608025 m²', 'blijft na herberekenen');
+});
+
+test('meerdere geselecteerde vlakken krijgen ieder de gevraagde decimalen', async () => {
+  const { storeShowMultiSelection } = await import('../solid/stores/propertiesStore.js');
+  const first = meetvlak();
+  const second = meetvlak({ measureScale: 10 });
+  const doc = openen([first, second]);
+  doc.selectedAnnotations = doc.annotations;
+  storeShowMultiSelection(doc.selectedAnnotations);
+  updateAnnotProp('measurePrecision', '3');
+  assert.deepEqual(doc.annotations.map(a => a.measureText), ['6.223 m²', '0.500 m²']);
+});
+
+test('precisie geldt in de gekozen oppervlakte-eenheid, zonder lengteafronding', () => {
+  const oldRounding = state.preferences.measureRounding;
+  state.preferences.measureRounding = '10';
+  try {
+    for (const [unit, value, text] of [
+      ['cm²', 12.3456, '12.346 cm²'], ['ft²', 12.3456, '12.346 ft²'],
+      ['ac', 0.123456, '0.123 ac'], ['ha', 0.123456, '0.123 ha'],
+    ]) {
+      assert.equal(meas.vlakTekst({ measurePrecision: 3 }, { value, unit }), text);
+    }
+    assert.equal(meas.vlakTekst({ measureAreaUnit: 'ha', measurePrecision: 4 },
+      { value: 12345.6, unit: 'm²' }), '1.2346 ha');
+  } finally { state.preferences.measureRounding = oldRounding; }
+});
+
+test('oppervlakteprecisie houdt lokale getalnotatie en de oude automatische terugval', async () => {
+  const { stelNotatieBronIn } = await import('../core/maat-notatie.js');
+  const meting = { value: 12345678, unit: 'mm²' };
+  for (const precision of [undefined, null, '', -1, 10, 1.5, NaN, Infinity]) {
+    assert.equal(meas.vlakTekst({ measurePrecision: precision }, meting), meas.formatMeasurement(meting));
+  }
+  stelNotatieBronIn(() => ({ taal: 'nl' }));
+  try {
+    assert.equal(meas.vlakTekst({ measurePrecision: 3 }, meting), '12,346 m²');
+  } finally { stelNotatieBronIn(null); }
+});
+
+
+test('een nieuw meetvlak gebruikt zijn standaardprecisie direct in het label', () => {
+  const oldPrecision = state.preferences.measureAreaDimPrecision;
+  try {
+    openen();
+    state.preferences.measureAreaDimPrecision = 3;
+    const ann = createMeasureAreaAnnotation([
+      { x: 100, y: 100 }, { x: 200, y: 100 }, { x: 200, y: 150 }, { x: 100, y: 150 },
+    ]);
+    assert.equal(ann.measurePrecision, 3);
+    assert.equal(ann.measureText, '6.223 m²');
+  } finally { state.preferences.measureAreaDimPrecision = oldPrecision; }
+});

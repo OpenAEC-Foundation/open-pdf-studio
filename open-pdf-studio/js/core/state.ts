@@ -33,6 +33,8 @@ export interface TextSelection {
   hasSelection: boolean;
   selectedText: string;
   pageNum: number | null;
+  /** Een blokselectie (#1448) staat: de opmaakopdrachten van het menu lezen dan de selectie van de browser niet. */
+  blok?: boolean;
 }
 
 export interface SearchState {
@@ -78,6 +80,8 @@ export interface AppState {
   textSelection: TextSelection;
   /** Markeren in tekstmodus (#927): het selectiegereedschap markeert de tekst waar je overheen sleept. */
   textHighlightMode: boolean;
+  /** Blokselectie zonder toets (#1448): met het selectiegereedschap sleept elke sleep een tekstblok. */
+  blokSelectieAan: boolean;
   search: SearchState;
 
   // Backward compat — interaction-store
@@ -187,6 +191,7 @@ export const state = createMutable<AppState>({
     pageNum: null
   },
   textHighlightMode: false,
+  blokSelectieAan: false,
   search: {
     isOpen: false,
     query: '',

@@ -9,7 +9,7 @@ on:
       version:
         description: 'Version tag vYYYY.W.N (year, ISO week, sequence); must match the version fields'
         required: true
-        default: 'v2026.50.1'
+        default: 'v2026.51.16'
 
 concurrency:
   group: release-${{ inputs.version || github.ref_name }}
@@ -195,6 +195,17 @@ jobs:
           New-Item -ItemType Directory -Force open-pdf-studio/src-tauri/binaries | Out-Null
           Copy-Item target/release/pdfium-worker.exe open-pdf-studio/src-tauri/binaries/pdfium-worker-x86_64-pc-windows-msvc.exe -Force
           Copy-Item target/release/open_pdf_thumbnails.dll open-pdf-studio/src-tauri/binaries/open-pdf-thumbnails.dll -Force
+
+      # open-pdf-studio.exe imports MSVCP140.dll: the OCR library compiles
+      # Tesseract/Leptonica with /MD. Windows 11 IoT Enterprise LTSC and clean
+      # installs have no Visual C++ redistributable, so the app would not start
+      # (#1486). The runner has it, so a plain smoke start cannot see this. Ship
+      # the DLLs next to the exe (app-local deployment) from this runner's
+      # Visual Studio redist, as an extra Tauri config merged into the build.
+      - name: Collect Visual C++ runtime DLLs (Windows)
+        if: contains(matrix.target, 'windows')
+        shell: pwsh
+        run: node scripts/verzamel-vc-runtime.mjs
 
       # Installs signtool and the Azure Trusted Signing dlib on the runner (and
       # signs the freshly built sidecar and thumbnail handler DLL). The build
@@ -386,7 +397,7 @@ jobs:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         with:
           projectPath: open-pdf-studio
-          args: ${{ matrix.target == 'windows-system' && '--config src-tauri/tauri.signing.conf.json' || matrix.args }}
+          args: ${{ matrix.target == 'windows-system' && '--config src-tauri/tauri.signing.conf.json --config src-tauri/tauri.vcruntime.conf.json' || matrix.args }}
           releaseId: ${{ needs.create-release.outputs.release_id }}
           includeUpdaterJson: true
 
@@ -529,7 +540,7 @@ jobs:
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         with:
           projectPath: open-pdf-studio
-          args: --config src-tauri/tauri.signing.conf.json
+          args: --config src-tauri/tauri.signing.conf.json --config src-tauri/tauri.vcruntime.conf.json
 
       # Proof on what users actually get: install the signed installer silently
       # on the runner and check the signatures of the installed binaries,
@@ -588,6 +599,11 @@ jobs:
           if (-not $dir) { Write-Error 'Install location not found'; exit 1 }
           Write-Output "installed to: $dir"
 
+          # Every Visual C++ runtime DLL the installed binaries import must be
+          # installed next to them (#1486).
+          node scripts/controleer-vc-runtime.mjs "$dir"
+          if ($LASTEXITCODE -ne 0) { Write-Error 'The installation lacks a Visual C++ runtime DLL'; exit 1 }
+
           $unsigned = $false
           foreach ($exe in 'open-pdf-studio.exe', 'pdfium-worker.exe', 'open-pdf-thumbnails.dll', 'uninstall.exe') {
             $sig = Get-AuthenticodeSignature (Join-Path $dir $exe)
@@ -644,6 +660,8 @@ jobs:
 
           $probe = Join-Path $env:RUNNER_TEMP 'portable-smoke'
           Expand-Archive -Path $zip -DestinationPath $probe -Force
+          node scripts/controleer-vc-runtime.mjs (Join-Path $probe 'Open PDF Studio')
+          if ($LASTEXITCODE -ne 0) { Write-Error 'The portable zip lacks a Visual C++ runtime DLL'; exit 1 }
           $exe = Join-Path $probe 'Open PDF Studio/open-pdf-studio.exe'
           $proc = Start-Process -FilePath $exe -ArgumentList '--version' -PassThru
           if (-not $proc.WaitForExit(60000)) { $proc.Kill(); Write-Error 'Portable smoke start timed out'; exit 1 }
@@ -1023,6 +1041,50 @@ jobs:
           (cd "$RUNNER_TEMP/winget" && zip -r "$ARCHIVE" manifests)
           gh release upload "$VERSION" "$ARCHIVE" --clobber --repo "${{ github.repository }}"
 
+  # Checksums and build provenance for the Windows downloads. SHA256SUMS-windows
+  # lists the two installers, the updater archives (the installer inside them
+  # is what the in-app updater runs, and it differs from the download) and the
+  # portable zip. The attestation ties each of those digests to this workflow
+  # run; anyone can check a download with
+  #   gh attestation verify <file> --repo <owner>/<repo>
+  # Not a condition for publishing: a failure here leaves the release as it is.
+  attest-windows:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-latest
+    needs: [create-release, build]
+
+    steps:
+      - name: Download the Windows files from the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: |
+          gh release download "$VERSION" --repo "${{ github.repository }}" \
+            --pattern '*-setup.exe' --pattern '*-setup.nsis.zip' --pattern '*_portable.zip' \
+            --dir "$RUNNER_TEMP/windows-files"
+          ls -l "$RUNNER_TEMP/windows-files"
+
+      - name: Write SHA256SUMS-windows
+        run: |
+          cd "$RUNNER_TEMP/windows-files"
+          sha256sum -- *-setup.exe *-setup.nsis.zip *_portable.zip > "$RUNNER_TEMP/SHA256SUMS-windows"
+          cat "$RUNNER_TEMP/SHA256SUMS-windows"
+          cat "$RUNNER_TEMP/SHA256SUMS-windows" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-checksums: ${{ runner.temp }}/SHA256SUMS-windows
+
+      - name: Attach SHA256SUMS-windows to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: gh release upload "$VERSION" "$RUNNER_TEMP/SHA256SUMS-windows" --clobber --repo "${{ github.repository }}"
+
   flatpak:
     # Flathub readiness (#389): lints the Flatpak and builds it the way Flathub
     # does (sandboxed, offline from the declared sources), then lints the
@@ -1131,6 +1193,19 @@ jobs:
           OPENAEC_GPG_PASSPHRASE: ${{ secrets.OPENAEC_GPG_PASSPHRASE }}
           OPENAEC_GPG_FINGERPRINT: ${{ vars.OPENAEC_GPG_FINGERPRINT }}
         run: bash scripts/sign-linux-release.sh release "$VERSION" ../docs/keys/openaec-signing-public-key.asc
+
+  # Does the portable zip start on a Windows without the Visual C++ runtime,
+  # like Windows 11 IoT Enterprise LTSC (#1486)? See windows-clean-start.yml.
+  # Not a gate for publish-release: it reports, like the other checks.
+  windows-clean-start:
+    needs: [create-release, build]
+    if: needs.create-release.outputs.release_id != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/windows-clean-start.yml
+    with:
+      repository: ${{ github.repository }}
+      tag: ${{ needs.create-release.outputs.version }}
 
   publish-release:
     permissions:

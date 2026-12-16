@@ -234,6 +234,10 @@
     "handClickZoom": "Kubofya kwa zana ya Mkono kunakuza",
     "handClickZoomHint": "Kubofya kwa zana ya Mkono kunakuza hatua moja mahali palipobofywa; Shift+bofya hupunguza. Kuburuta bado kunasogeza mwonekano. Ctrl+bofya na Ctrl+buruta (mstatili wa kukuza) hufanya kazi kila wakati, hata chaguo hili likizimwa.",
     "ribbonWheelSwitchesTabs": "Badilisha vichupo vya utepe kwa gurudumu la kipanya",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Kusogeza kwa ulaini",
     "smoothScrollingHint": "Huhuisha kusogeza kwa gurudumu la kipanya na kurukia ukurasa, hivyo ukurasa huteleza kidogo zaidi. Imezimwa: ukurasa husimama gurudumu likisimama. Kwenye Linux huenda ukahitaji kuanzisha upya.",
     "dynamicScaling": "Badilisha ukubwa wa alama kiotomatiki"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Usahihi",
     "showEdgeLengths": "Onyesha urefu wa pande",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Ncha za Mstari (Umbali / Mzunguko)",
     "start": "Mwanzo",
     "end": "Mwisho",

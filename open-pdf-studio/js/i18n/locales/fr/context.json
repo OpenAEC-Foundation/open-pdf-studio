@@ -53,7 +53,8 @@
     "dimChainRemove": "Retirer la ligne d'attache de la chaîne",
     "selectRoom": "Sélectionner la pièce",
     "checkScale": "Vérifier l'échelle avec cette ligne...",
-    "saveToToolSet": "Enregistrer dans un jeu d'outils"
+    "saveToToolSet": "Enregistrer dans un jeu d'outils",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Copier {{count}} annotations",

@@ -14,6 +14,8 @@
     "annotate": "Креслення й анотації"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Масштаб",
     "selectPoints": "Визначити масштаб",
     "selectPointsTitle": "Виберіть 2 опорні точки, щоб визначити масштаб",
@@ -407,6 +409,7 @@
       "sourcePixel": "Креслення",
       "sourceText": "Текст",
       "cloudSubject": "Порівняння",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "До",
       "after": "Після",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "Незабаром",
     "collapseRibbon": "Згорнути стрічку",
     "expandRibbon": "Розгорнути стрічку",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Ще",
     "moreTabs": "Інші вкладки",
     "extensionTabFailed": "Не вдалося показати цю вкладку розширення."

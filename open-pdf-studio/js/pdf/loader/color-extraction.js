@@ -541,6 +541,10 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (nm) colors.nm = nm;
       const subj = leesTekstString(context, annotDict.get(PDFName.of('Subj')));
       if (subj !== undefined) colors.subj = subj;
+      // De opmerking van een telmarkering of maat (#1452, saver/telling.js en
+      // saver/maatlijn-opslaan.js); /Contents is daar het onderwerp of de meettekst.
+      const opmerking = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_Comment')));
+      if (opmerking) colors.opsComment = opmerking;
       const altTekst = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_AltText')));
       if (altTekst) colors.opsAltText = altTekst;
       const zoneText = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_SpatialZone')));
@@ -643,6 +647,12 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (opsLeaderStyleRaw) {
         const ls = leesPdfTekst(context, opsLeaderStyleRaw);
         if (ls !== undefined) colors.opsLeaderStyle = ls;
+      }
+      // Callout leader side: /OPS_LeaderSide (left, right, top, bottom); no key = automatic.
+      const opsLeaderSideRaw = annotDict.get(PDFName.of('OPS_LeaderSide'));
+      if (opsLeaderSideRaw) {
+        const lz = leesPdfTekst(context, opsLeaderSideRaw);
+        if (['left', 'right', 'top', 'bottom'].includes(lz)) colors.opsLeaderSide = lz;
       }
 
       // Textbox leaders: /OPS_LeaderId + /IRT (in-reply-to parent textbox Rect)
@@ -1270,12 +1280,12 @@ const result = {};
           // Een breuk (/F /F): voet-inch met die kleinste breuk; /D 1 is hele inches.
           const opmaakD = opmaakUitGetalopmaken(dReeks);
           if (opmaakD?.fractie) colors.measureFraction = opmaakD.fractie;
-          // /A = area display format — D value is also a denominator
+          // /A = area display format — D is a denominator; 1 means zero decimals (#1443).
           const aFmt = readNumberFormat(measureDict.get(PDFName.of('A')));
           if (aFmt && aFmt.unit) {
             colors.measureAreaUnit = aFmt.unit;
           }
-          if (aFmt && aFmt.precision !== undefined && aFmt.precision > 1) {
+          if (aFmt && aFmt.precision !== undefined && aFmt.precision >= 1) {
             colors.measureAreaPrecision = Math.round(Math.log10(aFmt.precision));
           }
         }
@@ -1296,7 +1306,12 @@ const result = {};
               // dashed (older [8 4]).
               const d = [];
               for (let i = 0; i < dArr.size(); i++) d.push(pdfNum(dArr.get(i)));
-              colors.borderStyle = lijnstijlUitStreep(d);
+              // /W (line width) and the private /OPS_LineType key help to
+              // tell the extra line types apart (annotations/line-types.js).
+              const bsW = pdfNum(context.lookup(bsDict.get(PDFName.of('W'))) || bsDict.get(PDFName.of('W')));
+              const sleutelRaw = bsDict.get(PDFName.of('OPS_LineType'));
+              const sleutel = sleutelRaw ? String(context.lookup(sleutelRaw) || sleutelRaw).replace(/^\//, '') : null;
+              colors.borderStyle = lijnstijlUitStreep(d, bsW, sleutel);
             }
           }
         }

@@ -234,6 +234,10 @@
     "handClickZoom": "Klik alatom Ruka povećava prikaz",
     "handClickZoomHint": "Klik alatom Ruka povećava prikaz za jedan korak na kliknutom mjestu; Shift+klik smanjuje. Povlačenje i dalje pomiče prikaz. Ctrl+klik i Ctrl+povlačenje (pravokutnik zumiranja) rade uvijek, i kada je ova opcija isključena.",
     "ribbonWheelSwitchesTabs": "Mijenjaj kartice vrpce kotačićem miša",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Glatko pomicanje",
     "smoothScrollingHint": "Animira pomicanje kotačićem miša i skokove na stranicu, koja još malo klizi. Isključeno: stranica staje kad stane kotačić. Na Linuxu može biti potrebno ponovno pokretanje.",
     "dynamicScaling": "Automatski skaliraj oznake"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Preciznost",
     "showEdgeLengths": "Prikaži duljine stranica",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Završeci linija (udaljenost / opseg)",
     "start": "Početak",
     "end": "Kraj",

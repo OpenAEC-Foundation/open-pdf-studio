@@ -234,6 +234,10 @@
     "handClickZoom": "Klicken mit dem Hand-Werkzeug vergrößert",
     "handClickZoomHint": "Ein Klick mit dem Hand-Werkzeug vergrößert um eine Stufe an der angeklickten Stelle; Umschalt+Klick verkleinert. Ziehen verschiebt weiterhin. Strg+Klick und Strg+Ziehen (Zoomrechteck) zoomen immer, auch wenn dies aus ist.",
     "ribbonWheelSwitchesTabs": "Menüband-Registerkarten mit dem Mausrad wechseln",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Weiches Scrollen",
     "smoothScrollingHint": "Scrollen mit dem Mausrad und Sprünge zu einer Seite animieren, sodass die Seite kurz nachgleitet. Aus: Die Seite stoppt, sobald das Rad stoppt. Unter Linux kann ein Neustart nötig sein.",
     "dynamicScaling": "Markierungen automatisch skalieren"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Genauigkeit",
     "showEdgeLengths": "Seitenlängen anzeigen",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Linienenden (Entfernung / Umfang)",
     "start": "Anfang",
     "end": "Ende",

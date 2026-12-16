@@ -14,6 +14,8 @@
     "annotate": "Gambar & Anotasi"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "Skala",
     "selectPoints": "Tentukan skala",
     "selectPointsTitle": "Pilih 2 titik referensi untuk menentukan skala",
@@ -407,6 +409,7 @@
       "sourcePixel": "Gambar",
       "sourceText": "Teks",
       "cloudSubject": "Perbandingan",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "Sebelum",
       "after": "Sesudah",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "Segera hadir",
     "collapseRibbon": "Ciutkan ribbon",
     "expandRibbon": "Bentangkan ribbon",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "Lainnya",
     "moreTabs": "Tab lainnya",
     "extensionTabFailed": "Tab ekstensi ini tidak dapat ditampilkan."

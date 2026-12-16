@@ -14,6 +14,8 @@
     "annotate": "绘图与批注"
   },
   "measure": {
+    "areaRectangle": "Rectangle",
+    "areaRectangleTitle": "Measure area as a rectangle: click two opposite corners (on/off)",
     "scale": "比例",
     "selectPoints": "定义比例",
     "selectPointsTitle": "选择 2 个参考点以定义比例",
@@ -407,6 +409,7 @@
       "sourcePixel": "图纸",
       "sourceText": "文本",
       "cloudSubject": "比较",
+      "charsMissing": "Some characters could not be shown in this report. The CSV report has the full text.",
       "before": "之前",
       "after": "之后",
       "col": {
@@ -697,6 +700,9 @@
     "comingSoon": "即将推出",
     "collapseRibbon": "折叠功能区",
     "expandRibbon": "展开功能区",
+    "layoutNormal": "Full ribbon",
+    "layoutSingleRow": "Single-row ribbon",
+    "layoutCollapsed": "Collapsed ribbon",
     "more": "更多",
     "moreTabs": "更多选项卡",
     "extensionTabFailed": "无法显示此扩展的选项卡。"

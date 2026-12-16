@@ -1,6 +1,9 @@
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
+import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
-import { zetCalloutRotatie } from '../../annotations/callout-draaien.js';
+import { zetCalloutRotatie, leiderZijde } from '../../annotations/callout-draaien.js';
+import { zetLeiderZijde } from '../../annotations/leider-bewerken.js';
+import { isPuntVorm, rotatePuntVorm } from '../../annotations/punt-vorm-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
 import { laagKeuzeWaarde, leesLaagKeuze } from '../../annotations/laag-keuze.js';
 import { createSignal, batch } from 'solid-js';
@@ -53,6 +56,7 @@ import { recalculateAllMeasurements, calculateArea, calculatePerimeter, calculat
 import { geldigeFractie, maatEenheid } from '../../core/maat-opmaak.js';
 import { lengteEenheid, schaalInEenheid } from '../../annotations/vlak-zijden.js';
 import { oppervlakteEenheid } from '../../annotations/oppervlakte-eenheid.js';
+import { vlakOmtrekTekst } from '../../annotations/vlak-label.js';
 import { parseDepth } from '../../annotations/measure-depth.js';
 import {
   isRuimteVlak, isRuimteTag, ruimteVanTag, tagWeergaveParams, tagWijziging,
@@ -181,6 +185,8 @@ const [annotProps, setAnnotProps] = createStore({
   startHead: 'none',
   endHead: 'open',
   headSize: 12,
+  // Callout: the side the leader leaves from ('auto', 'left', 'right', 'top', 'bottom').
+  leaderSide: 'auto',
   // Vrije hand (#385): drukgevoeligheid, minimale breedte (%), gladheid.
   inkPressure: true,
   inkHasPressure: false,
@@ -200,6 +206,8 @@ const [annotProps, setAnnotProps] = createStore({
   dimShowUnit: true,
   measureShowLabel: true,
   measureShowEdgeLengths: false,
+  measureShowPerimeter: false,
+  measurePerimeterText: '',
   measureAreaUnit: '',
   isRuimte: false,
   opsRuimteNummer: '',
@@ -270,6 +278,10 @@ const [sectionVis, setSectionVis] = createStore({
   // lijndekking en de vul-dekking staat ernaast.
   aparteDekking: false,
   rotationGroup: false,
+  // Polylijn/vrije hand: het veld Rotatie is een RELATIEVE hoek (draait de
+  // punten er extra bij) en wordt pas bij Enter, wegklikken of een keuze
+  // toegepast, niet bij elk getypt cijfer.
+  rotationRelative: false,
 });
 
 // Document info store. Titel t/m maker zijn bewerkbaar (#1017) en zijn ''
@@ -334,8 +346,9 @@ function computeSectionVisibility(type, annotation) {
   const hasFillColor = ['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'measureArea', 'filledArea', 'scaleRegion'].includes(type);
   const hideColor = ['line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea', 'vectorSnippet'].includes(type);
   const hasBorderStyle = ['textbox', 'callout', 'arrow', 'line', 'box', 'circle', 'polygon', 'cloud', 'draw', 'polyline', 'splineArrow', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea'].includes(type);
-  const hasHatchPattern = ['box', 'circle', 'polygon', 'cloud', 'measureArea', 'filledArea'].includes(type);
-  const hasRotation = ['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature'].includes(type);
+  const hasHatchPattern = HATCH_TYPES.includes(type);
+  const hasRotation = ['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature'].includes(type)
+    || isPuntVorm(annotation);
   const isMeasurement = ['measureDistance', 'measureArea', 'measurePerimeter'].includes(type);
   const isScaleBar = type === 'scaleBar';
   const typeHandler = getAnnotationType(type);
@@ -380,10 +393,11 @@ function computeSectionVisibility(type, annotation) {
     textGroup: isTextContent,
     fontSizeGroup: type === 'text',
     // Een link (#953) heeft geen doorzichtigheid in het bestand.
-    opacityGroup: !isScaleBar && type !== 'link',
+    opacityGroup: heeftDekkingsgroep(type),
     fillOpacityGroup: isScaleRegion || heeftVulDekking(type),
     aparteDekking: heeftVulDekking(type),
     rotationGroup: hasRotation,
+    rotationRelative: isPuntVorm(annotation),
     lijnKleurGroup: type === 'vectorSnippet',
   });
 }
@@ -552,6 +566,7 @@ export function storeShowProperties(annotation) {
       endHead: annotation.endHead || (annotation.type === 'measureDistance' ? 'openCircle' : 'open'),
       headSize: annotation.headSize || 12,
     }),
+    leaderSide: annotation.type === 'callout' ? leiderZijde(annotation) : 'auto',
     ...inktPaneelWaarden(annotation),
     arrowLength: (annotation.type === 'arrow' || annotation.type === 'line')
       ? (() => {
@@ -588,6 +603,8 @@ export function storeShowProperties(annotation) {
     measureShowLabel: annotation.measureShowLabel !== false,
     // Zijdematen van een meetvlak: standaard uit (#536).
     measureShowEdgeLengths: annotation.measureShowEdgeLengths === true,
+    measureShowPerimeter: annotation.measureShowPerimeter === true,
+    measurePerimeterText: vlakOmtrekTekst(annotation) || '',
     // Weergave-eenheid van de oppervlakte (#1129); leeg volgt de schaal.
     measureAreaUnit: annotation.measureAreaUnit || '',
     // Uitloop en hulplijnen in mm op papier; leeg = automatisch (oude beeld).
@@ -891,6 +908,7 @@ export function storeShowMultiSelection(selected) {
     startHead: sharedValue(selected, a => koppenVan(a).startHead, 'mixed'),
     endHead: sharedValue(selected, a => koppenVan(a).endHead, 'mixed'),
     headSize: sharedValue(selected, a => koppenVan(a).headSize, 'mixed'),
+    leaderSide: sharedValue(selected, a => (a.type === 'callout' ? leiderZijde(a) : 'auto'), 'mixed'),
     inkPressure: sharedValue(selected, a => a.inkPressure !== false, 'mixed'),
     inkMinWidth: sharedValue(selected, a => inktPaneelWaarden(a).inkMinWidth, 'mixed'),
     inkSmoothing: sharedValue(selected, a => inktPaneelWaarden(a).inkSmoothing, 'mixed'),
@@ -904,12 +922,12 @@ export function storeShowMultiSelection(selected) {
   // Helper: check if ALL selected annotations satisfy a predicate on their type
   const allMatch = (predicate) => selected.every(a => predicate(a.type));
 
-  const fillColorTypes = new Set(['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'scaleRegion']);
-  const strokeColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'textbox', 'callout', 'polygon', 'cloud']);
+  const fillColorTypes = new Set(['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'scaleRegion', 'filledArea', 'measureArea']);
+  const strokeColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'textbox', 'callout', 'polygon', 'cloud', 'filledArea', 'measureArea']);
   const hideColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud']);
   const hideLineWidthTypes = new Set(['highlight', 'comment', 'fileAttachment', 'image', 'textHighlight', 'caret']);
   const borderStyleTypes = new Set(['textbox', 'callout', 'arrow', 'line', 'box', 'circle', 'polygon', 'cloud', 'draw', 'polyline', 'splineArrow']);
-  const hatchPatternTypes = new Set(['box', 'circle', 'polygon', 'cloud', 'measureArea', 'filledArea']);
+  const hatchPatternTypes = new Set(HATCH_TYPES);
   const rotationTypes = new Set(['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature']);
   const textboxTypes = new Set(['textbox', 'callout']);
 
@@ -946,7 +964,11 @@ export function storeShowMultiSelection(selected) {
     opacityGroup: true,
     fillOpacityGroup: allMatch(t => t === 'scaleRegion') || allMatch(heeftVulDekking),
     aparteDekking: allMatch(heeftVulDekking),
-    rotationGroup: allMatch(t => rotationTypes.has(t)),
+    // Polylijn/vrije hand draaien hun punten met een RELATIEVE hoek; samen met
+    // een vorm met een opgeslagen hoek zou hetzelfde veld iets anders betekenen.
+    rotationGroup: selected.every(a => rotationTypes.has(a.type) || isPuntVorm(a))
+      && (selected.every(a => isPuntVorm(a)) || !selected.some(a => isPuntVorm(a))),
+    rotationRelative: selected.every(a => isPuntVorm(a)),
   });
 
   setPanelMode('multi');
@@ -1319,6 +1341,8 @@ function applyPropToAnnotation(ann, key, value) {
     case 'ifcCategory': ann.ifcCategory = value || undefined; break;
     case 'color':
       ann.color = value;
+      // Een notitie tekent met fillColor; zonder dit lijkt de kleur niet te veranderen (#1469).
+      if (ann.type === 'comment') ann.fillColor = value;
       // Een stempel wordt als raster getekend; de kleur moet de SVG in en
       // opnieuw gerasterd worden (#341) — zelfde pad als de lijndikte.
       if (ann.type === 'stamp') applyStampColor(ann);
@@ -1376,6 +1400,9 @@ function applyPropToAnnotation(ann, key, value) {
       const graden = Math.max(-360, Math.min(360, leesGeheelGetal(value) || 0));
       // Een callout draait met knie en pijl mee (#1240).
       if (ann.type === 'callout') zetCalloutRotatie(ann, graden);
+      // Polylijn en vrije hand hebben geen opgeslagen hoek: de getypte hoek
+      // draait de punten er EXTRA bij (het veld springt daarna terug naar 0).
+      else if (isPuntVorm(ann)) rotatePuntVorm(ann, graden);
       else ann.rotation = graden;
       break;
     }
@@ -1491,6 +1518,7 @@ function applyPropToAnnotation(ann, key, value) {
     case 'scaleRegionLabel': ann.label = String(value || ''); break;
     case 'tintColor': ann.tintColor = value || undefined; break;
     case 'measureDepth': zetMeetDiepte(ann, value); break;
+    case 'leaderSide': zetLeiderZijde(ann, value); break;
     default:
       ann[key] = ((key === 'width' || key === 'height') && RECHTHOEK_VORMEN.has(ann.type))
         ? klemMaat(value) : value;
@@ -1696,7 +1724,7 @@ function applyAnnotProp(key, value) {
       applyPropToAnnotation(ann, key, value);
     }
     recordBulkModify(selected, originals);
-    setAnnotProps(key, value);
+    setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0 : value);
 
     // After toggling lock, refresh the panel to update locked state. Bij
     // schaalgebieden volgt de getoonde vulling de kleur/doorzichtigheid (#611).
@@ -1854,6 +1882,7 @@ function applyAnnotProp(key, value) {
     case 'ifcCategory': currentAnnotation.ifcCategory = value || undefined; break;
     case 'color':
       currentAnnotation.color = value;
+      if (currentAnnotation.type === 'comment') currentAnnotation.fillColor = value;
       // Stroke-rendered types resolve their colour as `strokeColor || color`
       // (rendering.js). If such an annotation already carries a strokeColor
       // (set by its creator), changing only `color` has NO visible effect —
@@ -1914,6 +1943,8 @@ function applyAnnotProp(key, value) {
       const graden = Math.max(-360, Math.min(360, leesGeheelGetal(value) || 0));
       // Een callout draait met knie en pijl mee (#1240).
       if (currentAnnotation.type === 'callout') zetCalloutRotatie(currentAnnotation, graden);
+      // Zie applyPropToAnnotation: de punten draaien, er komt geen hoek in het model.
+      else if (isPuntVorm(currentAnnotation)) rotatePuntVorm(currentAnnotation, graden);
       else currentAnnotation.rotation = graden;
       break;
     }
@@ -1964,6 +1995,7 @@ function applyAnnotProp(key, value) {
     }
     case 'startHead': currentAnnotation.startHead = value; break;
     case 'endHead': currentAnnotation.endHead = value; break;
+    case 'leaderSide': zetLeiderZijde(currentAnnotation, value); break;
     case 'headSize': currentAnnotation.headSize = leesGeheelGetal(value); break;
     case 'inkPressure': case 'inkMinWidth': case 'inkSmoothing':
       Object.assign(currentAnnotation, inktPropWaarde(key, value));
@@ -2220,7 +2252,8 @@ function applyAnnotProp(key, value) {
   }
 
   if (!key.startsWith('tb') && !key.includes('.') && !_EIGEN_STORE_SLEUTELS.has(key)) {
-    setAnnotProps(key, value);
+    // Een punt-vorm heeft geen opgeslagen hoek: het veld staat weer op 0.
+    setAnnotProps(key, key === 'rotation' && isPuntVorm(currentAnnotation) ? 0 : value);
   }
   // Een open tekst-editor toont een nieuw lettertype, een andere grootte of
   // kleur meteen (#765), zodat wat je typt al in de gekozen stijl staat.

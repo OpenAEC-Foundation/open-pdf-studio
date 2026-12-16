@@ -123,6 +123,20 @@ export default function MeasurementSection() {
               onChange={(e) => updateAnnotProp('measureShowEdgeLengths', e.target.checked)}
             />
           </div>
+          {/* Omtrek (#1464): het veld is alleen-lezen; het vinkje zet de omtrek
+              achter de oppervlakte in het label. */}
+          <div class="property-group">
+            <label>{t('measurement.perimeter')}</label>
+            <input type="text" readonly value={annotProps.measurePerimeterText || ''} />
+          </div>
+          <div class="property-group">
+            <label>{t('measurement.showPerimeter')}</label>
+            <input type="checkbox"
+              checked={annotProps.measureShowPerimeter === true}
+              disabled={isLocked()}
+              onChange={(e) => updateAnnotProp('measureShowPerimeter', e.target.checked)}
+            />
+          </div>
         </Show>
 
         <Show when={annotProps.type === 'measureDistance'}>

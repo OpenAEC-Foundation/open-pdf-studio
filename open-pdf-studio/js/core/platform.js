@@ -894,7 +894,16 @@ export async function fileExists(path) {
       await window.__TAURI__.fs.stat(path);
       return true;
     } catch {
-      return false;
+      // De fs-plugin weigert elk pad dat buiten zijn scope valt, en die scope
+      // is bij een verse start leeg (alleen een bestand dat deze sessie al
+      // opende staat erin). Een geweigerd pad is dus niet "bestaat niet":
+      // vraag het Rust, dat de scope niet kent. Zonder dit gaf het herstel
+      // van de vorige sessie elk bestand op en begon de app leeg (#1463).
+      try {
+        return !!(await invoke('file_exists', { path }));
+      } catch {
+        return false;
+      }
     }
   }
 

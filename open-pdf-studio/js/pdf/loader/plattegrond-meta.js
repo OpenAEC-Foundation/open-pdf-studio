@@ -51,6 +51,7 @@ export function leesPlattegrondMeta(annotDict, context) {
   }
   if (waar(context, annotDict.get(PDFName.of('OPS_NoLabel')))) uit.opsNoLabel = true;
   if (waar(context, annotDict.get(PDFName.of('OPS_EdgeLengths')))) uit.opsEdgeLengths = true;
+  if (waar(context, annotDict.get(PDFName.of('OPS_ShowPerimeter')))) uit.opsShowPerimeter = true;
   const vlakEenheidRaw = annotDict.get(PDFName.of('OPS_AreaUnit'));
   if (vlakEenheidRaw) {
     const eenheid = oppervlakteEenheid(decodePdfTextObject(context.lookup(vlakEenheidRaw) || vlakEenheidRaw));
@@ -142,6 +143,8 @@ export function plattegrondUitExtra(extra, naarApp) {
   if (e.opsNoLabel) uit.measureShowLabel = false;
   // Zijdematen van een meetvlak (#536); zonder sleutel blijven ze uit.
   if (e.opsEdgeLengths) uit.measureShowEdgeLengths = true;
+  // Omtrek in het label (#1464); zonder sleutel blijft het label de oppervlakte alleen.
+  if (e.opsShowPerimeter) uit.measureShowPerimeter = true;
   // Weergave-eenheid van de oppervlakte (#1129): acres, hectares, ...
   if (oppervlakteEenheid(e.opsAreaUnit)) uit.measureAreaUnit = oppervlakteEenheid(e.opsAreaUnit);
   if (e.opsRuimteZaadPdf && typeof naarApp === 'function') {

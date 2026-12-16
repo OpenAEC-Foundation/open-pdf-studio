@@ -36,6 +36,13 @@ jobs:
       - name: Install frontend dependencies
         run: npm install
 
+      # open-pdf-studio.exe imports MSVCP140.dll (the OCR library is built with
+      # /MD) and Windows 11 IoT Enterprise LTSC and clean installs lack the
+      # Visual C++ redistributable (#1486). Ship the ARM64 DLLs next to the exe,
+      # from this runner's Visual Studio redist (scripts/verzamel-vc-runtime.mjs).
+      - name: Collect Visual C++ runtime DLLs (ARM64)
+        run: node scripts/verzamel-vc-runtime.mjs --arch arm64
+
       - name: Select win-arm64 bundled resources
         shell: pwsh
         run: |
@@ -53,6 +60,9 @@ jobs:
             'binaries/win-arm64/pdfium.dll'         = 'pdfium.dll'
             'binaries/win-arm64/WebView2Loader.dll' = 'WebView2Loader.dll'
           }
+          # The Visual C++ runtime DLLs collected above, as resources next to the exe.
+          $vc = Get-Content src-tauri/tauri.vcruntime.conf.json -Raw | ConvertFrom-Json
+          foreach ($r in $vc.bundle.resources.PSObject.Properties) { $conf.bundle.resources[$r.Name] = $r.Value }
           $conf | ConvertTo-Json -Depth 10 | Set-Content src-tauri/tauri.windows.conf.json
 
       # npm run tauri:build = prebuild hook (cargo build --release -p
@@ -88,6 +98,21 @@ jobs:
             Write-Output ("pdfium.dll ($($dll.FullName)): 0x{0:X4}" -f $dm)
             if ($dm -ne 0xAA64) { Write-Error "Bundled pdfium.dll is not ARM64"; exit 1 }
           }
+
+      # Install the ARM64 installer silently (this runner is ARM64) and check
+      # that every Visual C++ runtime DLL the installed programs import is
+      # installed next to them, built for ARM64 (#1486). The runner has the
+      # redistributable itself, so a plain start would not show a gap.
+      - name: Verify the Visual C++ runtime is installed (ARM64)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem ../target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          $proc = Start-Process -FilePath $setup.FullName -ArgumentList '/S', '/D=C:\opds-arm64' -PassThru
+          if (-not $proc.WaitForExit(600000)) { $proc.Kill(); Write-Error 'Silent install timed out'; exit 1 }
+          Write-Output "installer exit code: $($proc.ExitCode)"
+          if (-not (Test-Path 'C:\opds-arm64\open-pdf-studio.exe')) { Write-Error 'The installer did not install to C:\opds-arm64'; exit 1 }
+          node scripts/controleer-vc-runtime.mjs --machine arm64 C:\opds-arm64
+          if ($LASTEXITCODE -ne 0) { Write-Error 'The ARM64 installation lacks a Visual C++ runtime DLL or has one for the wrong processor'; exit 1 }
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4

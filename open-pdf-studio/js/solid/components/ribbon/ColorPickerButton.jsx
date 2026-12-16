@@ -1,5 +1,7 @@
 import { createSignal, createEffect, onMount, onCleanup, For } from 'solid-js';
-import { PALETTE_COLUMNS } from '../../stores/formatStore.js';
+import { PALETTE_COLUMNS } from '../../../core/kleurpalet.js';
+import FavorieteKleuren from '../FavorieteKleuren.jsx';
+import { favorites } from '../../stores/favorieteKleurenStore.js';
 import { autoShrinkLabel } from './autoShrinkLabel.js';
 import { metAfbreekpunten } from './afbreken.js';
 import { language } from '../../../i18n/useTranslation.js';
@@ -57,6 +59,12 @@ export default function ColorPickerButton(props) {
     }
   });
 
+  // A favorite added or deleted while the dropdown is open changes its height.
+  createEffect(() => {
+    favorites();
+    if (open()) requestAnimationFrame(reposition);
+  });
+
   onMount(() => {
     const onScrollOrResize = () => { if (open()) reposition(); };
     window.addEventListener('resize', onScrollOrResize);
@@ -104,6 +112,10 @@ export default function ColorPickerButton(props) {
             )}
           </For>
         </div>
+        <FavorieteKleuren
+          current={() => props.currentColor}
+          onPick={(color) => { props.onColorSelect?.(color); setOpen(false); }}
+        />
         <div class="ribbon-color-dropdown-actions">
           {props.showNoneButton && (
             <button

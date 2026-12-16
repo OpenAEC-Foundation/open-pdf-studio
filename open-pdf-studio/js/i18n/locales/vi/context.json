@@ -53,7 +53,8 @@
     "dimChainRemove": "Xóa đường gióng khỏi chuỗi",
     "selectRoom": "Chọn phòng",
     "checkScale": "Kiểm tra tỷ lệ bằng đường này...",
-    "saveToToolSet": "Lưu vào bộ công cụ"
+    "saveToToolSet": "Lưu vào bộ công cụ",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Sao chép {{count}} Chú thích",

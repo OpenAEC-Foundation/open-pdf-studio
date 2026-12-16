@@ -95,7 +95,7 @@ export async function splitsDocument({ modus, n = 1, maxMb = 10, delen: gekozen 
     return { ok: false, reden: 'geen-delen' };
   }
 
-  const namen = bestandsnamenVoorDelen(delen, { patroon, naam: documentNaam(doc) });
+  const namen = bestandsnamenVoorDelen(delen, { patroon, naam: documentNaam(doc), labels: appKeuzes.labels });
   const paden = namen.map((naam) => (opDisk ? padInMap(map, naam) : naam));
 
   // Nooit over een bestand heen dat in de app open staat (ook niet het

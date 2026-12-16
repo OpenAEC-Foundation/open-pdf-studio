@@ -158,6 +158,17 @@
   height: 20px;
 }
 
+/* Account in de statusbalk (#1388): een tekstknop, dus niet de vaste 20x20 van
+   de pictogramknoppen; de tekst blijft op één regel. */
+.status-nav-btn.status-account {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: 2px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .status-nav-btn:hover:not(:disabled) {
   background: var(--theme-status-nav-hover);
 }

@@ -234,6 +234,10 @@
     "handClickZoom": "Nhấp bằng công cụ Bàn tay để phóng to",
     "handClickZoomHint": "Nhấp bằng công cụ Bàn tay sẽ phóng to một bước tại điểm được nhấp; Shift+nhấp thu nhỏ. Kéo vẫn di chuyển khung nhìn. Ctrl+nhấp và Ctrl+kéo (khung thu phóng) luôn hoạt động, kể cả khi tùy chọn này tắt.",
     "ribbonWheelSwitchesTabs": "Chuyển tab ribbon bằng con lăn chuột",
+    "ribbonLayout": "Ribbon layout",
+    "ribbonLayoutNormal": "Full ribbon",
+    "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
+    "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Cuộn mượt",
     "smoothScrollingHint": "Tạo hiệu ứng khi cuộn bằng con lăn chuột và khi nhảy đến một trang, khiến trang trượt thêm một chút. Tắt: trang dừng ngay khi con lăn dừng. Trên Linux có thể cần khởi động lại.",
     "dynamicScaling": "Tự động co giãn đánh dấu"
@@ -364,6 +368,7 @@
     "areaUnitAuto": "Follows scale",
     "precision": "Độ chính xác",
     "showEdgeLengths": "Hiển thị chiều dài các cạnh",
+    "showPerimeter": "Show perimeter in label",
     "lineEndings": "Đầu đường (Khoảng cách / Chu vi)",
     "start": "Đầu",
     "end": "Cuối",

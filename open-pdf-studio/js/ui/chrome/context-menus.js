@@ -194,6 +194,11 @@ export function initContextMenus() {
           if (annotation.type === 'wall') {
             sgVertex = { kind: 'wand', annotationId: annotation.id, appX: x, appY: y };
           }
+          // Text box and callout: the click point goes along, so "Add Leader"
+          // takes the side of the click and "Remove Leader" the leader under it.
+          if (annotation.type === 'textbox' || annotation.type === 'callout') {
+            sgVertex = { kind: 'tekstkader', annotationId: annotation.id, appX: x, appY: y, tol: 8 / scale };
+          }
           // Gevelelement (vliesgevel/kozijn): het menu krijgt het onderdeel
           // onder de klik en de positie langs het element mee (stijl hier
           // toevoegen, dichtstbijzijnde stijl verwijderen, paneel wisselen).

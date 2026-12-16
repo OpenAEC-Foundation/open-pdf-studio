@@ -925,3 +925,60 @@
   color: var(--theme-text-secondary, #666);
   font-size: 11px;
 }
+
+/* Favorite colors under the palette of every color dropdown (#1433). */
+.favorite-colors {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--theme-border, #ddd);
+}
+
+.favorite-colors-title {
+  font-size: 11px;
+  color: var(--theme-text-secondary, #555);
+  margin-bottom: 4px;
+}
+
+.favorite-colors-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-height: 96px;
+  overflow-y: auto;
+  margin-bottom: 4px;
+  padding: 1px;
+}
+
+.favorite-colors .favorite-swatch {
+  width: 18px;
+  height: 18px;
+  aspect-ratio: auto;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0;
+  transition: none;
+}
+
+.favorite-colors-add {
+  display: block;
+  width: 100%;
+  padding: 3px 8px;
+  font-size: 11px;
+  background: var(--theme-surface, #fff);
+  border: 1px solid var(--theme-border, #ccc);
+  color: var(--theme-text, #333);
+}
+
+.favorite-colors-add:hover:not(:disabled) {
+  background: var(--theme-hover, #e8e8e8);
+}
+
+.favorite-colors-add:disabled {
+  opacity: 0.5;
+}
+
+.favorite-colors-message {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--theme-text-secondary, #555);
+}

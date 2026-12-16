@@ -53,7 +53,8 @@
     "dimChainRemove": "Ondoa Mstari wa Nyongeza kutoka Mnyororo",
     "selectRoom": "Chagua Chumba",
     "checkScale": "Kagua kipimo kwa mstari huu...",
-    "saveToToolSet": "Hifadhi kwenye Seti ya Zana"
+    "saveToToolSet": "Hifadhi kwenye Seti ya Zana",
+    "saveToToolSetUnavailable": "This object type can't be saved to a Tool Set yet"
   },
   "multiSelect": {
     "copyAnnotations": "Nakili Maoni {{count}}",

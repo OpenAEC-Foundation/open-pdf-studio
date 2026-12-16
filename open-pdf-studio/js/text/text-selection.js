@@ -4,9 +4,10 @@ import { applyBandRestriction, clearBandRestriction } from './selection-guard.js
 import { weergaveRectNaarPagina, clientNaarPagina } from '../pdf/weergave-ruimte.js';
 import { selectionTextDir } from './leesrichting.js';
 import {
-  MEERKLIK_MS, lijnRaaktRect, aaneengeslotenReeksen, woordGrenzen, dichtsteLetter, labelBereik, quadLangsTekst, markeerKleur,
+  MEERKLIK_MS, lijnRaaktRect, aaneengeslotenReeksen, inLeesvolgorde, woordGrenzen, dichtsteLetter, labelBereik, quadLangsTekst, markeerKleur,
 } from './tekst-markeren.js';
 import { isSchuin, markeringUitQuads } from '../annotations/markering-quads.js';
+import { heeftBlokSelectie } from './blok-selectie-dom.js';
 
 /**
  * Text Selection Module
@@ -53,6 +54,8 @@ function handleSelectionChange() {
   const selection = window.getSelection();
 
   if (!selection || selection.isCollapsed) {
+    // Een blokselectie (#1448) staat niet in de selectie van de browser.
+    if (heeftBlokSelectie()) return;
     // No selection or selection collapsed
     state.textSelection.hasSelection = false;
     state.textSelection.selectedText = '';
@@ -177,12 +180,15 @@ function woordSpans(laag, alleenLetters = false) {
 function gekruisteDelen(range, lijn) {
   const laag = findParentTextLayer(range.commonAncestorContainer) || findParentTextLayer(range.startContainer);
   if (!laag) return null;
-  const spans = woordSpans(laag).filter((s) => range.intersectsNode(s));
+  // Alleen spans met letters: een losse spatie-span die de lijn mist, mag
+  // een regel niet in tweeen delen.
+  const spans = woordSpans(laag, true).filter((s) => range.intersectsNode(s));
   if (spans.length <= 1) return null;
-  const geraakt = spans.map((s) => {
-    const r = s.getBoundingClientRect();
-    return lijnRaaktRect(lijn, r, Math.max(4, Math.min(r.width, r.height) * 0.5));
-  });
+  const vakken = spans.map((s) => s.getBoundingClientRect());
+  // Lopende tekst over meer regels: de rechte sleeplijn mist daar de
+  // regeleinden, maar de selectie van de browser klopt al.
+  if (inLeesvolgorde(vakken)) return null;
+  const geraakt = vakken.map((r) => lijnRaaktRect(lijn, r, Math.max(4, Math.min(r.width, r.height) * 0.5)));
   if (geraakt.every(Boolean)) return null;
   const delen = [];
   for (const [i, j] of aaneengeslotenReeksen(geraakt)) {
