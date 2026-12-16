@@ -70,6 +70,7 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
   // Dimension measurement properties (use 'Dim' prefix to avoid clash with global measureScale object)
   if (m.dimension) {
     if (!m.noDimScale) {
+      if (annotation.measureScale != null || annotation.measureUnit) prefs[p + 'DimSystem'] = false;
       if (annotation.measureScale != null) prefs[p + 'DimScale'] = annotation.measureScale;
       if (annotation.measureUnit) prefs[p + 'DimUnit'] = annotation.measureUnit;
     }

@@ -237,6 +237,7 @@ export interface Preferences {
   measureDistStartHead: string;
   measureDistEndHead: string;
   measureDistHeadSize: number;
+  measureDistDimSystem: boolean;
   measureDistDimScale: number;
   measureDistDimUnit: string;
   measureDistDimPrecision: number;
@@ -249,6 +250,7 @@ export interface Preferences {
   measureAreaBorderStyle: string;
   measureAreaOpacity: number;
   measureAreaBlendMode: string;
+  measureAreaDimSystem: boolean;
   measureAreaDimScale: number;
   measureAreaDimUnit: string;
   measureAreaDimPrecision: number;
@@ -266,6 +268,7 @@ export interface Preferences {
   measurePerimStartHead: string;
   measurePerimEndHead: string;
   measurePerimHeadSize: number;
+  measurePerimDimSystem: boolean;
   measurePerimDimScale: number;
   measurePerimDimUnit: string;
   measurePerimDimPrecision: number;

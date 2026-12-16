@@ -1092,3 +1092,5 @@ js/tools/tools/meetvlak-rechthoek.test.mjs
 js/annotations/dynamic-stamp-lettertype.test.mjs
 js/solid/components/ribbon/ribbon-stand.test.mjs
 js/text/blok-selectie.test.mjs
+
+js/annotations/measurement-rounding.test.mjs
