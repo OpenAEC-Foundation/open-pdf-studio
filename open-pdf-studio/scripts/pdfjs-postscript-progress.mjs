@@ -14,6 +14,10 @@ import { patchBidiCombiningMarks } from './pdfjs-bidi-marks.mjs';
 import { patchFormXObjectCache } from './pdfjs-form-xobject-cache.mjs';
 import { patchKnockoutBounds, PDFJS_DISPLAY_MODULE } from './pdfjs-knockout-bounds.mjs';
 import { patchSoftMaskBounds } from './pdfjs-soft-mask-bounds.mjs';
+import { patchPostscriptShared } from './pdfjs-postscript-shared.mjs';
+import { patchSpaceWidth } from './pdfjs-space-width.mjs';
+import { patchFunctionShading } from './pdfjs-function-shading.mjs';
+import { patchAxialTransform } from './pdfjs-axial-transform.mjs';
 
 const BEFORE = String.raw`  _getNumber() {
     this._numberPattern.lastIndex = this.pos;
@@ -96,18 +100,21 @@ export function patchZeroInitialFont(source) {
 // decoded Form XObject bytes cached per page operation (PDF.js #22265, see
 // pdfjs-form-xobject-cache.mjs). #1078: preserve RTL glyph boundaries (PDF.js #22521).
 // #1266: Currency Symbols have class ET (narrow subset of PDF.js #22593).
-// #1428 / #1466: counts and ranges from the document are bounded (see pdfjs-bounded-loops.mjs).
+// #1319/#1347/#1354: bounded shading grids, mapped spaces and shared PS values.
+// #1428/#1466: keep document-controlled ranges and stack counts bounded.
 export function patchPdfjsWorker(source) {
-  return patchBoundedLoops(patchBidiCurrency(patchBidiGlyphs(patchFormXObjectCache(patchBidiCombiningMarks(patchSampledFunction32(
+  const prior = patchBoundedLoops(patchBidiCurrency(patchBidiGlyphs(patchFormXObjectCache(patchBidiCombiningMarks(patchSampledFunction32(
     patchXrefStreamOffsets(patchZeroInitialFont(patchPostscriptProgress(source)))))))));
+  return patchFunctionShading(patchSpaceWidth(patchPostscriptShared(prior)));
 }
 
 // Every backport the display library (pdf.mjs, main thread) needs. #637:
 // knockout-group fills composited within their bounds (PDF.js #22260, see
 // pdfjs-knockout-bounds.mjs). #1028: zero-alpha soft masks outside their
 // bounds (local qualification of the unmerged PDF.js #22480 proposal).
+// #1372: axial gradient bands follow the inverse-transpose transform.
 export function patchPdfjsDisplay(source) {
-  return patchSoftMaskBounds(patchKnockoutBounds(source));
+  return patchAxialTransform(patchSoftMaskBounds(patchKnockoutBounds(source)));
 }
 
 // `workerPath` is the pdfjs-dist worker to patch: the app uses the legacy
@@ -125,7 +132,7 @@ export function pdfjsPostscriptProgress({ workerPath = 'legacy/build/pdf.worker.
       build = config.command === 'build';
       const require = createRequire(resolve(config.root, 'package.json'));
       const version = JSON.parse(readFileSync(require.resolve('pdfjs-dist/package.json'), 'utf8')).version;
-      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #636 and #637 / #1028 backports.`);
+      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #636, #1319, #1347, #1354 and #637 / #1028 / #1372 backports.`);
       worker = patchPdfjsWorker(readFileSync(require.resolve(`pdfjs-dist/${workerPath}`), 'utf8'));
       devPath = `${config.base.startsWith('/') ? config.base : '/'}node_modules/pdfjs-dist/${workerPath}`;
     },
