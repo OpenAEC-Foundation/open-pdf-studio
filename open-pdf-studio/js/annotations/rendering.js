@@ -2149,7 +2149,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
         headSize: annotation.headSize || 12,
         color: strokeColor,
         // dimShowUnit === false: alleen het getal (maat-label.js).
-        measureText: maatlijnTekst(annotation.measureText, annotation.dimShowUnit),
+        measureText: annotation.measureShowLabel === false ? '' : maatlijnTekst(annotation.measureText, annotation.dimShowUnit),
         fontSize: annotation.fontSize,
         // User-dragged text position (offset from dimension-line midpoint)
         textOffsetX: annotation.textOffsetX || 0,
@@ -2314,7 +2314,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
         drawDimensionLineEnding(ctx, last.x, last.y, endAngle, mpHeadSize, mpEndHead, { hol: annotation.headFill === false });
       }
 
-      if (annotation.measureText && mpPts.length > 0) {
+      if (annotation.measureShowLabel !== false && annotation.measureText && mpPts.length > 0) {
         const lastPt = mpPts[mpPts.length - 1];
         ctx.font = '11px Arial';
         ctx.fillStyle = strokeColor;

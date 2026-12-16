@@ -851,6 +851,7 @@ export function storeShowMultiSelection(selected) {
 
   setAnnotProps({
     type: sharedType,
+    measureShowLabel: sharedValue(selected, a => a.measureShowLabel !== false, 'mixed'),
     typeDisplay: sharedType
       ? `${getTypeDisplayName(sharedType)} (${selected.length})`
       : i18next.t('multiSelect', { count: selected.length, ns: 'properties' }),
@@ -940,7 +941,7 @@ export function storeShowMultiSelection(selected) {
     lineEndings: allSameType && selected.every(a => zetLijnkoppen(a)),
     ink: allSameType && sharedType === 'draw',
     dimensions: false,
-    measurement: false,
+    measurement: allMatch(t => ['measureDistance', 'measurePerimeter', 'measureArea'].includes(t)),
     textFormat: allMatch(t => textboxTypes.has(t)),
     paragraph: allMatch(t => textboxTypes.has(t)),
     content: false,

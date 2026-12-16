@@ -338,6 +338,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-app-frame-scroll-browser.mjs
 
+      - name: Test in the browser - measurement label visibility (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-measurement-label-visibility-browser.mjs
+
       - name: Test in the browser - area precision (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-area-precision-browser.mjs

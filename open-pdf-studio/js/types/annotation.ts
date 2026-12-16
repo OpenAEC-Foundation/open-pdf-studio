@@ -239,6 +239,8 @@ export type Annotation = AnnotationBase & {
   measureScale?: number;
   measurePrecision?: number;
   measureName?: string;
+  /** Hide only the visible label; keep the quantity and measurement text. */
+  measureShowLabel?: boolean;
   // Meetvlak: de lengte van elke rechte zijde tonen (#536)
   measureShowEdgeLengths?: boolean;
   /**

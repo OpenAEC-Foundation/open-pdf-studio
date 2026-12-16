@@ -290,6 +290,7 @@ export function applyDefaultStyle(annotation) {
     if (prefs[p + 'DimExtension'] != null) annotation.dimExtension = !!prefs[p + 'DimExtension'];
   }
 
+  if (m.showLabel) annotation.measureShowLabel = prefs[p + m.showLabel] !== false;
   if (m.edgeLengths) annotation.measureShowEdgeLengths = prefs[p + m.edgeLengths] === true;
   // Weergave-eenheid van de oppervlakte (#1129); leeg volgt de schaal.
   if (m.areaUnit) annotation.measureAreaUnit = prefs[p + m.areaUnit] || undefined;

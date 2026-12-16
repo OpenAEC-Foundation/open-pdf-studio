@@ -170,6 +170,7 @@ export const measureDistanceTool = {
         dimType: prefs.measureDistDimType || undefined,
         dimExtension: prefs.measureDistDimExtension !== false, // default ON
         opacity: (prefs.measureDistOpacity || 100) / 100,
+        measureShowLabel: prefs.measureDistShowLabel !== false,
         measureText: mText,
         measureValue: dist.value,
         measureUnit: dimUnit,
@@ -264,6 +265,7 @@ export const measureDistanceTool = {
 
     // Dezelfde tekst als de maat die straks ontstaat (core/maat-opmaak.js).
     function dimMeasureText(sx, sy, ex, ey) {
+      if (prefs.measureDistShowLabel === false) return '';
       if (dimScale) {
         const pixelDist = Math.sqrt((ex - sx) ** 2 + (ey - sy) ** 2);
         return maatlijnTekst({ measurePrecision: dimPrecision, measureScale: dimScale }, { value: pixelDist * dimScale, unit: dimUnit });

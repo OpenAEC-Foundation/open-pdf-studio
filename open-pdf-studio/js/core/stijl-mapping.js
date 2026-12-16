@@ -55,15 +55,15 @@ export function getStyleMapping(type) {
     case 'redaction':
       return { prefix: 'redaction', overlayColor: 'OverlayColor' };
     case 'measureDistance':
-      return { prefix: 'measureDist', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', fontSize: 'FontSize', dimension: true };
+      return { prefix: 'measureDist', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', fontSize: 'FontSize', dimension: true, showLabel: 'ShowLabel' };
     // noDimScale: schaal en eenheid van een meetvlak zijn geen stijl. Een
     // nieuw vlak rekent met de schaal van het document; een eigen schaal
     // hoort bij dat ene vlak en mag niet via de standaardstijl naar een
     // ander vlak (#536).
     case 'measureArea':
-      return { prefix: 'measureArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', dimension: true, noDimScale: true, edgeLengths: 'ShowEdgeLengths', areaUnit: 'DisplayUnit' };
+      return { prefix: 'measureArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', dimension: true, showLabel: 'ShowLabel', noDimScale: true, edgeLengths: 'ShowEdgeLengths', areaUnit: 'DisplayUnit' };
     case 'measurePerimeter':
-      return { prefix: 'measurePerim', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', dimension: true };
+      return { prefix: 'measurePerim', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', dimension: true, showLabel: 'ShowLabel' };
     default:
       return null;
   }

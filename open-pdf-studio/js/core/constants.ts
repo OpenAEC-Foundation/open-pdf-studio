@@ -318,6 +318,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   unitsDefaultMetric: true,
 
   // Measure Distance defaults
+  measureDistShowLabel: true,
   measureDistStrokeColor: '#FF0000',
   measureDistLineWidth: 2,
   measureDistBorderStyle: 'solid',
@@ -331,6 +332,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureDistDimPrecision: 0,
 
   // Measure Area defaults
+  measureAreaShowLabel: true,
   measureAreaStrokeColor: '#0000FF',
   measureAreaFillColor: '#0000FF',
   measureAreaFillNone: true,
@@ -365,6 +367,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   filledAreaHatchAngle: 0,
 
   // Measure Perimeter defaults
+  measurePerimShowLabel: true,
   measurePerimStrokeColor: '#0000FF',
   measurePerimLineWidth: 2,
   measurePerimBorderStyle: 'solid',
