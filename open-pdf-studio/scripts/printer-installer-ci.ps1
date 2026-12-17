@@ -15,6 +15,32 @@ function Run([string]$file, [string[]]$arguments) {
   $p.ExitCode
 }
 function Printer { Get-Printer -Name $name -ErrorAction SilentlyContinue }
+
+# Check the actual registry written by NSIS, not just its template (#1525).
+# The workflow builds the per-machine x64 installer and uses 64-bit PowerShell.
+$shellVerbs = @(@{ Ext = '.pdf'; Verb = 'CombineHere'; Flag = '--combine-here' })
+$shellVerbs += '.pdf', '.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.bmp', '.gif', '.webp' | ForEach-Object {
+  @{ Ext = $_; Verb = 'Combine'; Flag = $(if ($_ -eq '.pdf') { '--combine' } else { '--convert-combine' }) }
+}
+$shellVerbs += '.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.bmp', '.gif', '.webp', '.dwg', '.dxf' | ForEach-Object {
+  @{ Ext = $_; Verb = 'ConvertToPdf'; Flag = '--convert-to-pdf' }
+}
+function Check-ShellRegistration([string]$label) {
+  foreach ($registration in @('OpenPDFStudio.pdf', 'Applications\open-pdf-studio.exe')) {
+    $shell = Get-Item "HKLM:\Software\Classes\$registration\shell" -ErrorAction SilentlyContinue
+    Check "$label`: $registration defaults to open" ($null -ne $shell -and $shell.GetValue('') -eq 'open')
+    $command = Get-Item "HKLM:\Software\Classes\$registration\shell\open\command" -ErrorAction SilentlyContinue
+    Check "$label`: $registration opens only the filename" ($null -ne $command -and $command.GetValue('') -eq "`"$exe`" `"%1`"")
+  }
+  foreach ($v in $shellVerbs) {
+    $path = "HKLM:\Software\Classes\SystemFileAssociations\$($v.Ext)\shell\OpenPDFStudio.$($v.Verb)"
+    $key = Get-Item $path -ErrorAction SilentlyContinue
+    Check "$label`: $($v.Ext) $($v.Verb) cannot be default" ($null -ne $key -and $key.GetValueNames() -contains 'NeverDefault' -and $key.GetValueKind('NeverDefault') -eq [Microsoft.Win32.RegistryValueKind]::String -and $key.GetValue('NeverDefault') -eq '')
+    $command = Get-Item "$path\command" -ErrorAction SilentlyContinue
+    Check "$label`: $($v.Ext) $($v.Verb) keeps its explicit command" ($null -ne $command -and $command.GetValue('') -eq "`"$exe`" $($v.Flag) `"%1`"")
+  }
+}
+
 Add-Type -AssemblyName System.Drawing
 function Form-Names { $s = New-Object System.Drawing.Printing.PrinterSettings; $s.PrinterName = $name; @($s.PaperSizes | ForEach-Object PaperName) }
 # What we added to the print server, and the paper a new job starts with.
@@ -75,6 +101,7 @@ $assoc = (Get-ItemProperty 'HKLM:\Software\Classes\.pdf' -ErrorAction SilentlyCo
 $version = (Get-Item $exe).VersionInfo.ProductVersion
 # What the updater of the app does: passive, with a progress window.
 Check 'update runs' ((Run $new @('/P', '/UPDATE')) -eq 0)
+Check-ShellRegistration 'passive update'
 Check 'the program is replaced' ((Get-Item $exe).VersionInfo.ProductVersion -ne $version) $version
 Check 'the printer is still there' ([bool](Printer))
 Check 'on the same port' ((Printer).PortName -eq $oldPort) (Printer).PortName
@@ -86,17 +113,22 @@ Check 'the default paper is unchanged' ((Default-Paper) -eq $oldPaper) (Default-
 Check 'the default app for .pdf is untouched' ((Get-ItemProperty 'HKLM:\Software\Classes\.pdf' -ErrorAction SilentlyContinue).'(default)' -eq $assoc)
 Print-Test 'after-update'
 Check 'a silent update runs too' ((Run $new @('/S', '/UPDATE')) -eq 0 -and [bool](Printer) -and (Printer).PortName -eq $oldPort) (Printer).PortName
+Check-ShellRegistration 'silent update'
 
 '=== 2. uninstall'
 Check 'uninstaller runs' ((Run "$dir\uninstall.exe" @('/S', "_?=$dir")) -eq 0)
 Start-Sleep 5
 Check 'the printer is gone' (-not (Printer))
+foreach ($v in $shellVerbs) {
+  Check "uninstall removes $($v.Ext) $($v.Verb) including NeverDefault" (-not (Test-Path "HKLM:\Software\Classes\SystemFileAssociations\$($v.Ext)\shell\OpenPDFStudio.$($v.Verb)"))
+}
 Check 'other printers are untouched' ((Others) -eq $others) (Others)
 Check 'the list of added paper sizes is gone' (-not (Test-Path 'HKLM:\SOFTWARE\OpenPDFPrinter\Forms'))
 Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
 
 '=== 3. from scratch'
 Check 'new version installs' ((Run $new @('/S')) -eq 0)
+Check-ShellRegistration 'fresh install'
 Check 'no printer without asking' (-not (Printer))
 Check 'printer install' ((Action $exe 'install') -eq 0)
 Check 'the printer is there' ([bool](Printer))

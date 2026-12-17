@@ -123,3 +123,18 @@ test('de standaard-app voor .pdf wijzigt alleen op verzoek, nooit bij een update
   // Tussen de update-tak en de keuze wordt niets in het register geschreven.
   assert.doesNotMatch(post.slice(update, keuze), /WriteReg/);
 });
+
+
+test('secondary Explorer verbs cannot become the double-click action (#1525)', () => {
+  assert.ok(macro('OPDS_SHELL_VERB_WRITE').includes(
+    'WriteRegStr SHCTX "${OPDS_SHELL_SFA}\\${_EXT}\\shell\\${_KEY}" "NeverDefault" ""',
+  ));
+});
+
+test('both owned app registrations explicitly default to ordinary open (#1525)', () => {
+  const installer = lees('src-tauri/nsis/installer.nsi');
+  for (const registration of ['{{or association.name ext}}', 'Applications\\${MAINBINARYNAME}.exe']) {
+    assert.ok(installer.includes(`WriteRegStr SHCTX "Software\\Classes\\${registration}\\shell" "" "open"`), registration);
+    assert.ok(installer.includes(`WriteRegStr SHCTX "Software\\Classes\\${registration}\\shell\\open\\command" "" "$\\"$INSTDIR\\\${MAINBINARYNAME}.exe$\\" $\\"%1$\\""`), 'ordinary open has only the quoted filename');
+  }
+});
