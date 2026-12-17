@@ -250,7 +250,9 @@
     "tagsPanel": "Etiquetes",
     "tagsPanelTitle": "Mostra les etiquetes d'estructura del document",
     "accessibilityCheck": "Comprova",
-    "accessibilityCheckTitle": "Cerca text alternatiu que falta i contingut sense etiquetar"
+    "accessibilityCheckTitle": "Cerca text alternatiu que falta i contingut sense etiquetar",
+    "rulers": "Regles",
+    "crosshairs": "Línies de mira"
   },
   "elementVisibility": {
     "buttonTitle": "Visibilitat d'elements — mostra/amaga i atenua els tipus d'anotació",

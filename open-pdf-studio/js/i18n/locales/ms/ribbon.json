@@ -250,7 +250,9 @@
     "tagsPanel": "Tag",
     "tagsPanelTitle": "Tunjukkan tag struktur dokumen",
     "accessibilityCheck": "Semak",
-    "accessibilityCheckTitle": "Cari teks alternatif yang tiada dan kandungan tanpa tag"
+    "accessibilityCheckTitle": "Cari teks alternatif yang tiada dan kandungan tanpa tag",
+    "rulers": "Pembaris",
+    "crosshairs": "Garis silang"
   },
   "elementVisibility": {
     "buttonTitle": "Keterlihatan Elemen — tunjuk/sembunyi dan malapkan jenis anotasi",

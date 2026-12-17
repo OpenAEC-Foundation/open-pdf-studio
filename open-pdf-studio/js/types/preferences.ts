@@ -324,6 +324,8 @@ export interface Preferences {
   readAloudRate: number;
   readAloudAllowOnline: boolean;
   showScrollbars: boolean;
+  showRulers: boolean;
+  showCrosshairs: boolean;
   // '' = default, or '#rrggbb' (#859).
   pageBackgroundColor: string;
   /** Favorite colors (#1433), shown under the palette of every color dropdown. */

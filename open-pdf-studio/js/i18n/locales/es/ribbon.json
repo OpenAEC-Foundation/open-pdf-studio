@@ -250,7 +250,9 @@
     "tagsPanel": "Etiquetas",
     "tagsPanelTitle": "Mostrar las etiquetas de estructura del documento",
     "accessibilityCheck": "Comprobar",
-    "accessibilityCheckTitle": "Buscar texto alternativo que falta y contenido sin etiquetar"
+    "accessibilityCheckTitle": "Buscar texto alternativo que falta y contenido sin etiquetar",
+    "rulers": "Reglas",
+    "crosshairs": "Líneas de mira"
   },
   "elementVisibility": {
     "buttonTitle": "Visibilidad de elementos — mostrar/ocultar y atenuar tipos de anotación",

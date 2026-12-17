@@ -250,7 +250,9 @@
     "tagsPanel": "Thẻ",
     "tagsPanelTitle": "Hiển thị các thẻ cấu trúc của tài liệu",
     "accessibilityCheck": "Kiểm tra",
-    "accessibilityCheckTitle": "Tìm văn bản thay thế bị thiếu và nội dung chưa gắn thẻ"
+    "accessibilityCheckTitle": "Tìm văn bản thay thế bị thiếu và nội dung chưa gắn thẻ",
+    "rulers": "Thước kẻ",
+    "crosshairs": "Đường ngắm chữ thập"
   },
   "elementVisibility": {
     "buttonTitle": "Hiển thị đối tượng — hiện/ẩn và làm mờ các loại chú thích",

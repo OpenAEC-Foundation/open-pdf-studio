@@ -445,6 +445,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // only after the user opts in.
   readAloudAllowOnline: false,
   showScrollbars: false,
+  showRulers: false,
+  showCrosshairs: false,
   // Background color around and between the pages in the document view
   // (#859): '' = the default (light grey #e0e0e0, the theme around continuous
   // pages), or '#rrggbb'. Display only: never the page, print or export.

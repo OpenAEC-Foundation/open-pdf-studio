@@ -250,7 +250,9 @@
     "tagsPanel": "תגים",
     "tagsPanelTitle": "הצגת תגי המבנה של המסמך",
     "accessibilityCheck": "בדיקה",
-    "accessibilityCheckTitle": "חיפוש טקסט חלופי חסר ותוכן ללא תגים"
+    "accessibilityCheckTitle": "חיפוש טקסט חלופי חסר ותוכן ללא תגים",
+    "rulers": "סרגלים",
+    "crosshairs": "קווי כוונת"
   },
   "elementVisibility": {
     "buttonTitle": "נראות רכיבים — הצגה/הסתרה ועמעום של סוגי הערות",

@@ -250,7 +250,9 @@
     "tagsPanel": "Oznake",
     "tagsPanelTitle": "Prikaži strukturne oznake dokumenta",
     "accessibilityCheck": "Provjeri",
-    "accessibilityCheckTitle": "Potraži nedostajući zamjenski tekst i sadržaj bez oznaka"
+    "accessibilityCheckTitle": "Potraži nedostajući zamjenski tekst i sadržaj bez oznaka",
+    "rulers": "Ravnala",
+    "crosshairs": "Križne crte"
   },
   "elementVisibility": {
     "buttonTitle": "Vidljivost elemenata — prikaži/sakrij i zatamni vrste oznaka",

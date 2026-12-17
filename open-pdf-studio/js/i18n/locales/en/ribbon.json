@@ -252,7 +252,9 @@
     "tagsPanel": "Tags",
     "tagsPanelTitle": "Show the structure tags of the document",
     "accessibilityCheck": "Check",
-    "accessibilityCheckTitle": "Check for missing alt text and untagged content"
+    "accessibilityCheckTitle": "Check for missing alt text and untagged content",
+    "rulers": "Rulers",
+    "crosshairs": "Crosshairs"
   },
   "elementVisibility": {
     "buttonTitle": "Element Visibility — show/hide and dim annotation types",

@@ -250,7 +250,9 @@
     "tagsPanel": "ແທັກ",
     "tagsPanelTitle": "ສະແດງແທັກໂຄງສ້າງຂອງເອກະສານ",
     "accessibilityCheck": "ກວດສອບ",
-    "accessibilityCheckTitle": "ຊອກຫາຂໍ້ຄວາມອະທິບາຍທີ່ຂາດ ແລະ ເນື້ອຫາທີ່ບໍ່ມີແທັກ"
+    "accessibilityCheckTitle": "ຊອກຫາຂໍ້ຄວາມອະທິບາຍທີ່ຂາດ ແລະ ເນື້ອຫາທີ່ບໍ່ມີແທັກ",
+    "rulers": "ໄມ້ບັນທັດ",
+    "crosshairs": "ເສັ້ນເປົ້າໝາຍ"
   },
   "elementVisibility": {
     "buttonTitle": "ການສະແດງອົງປະກອບ — ສະແດງ/ເຊື່ອງ ແລະ ຫຼຸດຄວາມເຂັ້ມຂອງຄຳອະທິບາຍ",

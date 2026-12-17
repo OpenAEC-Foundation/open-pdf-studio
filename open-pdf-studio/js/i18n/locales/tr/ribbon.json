@@ -250,7 +250,9 @@
     "tagsPanel": "Etiketler",
     "tagsPanelTitle": "Belgenin yapı etiketlerini göster",
     "accessibilityCheck": "Denetle",
-    "accessibilityCheckTitle": "Eksik alternatif metni ve etiketsiz içeriği ara"
+    "accessibilityCheckTitle": "Eksik alternatif metni ve etiketsiz içeriği ara",
+    "rulers": "Cetveller",
+    "crosshairs": "Artı işareti"
   },
   "elementVisibility": {
     "buttonTitle": "Eleman Görünürlüğü — açıklama türlerini göster/gizle ve soluklaştır",

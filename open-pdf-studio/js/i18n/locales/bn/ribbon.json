@@ -250,7 +250,9 @@
     "tagsPanel": "ট্যাগ",
     "tagsPanelTitle": "নথির কাঠামো ট্যাগ দেখান",
     "accessibilityCheck": "পরীক্ষা",
-    "accessibilityCheckTitle": "অনুপস্থিত বিকল্প পাঠ্য এবং ট্যাগবিহীন বিষয়বস্তু খুঁজুন"
+    "accessibilityCheckTitle": "অনুপস্থিত বিকল্প পাঠ্য এবং ট্যাগবিহীন বিষয়বস্তু খুঁজুন",
+    "rulers": "রুলার",
+    "crosshairs": "ক্রসহেয়ার"
   },
   "elementVisibility": {
     "buttonTitle": "উপাদানের দৃশ্যমানতা — টীকার ধরন দেখান/লুকান ও ম্লান করুন",

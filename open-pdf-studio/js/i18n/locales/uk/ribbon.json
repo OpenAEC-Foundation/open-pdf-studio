@@ -250,7 +250,9 @@
     "tagsPanel": "Теги",
     "tagsPanelTitle": "Показати структурні теги документа",
     "accessibilityCheck": "Перевірити",
-    "accessibilityCheckTitle": "Знайти відсутній альтернативний текст і вміст без тегів"
+    "accessibilityCheckTitle": "Знайти відсутній альтернативний текст і вміст без тегів",
+    "rulers": "Лінійки",
+    "crosshairs": "Перехрестя"
   },
   "elementVisibility": {
     "buttonTitle": "Видимість елементів — показати/приховати та приглушити типи анотацій",

@@ -250,7 +250,9 @@
     "tagsPanel": "टैग",
     "tagsPanelTitle": "दस्तावेज़ के संरचना टैग दिखाएँ",
     "accessibilityCheck": "जाँचें",
-    "accessibilityCheckTitle": "गायब वैकल्पिक टेक्स्ट और बिना टैग वाली सामग्री खोजें"
+    "accessibilityCheckTitle": "गायब वैकल्पिक टेक्स्ट और बिना टैग वाली सामग्री खोजें",
+    "rulers": "रूलर",
+    "crosshairs": "क्रॉसहेयर"
   },
   "elementVisibility": {
     "buttonTitle": "तत्व दृश्यता — एनोटेशन प्रकार दिखाएं/छिपाएं और मंद करें",

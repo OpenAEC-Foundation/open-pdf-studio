@@ -358,6 +358,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-meten-omtrek-kop-browser.mjs
 
+      - name: Test in the browser - viewport rulers and crosshairs (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-viewport-guides-browser.mjs
+
       - name: Test in the browser - page copy (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-page-copy-browser.mjs

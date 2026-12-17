@@ -250,7 +250,9 @@
     "tagsPanel": "Znaczniki",
     "tagsPanelTitle": "Pokaż znaczniki struktury dokumentu",
     "accessibilityCheck": "Sprawdź",
-    "accessibilityCheckTitle": "Szukaj brakującego tekstu alternatywnego i treści bez znaczników"
+    "accessibilityCheckTitle": "Szukaj brakującego tekstu alternatywnego i treści bez znaczników",
+    "rulers": "Linijki",
+    "crosshairs": "Krzyż celowniczy"
   },
   "elementVisibility": {
     "buttonTitle": "Widoczność elementów — pokaż/ukryj i przyciemnij typy adnotacji",

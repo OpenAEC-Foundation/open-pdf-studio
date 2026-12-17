@@ -250,7 +250,9 @@
     "tagsPanel": "Tags",
     "tagsPanelTitle": "Die Struktur-Tags des Dokuments anzeigen",
     "accessibilityCheck": "Prüfen",
-    "accessibilityCheckTitle": "Auf fehlenden Alternativtext und Inhalt ohne Tags prüfen"
+    "accessibilityCheckTitle": "Auf fehlenden Alternativtext und Inhalt ohne Tags prüfen",
+    "rulers": "Lineale",
+    "crosshairs": "Fadenkreuz"
   },
   "elementVisibility": {
     "buttonTitle": "Elementsichtbarkeit — Anmerkungstypen ein-/ausblenden und dimmen",
