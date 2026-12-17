@@ -28,7 +28,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "open-pdf-printer"
-version = "2026.51.6"
+version = "2026.51.20"
 dependencies = [
  "windows-sys",
  "winreg",
@@ -36,7 +36,7 @@ dependencies = [
 
 [[package]]
 name = "print-native-tests"
-version = "2026.51.6"
+version = "2026.51.20"
 dependencies = [
  "log",
  "open-pdf-printer",
