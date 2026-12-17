@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { PDFName, PDFString, PDFHexString, PDFArray, PDFNumber } from 'pdf-lib';
+import { PDFName, PDFString, PDFHexString, PDFArray, PDFNumber, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 
 import { opslaan, laad, leegBlad, woordenboeken, state } from './rondgang.testhulp.mjs';
 import { apSom } from './tekstvak-interop.js';
@@ -53,7 +53,7 @@ async function freeText(bytes) {
     le: tekst(zoek('LE')), it: tekst(zoek('IT')),
     w: bs ? ctx.lookup(bs.get(PDFName.of('W'))).asNumber() : undefined,
     heeft: (naam) => d.get(PDFName.of(naam)) !== undefined,
-    ap: new TextDecoder().decode(ap.getContents()),
+    ap: new TextDecoder().decode(ap instanceof PDFRawStream ? decodePDFRawStream(ap).decode() : ap.getContents()),
   };
 }
 
@@ -636,4 +636,44 @@ test('a file saved again after another editor changed it is the file of the app 
   const [terug] = await laad(opnieuw);
   zelfdeVorm(terug, geladen, 'saved again');
   zelfdeKleuren(terug, geladen, 'saved again');
+});
+
+// #1520: de dekkings-/mengmodus-kop wordt ná de FreeText-appearance toegevoegd.
+for (const blad of BLADEN) {
+  for (const stijl of [{ opacity: 0.9 }, { opacity: 1, blendMode: 'multiply' }]) {
+    test(`blad ${blad}: gedraaid tekstvak met ${JSON.stringify(stijl)} houdt checksum en hoek`, async () => {
+      const model = vak({ rotation: 30, ...stijl });
+      const bytes = await opslaan(await leegBlad({ rotatie: blad }), [model]);
+      const ft = await freeText(bytes);
+      assert.match(ft.ap, /^\/GSo gs\n/);
+      assert.equal(ft.som, apSom(ft.ap), 'checksum beschrijft de definitieve appearance');
+      const [terug] = await laad(bytes);
+      zelfdeVorm(terug, model, 'heropend');
+      zelfdeKleuren(terug, model, 'heropend');
+      assert.equal(terug.opacity, model.opacity);
+    });
+  }
+}
+
+test('oude save met dekking herstelt eigen hoek; echte appearance-wijziging blijft extern', async () => {
+  const model = vak({ rotation: 33, opacity: 0.9 });
+  const bytes = await opslaan(await leegBlad(), [model]);
+  const ft = await freeText(bytes);
+  assert.match(ft.ap, /^\/GSo gs\n/);
+  ft.dict.set(PDFName.of('OPS_APSum'), ft.ctx.obj(apSom(ft.ap.slice(8))));
+  const legacy = await ft.doc.save();
+  const [terug] = await laad(legacy);
+  zelfdeVorm(terug, model, 'oude checksum vóór dekking');
+  zelfdeKleuren(terug, model, 'oude checksum vóór dekking');
+  const opnieuw = await freeText(await opslaan(legacy, [terug]));
+  assert.equal(opnieuw.som, apSom(opnieuw.ap), 'hersave herstelt definitieve checksum');
+
+  // Zelfde kop maar gewijzigde inhoud mag de oude eigen sleutels niet vertrouwen.
+  const n = ft.dict.lookup(PDFName.of('AP')).lookup(PDFName.of('N'));
+  ft.dict.lookup(PDFName.of('AP')).set(PDFName.of('N'), ft.ctx.register(ft.ctx.flateStream(ft.ap + '\n0 0 m\n', Object.fromEntries(n.dict.entries().filter(([k]) => !['/Filter', '/Length'].includes(k.asString())).map(([k, v]) => [k.asString().slice(1), v])))));
+  const { extractAnnotationColors } = await import('./loader/color-extraction.js');
+  const extras = await extractAnnotationColors(1, ft.doc);
+  const extra = [...extras.values()][0];
+  assert.equal(extra.apVanApp, false);
+  assert.equal(extra.rotation, undefined);
 });

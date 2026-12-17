@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  tekstvakRotate, daKleuren, apSom, apSomUitBestand, daKleurenLezen, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst,
+  tekstvakRotate, daKleuren, apSom, apSomUitBestand, apSomKomtOvereen, daKleurenLezen, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst,
 } from './tekstvak-interop.js';
 import { lijnkleurUitAp } from './loader/ap-lijnkleur.js';
 import { tekstvakRotatie } from './loader/tekstvak-rotatie.js';
@@ -114,4 +114,19 @@ test('an appearance without /Matrix that turns its text follows /Rotate', () => 
   assert.equal(tekstvakRotatie({ extra, annotRotatie: 0, paginaRotatie: 90 }), 0);
   assert.equal(tekstvakRotatie({ extra: { apHasRotationOp: false }, annotRotatie: 90, paginaRotatie: 0 }), 0);
   assert.equal(tekstvakRotatie({ extra: {}, annotRotatie: 90, paginaRotatie: 0 }), 0);
+});
+
+test('appearance-checksum accepteert alleen de exacte eigen dekkingskop uit oude saves', () => {
+  const inhoud = 'q\n0.866025 -0.5 0.5 0.866025 0 0 cm\n0 0 100 40 re f\nQ\n';
+  const metDekking = '/GSo gs\n' + inhoud;
+  for (const vorm of [s => s, s => new TextEncoder().encode(s)]) {
+    assert.equal(apSomKomtOvereen(vorm(metDekking), apSom(metDekking)), true);
+    assert.equal(apSomKomtOvereen(vorm(metDekking), apSom(inhoud)), true);
+    assert.equal(apSomKomtOvereen(vorm(metDekking), apSom(inhoud) + 0x80000000), true);
+    assert.equal(apSomKomtOvereen(vorm(metDekking + '0 0 m'), apSom(inhoud)), false);
+    assert.equal(apSomKomtOvereen(vorm('/Other gs\n' + inhoud), apSom(inhoud)), false);
+    assert.equal(apSomKomtOvereen(vorm('/GSo gs\n'), apSom('')), false);
+    assert.equal(apSomKomtOvereen(vorm(metDekking), null), false);
+  }
+  assert.equal(apSomKomtOvereen(null, 0), false);
 });
