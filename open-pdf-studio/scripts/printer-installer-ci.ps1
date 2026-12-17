@@ -26,18 +26,36 @@ $shellVerbs += '.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.bmp', '.gif', '.webp'
   @{ Ext = $_; Verb = 'ConvertToPdf'; Flag = '--convert-to-pdf' }
 }
 function Check-ShellRegistration([string]$label) {
+  # Get-Item returns live RegistryKey handles. Close every one before the next
+  # uninstall/install: a deleted key cannot be recreated while a reader holds it.
   foreach ($registration in @('OpenPDFStudio.pdf', 'Applications\open-pdf-studio.exe')) {
     $shell = Get-Item "HKLM:\Software\Classes\$registration\shell" -ErrorAction SilentlyContinue
-    Check "$label`: $registration defaults to open" ($null -ne $shell -and $shell.GetValue('') -eq 'open')
+    try {
+      Check "$label`: $registration defaults to open" ($null -ne $shell -and $shell.GetValue('') -eq 'open')
+    } finally {
+      if ($null -ne $shell) { $shell.Dispose() }
+    }
     $command = Get-Item "HKLM:\Software\Classes\$registration\shell\open\command" -ErrorAction SilentlyContinue
-    Check "$label`: $registration opens only the filename" ($null -ne $command -and $command.GetValue('') -eq "`"$exe`" `"%1`"")
+    try {
+      Check "$label`: $registration opens only the filename" ($null -ne $command -and $command.GetValue('') -eq "`"$exe`" `"%1`"")
+    } finally {
+      if ($null -ne $command) { $command.Dispose() }
+    }
   }
   foreach ($v in $shellVerbs) {
     $path = "HKLM:\Software\Classes\SystemFileAssociations\$($v.Ext)\shell\OpenPDFStudio.$($v.Verb)"
     $key = Get-Item $path -ErrorAction SilentlyContinue
-    Check "$label`: $($v.Ext) $($v.Verb) cannot be default" ($null -ne $key -and $key.GetValueNames() -contains 'NeverDefault' -and $key.GetValueKind('NeverDefault') -eq [Microsoft.Win32.RegistryValueKind]::String -and $key.GetValue('NeverDefault') -eq '')
+    try {
+      Check "$label`: $($v.Ext) $($v.Verb) cannot be default" ($null -ne $key -and $key.GetValueNames() -contains 'NeverDefault' -and $key.GetValueKind('NeverDefault') -eq [Microsoft.Win32.RegistryValueKind]::String -and $key.GetValue('NeverDefault') -eq '')
+    } finally {
+      if ($null -ne $key) { $key.Dispose() }
+    }
     $command = Get-Item "$path\command" -ErrorAction SilentlyContinue
-    Check "$label`: $($v.Ext) $($v.Verb) keeps its explicit command" ($null -ne $command -and $command.GetValue('') -eq "`"$exe`" $($v.Flag) `"%1`"")
+    try {
+      Check "$label`: $($v.Ext) $($v.Verb) keeps its explicit command" ($null -ne $command -and $command.GetValue('') -eq "`"$exe`" $($v.Flag) `"%1`"")
+    } finally {
+      if ($null -ne $command) { $command.Dispose() }
+    }
   }
 }
 
