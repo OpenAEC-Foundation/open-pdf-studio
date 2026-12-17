@@ -81,7 +81,10 @@ try {
   assert.equal(await page.evaluate(() => window.rt.state.preferences.measureAreaRectangle), false, 'default: off (polygon workflow)');
   // The ribbon toggle flips the preference.
   const zoekKnop = async (tab, id) => {
-    await page.locator(`.ribbon-tab[data-tab="${tab}"]`).click(); await rust();
+    await page.locator(`.ribbon-tab[data-tab="${tab}"]`).click();
+    // Ribbon-tabbladen worden lazy geladen; 150 ms is op een koude CI-run
+    // niet genoeg. Wacht op de werkelijke knop, met een begrensde timeout.
+    await page.locator(`#${id}`).waitFor({ state: 'attached', timeout: 15000 });
     return page.evaluate((id) => { const k = document.getElementById(id); return k ? { id, tekst: k.textContent.trim() } : null; }, id);
   };
   const commentKnop = await zoekKnop('comment', 'tool-measure-area-rect');
