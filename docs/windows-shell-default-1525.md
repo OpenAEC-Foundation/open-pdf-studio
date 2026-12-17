@@ -1,12 +1,26 @@
 # Windows: dubbelklikken blijft openen (#1525)
 
 In v2026.51.4 meldt de gebruiker dat dubbelklikken op een PDF het venster
-Samenvoegen opent; slepen naar de app opent het document normaal. De installer
-registreert de extra samenvoeg- en conversieacties onder
-`SystemFileAssociations`, maar markeerde die niet als `NeverDefault`. Ook de
-eigen ProgID en Applications-registratie legden hun standaardwerkwoord niet
-expliciet vast. Dit is een mogelijke oorzaak; het register van de melder en
-diens Explorer-situatie zijn hier niet beschikbaar.
+Samenvoegen opent; slepen naar de app opent het document normaal.
+
+De Windows-installertest reproduceert een ontbrekende PDF-openopdracht na een
+schone installatie. De oorzaak zit in het Handlebars-sjabloon: één backslash
+vlak voor de expressie voor de ProgID ontsnapt die expressie. Daardoor schreef
+NSIS onder `Software\Classes{{or association.name ext}}` in plaats van onder
+`Software\Classes\OpenPDFStudio.pdf`. Een update kon de bestaande goede sleutel
+van een oudere installer blijven gebruiken; een schone installatie had die niet.
+De vijf registerpaden gebruiken nu de dubbele scheidingsteken-notatie die ook
+voor de overige Windows-paden in het sjabloon wordt gebruikt.
+
+Een reproductie met Handlebars 6.3.0, de versie in Tauri CLI 2.10.0, bevestigt
+het verschil: vooraf blijven de expressies letterlijk in de gegenereerde
+registerpaden staan; achteraf worden alle vijf paden correct ingevuld. De
+nieuwe bronregressie faalt op de oorspronkelijke versie en slaagt na de fix.
+
+De extra samenvoeg- en conversieacties onder `SystemFileAssociations` hadden
+bovendien geen `NeverDefault`; ook de eigen registraties legden `open` niet
+expliciet vast. De onderstaande begrenzing voorkomt een ongewenste standaardactie.
+De volledige Explorer-situatie van de melder blijft een aparte Windows-controle.
 
 De installer schrijft nu een lege `REG_SZ` met de naam `NeverDefault` bij elk
 van de twintig extra werkwoorden en kiest `open` als standaardwerkwoord voor
@@ -22,7 +36,7 @@ gebruikt `NeverDefault` als leeg tekenreeksattribuut van een werkwoord.
 
 ## Controle
 
-De twee nieuwe bronregressietests in `shell-acties-installer.test.mjs` falen
+De bronregressietests in `shell-acties-installer.test.mjs` falen
 op de oorspronkelijke installer en slagen na de wijziging. Ze bewijzen de
 registratie-instructies, niet het gedrag van Explorer.
 
@@ -33,6 +47,10 @@ update, een stille update en een nieuwe installatie het echte register:
 - alle twintig extra werkwoorden hebben een leeg `NeverDefault` van type REG_SZ;
 - de expliciete samenvoeg- en conversieopdrachten blijven correct aangehaald;
 - verwijderen ruimt ook de werkwoorden met het nieuwe attribuut op.
+
+De registerlezers sluiten hun handles in `finally` vóór verwijderen en opnieuw
+installeren. Alleen deze opruiming verhielp de fout niet; de sjablooncorrectie
+is noodzakelijk.
 
 Deze test draait uitsluitend op de wegwerpomgeving van GitHub Actions.
 De bestaande test dat een update de PDF-associatie bewaart blijft aanwezig.

@@ -676,12 +676,13 @@ Section Install
        ; Quote the exe path: an unquoted path with spaces breaks stricter
        ; ShellExecute callers (some applications resolve the association but
        ; the launch dies silently). Matches the protocol registration below.
-       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}" "" "{{association-description association.description ext}}"
-       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+       ; Double the separator before the expression so Handlebars renders it.
+       WriteRegStr SHCTX "Software\Classes\\{{or association.name ext}}" "" "{{association-description association.description ext}}"
+       WriteRegStr SHCTX "Software\Classes\\{{or association.name ext}}\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
        ; Explicit default verb on our ProgId only; never change UserChoice.
-       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}\shell" "" "open"
-       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}\shell\open" "" "Open with ${PRODUCTNAME}"
-       WriteRegStr SHCTX "Software\Classes\{{or association.name ext}}\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+       WriteRegStr SHCTX "Software\Classes\\{{or association.name ext}}\shell" "" "open"
+       WriteRegStr SHCTX "Software\Classes\\{{or association.name ext}}\shell\open" "" "Open with ${PRODUCTNAME}"
+       WriteRegStr SHCTX "Software\Classes\\{{or association.name ext}}\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
        ; The app appears in Explorer's "Open with > Choose another app" picker
        ; and on the Settings > Default apps page through OpenWithProgids, the
        ; Applications key, and RegisteredApplications/Capabilities.
