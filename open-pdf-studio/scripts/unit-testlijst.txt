@@ -1101,3 +1101,4 @@ js/core/measurement-label-visibility.test.mjs
 js/pdf/measurement-label-visibility.test.mjs
 js/annotations/tool-set-collection.test.mjs
 js/pdf/crop-selection-geometry.test.mjs
+js/pdf/saver/radio-fields.test.mjs

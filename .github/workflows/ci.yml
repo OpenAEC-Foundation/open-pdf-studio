@@ -325,6 +325,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-form-number-format-browser.mjs
 
+      - name: Test radio selections after saving and reopening (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-radio-save-browser.mjs
+
       - name: Test the fit mode per tab (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-fit-mode-per-tab-browser.mjs
