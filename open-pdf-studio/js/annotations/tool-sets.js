@@ -1,3 +1,4 @@
+import { normalizeCollection, COLLECTION_VERSION } from './tool-set-collection.js';
 // Tool Sets ("Werkkist", #311): saved, reusable measurement and markup
 // presets, grouped in named tool sets.
 //
@@ -41,6 +42,7 @@ const MAX_STRING = 20000;
  * each has a drawing tool of its own that creates exactly that type.
  */
 export const TOOL_FOR_TYPE = Object.freeze({
+  collection: 'toolSetCollection',
   measureDistance: 'measureDistance',
   measureArea: 'measureArea',
   measurePerimeter: 'measurePerimeter',
@@ -68,6 +70,7 @@ export const TOOL_FOR_TYPE = Object.freeze({
 
 /** Translation key of each type's name (shared with the ribbon). */
 export const TYPE_LABEL_KEYS = Object.freeze({
+  collection: 'ribbon:drawing.collection',
   measureDistance: 'ribbon:compareAnnType.measureDistance',
   measureArea: 'ribbon:compareAnnType.measureArea',
   measurePerimeter: 'ribbon:compareAnnType.measurePerimeter',
@@ -449,6 +452,8 @@ export function uniqueName(base, taken) {
 function normalizeItem(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (!isToolSetType(raw.type)) return null;
+  const collection = raw.type === 'collection' ? normalizeCollection(raw, SAVED_PROPERTY_KEYS) : null;
+  if (raw.type === 'collection' && !collection) return null;
   if (raw.props != null && (typeof raw.props !== 'object' || Array.isArray(raw.props))) return null;
   let layer;
   if (raw.layer === null) layer = null;
@@ -463,6 +468,7 @@ function normalizeItem(raw) {
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt.slice(0, 40) : new Date().toISOString(),
   };
   if (layer !== undefined) item.layer = layer;
+  if (collection) Object.assign(item, collection);
   return item;
 }
 
@@ -620,20 +626,26 @@ export function moveItem(catalog, itemId, toSetId, index = null) {
 
 // ── Exchange file ─────────────────────────────────────────────────────────
 
+function serializeExchange(value) {
+  const text = JSON.stringify(value, null, 2);
+  if (text.length > MAX_FILE_CHARS) throw new Error('tool set exchange too large');
+  return text;
+}
+
 /** One tool set as the text of an exchange file. */
 export function serializeToolSet(set, { now = null, app = 'Open PDF Studio' } = {}) {
   const clean = normalizeSet(set);
   if (!clean) throw new Error('invalid tool set');
-  return JSON.stringify({
+  return serializeExchange({
     format: TOOL_SET_FORMAT,
-    version: TOOL_SET_VERSION,
+    version: clean.items.some(i => i.type === 'collection') ? COLLECTION_VERSION : TOOL_SET_VERSION,
     exportedAt: now || new Date().toISOString(),
     app,
     toolSet: {
       name: clean.name,
       items: clean.items.map(({ id, ...rest }) => ({ id, ...rest })),
     },
-  }, null, 2);
+  });
 }
 
 // One tool set of an exchange file ({ name, items }) as a set with fresh ids.
@@ -686,8 +698,9 @@ function readExchangeFile(text, maxVersion) {
  * (counted in `skipped`); a malformed item rejects the whole file.
  */
 export function parseToolSetFile(text) {
-  const file = readExchangeFile(text, TOOL_SET_VERSION);
+  const file = readExchangeFile(text, COLLECTION_VERSION);
   if (!file.ok) return file;
+  if (file.data.version === TOOL_SET_BUNDLE_VERSION) return {ok:false,error:'newer-version'};
   return parseSetObject(file.data.toolSet);
 }
 
@@ -695,16 +708,16 @@ export function parseToolSetFile(text) {
 export function serializeToolSets(sets, { now = null, app = 'Open PDF Studio' } = {}) {
   const clean = (Array.isArray(sets) ? sets : []).map(normalizeSet).filter(Boolean);
   if (clean.length === 0) throw new Error('no tool sets');
-  return JSON.stringify({
+  return serializeExchange({
     format: TOOL_SET_FORMAT,
-    version: TOOL_SET_BUNDLE_VERSION,
+    version: clean.some(s => s.items.some(i => i.type === 'collection')) ? COLLECTION_VERSION : TOOL_SET_BUNDLE_VERSION,
     exportedAt: now || new Date().toISOString(),
     app,
     toolSets: clean.map((set) => ({
       name: set.name,
       items: set.items.map(({ id, ...rest }) => ({ id, ...rest })),
     })),
-  }, null, 2);
+  });
 }
 
 /**
@@ -714,7 +727,7 @@ export function serializeToolSets(sets, { now = null, app = 'Open PDF Studio' } 
  * whole file, as one malformed item does.
  */
 export function parseToolSetsFile(text) {
-  const file = readExchangeFile(text, TOOL_SET_BUNDLE_VERSION);
+  const file = readExchangeFile(text, COLLECTION_VERSION);
   if (!file.ok) return file;
   const list = file.data.toolSets;
   if (list === undefined) {

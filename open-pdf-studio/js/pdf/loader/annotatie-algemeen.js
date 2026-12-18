@@ -25,6 +25,7 @@ export function algemeneEigenschappen(extra, model) {
   if (m.type === 'callout' && Number.isInteger(e.cloudVertex)) uit.cloudVertex = e.cloudVertex;
   const zone = zoneDefinition(e.spatialZone);
   if (zone) uit.spatialZone = zone;
+  if (typeof e.collection === 'string' && e.collection) uit.groupId = e.collection;
   if (typeof e.locationOverride === 'string') uit.locationOverride = e.locationOverride;
   if (e.nm && m.nm === undefined) uit.nm = e.nm;
   if (typeof e.subj === 'string') {

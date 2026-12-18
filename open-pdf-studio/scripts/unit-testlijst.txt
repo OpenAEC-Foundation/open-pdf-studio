@@ -1098,3 +1098,4 @@ js/pdf/viewport-guides.test.mjs
 js/annotations/measurement-rounding.test.mjs
 js/core/measurement-label-visibility.test.mjs
 js/pdf/measurement-label-visibility.test.mjs
+js/annotations/tool-set-collection.test.mjs
