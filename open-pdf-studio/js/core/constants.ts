@@ -296,7 +296,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   redactionOverlayColor: '#000000',
 
   // Measurement global
-  measureRounding: 'none', // 'none', '1', '5', '10'
+  measureRounding: 'none', // legacy numeric steps are mm; imperial steps include 'in'
   measureCtrlSnap: 10,
   // Getalnotatie van maten (#629): 'auto' volgt de taal (nl: komma),
   // 'comma' / 'point' overschrijven het decimaalteken.
@@ -326,6 +326,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureDistStartHead: 'openCircle',
   measureDistEndHead: 'openCircle',
   measureDistHeadSize: 12,
+  measureDistDimSystem: true, // untouched defaults follow the unit system
   measureDistDimScale: 1,
   measureDistDimUnit: 'mm',
   measureDistDimPrecision: 0,
@@ -338,6 +339,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaBorderStyle: 'solid',
   measureAreaOpacity: 100,
   measureAreaBlendMode: 'normal',
+  measureAreaDimSystem: true, // untouched defaults follow the unit system
   measureAreaDimScale: 1,
   measureAreaDimUnit: 'mm',
   measureAreaDimPrecision: 2,
@@ -373,6 +375,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measurePerimStartHead: 'none',
   measurePerimEndHead: 'none',
   measurePerimHeadSize: 12,
+  measurePerimDimSystem: true, // untouched defaults follow the unit system
   measurePerimDimScale: 1,
   measurePerimDimUnit: 'mm',
   measurePerimDimPrecision: 2,

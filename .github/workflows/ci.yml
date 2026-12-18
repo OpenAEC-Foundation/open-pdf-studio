@@ -137,6 +137,9 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-pdf-scale-override-browser.mjs
 
+      - name: Test measurement rounding preferences
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-measurement-rounding-preference.mjs
       - name: Test pdf-lib XRef rejection and save recovery (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: |

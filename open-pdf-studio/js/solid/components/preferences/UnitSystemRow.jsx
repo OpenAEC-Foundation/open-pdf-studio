@@ -1,7 +1,7 @@
 import { Show } from 'solid-js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import PrefSelect from './PrefSelect.jsx';
-import { voorkeurenBijStelsel } from '../../../annotations/eenhedenstelsel.js';
+import { voorkeurenBijStelsel, toolDefaultsForSystem } from '../../../annotations/eenhedenstelsel.js';
 import { opslagIsBlijvend } from '../../../core/opslag.js';
 import { isTauri } from '../../../core/platform.js';
 
@@ -23,6 +23,9 @@ export default function UnitSystemRow(props) {
   ];
 
   function kies(stelsel) {
+    const toolPatch = toolDefaultsForSystem(stelsel, Object.fromEntries(
+      Object.entries(p).map(([key, signal]) => [key, signal[0]()])));
+    for (const [key, value] of Object.entries(toolPatch)) p[key][1](value);
     p.scaleUnitSystem[1](stelsel);
     const patch = voorkeurenBijStelsel(stelsel, {
       imperialLengthFormat: p.imperialLengthFormat[0](),
