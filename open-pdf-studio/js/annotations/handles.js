@@ -373,7 +373,7 @@ export function getAnnotationHandles(annotation, scale = 1) {
       }
       // Text drag handle at the label anchor (dimension-line midpoint +
       // optional textOffset) — lets the measurement text be placed off-line.
-      if (annotation.measureText) {
+      if (annotation.measureShowLabel !== false && annotation.measureText) {
         const mdlx = (annotation.startX + annotation.endX) / 2 + (annotation.textOffsetX || 0);
         const mdly = (annotation.startY + annotation.endY) / 2 + (annotation.textOffsetY || 0);
         handles.push({ type: HANDLE_TYPES.LABEL_MOVE, x: mdlx - hs/2, y: mdly - hs/2 });

@@ -248,6 +248,7 @@ export function prefKeyToAnnKeys(type) {
     add('DimType', ['dimType']);
     add('DimExtension', ['dimExtension']);
   }
+  add(m.showLabel, ['measureShowLabel']);
   add(m.edgeLengths, ['measureShowEdgeLengths']);
   add(m.areaUnit, ['measureAreaUnit']);
   return map;

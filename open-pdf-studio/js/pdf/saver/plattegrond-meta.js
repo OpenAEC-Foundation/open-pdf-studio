@@ -5,7 +5,7 @@
 //                          uitloop maatlijn, vrije afstand en doorloop hulplijn
 //   OPS_DimOvershootEnds   /start | /end | /none: waar de uitloop komt
 //   OPS_DimChain    tekst  id van de maatketting; OPS_DimRole /chain | /total
-//   OPS_NoLabel     true   meetvlak zonder eigen label (measureShowLabel false)
+//   OPS_NoLabel     true   meting zonder eigen label (measureShowLabel false)
 //   OPS_EdgeLengths true   meetvlak toont de lengte van elke zijde
 //                          (measureShowEdgeLengths, #536); de maten zelf
 //                          staan in de appearance
@@ -94,11 +94,11 @@ export function schrijfPlattegrondMeta(annotDict, ann, context, X, Y) {
   }
   // Diepte (#311): maat, omtrek en meetvlak.
   if (['measureDistance', 'measurePerimeter', 'measureArea'].includes(ann.type)) {
+    if (ann.measureShowLabel === false) zet('OPS_NoLabel', context.obj(true));
     const d = Number(ann.measureDepth);
     if (Number.isFinite(d) && d > 0) zet('OPS_Depth', context.obj(d));
   }
   if (ann.type === 'measureArea') {
-    if (ann.measureShowLabel === false) zet('OPS_NoLabel', context.obj(true));
     if (ann.measureShowEdgeLengths === true) zet('OPS_EdgeLengths', context.obj(true));
     if (ann.measureShowPerimeter === true) zet('OPS_ShowPerimeter', context.obj(true));
     const vlakEenheid = oppervlakteEenheid(ann.measureAreaUnit);

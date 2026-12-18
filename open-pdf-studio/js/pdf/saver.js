@@ -3229,7 +3229,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             attachVectorAP(context, annotDict, buildPolylineMeasureAP({
               points: ann.points, X: convertX, Y: convertY,
               strokeColorHex: ann.strokeColor || '#ff0000', lineWidth: borderWidth,
-              borderStyle: ann.borderStyle, text: ann.measureText,
+              borderStyle: ann.borderStyle, text: ann.measureShowLabel === false ? '' : ann.measureText,
               labelX: ann.labelX, labelY: ann.labelY,
             }), mpDict.Rect);
             break;

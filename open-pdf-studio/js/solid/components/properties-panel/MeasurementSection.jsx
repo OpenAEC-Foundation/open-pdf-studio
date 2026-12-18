@@ -81,6 +81,16 @@ export default function MeasurementSection() {
   return (
     <Show when={sectionVis.measurement}>
       <CollapsibleSection title={t('measurement.title')} name="measurement" id="prop-measurement-section">
+        <div class="property-group">
+          <label for="prop-measure-show-label">{t('measurement.showLabel')}</label>
+          <input id="prop-measure-show-label" type="checkbox"
+            checked={annotProps.measureShowLabel !== false}
+            indeterminate={annotProps.measureShowLabel === 'mixed'}
+            disabled={isLocked()}
+            onChange={(e) => updateAnnotProp('measureShowLabel', e.target.checked)}
+          />
+        </div>
+        <Show when={annotProps.multiCount === 0}>
         <Show when={annotProps.type === 'measureArea'}>
           <div class="property-group">
             <label>{t('measurement.name')}</label>
@@ -105,14 +115,6 @@ export default function MeasurementSection() {
               <input type="text" readonly value={annotProps.ruimteOppervlakte || ''} />
             </div>
           </Show>
-          <div class="property-group">
-            <label>{t('measurement.showLabel')}</label>
-            <input type="checkbox"
-              checked={annotProps.measureShowLabel !== false}
-              disabled={isLocked()}
-              onChange={(e) => updateAnnotProp('measureShowLabel', e.target.checked)}
-            />
-          </div>
           {/* Lengte van elke rechte zijde (#536), standaard uit. Bij de
               gereedschapsstandaarden wordt dit de standaard voor nieuwe vlakken. */}
           <div class="property-group">
@@ -286,6 +288,7 @@ export default function MeasurementSection() {
             <option value="9">0.000000001</option>
           </select>
         </div>
+        </Show>
       </CollapsibleSection>
     </Show>
   );

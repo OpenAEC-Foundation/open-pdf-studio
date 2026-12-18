@@ -1096,3 +1096,5 @@ js/text/blok-selectie.test.mjs
 scripts/pdfjs-even-odd-fill.test.mjs
 js/pdf/viewport-guides.test.mjs
 js/annotations/measurement-rounding.test.mjs
+js/core/measurement-label-visibility.test.mjs
+js/pdf/measurement-label-visibility.test.mjs

@@ -464,6 +464,7 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         measureText: formatMeasurement(dist),
         measureValue: dist.value,
         measureUnit: dist.unit,
+        measureShowLabel: prefs.measureDistShowLabel !== false,
         measurePixels: dist.pixels
       };
     }
@@ -745,6 +746,7 @@ export function createMeasureAreaAnnotation(points, holes) {
   const mPrefs = state.preferences;
   const annProps = {
     type: 'measureArea',
+    measureShowLabel: mPrefs.measureAreaShowLabel !== false,
     page: getActiveDocument()?.currentPage || 1,
     points,
     ...randkleurenUitVoorkeur(mPrefs, 'measureArea', 'measureArea'),
@@ -787,6 +789,7 @@ export function createMeasurePerimeterAnnotation(points) {
   const mPrefs = state.preferences;
   const perimProps = {
     type: 'measurePerimeter',
+    measureShowLabel: mPrefs.measurePerimShowLabel !== false,
     page: getActiveDocument()?.currentPage || 1,
     points,
     color: mPrefs.measurePerimStrokeColor,

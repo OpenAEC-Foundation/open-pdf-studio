@@ -229,6 +229,7 @@ export interface Preferences {
   scaleUnitSystem: 'metric' | 'imperial' | 'both';
 
   // Measure Distance defaults
+  measureDistShowLabel: boolean;
   measureDistStrokeColor: string;
   measureDistLineWidth: number;
   measureDistBorderStyle: string;
@@ -243,6 +244,7 @@ export interface Preferences {
   measureDistDimPrecision: number;
 
   // Measure Area defaults
+  measureAreaShowLabel: boolean;
   measureAreaStrokeColor: string;
   measureAreaFillColor: string;
   measureAreaFillNone: boolean;
@@ -260,6 +262,7 @@ export interface Preferences {
   measureAreaDisplayUnit: string;
 
   // Measure Perimeter defaults
+  measurePerimShowLabel: boolean;
   measurePerimStrokeColor: string;
   measurePerimLineWidth: number;
   measurePerimBorderStyle: string;

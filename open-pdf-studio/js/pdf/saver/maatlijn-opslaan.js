@@ -63,6 +63,7 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
   let annotDict;
   const overgenomen = heeftOvergenomenOpmaak(ann);
   const inline = ann.dimTextPosition === 'inline';
+  const label = ann.measureShowLabel === false ? '' : maatlijnTekst(ann.measureText, ann.dimShowUnit);
   const draaiing = (Number(paginaRotatie) || 0) * Math.PI / 180;
   const mapDimHead = maatKopNaarLE;
   // Save as Line annotation with Measure dictionary
@@ -78,7 +79,7 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
   const mdPad = maatLabelRuimte({
     fontSize: ann.fontSize, startHead: ann.startHead || 'openCircle',
     endHead: ann.endHead || 'openCircle', headSize: ann.headSize || 12,
-    tekst: maatlijnTekst(ann.measureText, ann.dimShowUnit),
+    tekst: label,
   });
   let mdRectMinX = Math.min(mdx1, mdx2) - mdPad;
   let mdRectMinY = Math.min(mdy1, mdy2) - mdPad;
@@ -98,7 +99,7 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
     const fs = Number(ann.fontSize) > 0 ? Number(ann.fontSize) : 11;
     const il = inlineMaatlijn({
       ...maatlijnVelden(ann), lineWidth: borderWidth, startHead: ann.startHead, endHead: ann.endHead,
-      tekstBreedte: helveticaBreedte(maatlijnTekst(ann.measureText, ann.dimShowUnit), fs), fontSize: fs,
+      tekstBreedte: helveticaBreedte(label, fs), fontSize: fs,
       tekstOffsetX: ann.textOffsetX, tekstOffsetY: ann.textOffsetY, draaiing,
     });
     const marge = (ann.headSize || 12) + (borderWidth || 0) + 2;
@@ -188,7 +189,7 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
   mdDict.Rect = [mdRectMinX, mdRectMinY, mdRectMaxX, mdRectMaxY];
 
   // Keep scale and units machine-readable even when inherited from the page.
-  mdDict.Cap = true;
+  mdDict.Cap = ann.measureShowLabel !== false;
   mdDict.CP = PDFName.of('Inline');
 
   annotDict = context.obj(mdDict);
@@ -214,7 +215,7 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
     X: convertX, Y: convertY, strokeColorHex: ann.strokeColor || '#ff0000',
     lineWidth: borderWidth, borderStyle: ann.borderStyle,
     // De tekst zoals het scherm hem toont (maat-label.js).
-    text: maatlijnTekst(ann.measureText, ann.dimShowUnit),
+    text: label,
     textOffsetX: ann.textOffsetX, textOffsetY: ann.textOffsetY,
     fontSize: ann.fontSize, startHead: ann.startHead || 'openCircle',
     endHead: ann.endHead || 'openCircle', headSize: ann.headSize || 12,
