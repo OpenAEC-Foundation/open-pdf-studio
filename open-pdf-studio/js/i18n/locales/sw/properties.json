@@ -481,6 +481,8 @@
     "showUnit": "Onyesha kizio",
     "showLabel": "Onyesha lebo",
     "showEdgeLengths": "Onyesha urefu wa pande",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Mzidisho wa mstari wa kipimo (mm)",

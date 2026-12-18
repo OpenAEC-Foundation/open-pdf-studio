@@ -252,7 +252,9 @@
     "tagsPanel": "Tags",
     "tagsPanelTitle": "Show the structure tags of the document",
     "accessibilityCheck": "Check",
-    "accessibilityCheckTitle": "Check for missing alt text and untagged content"
+    "accessibilityCheckTitle": "Check for missing alt text and untagged content",
+    "rulers": "Rulers",
+    "crosshairs": "Crosshairs"
   },
   "elementVisibility": {
     "buttonTitle": "Element Visibility — show/hide and dim annotation types",
@@ -489,7 +491,8 @@
     "editPagesTitle": "Edit pages visually: reorder, rotate, insert, delete, extract and split",
     "protect": "Protect",
     "security": "Security",
-    "securityTitle": "Set or remove passwords and permissions"
+    "securityTitle": "Set or remove passwords and permissions",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Settings",

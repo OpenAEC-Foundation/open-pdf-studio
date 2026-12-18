@@ -229,6 +229,7 @@ export interface Preferences {
   scaleUnitSystem: 'metric' | 'imperial' | 'both';
 
   // Measure Distance defaults
+  measureDistShowLabel: boolean;
   measureDistStrokeColor: string;
   measureDistLineWidth: number;
   measureDistBorderStyle: string;
@@ -237,11 +238,13 @@ export interface Preferences {
   measureDistStartHead: string;
   measureDistEndHead: string;
   measureDistHeadSize: number;
+  measureDistDimSystem: boolean;
   measureDistDimScale: number;
   measureDistDimUnit: string;
   measureDistDimPrecision: number;
 
   // Measure Area defaults
+  measureAreaShowLabel: boolean;
   measureAreaStrokeColor: string;
   measureAreaFillColor: string;
   measureAreaFillNone: boolean;
@@ -249,15 +252,18 @@ export interface Preferences {
   measureAreaBorderStyle: string;
   measureAreaOpacity: number;
   measureAreaBlendMode: string;
+  measureAreaDimSystem: boolean;
   measureAreaDimScale: number;
   measureAreaDimUnit: string;
   measureAreaDimPrecision: number;
   measureAreaShowEdgeLengths: boolean;
+  measureAreaEdgeFontSize: number;
   measureAreaShowPerimeter: boolean;
   measureAreaRectangle: boolean;
   measureAreaDisplayUnit: string;
 
   // Measure Perimeter defaults
+  measurePerimShowLabel: boolean;
   measurePerimStrokeColor: string;
   measurePerimLineWidth: number;
   measurePerimBorderStyle: string;
@@ -266,12 +272,14 @@ export interface Preferences {
   measurePerimStartHead: string;
   measurePerimEndHead: string;
   measurePerimHeadSize: number;
+  measurePerimDimSystem: boolean;
   measurePerimDimScale: number;
   measurePerimDimUnit: string;
   measurePerimDimPrecision: number;
 
   // Behavior
   autoSelectAfterCreate: boolean;
+  dynamicMarkupScaling: boolean;
   confirmBeforeDelete: boolean;
   cornerHandlesKeepRatio: boolean;
   showReadOnlyNotice: boolean;
@@ -324,6 +332,8 @@ export interface Preferences {
   readAloudRate: number;
   readAloudAllowOnline: boolean;
   showScrollbars: boolean;
+  showRulers: boolean;
+  showCrosshairs: boolean;
   // '' = default, or '#rrggbb' (#859).
   pageBackgroundColor: string;
   /** Favorite colors (#1433), shown under the palette of every color dropdown. */

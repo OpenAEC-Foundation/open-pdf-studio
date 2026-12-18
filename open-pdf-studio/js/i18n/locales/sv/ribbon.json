@@ -250,7 +250,9 @@
     "tagsPanel": "Taggar",
     "tagsPanelTitle": "Visa dokumentets strukturtaggar",
     "accessibilityCheck": "Kontrollera",
-    "accessibilityCheckTitle": "Sök efter saknad alternativtext och innehåll utan taggar"
+    "accessibilityCheckTitle": "Sök efter saknad alternativtext och innehåll utan taggar",
+    "rulers": "Linjaler",
+    "crosshairs": "Hårkors"
   },
   "elementVisibility": {
     "buttonTitle": "Elementsynlighet — visa/dölj och dämpa anteckningstyper",
@@ -487,7 +489,8 @@
     "editPagesTitle": "Redigera sidor visuellt: ordna om, rotera, infoga, ta bort, extrahera och dela",
     "protect": "Skydda",
     "security": "Säkerhet",
-    "securityTitle": "Ange eller ta bort lösenord och behörigheter"
+    "securityTitle": "Ange eller ta bort lösenord och behörigheter",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Inställningar",

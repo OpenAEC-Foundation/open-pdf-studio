@@ -34,6 +34,8 @@ function harness() {
     state: { documents: [a, b] }, getActiveDocument: () => active,
     showLoading() {}, hideLoading() {}, updateTabBar() {}, updateWindowTitle() {},
     hasPageRotations, rotationRenderCopy,
+    // Geen extensies in deze test: de hook voor het opslaan (#1530) doet niets.
+    runBeforeSaveHooks: async () => {},
     getCachedPdfBytes: path => new TextEncoder().encode(path), setCachedPdfBytes() {}, rememberPreviousPdfBytes() {},
     verzamelSchaalBronnen: () => ({}),
     PDFDocument: { load: async bytes => ({ context: { largestObjectNumber: 1 }, getPages: () => [], catalog: { get: () => null },

@@ -137,6 +137,9 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-pdf-scale-override-browser.mjs
 
+      - name: Test measurement rounding preferences
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-measurement-rounding-preference.mjs
       - name: Test pdf-lib XRef rejection and save recovery (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: |
@@ -274,6 +277,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-right-button-pan-browser.mjs
 
+      - name: Test markup scaling preference persistence (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-markup-scaling-preference.mjs
+
       - name: Test polyline angle snap, read-only notice and status bar full screen (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round-notes-snap-browser.mjs
@@ -318,6 +325,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-form-number-format-browser.mjs
 
+      - name: Test radio selections after saving and reopening (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-radio-save-browser.mjs
+
       - name: Test the fit mode per tab (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-fit-mode-per-tab-browser.mjs
@@ -325,6 +336,10 @@ jobs:
       - name: Test the notice for missing page files (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-render-helpers-notice-browser.mjs
+
+      - name: Test in the browser - hatch color (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-hatch-color-browser.mjs
 
       - name: Test in the browser - blokselectie (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -338,6 +353,22 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-app-frame-scroll-browser.mjs
 
+      - name: Test in the browser - measurement label visibility (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-measurement-label-visibility-browser.mjs
+
+      - name: Test in the browser - Tool Set collections (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-tool-set-collections-browser.mjs
+
+      - name: Test in the browser - Spanish Mexico (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-spanish-mexico-browser.mjs
+
+      - name: Test in the browser - dimension appearance (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-dimension-appearance-browser.mjs
+
       - name: Test in the browser - area precision (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-area-precision-browser.mjs
@@ -345,6 +376,14 @@ jobs:
       - name: Test in the browser - optional CAD commands (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-optional-cad-chords-browser.mjs
+
+      - name: Test in the browser - edge label size and position (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-edge-labels-browser.mjs
+
+      - name: Test in the browser - measurement scale ratios (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-measure-scale-ratio-browser.mjs
 
       - name: Test in the browser - favorite colors (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -361,6 +400,10 @@ jobs:
       - name: Test in the browser - meten omtrek kop (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-meten-omtrek-kop-browser.mjs
+
+      - name: Test in the browser - viewport rulers and crosshairs (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-viewport-guides-browser.mjs
 
       - name: Test in the browser - page copy (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -383,6 +426,10 @@ jobs:
         run: node scripts/test-bidi-currency-browser.mjs
       - name: Test crop margins coordinates (Linux)
         run: node scripts/test-crop-margins-browser.mjs
+      - name: Crop to selection geometry and interaction
+        if: runner.os == 'Linux'
+        working-directory: open-pdf-studio
+        run: node scripts/test-crop-selection-browser.mjs
 
       - name: Test deleted comment popup lifecycle (Linux)
         if: matrix.platform == 'ubuntu-22.04'

@@ -11,6 +11,7 @@ on:
     paths:
       - 'open-pdf-printer/**'
       - 'open-pdf-studio/src-tauri/nsis/**'
+      - 'open-pdf-studio/scripts/printer-installer-ci.ps1'
       - '.github/workflows/printer-installer.yml'
 
 permissions:

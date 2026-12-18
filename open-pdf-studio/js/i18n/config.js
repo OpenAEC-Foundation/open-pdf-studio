@@ -1,17 +1,18 @@
 import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { leesOpslag } from '../core/opslag.js';
-import { initialLanguage } from './initial-language.js';
+import { initialLanguage, supportedLanguage } from './initial-language.js';
 
 // Naam van de opgeslagen taalkeuze in de browseropslag (core/opslag.js).
 const TAAL_NAAM = 'i18nextLng';
 
-// Locale bundles are loaded on demand, one language at a time, instead of
-// statically importing all 37 languages (296 JSON files) into the entry
-// chunk. Only English (the fallback) and the active language are fetched at
-// startup; switching language fetches that language's 8 namespace files on
-// first use. This keeps the main bundle small and startup parse/init fast.
+// Locale bundles load on demand instead of putting every translation in the
+// entry chunk. Startup fetches English and the active language, plus its base
+// language for a regional variant. Later switches load only missing bundles.
 const localeModules = import.meta.glob('./locales/*/*.json');
+// Eén klein bestand per regionale variant, gegroepeerd per namespace.
+// De overige sleutels blijven in de basistaal; geen gekopieerde vertalingen.
+const regionalModules = import.meta.glob('./regional/*.json');
 
 const ns = ['common', 'ribbon', 'preferences', 'dialogs', 'appMenu', 'properties', 'context', 'statusbar'];
 
@@ -49,6 +50,7 @@ export const LANGUAGES = [
   { code: 'sr', name: 'Српски', englishName: 'Serbian' },
   { code: 'sk', name: 'Slovenčina', englishName: 'Slovak' },
   { code: 'es', name: 'Español', englishName: 'Spanish' },
+  { code: 'es-MX', name: 'Español (México)', englishName: 'Spanish (Mexico)' },
   { code: 'sw', name: 'Kiswahili', englishName: 'Swahili' },
   { code: 'sv', name: 'Svenska', englishName: 'Swedish' },
   { code: 'ta', name: 'தமிழ்', englishName: 'Tamil' },
@@ -72,6 +74,11 @@ function isKnownLanguage(lng) {
 // Fetch all 8 namespace bundles for one language. Missing files are skipped
 // (same effect as the language simply not providing that namespace).
 async function fetchLocale(lng) {
+  const regional = regionalModules[`./regional/${lng}.json`];
+  if (regional) {
+    const mod = await regional();
+    return mod.default || mod;
+  }
   const bundles = {};
   await Promise.all(ns.map(async (n) => {
     const importer = localeModules[`./locales/${lng}/${n}.json`];
@@ -84,15 +91,24 @@ async function fetchLocale(lng) {
 
 const loadedLanguages = new Set();
 
+function localeChain(lng) {
+  return [...new Set([lng.split('-')[0], lng])];
+}
+
 // Load a language into i18next on demand. Idempotent; unknown codes no-op.
 export async function loadLocale(lng) {
-  const base = (lng || '').split('-')[0];
-  if (!base || loadedLanguages.has(base) || !isKnownLanguage(base)) return;
-  const bundles = await fetchLocale(base);
-  Object.entries(bundles).forEach(([n, data]) => {
-    i18next.addResourceBundle(base, n, data, true, true);
-  });
-  loadedLanguages.add(base);
+  const language = supportedLanguage(lng, supportedLngs);
+  if (!language) return;
+  // Laad de basistaal vóór de regio: es-MX → es → en moet ook na wisselen
+  // werken, niet alleen bij de eerste start.
+  for (const code of localeChain(language)) {
+    if (loadedLanguages.has(code) || !isKnownLanguage(code)) continue;
+    const bundles = await fetchLocale(code);
+    Object.entries(bundles).forEach(([n, data]) => {
+      i18next.addResourceBundle(code, n, data, true, true);
+    });
+    loadedLanguages.add(code);
+  }
 }
 
 const supportedLngs = LANGUAGES.filter(l => l.code !== 'auto').map(l => l.code);
@@ -111,9 +127,10 @@ const initialResources = { en: await fetchLocale('en') };
 loadedLanguages.add('en');
 
 const initialLng = detectInitialLanguage();
-if (initialLng !== 'en' && isKnownLanguage(initialLng)) {
-  initialResources[initialLng] = await fetchLocale(initialLng);
-  loadedLanguages.add(initialLng);
+for (const lng of localeChain(initialLng)) {
+  if (loadedLanguages.has(lng) || !isKnownLanguage(lng)) continue;
+  initialResources[lng] = await fetchLocale(lng);
+  loadedLanguages.add(lng);
 }
 
 // De detector leest de opgeslagen taal via core/opslag.js (met voorvoegsel,
@@ -131,7 +148,7 @@ i18next
     resources: initialResources,
     lng: initialLng,
     supportedLngs,
-    load: 'languageOnly',
+    load: 'all',
     ns,
     defaultNS: 'common',
     fallbackLng: 'en',

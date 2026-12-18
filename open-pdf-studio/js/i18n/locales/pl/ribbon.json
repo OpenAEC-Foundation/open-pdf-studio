@@ -250,7 +250,9 @@
     "tagsPanel": "Znaczniki",
     "tagsPanelTitle": "Pokaż znaczniki struktury dokumentu",
     "accessibilityCheck": "Sprawdź",
-    "accessibilityCheckTitle": "Szukaj brakującego tekstu alternatywnego i treści bez znaczników"
+    "accessibilityCheckTitle": "Szukaj brakującego tekstu alternatywnego i treści bez znaczników",
+    "rulers": "Linijki",
+    "crosshairs": "Krzyż celowniczy"
   },
   "elementVisibility": {
     "buttonTitle": "Widoczność elementów — pokaż/ukryj i przyciemnij typy adnotacji",
@@ -487,7 +489,8 @@
     "editPagesTitle": "Edytuj strony wizualnie: zmieniaj kolejność, obracaj, wstawiaj, usuwaj, wyodrębniaj i dziel",
     "protect": "Chroń",
     "security": "Zabezpieczenia",
-    "securityTitle": "Ustaw lub usuń hasła i uprawnienia"
+    "securityTitle": "Ustaw lub usuń hasła i uprawnienia",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Ustawienia",

@@ -1,3 +1,4 @@
+import { leesMeetSchaal } from '../../annotations/measure-scale-input.js';
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
 import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
@@ -77,6 +78,7 @@ import { inktPaneelWaarden, inktPropWaarde } from '../../annotations/pressure-in
 import { setStatusWithHistory, statusHistory } from '../../review/status-history.js';
 import { annotatieOnderwerp, onderwerpVeld } from '../../annotations/onderwerp.js';
 import { isLabelVeld, zetLabelVooraf, labelVooraf } from '../../annotations/label-vooraf.js';
+import { zijdeTekstGrootte } from '../../annotations/vlak-zijden.js';
 
 // Types whose single 'color' control IS their stroke colour and which render
 // via `strokeColor || color`. For these, the 'color' control must mirror onto
@@ -206,6 +208,7 @@ const [annotProps, setAnnotProps] = createStore({
   dimShowUnit: true,
   measureShowLabel: true,
   measureShowEdgeLengths: false,
+  measureEdgeFontSize: 11,
   measureShowPerimeter: false,
   measurePerimeterText: '',
   measureAreaUnit: '',
@@ -603,6 +606,8 @@ export function storeShowProperties(annotation) {
     measureShowLabel: annotation.measureShowLabel !== false,
     // Zijdematen van een meetvlak: standaard uit (#536).
     measureShowEdgeLengths: annotation.measureShowEdgeLengths === true,
+    // Tekstgrootte van de zijdematen (#1529); zonder waarde 11 pt.
+    measureEdgeFontSize: zijdeTekstGrootte(annotation),
     measureShowPerimeter: annotation.measureShowPerimeter === true,
     measurePerimeterText: vlakOmtrekTekst(annotation) || '',
     // Weergave-eenheid van de oppervlakte (#1129); leeg volgt de schaal.
@@ -851,6 +856,7 @@ export function storeShowMultiSelection(selected) {
 
   setAnnotProps({
     type: sharedType,
+    measureShowLabel: sharedValue(selected, a => a.measureShowLabel !== false, 'mixed'),
     typeDisplay: sharedType
       ? `${getTypeDisplayName(sharedType)} (${selected.length})`
       : i18next.t('multiSelect', { count: selected.length, ns: 'properties' }),
@@ -940,7 +946,7 @@ export function storeShowMultiSelection(selected) {
     lineEndings: allSameType && selected.every(a => zetLijnkoppen(a)),
     ink: allSameType && sharedType === 'draw',
     dimensions: false,
-    measurement: false,
+    measurement: allMatch(t => ['measureDistance', 'measurePerimeter', 'measureArea'].includes(t)),
     textFormat: allMatch(t => textboxTypes.has(t)),
     paragraph: allMatch(t => textboxTypes.has(t)),
     content: false,
@@ -1406,7 +1412,7 @@ function applyPropToAnnotation(ann, key, value) {
       else ann.rotation = graden;
       break;
     }
-    case 'measureScale': ann.measureScale = leesGetalBegin(value) || 0; recomputeMeasureText(ann); break;
+    case 'measureScale': ann.measureScale = leesMeetSchaal(value, ann.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), ann.page)); recomputeMeasureText(ann); break;
     case 'measureUnit': zetMeetEenheid(ann, value); break;
     case 'measureAreaUnit': zetVlakEenheid(ann, value); break;
     case 'measurePrecision': ann.measurePrecision = leesGeheelGetal(value); if (ann.type === 'measureDistance') { ann.measureFraction = 0; delete ann.measureInchOnly; setAnnotProps('measureFraction', 0); } recomputeMeasureText(ann); break;
@@ -1717,6 +1723,8 @@ function applyAnnotProp(key, value) {
     // Block all edits except lock toggle when any annotation is locked
     if (annotProps.locked !== false && key !== 'locked') return;
 
+    if (key === 'measureScale' && selected.some(ann => leesMeetSchaal(value, ann.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), ann.page)) == null)) return;
+
     const originals = selected.map(annotation => cloneAnnotation(annotation));
     for (const ann of selected) {
       // A locked dynamic stamp (#629) stays locked.
@@ -1739,6 +1747,7 @@ function applyAnnotProp(key, value) {
   }
 
   if (!currentAnnotation) return;
+  if (key === 'measureScale' && leesMeetSchaal(value, currentAnnotation.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), currentAnnotation.page)) == null) return;
   if (key === 'borderStyle' && !canApplyLineStyle(currentAnnotation.type, value)) return;
 
   if (currentAnnotation.id === '__tool-defaults__'
@@ -2002,7 +2011,8 @@ function applyAnnotProp(key, value) {
       value = inktPaneelWaarden(currentAnnotation)[key];
       break;
     case 'measureScale':
-      currentAnnotation.measureScale = leesGetalBegin(value) || 0;
+      currentAnnotation.measureScale = leesMeetSchaal(value, currentAnnotation.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), currentAnnotation.page));
+      value = currentAnnotation.measureScale;
       recomputeMeasureText(currentAnnotation);
       // Zonder eigen schaal volgt de meting de eenheid van het document.
       if (['measureArea', 'measurePerimeter'].includes(currentAnnotation.type)) {

@@ -17,6 +17,7 @@ import { spreidMaatgrepen, kiesGreep, MIN_GREEPKADER_PX } from './greep-keuze.js
 import { RECHTHOEK_VORMEN } from './minimummaat.js';
 import { isBewerkbareVeelhoek, veelhoekPunten } from './veelhoek-punten.js';
 import { padOngedraaid } from './curve-shape.js';
+import { vlakZijden, zijdeLabelMidden, ZIJDE_GREEP_VOORVOEGSEL } from './vlak-zijden.js';
 
 // Stuurpunten van de krommen van een polylijn of veelhoek (#1169): een greep
 // per krom uiteinde, in de ongedraaide ruimte van de vorm (de draaiing van
@@ -373,7 +374,7 @@ export function getAnnotationHandles(annotation, scale = 1) {
       }
       // Text drag handle at the label anchor (dimension-line midpoint +
       // optional textOffset) — lets the measurement text be placed off-line.
-      if (annotation.measureText) {
+      if (annotation.measureShowLabel !== false && annotation.measureText) {
         const mdlx = (annotation.startX + annotation.endX) / 2 + (annotation.textOffsetX || 0);
         const mdly = (annotation.startY + annotation.endY) / 2 + (annotation.textOffsetY || 0);
         handles.push({ type: HANDLE_TYPES.LABEL_MOVE, x: mdlx - hs/2, y: mdly - hs/2 });
@@ -579,6 +580,15 @@ export function getAnnotationHandles(annotation, scale = 1) {
           ly /= annotation.points.length;
         }
         handles.push({ type: HANDLE_TYPES.LABEL_MOVE, x: lx - hs/2, y: ly - hs/2 });
+      }
+      // Sleepgrepen van de zijdematen (#1529): een per rechte zijde, op de
+      // plek van haar tekst. findHandleAt geeft elke andere greep voorrang.
+      if (annotation.type === 'measureArea' && annotation.measureShowEdgeLengths === true
+          && annotation.points && annotation.points.length >= 3) {
+        for (const zijde of vlakZijden(annotation.points)) {
+          const m = zijdeLabelMidden(zijde, annotation);
+          handles.push({ type: `${ZIJDE_GREEP_VOORVOEGSEL}${zijde.index}`, x: m.x - hs/2, y: m.y - hs/2, isEdgeLabel: true });
+        }
       }
       break;
 
@@ -830,7 +840,10 @@ export function findHandleAt(x, y, annotation, scale = 1) {
   // Dichtstbijzijnde greepmidden wint; bij gelijke afstand de verplaatsgreep
   // (verplaatsen vervormt niets). De regel staat in greep-keuze.js en is daar
   // getest.
-  const bestHandle = kiesGreep(handles, x, y, hs, hitPad);
+  // De sleepgrepen van de zijdematen (#1529) gaan na alle andere: een hoekpunt
+  // of een andere greep onder de cursor wint altijd van een maat ernaast.
+  const bestHandle = kiesGreep(handles.filter(h => !h.isEdgeLabel), x, y, hs, hitPad)
+    || kiesGreep(handles.filter(h => h.isEdgeLabel), x, y, hs, hitPad);
 
   if (!bestHandle) return null;
   return _greepNaam(bestHandle);
@@ -953,6 +966,8 @@ export function getCursorForHandle(handleType, rotation, annotation) {
   if (typeof handleType === 'string' && handleType.startsWith(HANDLE_TYPES.POLYLINE_NODE + '_')) {
     return 'crosshair';
   }
+  // Een zijdemaat van een meetvlak verslepen (#1529).
+  if (typeof handleType === 'string' && handleType.startsWith(ZIJDE_GREEP_VOORVOEGSEL)) return 'move';
   // Stuurpunt van een kromme of het buigen van een segment (#1169).
   if (typeof handleType === 'string'
       && (handleType.startsWith(HANDLE_TYPES.CURVE_HANDLE + '_') || handleType.startsWith(HANDLE_TYPES.CURVE_BEND + '_'))) {

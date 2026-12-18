@@ -191,7 +191,11 @@ test('de installer zet de miniaturen nooit aan en ruimt ze op bij verwijderen', 
   const pre = hooks.slice(hooks.indexOf('!macro NSIS_HOOK_PREUNINSTALL'));
   const deel = pre.slice(pre.indexOf('File Explorer thumbnails (#605)'));
   assert.match(deel, /"\/KEEPPRINTER"[\s\S]*\$UpdateMode = 1[\s\S]*\$\{Else\}\s*!insertmacro OPDS_THUMB_UNREGISTER/);
-  assert.match(hooks, /!macro NSIS_HOOK_PREINSTALL\s*!insertmacro OPDS_THUMB_MOVE_ASIDE/);
+  // PDFium wordt nu ook voorbereid (#1516); de handler hoeft niet meer de
+  // eerste instructie te zijn, maar moet binnen dezelfde preinstall-hook staan.
+  const preinstall = hooks.match(/!macro NSIS_HOOK_PREINSTALL\b([\s\S]*?)!macroend/)[1];
+  assert.match(preinstall, /!insertmacro OPDS_THUMB_MOVE_ASIDE\b/);
+  assert.doesNotMatch(preinstall, /OPDS_THUMB_UNREGISTER|WriteReg|DeleteReg/);
 });
 
 test('bouwen: werkruimte, build.rs, npm-voorscripts, release en gitignore', () => {

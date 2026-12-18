@@ -250,7 +250,9 @@
     "tagsPanel": "Tags",
     "tagsPanelTitle": "Vis dokumentets strukturtags",
     "accessibilityCheck": "Kontrollér",
-    "accessibilityCheckTitle": "Søg efter manglende alternativ tekst og indhold uden tags"
+    "accessibilityCheckTitle": "Søg efter manglende alternativ tekst og indhold uden tags",
+    "rulers": "Linealer",
+    "crosshairs": "Trådkors"
   },
   "elementVisibility": {
     "buttonTitle": "Elementsynlighed — vis/skjul og dæmp annotationstyper",
@@ -487,7 +489,8 @@
     "editPagesTitle": "Rediger sider visuelt: omarranger, roter, indsæt, slet, udtræk og opdel",
     "protect": "Beskyt",
     "security": "Sikkerhed",
-    "securityTitle": "Angiv eller fjern adgangskoder og rettigheder"
+    "securityTitle": "Angiv eller fjern adgangskoder og rettigheder",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Indstillinger",

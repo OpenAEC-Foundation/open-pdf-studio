@@ -2798,5 +2798,14 @@
     "invalidRange": "Geef pagina's tussen 1 en {{n}}, bijvoorbeeld 1-3, 5.",
     "noDocument": "Het document is veranderd. Open het venster opnieuw.",
     "limits": "Vereist doorzoekbare tekst: draai eerst OCR voor scans. Termen tellen als hele woorden, hoofdletters maken niet uit. Links gaan naar pagina's van dit document; gebruik Verwijzingen tussen bladen voor links tussen meerdere PDF's."
+  },
+  "cropSelection": {
+    "title": "Bijsnijden tot selectie",
+    "hint": "Sleep een rechthoek, pas de grepen aan en druk op Enter of dubbelklik. Esc annuleert.",
+    "info": "Pas hetzelfde PDF-vak toe op de gekozen pagina’s, begrensd door hun bestaande uitsnede. Inhoud buiten de uitsnede wordt verborgen, niet verwijderd.",
+    "applying": "Uitsnede toepassen…",
+    "stale": "Het document of de pagina is veranderd. Selecteer de uitsnede opnieuw.",
+    "invalidRange": "Voer een geldig paginabereik in.",
+    "failed": "De uitsnede kon niet worden toegepast. Selecteer het gebied opnieuw."
   }
 }

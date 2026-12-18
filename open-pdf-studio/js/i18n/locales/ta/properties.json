@@ -481,6 +481,8 @@
     "showUnit": "அலகைக் காட்டு",
     "showLabel": "லேபிளைக் காட்டு",
     "showEdgeLengths": "பக்க நீளங்களைக் காட்டு",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "பரிமாணக் கோட்டு மிகைநீட்சி (mm)",

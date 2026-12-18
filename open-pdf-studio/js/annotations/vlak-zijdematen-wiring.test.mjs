@@ -28,7 +28,7 @@ test('het scherm tekent de zijdematen alleen als ze voor het vlak aanstaan', () 
   assert.match(r, /import \{[^}]*drawVlakZijdematen[^}]*\} from '\.\/rendering\/measurements\.js'/);
   assert.match(r, /import \{[^}]*vlakZijdeTeksten[^}]*\} from '\.\/measurement\.js'/);
   const blok = caseBlok(r, 'measureArea', '    ');
-  assert.match(blok, /if \(annotation\.measureShowEdgeLengths === true\) \{\n\s+drawVlakZijdematen\(ctx, vlakZijdeTeksten\(annotation\), strokeColor\);/);
+  assert.match(blok, /if \(annotation\.measureShowEdgeLengths === true\) \{\n\s+drawVlakZijdematen\(ctx, vlakZijdeTeksten\(annotation\), strokeColor,\n\s+zijdeTekstGrootte\(annotation\), zijdeOffsets\(annotation\)\);/);
 });
 
 test('het eigenschappenpaneel heeft een vinkje voor de zijdematen van een meetvlak', () => {

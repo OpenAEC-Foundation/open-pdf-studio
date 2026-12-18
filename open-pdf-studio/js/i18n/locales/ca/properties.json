@@ -487,6 +487,8 @@
     "showUnit": "Mostra la unitat",
     "showLabel": "Mostra l'etiqueta",
     "showEdgeLengths": "Mostra les longituds dels costats",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Prolongació de la línia de cota (mm)",

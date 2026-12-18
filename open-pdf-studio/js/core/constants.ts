@@ -296,7 +296,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   redactionOverlayColor: '#000000',
 
   // Measurement global
-  measureRounding: 'none', // 'none', '1', '5', '10'
+  measureRounding: 'none', // legacy numeric steps are mm; imperial steps include 'in'
   measureCtrlSnap: 10,
   // Getalnotatie van maten (#629): 'auto' volgt de taal (nl: komma),
   // 'comma' / 'point' overschrijven het decimaalteken.
@@ -318,6 +318,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   unitsDefaultMetric: true,
 
   // Measure Distance defaults
+  measureDistShowLabel: true,
   measureDistStrokeColor: '#FF0000',
   measureDistLineWidth: 2,
   measureDistBorderStyle: 'solid',
@@ -326,11 +327,13 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureDistStartHead: 'openCircle',
   measureDistEndHead: 'openCircle',
   measureDistHeadSize: 12,
+  measureDistDimSystem: true, // untouched defaults follow the unit system
   measureDistDimScale: 1,
   measureDistDimUnit: 'mm',
   measureDistDimPrecision: 0,
 
   // Measure Area defaults
+  measureAreaShowLabel: true,
   measureAreaStrokeColor: '#0000FF',
   measureAreaFillColor: '#0000FF',
   measureAreaFillNone: true,
@@ -338,11 +341,14 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaBorderStyle: 'solid',
   measureAreaOpacity: 100,
   measureAreaBlendMode: 'normal',
+  measureAreaDimSystem: true, // untouched defaults follow the unit system
   measureAreaDimScale: 1,
   measureAreaDimUnit: 'mm',
   measureAreaDimPrecision: 2,
   // Lengte van elke rechte zijde tonen (#536); standaard uit.
   measureAreaShowEdgeLengths: false,
+  // Tekstgrootte (pt) van de zijdematen van nieuwe meetvlakken (#1529).
+  measureAreaEdgeFontSize: 11,
   // Omtrek achter de oppervlakte in het label van nieuwe meetvlakken (#1464); standaard aan.
   measureAreaShowPerimeter: true,
   // Meetvlak als rechthoek in twee klikken (#1374); standaard uit (veelhoek).
@@ -365,6 +371,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   filledAreaHatchAngle: 0,
 
   // Measure Perimeter defaults
+  measurePerimShowLabel: true,
   measurePerimStrokeColor: '#0000FF',
   measurePerimLineWidth: 2,
   measurePerimBorderStyle: 'solid',
@@ -373,12 +380,14 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measurePerimStartHead: 'none',
   measurePerimEndHead: 'none',
   measurePerimHeadSize: 12,
+  measurePerimDimSystem: true, // untouched defaults follow the unit system
   measurePerimDimScale: 1,
   measurePerimDimUnit: 'mm',
   measurePerimDimPrecision: 2,
 
   // Behavior
   autoSelectAfterCreate: true,
+  dynamicMarkupScaling: true,
   confirmBeforeDelete: true,
   // Hoekgrepen behouden de verhouding (#1323): Shift vrij, Ctrl vanuit het midden.
   cornerHandlesKeepRatio: false,
@@ -445,6 +454,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // only after the user opts in.
   readAloudAllowOnline: false,
   showScrollbars: false,
+  showRulers: false,
+  showCrosshairs: false,
   // Background color around and between the pages in the document view
   // (#859): '' = the default (light grey #e0e0e0, the theme around continuous
   // pages), or '#rrggbb'. Display only: never the page, print or export.
