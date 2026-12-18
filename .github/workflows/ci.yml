@@ -354,6 +354,7 @@ jobs:
         run: node scripts/test-measurement-label-visibility-browser.mjs
 
       - name: Test in the browser - Tool Set collections (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-tool-set-collections-browser.mjs
 
       - name: Test in the browser - Spanish Mexico (Linux)
