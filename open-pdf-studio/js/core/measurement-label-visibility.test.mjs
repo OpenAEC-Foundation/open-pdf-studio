@@ -8,6 +8,13 @@ register('./app-test-hooks.mjs', import.meta.url);
 register(`data:text/javascript,${encodeURIComponent(`
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+// Exercise the asynchronous Properties import even when the module is cached.
+export async function resolve(specifier, context, nextResolve) {
+  if (specifier.endsWith('/core/preferences.js') && context.parentURL?.endsWith('/propertiesStore.js')) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  return nextResolve(specifier, context);
+}
 export async function load(url, context, nextLoad) {
   if (url.startsWith('file:') && url.endsWith('/js/core/preferences.js')) {
     return { format: 'module', shortCircuit: true, source: readFileSync(fileURLToPath(url), 'utf8') };
@@ -107,9 +114,12 @@ test('area perimeter tool default follows preferences and persists each panel ch
   for (const choice of [false, true, false]) {
     await showToolDefaults('measureArea');
     updateAnnotProp('measureShowPerimeter', choice);
-    // Tool-default persistence uses the existing lazy preferences import.
-    for (let i = 0; i < 50 && state.preferences.measureAreaShowPerimeter !== choice; i++) {
-      await new Promise(resolve => setImmediate(resolve));
+    // The lazy import runs on the loader thread: counting event-loop turns
+    // can finish before that thread responds on a busy runner. Bound elapsed
+    // time instead, and retain the value assertion if persistence never occurs.
+    const deadline = Date.now() + 5000;
+    while (state.preferences.measureAreaShowPerimeter !== choice && Date.now() < deadline) {
+      await new Promise(resolve => setTimeout(resolve, 10));
     }
     assert.equal(state.preferences.measureAreaShowPerimeter, choice, 'panel writes the creation preference');
     const created = createMeasureAreaAnnotation(points);
