@@ -5,6 +5,7 @@ import CollapsibleSection from './CollapsibleSection.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { BREUK_PRECISIES, isImperialeLengte } from '../../../core/voet-inch.js';
 import { maatEenheid } from '../../../core/maat-opmaak.js';
+import { leesGetal } from '../../../core/getal-invoer.js';
 import { OPPERVLAKTE_KEUZES } from '../../../annotations/oppervlakte-eenheid.js';
 import { state, getActiveDocument } from '../../../core/state.js';
 import { openDialog } from '../../stores/dialogStore.js';
@@ -135,7 +136,7 @@ export default function MeasurementSection() {
               value={annotProps.measureEdgeFontSize}
               disabled={isLocked() || annotProps.measureShowEdgeLengths !== true}
               onChange={(e) => {
-                const n = parseFloat(String(e.target.value).replace(',', '.'));
+                const n = leesGetal(e.target.value);
                 if (Number.isFinite(n) && n > 0) updateAnnotProp('measureEdgeFontSize', Math.min(ZIJDE_TEKST_MAX, Math.max(ZIJDE_TEKST_MIN, n)));
                 else e.target.value = annotProps.measureEdgeFontSize;
               }}
