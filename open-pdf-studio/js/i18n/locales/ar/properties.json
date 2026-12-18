@@ -481,6 +481,8 @@
     "showUnit": "إظهار الوحدة",
     "showLabel": "إظهار التسمية",
     "showEdgeLengths": "إظهار أطوال الأضلاع",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "تجاوز خط البعد (mm)",

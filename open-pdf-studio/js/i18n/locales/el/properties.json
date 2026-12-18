@@ -481,6 +481,8 @@
     "showUnit": "Εμφάνιση μονάδας",
     "showLabel": "Εμφάνιση ετικέτας",
     "showEdgeLengths": "Εμφάνιση μηκών πλευρών",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Προεξοχή γραμμής διάστασης (mm)",

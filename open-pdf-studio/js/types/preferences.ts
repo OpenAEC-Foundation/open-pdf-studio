@@ -257,6 +257,7 @@ export interface Preferences {
   measureAreaDimUnit: string;
   measureAreaDimPrecision: number;
   measureAreaShowEdgeLengths: boolean;
+  measureAreaEdgeFontSize: number;
   measureAreaShowPerimeter: boolean;
   measureAreaRectangle: boolean;
   measureAreaDisplayUnit: string;

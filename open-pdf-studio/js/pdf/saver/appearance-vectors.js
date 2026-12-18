@@ -408,14 +408,16 @@ export function buildFilledAreaAP({ points, holes, X, Y, fillColorHex, strokeCol
 // (vlak-zijden.js). `zijdeTeksten` is een lijst { index, tekst }; `draaiing`
 // de paginarotatie (radialen), want de punten staan hier in het ongedraaide
 // paginaframe.
-function zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb, X, Y }) {
+// `fontSize` en `offsets` (#1529): de eigen tekstgrootte en de verschoven maten
+// van het vlak ({ zijde-index: { x, y } } in dezelfde ruimte als de punten).
+function zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb, X, Y, fontSize, offsets }) {
   const tekstVan = new Map(zijdeTeksten.map((z) => [z.index, z.tekst]));
-  const fs = ZIJDE_TEKST_GROOTTE;
+  const fs = fontSize > 0 ? fontSize : ZIJDE_TEKST_GROOTTE;
   let s = '';
   for (const zijde of vlakZijden(points)) {
     const tekst = tekstVan.get(zijde.index);
     if (!tekst) continue;
-    const l = zijdeLabel(zijde, { fontSize: fs, draaiing });
+    const l = zijdeLabel(zijde, { fontSize: fs, draaiing, offset: offsets?.[zijde.index] });
     const half = zijdeTekstBreedte(toWinAnsiText(tekst, { newlines: 'space' }), fs) / 2;
     const bx = l.x - l.richting.x * half;
     const by = l.y - l.richting.y * half;
@@ -436,7 +438,8 @@ function zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb, X, Y }) {
 // caller (attachVectorAP) add the /GSf ExtGState to the resources.
 export function buildMeasureAreaAP({ points, holes, X, Y, fillColorHex, strokeColorHex,
   lineWidth, borderStyle, hatchPattern, hatchColorHex, hatchScale, hatchAngle,
-  text, labelX, labelY, fillAlpha, heeftRand = true, zijdeTeksten, draaiing = 0 }) {
+  text, labelX, labelY, fillAlpha, heeftRand = true, zijdeTeksten, draaiing = 0,
+  zijdeFontSize, zijdeOffsets }) {
   if (!points || points.length < 3) return null;
   const stroke = hexToRgb(strokeColorHex || '#ff0000');
   const alpha = (typeof fillAlpha === 'number' && fillAlpha >= 0 && fillAlpha < 1) ? fillAlpha : undefined;
@@ -463,7 +466,8 @@ export function buildMeasureAreaAP({ points, holes, X, Y, fillColorHex, strokeCo
   s += labelOps({ text, x: labelX != null ? labelX : cx, y: labelY != null ? labelY : cy,
     fontSize: 11, colorRgb: stroke, X, Y });
   if (Array.isArray(zijdeTeksten) && zijdeTeksten.length > 0) {
-    s += zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb: stroke, X, Y });
+    s += zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb: stroke, X, Y,
+      fontSize: zijdeFontSize, offsets: zijdeOffsets });
   }
   return filledWithAlpha
     ? { content: s, needsFont: true, fillAlpha: alpha }

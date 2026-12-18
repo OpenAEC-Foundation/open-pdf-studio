@@ -122,7 +122,7 @@ const SAVED_KEYS = new Set([
   'icon', 'inkPressure', 'inkMinWidth', 'inkSmoothing',
   // measurement
   'measureUnit', 'measurePrecision', 'measureDepth', 'measureName', 'measureShowLabel',
-  'measureShowEdgeLengths', 'measureShowPerimeter', 'measureAreaUnit', 'dimType', 'dimExtension', 'dimShowUnit',
+  'measureShowEdgeLengths', 'measureEdgeFontSize', 'measureShowPerimeter', 'measureAreaUnit', 'dimType', 'dimExtension', 'dimShowUnit',
   'dimExtOvershootMm', 'dimExtGapMm', 'dimLineOvershootMm', 'dimOvershootEnds',
   // description and classification
   'subject', 'ifcCategory',
@@ -253,6 +253,7 @@ export function prefKeyToAnnKeys(type) {
   }
   add(m.showLabel, ['measureShowLabel']);
   add(m.edgeLengths, ['measureShowEdgeLengths']);
+  add(m.edgeFontSize, ['measureEdgeFontSize']);
   add(m.areaUnit, ['measureAreaUnit']);
   return map;
 }

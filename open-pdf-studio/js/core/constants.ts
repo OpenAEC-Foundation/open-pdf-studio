@@ -347,6 +347,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaDimPrecision: 2,
   // Lengte van elke rechte zijde tonen (#536); standaard uit.
   measureAreaShowEdgeLengths: false,
+  // Tekstgrootte (pt) van de zijdematen van nieuwe meetvlakken (#1529).
+  measureAreaEdgeFontSize: 11,
   // Omtrek achter de oppervlakte in het label van nieuwe meetvlakken (#1464); standaard aan.
   measureAreaShowPerimeter: true,
   // Meetvlak als rechthoek in twee klikken (#1374); standaard uit (veelhoek).
