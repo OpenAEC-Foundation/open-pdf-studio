@@ -1,3 +1,4 @@
+import { leesMeetSchaal } from '../../annotations/measure-scale-input.js';
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
 import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
@@ -1406,7 +1407,7 @@ function applyPropToAnnotation(ann, key, value) {
       else ann.rotation = graden;
       break;
     }
-    case 'measureScale': ann.measureScale = leesGetalBegin(value) || 0; recomputeMeasureText(ann); break;
+    case 'measureScale': ann.measureScale = leesMeetSchaal(value, ann.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), ann.page)); recomputeMeasureText(ann); break;
     case 'measureUnit': zetMeetEenheid(ann, value); break;
     case 'measureAreaUnit': zetVlakEenheid(ann, value); break;
     case 'measurePrecision': ann.measurePrecision = leesGeheelGetal(value); if (ann.type === 'measureDistance') { ann.measureFraction = 0; delete ann.measureInchOnly; setAnnotProps('measureFraction', 0); } recomputeMeasureText(ann); break;
@@ -1717,6 +1718,8 @@ function applyAnnotProp(key, value) {
     // Block all edits except lock toggle when any annotation is locked
     if (annotProps.locked !== false && key !== 'locked') return;
 
+    if (key === 'measureScale' && selected.some(ann => leesMeetSchaal(value, ann.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), ann.page)) == null)) return;
+
     const originals = selected.map(annotation => cloneAnnotation(annotation));
     for (const ann of selected) {
       // A locked dynamic stamp (#629) stays locked.
@@ -1739,6 +1742,7 @@ function applyAnnotProp(key, value) {
   }
 
   if (!currentAnnotation) return;
+  if (key === 'measureScale' && leesMeetSchaal(value, currentAnnotation.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), currentAnnotation.page)) == null) return;
   if (key === 'borderStyle' && !canApplyLineStyle(currentAnnotation.type, value)) return;
 
   if (currentAnnotation.id === '__tool-defaults__'
@@ -2002,7 +2006,8 @@ function applyAnnotProp(key, value) {
       value = inktPaneelWaarden(currentAnnotation)[key];
       break;
     case 'measureScale':
-      currentAnnotation.measureScale = leesGetalBegin(value) || 0;
+      currentAnnotation.measureScale = leesMeetSchaal(value, currentAnnotation.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), currentAnnotation.page));
+      value = currentAnnotation.measureScale;
       recomputeMeasureText(currentAnnotation);
       // Zonder eigen schaal volgt de meting de eenheid van het document.
       if (['measureArea', 'measurePerimeter'].includes(currentAnnotation.type)) {

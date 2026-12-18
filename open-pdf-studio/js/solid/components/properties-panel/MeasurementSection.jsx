@@ -171,12 +171,15 @@ export default function MeasurementSection() {
 
         <div class="property-group">
           <label>{t('measurement.scale')}</label>
-          <input type="text" inputmode="decimal" data-getal step="0.001" min="0"
+          <input type="text" inputmode="text"
             value={annotProps.measureScale || ''}
-            placeholder={t('measurement.scaleAuto')}
+            placeholder={`${t('measurement.scaleAuto')} / 1:500`}
             title={t('measurement.scaleTooltip')}
             disabled={isLocked()}
-            onChange={(e) => updateAnnotProp('measureScale', e.target.value)}
+            onChange={(e) => {
+              updateAnnotProp('measureScale', e.target.value);
+              e.target.value = annotProps.measureScale || '';
+            }}
           />
         </div>
 
