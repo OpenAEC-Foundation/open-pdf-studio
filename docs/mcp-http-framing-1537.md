@@ -67,3 +67,17 @@ De macOS-job `collaboration-native` faalde op dezelfde head in de bestaande
 clipboard-overnametest (`clipboard frame unavailable`). Die job bevat de MCP
 HTTP-test niet. Deze afzonderlijke fout blijft zichtbaar; er worden geen tests
 overgeslagen of fouten genegeerd.
+
+Na de CRT-aanpassing linkte de Windows-testbinary wel, maar Windows stopte bij
+het laden met `0xc0000139` (`STATUS_ENTRYPOINT_NOT_FOUND`), nog vóór de testharness.
+De repository heeft al een `test.manifest` voor WinRT API-set-doorverwijzing en
+Common Controls v6; `build.rs` koppelt die alleen bij GNU-testbuilds. De MSVC
+CI-stap bouwt de library-tests nu eerst zonder uitvoeren, vindt de exacte
+executable via Cargo-JSON en voegt dat bestaande manifest met de Windows SDK
+tool toe. Daarna voert hij dezelfde HTTP-tests uit en geeft iedere foutcode
+door. Deze correctie moet nog op de Windows-runner worden bevestigd.
+
+De volledige native Linux-suite voor MCP HTTP slaagde met Rust 1.99.1:
+6 tests, inclusief de echte catalogus van 133646 bytes, voor HTTP/1.0 en HTTP/1.1.
+De nieuwe macOS collaboration-native-run slaagde eveneens. Dit bewijst nog
+niet dat de HTTP-fout van de Windows-gebruiker is opgelost.
