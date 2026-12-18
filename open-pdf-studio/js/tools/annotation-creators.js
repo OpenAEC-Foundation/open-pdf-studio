@@ -9,6 +9,7 @@ import { metLabelVooraf } from '../annotations/label-vooraf.js';
 import { snapAngle } from '../utils/helpers.js';
 import { calculateDistance, calculateArea, calculatePerimeter, formatMeasurement, snapDistanceTo10, vlakTekst } from '../annotations/measurement.js';
 import { oppervlakteEenheid } from '../annotations/oppervlakte-eenheid.js';
+import { zijdeTekstGrootte, ZIJDE_TEKST_GROOTTE } from '../annotations/vlak-zijden.js';
 import { getAnnotationType } from '../plugins/annotation-type-registry.js';
 import { applyDynamicScaling } from '../annotations/dynamic-scaling.js';
 import { getTemplate } from '../symbols/registry.js';
@@ -764,6 +765,10 @@ export function createMeasureAreaAnnotation(points, holes) {
   }
   // Zijdematen (#536): alleen als de gebruiker ze als standaard aanzette.
   if (mPrefs.measureAreaShowEdgeLengths === true) annProps.measureShowEdgeLengths = true;
+  // Tekstgrootte van de zijdematen (#1529): alleen als ze van 11 pt afwijkt.
+  if (zijdeTekstGrootte({ measureEdgeFontSize: mPrefs.measureAreaEdgeFontSize }) !== ZIJDE_TEKST_GROOTTE) {
+    annProps.measureEdgeFontSize = zijdeTekstGrootte({ measureEdgeFontSize: mPrefs.measureAreaEdgeFontSize });
+  }
   // Omtrek in het label (#1464): voor NIEUWE vlakken beslist de voorkeur (standaard aan);
   // bestaande vlakken en bestanden zonder de sleutel tonen de oppervlakte alleen.
   if (mPrefs.measureAreaShowPerimeter !== false) annProps.measureShowPerimeter = true;

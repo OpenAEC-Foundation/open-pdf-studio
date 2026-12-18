@@ -3,6 +3,7 @@ import { cloneAnnotation } from '../../annotations/factory.js';
 import { recordModify } from '../../core/undo-manager.js';
 import { getMeasureScale, maatlijnTekst, expandArcPoints, herberekenVlakMaat, vlakMeting, vlakZijdeTeksten, vlakTekst } from '../../annotations/measurement.js';
 import { drawVlakZijdematen } from '../../annotations/rendering/measurements.js';
+import { zijdeTekstGrootte } from '../../annotations/vlak-zijden.js';
 import { applyToolTransform } from '../tool-context.js';
 import { randkleurenUitVoorkeur } from '../../annotations/fill-utils.js';
 import { zetRechtopRond, weergaveVectorNaarPagina, paginaVectorNaarWeergave } from '../../pdf/weergave-ruimte.js';
@@ -999,7 +1000,8 @@ function _voorvertoningZijdematen(canvasCtx, punten, kleur) {
   if (state.preferences?.measureAreaShowEdgeLengths !== true) return;
   if (!punten || punten.length < 3) return;
   const page = getActiveDocument()?.currentPage || 1;
-  drawVlakZijdematen(canvasCtx, vlakZijdeTeksten({ points: punten, page }), kleur);
+  drawVlakZijdematen(canvasCtx, vlakZijdeTeksten({ points: punten, page }), kleur,
+    zijdeTekstGrootte({ measureEdgeFontSize: state.preferences.measureAreaEdgeFontSize }));
 }
 
 // Draw preview of outer polygon with completed holes while idle in holes phase

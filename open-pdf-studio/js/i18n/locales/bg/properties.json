@@ -481,6 +481,8 @@
     "showUnit": "Показване на единицата",
     "showLabel": "Показване на етикета",
     "showEdgeLengths": "Показване на дължините на страните",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Надвишаване на размерната линия (mm)",

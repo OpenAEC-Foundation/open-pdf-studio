@@ -373,6 +373,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-area-precision-browser.mjs
 
+      - name: Test in the browser - edge label size and position (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-edge-labels-browser.mjs
+
       - name: Test in the browser - measurement scale ratios (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-measure-scale-ratio-browser.mjs

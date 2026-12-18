@@ -46,6 +46,7 @@ import { maatlijnAnnotatie, kopVullingSleutels } from './saver/maatlijn-opslaan.
 import { meetvlakRect } from './saver/meetvlak-opslaan.js';
 import { writeDimensionMeasure } from './saver/dimension-measure.js';
 import { vlakZijdeTeksten } from '../annotations/measurement.js';
+import { zijdeTekstGrootte, zijdeOffsets } from '../annotations/vlak-zijden.js';
 import { vlakLabelTekst, toontOmtrek } from '../annotations/vlak-label.js';
 import { verzamelSchaalBronnen } from '../annotations/schaal-op-punt.js';
 import { attachVectorAP } from './saver/vector-ap.js';
@@ -205,6 +206,19 @@ function remapAnnotationForRotatedPage(annRaw, rot, cw, ch) {
   // Arrays of {x,y} points.
   for (const k of ['points', 'path', 'controlPoints', 'vertices']) {
     if (Array.isArray(ann[k])) ann[k] = ann[k].map(p => ({ ...p, ...m(p.x, p.y) }));
+  }
+  // Verschoven zijdematen van een meetvlak (#1529): een verschuiving is een
+  // vector, dus alleen het lineaire deel van de afbeelding (zonder verplaatsing).
+  if (ann.measureEdgeLabelOffsets && typeof ann.measureEdgeLabelOffsets === 'object') {
+    const nul = m(0, 0);
+    const verschoven = {};
+    for (const [i, v] of Object.entries(ann.measureEdgeLabelOffsets)) {
+      if (v && typeof v.x === 'number' && typeof v.y === 'number') {
+        const p = m(v.x, v.y);
+        verschoven[i] = { x: p.x - nul.x, y: p.y - nul.y };
+      }
+    }
+    ann.measureEdgeLabelOffsets = verschoven;
   }
   // Holes: array of point rings.
   if (Array.isArray(ann.holes)) {
@@ -3071,6 +3085,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               text: ann.measureShowLabel === false ? '' : maLabel,
               labelX: ann.labelX, labelY: ann.labelY,
               zijdeTeksten: maZijden, draaiing: maDraaiing,
+              zijdeFontSize: zijdeTekstGrootte(ann), zijdeOffsets: zijdeOffsets(ann),
               // Eigen vul-alfa (bv. een extern meetvlak op 30%) ook in de
               // appearance, anders tonen andere lezers het vlak na opslaan dekkend.
               fillAlpha: fillOpacity,

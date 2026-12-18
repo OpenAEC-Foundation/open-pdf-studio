@@ -481,6 +481,8 @@
     "showUnit": "Прикажи јединицу",
     "showLabel": "Прикажи натпис",
     "showEdgeLengths": "Прикажи дужине страница",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Препуст котне линије (mm)",

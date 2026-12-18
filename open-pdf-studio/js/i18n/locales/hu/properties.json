@@ -481,6 +481,8 @@
     "showUnit": "Mértékegység megjelenítése",
     "showLabel": "Címke megjelenítése",
     "showEdgeLengths": "Oldalhosszak megjelenítése",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Méretvonal túlnyúlása (mm)",

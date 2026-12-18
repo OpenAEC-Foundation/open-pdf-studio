@@ -142,9 +142,15 @@ export function vlakZijden(points) {
  * `draaiing` (radialen) is de paginarotatie wanneer de punten in het
  * ongedraaide paginaframe staan (de saver): de tekst leest dan rechtop op de
  * gedraaide pagina, net als op het scherm.
+ *
+ * `offset` ({ x, y }, paginaeenheden in dezelfde ruimte als de punten) is de
+ * verschuiving die de gebruiker aan dit label gaf, ten opzichte van de
+ * standaardplaats; zonder offset staat het label zoals altijd.
  */
-export function zijdeLabel(zijde, { fontSize = ZIJDE_TEKST_GROOTTE, marge, draaiing = 0 } = {}) {
+export function zijdeLabel(zijde, { fontSize = ZIJDE_TEKST_GROOTTE, marge, draaiing = 0, offset } = {}) {
   const fs = fontSize > 0 ? fontSize : ZIJDE_TEKST_GROOTTE;
+  const ox = Number(offset?.x) || 0;
+  const oy = Number(offset?.y) || 0;
   const ruimte = marge ?? Math.max(3, fs * 0.35);
   const d = Number(draaiing) || 0;
   const lijnhoek = Math.atan2(zijde.y2 - zijde.y1, zijde.x2 - zijde.x1);
@@ -158,8 +164,8 @@ export function zijdeLabel(zijde, { fontSize = ZIJDE_TEKST_GROOTTE, marge, draai
   // Eronder: de bovenkant van de cijfers (hoofdletterhoogte) op `ruimte`.
   const afstand = buitenIsBoven ? ruimte + fs * ONDERLENGTE : -(ruimte + fs * HOOFDLETTER_HOOGTE);
   return {
-    x: mx + boven.x * afstand,
-    y: my + boven.y * afstand,
+    x: mx + boven.x * afstand + ox,
+    y: my + boven.y * afstand + oy,
     hoek,
     richting,
     boven,
@@ -189,4 +195,85 @@ export function zijdeLabelKader(label, tekst) {
     { x: x + r.x * half - b.x * neer, y: y + r.y * half - b.y * neer },
     { x: x - r.x * half - b.x * neer, y: y - r.y * half - b.y * neer },
   ];
+}
+
+// --- Eigen tekstgrootte en handmatig verschoven maten (#1529) ---------------
+
+/** Kleinste en grootste tekstgrootte (pt) die een zijdemaat kan krijgen. */
+export const ZIJDE_TEKST_MIN = 4;
+export const ZIJDE_TEKST_MAX = 72;
+
+/**
+ * De tekstgrootte van de zijdematen van een meetvlak: `measureEdgeFontSize`,
+ * of zonder (geldige) waarde de standaard van 11 pt, zodat bestaande vlakken
+ * er precies hetzelfde uitzien.
+ */
+export function zijdeTekstGrootte(ann) {
+  const v = Number(ann?.measureEdgeFontSize);
+  if (!Number.isFinite(v) || v <= 0) return ZIJDE_TEKST_GROOTTE;
+  return Math.min(ZIJDE_TEKST_MAX, Math.max(ZIJDE_TEKST_MIN, v));
+}
+
+/**
+ * De verschuivingen van de zijdematen als schone kaart { zijde-index: { x, y } }.
+ * Wat geen eindig getal is, geen index heeft of geen verschuiving is (0, 0),
+ * valt weg. Een index van een zijde die niet meer bestaat blijft staan maar
+ * doet niets: zijdeOffset zoekt per bestaande zijde.
+ */
+export function zijdeOffsets(ann) {
+  const bron = ann?.measureEdgeLabelOffsets;
+  const uit = {};
+  if (!bron || typeof bron !== 'object') return uit;
+  for (const [sleutel, v] of Object.entries(bron)) {
+    const i = Number(sleutel);
+    const x = Number(v?.x);
+    const y = Number(v?.y);
+    if (!Number.isInteger(i) || i < 0 || !Number.isFinite(x) || !Number.isFinite(y)) continue;
+    if (x === 0 && y === 0) continue;
+    uit[i] = { x, y };
+  }
+  return uit;
+}
+
+/** De verschuiving van de zijde met deze index (nul zonder). */
+export function zijdeOffset(ann, index) {
+  return zijdeOffsets(ann)[index] || { x: 0, y: 0 };
+}
+
+/**
+ * De kaart na het verschuiven van het label van zijde `index` met (dx, dy)
+ * vanaf `basis` (de kaart zoals hij vóór de sleep was). Ongewijzigd: de basis
+ * zelf wordt niet aangepast. Een label dat terug op de standaardplaats staat
+ * verdwijnt uit de kaart; een lege kaart geeft undefined.
+ */
+export function verschuifZijdeLabel(basis, index, dx, dy) {
+  const uit = { ...zijdeOffsets({ measureEdgeLabelOffsets: basis }) };
+  const huidig = uit[index] || { x: 0, y: 0 };
+  const x = Math.round((huidig.x + dx) * 1000) / 1000;
+  const y = Math.round((huidig.y + dy) * 1000) / 1000;
+  if (x === 0 && y === 0) delete uit[index];
+  else uit[index] = { x, y };
+  return Object.keys(uit).length ? uit : undefined;
+}
+
+/**
+ * Plaats van het sleephandvat van een zijdemaat: het midden van de tekst,
+ * met de eigen grootte en verschuiving van de annotatie. `zijde` komt uit
+ * vlakZijden(points).
+ */
+export function zijdeLabelMidden(zijde, ann) {
+  const fs = zijdeTekstGrootte(ann);
+  const l = zijdeLabel(zijde, { fontSize: fs, offset: zijdeOffset(ann, zijde.index) });
+  const op = fs * HOOFDLETTER_HOOGTE / 2;
+  return { x: l.x + l.boven.x * op, y: l.y + l.boven.y * op };
+}
+
+/** Het naamvoorvoegsel van het sleephandvat van een zijdemaat (handles.js). */
+export const ZIJDE_GREEP_VOORVOEGSEL = 'edge_label_';
+
+/** Index van de zijde achter een grepennaam ('edge_label_3' -> 3), anders null. */
+export function zijdeIndexUitGreep(naam) {
+  if (typeof naam !== 'string' || !naam.startsWith(ZIJDE_GREEP_VOORVOEGSEL)) return null;
+  const i = Number(naam.slice(ZIJDE_GREEP_VOORVOEGSEL.length));
+  return Number.isInteger(i) && i >= 0 ? i : null;
 }

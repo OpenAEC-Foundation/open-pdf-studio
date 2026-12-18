@@ -12,6 +12,7 @@ import { writeStylePrefs, pasTekststijlToe } from './style-prefs.js';
 import { prefsForStorage, keepPrefsAsOwn } from '../tools/tool-set-session.js';
 import { zetRanddikte } from '../annotations/rendering/textbox-layout.js';
 import { getStyleMapping } from './stijl-mapping.js';
+import { zijdeTekstGrootte, ZIJDE_TEKST_GROOTTE } from '../annotations/vlak-zijden.js';
 import { isBlendMode } from '../annotations/blend-modes.js';
 import { setZoomDpi, setZoomDpiSource, normalizeZoomDpi } from './zoom-display.js';
 import { kalibratieVoor } from '../pdf/schermkalibratie.js';
@@ -292,6 +293,10 @@ export function applyDefaultStyle(annotation) {
 
   if (m.showLabel) annotation.measureShowLabel = prefs[p + m.showLabel] !== false;
   if (m.edgeLengths) annotation.measureShowEdgeLengths = prefs[p + m.edgeLengths] === true;
+  // Tekstgrootte van de zijdematen (#1529); 11 pt is de standaard en blijft ongeschreven.
+  if (m.edgeFontSize && zijdeTekstGrootte({ measureEdgeFontSize: prefs[p + m.edgeFontSize] }) !== ZIJDE_TEKST_GROOTTE) {
+    annotation.measureEdgeFontSize = zijdeTekstGrootte({ measureEdgeFontSize: prefs[p + m.edgeFontSize] });
+  }
   // Weergave-eenheid van de oppervlakte (#1129); leeg volgt de schaal.
   if (m.areaUnit) annotation.measureAreaUnit = prefs[p + m.areaUnit] || undefined;
 

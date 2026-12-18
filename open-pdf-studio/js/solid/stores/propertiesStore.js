@@ -78,6 +78,7 @@ import { inktPaneelWaarden, inktPropWaarde } from '../../annotations/pressure-in
 import { setStatusWithHistory, statusHistory } from '../../review/status-history.js';
 import { annotatieOnderwerp, onderwerpVeld } from '../../annotations/onderwerp.js';
 import { isLabelVeld, zetLabelVooraf, labelVooraf } from '../../annotations/label-vooraf.js';
+import { zijdeTekstGrootte } from '../../annotations/vlak-zijden.js';
 
 // Types whose single 'color' control IS their stroke colour and which render
 // via `strokeColor || color`. For these, the 'color' control must mirror onto
@@ -207,6 +208,7 @@ const [annotProps, setAnnotProps] = createStore({
   dimShowUnit: true,
   measureShowLabel: true,
   measureShowEdgeLengths: false,
+  measureEdgeFontSize: 11,
   measureShowPerimeter: false,
   measurePerimeterText: '',
   measureAreaUnit: '',
@@ -604,6 +606,8 @@ export function storeShowProperties(annotation) {
     measureShowLabel: annotation.measureShowLabel !== false,
     // Zijdematen van een meetvlak: standaard uit (#536).
     measureShowEdgeLengths: annotation.measureShowEdgeLengths === true,
+    // Tekstgrootte van de zijdematen (#1529); zonder waarde 11 pt.
+    measureEdgeFontSize: zijdeTekstGrootte(annotation),
     measureShowPerimeter: annotation.measureShowPerimeter === true,
     measurePerimeterText: vlakOmtrekTekst(annotation) || '',
     // Weergave-eenheid van de oppervlakte (#1129); leeg volgt de schaal.

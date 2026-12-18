@@ -14,7 +14,7 @@
 //   anders knipt een andere lezer ze weg: meetvlakRect hieronder.
 
 import { vlakRect } from './utils.js';
-import { vlakZijden, zijdeLabel, zijdeLabelKader } from '../../annotations/vlak-zijden.js';
+import { vlakZijden, zijdeLabel, zijdeLabelKader, zijdeTekstGrootte, zijdeOffsets } from '../../annotations/vlak-zijden.js';
 
 // Het vak van het label zoals de appearance het tekent (labelOps in
 // appearance-vectors.js: 11 pt, 0,5 em per teken, 2 pt witruimte), zodat een
@@ -49,10 +49,13 @@ export function meetvlakRect(ann, X, Y, zijdeTeksten, draaiing = 0, labelTekst) 
   if (!Array.isArray(zijdeTeksten) || zijdeTeksten.length === 0) return rect;
   const tekstVan = new Map(zijdeTeksten.map((z) => [z.index, z.tekst]));
   const marge = 1;
+  // Eigen tekstgrootte en verschoven maten (#1529) staan op `ann` zelf.
+  const fs = zijdeTekstGrootte(ann);
+  const verschoven = zijdeOffsets(ann);
   for (const zijde of vlakZijden(ann.points)) {
     const tekst = tekstVan.get(zijde.index);
     if (!tekst) continue;
-    for (const p of zijdeLabelKader(zijdeLabel(zijde, { draaiing }), tekst)) {
+    for (const p of zijdeLabelKader(zijdeLabel(zijde, { fontSize: fs, draaiing, offset: verschoven[zijde.index] }), tekst)) {
       const px = X(p.x);
       const py = Y(p.y);
       rect[0] = Math.min(rect[0], px - marge);

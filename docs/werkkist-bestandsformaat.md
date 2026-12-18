@@ -132,7 +132,7 @@ punten op schaal 1 (onafhankelijk van de zoomstand).
 | Arcering en vorm | `hatchPattern`, `hatchColor`, `hatchScale`, `hatchAngle`, `cloudIntensity`, `boxShape`, `blendMode`, `borderEffect`, `cloudArcSize` |
 | Tekst van het label of tekstvak | `fontSize`, `fontFamily`, `fontBold`, `fontItalic`, `fontUnderline`, `fontStrikethrough`, `textColor`, `textFontSize`, `textAlign`, `textVAlign`, `textPadding`, `labelColor`, `lineSpacing` |
 | Notitie en vrije hand | `icon`, `inkPressure`, `inkMinWidth`, `inkSmoothing` |
-| Meten | `measureUnit`, `measurePrecision`, `measureDepth`, `measureName`, `measureShowLabel`, `measureShowEdgeLengths`, `measureShowPerimeter`, `measureAreaUnit` |
+| Meten | `measureUnit`, `measurePrecision`, `measureDepth`, `measureName`, `measureShowLabel`, `measureShowEdgeLengths`, `measureEdgeFontSize`, `measureShowPerimeter`, `measureAreaUnit` |
 | Maatvoering | `dimType`, `dimExtension`, `dimShowUnit`, `dimExtOvershootMm`, `dimExtGapMm`, `dimLineOvershootMm`, `dimOvershootEnds` |
 | Omschrijving en classificatie | `subject`, `ifcCategory` |
 | Wand | `dikteMm`, `isolatieType` |

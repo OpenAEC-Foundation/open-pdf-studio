@@ -10,6 +10,7 @@ import { state, getActiveDocument } from '../../../core/state.js';
 import { openDialog } from '../../stores/dialogStore.js';
 import { documentHeeftSchaal } from '../../../annotations/schaal-op-punt.js';
 import { meetZonderSchaal } from '../../../annotations/eenhedenstelsel.js';
+import { ZIJDE_TEKST_MIN, ZIJDE_TEKST_MAX } from '../../../annotations/vlak-zijden.js';
 
 // Uitloop van de maatlijn en de hulplijnen, in millimeters op papier
 // (maatlijn-geometrie.js). Leeg = automatisch.
@@ -124,6 +125,27 @@ export default function MeasurementSection() {
               disabled={isLocked()}
               onChange={(e) => updateAnnotProp('measureShowEdgeLengths', e.target.checked)}
             />
+          </div>
+          {/* Tekstgrootte van de zijdematen en terugzetten van verschoven maten
+              (#1529); alleen zinvol als de zijdematen aanstaan. */}
+          <div class="property-group">
+            <label>{t('measurement.edgeFontSize')}</label>
+            <input type="text" inputmode="decimal" data-getal
+              id="prop-measure-edge-font-size"
+              value={annotProps.measureEdgeFontSize}
+              disabled={isLocked() || annotProps.measureShowEdgeLengths !== true}
+              onChange={(e) => {
+                const n = parseFloat(String(e.target.value).replace(',', '.'));
+                if (Number.isFinite(n) && n > 0) updateAnnotProp('measureEdgeFontSize', Math.min(ZIJDE_TEKST_MAX, Math.max(ZIJDE_TEKST_MIN, n)));
+                else e.target.value = annotProps.measureEdgeFontSize;
+              }}
+            />
+          </div>
+          <div class="property-group">
+            <button type="button" id="prop-measure-edge-reset"
+              disabled={isLocked() || annotProps.measureShowEdgeLengths !== true}
+              onClick={() => updateAnnotProp('measureEdgeLabelOffsets', undefined)}
+            >{t('measurement.resetEdgeLabels')}</button>
           </div>
           {/* Omtrek (#1464): het veld is alleen-lezen; het vinkje zet de omtrek
               achter de oppervlakte in het label. */}
