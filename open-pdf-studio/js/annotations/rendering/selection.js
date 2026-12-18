@@ -401,6 +401,19 @@ export function drawSelectionHandles(ctx, annotation) {
       return;
     }
 
+    // Sleepgreep van een zijdemaat (#1529): een open ring om het midden van de
+    // tekst, zodat de maat zelf leesbaar blijft.
+    if (handle.isEdgeLabel) {
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = lw;
+      ctx.setLineDash([2 * lw, 2 * lw]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, hs * 0.8, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      return;
+    }
+
     // Label move handle — four-arrow cross shape (orange)
     if (handle.type === HANDLE_TYPES.LABEL_MOVE) {
       const r = hs * 0.8;

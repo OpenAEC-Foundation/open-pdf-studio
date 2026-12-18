@@ -6,6 +6,27 @@ import { decodePdfTextObject } from '../saver/pdf-text.js';
 import { MAAT_GETALLEN, EINDEN } from '../saver/plattegrond-meta.js';
 import { oppervlakteEenheid } from '../../annotations/oppervlakte-eenheid.js';
 import { OPENING_SOORTEN } from '../../annotations/wand-openingen.js';
+import { ZIJDE_TEKST_MIN, ZIJDE_TEKST_MAX } from '../../annotations/vlak-zijden.js';
+
+/**
+ * De verschoven zijdematen uit de JSON-tekst van OPS_EdgeLabelOffsets:
+ * [[zijde, dx, dy], ...] in PDF-eenheden. Wat geen bruikbare regel is valt
+ * weg; een onleesbare tekst geeft een lege lijst.
+ */
+export function leesZijdeOffsets(tekst) {
+  if (typeof tekst !== 'string' || !tekst) return [];
+  let lijst;
+  try { lijst = JSON.parse(tekst); } catch { return []; }
+  if (!Array.isArray(lijst)) return [];
+  const uit = [];
+  for (const r of lijst) {
+    if (!Array.isArray(r) || r.length < 3) continue;
+    const [i, dx, dy] = r.map(Number);
+    if (!Number.isInteger(i) || i < 0 || !Number.isFinite(dx) || !Number.isFinite(dy)) continue;
+    uit.push([i, dx, dy]);
+  }
+  return uit;
+}
 
 function waar(context, raw) {
   if (raw === undefined || raw === null) return false;
@@ -52,6 +73,16 @@ export function leesPlattegrondMeta(annotDict, context) {
   if (waar(context, annotDict.get(PDFName.of('OPS_NoLabel')))) uit.opsNoLabel = true;
   if (waar(context, annotDict.get(PDFName.of('OPS_EdgeLengths')))) uit.opsEdgeLengths = true;
   if (waar(context, annotDict.get(PDFName.of('OPS_ShowPerimeter')))) uit.opsShowPerimeter = true;
+  const maatGrootteRaw = annotDict.get(PDFName.of('OPS_EdgeFontSize'));
+  if (maatGrootteRaw) {
+    const g = pdfNum(context.lookup(maatGrootteRaw) || maatGrootteRaw);
+    if (g !== null && g >= ZIJDE_TEKST_MIN && g <= ZIJDE_TEKST_MAX) uit.opsEdgeFontSize = g;
+  }
+  const maatOffsetRaw = annotDict.get(PDFName.of('OPS_EdgeLabelOffsets'));
+  if (maatOffsetRaw) {
+    const o = leesZijdeOffsets(decodePdfTextObject(context.lookup(maatOffsetRaw) || maatOffsetRaw));
+    if (o.length) uit.opsEdgeLabelOffsets = o;
+  }
   const vlakEenheidRaw = annotDict.get(PDFName.of('OPS_AreaUnit'));
   if (vlakEenheidRaw) {
     const eenheid = oppervlakteEenheid(decodePdfTextObject(context.lookup(vlakEenheidRaw) || vlakEenheidRaw));
@@ -145,6 +176,21 @@ export function plattegrondUitExtra(extra, naarApp) {
   if (e.opsEdgeLengths) uit.measureShowEdgeLengths = true;
   // Omtrek in het label (#1464); zonder sleutel blijft het label de oppervlakte alleen.
   if (e.opsShowPerimeter) uit.measureShowPerimeter = true;
+  // Tekstgrootte en verschoven zijdematen (#1529); zonder sleutel standaard.
+  if (Number.isFinite(e.opsEdgeFontSize)) uit.measureEdgeFontSize = e.opsEdgeFontSize;
+  if (Array.isArray(e.opsEdgeLabelOffsets) && e.opsEdgeLabelOffsets.length && typeof naarApp === 'function') {
+    // Een verschuiving is een vector: het verschil van twee punten in app-ruimte
+    // (de weergave kan gedraaid zijn).
+    const [x0, y0] = naarApp(0, 0);
+    const verschoven = {};
+    for (const [i, dx, dy] of e.opsEdgeLabelOffsets) {
+      const [x1, y1] = naarApp(dx, dy);
+      const x = Math.round((x1 - x0) * 1000) / 1000;
+      const y = Math.round((y1 - y0) * 1000) / 1000;
+      if (Number.isFinite(x) && Number.isFinite(y) && (x !== 0 || y !== 0)) verschoven[i] = { x, y };
+    }
+    if (Object.keys(verschoven).length) uit.measureEdgeLabelOffsets = verschoven;
+  }
   // Weergave-eenheid van de oppervlakte (#1129): acres, hectares, ...
   if (oppervlakteEenheid(e.opsAreaUnit)) uit.measureAreaUnit = oppervlakteEenheid(e.opsAreaUnit);
   if (e.opsRuimteZaadPdf && typeof naarApp === 'function') {

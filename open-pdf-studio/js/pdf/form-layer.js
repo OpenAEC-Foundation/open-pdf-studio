@@ -1,3 +1,5 @@
+import { getSharedPdfLibDoc } from './loader.js';
+import { radioWeergaveData } from './saver/radio-fields.js';
 import { pdfjsRecord } from './pdfjs-record.js';
 import { state, getActiveDocument } from '../core/state.js';
 import { AnnotationLayer, AnnotationMode, OPS } from 'pdfjs-dist';
@@ -87,11 +89,21 @@ export function getAnnotIdToFieldName(doc = getActiveDocument()) {
  */
 export async function createFormLayer(page, viewport, container, pageNum) {
   const doc = getActiveDocument();
+  const sourcePdf = doc?.pdfDoc;
+  const isStale = () => !state.documents.includes(doc) || doc.pdfDoc !== sourcePdf || getActiveDocument() !== doc;
   const annotIdToFieldName = getAnnotIdToFieldName(doc);
   const annotations = await page.getAnnotations({ intent: 'display' });
+  if (isStale()) return null;
 
   const widgetAnnotations = annotations.filter(ann => ann.subtype === 'Widget');
   if (widgetAnnotations.length === 0) return null;
+
+  let displayAnnotations = widgetAnnotations;
+  if (widgetAnnotations.some(ann => ann.radioButton)) {
+    const pdf = await getSharedPdfLibDoc(doc).catch(() => null);
+    if (isStale()) return null;
+    displayAnnotations = widgetAnnotations.map(ann => radioWeergaveData(pdf, ann));
+  }
 
   for (const ann of widgetAnnotations) {
     if (ann.fieldName) {
@@ -125,16 +137,18 @@ export async function createFormLayer(page, viewport, container, pageNum) {
   });
 
   await annotationLayer.render({
-    annotations: widgetAnnotations,
+    annotations: displayAnnotations,
     renderForms: true,
     annotationStorage,
     imageResourcesPath: '',
   });
+  if (isStale()) { formLayerDiv.remove(); return null; }
 
   // Load and parse document-level JavaScript (contains validation functions + messages)
   if (!documentJS) {
     try {
-      const jsActions = await getActiveDocument()?.pdfDoc?.getJSActions();
+      const jsActions = await sourcePdf?.getJSActions();
+      if (isStale()) { formLayerDiv.remove(); return null; }
       if (jsActions) {
         documentJS = Object.values(pdfjsRecord(jsActions)).flat().join('\n');
         jsConstants = parseJSConstants(documentJS);

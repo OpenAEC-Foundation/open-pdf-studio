@@ -408,14 +408,16 @@ export function buildFilledAreaAP({ points, holes, X, Y, fillColorHex, strokeCol
 // (vlak-zijden.js). `zijdeTeksten` is een lijst { index, tekst }; `draaiing`
 // de paginarotatie (radialen), want de punten staan hier in het ongedraaide
 // paginaframe.
-function zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb, X, Y }) {
+// `fontSize` en `offsets` (#1529): de eigen tekstgrootte en de verschoven maten
+// van het vlak ({ zijde-index: { x, y } } in dezelfde ruimte als de punten).
+function zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb, X, Y, fontSize, offsets }) {
   const tekstVan = new Map(zijdeTeksten.map((z) => [z.index, z.tekst]));
-  const fs = ZIJDE_TEKST_GROOTTE;
+  const fs = fontSize > 0 ? fontSize : ZIJDE_TEKST_GROOTTE;
   let s = '';
   for (const zijde of vlakZijden(points)) {
     const tekst = tekstVan.get(zijde.index);
     if (!tekst) continue;
-    const l = zijdeLabel(zijde, { fontSize: fs, draaiing });
+    const l = zijdeLabel(zijde, { fontSize: fs, draaiing, offset: offsets?.[zijde.index] });
     const half = zijdeTekstBreedte(toWinAnsiText(tekst, { newlines: 'space' }), fs) / 2;
     const bx = l.x - l.richting.x * half;
     const by = l.y - l.richting.y * half;
@@ -436,7 +438,8 @@ function zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb, X, Y }) {
 // caller (attachVectorAP) add the /GSf ExtGState to the resources.
 export function buildMeasureAreaAP({ points, holes, X, Y, fillColorHex, strokeColorHex,
   lineWidth, borderStyle, hatchPattern, hatchColorHex, hatchScale, hatchAngle,
-  text, labelX, labelY, fillAlpha, heeftRand = true, zijdeTeksten, draaiing = 0 }) {
+  text, labelX, labelY, fillAlpha, heeftRand = true, zijdeTeksten, draaiing = 0,
+  zijdeFontSize, zijdeOffsets }) {
   if (!points || points.length < 3) return null;
   const stroke = hexToRgb(strokeColorHex || '#ff0000');
   const alpha = (typeof fillAlpha === 'number' && fillAlpha >= 0 && fillAlpha < 1) ? fillAlpha : undefined;
@@ -463,7 +466,8 @@ export function buildMeasureAreaAP({ points, holes, X, Y, fillColorHex, strokeCo
   s += labelOps({ text, x: labelX != null ? labelX : cx, y: labelY != null ? labelY : cy,
     fontSize: 11, colorRgb: stroke, X, Y });
   if (Array.isArray(zijdeTeksten) && zijdeTeksten.length > 0) {
-    s += zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb: stroke, X, Y });
+    s += zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb: stroke, X, Y,
+      fontSize: zijdeFontSize, offsets: zijdeOffsets });
   }
   return filledWithAlpha
     ? { content: s, needsFont: true, fillAlpha: alpha }
@@ -509,6 +513,17 @@ function maatLabelOps({ text, startX, startY, endX, endY, offsetX, offsetY, font
   return s;
 }
 
+// Dezelfde centrering, lege vormen en schuine streep als
+// drawDimensionLineEnding. Gedeeld door de gewone en de inline maat.
+function maatKopOps(x, y, angle, size, style, stroke, lw, X, Y, headFill) {
+  const leeg = style === 'circle' || style === 'diamond' || style === 'square';
+  const schuif = style === 'circle' ? size / 3 : leeg ? size / 2 : 0;
+  const hoek = style === 'slash' ? angle + Math.PI / 6 : angle;
+  return lineHeadOps(x + Math.cos(angle) * schuif, y + Math.sin(angle) * schuif,
+    hoek, size, style, stroke, null, leeg && headFill !== false ? Math.min(lw, 1) : lw,
+    X, Y, { hol: headFill === false || leeg });
+}
+
 // measureDistance: dimension line + extension lines + label above the line.
 // `fontSize`, `startHead`/`endHead`/`headSize` or an explicit `marge` place
 // the label exactly as the screen does (maat-label.js).
@@ -516,7 +531,7 @@ function maatLabelOps({ text, startX, startY, endX, endY, offsetX, offsetY, font
 export function buildMeasureDistanceAP({ startX, startY, endX, endY,
   leaderStartX, leaderStartY, leaderEndX, leaderEndY,
   X, Y, strokeColorHex, labelColorHex, lineWidth, borderStyle, text, textOffsetX, textOffsetY,
-  fontSize, startHead, endHead, headSize, marge,
+  fontSize, startHead = 'openCircle', endHead = 'openCircle', headSize = 12, headFill, marge,
   extension, dimLineOvershootMm, dimOvershootEnds, dimExtGapMm, dimExtOvershootMm }) {
   const stroke = hexToRgb(strokeColorHex || '#ff0000');
   const lw = lineWidth ?? 1;
@@ -533,6 +548,12 @@ export function buildMeasureDistanceAP({ startX, startY, endX, endY,
   }
   const ml = geo.maatlijn;
   s += `${f(X(ml.x1))} ${f(Y(ml.y1))} m ${f(X(ml.x2))} ${f(Y(ml.y2))} l S\n`;
+  // /LE alleen volstaat niet: andere lezers tonen de aanwezige /AP (#1491).
+  // De punten staan op de maatpunten, niet op het einde van de uitloop.
+  const angle = Math.atan2(endY - startY, endX - startX);
+  const koppen = maatKopOps(startX, startY, angle + Math.PI, headSize, startHead, stroke, lw, X, Y, headFill)
+    + maatKopOps(endX, endY, angle, headSize, endHead, stroke, lw, X, Y, headFill);
+  if (koppen) s += `q\n10 M\n${koppen}Q\n`;
   if (text) {
     s += maatLabelOps({
       text, startX, startY, endX, endY, offsetX: textOffsetX, offsetY: textOffsetY,
@@ -577,13 +598,7 @@ export function buildInlineMaatAP({ startX, startY, endX, endY,
     s += `${f(X(l.x1))} ${f(Y(l.y1))} m ${f(X(l.x2))} ${f(Y(l.y2))} l S\n`;
   }
   for (const k of il.koppen) {
-    // Zoals drawDimensionLineEnding: cirkel, ruit en vierkant gecentreerd en
-    // ongevuld, de schuine streep 30° gedraaid.
-    const leeg = k.stijl === 'circle' || k.stijl === 'diamond' || k.stijl === 'square';
-    const schuif = k.stijl === 'circle' ? kop / 3 : leeg ? kop / 2 : 0;
-    const hoek = k.stijl === 'slash' ? k.hoek + Math.PI / 6 : k.hoek;
-    s += lineHeadOps(k.x + Math.cos(k.hoek) * schuif, k.y + Math.sin(k.hoek) * schuif, hoek, kop, k.stijl,
-      stroke, null, lw, X, Y, { hol: headFill === false || leeg });
+    s += maatKopOps(k.x, k.y, k.hoek, kop, k.stijl, stroke, lw, X, Y, headFill);
   }
   if (shown) {
     // Midden van de hoofdletters op het tekstpunt: de basislijn ligt een

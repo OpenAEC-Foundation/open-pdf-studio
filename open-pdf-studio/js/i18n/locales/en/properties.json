@@ -197,6 +197,8 @@
     "showUnit": "Show unit",
     "showLabel": "Show label",
     "showEdgeLengths": "Show edge lengths",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Dimension line overshoot (mm)",

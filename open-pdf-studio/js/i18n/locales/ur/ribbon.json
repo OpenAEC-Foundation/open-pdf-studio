@@ -250,7 +250,9 @@
     "tagsPanel": "ٹیگز",
     "tagsPanelTitle": "دستاویز کے ساختی ٹیگز دکھائیں",
     "accessibilityCheck": "جانچ",
-    "accessibilityCheckTitle": "غائب متبادل متن اور بغیر ٹیگ والا مواد تلاش کریں"
+    "accessibilityCheckTitle": "غائب متبادل متن اور بغیر ٹیگ والا مواد تلاش کریں",
+    "rulers": "پیمانے",
+    "crosshairs": "کراس ہیئر"
   },
   "elementVisibility": {
     "buttonTitle": "عناصر کی مرئیت — تشریح کی اقسام دکھائیں/چھپائیں اور مدھم کریں",
@@ -487,7 +489,8 @@
     "editPagesTitle": "صفحات میں بصری ترمیم: ترتیب، گھمانا، داخل کرنا، حذف، نکالنا اور تقسیم",
     "protect": "حفاظت",
     "security": "سیکیورٹی",
-    "securityTitle": "پاس ورڈ اور اجازتیں مقرر کریں یا ہٹائیں"
+    "securityTitle": "پاس ورڈ اور اجازتیں مقرر کریں یا ہٹائیں",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "ترتیبات",

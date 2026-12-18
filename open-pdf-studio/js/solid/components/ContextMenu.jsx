@@ -930,7 +930,7 @@ function AnnotationMenuContent() {
         <Separator />
       </Show>
 
-      {/* Tool Sets (#311): everything except the drawn geometry becomes a reusable item. */}
+      {/* Tool Sets: one annotation saves a style; a selection saves an editable collection (#1496). */}
       {/* A type that cannot be saved yet shows the item disabled, with the reason (#1435). */}
       <Show when={ann()}>
         <MenuItem icon={toolSetsMenuIcon} label={t('annotation.saveToToolSet')}
@@ -1018,6 +1018,10 @@ function MultiAnnotationMenuContent() {
         hideProperties();
         redraw();
       }} />
+
+      <MenuItem icon={toolSetsMenuIcon} label={t('annotation.saveToToolSet')}
+        disabled={!canSaveToToolSet(getActiveDocument()?.selectedAnnotations?.[0])}
+        onClick={() => saveAnnotationToToolSet(getActiveDocument()?.selectedAnnotations?.[0])} />
 
       <MenuItem label={t('annotation.applyToPages')} disabled={(getActiveDocument()?.pdfDoc?.numPages || 1) < 2} onClick={() => openApplyToPages()} />
 

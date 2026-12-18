@@ -1,4 +1,5 @@
 import { syncCloudNote } from '../annotations/cloud-note.js';
+import { runBeforeSaveHooks } from '../plugins/save-hooks.js';
 import { boogRechteWolk, boogVrijeWolk, isWolkVeelhoek, isWolkTekstvak, heeftWolkrand, eigenBoog, buitenom } from '../annotations/wolk-boog.js';
 import { leaderAnchor } from '../annotations/linked-leaders.js';
 import { leiderZijde } from '../annotations/callout-draaien.js';
@@ -45,6 +46,7 @@ import { maatlijnAnnotatie, kopVullingSleutels } from './saver/maatlijn-opslaan.
 import { meetvlakRect } from './saver/meetvlak-opslaan.js';
 import { writeDimensionMeasure } from './saver/dimension-measure.js';
 import { vlakZijdeTeksten } from '../annotations/measurement.js';
+import { zijdeTekstGrootte, zijdeOffsets } from '../annotations/vlak-zijden.js';
 import { vlakLabelTekst, toontOmtrek } from '../annotations/vlak-label.js';
 import { verzamelSchaalBronnen } from '../annotations/schaal-op-punt.js';
 import { attachVectorAP } from './saver/vector-ap.js';
@@ -53,6 +55,7 @@ import { inktSleutels } from './saver/inkt-sleutels.js';
 import { MODEL_ID_SLEUTEL } from './flatten-bytes.js';
 import { schaalgebiedAppearance } from './saver/scale-region-ap.js';
 import { bytesVan as knipselBytesVan } from '../annotations/vector-snippet-store.js';
+import { schrijfRadioWaarde } from './saver/radio-fields.js';
 import { getAnnotationStorage, getAnnotIdToFieldName } from './form-layer.js';
 import { getAnnotationType } from '../plugins/annotation-type-registry.js';
 import { laadTemplateDataVoor } from '../symbols/registry.js';
@@ -204,6 +207,19 @@ function remapAnnotationForRotatedPage(annRaw, rot, cw, ch) {
   for (const k of ['points', 'path', 'controlPoints', 'vertices']) {
     if (Array.isArray(ann[k])) ann[k] = ann[k].map(p => ({ ...p, ...m(p.x, p.y) }));
   }
+  // Verschoven zijdematen van een meetvlak (#1529): een verschuiving is een
+  // vector, dus alleen het lineaire deel van de afbeelding (zonder verplaatsing).
+  if (ann.measureEdgeLabelOffsets && typeof ann.measureEdgeLabelOffsets === 'object') {
+    const nul = m(0, 0);
+    const verschoven = {};
+    for (const [i, v] of Object.entries(ann.measureEdgeLabelOffsets)) {
+      if (v && typeof v.x === 'number' && typeof v.y === 'number') {
+        const p = m(v.x, v.y);
+        verschoven[i] = { x: p.x - nul.x, y: p.y - nul.y };
+      }
+    }
+    ann.measureEdgeLabelOffsets = verschoven;
+  }
   // Holes: array of point rings.
   if (Array.isArray(ann.holes)) {
     ann.holes = ann.holes.map(r => Array.isArray(r) ? r.map(p => ({ ...p, ...m(p.x, p.y) })) : r);
@@ -291,7 +307,7 @@ function schrijfFormulierWaarden(pdfDocLib, activeDoc, { weigerOntbrekend = fals
           } else if (field instanceof PDFDropdown) {
             if (storedValue.value != null) field.select(storedValue.value);
           } else if (field instanceof PDFRadioGroup) {
-            if (storedValue.value != null) field.select(storedValue.value);
+            schrijfRadioWaarde(field, storedValue.value, annotId);
           } else if (field instanceof PDFOptionList) {
             if (storedValue.value != null) {
               const vals = Array.isArray(storedValue.value) ? storedValue.value : [storedValue.value];
@@ -534,6 +550,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
     const doc = activeDoc;
     // Gedeelde beoordeling (#237): het PDF houdt zijn eigen annotaties; de
     // gedeelde staan in de beoordelingsmap tot de gebruiker ze importeert.
+    // Extensions may still change the model (onBeforeSave); they are awaited first.
+    await runBeforeSaveHooks({ documentId: doc.id, saveAs: !!saveAsPath });
     const docAnnotations = annotationsForSharedReviewSave(doc);
     const scaleSources = verzamelSchaalBronnen(doc);
     const ftAnnotations = docAnnotations.filter(a => a.type === 'textbox' || a.type === 'callout');
@@ -922,7 +940,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             annotDict = context.obj(annDictObj);
             // Arcering uit het eigenschappenpaneel (#621): de sleutels voor de
             // rondgang; de appearance tekent haar (generateAppearanceStream).
-            if (ann.type === 'box') schrijfHatchMeta(annotDict, ann, context);
+            if (ann.type === 'box') schrijfHatchMeta(annotDict, ann, context, ann.strokeColor || ann.color || '#000000');
             break;
           }
 
@@ -1046,7 +1064,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
 
             annotDict = context.obj(annDictObj);
             // Arcering (#621), zie de rechthoek.
-            schrijfHatchMeta(annotDict, ann, context);
+            schrijfHatchMeta(annotDict, ann, context, ann.strokeColor || ann.color || '#000000');
             break;
           }
 
@@ -1480,7 +1498,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             annotDict = context.obj(polygonDict);
             // Arcering (#621): de sleutels voor de rondgang; de appearance
             // hieronder tekent haar. Een vrije wolk biedt het paneel niet aan.
-            if (ann.type !== 'cloudPolyline') schrijfHatchMeta(annotDict, ann, context);
+            if (ann.type !== 'cloudPolyline') schrijfHatchMeta(annotDict, ann, context, ann.strokeColor || ann.color || '#000000');
             // De hoek van de arcering in de ruimte van `ann` (ongedraaide
             // pagina): op het scherm staat hij ten opzichte van de getoonde pagina.
             const polyArcering = ann.type !== 'cloudPolyline' && ann.hatchPattern && ann.hatchPattern !== 'none'
@@ -3067,6 +3085,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               text: ann.measureShowLabel === false ? '' : maLabel,
               labelX: ann.labelX, labelY: ann.labelY,
               zijdeTeksten: maZijden, draaiing: maDraaiing,
+              zijdeFontSize: zijdeTekstGrootte(ann), zijdeOffsets: zijdeOffsets(ann),
               // Eigen vul-alfa (bv. een extern meetvlak op 30%) ook in de
               // appearance, anders tonen andere lezers het vlak na opslaan dekkend.
               fillAlpha: fillOpacity,
@@ -3229,7 +3248,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             attachVectorAP(context, annotDict, buildPolylineMeasureAP({
               points: ann.points, X: convertX, Y: convertY,
               strokeColorHex: ann.strokeColor || '#ff0000', lineWidth: borderWidth,
-              borderStyle: ann.borderStyle, text: ann.measureText,
+              borderStyle: ann.borderStyle, text: ann.measureShowLabel === false ? '' : ann.measureText,
               labelX: ann.labelX, labelY: ann.labelY,
             }), mpDict.Rect);
             break;

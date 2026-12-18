@@ -250,7 +250,9 @@
     "tagsPanel": "برچسب‌ها",
     "tagsPanelTitle": "نمایش برچسب‌های ساختاری سند",
     "accessibilityCheck": "بررسی",
-    "accessibilityCheckTitle": "جست‌وجوی متن جایگزین جاافتاده و محتوای بدون برچسب"
+    "accessibilityCheckTitle": "جست‌وجوی متن جایگزین جاافتاده و محتوای بدون برچسب",
+    "rulers": "خط‌کش‌ها",
+    "crosshairs": "خطوط متقاطع نشانگر"
   },
   "elementVisibility": {
     "buttonTitle": "نمایانی المان‌ها — نمایش/پنهان کردن و کم‌رنگ کردن انواع حاشیه‌نویسی",
@@ -487,7 +489,8 @@
     "editPagesTitle": "ویرایش دیداری صفحات: مرتب‌سازی، چرخش، درج، حذف، استخراج و تقسیم",
     "protect": "محافظت",
     "security": "امنیت",
-    "securityTitle": "تنظیم یا برداشتن گذرواژه‌ها و مجوزها"
+    "securityTitle": "تنظیم یا برداشتن گذرواژه‌ها و مجوزها",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "تنظیمات",

@@ -266,11 +266,13 @@ export function drawCentroidLabel(ctx, points, text, color, annotation) {
 // de zijde, rechtop en aan de buitenkant (vlak-zijden.js — dezelfde plaats als
 // in de opgeslagen appearance). `zijden` komt uit measurement.js
 // (vlakZijdeTeksten): de zijden met hun tekst.
-export function drawVlakZijdematen(ctx, zijden, color, fontSize = ZIJDE_TEKST_GROOTTE) {
+// `offsets` (optioneel, { zijde-index: { x, y } }) zijn de door de gebruiker
+// verschoven maten (#1529), zie zijdeOffsets in vlak-zijden.js.
+export function drawVlakZijdematen(ctx, zijden, color, fontSize = ZIJDE_TEKST_GROOTTE, offsets) {
   if (!Array.isArray(zijden) || zijden.length === 0) return;
   for (const zijde of zijden) {
     if (!zijde.tekst) continue;
-    const l = zijdeLabel(zijde, { fontSize });
+    const l = zijdeLabel(zijde, { fontSize, offset: offsets?.[zijde.index] });
     ctx.save();
     ctx.translate(l.x, l.y);
     ctx.rotate(l.hoek);

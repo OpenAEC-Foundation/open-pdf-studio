@@ -22,6 +22,7 @@ import {
   serializeToolSets, parseToolSetsFile, importToolSets, conflictingSetNames,
   TOOL_SET_EXTENSION, TYPE_LABEL_KEYS,
 } from '../../annotations/tool-sets.js';
+import { COLLECTION_TYPES } from '../../annotations/tool-set-collection.js';
 import { toolSetFromXfdf } from '../../annotations/tool-sets-xfdf.js';
 import {
   armToolSetItem, endToolSetSession, onToolSetSessionChange,
@@ -239,9 +240,17 @@ export function moveToolSetItem(itemId, toSetId, index = null) {
   commit(moveItem(catalog(), itemId, toSetId, index));
 }
 
-export function canSaveToToolSet(ann) {
-  return !!ann && isToolSetType(ann.type);
+function selectionForItem(ann) {
+  const doc=getActiveDocument();const selected=doc?.selectedAnnotations || [];
+  if (selected.length > 1 && selected.some(a => a.id === ann?.id)) return selected;
+  if (ann?.groupId) return doc.annotations.filter(a => a.page === ann.page && a.groupId === ann.groupId);
+  return ann ? [ann] : [];
 }
+export function canSaveToToolSet(ann) {
+  const members=selectionForItem(ann);
+  return members.length > 1 ? members.every(a => COLLECTION_TYPES.has(a.type) && a.page===members[0].page) : !!ann && isToolSetType(ann.type);
+}
+
 
 function typeLabel(type) {
   return TYPE_LABEL_KEYS[type] ? i18next.t(TYPE_LABEL_KEYS[type], { defaultValue: type }) : type;
@@ -253,15 +262,24 @@ function typeLabel(type) {
  */
 export async function saveAnnotationToToolSet(ann) {
   if (!canSaveToToolSet(ann)) return null;
+  const sourceDoc=getActiveDocument();
+  const members=selectionForItem(ann).map(a => JSON.parse(JSON.stringify(a)));
   await ensureToolSetsLoaded();
+  if (getActiveDocument()!==sourceDoc) return null;
   let set = targetSet();
   if (!set) {
     const id = await createToolSet(t('defaultSetName'));
     set = findSet(catalog(), id);
   }
   if (!set) return null;
-  const item = captureItem(ann, { doc: getActiveDocument(), fallbackName: typeLabel(ann.type) });
-  if (!item) return null;
+  let item;
+  try {
+    item = members.length > 1
+      ? (await import('../../annotations/tool-set-collection-runtime.js')).captureCollection(members,typeLabel('collection'))
+      : captureItem(ann, { doc: sourceDoc, fallbackName: typeLabel(ann.type) });
+  } catch { item=null; }
+  if (getActiveDocument()!==sourceDoc) return null;
+  if (!item) { showMessage(t('errorSave'),t('title')); return null; }
   const r = commit(addItem(catalog(), set.id, item));
   if (!r || r.error) {
     showMessage(t('errorSave'), t('title'));
@@ -319,9 +337,12 @@ export async function useToolSetItem(id) {
     sel.clearSelection();
     redraw();
   }
+  const collection = found.item.type === 'collection' ? await import('../../annotations/tool-set-collection-runtime.js') : null;
+  if (getActiveDocument()!==doc) return;
   setTool(tool);
   // Refused (read-only PDF/A): no session.
   if (state.currentTool !== tool) return;
+  collection?.armCollection(found.item);
   armToolSetItem(found.item, state.preferences, {
     onLayerAdded: () => layers.annotationLayersChanged?.(),
     formatMeasurement: measurement.formatMeasurement,
@@ -563,3 +584,10 @@ function confirm(title, message) {
 export {
   catalog, loaded, selectedSetId, selectedItemId, activeItemId,
 };
+
+export async function placeToolSetItemAtPoint(id,x,y) {
+  const item=findItem(catalog(),id)?.item;if(item?.type!=='collection') return null;
+  const doc=getActiveDocument();const runtime=await import('../../annotations/tool-set-collection-runtime.js');
+  if(getActiveDocument()!==doc) return null;
+  return runtime.placeCollectionAtPoint(item,x,y);
+}

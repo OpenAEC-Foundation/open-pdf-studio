@@ -250,7 +250,9 @@
     "tagsPanel": "Lebo",
     "tagsPanelTitle": "Onyesha lebo za muundo wa hati",
     "accessibilityCheck": "Kagua",
-    "accessibilityCheckTitle": "Tafuta maandishi mbadala yanayokosekana na maudhui yasiyo na lebo"
+    "accessibilityCheckTitle": "Tafuta maandishi mbadala yanayokosekana na maudhui yasiyo na lebo",
+    "rulers": "Rula",
+    "crosshairs": "Mistari ya msalaba"
   },
   "elementVisibility": {
     "buttonTitle": "Uonekanaji wa Vipengele — onyesha/ficha na fifisha aina za maelezo",
@@ -487,7 +489,8 @@
     "editPagesTitle": "Hariri kurasa kwa kuona: panga upya, zungusha, ingiza, futa, toa na gawanya",
     "protect": "Linda",
     "security": "Usalama",
-    "securityTitle": "Weka au ondoa manenosiri na ruhusa"
+    "securityTitle": "Weka au ondoa manenosiri na ruhusa",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Mipangilio",

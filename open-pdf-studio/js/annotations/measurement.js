@@ -1,6 +1,7 @@
 import { meetPunt } from './meet-punt.js';
 import { tekenDocument as getActiveDocument } from './rendering/document-context.js';
 import { batch } from 'solid-js';
+import { roundingStep } from './measurement-rounding.js';
 import { state } from '../core/state.js';
 import { openDialog } from '../bridge.js';
 import { redrawAnnotations, redrawContinuous } from './rendering.js';
@@ -262,15 +263,6 @@ export function calculatePerimeter(points, pageNum, annotation) {
   };
 }
 
-// Apply measurement rounding based on preference
-function applyRounding(value, unit) {
-  const rounding = state.preferences.measureRounding;
-  if (!rounding || rounding === 'none' || unit === 'px') return value;
-  const step = parseFloat(rounding);
-  if (!step || step <= 0) return value;
-  return Math.round(value / step) * step;
-}
-
 // Dimension-label formatter (maatlijnen): same as formatMeasurement, but in
 // mm the unit suffix is OMITTED — NL drafting convention writes "436", not
 // "436 mm" (mm is the implied drawing unit). Other units keep their suffix.
@@ -321,18 +313,18 @@ export function formatMeasurement(measurement) {
     const waarde = Number(measurement.value);
     return `${formatGetal(waarde, decimalenAlleenOppervlakte(waarde))} ${eenheidNotatie(measurement.unit)}`;
   }
-  let val = applyRounding(measurement.value, measurement.unit);
+  const step = roundingStep(state.preferences.measureRounding, measurement.unit || 'mm');
+  let val = step ? Math.round(measurement.value / step) * step : measurement.value;
   let unit = eenheidNotatie(measurement.unit || 'mm') || 'mm';
   const fg = (v, d) => formatGetal(v, d);
 
   // Keep mm as mm — common architectural/CAD convention. Whole numbers only
-  // (no decimals) — millimeters are already the smallest practical unit.
+  // Except when an explicit inch increment converts to fractional millimetres.
   if (unit === 'mm') {
     const suffix = ` ${unit}`;
-    const rounding = state.preferences.measureRounding;
-    if (rounding && rounding !== 'none') {
-      const step = parseFloat(rounding);
-      if (step >= 1) return `${fg(Math.round(val / step) * step, 0)}${suffix}`;
+    if (step && !Number.isInteger(step)) {
+      const decimals = step.toFixed(9).replace(/0+$/, '').split('.')[1]?.length || 0;
+      return `${fg(val, decimals)}${suffix}`;
     }
     return `${fg(Math.round(val), 0)}${suffix}`;
   }
@@ -345,11 +337,11 @@ export function formatMeasurement(measurement) {
 
   // Recalculate suffix after unit conversion
   const suffix = unit === 'px' ? '' : ` ${unit}`;
-  const rounding = state.preferences.measureRounding;
-  if (rounding && rounding !== 'none' && unit !== 'px') {
-    const step = parseFloat(rounding);
-    if (step >= 1) return `${fg(Math.round(val), 0)}${suffix}`;
-    return `${fg(val, 2)}${suffix}`;
+  if (step) {
+    // Conversion can make a millimetre increment a fraction of a foot/metre.
+    // Retain enough decimal places to show it instead of rounding again to integers.
+    const decimals = Math.min(9, Math.max(unit === 'cm' ? 1 : 2, Math.ceil(-Math.log10(step))));
+    return `${fg(val, decimals)}${suffix}`;
   }
   // Default formatting per unit
   if (unit === 'cm') return `${fg(val, 1)}${suffix}`;
@@ -384,10 +376,13 @@ export function setScaleFromLine(pixelLength, realValue, unit, sourceAnnotation)
 
   // Update default preferences so future measurements use this scale/unit
   const scaleVal = realValue / pixelLength;
+  state.preferences.measureDistDimSystem = false;
   state.preferences.measureDistDimScale = scaleVal;
   state.preferences.measureDistDimUnit = unit;
+  state.preferences.measureAreaDimSystem = false;
   state.preferences.measureAreaDimScale = scaleVal;
   state.preferences.measureAreaDimUnit = unit;
+  state.preferences.measurePerimDimSystem = false;
   state.preferences.measurePerimDimScale = scaleVal;
   state.preferences.measurePerimDimUnit = unit;
   savePreferences();

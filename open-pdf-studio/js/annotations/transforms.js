@@ -20,6 +20,7 @@ import { isPointPolygon, rotatePointPolygon } from './polygon-transform.js';
 import { isPuntVorm, puntVormVak, rotatePuntVorm } from './punt-vorm-draaien.js';
 import { isBewerkbareVeelhoek, verplaatsVeelhoekHoekpunt, pasVeelhoekToe } from './veelhoek-punten.js';
 import { hasCurves, rotateCurves } from './curve-path.js';
+import { zijdeIndexUitGreep, verschuifZijdeLabel } from './vlak-zijden.js';
 import { kanKrommen, stuurpunten, isVloeiendeKnoop, verzetStuurpunt, buigZijde, pasPadToe } from './curve-shape.js';
 import {
   MIN_GEBIED_PX, schaalRechthoekMetGreep, schermPxNaarPt, veiligeVerhouding,
@@ -769,6 +770,14 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
         }
         annotation.labelX = baseLx + deltaX;
         annotation.labelY = baseLy + deltaY;
+        break;
+      }
+      // Een zijdemaat van een meetvlak verslepen (#1529): de verschuiving t.o.v.
+      // de standaardplaats, bewaard per zijde, zodat de maat haar zijde blijft volgen.
+      if (annotation.type === 'measureArea' && zijdeIndexUitGreep(handleType) !== null) {
+        const verschoven = verschuifZijdeLabel(originalAnn.measureEdgeLabelOffsets, zijdeIndexUitGreep(handleType), deltaX, deltaY);
+        if (verschoven) annotation.measureEdgeLabelOffsets = verschoven;
+        else delete annotation.measureEdgeLabelOffsets;
         break;
       }
       // Drag individual node

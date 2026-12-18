@@ -261,3 +261,88 @@ test('een nieuw meetvlak gebruikt zijn standaardprecisie direct in het label', (
     assert.equal(ann.measureText, '6.223 m²');
   } finally { state.preferences.measureAreaDimPrecision = oldPrecision; }
 });
+
+// #1529: schaalverhoudingen in het echte eigenschappenpaneel.
+test('schaal 1:500 gebruikt de lengte-eenheid van elk meetvlak', () => {
+  for (const [unit, perPt] of [['mm²', 500 * 25.4 / 72], ['m²', 500 * .0254 / 72], ['ft²', 500 / 864]]) {
+    const ann = meetvlak({ measureUnit: unit });
+    selecteer(ann);
+    updateAnnotProp('measureScale', '1:500');
+    assert.ok(bijna(ann.measureScale, perPt), `${unit}: ${ann.measureScale} != ${perPt}`);
+    assert.ok(bijna(ann.measureValue, 5000 * perPt ** 2));
+    assert.equal(typeof annotProps.measureScale, 'number');
+  }
+});
+
+test('verhouding met komma en meervoudige selectie rekent per eigen eenheid', async () => {
+  const a = meetvlak({ measureUnit: 'mm²' });
+  const b = meetvlak({ measureUnit: 'm²' });
+  const doc = openen([a, b]); doc.selectedAnnotations = [a, b];
+  const { storeShowMultiSelection } = await import('../solid/stores/propertiesStore.js');
+  storeShowMultiSelection([a, b]);
+  updateAnnotProp('measureScale', ' 2,5 : 1250 ');
+  assert.ok(bijna(a.measureScale, 500 * 25.4 / 72));
+  assert.ok(bijna(b.measureScale, a.measureScale / 1000));
+  assert.equal(doc.undoStack.length, 1);
+});
+
+test('ongeldige schaal wijzigt geen model, undo of gewijzigdvlag', () => {
+  for (const value of ['1:', '1:0', '0:500', '-1:500', '1:2:3', '1:500x', 'abc', '-2', '1e309:1', '1:1e309']) {
+    const ann = meetvlak({ measureScale: 10 }); const doc = selecteer(ann);
+    const before = JSON.stringify(ann);
+    updateAnnotProp('measureScale', value);
+    assert.equal(JSON.stringify(ann), before, value);
+    assert.equal(doc.undoStack.length, 0, value);
+    assert.equal(doc.modified, false, value);
+  }
+  const ann = meetvlak({ measureUnit: 'px²', measureScale: 10 }); selecteer(ann);
+  updateAnnotProp('measureScale', '1:500');
+  assert.equal(ann.measureScale, 10, 'pixels hebben geen fysieke lengte');
+});
+
+test('verhouding is omkeerbaar; kaal getal en leeg behouden hun betekenis', async () => {
+  const { undo, redo, flushPropertyChange } = await import('../core/undo-manager.js');
+  const ann = meetvlak({ measureScale: 10 }); const doc = selecteer(ann);
+  updateAnnotProp('measureScale', '1:500'); flushPropertyChange();
+  const expected = 500 * 25.4 / 72;
+  assert.ok(bijna(ann.measureScale, expected));
+  await undo(); assert.equal(doc.annotations[0].measureScale, 10);
+  await redo(); assert.ok(bijna(doc.annotations[0].measureScale, expected));
+  storeShowProperties(doc.annotations[0]);
+  updateAnnotProp('measureScale', '0,5'); assert.equal(doc.annotations[0].measureScale, .5);
+  updateAnnotProp('measureScale', ''); assert.equal(doc.annotations[0].measureScale, 0);
+});
+
+
+test('dezelfde verhouding werkt voor afstand en omtrek', () => {
+  const distance = { id: 'distance', type: 'measureDistance', page: 1,
+    startX: 0, startY: 0, endX: 72, endY: 0, measureUnit: 'in', measurePrecision: 2 };
+  selecteer(distance); updateAnnotProp('measureScale', '2:1000');
+  assert.ok(bijna(distance.measureValue, 500));
+  const perimeter = { ...meetvlak(), type: 'measurePerimeter', measureUnit: 'mm' };
+  selecteer(perimeter); updateAnnotProp('measureScale', '1:500');
+  assert.ok(bijna(perimeter.measureValue, 250 * 500 * 25.4 / 72));
+});
+
+test('ongeldige verhouding verandert ook geen meervoudige selectie', async () => {
+  const a = meetvlak({ measureScale: 10 }); const b = meetvlak({ measureScale: 20 });
+  const doc = openen([a,b]); doc.selectedAnnotations = [a,b];
+  const { storeShowMultiSelection } = await import('../solid/stores/propertiesStore.js');
+  storeShowMultiSelection([a,b]); const before = JSON.stringify(doc.annotations);
+  updateAnnotProp('measureScale', '1:0');
+  assert.equal(JSON.stringify(doc.annotations), before);
+  assert.equal(doc.undoStack.length, 0);
+});
+
+
+test('verhouding volgt UserUnit per pagina, een kaal getal blijft per pagina-eenheid', async () => {
+  const a = meetvlak({ page: 1 }); const b = meetvlak({ page: 2 });
+  const doc = openen([a,b]); doc.pageUserUnits = { 1: 2, 2: 4 };
+  doc.selectedAnnotations = [a,b];
+  const { storeShowMultiSelection } = await import('../solid/stores/propertiesStore.js');
+  storeShowMultiSelection([a,b]); updateAnnotProp('measureScale', '1:500');
+  assert.ok(bijna(a.measureScale, 2 * 500 * 25.4 / 72));
+  assert.ok(bijna(b.measureScale, 4 * 500 * 25.4 / 72));
+  updateAnnotProp('measureScale', '10');
+  assert.equal(a.measureScale, 10); assert.equal(b.measureScale, 10);
+});

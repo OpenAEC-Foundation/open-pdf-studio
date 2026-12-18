@@ -25,6 +25,7 @@ import { koppenVan, leiderKoppen } from '../pdf/lijnkoppen.js';
 import { tekenLeider } from './rendering/leider-tekenen.js';
 import { drawDimension, drawMeasureAreaShape, drawCentroidLabel, drawMeasurePerimeterShape, drawVlakZijdematen } from './rendering/measurements.js';
 import { vlakZijdeTeksten } from './measurement.js';
+import { zijdeTekstGrootte, zijdeOffsets } from './vlak-zijden.js';
 import { vlakLabelTekst } from './vlak-label.js';
 import { vormVan, bouwVakPad } from './rendering/textbox-vorm.js';
 import { maatlijnTekst } from './maat-label.js';
@@ -2149,7 +2150,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
         headSize: annotation.headSize || 12,
         color: strokeColor,
         // dimShowUnit === false: alleen het getal (maat-label.js).
-        measureText: maatlijnTekst(annotation.measureText, annotation.dimShowUnit),
+        measureText: annotation.measureShowLabel === false ? '' : maatlijnTekst(annotation.measureText, annotation.dimShowUnit),
         fontSize: annotation.fontSize,
         // User-dragged text position (offset from dimension-line midpoint)
         textOffsetX: annotation.textOffsetX || 0,
@@ -2199,7 +2200,8 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
       // Zijdematen (#536): alleen als ze voor dit vlak aanstaan; dezelfde
       // schaal, eenheid en afronding als de oppervlaktetekst.
       if (annotation.measureShowEdgeLengths === true) {
-        drawVlakZijdematen(ctx, vlakZijdeTeksten(annotation), strokeColor);
+        drawVlakZijdematen(ctx, vlakZijdeTeksten(annotation), strokeColor,
+          zijdeTekstGrootte(annotation), zijdeOffsets(annotation));
       }
       break;
     }
@@ -2314,7 +2316,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
         drawDimensionLineEnding(ctx, last.x, last.y, endAngle, mpHeadSize, mpEndHead, { hol: annotation.headFill === false });
       }
 
-      if (annotation.measureText && mpPts.length > 0) {
+      if (annotation.measureShowLabel !== false && annotation.measureText && mpPts.length > 0) {
         const lastPt = mpPts[mpPts.length - 1];
         ctx.font = '11px Arial';
         ctx.fillStyle = strokeColor;

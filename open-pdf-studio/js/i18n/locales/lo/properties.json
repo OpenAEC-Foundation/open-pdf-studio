@@ -196,6 +196,8 @@
     "showUnit": "ສະແດງຫົວໜ່ວຍ",
     "showLabel": "ສະແດງປ້າຍກຳກັບ",
     "showEdgeLengths": "ສະແດງຄວາມຍາວຂອງດ້ານ",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "ໄລຍະເລີຍຂອງເສັ້ນບອກຂະໜາດ (ມມ)",

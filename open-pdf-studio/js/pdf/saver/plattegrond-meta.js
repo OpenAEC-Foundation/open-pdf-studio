@@ -5,10 +5,16 @@
 //                          uitloop maatlijn, vrije afstand en doorloop hulplijn
 //   OPS_DimOvershootEnds   /start | /end | /none: waar de uitloop komt
 //   OPS_DimChain    tekst  id van de maatketting; OPS_DimRole /chain | /total
-//   OPS_NoLabel     true   meetvlak zonder eigen label (measureShowLabel false)
+//   OPS_NoLabel     true   meting zonder eigen label (measureShowLabel false)
 //   OPS_EdgeLengths true   meetvlak toont de lengte van elke zijde
 //                          (measureShowEdgeLengths, #536); de maten zelf
 //                          staan in de appearance
+//   OPS_EdgeFontSize getal  tekstgrootte (pt) van de zijdematen, alleen als die
+//                          van 11 pt afwijkt (measureEdgeFontSize, #1529)
+//   OPS_EdgeLabelOffsets tekst  verschoven zijdematen als JSON [[zijde, dx, dy], ...]
+//                          in PDF-eenheden ten opzichte van de standaardplaats
+//                          (measureEdgeLabelOffsets, #1529); de maten staan al
+//                          op die plek in de appearance
 //   OPS_ShowPerimeter true meetvlak toont de omtrek achter de oppervlakte in
 //                          zijn label (measureShowPerimeter, #1464); /Contents
 //                          blijft de oppervlakte alleen. Zonder sleutel: uit
@@ -34,6 +40,20 @@ import { PDFName } from 'pdf-lib';
 import { pdfTextString } from './pdf-text.js';
 import { oppervlakteEenheid } from '../../annotations/oppervlakte-eenheid.js';
 import { wandOpeningen, OPENING_SOORTEN } from '../../annotations/wand-openingen.js';
+import { zijdeTekstGrootte, zijdeOffsets, ZIJDE_TEKST_GROOTTE } from '../../annotations/vlak-zijden.js';
+
+/**
+ * De verschoven zijdematen zoals ze in het bestand komen: [[zijde, dx, dy], ...]
+ * in PDF-eenheden (y omhoog), gesorteerd op zijde. `X`/`Y` zijn de omrekening
+ * van de saver; een verschuiving is het verschil van twee punten, dus een
+ * eventuele verplaatsing valt weg.
+ */
+export function zijdeOffsetsVoorBestand(ann, X, Y) {
+  const rond = (v) => Math.round(v * 1000) / 1000;
+  return Object.entries(zijdeOffsets(ann))
+    .map(([i, v]) => [Number(i), rond(X(v.x) - X(0)), rond(Y(v.y) - Y(0))])
+    .sort((a, b) => a[0] - b[0]);
+}
 
 /**
  * De openingen van een wand zoals ze in het bestand komen: alleen wat een
@@ -94,13 +114,21 @@ export function schrijfPlattegrondMeta(annotDict, ann, context, X, Y) {
   }
   // Diepte (#311): maat, omtrek en meetvlak.
   if (['measureDistance', 'measurePerimeter', 'measureArea'].includes(ann.type)) {
+    if (ann.measureShowLabel === false) zet('OPS_NoLabel', context.obj(true));
     const d = Number(ann.measureDepth);
     if (Number.isFinite(d) && d > 0) zet('OPS_Depth', context.obj(d));
   }
   if (ann.type === 'measureArea') {
-    if (ann.measureShowLabel === false) zet('OPS_NoLabel', context.obj(true));
     if (ann.measureShowEdgeLengths === true) zet('OPS_EdgeLengths', context.obj(true));
     if (ann.measureShowPerimeter === true) zet('OPS_ShowPerimeter', context.obj(true));
+    // Eigen tekstgrootte en verschoven zijdematen (#1529); zonder sleutel de
+    // standaard van 11 pt op de standaardplaats, zoals oudere bestanden.
+    const maatGrootte = zijdeTekstGrootte(ann);
+    if (maatGrootte !== ZIJDE_TEKST_GROOTTE) zet('OPS_EdgeFontSize', context.obj(maatGrootte));
+    if (typeof X === 'function' && typeof Y === 'function') {
+      const verschoven = zijdeOffsetsVoorBestand(ann, X, Y);
+      if (verschoven.length) zet('OPS_EdgeLabelOffsets', pdfTextString(JSON.stringify(verschoven)));
+    }
     const vlakEenheid = oppervlakteEenheid(ann.measureAreaUnit);
     if (vlakEenheid) zet('OPS_AreaUnit', pdfTextString(vlakEenheid));
     // De naam uit het eigenschappenpaneel (#1320): die stond nergens in het

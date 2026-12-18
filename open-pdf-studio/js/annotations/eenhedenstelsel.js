@@ -104,6 +104,26 @@ export function voorkeurenBijStelsel(nieuw, huidig = {}) {
   return patch;
 }
 
+/** Update untouched tool defaults only; never writes document/page scales. */
+export function toolDefaultsForSystem(system, current, { legacyOnly = false } = {}) {
+  const patch = {};
+  const target = standaardenVoorStelsel(system).zonderSchaal;
+  for (const tool of ['measureDist', 'measureArea', 'measurePerim']) {
+    const scaleKey = `${tool}DimScale`, unitKey = `${tool}DimUnit`;
+    // Presence of this field marks a current profile, already handled by the UI.
+    if (legacyOnly && current[`${tool}DimSystem`] !== undefined) continue;
+    if ((!(scaleKey in current) && system !== 'imperial') || current[`${tool}DimSystem`] === false) continue;
+    const scale = Number(current[scaleKey] ?? 1), unit = current[unitKey] ?? 'mm';
+    const legacyDefault = scale === 1 && unit === 'mm';
+    const imperialDefault = current.scaleUnitSystem === 'imperial' && scale === 1 / 72 && unit === 'in';
+    if (legacyDefault || imperialDefault) {
+      patch[scaleKey] = 1 / target.pixelsPerUnit;
+      patch[unitKey] = target.unit;
+    }
+  }
+  return patch;
+}
+
 /**
  * De handmatige schaal uit de gereedschapsvoorkeur (eenheden per punt), voor
  * een document zonder schaalbron: { scale, unit } of null.
@@ -121,7 +141,7 @@ export function handmatigeSchaal(prefs, soort, stelsel = schaalSysteem()) {
   if (!(scale > 0)) return null;
   const unit = typeof prefs?.[`${soort}DimUnit`] === 'string' && prefs[`${soort}DimUnit`]
     ? prefs[`${soort}DimUnit`] : 'mm';
-  if (isImperiaalStelsel(stelsel) && scale === 1 && unit === 'mm') return null;
+  if (isImperiaalStelsel(stelsel) && prefs?.[`${soort}DimSystem`] !== false && scale === 1 && unit === 'mm') return null;
   return { scale, unit };
 }
 

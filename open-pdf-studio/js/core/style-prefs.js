@@ -6,6 +6,7 @@
 // table and the stroke helper, so it is node-testable.
 
 import { getStyleMapping } from './stijl-mapping.js';
+import { zijdeTekstGrootte } from '../annotations/vlak-zijden.js';
 import { randkleurVoorVoorkeur } from '../annotations/fill-utils.js';
 import { effectiveBlendMode, isBlendMode } from '../annotations/blend-modes.js';
 
@@ -70,6 +71,7 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
   // Dimension measurement properties (use 'Dim' prefix to avoid clash with global measureScale object)
   if (m.dimension) {
     if (!m.noDimScale) {
+      if (annotation.measureScale != null || annotation.measureUnit) prefs[p + 'DimSystem'] = false;
       if (annotation.measureScale != null) prefs[p + 'DimScale'] = annotation.measureScale;
       if (annotation.measureUnit) prefs[p + 'DimUnit'] = annotation.measureUnit;
     }
@@ -80,7 +82,10 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
   }
 
   // Zijdematen van een meetvlak (#536): aan of uit, standaard uit.
+  if (m.showLabel) prefs[p + m.showLabel] = annotation.measureShowLabel !== false;
   if (m.edgeLengths) prefs[p + m.edgeLengths] = annotation.measureShowEdgeLengths === true;
+  // Tekstgrootte van de zijdematen (#1529): zonder eigen waarde de standaard.
+  if (m.edgeFontSize) prefs[p + m.edgeFontSize] = zijdeTekstGrootte(annotation);
   // Weergave-eenheid van de oppervlakte (#1129): '' volgt de schaal.
   if (m.areaUnit) prefs[p + m.areaUnit] = annotation.measureAreaUnit || '';
 

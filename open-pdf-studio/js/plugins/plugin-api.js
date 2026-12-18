@@ -6,6 +6,7 @@ import { readRenderDiagnostics } from '../pdf/render-diagnostics.js';
  * This is the contract between the host app and plugins.
  */
 
+import { addBeforeSaveHook } from './save-hooks.js';
 import { registerAnnotationType, unregisterAnnotationType } from './annotation-type-registry.js';
 import { registerToolPalette, unregisterToolPalette, getPalette } from './palette-registry.js';
 import { registerPropertyPanel as _registerPropertyPanel, unregisterPropertyPanel as _unregisterPropertyPanel, hasPropertyPanel } from './property-panel-registry.js';
@@ -251,6 +252,7 @@ export function createPluginApi(pluginId) {
     return doc && Array.isArray(doc.selectedAnnotations) ? [...doc.selectedAnnotations] : [];
   };
   const documentListeners = new Map();
+  const beforeSaveRemovers = [];
   let viewNavigation = null;
   const navigation = () => (viewNavigation ??= createViewNavigation(viewNavigationHost()));
   let disposeDocumentEvents = null;
@@ -344,6 +346,18 @@ export function createPluginApi(pluginId) {
       agentTasks: true,
       ocrEngines: true,
       assets: true,
+      beforeSaveHook: true,
+    },
+
+    // Runs `listener({ documentId, saveAs })` just before a save reads the
+    // annotation model, so changes made through the API are saved in that same
+    // save. Awaited; one that fails or takes over 10 s is skipped. Returns a
+    // function that removes it. Check api.features.beforeSaveHook first.
+    onBeforeSave(listener) {
+      scope.eisActief('beforeSave', pluginId);
+      const remove = addBeforeSaveHook(listener);
+      beforeSaveRemovers.push(remove);
+      return () => { remove(); const i = beforeSaveRemovers.indexOf(remove); if (i >= 0) beforeSaveRemovers.splice(i, 1); };
     },
 
     // --- Annotation type registration ---
@@ -940,6 +954,7 @@ export function createPluginApi(pluginId) {
       disposeDocumentEvents?.();
       disposeDocumentEvents = null;
       documentListeners.clear();
+      beforeSaveRemovers.splice(0).forEach((remove) => remove());
       // Only runtime state: stored system types are never removed here, so a
       // document that references them keeps working.
       systemTypes.dispose();

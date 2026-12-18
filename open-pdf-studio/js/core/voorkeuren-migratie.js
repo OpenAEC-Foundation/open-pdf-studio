@@ -6,7 +6,7 @@
 //
 // Pure: no app state. Changes and returns `geladen`.
 
-import { migreerStelselStandaard } from '../annotations/eenhedenstelsel.js';
+import { migreerStelselStandaard, toolDefaultsForSystem } from '../annotations/eenhedenstelsel.js';
 import { migreerStandaardWeergave } from './standaard-weergave.js';
 
 /**
@@ -53,5 +53,6 @@ export function migreerGeladenVoorkeuren(geladen) {
   }
   // Eenheden: de oude standaard 'both' wordt eenmalig 'metric'.
   migreerStelselStandaard(geladen);
+  Object.assign(geladen, toolDefaultsForSystem(geladen.scaleUnitSystem, geladen, { legacyOnly: true }));
   return geladen;
 }
