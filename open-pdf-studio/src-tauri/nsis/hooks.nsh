@@ -156,6 +156,8 @@ Var VPrinterState
 !macro OPDS_SHELL_VERB_WRITE _EXT _KEY _LABEL _FLAG
   WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}" "" "${_LABEL}"
   WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}" "MUIVerb" "${_LABEL}"
+  ; Secondary actions must never replace ordinary double-click/open (#1525).
+  WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}" "NeverDefault" ""
   WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
   WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" ${_FLAG} $\"%1$\""
 !macroend
