@@ -9,7 +9,7 @@ import { readFile } from 'node:fs/promises';
 import fs from 'node:fs';
 import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
-import { initialLanguage } from '../../i18n/initial-language.js';
+import { initialLanguage, supportedLanguage } from '../../i18n/initial-language.js';
 import { categoryLabel, industryLabel } from '../data/symbolLocales.js';
 import { SECTOR_LABELS } from '../data/symbolLibraryOnline.js';
 
@@ -29,16 +29,20 @@ async function start(t, browser, stored) {
   const modules = new Proxy({}, { get: (_, path) => async () => (
     { default: JSON.parse(await readFile(new URL(`../../i18n/${path}`, import.meta.url), 'utf8')) }
   ) });
+  const regionalImporters = { './regional/es-MX.json': async () => (
+    { default: JSON.parse(await readFile(new URL('../../i18n/regional/es-MX.json', import.meta.url), 'utf8')) }
+  ) };
   const source = (await readFile(new URL('../../i18n/config.js', import.meta.url), 'utf8'))
     .replace(/\r\n/g, '\n')
     .replace(/^import .*;\n/gm, '')
     .replace("import.meta.glob('./locales/*/*.json')", 'modules')
+    .replace("import.meta.glob('./regional/*.json')", 'regionalImporters')
     .replace(/export default i18next;/, '')
     .replace(/export /g, '');
   const instance = i18next.createInstance();
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-  const loadLocale = await new AsyncFunction('i18next', 'LanguageDetector', 'leesOpslag', 'modules', 'initialLanguage',
-    `${source}\nreturn loadLocale;`)(instance, LanguageDetector, () => stored, modules, initialLanguage);
+  const loadLocale = await new AsyncFunction('i18next', 'LanguageDetector', 'leesOpslag', 'modules', 'regionalImporters', 'initialLanguage', 'supportedLanguage',
+    `${source}\nreturn loadLocale;`)(instance, LanguageDetector, () => stored, modules, regionalImporters, initialLanguage, supportedLanguage);
   // What applyPreferences() does through changeLanguage(): load, then switch.
   const kies = async (taal) => { await loadLocale(taal); await instance.changeLanguage(taal); };
   return { instance, kies };
