@@ -6,7 +6,7 @@ import { savePreferences } from '../../../core/preferences.js';
 import { styleTypesFor, styleTypeLabel, STYLE_TYPES } from '../../../annotations/style-types.js';
 import { PreviewSwatch } from '../properties-panel/DimensionTypeSection.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
-import { LIJNTYPEN } from '../../../annotations/line-types.js';
+import { LIJNTYPEN, importedDashPattern } from '../../../annotations/line-types.js';
 import { leesGetalBegin } from '../../../core/getal-invoer.js';
 
 // Style-type editor — "Bewerken…" from the type picker. Edits are stored as
@@ -158,6 +158,7 @@ export default function StyleTypeEditorDialog(props) {
                   onChange={(e) => writeEntry(d.id, { props: { lineWidth: mmToPt(e.target.value) } })} />
                 <select class="ste-field" value={d.props?.borderStyle || 'solid'}
                   onChange={(e) => writeEntry(d.id, { props: { borderStyle: e.target.value } })}>
+                  <Show when={importedDashPattern(d.props?.borderStyle)}><option value={d.props?.borderStyle}>{tCommon('custom')}</option></Show>
                   <option value="solid">solid</option>
                   <option value="dashed">dashed</option>
                   <option value="dotted">dotted</option>

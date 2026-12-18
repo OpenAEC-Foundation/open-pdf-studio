@@ -1,4 +1,4 @@
-import { LIJNTYPEN } from '../../../annotations/line-types.js';
+import { LIJNTYPEN, importedDashPattern } from '../../../annotations/line-types.js';
 import { GEOMETRIC_LINE_STYLES, supportsGeometricLineStyle, canApplyLineStyle } from '../../../annotations/geometric-line-styles.js';
 import { For, Show, createSignal, onMount, onCleanup } from 'solid-js';
 import RibbonGroup from './RibbonGroup.jsx';
@@ -348,6 +348,7 @@ export default function FormatTab() {
                   const stijl = e.target.value;
                   zetOpmaak({ borderStyle: stijl }, ann => { if (canApplyLineStyle(ann.type, stijl)) ann.borderStyle = stijl; });
                 }}>
+                <Show when={importedDashPattern(borderStyle())}><option value={borderStyle()}>{tc('custom')}</option></Show>
                 <option value="solid">{tc('solid')}</option>
                 <option value="dashed">{tc('dashed')}</option>
                 <option value="dotted">{tc('dotted')}</option>
