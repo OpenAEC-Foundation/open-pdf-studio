@@ -89,13 +89,26 @@ export function getAnnotationBounds(ann: Annotation): AnnotationBounds | null {
       const lx = Math.min(ann.startX!, ann.endX!);
       const ly = Math.min(ann.startY!, ann.endY!);
       return { x: lx, y: ly, width: Math.abs(ann.endX! - ann.startX!), height: Math.abs(ann.endY! - ann.startY!) };
-    case 'polyline':
+    case 'polyline': {
+      if (!ann.points || ann.points.length === 0) return null;
       // Met krommen (#1169): de omhullende van het echte pad.
-      if (hasCurves((ann as any).curves) && ann.points && ann.points.length >= 2) {
+      if (hasCurves((ann as any).curves) && ann.points.length >= 2) {
         const kg = pathBounds(ann.points, (ann as any).curves);
         return { x: kg.minX, y: kg.minY, width: kg.maxX - kg.minX, height: kg.maxY - kg.minY };
       }
-    // eslint-disable-next-line no-fallthrough
+      // Een open polylijn heeft geen gesloten contour om te flattenen. De
+      // gedeelde systeemraster-tak hieronder eist ≥ 3 punten en gaf null,
+      // waardoor de rubber-band-selectie een lijn met één segment (2 punten)
+      // oversloeg. Min/max van de knopen is hier exact hetzelfde als die tak.
+      const xs = ann.points.map(p => p.x);
+      const ys = ann.points.map(p => p.y);
+      return {
+        x: Math.min(...xs),
+        y: Math.min(...ys),
+        width: Math.max(...xs) - Math.min(...xs),
+        height: Math.max(...ys) - Math.min(...ys),
+      };
+    }
     case 'cloudPolyline':
     case 'measureArea':
     case 'measurePerimeter':
