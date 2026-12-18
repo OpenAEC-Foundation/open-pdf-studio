@@ -923,7 +923,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             annotDict = context.obj(annDictObj);
             // Arcering uit het eigenschappenpaneel (#621): de sleutels voor de
             // rondgang; de appearance tekent haar (generateAppearanceStream).
-            if (ann.type === 'box') schrijfHatchMeta(annotDict, ann, context);
+            if (ann.type === 'box') schrijfHatchMeta(annotDict, ann, context, ann.strokeColor || ann.color || '#000000');
             break;
           }
 
@@ -1047,7 +1047,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
 
             annotDict = context.obj(annDictObj);
             // Arcering (#621), zie de rechthoek.
-            schrijfHatchMeta(annotDict, ann, context);
+            schrijfHatchMeta(annotDict, ann, context, ann.strokeColor || ann.color || '#000000');
             break;
           }
 
@@ -1481,7 +1481,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             annotDict = context.obj(polygonDict);
             // Arcering (#621): de sleutels voor de rondgang; de appearance
             // hieronder tekent haar. Een vrije wolk biedt het paneel niet aan.
-            if (ann.type !== 'cloudPolyline') schrijfHatchMeta(annotDict, ann, context);
+            if (ann.type !== 'cloudPolyline') schrijfHatchMeta(annotDict, ann, context, ann.strokeColor || ann.color || '#000000');
             // De hoek van de arcering in de ruimte van `ann` (ongedraaide
             // pagina): op het scherm staat hij ten opzichte van de getoonde pagina.
             const polyArcering = ann.type !== 'cloudPolyline' && ann.hatchPattern && ann.hatchPattern !== 'none'
