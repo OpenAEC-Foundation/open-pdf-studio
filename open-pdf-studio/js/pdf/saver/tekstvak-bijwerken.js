@@ -25,7 +25,7 @@
 // Only pdf-lib: also testable in node.
 
 import { PDFName, PDFDict, PDFArray, PDFNumber, PDFString, PDFHexString, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
-import { tekstvakRotate, apSom, apSomUitBestand, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
+import { tekstvakRotate, apSom, apSomUitBestand, apSomKomtOvereen, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 import { lijnkleurUitAp } from '../loader/ap-lijnkleur.js';
 import { pdfTextString } from './pdf-text.js';
 
@@ -78,7 +78,11 @@ export function werkOudTekstvakBij(context, dict, paginaRotatie) {
 function zetSomInBereik(context, dict) {
   const som = context.lookup(dict.get(N('OPS_APSum')));
   if (!(som instanceof PDFNumber)) return false;
-  const inBereik = apSomUitBestand(som.asNumber());
+  let inBereik = apSomUitBestand(som.asNumber());
+  // #1520: oudere saves berekenden de checksum vóór de eigen dekkingskop.
+  // Herstel ook een ongewijzigd behouden vak, zonder zijn appearance te herschrijven.
+  const bytes = eigenAppearance(context, dict);
+  if (bytes && apSomKomtOvereen(bytes, inBereik)) inBereik = apSom(bytes);
   if (inBereik === null || inBereik === som.asNumber()) return false;
   dict.set(N('OPS_APSum'), context.obj(inBereik));
   return true;

@@ -96,6 +96,22 @@ export function apSomUitBestand(opgeslagen) {
   return ((opgeslagen % SOM_BEREIK) + SOM_BEREIK) % SOM_BEREIK;
 }
 
+/** Herken ook saves van vóór #1520: alleen de eigen dekkingskop ontbrak
+ * in de checksum. De volledige resterende inhoud moet exact overeenkomen;
+ * een door een andere editor gewijzigde appearance blijft ongeldig. */
+export function apSomKomtOvereen(inhoud, opgeslagen) {
+  const som = apSomUitBestand(opgeslagen);
+  if (som === null || !inhoud) return false;
+  if (apSom(inhoud) === som) return true;
+  const kop = '/GSo gs\n';
+  const tekst = typeof inhoud === 'string';
+  if (inhoud.length <= kop.length) return false;
+  for (let i = 0; i < kop.length; i++) {
+    if ((tekst ? inhoud.charCodeAt(i) : inhoud[i]) !== kop.charCodeAt(i)) return false;
+  }
+  return apSom(inhoud.slice(kop.length)) === som;
+}
+
 const hex2 = (v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0');
 function naarHex(delen) {
   const n = delen.map(Number);
