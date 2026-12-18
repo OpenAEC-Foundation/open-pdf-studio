@@ -59,6 +59,38 @@ try {
   assert.deepEqual(formatted.columns.map(c => c.unit), ['m²', 'm']);
   assert.ok(Math.abs(formatted.groups[0].rows[0].vals.area - 2) < 1e-9);
   assert.ok(Math.abs(formatted.groups[0].rows[0].vals.length - 6) < 1e-9);
+  // #1546: Engelse labels in lint, Eigenschappen en hoeveelheden; interne soort blijft gelijk.
+  await page.evaluate(async () => {
+    await (await import('/js/i18n/useTranslation.js')).changeLanguage('en');
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { createAnnotation } = await import('/js/annotations/factory.js');
+    const doc = getActiveDocument();
+    const ann = createAnnotation({ type: 'filledArea', page: 1,
+      points: [{ x: 100, y: 100 }, { x: 200, y: 100 }, { x: 200, y: 200 }, { x: 100, y: 200 }],
+      color: '#000000', fillColor: '#dddddd', lineWidth: 1 });
+    doc.annotations = [ann]; doc.selectedAnnotation = ann; doc.selectedAnnotations = [ann];
+    const p = await import('/js/solid/stores/propertiesStore.js'); p.storeShowProperties(ann);
+    if (p.collapsedSections().general) p.toggleSection('general');
+    const q = await import('/js/solid/stores/quantitiesStore.js');
+    q.setPropertiesVisible(false); q.setScheduledFields(['type', 'area']); q.setFormat({});
+    (await import('/js/solid/stores/ribbonStore.js')).switchToTab('drawing');
+  });
+  assert.match(await page.locator('#dr-hatch').getAttribute('title'), /Fill Region.*graphic fill.*Measure Area/);
+  assert.equal((await page.locator('#dr-hatch .ribbon-btn-label').innerText()).replace(/[\u00ad\u200b]/g, ''), 'Fill Region');
+  assert.match(await page.locator('#dr-area').getAttribute('title'), /Measure Area.*measurement label.*quantities.*Fill Region/);
+  assert.equal(await page.locator('#prop-general-section input').first().inputValue(), 'Fill Region');
+  const fill = await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const q = await import('/js/solid/stores/quantitiesStore.js');
+    return { type: getActiveDocument().annotations[0].type, result: JSON.parse(JSON.stringify(q.scheduleResult())) };
+  });
+  assert.equal(fill.type, 'filledArea');
+  assert.equal(fill.result.groups[0].rows[0].vals.type, 'Fill Region');
+  assert.ok(fill.result.groups[0].rows[0].vals.area > 0);
+  assert.ok((await page.locator('.schedule-table').innerText()).includes('Fill Region'));
+  await page.evaluate(async () => (await import('/js/solid/stores/ribbonStore.js')).switchToTab('comment'));
+  assert.match(await page.locator('#tool-measure-area').getAttribute('title'), /Measure Area.*measurement label.*Fill Region/);
+  console.log('Fill Region labels, both measurement tooltips, Properties and quantities passed; internal filledArea type retained.');
   console.log('Quantities area reload and real unit field passed.', JSON.stringify({
     before: report.before.groups[0].rows[0].vals, reopened: report.reopened.groups[0].rows[0].vals,
     formatted: formatted.groups[0].rows[0].vals,

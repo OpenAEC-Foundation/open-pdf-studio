@@ -246,7 +246,7 @@ export function DrawingGroups() {
             disabled={ro()} active={state.currentTool === 'box'} onClick={() => setTool('box')} />
           <RibbonButton size="small" id="dr-arc" title={t('drawing.arc')} icon={arcIcon}
             disabled={ro()} active={state.currentTool === 'arc'} onClick={() => setTool('arc')} />
-          <RibbonButton size="small" id="dr-hatch" title={t('comment.filledArea')} icon={hatchIcon}
+          <RibbonButton size="small" id="dr-hatch" title={t('comment.filledAreaTitle')} label={t('comment.filledArea')} icon={hatchIcon}
             disabled={ro()} active={state.currentTool === 'filledArea'} onClick={() => setTool('filledArea')} />
           <RibbonButton size="small" id="dr-text" title={t('comment.textBox')} icon={textboxIcon}
             disabled={ro()} active={state.currentTool === 'textbox'} onClick={() => setTool('textbox')} />
