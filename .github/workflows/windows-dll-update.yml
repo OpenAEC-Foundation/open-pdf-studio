@@ -1,0 +1,26 @@
+name: Windows DLL update
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'open-pdf-studio/src-tauri/nsis/**'
+      - 'open-pdf-studio/scripts/dll-update-ci.ps1'
+      - 'open-pdf-studio/scripts/fixtures/dll-update.nsi'
+      - '.github/workflows/windows-dll-update.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  loaded-dll-update:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis -y --no-progress
+      - name: Replace loaded DLLs using the production preinstall hook
+        shell: pwsh
+        run: ./open-pdf-studio/scripts/dll-update-ci.ps1
