@@ -92,3 +92,32 @@ test('three-click distance tool follows hidden default without erasing measured 
   assert.ok(ann.measureText);
   state.preferences.measureDistShowLabel = true;
 });
+
+test('area perimeter tool default follows preferences and persists each panel choice', async () => {
+  const { showToolDefaults } = await import('../solid/stores/propertiesStore.js');
+  const existing = { id: 'existing', type: 'measureArea', points, measureShowPerimeter: true };
+  open([existing]);
+  for (const pref of [undefined, false, true]) {
+    if (pref === undefined) delete state.preferences.measureAreaShowPerimeter;
+    else state.preferences.measureAreaShowPerimeter = pref;
+    await showToolDefaults('measureArea');
+    assert.equal(annotProps.measureShowPerimeter, pref !== false, 'initial checkbox follows preference');
+    assert.equal(createMeasureAreaAnnotation(points).measureShowPerimeter === true, pref !== false);
+  }
+  for (const choice of [false, true, false]) {
+    await showToolDefaults('measureArea');
+    updateAnnotProp('measureShowPerimeter', choice);
+    // Tool-default persistence uses the existing lazy preferences import.
+    for (let i = 0; i < 50 && state.preferences.measureAreaShowPerimeter !== choice; i++) {
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    assert.equal(state.preferences.measureAreaShowPerimeter, choice, 'panel writes the creation preference');
+    const created = createMeasureAreaAnnotation(points);
+    assert.equal(created.measureShowPerimeter === true, choice, 'next area follows the checkbox');
+    assert.ok(created.measureValue > 0);
+    assert.ok(created.measureText);
+    await showToolDefaults('measureArea');
+    assert.equal(annotProps.measureShowPerimeter, choice, 'choice survives tool reselection');
+    assert.equal(existing.measureShowPerimeter, true, 'existing area untouched');
+  }
+});
