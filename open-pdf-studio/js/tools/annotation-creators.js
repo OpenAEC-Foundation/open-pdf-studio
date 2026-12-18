@@ -398,6 +398,9 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         ...tekststijlUitVoorkeur(prefs, 'textbox'),
         lineWidth: prefs.textboxBorderWidth,
         borderStyle: prefs.textboxBorderStyle,
+        startHead: prefs.textboxStartHead || 'none',
+        endHead: prefs.textboxEndHead || 'closed',
+        headSize: prefs.textboxHeadSize || 7,
         opacity: (prefs.textboxOpacity || 100) / 100
       };
     }
@@ -433,6 +436,9 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         ...tekststijlUitVoorkeur(prefs, 'callout'),
         lineWidth: prefs.calloutBorderWidth,
         borderStyle: prefs.calloutBorderStyle,
+        startHead: prefs.calloutStartHead || 'none',
+        endHead: prefs.calloutEndHead || 'closed',
+        headSize: prefs.calloutHeadSize || 7,
         opacity: (prefs.calloutOpacity || 100) / 100
       };
     }
