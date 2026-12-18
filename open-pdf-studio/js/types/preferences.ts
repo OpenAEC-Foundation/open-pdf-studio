@@ -275,6 +275,7 @@ export interface Preferences {
 
   // Behavior
   autoSelectAfterCreate: boolean;
+  dynamicMarkupScaling: boolean;
   confirmBeforeDelete: boolean;
   cornerHandlesKeepRatio: boolean;
   showReadOnlyNotice: boolean;
