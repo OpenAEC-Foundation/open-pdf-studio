@@ -250,7 +250,9 @@
     "tagsPanel": "태그",
     "tagsPanelTitle": "문서의 구조 태그를 표시합니다",
     "accessibilityCheck": "검사",
-    "accessibilityCheckTitle": "누락된 대체 텍스트와 태그가 없는 콘텐츠를 찾습니다"
+    "accessibilityCheckTitle": "누락된 대체 텍스트와 태그가 없는 콘텐츠를 찾습니다",
+    "rulers": "눈금자",
+    "crosshairs": "십자선"
   },
   "elementVisibility": {
     "buttonTitle": "요소 가시성 — 주석 유형 표시/숨기기 및 흐리게 하기",

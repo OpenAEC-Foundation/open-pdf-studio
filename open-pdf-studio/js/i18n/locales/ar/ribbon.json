@@ -250,7 +250,9 @@
     "tagsPanel": "العلامات",
     "tagsPanelTitle": "عرض علامات بنية المستند",
     "accessibilityCheck": "فحص",
-    "accessibilityCheckTitle": "البحث عن النص البديل المفقود والمحتوى غير الموسوم"
+    "accessibilityCheckTitle": "البحث عن النص البديل المفقود والمحتوى غير الموسوم",
+    "rulers": "المساطر",
+    "crosshairs": "خطوط المؤشر المتقاطعة"
   },
   "elementVisibility": {
     "buttonTitle": "رؤية العناصر — إظهار/إخفاء أنواع التعليقات وتخفيتها",

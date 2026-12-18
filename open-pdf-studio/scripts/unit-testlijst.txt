@@ -1094,3 +1094,4 @@ js/solid/components/ribbon/ribbon-stand.test.mjs
 js/text/blok-selectie.test.mjs
 
 scripts/pdfjs-even-odd-fill.test.mjs
+js/pdf/viewport-guides.test.mjs

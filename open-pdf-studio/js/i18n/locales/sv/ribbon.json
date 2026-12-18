@@ -250,7 +250,9 @@
     "tagsPanel": "Taggar",
     "tagsPanelTitle": "Visa dokumentets strukturtaggar",
     "accessibilityCheck": "Kontrollera",
-    "accessibilityCheckTitle": "Sök efter saknad alternativtext och innehåll utan taggar"
+    "accessibilityCheckTitle": "Sök efter saknad alternativtext och innehåll utan taggar",
+    "rulers": "Linjaler",
+    "crosshairs": "Hårkors"
   },
   "elementVisibility": {
     "buttonTitle": "Elementsynlighet — visa/dölj och dämpa anteckningstyper",

@@ -250,7 +250,9 @@
     "tagsPanel": "Címkék",
     "tagsPanelTitle": "A dokumentum szerkezeti címkéinek megjelenítése",
     "accessibilityCheck": "Ellenőrzés",
-    "accessibilityCheckTitle": "Hiányzó helyettesítő szöveg és címkézetlen tartalom keresése"
+    "accessibilityCheckTitle": "Hiányzó helyettesítő szöveg és címkézetlen tartalom keresése",
+    "rulers": "Vonalzók",
+    "crosshairs": "Szálkereszt"
   },
   "elementVisibility": {
     "buttonTitle": "Elemek láthatósága — annotációtípusok megjelenítése/elrejtése és halványítása",

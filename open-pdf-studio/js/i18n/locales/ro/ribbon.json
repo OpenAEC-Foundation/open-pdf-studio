@@ -250,7 +250,9 @@
     "tagsPanel": "Etichete",
     "tagsPanelTitle": "Afișează etichetele de structură ale documentului",
     "accessibilityCheck": "Verificare",
-    "accessibilityCheckTitle": "Caută text alternativ lipsă și conținut fără etichete"
+    "accessibilityCheckTitle": "Caută text alternativ lipsă și conținut fără etichete",
+    "rulers": "Rigle",
+    "crosshairs": "Linii de vizare"
   },
   "elementVisibility": {
     "buttonTitle": "Vizibilitatea elementelor — afișare/ascundere și estompare tipuri de adnotări",

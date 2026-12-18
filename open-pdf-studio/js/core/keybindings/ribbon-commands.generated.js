@@ -46,6 +46,8 @@ export const RIBBON_COMMANDS = Object.freeze([
   {"id":"ribbon-accessibility-check","tab":"view","labelKey":"ribbon:view.accessibilityCheck"},
   {"id":"ribbon-compare","tab":"view","labelKey":"ribbon:compare.title","label":"Compare"},
   {"id":"ribbon-fullscreen","tab":"view","labelKey":"ribbon:view.fullscreen","label":"Fullscreen"},
+  {"id":"ribbon-rulers","tab":"view","labelKey":"ribbon:view.rulers"},
+  {"id":"ribbon-crosshairs","tab":"view","labelKey":"ribbon:view.crosshairs"},
   {"id":"ribbon-keystroke-overlay","tab":"view","labelKey":"ribbon:view.keystrokes"},
   {"id":"dr-select","tab":"drawing","labelKey":"ribbon:home.select"},
   {"id":"dr-pan","tab":"drawing","labelKey":"ribbon:home.hand"},

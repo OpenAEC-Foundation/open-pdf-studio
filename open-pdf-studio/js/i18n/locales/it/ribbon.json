@@ -250,7 +250,9 @@
     "tagsPanel": "Tag",
     "tagsPanelTitle": "Mostra i tag di struttura del documento",
     "accessibilityCheck": "Verifica",
-    "accessibilityCheckTitle": "Cerca testo alternativo mancante e contenuto senza tag"
+    "accessibilityCheckTitle": "Cerca testo alternativo mancante e contenuto senza tag",
+    "rulers": "Righelli",
+    "crosshairs": "Mirino"
   },
   "elementVisibility": {
     "buttonTitle": "Visibilità elementi — mostra/nascondi e attenua i tipi di annotazione",

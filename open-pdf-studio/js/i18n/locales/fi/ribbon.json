@@ -250,7 +250,9 @@
     "tagsPanel": "Tunnisteet",
     "tagsPanelTitle": "Näytä asiakirjan rakennetunnisteet",
     "accessibilityCheck": "Tarkista",
-    "accessibilityCheckTitle": "Etsi puuttuvia vaihtoehtoisia tekstejä ja tunnisteetonta sisältöä"
+    "accessibilityCheckTitle": "Etsi puuttuvia vaihtoehtoisia tekstejä ja tunnisteetonta sisältöä",
+    "rulers": "Viivaimet",
+    "crosshairs": "Hiusristikko"
   },
   "elementVisibility": {
     "buttonTitle": "Elementtien näkyvyys — näytä/piilota ja himmennä merkintätyyppejä",

@@ -250,7 +250,9 @@
     "tagsPanel": "Tags",
     "tagsPanelTitle": "Vis dokumentets strukturtags",
     "accessibilityCheck": "Kontrollér",
-    "accessibilityCheckTitle": "Søg efter manglende alternativ tekst og indhold uden tags"
+    "accessibilityCheckTitle": "Søg efter manglende alternativ tekst og indhold uden tags",
+    "rulers": "Linealer",
+    "crosshairs": "Trådkors"
   },
   "elementVisibility": {
     "buttonTitle": "Elementsynlighed — vis/skjul og dæmp annotationstyper",

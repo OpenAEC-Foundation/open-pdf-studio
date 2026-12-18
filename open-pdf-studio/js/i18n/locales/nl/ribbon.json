@@ -252,7 +252,9 @@
     "tagsPanel": "Tags",
     "tagsPanelTitle": "De structuurtags van het document tonen",
     "accessibilityCheck": "Controleren",
-    "accessibilityCheckTitle": "Controleren op ontbrekende alternatieve tekst en content zonder tags"
+    "accessibilityCheckTitle": "Controleren op ontbrekende alternatieve tekst en content zonder tags",
+    "rulers": "Linialen",
+    "crosshairs": "Kruislijnen"
   },
   "elementVisibility": {
     "buttonTitle": "Zichtbaarheid Elementen — toon/verberg en dim annotatie-soorten",

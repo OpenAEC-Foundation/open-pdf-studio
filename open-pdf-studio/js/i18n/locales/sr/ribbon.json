@@ -250,7 +250,9 @@
     "tagsPanel": "Ознаке",
     "tagsPanelTitle": "Прикажи структурне ознаке документа",
     "accessibilityCheck": "Провери",
-    "accessibilityCheckTitle": "Потражи недостајући алтернативни текст и садржај без ознака"
+    "accessibilityCheckTitle": "Потражи недостајући алтернативни текст и садржај без ознака",
+    "rulers": "Лењири",
+    "crosshairs": "Укрштене линије"
   },
   "elementVisibility": {
     "buttonTitle": "Видљивост елемената — прикажи/сакриј и затамни типове анотација",

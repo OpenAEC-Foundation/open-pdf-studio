@@ -250,7 +250,9 @@
     "tagsPanel": "Značky",
     "tagsPanelTitle": "Zobraziť štruktúrne značky dokumentu",
     "accessibilityCheck": "Skontrolovať",
-    "accessibilityCheckTitle": "Vyhľadať chýbajúci alternatívny text a obsah bez značiek"
+    "accessibilityCheckTitle": "Vyhľadať chýbajúci alternatívny text a obsah bez značiek",
+    "rulers": "Pravítka",
+    "crosshairs": "Zameriavací kríž"
   },
   "elementVisibility": {
     "buttonTitle": "Viditeľnosť prvkov — zobraziť/skryť a stlmiť typy anotácií",
