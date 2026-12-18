@@ -1,4 +1,4 @@
-import { basisPatronen, extraLijntypeUitStreep, lijntypeUitSleutel, isOudGestippeld } from '../../annotations/line-types.js';
+import { preserveDashPattern, basisPatronen, extraLijntypeUitStreep, lijntypeUitSleutel, isOudGestippeld } from '../../annotations/line-types.js';
 
 // Map PDF internal font name to CSS font family, and extract bold/italic style info
 // Returns { family, bold, italic } or null
@@ -126,10 +126,10 @@ export function lijnstijlUitStreep(d, breedte, sleutel) {
 // Helper to map PDF.js borderStyle.style to our border style string
 // PDF.js values: 1=SOLID, 2=DASHED, 3=BEVELED, 4=INSET, 5=UNDERLINE
 export function mapBorderStyle(annot, extraColors) {
-  // Prefer dash array analysis from pdf-lib (distinguishes dotted from dashed)
+  // Prefer the exact dash pattern/style read from pdf-lib.
   if (extraColors?.borderStyle) return extraColors.borderStyle;
   const style = annot.borderStyle?.style;
-  if (style === 2) return 'dashed';
+  if (style === 2) return preserveDashPattern(annot.borderStyle?.dashArray, 'dashed');
   if (style === 3 || style === 4) return 'dotted';
   return 'solid';
 }

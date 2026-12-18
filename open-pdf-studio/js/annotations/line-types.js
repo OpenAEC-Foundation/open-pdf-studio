@@ -6,9 +6,9 @@
 // Patroon = streep- en gatlengtes in punten, zoals ze op het scherm bij
 // schaal 1 en in het PDF-bestand staan. Ze schalen NIET mee met de lijndikte:
 // dat deden de bestaande types ook niet, en de nieuwe volgen dat, zodat bij
-// lijndikte 1 en bij elke andere dikte hetzelfde patroon staat. Een bestand van
-// een andere schrijver dat het patroon met de lijndikte heeft vermenigvuldigd
-// wordt bij het laden wel herkend (lijntypeUitStreep).
+// lijndikte 1 en bij elke andere dikte hetzelfde patroon staat. Een geïmporteerd
+// patroon dat afwijkt van een type blijft als exacte PDF-lengtes behouden
+// (preserveDashPattern), ook als een benaderende classificatie een type herkent.
 //
 // 'groep: basis' zijn de types van vóór deze tabel (id, patroon en uiterlijk
 // mogen nooit veranderen); 'extra' zijn de latere toevoegingen.
@@ -46,7 +46,7 @@ export function isExtraLijntype(id) {
 
 /** Kopie van het streeppatroon van een lijntype, of null (doorgetrokken of onbekend). */
 export function streepPatroon(id) {
-  const p = PER_ID.get(id)?.patroon;
+  const p = PER_ID.get(id)?.patroon || importedDashPattern(id);
   return p ? p.slice() : null;
 }
 
@@ -98,4 +98,29 @@ export function lijntypeUitSleutel(naam, d) {
 /** [2 2] zoals oudere versies het voor 'dotted' schreven (binnen de tolerantie). */
 export function isOudGestippeld(d) {
   return Array.isArray(d) && gelijk(d, [2, 2]);
+}
+
+// Imported PDF patterns are values, not additions to the fixed style menu.
+// Keep them in the existing serializable style property so copying, undo,
+// presets, Canvas and PDF appearances all use the same exact array.
+const IMPORTED_DASH_PREFIX = 'pdf-dash:';
+function validDashPattern(d) {
+  return Array.isArray(d) && d.length > 0
+    && d.every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0)
+    && d.some(v => v > 0) && Number.isFinite(d.reduce((a, b) => a + b, 0));
+}
+export function importedDashPattern(style) {
+  if (typeof style !== 'string' || !style.startsWith(IMPORTED_DASH_PREFIX)) return null;
+  try {
+    const d = JSON.parse(style.slice(IMPORTED_DASH_PREFIX.length));
+    return validDashPattern(d) ? d : null;
+  } catch { return null; }
+}
+
+/** Retain a named style only when it draws the literal PDF lengths. */
+export function preserveDashPattern(d, suggestedStyle) {
+  if (!validDashPattern(d)) return suggestedStyle;
+  const known = PER_ID.get(suggestedStyle)?.patroon;
+  if (known?.length === d.length && known.every((v, i) => v === d[i])) return suggestedStyle;
+  return IMPORTED_DASH_PREFIX + JSON.stringify(d);
 }
