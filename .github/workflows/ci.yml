@@ -353,6 +353,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-app-frame-scroll-browser.mjs
 
+      - name: Test in the browser - numeric default steps (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-numeric-default-step-browser.mjs
+
       - name: Test in the browser - measurement label visibility (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-measurement-label-visibility-browser.mjs

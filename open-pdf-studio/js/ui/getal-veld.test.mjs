@@ -274,3 +274,28 @@ test('a feet-inch length assigned to a length field stays as it is', () => {
   el.value = '0.5';
   assert.equal(zichtbareTekst(el), '0,5');
 });
+
+
+test('implicit steps follow decimal precision, with explicit steps and bounds retained (#1544)', () => {
+  for (const [value, up, down] of [['0.6', 0.7, 0.5], ['0,6', 0.7, 0.5], ['12.25', 12.26, 12.24], ['5', 6, 4], ['-0.6', -0.5, -0.7], ['2.50', 2.51, 2.49], ['1e-3', 0.002, 0], ['1.25e1', 12.6, 12.4], ['١٢٫٢٥', 12.26, 12.24]]) {
+    assert.equal(stapWaarde(value, 1), up, value);
+    assert.equal(stapWaarde(value, -1), down, value);
+  }
+  assert.equal(stapWaarde('0.6', 1, { min: '0.01' }), 0.7);
+  assert.equal(stapWaarde('0.6', -1, { min: '0.55' }), 0.55);
+  assert.equal(stapWaarde('0.6', 1, { max: '0.65' }), 0.65);
+  assert.equal(stapWaarde('0.6', 1, { step: 'any' }), 0.7);
+  assert.equal(stapWaarde('12.25', 1, { step: '10' }), 20);
+  assert.equal(stapWaarde('0.6', 1, { step: '0.1' }), 0.7);
+});
+
+test('Properties default and Format explicit step agree for comma decimals (#1544)', () => {
+  for (const attrs of [{ min: '0' }, { min: '0', step: '0.1' }]) {
+    for (const [key, expected] of [['ArrowUp', '0,7'], ['ArrowDown', '0,5']]) {
+      const el = veld(attrs, 'nl'); el._tekst = '0,6';
+      assert.equal(verwerkPijl({ target: el, key, preventDefault() {} }), true);
+      assert.equal(zichtbareTekst(el), expected);
+      assert.deepEqual(el.events, ['input', 'change']);
+    }
+  }
+});
