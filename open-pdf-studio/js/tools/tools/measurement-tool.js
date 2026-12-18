@@ -3,6 +3,7 @@ import { cloneAnnotation } from '../../annotations/factory.js';
 import { recordModify } from '../../core/undo-manager.js';
 import { getMeasureScale, maatlijnTekst, expandArcPoints, herberekenVlakMaat, vlakMeting, vlakZijdeTeksten, vlakTekst } from '../../annotations/measurement.js';
 import { drawVlakZijdematen } from '../../annotations/rendering/measurements.js';
+import { zijdeTekstGrootte } from '../../annotations/vlak-zijden.js';
 import { applyToolTransform } from '../tool-context.js';
 import { randkleurenUitVoorkeur } from '../../annotations/fill-utils.js';
 import { zetRechtopRond, weergaveVectorNaarPagina, paginaVectorNaarWeergave } from '../../pdf/weergave-ruimte.js';
@@ -170,6 +171,7 @@ export const measureDistanceTool = {
         dimType: prefs.measureDistDimType || undefined,
         dimExtension: prefs.measureDistDimExtension !== false, // default ON
         opacity: (prefs.measureDistOpacity || 100) / 100,
+        measureShowLabel: prefs.measureDistShowLabel !== false,
         measureText: mText,
         measureValue: dist.value,
         measureUnit: dimUnit,
@@ -264,6 +266,7 @@ export const measureDistanceTool = {
 
     // Dezelfde tekst als de maat die straks ontstaat (core/maat-opmaak.js).
     function dimMeasureText(sx, sy, ex, ey) {
+      if (prefs.measureDistShowLabel === false) return '';
       if (dimScale) {
         const pixelDist = Math.sqrt((ex - sx) ** 2 + (ey - sy) ** 2);
         return maatlijnTekst({ measurePrecision: dimPrecision, measureScale: dimScale }, { value: pixelDist * dimScale, unit: dimUnit });
@@ -997,7 +1000,8 @@ function _voorvertoningZijdematen(canvasCtx, punten, kleur) {
   if (state.preferences?.measureAreaShowEdgeLengths !== true) return;
   if (!punten || punten.length < 3) return;
   const page = getActiveDocument()?.currentPage || 1;
-  drawVlakZijdematen(canvasCtx, vlakZijdeTeksten({ points: punten, page }), kleur);
+  drawVlakZijdematen(canvasCtx, vlakZijdeTeksten({ points: punten, page }), kleur,
+    zijdeTekstGrootte({ measureEdgeFontSize: state.preferences.measureAreaEdgeFontSize }));
 }
 
 // Draw preview of outer polygon with completed holes while idle in holes phase

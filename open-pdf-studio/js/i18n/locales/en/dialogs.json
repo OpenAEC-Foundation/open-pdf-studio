@@ -2797,5 +2797,14 @@
     "invalidRange": "Enter pages between 1 and {{n}}, for example 1-3, 5.",
     "noDocument": "The document changed. Open the dialog again.",
     "limits": "Needs searchable text: run OCR first for scans. Terms match whole words, not case-sensitive. Links go to pages of this document; for links between several PDFs use Cross-sheet links."
+  },
+  "cropSelection": {
+    "title": "Crop to Selection",
+    "hint": "Drag a rectangle, adjust its handles, then press Enter or double-click. Esc cancels.",
+    "info": "Apply the same PDF rectangle to the chosen pages, clipped to each existing crop. Content outside the crop is hidden, not deleted.",
+    "applying": "Applying crop…",
+    "stale": "The document or page changed. Please select the crop again.",
+    "invalidRange": "Enter a valid page range.",
+    "failed": "The crop could not be applied. Please select the area again."
   }
 }

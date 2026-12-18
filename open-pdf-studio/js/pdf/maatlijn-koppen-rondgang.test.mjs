@@ -107,3 +107,22 @@ test('het eigenschappenpaneel biedt alle koppen aan die de maat opslaat', () => 
     assert.ok(bron.includes(`value="${kop}"`), `optie ${kop}`);
   }
 });
+
+// #1491: wijzigen van alleen een kop na heropenen mag de tekst niet verkleinen.
+test('eigen tekstgrootte blijft behouden na laden, kop wijzigen en opnieuw opslaan', async () => {
+  for (const fontSize of [7, 14, 24]) {
+    const oorspronkelijk = maat({ startHead: 'circle', endHead: 'circle', fontSize });
+    const geladen = await rondgang(oorspronkelijk);
+    assert.equal(geladen.fontSize, fontSize);
+    for (const kop of ['slash', 'square', 'open', 'openReversed']) {
+      const kopie = { ...oorspronkelijk, ...geladen, startHead: kop, endHead: kop };
+      const opnieuw = await rondgang(kopie);
+      assert.equal(opnieuw.fontSize, fontSize, kop);
+      const doc = await PDFDocument.create();
+      const dict = maatlijnAnnotatie({ ann: kopie, context: doc.context,
+        convertX: x => x, convertY: y => 792 - y, opacity: 1, borderWidth: 1 });
+      const ap = doc.context.lookup(dict.lookup(PDFName.of('AP')).get(PDFName.of('N')));
+      assert.match(Buffer.from(ap.getContents()).toString(), new RegExp(`/Helv ${fontSize} Tf`));
+    }
+  }
+});

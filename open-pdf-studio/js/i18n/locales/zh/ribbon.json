@@ -250,7 +250,9 @@
     "tagsPanel": "标签",
     "tagsPanelTitle": "显示文档的结构标签",
     "accessibilityCheck": "检查",
-    "accessibilityCheckTitle": "检查缺少的替代文本和未加标签的内容"
+    "accessibilityCheckTitle": "检查缺少的替代文本和未加标签的内容",
+    "rulers": "标尺",
+    "crosshairs": "十字线"
   },
   "elementVisibility": {
     "buttonTitle": "元素可见性 — 显示/隐藏并淡显批注类型",
@@ -487,7 +489,8 @@
     "editPagesTitle": "可视化编辑页面：重新排列、旋转、插入、删除、提取和拆分",
     "protect": "保护",
     "security": "安全性",
-    "securityTitle": "设置或移除密码和权限"
+    "securityTitle": "设置或移除密码和权限",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "设置",

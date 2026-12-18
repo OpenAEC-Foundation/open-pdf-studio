@@ -6,6 +6,7 @@ import PrefSelect from './PrefSelect.jsx';
 import MarkupStatusesEditor from './MarkupStatusesEditor.jsx';
 import FavorieteKleurenEditor from './FavorieteKleurenEditor.jsx';
 import UnitSystemRow from './UnitSystemRow.jsx';
+import { roundingChoices } from '../../../annotations/measurement-rounding.js';
 import { LIJNTYPEN } from '../../../annotations/line-types.js';
 import { PAPIER_EENHEDEN } from '../../../annotations/papiermaat-eenheid.js';
 import { BREUK_PRECISIES } from '../../../core/voet-inch.js';
@@ -96,12 +97,14 @@ export default function AnnotationsTab(props) {
     { value: 7, label: '0.0000001' }, { value: 8, label: '0.00000001' }, { value: 9, label: '0.000000001' },
   ];
 
-  const roundingOpts = [
-    { value: 'none', label: t('measurement.roundingNone') },
-    { value: '1', label: t('measurement.rounding1mm') },
-    { value: '5', label: t('measurement.rounding5mm') },
-    { value: '10', label: t('measurement.rounding10mm') },
-  ];
+  const fractionalRounding = () => p.scaleUnitSystem[0]() === 'imperial' && p.imperialLengthFormat[0]() === 'feetInch';
+  const roundingOpts = () => fractionalRounding()
+    ? [{ value: p.measureRounding[0](), label: t('measurement.imperialFractionPrecision') }]
+    : roundingChoices(p.scaleUnitSystem[0](), p.measureRounding[0](), t('measurement.roundingNone'));
+  const setToolScale = (tool, key, value) => {
+    p[`${tool}DimSystem`][1](false);
+    p[`${tool}${key}`][1](value);
+  };
 
   const decimalOpts = [
     { value: 'auto', label: t('measurement.decimalAuto') },
@@ -546,7 +549,7 @@ export default function AnnotationsTab(props) {
               <legend>{t('measurement.global')}</legend>
               <div class="pref-row">
                 <label>{t('measurement.rounding')}</label>
-                <PrefSelect value={p.measureRounding[0]} setValue={p.measureRounding[1]} options={roundingOpts} />
+                <PrefSelect id="pref-measure-rounding" value={p.measureRounding[0]} setValue={p.measureRounding[1]} options={roundingOpts()} disabled={fractionalRounding} />
               </div>
               <div class="pref-row">
                 <label>{t('measurement.ctrlSnap')}</label>
@@ -574,7 +577,7 @@ export default function AnnotationsTab(props) {
               <UnitSystemRow prefs={p} id="pref-units-measurement" />
               <div class="pref-row">
                 <label>{t('measurement.imperialLengthFormat')}</label>
-                <PrefSelect value={p.imperialLengthFormat[0]} setValue={p.imperialLengthFormat[1]} options={lengthFormatOpts} />
+                <PrefSelect id="pref-imperial-format" value={p.imperialLengthFormat[0]} setValue={p.imperialLengthFormat[1]} options={lengthFormatOpts} />
               </div>
               <div class="pref-row">
                 <label>{t('measurement.imperialFractionPrecision')}</label>
@@ -641,11 +644,11 @@ export default function AnnotationsTab(props) {
                 <legend>{t('measurement.scalePrecision')}</legend>
                 <div class="pref-row">
                   <label>{t('measurement.scale')}</label>
-                  <input type="text" inputmode="decimal" data-getal step="0.001" min="0" value={p.measureDistDimScale[0]()} onInput={e => p.measureDistDimScale[1](parseFloat(e.target.value) || 0)} />
+                  <input type="text" inputmode="decimal" data-getal step="0.001" min="0" value={p.measureDistDimScale[0]()} onInput={e => setToolScale('measureDist', 'DimScale', parseFloat(e.target.value) || 0)} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.unit')}</label>
-                  <PrefSelect value={p.measureDistDimUnit[0]} setValue={p.measureDistDimUnit[1]} options={unitOpts} />
+                  <PrefSelect id="pref-measureDist-unit" value={p.measureDistDimUnit[0]} setValue={v => setToolScale('measureDist', 'DimUnit', v)} options={unitOpts} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.precision')}</label>
@@ -685,11 +688,11 @@ export default function AnnotationsTab(props) {
                 <legend>{t('measurement.scalePrecision')}</legend>
                 <div class="pref-row">
                   <label>{t('measurement.scale')}</label>
-                  <input type="text" inputmode="decimal" data-getal step="0.001" min="0" value={p.measureAreaDimScale[0]()} onInput={e => p.measureAreaDimScale[1](parseFloat(e.target.value) || 0)} />
+                  <input type="text" inputmode="decimal" data-getal step="0.001" min="0" value={p.measureAreaDimScale[0]()} onInput={e => setToolScale('measureArea', 'DimScale', parseFloat(e.target.value) || 0)} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.unit')}</label>
-                  <PrefSelect value={p.measureAreaDimUnit[0]} setValue={p.measureAreaDimUnit[1]} options={unitOpts} />
+                  <PrefSelect id="pref-measureArea-unit" value={p.measureAreaDimUnit[0]} setValue={v => setToolScale('measureArea', 'DimUnit', v)} options={unitOpts} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.areaUnit')}</label>
@@ -760,11 +763,11 @@ export default function AnnotationsTab(props) {
                 <legend>{t('measurement.scalePrecision')}</legend>
                 <div class="pref-row">
                   <label>{t('measurement.scale')}</label>
-                  <input type="text" inputmode="decimal" data-getal step="0.001" min="0" value={p.measurePerimDimScale[0]()} onInput={e => p.measurePerimDimScale[1](parseFloat(e.target.value) || 0)} />
+                  <input type="text" inputmode="decimal" data-getal step="0.001" min="0" value={p.measurePerimDimScale[0]()} onInput={e => setToolScale('measurePerim', 'DimScale', parseFloat(e.target.value) || 0)} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.unit')}</label>
-                  <PrefSelect value={p.measurePerimDimUnit[0]} setValue={p.measurePerimDimUnit[1]} options={unitOpts} />
+                  <PrefSelect id="pref-measurePerim-unit" value={p.measurePerimDimUnit[0]} setValue={v => setToolScale('measurePerim', 'DimUnit', v)} options={unitOpts} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.precision')}</label>

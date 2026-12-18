@@ -484,6 +484,8 @@
     "showUnit": "Eenheid tonen",
     "showLabel": "Label tonen",
     "showEdgeLengths": "Zijdelengtes tonen",
+    "edgeFontSize": "Tekstgrootte zijdematen (pt)",
+    "resetEdgeLabels": "Zijdematen terugzetten",
     "showPerimeter": "Omtrek tonen in label",
     "perimeter": "Omtrek",
     "lineOvershoot": "Uitloop maatlijn (mm)",

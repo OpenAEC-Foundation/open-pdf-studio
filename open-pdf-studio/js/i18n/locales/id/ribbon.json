@@ -250,7 +250,9 @@
     "tagsPanel": "Tag",
     "tagsPanelTitle": "Tampilkan tag struktur dokumen",
     "accessibilityCheck": "Periksa",
-    "accessibilityCheckTitle": "Cari teks alternatif yang hilang dan konten tanpa tag"
+    "accessibilityCheckTitle": "Cari teks alternatif yang hilang dan konten tanpa tag",
+    "rulers": "Penggaris",
+    "crosshairs": "Garis bidik"
   },
   "elementVisibility": {
     "buttonTitle": "Visibilitas Elemen — tampilkan/sembunyikan dan redupkan jenis anotasi",
@@ -487,7 +489,8 @@
     "editPagesTitle": "Edit halaman secara visual: susun ulang, putar, sisipkan, hapus, ekstrak, dan pisahkan",
     "protect": "Lindungi",
     "security": "Keamanan",
-    "securityTitle": "Atur atau hapus kata sandi dan izin"
+    "securityTitle": "Atur atau hapus kata sandi dan izin",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Pengaturan",

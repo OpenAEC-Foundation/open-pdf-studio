@@ -87,3 +87,27 @@ test('the printer is removed while the program that does it is still there', () 
   const deleted = installer.indexOf('Delete "$INSTDIR\\${MAINBINARYNAME}.exe"');
   assert.ok(hook > 0 && deleted > 0 && hook < deleted, 'the uninstall hook runs before the main binary is deleted');
 });
+
+// #1516: the thumbnail surrogate holds both DLLs after the main app closes.
+// Real LoadLibrary / rename / replacement is exercised by dll-update-ci.ps1.
+test('updates prepare PDFium as well as the shell DLL before copying resources', () => {
+  const hooks = read('hooks.nsh');
+  const pre = hooks.match(/!macro NSIS_HOOK_PREINSTALL([\s\S]*?)!macroend/)[1];
+  assert.match(pre, /!insertmacro OPDS_DLL_MOVE_ASIDE "pdfium\.dll"/);
+  assert.match(pre, /!insertmacro OPDS_THUMB_MOVE_ASIDE/);
+  const installer = read('installer.nsi');
+  const section = installer.slice(installer.indexOf('Section Install'));
+  const prepare = section.indexOf('!insertmacro NSIS_HOOK_PREINSTALL');
+  const checkRunning = section.indexOf('!insertmacro CheckIfAppIsRunning');
+  assert.ok(checkRunning >= 0 && checkRunning < prepare, 'cancelling app shutdown leaves installed DLLs untouched');
+  assert.ok(prepare < section.indexOf('File "${MAINBINARYSRCPATH}"'));
+  assert.ok(prepare < section.indexOf('{{#each resources}}'));
+});
+
+test('DLL replacement stays local and leaves the thumbnail uninstall contract intact', () => {
+  const hooks = read('hooks.nsh');
+  const move = hooks.match(/!macro OPDS_DLL_MOVE_ASIDE _DLL([\s\S]*?)!macroend/)[1];
+  assert.match(move, /Rename "\$INSTDIR\\\$\{_DLL\}" "\$INSTDIR\\\$\{_DLL\}\.old\$R9"/);
+  assert.doesNotMatch(move, /REBOOTOK|KillProcess|taskkill|ExecWait|WriteReg/);
+  assert.match(hooks, /!macro OPDS_THUMB_MOVE_ASIDE\s+!insertmacro OPDS_DLL_MOVE_ASIDE "\$\{OPDS_THUMB_DLL\}"\s+!macroend/);
+});

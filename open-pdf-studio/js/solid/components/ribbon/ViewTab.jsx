@@ -1,4 +1,5 @@
 import { Show, For } from 'solid-js';
+import { savePreferences } from '../../../core/preferences.js';
 import RibbonGroup from './RibbonGroup.jsx';
 import AdaptiveGroups from './AdaptiveGroups.jsx';
 import RibbonButton from './RibbonButton.jsx';
@@ -250,6 +251,14 @@ export default function ViewTab() {
             label={t('view.fullscreen') || 'Fullscreen'}
             active={isFullscreen()}
             onClick={() => toggleFullscreen()} />
+          <RibbonButton id="ribbon-rulers" label={t('view.rulers')} title={t('view.rulers')}
+            icon={'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h18v6H9v12H3z M9 3v3 M15 3v3 M3 9h3 M3 15h3"/></svg>'}
+            active={!!state.preferences.showRulers}
+            onClick={() => { state.preferences.showRulers = !state.preferences.showRulers; savePreferences(); }} />
+          <RibbonButton id="ribbon-crosshairs" label={t('view.crosshairs')} title={t('view.crosshairs')}
+            icon={'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20 M2 12h20"/><circle cx="12" cy="12" r="3"/></svg>'}
+            active={!!state.preferences.showCrosshairs}
+            onClick={() => { state.preferences.showCrosshairs = !state.preferences.showCrosshairs; savePreferences(); }} />
           <RibbonButton id="ribbon-keystroke-overlay"
             title={t('view.keystrokesHint')}
             icon={`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="1"/><line x1="6" y1="10" x2="6" y2="10.01"/><line x1="10" y1="10" x2="10" y2="10.01"/><line x1="14" y1="10" x2="14" y2="10.01"/><line x1="18" y1="10" x2="18" y2="10.01"/><line x1="7" y1="14" x2="17" y2="14"/></svg>`}

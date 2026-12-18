@@ -141,6 +141,27 @@ try {
   await moveTo(500, 520, 6);                        // +100 pt = 1000 mm along, 120 pt off the wall
   await settle();
   s = await read();                                 // still dragging: the gap follows live
+  // Keep the original assertion and its captured result. If CI disagrees,
+  // report the coordinate/selection state before releasing the pointer;
+  // a later successful frame must not turn this failure into a pass.
+  if (Math.abs(s.walls[0].openings[0].alongMm - (alongPlaced + 1000)) > 1) {
+    console.error('Hosted opening drag diagnostic:', JSON.stringify({
+      captured: s, expectedAlongMm: alongPlaced + 1000,
+      live: await page.evaluate(() => {
+        const { state, getActiveDocument, view } = window.ho;
+        const doc = getActiveDocument();
+        return {
+          dragStart: [state.dragStartX, state.dragStartY],
+          dragging: state.isDragging, resizing: state.isResizing, handle: state.activeHandle,
+          snap: state.lastSnapResult, original: state.originalAnnotation,
+          selected: doc.selectedAnnotations, scale: doc.scale, viewMode: doc.viewMode,
+          canvas: document.getElementById('annotation-canvas').getBoundingClientRect().toJSON(),
+          viewport: { active: view.viewport.active, zoom: view.viewport.zoom,
+            offsetX: view.viewport.offsetX, offsetY: view.viewport.offsetY },
+        };
+      }),
+    }));
+  }
   close(s.walls[0].openings[0].alongMm, alongPlaced + 1000, 'the gap follows while dragging', 1);
   close(s.frames[0].centre.y, 400, 'the door stays on the wall line while dragging');
   await page.mouse.up();

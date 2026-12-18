@@ -5,11 +5,13 @@ import CollapsibleSection from './CollapsibleSection.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { BREUK_PRECISIES, isImperialeLengte } from '../../../core/voet-inch.js';
 import { maatEenheid } from '../../../core/maat-opmaak.js';
+import { leesGetal } from '../../../core/getal-invoer.js';
 import { OPPERVLAKTE_KEUZES } from '../../../annotations/oppervlakte-eenheid.js';
 import { state, getActiveDocument } from '../../../core/state.js';
 import { openDialog } from '../../stores/dialogStore.js';
 import { documentHeeftSchaal } from '../../../annotations/schaal-op-punt.js';
 import { meetZonderSchaal } from '../../../annotations/eenhedenstelsel.js';
+import { ZIJDE_TEKST_MIN, ZIJDE_TEKST_MAX } from '../../../annotations/vlak-zijden.js';
 
 // Uitloop van de maatlijn en de hulplijnen, in millimeters op papier
 // (maatlijn-geometrie.js). Leeg = automatisch.
@@ -81,6 +83,16 @@ export default function MeasurementSection() {
   return (
     <Show when={sectionVis.measurement}>
       <CollapsibleSection title={t('measurement.title')} name="measurement" id="prop-measurement-section">
+        <div class="property-group">
+          <label for="prop-measure-show-label">{t('measurement.showLabel')}</label>
+          <input id="prop-measure-show-label" type="checkbox"
+            checked={annotProps.measureShowLabel !== false}
+            indeterminate={annotProps.measureShowLabel === 'mixed'}
+            disabled={isLocked()}
+            onChange={(e) => updateAnnotProp('measureShowLabel', e.target.checked)}
+          />
+        </div>
+        <Show when={annotProps.multiCount === 0}>
         <Show when={annotProps.type === 'measureArea'}>
           <div class="property-group">
             <label>{t('measurement.name')}</label>
@@ -105,14 +117,6 @@ export default function MeasurementSection() {
               <input type="text" readonly value={annotProps.ruimteOppervlakte || ''} />
             </div>
           </Show>
-          <div class="property-group">
-            <label>{t('measurement.showLabel')}</label>
-            <input type="checkbox"
-              checked={annotProps.measureShowLabel !== false}
-              disabled={isLocked()}
-              onChange={(e) => updateAnnotProp('measureShowLabel', e.target.checked)}
-            />
-          </div>
           {/* Lengte van elke rechte zijde (#536), standaard uit. Bij de
               gereedschapsstandaarden wordt dit de standaard voor nieuwe vlakken. */}
           <div class="property-group">
@@ -122,6 +126,27 @@ export default function MeasurementSection() {
               disabled={isLocked()}
               onChange={(e) => updateAnnotProp('measureShowEdgeLengths', e.target.checked)}
             />
+          </div>
+          {/* Tekstgrootte van de zijdematen en terugzetten van verschoven maten
+              (#1529); alleen zinvol als de zijdematen aanstaan. */}
+          <div class="property-group">
+            <label>{t('measurement.edgeFontSize')}</label>
+            <input type="text" inputmode="decimal" data-getal
+              id="prop-measure-edge-font-size"
+              value={annotProps.measureEdgeFontSize}
+              disabled={isLocked() || annotProps.measureShowEdgeLengths !== true}
+              onChange={(e) => {
+                const n = leesGetal(e.target.value);
+                if (Number.isFinite(n) && n > 0) updateAnnotProp('measureEdgeFontSize', Math.min(ZIJDE_TEKST_MAX, Math.max(ZIJDE_TEKST_MIN, n)));
+                else e.target.value = annotProps.measureEdgeFontSize;
+              }}
+            />
+          </div>
+          <div class="property-group">
+            <button type="button" id="prop-measure-edge-reset"
+              disabled={isLocked() || annotProps.measureShowEdgeLengths !== true}
+              onClick={() => updateAnnotProp('measureEdgeLabelOffsets', undefined)}
+            >{t('measurement.resetEdgeLabels')}</button>
           </div>
           {/* Omtrek (#1464): het veld is alleen-lezen; het vinkje zet de omtrek
               achter de oppervlakte in het label. */}
@@ -171,12 +196,15 @@ export default function MeasurementSection() {
 
         <div class="property-group">
           <label>{t('measurement.scale')}</label>
-          <input type="text" inputmode="decimal" data-getal step="0.001" min="0"
+          <input type="text" inputmode="text"
             value={annotProps.measureScale || ''}
-            placeholder={t('measurement.scaleAuto')}
+            placeholder={`${t('measurement.scaleAuto')} / 1:500`}
             title={t('measurement.scaleTooltip')}
             disabled={isLocked()}
-            onChange={(e) => updateAnnotProp('measureScale', e.target.value)}
+            onChange={(e) => {
+              updateAnnotProp('measureScale', e.target.value);
+              e.target.value = annotProps.measureScale || '';
+            }}
           />
         </div>
 
@@ -283,6 +311,7 @@ export default function MeasurementSection() {
             <option value="9">0.000000001</option>
           </select>
         </div>
+        </Show>
       </CollapsibleSection>
     </Show>
   );

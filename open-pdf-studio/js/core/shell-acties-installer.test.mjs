@@ -123,3 +123,33 @@ test('de standaard-app voor .pdf wijzigt alleen op verzoek, nooit bij een update
   // Tussen de update-tak en de keuze wordt niets in het register geschreven.
   assert.doesNotMatch(post.slice(update, keuze), /WriteReg/);
 });
+
+
+test('secondary Explorer verbs cannot become the double-click action (#1525)', () => {
+  assert.ok(macro('OPDS_SHELL_VERB_WRITE').includes(
+    'WriteRegStr SHCTX "${OPDS_SHELL_SFA}\\${_EXT}\\shell\\${_KEY}" "NeverDefault" ""',
+  ));
+});
+
+test('both owned app registrations explicitly default to ordinary open (#1525)', () => {
+  const installer = lees('src-tauri/nsis/installer.nsi');
+  for (const registration of [
+    String.raw`Software\Classes\\{{or association.name ext}}`,
+    String.raw`Software\Classes\Applications\${MAINBINARYNAME}.exe`,
+  ]) {
+    assert.ok(installer.includes(`WriteRegStr SHCTX "${registration}\\shell" "" "open"`), registration);
+    assert.ok(installer.includes(`WriteRegStr SHCTX "${registration}\\shell\\open\\command" "" "$\\"$INSTDIR\\\${MAINBINARYNAME}.exe$\\" $\\"%1$\\""`), 'ordinary open has only the quoted filename');
+  }
+});
+
+test('registry paths do not escape their Handlebars expressions (#1525)', () => {
+  const installer = lees('src-tauri/nsis/installer.nsi');
+  const paths = [...installer.matchAll(/^\s*WriteRegStr SHCTX "([^"]+)"/gm)].map((m) => m[1]);
+  const interpolated = paths.filter((p) => p.includes('{{or association.name ext}}'));
+  assert.equal(interpolated.length, 5, 'description, icon, default verb, open label and command');
+  for (const path of paths) {
+    for (const match of path.matchAll(/(\\+)\{\{/g)) {
+      assert.equal(match[1].length % 2, 0, `a single backslash escapes the expression instead of rendering the ProgID: ${path}`);
+    }
+  }
+});

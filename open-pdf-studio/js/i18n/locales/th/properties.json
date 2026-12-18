@@ -481,6 +481,8 @@
     "showUnit": "แสดงหน่วย",
     "showLabel": "แสดงป้ายกำกับ",
     "showEdgeLengths": "แสดงความยาวด้าน",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "ระยะเลยของเส้นบอกขนาด (mm)",

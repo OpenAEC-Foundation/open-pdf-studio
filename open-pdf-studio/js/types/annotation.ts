@@ -239,8 +239,14 @@ export type Annotation = AnnotationBase & {
   measureScale?: number;
   measurePrecision?: number;
   measureName?: string;
+  /** Hide only the visible label; keep the quantity and measurement text. */
+  measureShowLabel?: boolean;
   // Meetvlak: de lengte van elke rechte zijde tonen (#536)
   measureShowEdgeLengths?: boolean;
+  /** Tekstgrootte (pt) van de zijdematen; zonder waarde 11 (#1529). */
+  measureEdgeFontSize?: number;
+  /** Verschoven zijdematen: { zijde-index: { x, y } } ten opzichte van de standaardplaats (#1529). */
+  measureEdgeLabelOffsets?: Record<number, { x: number; y: number }>;
   /**
    * Meetvlak: de eenheid waarin de oppervlakte getoond wordt ('ac', 'ha',
    * 'm²', 'ft²', #1129). Zonder dit veld het kwadraat van de lengte-eenheid;
