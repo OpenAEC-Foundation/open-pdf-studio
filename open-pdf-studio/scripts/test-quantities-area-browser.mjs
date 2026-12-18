@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,6 +59,35 @@ try {
   assert.deepEqual(formatted.columns.map(c => c.unit), ['m²', 'm']);
   assert.ok(Math.abs(formatted.groups[0].rows[0].vals.area - 2) < 1e-9);
   assert.ok(Math.abs(formatted.groups[0].rows[0].vals.length - 6) < 1e-9);
+  // #1535: the visible action must explain placement, in every shipped language.
+  await page.evaluate(async () => (await import('/js/solid/stores/quantitiesStore.js')).setPropertiesVisible(false));
+  for (const language of await readdir(path.join(root, 'js/i18n/locales'))) {
+    const strings = JSON.parse(await readFile(path.join(root, 'js/i18n/locales', language, 'properties.json'), 'utf8'));
+    await page.evaluate(async lang => (await import('/js/i18n/useTranslation.js')).changeLanguage(lang), language);
+    const place = page.locator('.schedule-modeless').getByTitle(strings.quantities.placeOnPdf, { exact: true });
+    assert.equal(await place.textContent(), strings.quantities.placeOnPdf, `${language}: visible placement label`);
+    assert.equal(await place.getAttribute('title'), strings.quantities.placeOnPdf);
+    const fit = await place.evaluate(el => ({ width: el.scrollWidth <= el.clientWidth, height: el.scrollHeight <= el.clientHeight }));
+    assert.ok(fit.width && fit.height, `${language}: placement label fits its button`);
+  }
+  await page.evaluate(async () => (await import('/js/i18n/useTranslation.js')).changeLanguage('en'));
+  const downloads = []; page.on('download', d => downloads.push(d));
+  await page.locator('.schedule-modeless').getByRole('button', { name: 'Place on PDF', exact: true }).click();
+  const placed = await page.evaluate(async () => {
+    const doc = (await import('/js/core/state.ts')).getActiveDocument();
+    return doc.annotations.filter(a => a.type === 'scheduleTable').map(a => ({ page: a.page, columns: a.columns, rows: a.rows }));
+  });
+  assert.equal(placed.length, 1, 'places one table in the current document');
+  assert.equal(placed[0].page, 1);
+  assert.equal(placed[0].columns.length, 2);
+  assert.ok(placed[0].rows.length > 0);
+  assert.equal(downloads.length, 0, 'placement is not a file export');
+  const csvDownload = page.waitForEvent('download');
+  await page.locator('.schedule-modeless').getByRole('button', { name: 'CSV', exact: true }).click();
+  const csv = await csvDownload;
+  assert.match(csv.suggestedFilename(), /\.csv$/i);
+  assert.ok((await readFile(await csv.path(), 'utf8')).length > 0, 'CSV still exports a file');
+  console.log('Quantities placement labels in all locales, table insertion and CSV download passed.');
   console.log('Quantities area reload and real unit field passed.', JSON.stringify({
     before: report.before.groups[0].rows[0].vals, reopened: report.reopened.groups[0].rows[0].vals,
     formatted: formatted.groups[0].rows[0].vals,
