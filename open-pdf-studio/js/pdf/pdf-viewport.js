@@ -971,8 +971,12 @@ function _tekenViewport() {
     _ctx.save();
     zetPaginaPixelTransform();
     const m = viewport.currentTileMeta;
-    const destX = m.regionXpt * pxPerPt;
-    const destY = m.regionYpt * pxPerPt;
+    // The page transform already lands on whole device pixels. Tile origins
+    // also need that alignment: a fractional crop origin would bilinearly
+    // resample an exact-resolution tile again, softening thin lines/text
+    // after pan or Rotate View. Quarter-turn transforms preserve this grid.
+    const destX = Math.round(m.regionXpt * pxPerPt);
+    const destY = Math.round(m.regionYpt * pxPerPt);
     const destW = m.regionWpt * pxPerPt;
     const destH = m.regionHpt * pxPerPt;
     const _tileSnap = _snapDrawSize(destW, destH, viewport.currentTile);
