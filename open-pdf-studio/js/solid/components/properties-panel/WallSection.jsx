@@ -89,21 +89,21 @@ export default function WallSection() {
           </div>
         </Show>
         <div class="property-group" title={t('wall.joinHint')}>
-          <label>
+          <label class="wall-join-option">
             <input type="checkbox" id="prop-wall-join-start"
               checked={annotProps.noJoinStart !== true}
               disabled={locked()}
               onChange={(e) => zetJoin('noJoinStart', e.target.checked)}
-            /> {t('wall.joinAtStart')}
+            /> <span>{t('wall.joinAtStart')}</span>
           </label>
         </div>
         <div class="property-group" title={t('wall.joinHint')}>
-          <label>
+          <label class="wall-join-option">
             <input type="checkbox" id="prop-wall-join-end"
               checked={annotProps.noJoinEnd !== true}
               disabled={locked()}
               onChange={(e) => zetJoin('noJoinEnd', e.target.checked)}
-            /> {t('wall.joinAtEnd')}
+            /> <span>{t('wall.joinAtEnd')}</span>
           </label>
         </div>
       </CollapsibleSection>

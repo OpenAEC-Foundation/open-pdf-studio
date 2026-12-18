@@ -162,6 +162,10 @@ jobs:
           node scripts/test-lazy-save-browser.mjs
           node scripts/test-lazy-save-browser.mjs --vite-query
 
+      - name: Test wall join checkbox layout (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-wall-join-labels-browser.mjs
+
       - name: Test textbox colour and defaults (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-text-color-browser.mjs
