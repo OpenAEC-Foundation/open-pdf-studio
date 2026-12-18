@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "دو حروف والے بلٹ ان CAD کمانڈز فعال کریں (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "کی بورڈ شارٹ کٹس",
     "search": "کمانڈ یا کلید سے تلاش کریں",
     "command": "کمانڈ",

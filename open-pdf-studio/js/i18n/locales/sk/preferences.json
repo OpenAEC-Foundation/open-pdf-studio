@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Povoliť vstavané dvojpísmenové príkazy CAD (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Klávesové skratky",
     "search": "Hľadať podľa príkazu alebo klávesu",
     "command": "Príkaz",

@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Activer les commandes CAO intégrées à deux lettres (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Raccourcis clavier",
     "search": "Rechercher par commande ou touche",
     "command": "Commande",

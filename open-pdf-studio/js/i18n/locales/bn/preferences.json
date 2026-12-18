@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "অন্তর্নির্মিত দুই অক্ষরের CAD কমান্ড চালু করুন (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "কীবোর্ড শর্টকাট",
     "search": "কমান্ড বা কী দিয়ে খুঁজুন",
     "command": "কমান্ড",

@@ -405,6 +405,7 @@
     "openWindowTip": "Show the captured print jobs"
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Enable built-in two-letter CAD commands (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Keyboard Shortcuts",
     "search": "Search by command or key",
     "command": "Command",

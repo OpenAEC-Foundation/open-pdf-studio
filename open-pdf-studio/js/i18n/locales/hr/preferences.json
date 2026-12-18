@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Omogući ugrađene CAD naredbe s dva slova (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Tipkovnički prečaci",
     "search": "Traži po naredbi ili tipki",
     "command": "Naredba",

@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Beépített kétbetűs CAD-parancsok engedélyezése (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Billentyűparancsok",
     "search": "Keresés parancs vagy billentyű szerint",
     "command": "Parancs",

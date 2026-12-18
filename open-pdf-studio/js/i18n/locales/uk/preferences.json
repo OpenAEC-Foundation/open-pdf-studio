@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Увімкнути вбудовані дволітерні команди САПР (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Сполучення клавіш",
     "search": "Пошук за командою або клавішею",
     "command": "Команда",

@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "내장 두 글자 CAD 명령 활성화 (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "바로 가기 키",
     "search": "명령 또는 키로 검색",
     "command": "명령",

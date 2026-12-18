@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Washa amri za CAD zilizojengewa ndani zenye herufi mbili (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Njia za mkato za kibodi",
     "search": "Tafuta kwa amri au kitufe",
     "command": "Amri",
