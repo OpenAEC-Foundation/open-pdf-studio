@@ -481,6 +481,8 @@
     "showUnit": "Tunjukkan unit",
     "showLabel": "Tunjukkan label",
     "showEdgeLengths": "Tunjukkan panjang sisi",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Lebihan garis dimensi (mm)",

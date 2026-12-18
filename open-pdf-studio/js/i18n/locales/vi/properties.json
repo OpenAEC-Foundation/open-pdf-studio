@@ -481,6 +481,8 @@
     "showUnit": "Hiển thị đơn vị",
     "showLabel": "Hiển thị nhãn",
     "showEdgeLengths": "Hiển thị chiều dài các cạnh",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "Phần nhô đường kích thước (mm)",

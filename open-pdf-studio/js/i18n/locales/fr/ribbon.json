@@ -250,7 +250,9 @@
     "tagsPanel": "Balises",
     "tagsPanelTitle": "Afficher les balises de structure du document",
     "accessibilityCheck": "Vérifier",
-    "accessibilityCheckTitle": "Rechercher le texte de remplacement manquant et le contenu non balisé"
+    "accessibilityCheckTitle": "Rechercher le texte de remplacement manquant et le contenu non balisé",
+    "rulers": "Règles",
+    "crosshairs": "Réticule"
   },
   "elementVisibility": {
     "buttonTitle": "Visibilité des éléments — afficher/masquer et atténuer les types d'annotation",
@@ -487,7 +489,8 @@
     "editPagesTitle": "Modifier les pages visuellement : réorganiser, faire pivoter, insérer, supprimer, extraire et fractionner",
     "protect": "Protéger",
     "security": "Sécurité",
-    "securityTitle": "Définir ou supprimer les mots de passe et les droits"
+    "securityTitle": "Définir ou supprimer les mots de passe et les droits",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Paramètres",

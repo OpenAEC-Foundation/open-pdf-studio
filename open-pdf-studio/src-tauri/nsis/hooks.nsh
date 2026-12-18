@@ -65,27 +65,33 @@ Var VPrinterState
 !define OPDS_THUMB_SHELLEX_KEY "Software\Classes\.pdf\ShellEx\{E357FCCD-A995-4576-B01F-234630154E96}"
 !define OPDS_THUMB_PREVIOUS "PreviousPdfThumbnailHandler"
 
-; Moves the handler DLL out of the way when it cannot be deleted (in use).
+; Moves one bundled DLL out of the way when it cannot be deleted (in use).
+; The thumbnail surrogate also keeps pdfium.dll loaded (#1516); stopping the
+; main application does not unload either DLL from that separate process.
 ; Leaves the new name in $R8, or "" when nothing had to be moved.
-!macro OPDS_THUMB_MOVE_ASIDE
+!macro OPDS_DLL_MOVE_ASIDE _DLL
   StrCpy $R8 ""
-  Delete "$INSTDIR\${OPDS_THUMB_DLL}.old*"
-  ${If} ${FileExists} "$INSTDIR\${OPDS_THUMB_DLL}"
+  Delete "$INSTDIR\${_DLL}.old*"
+  ${If} ${FileExists} "$INSTDIR\${_DLL}"
     ClearErrors
-    Delete "$INSTDIR\${OPDS_THUMB_DLL}"
+    Delete "$INSTDIR\${_DLL}"
     ${If} ${Errors}
       System::Call 'kernel32::GetTickCount() i .R9'
       ClearErrors
-      Rename "$INSTDIR\${OPDS_THUMB_DLL}" "$INSTDIR\${OPDS_THUMB_DLL}.old$R9"
+      Rename "$INSTDIR\${_DLL}" "$INSTDIR\${_DLL}.old$R9"
       ${If} ${Errors}
-        DetailPrint "File Explorer thumbnail handler is in use and could not be moved."
+        DetailPrint "${_DLL} is in use and could not be moved."
       ${Else}
-        StrCpy $R8 "$INSTDIR\${OPDS_THUMB_DLL}.old$R9"
-        DetailPrint "File Explorer thumbnail handler was in use; moved aside."
+        StrCpy $R8 "$INSTDIR\${_DLL}.old$R9"
+        DetailPrint "${_DLL} was in use; moved aside."
       ${EndIf}
     ${EndIf}
     ClearErrors
   ${EndIf}
+!macroend
+
+!macro OPDS_THUMB_MOVE_ASIDE
+  !insertmacro OPDS_DLL_MOVE_ASIDE "${OPDS_THUMB_DLL}"
 !macroend
 
 ; Deletes an HKCU key only when it has no subkeys and no values.
@@ -127,6 +133,7 @@ Var VPrinterState
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
+  !insertmacro OPDS_DLL_MOVE_ASIDE "pdfium.dll"
   !insertmacro OPDS_THUMB_MOVE_ASIDE
 !macroend
 
@@ -156,6 +163,8 @@ Var VPrinterState
 !macro OPDS_SHELL_VERB_WRITE _EXT _KEY _LABEL _FLAG
   WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}" "" "${_LABEL}"
   WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}" "MUIVerb" "${_LABEL}"
+  ; Secondary actions must never replace ordinary double-click/open (#1525).
+  WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}" "NeverDefault" ""
   WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
   WriteRegStr SHCTX "${OPDS_SHELL_SFA}\${_EXT}\shell\${_KEY}\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" ${_FLAG} $\"%1$\""
 !macroend

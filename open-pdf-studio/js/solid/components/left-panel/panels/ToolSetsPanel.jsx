@@ -1,10 +1,11 @@
-import { For, Show, createSignal, onMount } from 'solid-js';
+import { bindCollectionDrag } from '../../../../annotations/tool-set-collection-drag.js';
+import { For, Show, createSignal, onMount, onCleanup } from 'solid-js';
 import { activeTab } from '../../../stores/leftPanelStore.js';
 import {
   catalog, loaded, selectedSetId, selectedItemId, activeItemId,
   ensureToolSetsLoaded, selectSet, selectItem,
   createToolSet, renameToolSet, requestDeleteToolSet,
-  renameToolSetItem, deleteToolSetItem, moveToolSetItem, useToolSetItem,
+  renameToolSetItem, deleteToolSetItem, moveToolSetItem, useToolSetItem, placeToolSetItemAtPoint,
   exportToolSet, exportAllToolSets, importToolSetFromFile,
 } from '../../../stores/toolSetsStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
@@ -57,7 +58,8 @@ export default function ToolSetsPanel() {
   const [dropSetId, setDropSetId] = createSignal(null);
   const [draggedItemId, setDraggedItemId] = createSignal(null);
 
-  onMount(() => { ensureToolSetsLoaded(); });
+  let panel;
+  onMount(() => { ensureToolSetsLoaded(); const cleanup=bindCollectionDrag(panel,{place:placeToolSetItemAtPoint,move:moveToolSetItem});onCleanup(cleanup); });
 
   const itemCount = () => catalog().sets.reduce((n, s) => n + s.items.length, 0);
   const selectedSet = () => catalog().sets.find((s) => s.id === selectedSetId()) || null;
@@ -135,7 +137,7 @@ export default function ToolSetsPanel() {
   };
 
   return (
-    <div class={`left-panel-content${activeTab() === 'tool-sets' ? ' active' : ''}`} id="tool-sets-panel"
+    <div class={`left-panel-content${activeTab() === 'tool-sets' ? ' active' : ''}`} id="tool-sets-panel" ref={panel}
       tabIndex={-1} on:keydown={onKeyDown}>
       <div class="left-panel-header">
         <span>{t('leftPanel.toolSets')}</span>
@@ -174,7 +176,7 @@ export default function ToolSetsPanel() {
         </Show>
         <For each={catalog().sets}>
           {(set) => (
-            <div class="toolset-set"
+            <div class="toolset-set" data-tool-set={set.id}
               classList={{ 'toolset-drop-target': dropSetId() === set.id }}
               onDragOver={(e) => {
                 if (!draggedItemId()) return;
@@ -212,13 +214,13 @@ export default function ToolSetsPanel() {
                 </Show>
                 <For each={set.items}>
                   {(item) => (
-                    <div class="toolset-item"
+                    <div class="toolset-item" data-collection-item={item.type === 'collection' ? item.id : undefined}
                       classList={{
                         'toolset-selected': selectedItemId() === item.id,
                         'toolset-active': activeItemId() === item.id,
                       }}
                       title={t('toolSets.useItem')}
-                      draggable={!(editing()?.kind === 'item' && editing()?.id === item.id)}
+                      draggable={item.type !== 'collection' && !(editing()?.kind === 'item' && editing()?.id === item.id)}
                       onDragStart={(e) => {
                         setDraggedItemId(item.id);
                         e.dataTransfer.setData(DRAG_TYPE, item.id);
@@ -228,7 +230,9 @@ export default function ToolSetsPanel() {
                       onDragEnd={() => { setDropSetId(null); setDraggedItemId(null); }}
                       onClick={() => { selectItem(item.id); useToolSetItem(item.id); }}
                       onDblClick={() => { selectItem(item.id); setError(''); setEditing({ kind: 'item', id: item.id }); }}>
-                      <span class="toolset-item-glyph" style={{ color: swatch(item) }}>{TYPE_GLYPH[item.type] || '◆'}</span>
+                      <Show when={item.type === 'collection' && item.thumbnail} fallback={<span class="toolset-item-glyph" style={{ color: swatch(item) }}>{TYPE_GLYPH[item.type] || '◆'}</span>}>
+                        <img src={item.thumbnail} alt="" draggable={false} style={{width:'56px',height:'36px','object-fit':'contain'}} />
+                      </Show>
                       <div class="toolset-item-info">
                         <Show when={editing()?.kind === 'item' && editing()?.id === item.id}
                           fallback={<div class="toolset-item-name">{item.name}</div>}>

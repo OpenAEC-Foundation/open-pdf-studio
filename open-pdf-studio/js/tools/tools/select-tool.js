@@ -28,6 +28,7 @@ import { doelOmschrijving } from '../../annotations/link/link-model.js';
 const GEVEL_RAAK_PX = 6;
 import { inSelectieVak } from '../../plattegrond/ruimte-koppeling.js';
 import { verwerkSlotKlik, slotTooltip } from '../../annotations/stramien-slot.js';
+import { zijdeIndexUitGreep } from '../../annotations/vlak-zijden.js';
 import {
   isTextAnchored, correctionKind, expandCorrectionGroups, replaceParentOf,
 } from '../../annotations/corrections/model.js';
@@ -87,6 +88,7 @@ export const selectTool = {
       // verplaatst draaipunt kan buiten de vorm liggen: daar blijft het slepen.
       const VERPLAATS_GREPEN = ['rect_center', 'circle_center', 'line_mid', 'callout_move', 'label_move'];
       const verplaatsGreep = VERPLAATS_GREPEN.includes(handleType)
+        || zijdeIndexUitGreep(handleType) !== null
         || (handleType === 'pivot' && !heeftEigenDraaipunt(selAnn));
       const ctrlKopieViaGreep = (e.ctrlKey || e.metaKey) && verplaatsGreep;
       if (handleType && !ctrlKopieViaGreep) {

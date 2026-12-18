@@ -250,7 +250,9 @@
     "tagsPanel": "टैग",
     "tagsPanelTitle": "दस्तावेज़ के संरचना टैग दिखाएँ",
     "accessibilityCheck": "जाँचें",
-    "accessibilityCheckTitle": "गायब वैकल्पिक टेक्स्ट और बिना टैग वाली सामग्री खोजें"
+    "accessibilityCheckTitle": "गायब वैकल्पिक टेक्स्ट और बिना टैग वाली सामग्री खोजें",
+    "rulers": "रूलर",
+    "crosshairs": "क्रॉसहेयर"
   },
   "elementVisibility": {
     "buttonTitle": "तत्व दृश्यता — एनोटेशन प्रकार दिखाएं/छिपाएं और मंद करें",
@@ -487,7 +489,8 @@
     "editPagesTitle": "पृष्ठों को दृश्य रूप से संपादित करें: क्रम बदलें, घुमाएं, सम्मिलित करें, हटाएं, निकालें और विभाजित करें",
     "protect": "सुरक्षित करें",
     "security": "सुरक्षा",
-    "securityTitle": "पासवर्ड और अनुमतियाँ सेट करें या हटाएँ"
+    "securityTitle": "पासवर्ड और अनुमतियाँ सेट करें या हटाएँ",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "सेटिंग्स",

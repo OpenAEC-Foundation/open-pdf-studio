@@ -250,7 +250,9 @@
     "tagsPanel": "แท็ก",
     "tagsPanelTitle": "แสดงแท็กโครงสร้างของเอกสาร",
     "accessibilityCheck": "ตรวจสอบ",
-    "accessibilityCheckTitle": "ค้นหาข้อความแทนที่ขาดหายและเนื้อหาที่ไม่มีแท็ก"
+    "accessibilityCheckTitle": "ค้นหาข้อความแทนที่ขาดหายและเนื้อหาที่ไม่มีแท็ก",
+    "rulers": "ไม้บรรทัด",
+    "crosshairs": "เส้นเล็ง"
   },
   "elementVisibility": {
     "buttonTitle": "การมองเห็นองค์ประกอบ — แสดง/ซ่อนและทำให้จางตามประเภทคำอธิบายประกอบ",
@@ -487,7 +489,8 @@
     "editPagesTitle": "แก้ไขหน้าแบบภาพ: จัดลำดับ หมุน แทรก ลบ แยกออก และแบ่ง",
     "protect": "ป้องกัน",
     "security": "ความปลอดภัย",
-    "securityTitle": "ตั้งหรือเอารหัสผ่านและสิทธิ์ออก"
+    "securityTitle": "ตั้งหรือเอารหัสผ่านและสิทธิ์ออก",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "การตั้งค่า",

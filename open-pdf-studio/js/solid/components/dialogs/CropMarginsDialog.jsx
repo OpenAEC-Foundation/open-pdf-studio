@@ -7,6 +7,7 @@ export default function CropMarginsDialog(props) {
   const { t } = useTranslation('dialogs');
   const { t: tCommon } = useTranslation('common');
 
+  const selection = props.data?.selection;
   const totalPages = props.data?.totalPages || 1;
   const currentPage = props.data?.currentPage || 1;
 
@@ -24,6 +25,20 @@ export default function CropMarginsDialog(props) {
     const thresholdVal = threshold();
 
     close();
+
+    if (selection) {
+      try {
+        const { cropSelection } = await import('../../../pdf/crop-selection.js');
+        const result = await cropSelection(selection, applyToVal, rangeVal);
+        if (result.stale) showMessage(t('cropSelection.stale'));
+        else if (result.invalidRange) showMessage(t('cropSelection.invalidRange'));
+        else if (result.skipped) showMessage(t('cropMargins.resultWithSkipped', result));
+      } catch (error) {
+        console.error('[crop-selection]', error);
+        showMessage(t('cropSelection.failed'));
+      }
+      return;
+    }
 
     const { cropMargins } = await import('../../../pdf/crop-margins.js');
     const result = await cropMargins(applyToVal, rangeVal, paddingMm, thresholdVal);
@@ -47,7 +62,7 @@ export default function CropMarginsDialog(props) {
 
   return (
     <Dialog
-      title={t('cropMargins.title')}
+      title={t(selection ? 'cropSelection.title' : 'cropMargins.title')}
       overlayClass="crop-margins-overlay"
       dialogClass="crop-margins-dialog"
       headerClass="crop-margins-header"
@@ -81,32 +96,34 @@ export default function CropMarginsDialog(props) {
             />
           </div>
         </Show>
-        <div class="crop-margins-row">
-          <label class="crop-margins-label">{t('cropMargins.padding')}</label>
-          <input
-            type="text" inputmode="decimal" data-getal
-            class="crop-margins-input"
-            value={padding()}
-            min="0"
-            max="50"
-            step="1"
-            onInput={(e) => setPadding(parseInt(e.target.value) || 0)}
-          />
-        </div>
-        <div class="crop-margins-row">
-          <label class="crop-margins-label">{t('cropMargins.threshold')}</label>
-          <input
-            type="range"
-            class="crop-margins-slider"
-            min="200"
-            max="255"
-            value={threshold()}
-            onInput={(e) => setThreshold(parseInt(e.target.value))}
-          />
-          <span class="crop-margins-threshold-value">{threshold()}</span>
-        </div>
+        <Show when={!selection}>
+          <div class="crop-margins-row">
+            <label class="crop-margins-label">{t('cropMargins.padding')}</label>
+            <input
+              type="text" inputmode="decimal" data-getal
+              class="crop-margins-input"
+              value={padding()}
+              min="0"
+              max="50"
+              step="1"
+              onInput={(e) => setPadding(parseInt(e.target.value) || 0)}
+            />
+          </div>
+          <div class="crop-margins-row">
+            <label class="crop-margins-label">{t('cropMargins.threshold')}</label>
+            <input
+              type="range"
+              class="crop-margins-slider"
+              min="200"
+              max="255"
+              value={threshold()}
+              onInput={(e) => setThreshold(parseInt(e.target.value))}
+            />
+            <span class="crop-margins-threshold-value">{threshold()}</span>
+          </div>
+        </Show>
         <div class="crop-margins-info">
-          {t('cropMargins.info', { count: totalPages })}
+          {selection ? t('cropSelection.info') : t('cropMargins.info', { count: totalPages })}
         </div>
       </div>
     </Dialog>

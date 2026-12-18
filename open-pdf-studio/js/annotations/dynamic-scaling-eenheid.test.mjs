@@ -21,6 +21,8 @@ const { installeerBrowserStubs } = await import('../core/app-test-hooks.mjs');
 installeerBrowserStubs();
 
 const { state } = await import('../core/state.ts');
+const { DEFAULT_PREFERENCES } = await import('../core/constants.ts');
+const { voegSamenMetStandaarden } = await import('../core/preferences-merge.js');
 const { measureScaleFromTitleBlock } = await import('./document-scale.js');
 const { pixelsPerUnitFor } = await import('./scale-region-scale.js');
 const { getViewportScaleFactor, pixelsPerMm } = await import('./dynamic-scaling.js');
@@ -126,5 +128,32 @@ test('een echt grotere detailschaal blijft dynamisch schalen, ook met andere een
     assert.equal(ann.fontSize, 10);
   } finally {
     state.preferences.calloutFontSize = oud;
+  }
+});
+
+test('#1512: opgeslagen aan/uit bepaalt de schaal van nieuwe markeringen, niet bestaande', async () => {
+  const doc = await openen(
+    await plattegrondPdf({ perPunt: 1 / (2 * PT_PER_M), ratio: '1:25' }),
+    measureScaleFromTitleBlock({ ratio: 50 }),
+  );
+  const { x, y } = inViewport(doc);
+  const oud = state.preferences;
+  const oudeSchaal = JSON.stringify(doc.measureScale);
+  const bestaand = { type: 'callout', fontSize: 20, lineWidth: 4 };
+  doc.annotations.push(bestaand);
+  try {
+    // Missing preference retains the existing default-on behavior. Explicit
+    // false survives JSON persistence and merging just as an old saved true does.
+    for (const opgeslagen of [{}, { dynamicMarkupScaling: false }, { dynamicMarkupScaling: true }]) {
+      state.preferences = voegSamenMetStandaarden(DEFAULT_PREFERENCES, JSON.parse(JSON.stringify(opgeslagen)));
+      state.preferences.calloutFontSize = 20;
+      const ann = createAnnotationFromTool('callout', x, y, x + 40, y + 30, null);
+      assert.equal(ann.fontSize, opgeslagen.dynamicMarkupScaling === false ? 20 : 10);
+      assert.equal(JSON.stringify(doc.measureScale), oudeSchaal, 'de documentschaal blijft gelijk');
+      assert.equal(doc.annotations[0].fontSize, 20, 'bestaande annotaties blijven gelijk');
+    }
+    assert.equal(DEFAULT_PREFERENCES.dynamicMarkupScaling, true);
+  } finally {
+    state.preferences = oud;
   }
 });

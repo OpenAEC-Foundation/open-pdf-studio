@@ -2,6 +2,7 @@ import TitleBar from './components/TitleBar.jsx';
 import Ribbon from './components/ribbon/Ribbon.jsx';
 import DocumentTabs from './components/DocumentTabs.jsx';
 import CanvasScrollbars from './components/CanvasScrollbars.jsx';
+import ViewportGuides from './components/ViewportGuides.jsx';
 import LeftPanel from './components/left-panel/LeftPanel.jsx';
 import ElementVisibilityPanel from './components/left-panel/ElementVisibilityPanel.jsx';
 import AnnotationLayersPanel from './components/left-panel/AnnotationLayersPanel.jsx';
@@ -146,6 +147,7 @@ function DesktopApp() {
                 <div id="continuous-container" class="continuous-container"></div>
               </div>
               <CanvasScrollbars />
+              <ViewportGuides />
               <CompareView />
             </div>
             <SplitPane />

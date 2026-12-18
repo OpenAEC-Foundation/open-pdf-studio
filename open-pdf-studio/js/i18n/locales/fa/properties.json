@@ -481,6 +481,8 @@
     "showUnit": "نمایش واحد",
     "showLabel": "نمایش برچسب",
     "showEdgeLengths": "نمایش طول اضلاع",
+    "edgeFontSize": "Edge label size (pt)",
+    "resetEdgeLabels": "Reset edge label positions",
     "showPerimeter": "Show perimeter in label",
     "perimeter": "Perimeter",
     "lineOvershoot": "بیرون‌زدگی خط اندازه (mm)",

@@ -250,7 +250,9 @@
     "tagsPanel": "Thẻ",
     "tagsPanelTitle": "Hiển thị các thẻ cấu trúc của tài liệu",
     "accessibilityCheck": "Kiểm tra",
-    "accessibilityCheckTitle": "Tìm văn bản thay thế bị thiếu và nội dung chưa gắn thẻ"
+    "accessibilityCheckTitle": "Tìm văn bản thay thế bị thiếu và nội dung chưa gắn thẻ",
+    "rulers": "Thước kẻ",
+    "crosshairs": "Đường ngắm chữ thập"
   },
   "elementVisibility": {
     "buttonTitle": "Hiển thị đối tượng — hiện/ẩn và làm mờ các loại chú thích",
@@ -487,7 +489,8 @@
     "editPagesTitle": "Chỉnh sửa trang trực quan: sắp xếp lại, xoay, chèn, xóa, trích xuất và tách",
     "protect": "Bảo vệ",
     "security": "Bảo mật",
-    "securityTitle": "Đặt hoặc gỡ mật khẩu và quyền"
+    "securityTitle": "Đặt hoặc gỡ mật khẩu và quyền",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Cài đặt",

@@ -250,7 +250,9 @@
     "tagsPanel": "Etiketler",
     "tagsPanelTitle": "Belgenin yapı etiketlerini göster",
     "accessibilityCheck": "Denetle",
-    "accessibilityCheckTitle": "Eksik alternatif metni ve etiketsiz içeriği ara"
+    "accessibilityCheckTitle": "Eksik alternatif metni ve etiketsiz içeriği ara",
+    "rulers": "Cetveller",
+    "crosshairs": "Artı işareti"
   },
   "elementVisibility": {
     "buttonTitle": "Eleman Görünürlüğü — açıklama türlerini göster/gizle ve soluklaştır",
@@ -487,7 +489,8 @@
     "editPagesTitle": "Sayfaları görsel olarak düzenleyin: sıralayın, döndürün, ekleyin, silin, ayıklayın ve bölün",
     "protect": "Koru",
     "security": "Güvenlik",
-    "securityTitle": "Parolaları ve izinleri ayarla veya kaldır"
+    "securityTitle": "Parolaları ve izinleri ayarla veya kaldır",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Ayarlar",

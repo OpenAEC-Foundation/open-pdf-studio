@@ -10,6 +10,7 @@ js/annotations/maatlijn-inline.test.mjs
 js/annotations/rendering/maat-inline-tekenen.test.mjs
 js/pdf/loader/maatlijn-uit-bestand.test.mjs
 js/pdf/saver/maatlijn-opslaan.test.mjs
+js/pdf/saver/maatlijn-appearance.test.mjs
 js/pdf/saver/dimension-measure.test.mjs
 js/pdf/maatlijn-rondgang.test.mjs
 js/pdf/maatlijn-koppen-rondgang.test.mjs
@@ -1092,3 +1093,14 @@ js/tools/tools/meetvlak-rechthoek.test.mjs
 js/annotations/dynamic-stamp-lettertype.test.mjs
 js/solid/components/ribbon/ribbon-stand.test.mjs
 js/text/blok-selectie.test.mjs
+
+scripts/pdfjs-even-odd-fill.test.mjs
+js/pdf/viewport-guides.test.mjs
+js/annotations/measurement-rounding.test.mjs
+js/core/measurement-label-visibility.test.mjs
+js/pdf/measurement-label-visibility.test.mjs
+js/annotations/tool-set-collection.test.mjs
+js/pdf/crop-selection-geometry.test.mjs
+js/pdf/saver/radio-fields.test.mjs
+js/plugins/save-hooks.test.mjs
+js/pdf/zijdematen-grootte-verschuiving.test.mjs

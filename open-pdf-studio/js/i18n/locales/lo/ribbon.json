@@ -250,7 +250,9 @@
     "tagsPanel": "ແທັກ",
     "tagsPanelTitle": "ສະແດງແທັກໂຄງສ້າງຂອງເອກະສານ",
     "accessibilityCheck": "ກວດສອບ",
-    "accessibilityCheckTitle": "ຊອກຫາຂໍ້ຄວາມອະທິບາຍທີ່ຂາດ ແລະ ເນື້ອຫາທີ່ບໍ່ມີແທັກ"
+    "accessibilityCheckTitle": "ຊອກຫາຂໍ້ຄວາມອະທິບາຍທີ່ຂາດ ແລະ ເນື້ອຫາທີ່ບໍ່ມີແທັກ",
+    "rulers": "ໄມ້ບັນທັດ",
+    "crosshairs": "ເສັ້ນເປົ້າໝາຍ"
   },
   "elementVisibility": {
     "buttonTitle": "ການສະແດງອົງປະກອບ — ສະແດງ/ເຊື່ອງ ແລະ ຫຼຸດຄວາມເຂັ້ມຂອງຄຳອະທິບາຍ",
@@ -487,7 +489,8 @@
     "editPagesTitle": "ແກ້ໄຂໜ້າແບບເຫັນພາບ: ຈັດລຽງ, ໝູນ, ແຊກ, ລຶບ, ແຍກອອກ ແລະ ແບ່ງ",
     "protect": "ປ້ອງກັນ",
     "security": "ຄວາມປອດໄພ",
-    "securityTitle": "ຕັ້ງ ຫຼື ເອົາລະຫັດຜ່ານ ແລະ ສິດອອກ"
+    "securityTitle": "ຕັ້ງ ຫຼື ເອົາລະຫັດຜ່ານ ແລະ ສິດອອກ",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "ການຕັ້ງຄ່າ",

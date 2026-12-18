@@ -549,6 +549,8 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (altTekst) colors.opsAltText = altTekst;
       const zoneText = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_SpatialZone')));
       if (zoneText && zoneText.length < 2000) { try { colors.spatialZone = JSON.parse(zoneText); } catch {} }
+      const collection = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_Collection')));
+      if (typeof collection === 'string' && collection) colors.collection = collection.slice(0, 256);
       const locationOverride = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_LocationOverride')));
       if (typeof locationOverride === 'string') colors.locationOverride = locationOverride.slice(0, 1000);
 

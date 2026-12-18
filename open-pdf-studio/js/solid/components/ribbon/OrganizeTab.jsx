@@ -76,6 +76,11 @@ export default function OrganizeTab() {
               const doc = getActiveDocument();
               openDialog('crop-margins', { totalPages: doc?.pdfDoc?.numPages, currentPage: doc?.currentPage || 1 });
             }} />
+          <RibbonButton id="ep-crop-selection" title={t('organize.cropSelection')} icon={cropMarginsIcon} label={t('organize.cropSelection')}
+            disabled={ro()} onClick={async () => {
+              const { startCropSelection } = await import('../../../tools/crop-select.js');
+              startCropSelection();
+            }} />
           <RibbonButton id="ep-straighten" title={t('organize.straighten')} icon={straightenIcon} label={t('organize.straighten')}
             disabled={ro()} onClick={async () => {
               const { startStraightenPage } = await import('../../../tools/straighten-select.js');

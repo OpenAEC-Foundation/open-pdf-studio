@@ -252,7 +252,9 @@
     "tagsPanel": "Tags",
     "tagsPanelTitle": "De structuurtags van het document tonen",
     "accessibilityCheck": "Controleren",
-    "accessibilityCheckTitle": "Controleren op ontbrekende alternatieve tekst en content zonder tags"
+    "accessibilityCheckTitle": "Controleren op ontbrekende alternatieve tekst en content zonder tags",
+    "rulers": "Linialen",
+    "crosshairs": "Kruislijnen"
   },
   "elementVisibility": {
     "buttonTitle": "Zichtbaarheid Elementen — toon/verberg en dim annotatie-soorten",
@@ -489,7 +491,8 @@
     "editPagesTitle": "Pagina's visueel bewerken: ordenen, draaien, invoegen, verwijderen, uitnemen en splitsen",
     "protect": "Beveiligen",
     "security": "Beveiliging",
-    "securityTitle": "Wachtwoorden en rechten instellen of verwijderen"
+    "securityTitle": "Wachtwoorden en rechten instellen of verwijderen",
+    "cropSelection": "Bijsnijden tot selectie"
   },
   "help": {
     "information": "Informatie",
