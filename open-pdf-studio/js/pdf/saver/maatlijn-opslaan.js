@@ -9,12 +9,10 @@
 //   OPS_HeadFill false      holle punten
 //   OPS_DimTextPos /Inline  bijschrift in de lijn
 //   OPS_LabelColor [r g b]  tekstkleur
-//   OPS_FontSize getal      tekstgrootte (pt), bij zo'n overgenomen maat of
-//                           als de grootte uit het bestand kwam
-//                           (fontSizeUitBestand, ook zonder andere opmaak)
+//   OPS_FontSize getal      ingestelde tekstgrootte (pt), ook bij eigen maten
 // Uitloop en hulplijnen gaan al mee in de plattegrondsleutels
-// (saver/plattegrond-meta.js). Eigen maten hebben deze velden niet en worden
-// precies zo opgeslagen als altijd.
+// (saver/plattegrond-meta.js). Zonder ingestelde tekstgrootte blijft de
+// historische standaard 11 pt gelden.
 
 import { PDFName, PDFString } from 'pdf-lib';
 import { hexToColorArray } from '../../utils/colors.js';
@@ -40,15 +38,28 @@ export function kopVullingSleutels(ann) {
   return ann?.headFill === false ? { OPS_HeadFill: false } : {};
 }
 
-/** De eigen sleutels van de overgenomen opmaak van een maat. */
+/** Opmaak die bij opslaan en heropenen behouden moet blijven. */
 export function maatlijnStijlSleutels(ann) {
   const uit = { ...kopVullingSleutels(ann) };
   if (ann?.dimTextPosition === 'inline') uit.OPS_DimTextPos = PDFName.of('Inline');
   if (ann?.labelColor) uit.OPS_LabelColor = hexToColorArray(ann.labelColor);
-  if ((heeftOvergenomenOpmaak(ann) || ann?.fontSizeUitBestand) && Number(ann.fontSize) > 0) {
+  if (Number.isFinite(Number(ann?.fontSize)) && Number(ann.fontSize) > 0) {
     uit.OPS_FontSize = Number(ann.fontSize);
   }
   return uit;
+}
+
+// Ruimte rondom een gecentreerde maatkop, onafhankelijk van de lijnhoek.
+// De schuine pijlstaart is verder weg dan de puntmaat; /Rect én /AP /BBox
+// moeten ook grote punten zonder bijschrift volledig omvatten (#1491).
+function kopRuimte(stijl, maat, lijndikte) {
+  if (stijl === 'none') return 0;
+  const straal = stijl === 'openCircle' ? 4
+    : stijl === 'circle' ? maat / 3
+    : stijl === 'square' ? Math.SQRT2 * maat / 3
+    : ['diamond', 'slash', 'butt'].includes(stijl) ? maat / 2
+    : maat * 2 / Math.sqrt(3);
+  return straal + Math.max(1, lijndikte); // inclusief verstek en haarlijn
 }
 
 const rond = (n) => Math.round(n * 1e6) / 1e6;
@@ -76,11 +87,14 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
   // Compute rect including all points, plus room for the label that
   // sits above the line (the /AP BBox is the Rect: a tight Rect
   // would clip the text in other viewers).
-  const mdPad = maatLabelRuimte({
-    fontSize: ann.fontSize, startHead: ann.startHead || 'openCircle',
-    endHead: ann.endHead || 'openCircle', headSize: ann.headSize || 12,
-    tekst: label,
-  });
+  const mdPad = Math.max(
+    kopRuimte(ann.startHead || 'openCircle', ann.headSize || 12, borderWidth),
+    kopRuimte(ann.endHead || 'openCircle', ann.headSize || 12, borderWidth),
+    maatLabelRuimte({
+      fontSize: ann.fontSize, startHead: ann.startHead || 'openCircle',
+      endHead: ann.endHead || 'openCircle', headSize: ann.headSize || 12,
+      tekst: label,
+    }));
   let mdRectMinX = Math.min(mdx1, mdx2) - mdPad;
   let mdRectMinY = Math.min(mdy1, mdy2) - mdPad;
   let mdRectMaxX = Math.max(mdx1, mdx2) + mdPad;
@@ -219,11 +233,12 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
     textOffsetX: ann.textOffsetX, textOffsetY: ann.textOffsetY,
     fontSize: ann.fontSize, startHead: ann.startHead || 'openCircle',
     endHead: ann.endHead || 'openCircle', headSize: ann.headSize || 12,
+    headFill: ann.headFill,
   };
   // Bijschrift in de lijn: lijnstukken, punten en tekst zoals het scherm
   // (annotations/maatlijn-inline.js); anders de tekst boven de lijn.
   const ap = inline
-    ? buildInlineMaatAP({ ...apOpties, headFill: ann.headFill, labelColorHex: ann.labelColor, draaiing })
+    ? buildInlineMaatAP({ ...apOpties, labelColorHex: ann.labelColor, draaiing })
     : buildMeasureDistanceAP(ann.labelColor ? { ...apOpties, labelColorHex: ann.labelColor } : apOpties);
   attachVectorAP(context, annotDict, ap, mdDict.Rect);
   return annotDict;

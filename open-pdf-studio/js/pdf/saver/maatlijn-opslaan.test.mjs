@@ -1,10 +1,8 @@
 // Opslaan van een maat (measureDistance) als /Line /IT /LineDimension.
 //
-// Eigen maten en plattegrondmaten worden precies zo opgeslagen als vóór de
-// overname van maten uit andere programma's: woordenboek én appearance zijn
-// gelijk aan de vastgelegde uitvoer in ../fixtures/maatlijn-eigen-opslag.json.
-// Die uitvoer is gemaakt met de ongewijzigde tak voor measureDistance uit
-// saver.js (zoals die vóór deze wijziging was), letterlijk uitgevoerd.
+// De historische uitvoer bewaakt lijngeometrie, tekst en metadata. #1491
+// voegt de ontbrekende punten en OPS_FontSize toe; de rastervergelijking in
+// maatlijn-appearance.test.mjs controleert die punten apart op het scherm.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -77,11 +75,12 @@ async function opgeslagen(ann) {
 }
 
 for (const [naam, ann] of Object.entries(GEVALLEN)) {
-  test(`${naam}: geometrie en appearance blijven gelijk`, async () => {
+  test(`${naam}: lijngeometrie en tekst blijven gelijk`, async () => {
     // De meetgegevens voor andere programma's (/Measure, en /Contents met de
     // eenheid erbij plus OPS_MeasureText, #959): meting-uitwisseling.test.mjs.
     const zonderMeetmetadata = regels => regels.filter(regel =>
-      !/^\/(?:Measure|Cap|CP|OPS_ScaleInherited|OPS_MeasureText|Contents)\b/.test(regel));
+      !/^\/(?:Measure|Cap|CP|OPS_ScaleInherited|OPS_MeasureText|Contents|OPS_FontSize)\b/.test(regel))
+      .join('\n').replace(/AP\| q\nAP\| 10 M\n[\s\S]*?AP\| Q\n/g, '').split('\n');
     assert.deepEqual(zonderMeetmetadata(await opgeslagen(ann)), zonderMeetmetadata(VASTGELEGD[naam]));
   });
 }

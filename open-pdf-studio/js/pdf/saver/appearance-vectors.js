@@ -509,6 +509,17 @@ function maatLabelOps({ text, startX, startY, endX, endY, offsetX, offsetY, font
   return s;
 }
 
+// Dezelfde centrering, lege vormen en schuine streep als
+// drawDimensionLineEnding. Gedeeld door de gewone en de inline maat.
+function maatKopOps(x, y, angle, size, style, stroke, lw, X, Y, headFill) {
+  const leeg = style === 'circle' || style === 'diamond' || style === 'square';
+  const schuif = style === 'circle' ? size / 3 : leeg ? size / 2 : 0;
+  const hoek = style === 'slash' ? angle + Math.PI / 6 : angle;
+  return lineHeadOps(x + Math.cos(angle) * schuif, y + Math.sin(angle) * schuif,
+    hoek, size, style, stroke, null, leeg && headFill !== false ? Math.min(lw, 1) : lw,
+    X, Y, { hol: headFill === false || leeg });
+}
+
 // measureDistance: dimension line + extension lines + label above the line.
 // `fontSize`, `startHead`/`endHead`/`headSize` or an explicit `marge` place
 // the label exactly as the screen does (maat-label.js).
@@ -516,7 +527,7 @@ function maatLabelOps({ text, startX, startY, endX, endY, offsetX, offsetY, font
 export function buildMeasureDistanceAP({ startX, startY, endX, endY,
   leaderStartX, leaderStartY, leaderEndX, leaderEndY,
   X, Y, strokeColorHex, labelColorHex, lineWidth, borderStyle, text, textOffsetX, textOffsetY,
-  fontSize, startHead, endHead, headSize, marge,
+  fontSize, startHead = 'openCircle', endHead = 'openCircle', headSize = 12, headFill, marge,
   extension, dimLineOvershootMm, dimOvershootEnds, dimExtGapMm, dimExtOvershootMm }) {
   const stroke = hexToRgb(strokeColorHex || '#ff0000');
   const lw = lineWidth ?? 1;
@@ -533,6 +544,12 @@ export function buildMeasureDistanceAP({ startX, startY, endX, endY,
   }
   const ml = geo.maatlijn;
   s += `${f(X(ml.x1))} ${f(Y(ml.y1))} m ${f(X(ml.x2))} ${f(Y(ml.y2))} l S\n`;
+  // /LE alleen volstaat niet: andere lezers tonen de aanwezige /AP (#1491).
+  // De punten staan op de maatpunten, niet op het einde van de uitloop.
+  const angle = Math.atan2(endY - startY, endX - startX);
+  const koppen = maatKopOps(startX, startY, angle + Math.PI, headSize, startHead, stroke, lw, X, Y, headFill)
+    + maatKopOps(endX, endY, angle, headSize, endHead, stroke, lw, X, Y, headFill);
+  if (koppen) s += `q\n10 M\n${koppen}Q\n`;
   if (text) {
     s += maatLabelOps({
       text, startX, startY, endX, endY, offsetX: textOffsetX, offsetY: textOffsetY,
@@ -577,13 +594,7 @@ export function buildInlineMaatAP({ startX, startY, endX, endY,
     s += `${f(X(l.x1))} ${f(Y(l.y1))} m ${f(X(l.x2))} ${f(Y(l.y2))} l S\n`;
   }
   for (const k of il.koppen) {
-    // Zoals drawDimensionLineEnding: cirkel, ruit en vierkant gecentreerd en
-    // ongevuld, de schuine streep 30° gedraaid.
-    const leeg = k.stijl === 'circle' || k.stijl === 'diamond' || k.stijl === 'square';
-    const schuif = k.stijl === 'circle' ? kop / 3 : leeg ? kop / 2 : 0;
-    const hoek = k.stijl === 'slash' ? k.hoek + Math.PI / 6 : k.hoek;
-    s += lineHeadOps(k.x + Math.cos(k.hoek) * schuif, k.y + Math.sin(k.hoek) * schuif, hoek, kop, k.stijl,
-      stroke, null, lw, X, Y, { hol: headFill === false || leeg });
+    s += maatKopOps(k.x, k.y, k.hoek, kop, k.stijl, stroke, lw, X, Y, headFill);
   }
   if (shown) {
     // Midden van de hoofdletters op het tekstpunt: de basislijn ligt een

@@ -356,6 +356,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-spanish-mexico-browser.mjs
 
+      - name: Test in the browser - dimension appearance (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-dimension-appearance-browser.mjs
+
       - name: Test in the browser - area precision (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-area-precision-browser.mjs
