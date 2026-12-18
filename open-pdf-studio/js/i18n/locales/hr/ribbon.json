@@ -489,7 +489,8 @@
     "editPagesTitle": "Vizualno uređivanje stranica: promjena redoslijeda, rotiranje, umetanje, brisanje, izdvajanje i dijeljenje",
     "protect": "Zaštita",
     "security": "Sigurnost",
-    "securityTitle": "Postavljanje ili uklanjanje lozinki i dopuštenja"
+    "securityTitle": "Postavljanje ili uklanjanje lozinki i dopuštenja",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Postavke",

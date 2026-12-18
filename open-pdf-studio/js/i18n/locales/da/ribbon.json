@@ -489,7 +489,8 @@
     "editPagesTitle": "Rediger sider visuelt: omarranger, roter, indsæt, slet, udtræk og opdel",
     "protect": "Beskyt",
     "security": "Sikkerhed",
-    "securityTitle": "Angiv eller fjern adgangskoder og rettigheder"
+    "securityTitle": "Angiv eller fjern adgangskoder og rettigheder",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Indstillinger",

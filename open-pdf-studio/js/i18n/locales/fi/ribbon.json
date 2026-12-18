@@ -489,7 +489,8 @@
     "editPagesTitle": "Muokkaa sivuja visuaalisesti: järjestä, kierrä, lisää, poista, irrota ja jaa",
     "protect": "Suojaa",
     "security": "Suojaus",
-    "securityTitle": "Aseta tai poista salasanat ja oikeudet"
+    "securityTitle": "Aseta tai poista salasanat ja oikeudet",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Asetukset",

@@ -489,7 +489,8 @@
     "editPagesTitle": "Redigera sidor visuellt: ordna om, rotera, infoga, ta bort, extrahera och dela",
     "protect": "Skydda",
     "security": "Säkerhet",
-    "securityTitle": "Ange eller ta bort lösenord och behörigheter"
+    "securityTitle": "Ange eller ta bort lösenord och behörigheter",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Inställningar",

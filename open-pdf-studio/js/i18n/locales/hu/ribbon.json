@@ -489,7 +489,8 @@
     "editPagesTitle": "Oldalak vizuális szerkesztése: átrendezés, forgatás, beszúrás, törlés, kibontás és felosztás",
     "protect": "Védelem",
     "security": "Biztonság",
-    "securityTitle": "Jelszavak és jogosultságok beállítása vagy eltávolítása"
+    "securityTitle": "Jelszavak és jogosultságok beállítása vagy eltávolítása",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Beállítások",

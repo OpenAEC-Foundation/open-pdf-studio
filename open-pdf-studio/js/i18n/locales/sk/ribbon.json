@@ -489,7 +489,8 @@
     "editPagesTitle": "Upraviť strany vizuálne: zmeniť poradie, otočiť, vložiť, odstrániť, extrahovať a rozdeliť",
     "protect": "Chrániť",
     "security": "Zabezpečenie",
-    "securityTitle": "Nastaviť alebo odstrániť heslá a oprávnenia"
+    "securityTitle": "Nastaviť alebo odstrániť heslá a oprávnenia",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Nastavenia",

@@ -489,7 +489,8 @@
     "editPagesTitle": "Edita les pàgines visualment: reordena, gira, insereix, suprimeix, extreu i divideix",
     "protect": "Protegir",
     "security": "Seguretat",
-    "securityTitle": "Definir o treure contrasenyes i permisos"
+    "securityTitle": "Definir o treure contrasenyes i permisos",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Configuració",

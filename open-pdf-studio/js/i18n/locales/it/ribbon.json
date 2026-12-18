@@ -489,7 +489,8 @@
     "editPagesTitle": "Modifica le pagine visivamente: riordina, ruota, inserisci, elimina, estrai e dividi",
     "protect": "Proteggi",
     "security": "Sicurezza",
-    "securityTitle": "Imposta o rimuovi password e permessi"
+    "securityTitle": "Imposta o rimuovi password e permessi",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Impostazioni",

@@ -266,3 +266,21 @@ test('a property panel edit raises the document revision', () => {
   assert.notEqual(undo.documentRevisie(doc), voor,
     'a stale revisionContext must no longer match after a property edit');
 });
+
+test('pagina-structuur blijft bij het brondocument na een tabwissel tijdens herladen', () => {
+  const source = openen([]);
+  source.pageScales = { 1: { scale: 2 } };
+  source._paginaSchalenVoorHerladen = { 1: { scale: 1 } };
+  source.redoStack = [{ type: 'add' }];
+  const other = openen([]);
+  state.documents.push(source);
+  undo.recordPageStructure(new Uint8Array([1]), [], {}, 1, new Uint8Array([2]), [], {}, 1, { doc: source });
+  assert.equal(other.undoStack.length, 0);
+  assert.equal(other.savedUndoStackLength, 0);
+  assert.equal(source.undoStack.length, 1);
+  assert.equal(source.undoStack[0].type, 'pageStructure');
+  assert.deepEqual(source.undoStack[0].pageScales, { old: { 1: { scale: 1 } }, new: { 1: { scale: 2 } } });
+  assert.equal(source.redoStack.length, 0);
+  assert.equal(source.savedUndoStackLength, -1);
+  assert.equal('_paginaSchalenVoorHerladen' in source, false);
+});

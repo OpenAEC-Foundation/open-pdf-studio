@@ -489,7 +489,8 @@
     "editPagesTitle": "Editar páginas visualmente: reordenar, girar, inserir, excluir, extrair e dividir",
     "protect": "Proteger",
     "security": "Segurança",
-    "securityTitle": "Definir ou remover senhas e permissões"
+    "securityTitle": "Definir ou remover senhas e permissões",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Configurações",

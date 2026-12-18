@@ -489,7 +489,8 @@
     "editPagesTitle": "Editați paginile vizual: reordonare, rotire, inserare, ștergere, extragere și împărțire",
     "protect": "Protejare",
     "security": "Securitate",
-    "securityTitle": "Setați sau eliminați parole și drepturi"
+    "securityTitle": "Setați sau eliminați parole și drepturi",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Setări",

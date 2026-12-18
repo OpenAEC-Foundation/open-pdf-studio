@@ -489,7 +489,8 @@
     "editPagesTitle": "Sayfaları görsel olarak düzenleyin: sıralayın, döndürün, ekleyin, silin, ayıklayın ve bölün",
     "protect": "Koru",
     "security": "Güvenlik",
-    "securityTitle": "Parolaları ve izinleri ayarla veya kaldır"
+    "securityTitle": "Parolaları ve izinleri ayarla veya kaldır",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "Ayarlar",

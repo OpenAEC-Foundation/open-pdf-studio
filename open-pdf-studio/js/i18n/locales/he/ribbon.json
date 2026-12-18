@@ -489,7 +489,8 @@
     "editPagesTitle": "עריכה חזותית של עמודים: סידור, סיבוב, הוספה, מחיקה, חילוץ ופיצול",
     "protect": "הגנה",
     "security": "אבטחה",
-    "securityTitle": "הגדרה או הסרה של סיסמאות והרשאות"
+    "securityTitle": "הגדרה או הסרה של סיסמאות והרשאות",
+    "cropSelection": "Crop to Selection"
   },
   "help": {
     "settings": "הגדרות",
