@@ -1,4 +1,5 @@
 import { syncCloudNote } from '../annotations/cloud-note.js';
+import { runBeforeSaveHooks } from '../plugins/save-hooks.js';
 import { boogRechteWolk, boogVrijeWolk, isWolkVeelhoek, isWolkTekstvak, heeftWolkrand, eigenBoog, buitenom } from '../annotations/wolk-boog.js';
 import { leaderAnchor } from '../annotations/linked-leaders.js';
 import { leiderZijde } from '../annotations/callout-draaien.js';
@@ -535,6 +536,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
     const doc = activeDoc;
     // Gedeelde beoordeling (#237): het PDF houdt zijn eigen annotaties; de
     // gedeelde staan in de beoordelingsmap tot de gebruiker ze importeert.
+    // Extensions may still change the model (onBeforeSave); they are awaited first.
+    await runBeforeSaveHooks({ documentId: doc.id, saveAs: !!saveAsPath });
     const docAnnotations = annotationsForSharedReviewSave(doc);
     const scaleSources = verzamelSchaalBronnen(doc);
     const ftAnnotations = docAnnotations.filter(a => a.type === 'textbox' || a.type === 'callout');

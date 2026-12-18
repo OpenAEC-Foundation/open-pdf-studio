@@ -337,6 +337,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-render-helpers-notice-browser.mjs
 
+      - name: Test in the browser - hatch color (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-hatch-color-browser.mjs
+
       - name: Test in the browser - blokselectie (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-blokselectie-browser.mjs
