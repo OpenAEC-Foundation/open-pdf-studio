@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "เปิดใช้งานคำสั่ง CAD ในตัวแบบสองตัวอักษร (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "แป้นพิมพ์ลัด",
     "search": "ค้นหาตามคำสั่งหรือแป้น",
     "command": "คำสั่ง",

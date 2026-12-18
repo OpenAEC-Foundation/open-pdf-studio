@@ -401,6 +401,7 @@
     "openWindowTip": "ສະແດງລາຍການພິມທີ່ຖືກດັກຈັບ"
   },
   "keyboardShortcuts": {
+    "enableCadChords": "ເປີດໃຊ້ຄຳສັ່ງ CAD ໃນຕົວແບບສອງຕົວອັກສອນ (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "ປຸ່ມລັດແປ້ນພິມ",
     "search": "ຊອກຫາຕາມຄຳສັ່ງ ຫຼື ປຸ່ມ",
     "command": "ຄຳສັ່ງ",

@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Włącz wbudowane dwuliterowe polecenia CAD (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Skróty klawiaturowe",
     "search": "Szukaj według polecenia lub klawisza",
     "command": "Polecenie",

@@ -338,6 +338,8 @@ export interface Preferences {
   unitsDefaultMetric: boolean;
   // Keyboard shortcuts changed by the user (#714): command id -> combinations.
   keyboardShortcuts: Record<string, string[]>;
+  /** Opt-in built-in two-letter CAD commands; registry sequences stay active. */
+  enableCadChords: boolean;
 
   // Panels
   leftPanelCollapsed: boolean;

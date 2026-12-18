@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Integrierte CAD-Befehle mit zwei Buchstaben aktivieren (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Tastenkombinationen",
     "search": "Nach Befehl oder Taste suchen",
     "command": "Befehl",

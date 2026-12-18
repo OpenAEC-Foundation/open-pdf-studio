@@ -412,6 +412,7 @@
     "unitsNotSaved": "Este navegador no permite que la aplicación guarde la configuración: la elección dura hasta que se vuelva a cargar la página."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Activar comandos CAD integrados de dos letras (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Atajos de teclado",
     "search": "Buscar por comando o tecla",
     "command": "Comando",

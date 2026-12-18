@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "启用内置双字母 CAD 命令 (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "键盘快捷键",
     "search": "按命令或按键搜索",
     "command": "命令",

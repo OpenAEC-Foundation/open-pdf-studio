@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Включване на вградените двубуквени CAD команди (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Клавишни комбинации",
     "search": "Търсене по команда или клавиш",
     "command": "Команда",

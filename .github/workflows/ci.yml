@@ -342,6 +342,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-area-precision-browser.mjs
 
+      - name: Test in the browser - optional CAD commands (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-optional-cad-chords-browser.mjs
+
       - name: Test in the browser - favorite colors (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-favorite-colors-browser.mjs
