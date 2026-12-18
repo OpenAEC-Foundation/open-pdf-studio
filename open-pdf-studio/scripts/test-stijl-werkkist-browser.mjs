@@ -98,6 +98,7 @@ try {
 
   const STIJL = {
     strokeColor: '#cc0000', color: '#cc0000', fillColor: '#ffffcc', lineWidth: 3, borderStyle: 'dashed', opacity: 0.8,
+    startHead: 'diamond', endHead: 'none', headSize: 9,
     fontFamily: 'Georgia', fontSize: 17, textColor: '#0044aa', fontBold: true, fontItalic: true,
     fontUnderline: true, fontStrikethrough: false, textAlign: 'center', textVAlign: 'middle', lineSpacing: 1.5,
   };
@@ -157,9 +158,28 @@ try {
   await sleep({ x: 120, y: 200 }, { x: 330, y: 290 });
   const volgende = await laatste('textbox');
   assert.ok(volgende, 'a text box was drawn with the mouse');
-  for (const k of ['strokeColor', 'fillColor', 'lineWidth', 'borderStyle', 'opacity', 'fontFamily', 'fontSize', 'textColor', 'fontBold', 'fontItalic', 'fontUnderline', 'textAlign', 'textVAlign', 'lineSpacing']) {
+  for (const k of ['startHead', 'endHead', 'headSize', 'strokeColor', 'fillColor', 'lineWidth', 'borderStyle', 'opacity', 'fontFamily', 'fontSize', 'textColor', 'fontBold', 'fontItalic', 'fontUnderline', 'textAlign', 'textVAlign', 'lineSpacing']) {
     assert.deepEqual(volgende[k], STIJL[k] ?? undefined, `the next text box has ${k}`);
   }
+  await page.keyboard.press('Escape');
+  await leeg();
+
+  // #1556: Properties End=None → Set as Default Style → draw another callout.
+  await maakVak('kop-bron', 'callout', { ...STIJL, endHead: 'closed' });
+  await kies('kop-bron');
+  await page.evaluate(async () => {
+    const p = await import('/js/solid/stores/propertiesStore.js');
+    if (p.collapsedSections().lineEndings) p.toggleSection('lineEndings');
+  });
+  await page.locator('#prop-line-endings-section select').nth(1).selectOption('none');
+  await page.evaluate(() => {
+    const t = window.sw;
+    t.prefs.setAsDefaultStyle(t.getActiveDocument().annotations.find(a => a.id === 'kop-bron'));
+    t.setTool('callout');
+  });
+  await sleep({ x: 120, y: 200 }, { x: 330, y: 290 });
+  const calloutDefault = await laatste('callout');
+  for (const k of ['startHead', 'endHead', 'headSize']) assert.equal(calloutDefault[k], STIJL[k], `callout default: ${k}`);
   await page.keyboard.press('Escape');
   await leeg();
 
@@ -169,6 +189,7 @@ try {
     await t.tsStore.replaceToolSetsCatalog({ version: 1, sets: [] });
     // The user's own default style is something else than the item.
     const p = t.state.preferences;
+    for (const type of ['textbox', 'callout']) { p[type + 'StartHead'] = 'circle'; p[type + 'EndHead'] = 'closed'; p[type + 'HeadSize'] = 7; }
     p.textboxFontFamily = 'Courier New'; p.textboxFontSize = 9; p.calloutFontFamily = 'Courier New';
   });
   const eigenVoor = await voorkeuren();
@@ -234,8 +255,15 @@ try {
     await rust();
     const actief = await page.evaluate(() => window.sw.state.currentTool);
     assert.equal(actief, item.type, `the ${item.type} tool is started`);
+    const preview = await page.evaluate(async type => {
+      const { buildAnnotationProps } = await import('/js/tools/annotation-creators.js');
+      const p = buildAnnotationProps(type, 20, 20, 220, 120, {});
+      return { startHead: p.startHead, endHead: p.endHead, headSize: p.headSize };
+    }, item.type);
+    assert.deepEqual(preview, { startHead: 'diamond', endHead: 'none', headSize: 9 }, 'preview uses the item before recordAdd');
     await sleep(van, naar);
     const ann = await laatste(item.type);
+    for (const k of ['startHead', 'endHead', 'headSize']) assert.equal(ann[k], STIJL[k], `${item.type} item: ${k}`);
     await page.keyboard.press('Escape');
     await rust();
     return ann;
@@ -262,11 +290,12 @@ try {
   await rust();
   await sleep({ x: 120, y: 750 }, { x: 330, y: 820 });
   const gewoon = await laatste('textbox');
+  assert.equal(gewoon.endHead, 'closed', 'the own line ending is restored after the item');
   assert.equal(gewoon.fontFamily, 'Courier New', 'a text box after the item uses the own default again');
   await page.keyboard.press('Escape');
 
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('OK: named style keeps text settings; default style reaches the next text box; text box and callout in a Tool Set draw, export and import');
+  console.log('OK: named style keeps text settings; default style reaches the next text box; text box and callout in a Tool Set draw, export and import; None line ending survives defaults, preview and item use');
 } finally {
   if (browser) await browser.close();
   await server.close();
