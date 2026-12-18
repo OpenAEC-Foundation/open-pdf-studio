@@ -565,9 +565,21 @@ jobs:
         working-directory: .
         run: cargo test --release -p open-pdf-studio --lib duplex_reaches_ipp_and_portal_settings
 
-      - name: Test HTTP MCP framing and notifications (Linux and Windows)
-        if: matrix.platform == 'ubuntu-22.04' || matrix.platform == 'windows-latest'
+      - name: Test HTTP MCP framing and notifications (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
         working-directory: .
+        run: cargo test --release --locked -p open-pdf-studio --lib mcp_server::http_notification_tests -- --nocapture
+
+      - name: Test HTTP MCP framing and notifications (Windows)
+        if: matrix.platform == 'windows-latest'
+        working-directory: .
+        env:
+          # Match Tesseract's /MD runtime for this test executable, as in
+          # render-regression.yml. The static release CRT leaves __imp_fgets
+          # and other OCR symbols unresolved in the full library test binary.
+          # Keep this diagnostic build separate from distributable binaries.
+          RUSTFLAGS: '-C target-feature=-crt-static'
+          CARGO_TARGET_DIR: ${{ runner.temp }}/mcp-http-tests
         run: cargo test --release --locked -p open-pdf-studio --lib mcp_server::http_notification_tests -- --nocapture
 
       - name: Test MCP capture content and path diagnostics (Linux)
