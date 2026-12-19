@@ -67,11 +67,24 @@ try {
   assert.equal(response.json.id, 1);
   assert.equal(response.json.result?.serverInfo?.version, '2026.51.7');
   assert.equal(response.json.result?.serverInfo?.name, 'open-pdf-studio');
+  // Use Windows PowerShell/.NET TcpClient as in the report, in the same live
+  // app process. The script is repository code; no issue text is executed.
+  const captureScript = await readFile(new URL('./capture-mcp-release-wire.ps1', import.meta.url), 'utf8');
+  execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', captureScript], {
+    env: { ...process.env, OPDS_MCP_CAPTURE_OUTPUT: output }, timeout: 25_000,
+  });
+  assert.deepEqual(await readFile(path.join(output, 'dotnet-request.bin')), initializeRequest, '.NET must send the exact same request bytes');
+  assert.deepEqual(listeners(), [child.pid], 'Both clients must reach the same app process');
+  const dotNetRaw = await readFile(path.join(output, 'dotnet-response.bin'));
+  const dotNet = decodeResponse(dotNetRaw);
+  assert.deepEqual(dotNet.body, response.body, '.NET and Node must receive identical JSON bytes');
+  const dotNetRuntime = JSON.parse((await readFile(path.join(output, 'dotnet-runtime.json'), 'utf8')).replace(/^\uFEFF/, ''));
   await writeFile(path.join(output, 'result.json'), JSON.stringify({
     mode, pid: child.pid, executableSHA256: hash, responseBytes: raw.length,
     bodyBytes: response.body.length, headers: response.headers, result: response.json,
+    dotNet: { runtime: dotNetRuntime, responseBytes: dotNetRaw.length, bodyBytes: dotNet.body.length, headers: dotNet.headers },
   }, null, 2));
-  console.log(`Official Windows app: initialize passed, ${response.body.length} body bytes, valid HTTP framing`);
+  console.log(`Official Windows app: Node and .NET initialize passed, ${response.body.length} body bytes, valid HTTP framing`);
 } finally {
   // Only stop the still-running child we created, including its own workers.
   try {

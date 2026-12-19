@@ -133,7 +133,6 @@ node --test open-pdf-studio/scripts/mcp-release-wire.test.mjs
 De eerste CLI-proef met de officiële binary slaagde op head `af5feed0c`:
 175 bytes JSON met Content-Length 175 en zonder Transfer-Encoding. Zie
 https://github.com/OpenAEC-Foundation/open-pdf-studio/actions/runs/50461879843.
-De toegevoegde route via de appinstelling moet nog op Windows worden bevestigd.
 Er is nog geen productiecorrectie of oplossing van #1537.
 
 De eerste proef voor de instellingsroute op `dcb282be1` wachtte onnodig op een
@@ -141,3 +140,22 @@ WebView2-debugverbinding en bereikte de TCP-opname niet. Het app-log toonde dat
 de instellingsserver al actief was: nieuwe profielen hebben MCP standaard aan.
 De proef gebruikt daarom nu die standaardroute rechtstreeks, zonder debugpoort.
 Dit was een fout in de proefopstelling, geen waargenomen framingfout.
+
+Beide routes slaagden vervolgens op head `3b788a107`, met de officiële binary
+en Content-Length 175 zonder Transfer-Encoding:
+https://github.com/OpenAEC-Foundation/open-pdf-studio/actions/runs/50462442424.
+
+Na de herhaalde opname in issuecomment `7863551404` vergelijkt de proef ook de
+clients binnen hetzelfde app-proces. Windows PowerShell start een .NET
+`System.Net.Sockets.TcpClient`, schrijft dezelfde aanvraag en bewaart de ruwe
+`NetworkStream`-bytes. De launcher controleert dat de aanvraag byte voor byte
+gelijk is aan de Node-aanvraag, dat dezelfde PID de listener houdt, dat beide
+antwoorden geldige framing hebben en dat de JSON-bytes gelijk zijn. Ook de
+PowerShell-, CLR- en Windows-versies komen in het artifact. De capture heeft
+een deadline en een maximale responsgrootte; bij fouten blijven gedeeltelijke
+bytes bewaard en faalt de stap. Er worden geen uitvoeringsregels of andere
+beveiligingsinstellingen veranderd. Code uit issuecomments wordt niet uitgevoerd.
+
+Deze vergelijking verkleint het verschil tussen de testopstelling en de
+melder. Een schone Windows-runner en een nieuw portable profiel blijven afwijken
+van de geïnstalleerde Windows 11 Home-omgeving van de melder.
