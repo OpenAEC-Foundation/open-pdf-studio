@@ -10,7 +10,8 @@
     "fileAssociation": "Асоцијација фајлова",
     "virtualPrinter": "Виртуелни штампач",
     "pageDisplay": "Приказ странице",
-    "keyboardShortcuts": "Пречице на тастатури"
+    "keyboardShortcuts": "Пречице на тастатури",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "Врати на подразумевано",
   "resetConfirm": "Вратити сва подешавања на подразумеване вредности?",
@@ -460,5 +461,15 @@
       "splitPaneLarger": "Повећај активно окно",
       "splitPaneSmaller": "Смањи активно окно"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

@@ -144,6 +144,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // 'left' (the clicks are the left face, the body lies to the right) or
   // 'right'. The stored wall is always its centerline.
   wallLocationLine: 'center',
+  wallTypes: {},
 
   // Ribbon collapsed state: when true the ribbon body is hidden and only the
   // tab strip is shown (toggled by the chevron at the end of the tab strip).

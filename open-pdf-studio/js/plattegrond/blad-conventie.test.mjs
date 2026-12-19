@@ -81,10 +81,10 @@ test('de diktelijst op een imperiaal blad: de vijf Amerikaanse maten', () => {
   assert.equal(nl[1].label, '6"');
 });
 
-test('metrisch blijft: de diktelijst is 100 / 150 / 200 / 300 mm', () => {
+test('metrisch blijft: de diktelijst is 100 / 150 / 200 / 250 / 300 mm', () => {
   const lijst = wanddikteKeuzes(false);
-  assert.deepEqual(lijst.map((k) => k.dikteMm), [100, 150, 200, 300]);
-  assert.deepEqual(lijst.map((k) => k.label), ['100 mm', '150 mm', '200 mm', '300 mm']);
+  assert.deepEqual(lijst.map((k) => k.dikteMm), [100, 150, 200, 250, 300]);
+  assert.deepEqual(lijst.map((k) => k.label), ['100 mm', '150 mm', '200 mm', '250 mm', '300 mm']);
 });
 
 test('een dikte terugvinden in de lijst, of als eigen maat tonen', () => {
