@@ -880,7 +880,11 @@
     "countNewStarted": "新しいカウント: {{name}}",
     "countDefaultDoors": "ドア",
     "countDefaultWindows": "窓",
-    "countDefaultSockets": "コンセント"
+    "countDefaultSockets": "コンセント",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "校正",

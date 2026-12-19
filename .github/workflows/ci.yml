@@ -289,6 +289,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round31-browser.mjs
 
+      - name: Test the room click tool and wall-following undo (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-room-tool-browser.mjs
+
       - name: Test the page scale in the status bar (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-status-scale-browser.mjs

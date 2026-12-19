@@ -847,7 +847,11 @@
     "countNewStarted": "Nieuwe telling: {{name}}",
     "countDefaultDoors": "Deuren",
     "countDefaultWindows": "Ramen",
-    "countDefaultSockets": "Stopcontacten"
+    "countDefaultSockets": "Stopcontacten",
+    "room": "Ruimte",
+    "roomHint": "Klik binnen wanden om de netto ruimteoppervlakte te meten.",
+    "roomNoScale": "Stel eerst de meetschaal in via Kalibreren.",
+    "roomNoEnclosure": "Geen omsloten ruimte op dit punt gevonden. Controleer de wanden."
   },
   "theme": {
     "system": "Systeem (Automatisch)",
