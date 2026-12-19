@@ -5,6 +5,11 @@
     "noSheets": "{{name}} contains no 2D sheets to show. 3D content in DWFx files is not supported yet.",
     "failed": "Could not open {{name}}: {{error}}"
   },
+  "shellActionFailed": "Impossible d'effectuer l'action pour {{name}} : {{error}}",
+  "shellCombinedName": "Combiné",
+  "shellCombineEmpty": "Ce document ne contient aucune page.",
+  "shellCombineMinimum": "Sélectionnez au moins deux fichiers PDF.",
+  "shellCombineInteractive": "Utilisez la boîte de dialogue de fusion pour les documents signés ou les aperçus d'importation.",
   "newDoc": {
     "frameStyles": {
       "grootformaat": "Grand format",
@@ -313,6 +318,18 @@
     "documentHas": "Le document contient",
     "pagesCount": "pages.",
     "deleteAfterExtraction": "Supprimer les pages de la source après extraction"
+  },
+  "applyToPages": {
+    "title": "Appliquer aux pages",
+    "allPages": "Toutes les pages",
+    "pageRange": "Plage de pages :",
+    "currentExcluded": "La page de la sélection (page {{page}}) est exclue.",
+    "sameSizeOnly": "Ignorer les pages de taille différente",
+    "apply": "Appliquer",
+    "left": "{{count}} élément(s) sélectionné(s) ne peuvent pas être placés sur d'autres pages (liens, champs de formulaire, réponses, annotations ancrées au texte) et ont été exclus.",
+    "skipped": "Pages de taille différente ignorées : {{pages}}.",
+    "nothing": "Rien n'a été appliqué.",
+    "done": "{{count}} annotations appliquées aux autres pages"
   },
   "choosePages": {
     "title": "Choisir les pages",
