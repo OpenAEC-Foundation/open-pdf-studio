@@ -880,7 +880,11 @@
     "countNewStarted": "新计数: {{name}}",
     "countDefaultDoors": "门",
     "countDefaultWindows": "窗",
-    "countDefaultSockets": "插座"
+    "countDefaultSockets": "插座",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "校对",

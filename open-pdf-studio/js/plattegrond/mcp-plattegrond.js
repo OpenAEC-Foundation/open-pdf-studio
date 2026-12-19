@@ -730,10 +730,6 @@ async function actieRuimten(params, omgeving, page) {
   // Alleen een tag in vierkante voet draagt zijn eenheid; metrisch blijft de
   // tag zoals hij was.
   const eenheidParam = (r) => (eenheidVoor(r) === 'ft²' ? { oppervlakteEenheid: 'ft²' } : {});
-  const zonderEenheid = (p) => {
-    const { oppervlakteEenheid: _oud, ...rest } = p || {};
-    return rest;
-  };
   const verslag = (r, naam, vlak = vlakVoor(r)) => {
     const n = vlak ? (vlak[RUIMTE_NAAM] || null) : (naam || null);
     const eenheid = eenheidVoor(r);
@@ -789,25 +785,7 @@ async function actieRuimten(params, omgeving, page) {
           : (a[RUIMTE_NAAM] || null);
         const r = ruimteBijZaad(ruimten, zaadVan(a));
         if (!r) { losgeraakt.push({ id: a.id, name: naam }); continue; }
-        if (a.type === 'measureArea') {
-          await omgeving.werkBij(a.id, { points: r.polygoon });
-        } else if (tag) {
-          // De tag houdt zijn plek ten opzichte van de ruimte; zijn
-          // reservekopie volgt de ruimte (naam, nummer, oppervlakte).
-          await omgeving.werkBij(a.id, {
-            ...tagVolgtRuimte(a, r.labelPunt),
-            params: {
-              ...zonderEenheid(a.params),
-              ...(eigenRuimte ? { naam: eigenRuimte[RUIMTE_NAAM] || '', nummer: eigenRuimte[RUIMTE_NUMMER] || '' } : {}),
-              oppervlakteM2: reserveOppervlakte(r.oppervlakteM2, eenheidVoor(r)),
-              ...eenheidParam(r),
-              ankerX: r.labelPunt.x, ankerY: r.labelPunt.y,
-            },
-          });
-        } else {
-          // Los naamlabel uit een eerdere versie: terug naar het labelpunt.
-          await omgeving.werkBij(a.id, { x: r.labelPunt.x - (a.width || 0) / 2, y: r.labelPunt.y - (a.height || 0) / 2 });
-        }
+        await omgeving.werkBij(a.id, ruimteVolgPatch(a, r, eigenRuimte, eenheidVoor(r)));
         const eigenVlak = a.type === 'measureArea' ? a : eigenRuimte;
         bijgewerkt.push({ ...verslag(r, naam, eigenVlak), id: a.id, ...(tag ? { kind: 'tag' } : {}) });
       }
@@ -896,6 +874,44 @@ async function actieRuimten(params, omgeving, page) {
     if (volgorde && typeof omgeving.herorden === 'function') await omgeving.herorden(volgorde);
   });
   return { ok: true, page, placed: gemaakt, openEnds: losseEinden };
+}
+
+/** Dezelfde volgwijzigingen voor MCP-refresh en een wandbewerking in de app. */
+export function ruimteVolgPlan(annotaties, page, pxPerMmAt, imperiaal = () => false) {
+  const wanden = omsluitingOpPagina(annotaties, page);
+  const midden = middenVan(wanden);
+  const pxPerMm = pxPerMmAt(page, midden.x, midden.y);
+  if (!wanden.length || !(pxPerMm > 0)) return [];
+  const { ruimten } = ruimtenUitWanden(wanden, { pxPerMm, maxGatMm: 3000 });
+  const patches = [];
+  for (const a of annotaties) {
+    if ((a.page ?? 1) !== page || !zaadVan(a)) continue;
+    const r = ruimteBijZaad(ruimten, zaadVan(a));
+    // Een opengebroken contour houdt zijn laatst bekende vorm, zoals MCP-refresh.
+    if (!r) continue;
+    const eigen = isRuimteTag(a) ? ruimteVanTag(a, annotaties) : null;
+    const unit = imperiaal(page, r.labelPunt.x, r.labelPunt.y) ? 'ft²' : 'm²';
+    patches.push({ id: a.id, props: ruimteVolgPatch(a, r, eigen, unit) });
+  }
+  return patches;
+}
+
+function ruimteVolgPatch(a, r, eigenRuimte, unit) {
+  if (a.type === 'measureArea') return { points: r.polygoon };
+  if (isRuimteTag(a)) {
+    const { oppervlakteEenheid: _oud, ...params } = a.params || {};
+    return {
+      ...tagVolgtRuimte(a, r.labelPunt),
+      params: {
+        ...params,
+        ...(eigenRuimte ? { naam: eigenRuimte[RUIMTE_NAAM] || '', nummer: eigenRuimte[RUIMTE_NUMMER] || '' } : {}),
+        oppervlakteM2: reserveOppervlakte(r.oppervlakteM2, unit),
+        ...(unit === 'ft²' ? { oppervlakteEenheid: unit } : {}),
+        ankerX: r.labelPunt.x, ankerY: r.labelPunt.y,
+      },
+    };
+  }
+  return { x: r.labelPunt.x - (a.width || 0) / 2, y: r.labelPunt.y - (a.height || 0) / 2 };
 }
 
 /**
