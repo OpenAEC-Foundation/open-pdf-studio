@@ -106,11 +106,10 @@ installer, controleert de hash en pakt hem uit zonder de installer uit te
 voeren. Op een tijdelijke Windows-runner start hij de exacte appbinary met
 zijn eigen meegeleverde DLL's en een nieuw gegevens- en WebView2-profiel.
 Hij gebruikt gewone GUI-initialisatie en test twee routes op aparte runners:
-de bestaande CLI-opt-in, en de Tauri-opdracht `mcp_instellen` die de
-appinstelling gebruikt. Voor die tweede route verbindt de proef via een
-lokale WebView2-debugpoort met zijn eigen schone app-profiel en controleert
-hij dat de MCP-status `bron: instelling` meldt. Hij start daarbij zonder
-MCP-vlag en zonder `OPS_ENABLE_MCP=1`. Beide routes draaien
+de bestaande CLI-opt-in, en de standaard ingeschakelde MCP-appinstelling.
+Voor die tweede route start de app zonder MCP-vlag en met `OPS_ENABLE_MCP=0`.
+De proef controleert in het app-log dat de server als `instelling` is gestart.
+Beide routes draaien
 zonder wijziging van releaseflags, DLL's of manifest. Portable modus voorkomt
 installatie-acties en houdt de gegevens gescheiden. Dit blijft een verschil
 met de geïnstalleerde gebruikersomgeving en kwalificeert de installer niet.
@@ -136,3 +135,9 @@ De eerste CLI-proef met de officiële binary slaagde op head `af5feed0c`:
 https://github.com/OpenAEC-Foundation/open-pdf-studio/actions/runs/50461879843.
 De toegevoegde route via de appinstelling moet nog op Windows worden bevestigd.
 Er is nog geen productiecorrectie of oplossing van #1537.
+
+De eerste proef voor de instellingsroute op `dcb282be1` wachtte onnodig op een
+WebView2-debugverbinding en bereikte de TCP-opname niet. Het app-log toonde dat
+de instellingsserver al actief was: nieuwe profielen hebben MCP standaard aan.
+De proef gebruikt daarom nu die standaardroute rechtstreeks, zonder debugpoort.
+Dit was een fout in de proefopstelling, geen waargenomen framingfout.
