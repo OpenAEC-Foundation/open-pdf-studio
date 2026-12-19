@@ -219,6 +219,8 @@
     "headSize": "端点のサイズ"
   },
   "textFormat": {
+    "subscript": "下付き文字",
+    "superscript": "上付き文字",
     "title": "文字",
     "textColor": "文字色",
     "font": "フォント",

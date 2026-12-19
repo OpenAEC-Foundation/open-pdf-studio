@@ -273,6 +273,8 @@
     "headSize": "Head Size"
   },
   "textFormat": {
+    "subscript": "Subscript",
+    "superscript": "Superscript",
     "title": "Character",
     "textColor": "Text Color",
     "font": "Font",

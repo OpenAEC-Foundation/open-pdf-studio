@@ -220,6 +220,8 @@
     "headSize": "Tamaño de punta"
   },
   "textFormat": {
+    "subscript": "Subíndice",
+    "superscript": "Superíndice",
     "title": "Carácter",
     "textColor": "Color de texto",
     "font": "Fuente",

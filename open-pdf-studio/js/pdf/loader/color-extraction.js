@@ -1590,7 +1590,7 @@ const result = {};
                     const eersteRun = rcLines.flat()[0];
                     const gemengd = rcLines.flat().some(r =>
                       r.bold !== !!eersteRun?.bold || r.italic !== !!eersteRun?.italic ||
-                      !!r.underline !== !!eersteRun?.underline || !!r.strikethrough !== !!eersteRun?.strikethrough);
+                      !!r.underline !== !!eersteRun?.underline || !!r.strikethrough !== !!eersteRun?.strikethrough || r.script);
                     if (gemengd) {
                       colors.textRuns = rcLines;
                     } else {

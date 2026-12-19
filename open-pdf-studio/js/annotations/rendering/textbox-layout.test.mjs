@@ -215,3 +215,13 @@ test('het canvas knipt een tekstvak met tekstvakKnipvlak', async () => {
   assert.match(tak, /tekstvakKnipvlak\(annotation, tbWidth, tbHeight\)/);
   assert.doesNotMatch(tak, /ctx\.rect\(annotation\.x - 2/);
 });
+
+test('script-runs blijven gescheiden en tellen met verkleinde breedte mee bij afbreken', () => {
+  const ann = { text: 'x2 y3', textRuns: [[{ text: 'x' }, { text: '2', script: 'super' }, { text: ' y' }, { text: '3', script: 'sub' }]] };
+  assert.equal(hasMixedRuns(ann), true);
+  const lines = layoutTextboxLines(ann, 45, t => t.length * 10);
+  assert.equal(lines.length, 1); assert.equal(lines[0].width, 44);
+  assert.deepEqual(lines[0].chunks.map(c => c.script || null), [null, 'super', null, 'sub']);
+  assert.equal(layoutTextboxLines(ann, 43, t => t.length * 10).length, 2);
+  assert.equal(hasMixedRuns({ text: '2', textRuns: [[{ text: '2', script: 'super' }]] }), true);
+});

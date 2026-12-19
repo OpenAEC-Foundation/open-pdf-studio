@@ -41,3 +41,9 @@ test('tekens die XML breken worden ontsnapt, een lege regel blijft een regel', (
   assert.match(rc, /a&lt;b&amp;c/);
   assert.match(rc, /<p>&#160;<\/p><\/body>$/);
 });
+
+test('/RC bewaart echte scriptopmaak zonder de onderliggende tekens te vervangen', () => {
+  const rc = tekstvakRc({ text: 'H2O xn', textRuns: [[{ text: 'H' }, { text: '2', script: 'sub' }, { text: 'O x' }, { text: 'n', script: 'super', bold: true }]] }, stijl);
+  assert.match(rc, /vertical-align:sub;font-size:70%">2<\/span>/);
+  assert.match(rc, /vertical-align:super;font-size:70%"><b>n<\/b><\/span>/);
+});

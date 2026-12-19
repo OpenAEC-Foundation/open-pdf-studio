@@ -219,6 +219,8 @@
     "headSize": "Rozmiar końcówki"
   },
   "textFormat": {
+    "subscript": "Indeks dolny",
+    "superscript": "Indeks górny",
     "title": "Znak",
     "textColor": "Kolor tekstu",
     "font": "Czcionka",

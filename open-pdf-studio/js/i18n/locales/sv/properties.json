@@ -219,6 +219,8 @@
     "headSize": "Huvudstorlek"
   },
   "textFormat": {
+    "subscript": "Nedsänkt",
+    "superscript": "Upphöjt",
     "title": "Tecken",
     "textColor": "Textfärg",
     "font": "Teckensnitt",

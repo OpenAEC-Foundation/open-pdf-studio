@@ -11,6 +11,7 @@
 // neerzet. Zo'n knoop hoort bij de dan-geopende regel; hem overslaan zou een
 // zojuist getypte toevoeging stilletjes laten verdwijnen bij commit.
 
+import { validScript } from './script-format.js';
 import { normalizeRuns } from './text-edit-appearance.js';
 
 const TEXT_NODE = 3;
@@ -18,15 +19,16 @@ const ELEMENT_NODE = 1;
 
 export function parseEditorDom(root) {
   const lines = [[]];
-  const pushRun = (text, bold, italic, color, underline, strikethrough) => {
+  const pushRun = (text, bold, italic, color, underline, strikethrough, script) => {
     if (text) lines[lines.length - 1].push({
       text, bold, italic, ...(color ? { color } : {}),
       ...(underline ? { underline: true } : {}),
       ...(strikethrough ? { strikethrough: true } : {}),
+      ...(script ? { script } : {}),
     });
   };
   const isBlockTag = (t) => t === 'DIV' || t === 'P';
-  const walk = (node, bold, italic, color, underline, strikethrough) => {
+  const walk = (node, bold, italic, color, underline, strikethrough, script) => {
     if (node.nodeType === TEXT_NODE) {
       // \r-varianten normaliseren: ook een letterlijke CR (of CRLF) — uit
       // synthetische invoer of geplakte tekst — telt als regeleinde; anders
@@ -35,13 +37,13 @@ export function parseEditorDom(root) {
       const parts = String(node.data ?? '').split(/\r\n?|\n/);
       for (let i = 0; i < parts.length; i++) {
         if (i > 0) lines.push([]);
-        pushRun(parts[i], bold, italic, color, underline, strikethrough);
+        pushRun(parts[i], bold, italic, color, underline, strikethrough, script);
       }
       return;
     }
     if (node.nodeType !== ELEMENT_NODE) return;
     if (node.classList && node.classList.contains('pdf-tab-spacer')) {
-      pushRun('\t', bold, italic, color, underline, strikethrough);
+      pushRun('\t', bold, italic, color, underline, strikethrough, script);
       return;
     }
     const tag = node.tagName;
@@ -59,11 +61,13 @@ export function parseEditorDom(root) {
     let c = color;
     let u = underline;
     let s = strikethrough;
+    let sc = tag === 'SUP' ? 'super' : tag === 'SUB' ? 'sub' : script;
     if (tag === 'B' || (tag === 'STRONG')) b = true;
     if (tag === 'I' || (tag === 'EM')) i = true;
     if (tag === 'U') u = true;
     if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') s = true;
     const st = node.style;
+    if (st?.verticalAlign) sc = validScript(st.verticalAlign) || (st.verticalAlign === 'baseline' ? null : sc);
     if (st && st.fontWeight) {
       if (st.fontWeight === 'bold' || parseInt(st.fontWeight, 10) >= 600) b = true;
       else if (st.fontWeight === 'normal') b = false;
@@ -92,7 +96,7 @@ export function parseEditorDom(root) {
     if (isBlock && !(lines.length === 1 && lines[0].length === 0)) {
       lines.push([]);
     }
-    for (const child of node.childNodes) walk(child, b, i, c, u, s);
+    for (const child of node.childNodes) walk(child, b, i, c, u, s, sc);
   };
   for (const child of root.childNodes) walk(child, false, false, null, false, false);
   return lines.map(normalizeRuns);
