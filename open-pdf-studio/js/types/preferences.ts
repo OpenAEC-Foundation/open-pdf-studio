@@ -60,6 +60,7 @@ export interface Preferences {
   keepToolActive: boolean;
   lineContinue: boolean;
   wallLocationLine: 'center' | 'left' | 'right';
+  wallTypes: Record<string, { bg?: string; fg?: string; thicknesses?: number[] }>;
   ribbonCollapsed: boolean;
   ribbonSingleRow: boolean;
 

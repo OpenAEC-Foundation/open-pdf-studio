@@ -10,7 +10,8 @@
     "fileAssociation": "Perkaitan Fail",
     "virtualPrinter": "Pencetak Maya",
     "pageDisplay": "Paparan Halaman",
-    "keyboardShortcuts": "Pintasan papan kekunci"
+    "keyboardShortcuts": "Pintasan papan kekunci",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "Tetapkan Semula kepada Lalai",
   "resetConfirm": "Tetapkan semula semua keutamaan kepada nilai lalai?",
@@ -461,5 +462,15 @@
       "splitPaneLarger": "Besarkan anak tetingkap aktif",
       "splitPaneSmaller": "Kecilkan anak tetingkap aktif"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

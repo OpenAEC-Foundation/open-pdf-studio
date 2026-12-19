@@ -10,7 +10,8 @@
     "fileAssociation": "파일 연결",
     "virtualPrinter": "가상 프린터",
     "pageDisplay": "페이지 표시",
-    "keyboardShortcuts": "바로 가기 키"
+    "keyboardShortcuts": "바로 가기 키",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "기본값으로 초기화",
   "resetConfirm": "모든 환경 설정을 기본값으로 초기화하시겠습니까?",
@@ -461,5 +462,15 @@
       "splitPaneLarger": "활성 창 크게 하기",
       "splitPaneSmaller": "활성 창 작게 하기"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

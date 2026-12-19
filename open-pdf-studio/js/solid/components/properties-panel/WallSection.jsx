@@ -8,10 +8,12 @@ import CollapsibleSection from './CollapsibleSection.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 // Single source of truth for wall materials (NEN hatches + insulation with
 // bg colour + thickness-scaled 60° zigzag) — see rendering/walls.js.
-import { WALL_MATERIALS, ISOLATIE_MATERIALEN } from '../../../annotations/rendering/walls.js';
+import { WALL_MATERIALS, ISOLATIE_MATERIALEN } from '../../../plattegrond/wall-type-preferences.js';
 // Standard thicknesses follow the sheet the wall is on (#1230): US sizes on a
 // sheet in feet or inches, metric sizes otherwise.
-import { wanddikteKeuzes, wanddikteKeuze } from '../../../plattegrond/blad-conventie.js';
+import { state } from '../../../core/state.js';
+import { wallThicknessPresets } from '../../../plattegrond/wall-type-preferences.js';
+import { wanddikteKeuzes } from '../../../plattegrond/blad-conventie.js';
 import { isImperiaalBladOpPunt } from '../../../plattegrond/blad-conventie-op-punt.js';
 
 export default function WallSection() {
@@ -33,36 +35,29 @@ export default function WallSection() {
     return !!w && isImperiaalBladOpPunt(w.page, w.startX, w.startY);
   };
   const soortNaam = (soort, standaard) => t(`wall.kinds.${soort}`, standaard);
-  const dikteKeuzes = () => wanddikteKeuzes(imperiaal(), soortNaam);
-  const gekozenDikte = () => {
-    const k = wanddikteKeuze(annotProps.dikteMm ?? 100, imperiaal());
-    return k ? String(k.dikteMm) : '';
-  };
+  const dikteKeuzes = () => wallThicknessPresets(annotProps, state.preferences, imperiaal(), wanddikteKeuzes(imperiaal(), soortNaam));
   return (
     <Show when={annotProps.annotationType === 'wall'}>
       <CollapsibleSection title={t('wall.title')} name="wall" id="prop-wall-section">
         <div class="property-group">
           <label>{t('wall.thickness')}</label>
           <input type="text" inputmode="decimal" data-getal min="10" max="1000" step="5"
+            disabled={locked()}
             value={annotProps.dikteMm ?? 100}
             onChange={(e) => updateAnnotProp('dikteMm', Math.max(10, parseFloat(e.target.value) || 100))}
           />
         </div>
         <div class="property-group">
           <label>{t('wall.thicknessPreset')}</label>
-          <select id="prop-wall-thickness-preset"
-            value={gekozenDikte()}
-            disabled={locked()}
-            onChange={(e) => {
-              const mm = Number(e.target.value);
-              if (mm > 0) updateAnnotProp('dikteMm', mm);
-            }}
-          >
-            <option value="">{t('wall.thicknessCustom')}</option>
+          <div id="prop-wall-thickness-preset" role="group" aria-label={t('wall.thicknessPreset')}
+            style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '3px' }}>
             <For each={dikteKeuzes()}>{(k) => (
-              <option value={String(k.dikteMm)}>{k.label}</option>
+              <button type="button" class="pref-btn pref-btn-secondary" disabled={locked()}
+                style={{ padding: '2px 5px', 'min-width': '0' }}
+                aria-pressed={Math.abs(Number(annotProps.dikteMm) - k.dikteMm) < 1e-6}
+                onClick={() => updateAnnotProp('dikteMm', k.dikteMm)}>{k.label}</button>
             )}</For>
-          </select>
+          </div>
         </div>
         <div class="property-group">
           <label>{t('wall.material')}</label>

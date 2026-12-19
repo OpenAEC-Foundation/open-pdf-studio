@@ -10,7 +10,8 @@
     "fileAssociation": "Bestandskoppeling",
     "virtualPrinter": "Virtuele printer",
     "pageDisplay": "Paginaweergave",
-    "keyboardShortcuts": "Sneltoetsen"
+    "keyboardShortcuts": "Sneltoetsen",
+    "wallTypes": "Wandtypen"
   },
   "resetToDefaults": "Standaardwaarden herstellen",
   "resetConfirm": "Alle voorkeuren terugzetten naar standaardwaarden?",
@@ -484,5 +485,15 @@
     "moveUp": "Omhoog",
     "moveDown": "Omlaag",
     "delete": "Verwijderen"
+  },
+  "wallTypes": {
+    "description": "Stel per materiaal de kleuren van bestaande en nieuwe wanden in. Wijzigingen gelden na het opslaan van deze voorkeuren.",
+    "background": "Arcering achtergrond",
+    "lines": "Arcering lijnen",
+    "thicknesses": "Standaarddiktes (mm)",
+    "thicknessHint": "Scheid maten met puntkomma’s, bijvoorbeeld 100; 150; 214. Gebruik 1–20 maten van 10 tot 1000 mm. Eigen lijsten gebruiken op elk blad millimeters.",
+    "invalidThickness": "Ongeldige lijst. De laatste geldige diktes zijn behouden.",
+    "reset": "Dit wandtype herstellen",
+    "sharing": "Om deze instellingen te delen: sla ze eerst op en gebruik daarna Bestand → Gebruikersprofiel → Exporteren / Importeren met Voorkeuren geselecteerd."
   }
 }

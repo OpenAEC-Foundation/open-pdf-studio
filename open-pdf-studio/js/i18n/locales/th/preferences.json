@@ -10,7 +10,8 @@
     "fileAssociation": "การเชื่อมโยงไฟล์",
     "virtualPrinter": "เครื่องพิมพ์เสมือน",
     "pageDisplay": "การแสดงหน้า",
-    "keyboardShortcuts": "แป้นพิมพ์ลัด"
+    "keyboardShortcuts": "แป้นพิมพ์ลัด",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "รีเซ็ตเป็นค่าเริ่มต้น",
   "resetConfirm": "รีเซ็ตการตั้งค่าทั้งหมดเป็นค่าเริ่มต้น?",
@@ -461,5 +462,15 @@
       "splitPaneLarger": "ขยายบานหน้าต่างที่ใช้งานอยู่",
       "splitPaneSmaller": "ย่อบานหน้าต่างที่ใช้งานอยู่"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }
