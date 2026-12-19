@@ -314,6 +314,18 @@
     "pagesCount": "páginas.",
     "deleteAfterExtraction": "Eliminar páginas del origen después de la extracción"
   },
+  "applyToPages": {
+    "title": "Aplicar a páginas",
+    "allPages": "Todas las páginas",
+    "pageRange": "Rango de páginas:",
+    "currentExcluded": "La página de la selección (página {{page}}) queda excluida.",
+    "sameSizeOnly": "Omitir las páginas de otro tamaño",
+    "apply": "Aplicar",
+    "left": "{{count}} elemento(s) seleccionado(s) no se pueden colocar en otras páginas (enlaces, campos de formulario, respuestas, anotaciones ancladas al texto) y se han excluido.",
+    "skipped": "Páginas de otro tamaño omitidas: {{pages}}.",
+    "nothing": "No se aplicó nada.",
+    "done": "{{count}} anotaciones aplicadas a otras páginas"
+  },
   "choosePages": {
     "title": "Elegir páginas",
     "from": "{{name}} tiene {{count}} páginas. Elija las páginas que desea usar.",

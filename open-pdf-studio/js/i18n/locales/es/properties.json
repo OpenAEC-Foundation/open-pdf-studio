@@ -205,6 +205,12 @@
   },
   "lineEndings": {
     "title": "Extremos de línea",
+    "leaderSide": "Lado de la directriz",
+    "leaderSideAuto": "Automático",
+    "leaderSideLeft": "Izquierda",
+    "leaderSideRight": "Derecha",
+    "leaderSideTop": "Superior",
+    "leaderSideBottom": "Inferior",
     "start": "Inicio",
     "end": "Fin",
     "openArrow": "Flecha abierta",
