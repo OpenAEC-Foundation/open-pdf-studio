@@ -476,5 +476,24 @@
     "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
     "reset": "Reset this wall type",
     "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
+  },
+  "favoriteColors": {
+    "title": "Colores favoritos",
+    "hint": "Los favoritos aparecen debajo de la paleta en cada lista desplegable de colores. Los cambios se aplican de inmediato y nunca modifican los colores ya usados en una anotación.",
+    "empty": "Aún no hay colores favoritos.",
+    "hex": "Hex",
+    "rgb": "RGB",
+    "hsv": "HSV",
+    "name": "Nombre (opcional)",
+    "add": "Agregar",
+    "update": "Reemplazar el color seleccionado",
+    "errorHex": "El color hexadecimal no es válido. Use #RRGGBB, por ejemplo #1A2B3C.",
+    "errorRgb": "El color RGB no es válido. Use R, G, B con valores de 0 a 255.",
+    "errorHsv": "El color HSV no es válido. Use H, S, V con un tono de 0 a 360 y una saturación y un valor de 0 a 100.",
+    "duplicate": "Este color ya está en favoritos.",
+    "full": "La lista de favoritos está llena.",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "delete": "Eliminar"
   }
 }
