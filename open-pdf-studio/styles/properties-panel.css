@@ -693,6 +693,26 @@
   justify-self: start;
 }
 
+/* A wall join option occupies the whole row, not the 70px field-label column. */
+.property-group label.wall-join-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+}
+
+.wall-join-option input[type="checkbox"] {
+  flex: 0 0 16px;
+  margin: 0;
+}
+
+.wall-join-option span {
+  min-width: 0;
+}
+
 /* Select dropdown styling - custom chevron matching PrefComboBox */
 .property-group select {
   cursor: pointer;
