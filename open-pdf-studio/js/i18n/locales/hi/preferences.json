@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "अंतर्निहित दो-अक्षरीय CAD कमांड सक्षम करें (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "कीबोर्ड शॉर्टकट",
     "search": "कमांड या कुंजी से खोजें",
     "command": "कमांड",

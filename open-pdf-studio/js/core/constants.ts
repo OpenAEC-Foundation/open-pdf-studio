@@ -490,6 +490,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // shortcuts differ from the defaults, { 'view.fitPage': ['Ctrl+K'] }.
   // See core/keybindings/registry.js.
   keyboardShortcuts: {},
+  // Built-in two-letter CAD commands are opt-in (#1533).
+  enableCadChords: false,
 
   // Panels
   // Indeling van de werkruimte (#932, core/werkruimte.js): blijft over een

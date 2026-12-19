@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "உள்ளமைந்த இரு எழுத்து CAD கட்டளைகளை இயக்கு (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "விசைப்பலகை குறுக்குவழிகள்",
     "search": "கட்டளை அல்லது விசை மூலம் தேடு",
     "command": "கட்டளை",

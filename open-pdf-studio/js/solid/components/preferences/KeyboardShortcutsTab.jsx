@@ -220,6 +220,13 @@ export default function KeyboardShortcutsTab(props) {
 
   return (
     <div class="ks-page">
+      <div class="pref-row pref-checkbox-row">
+        <label class="pref-checkbox-label">
+          <input type="checkbox" checked={props.prefs.enableCadChords[0]()}
+            onChange={(e) => props.prefs.enableCadChords[1](e.currentTarget.checked)} />
+          <span>{t('keyboardShortcuts.enableCadChords')}</span>
+        </label>
+      </div>
       <input
         type="search"
         class="ks-search"

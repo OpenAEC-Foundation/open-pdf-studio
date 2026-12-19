@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Activează comenzile CAD încorporate din două litere (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Comenzi rapide de la tastatură",
     "search": "Căutați după comandă sau tastă",
     "command": "Comandă",

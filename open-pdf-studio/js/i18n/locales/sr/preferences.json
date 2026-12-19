@@ -408,6 +408,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Омогући уграђене CAD команде са два слова (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Пречице на тастатури",
     "search": "Претражи по наредби или тастеру",
     "command": "Наредба",

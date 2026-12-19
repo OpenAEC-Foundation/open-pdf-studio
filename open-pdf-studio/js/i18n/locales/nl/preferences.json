@@ -412,6 +412,7 @@
     "unitsNotSaved": "Deze browser laat de app geen instellingen bewaren: de keuze geldt tot de pagina opnieuw wordt geladen."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Ingebouwde CAD-commando’s met twee letters inschakelen (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Sneltoetsen",
     "search": "Zoeken op opdracht of toets",
     "command": "Opdracht",
