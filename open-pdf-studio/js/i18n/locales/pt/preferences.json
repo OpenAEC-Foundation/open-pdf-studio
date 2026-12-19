@@ -10,7 +10,8 @@
     "fileAssociation": "Associação de arquivos",
     "virtualPrinter": "Impressora virtual",
     "pageDisplay": "Exibição de página",
-    "keyboardShortcuts": "Atalhos de teclado"
+    "keyboardShortcuts": "Atalhos de teclado",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "Redefinir para os padrões",
   "resetConfirm": "Redefinir todas as preferências para os valores padrão?",
@@ -460,5 +461,15 @@
       "splitPaneLarger": "Aumentar o painel ativo",
       "splitPaneSmaller": "Diminuir o painel ativo"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

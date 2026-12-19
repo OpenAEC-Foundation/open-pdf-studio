@@ -982,3 +982,10 @@
   font-size: 11px;
   color: var(--theme-text-secondary, #555);
 }
+
+/* Gekozen wanddikte blijft zichtbaar zonder de compacte knopmaat te wijzigen. */
+#prop-wall-thickness-preset button[aria-pressed="true"] {
+  outline: 1px solid var(--theme-accent, #0078d4);
+  outline-offset: -2px;
+  font-weight: 600;
+}

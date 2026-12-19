@@ -10,7 +10,8 @@
     "fileAssociation": "फ़ाइल संबद्धता",
     "virtualPrinter": "वर्चुअल प्रिंटर",
     "pageDisplay": "पृष्ठ प्रदर्शन",
-    "keyboardShortcuts": "कीबोर्ड शॉर्टकट"
+    "keyboardShortcuts": "कीबोर्ड शॉर्टकट",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "डिफ़ॉल्ट पर रीसेट करें",
   "resetConfirm": "सभी प्राथमिकताएं डिफ़ॉल्ट मानों पर रीसेट करें?",
@@ -460,5 +461,15 @@
       "splitPaneLarger": "सक्रिय फलक बड़ा करें",
       "splitPaneSmaller": "सक्रिय फलक छोटा करें"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

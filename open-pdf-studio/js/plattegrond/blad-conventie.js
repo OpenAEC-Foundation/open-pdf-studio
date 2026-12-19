@@ -72,7 +72,7 @@ export function wandStandaard(imperiaal) {
  * ('partition', 'cmu'); de wand zelf bewaart alleen millimeters.
  */
 export const WANDDIKTES = Object.freeze({
-  metric: Object.freeze([100, 150, 200, 300].map((mm) => Object.freeze({
+  metric: Object.freeze([100, 150, 200, 250, 300].map((mm) => Object.freeze({
     id: `mm-${mm}`, dikteMm: mm, maat: `${mm} mm`, soort: null,
   }))),
   imperial: Object.freeze([

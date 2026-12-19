@@ -417,6 +417,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-stijl-werkkist-browser.mjs
 
+      - name: Test wall type preferences (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-wall-type-preferences-browser.mjs
+
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bidi-currency-browser.mjs
