@@ -178,6 +178,12 @@
   "longDash": "Tirets longs",
   "longDashDot": "Tiret long-point",
   "longDashDotDot": "Tiret long-point-point",
+  "dash2x2": "Tirets fins (2-2)",
+  "dash3x3": "Tirets courts (3-3)",
+  "dash4x4": "Tirets moyens (4-4)",
+  "dash4x3x2x3": "Tiret fin-point (4-3-2-3)",
+  "dash4x3x16x3": "Tirets court-long (4-3-16-3)",
+  "dash8x4x4x4": "Tirets long-court (8-4-4-4)",
   "portrait": "Portrait",
   "landscape": "Paysage",
   "custom": "Personnalisé",
@@ -416,5 +422,12 @@
     "errorGeneric": "La connexion n'a pas fonctionné. Veuillez réessayer.",
     "statusSignedIn": "Connecté : {{name}}",
     "statusSignedOut": "Non connecté"
+  },
+  "favorites": {
+    "title": "Favoris",
+    "addCurrent": "Ajouter la couleur actuelle aux favoris",
+    "duplicate": "Cette couleur est déjà dans les favoris.",
+    "full": "La liste des favoris est pleine.",
+    "deleteHint": "clic droit pour supprimer"
   }
 }
