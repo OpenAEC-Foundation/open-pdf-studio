@@ -857,6 +857,16 @@ export function storeShowMultiSelection(selected) {
   setAnnotProps({
     type: sharedType,
     measureShowLabel: sharedValue(selected, a => a.measureShowLabel !== false, 'mixed'),
+    // Alleen gedeelde meetvlakvelden (#1566); gebruik dezelfde effectieve
+    // standaarden als bij één vlak, zonder waarden van de vorige selectie.
+    measureShowEdgeLengths: sharedValue(selected, a => a.measureShowEdgeLengths === true, 'mixed'),
+    measureEdgeFontSize: sharedValue(selected, zijdeTekstGrootte, 'mixed'),
+    measureShowPerimeter: sharedValue(selected, a => a.measureShowPerimeter === true, 'mixed'),
+    measureScale: sharedValue(selected, a => a.measureScale || 0, 'mixed'),
+    measureUnit: sharedValue(selected, a => lengteEenheid(a.measureUnit) || '', 'mixed'),
+    measureAreaUnit: sharedValue(selected, a => a.measureAreaUnit || '', 'mixed'),
+    measureDepth: sharedValue(selected, a => a.measureDepth ?? '', 'mixed'),
+    measurePrecision: sharedValue(selected, a => a.measurePrecision ?? 2, 'mixed'),
     typeDisplay: sharedType
       ? `${getTypeDisplayName(sharedType)} (${selected.length})`
       : i18next.t('multiSelect', { count: selected.length, ns: 'properties' }),
@@ -1737,6 +1747,9 @@ function applyAnnotProp(key, value) {
     // After toggling lock, refresh the panel to update locked state. Bij
     // schaalgebieden volgt de getoonde vulling de kleur/doorzichtigheid (#611).
     if (key === 'locked'
+        // Eenheid/schaal wijzigen ook afgeleide velden; lees de genormaliseerde
+        // waarden opnieuw uit alle vlakken in plaats van de ruwe invoertekst.
+        || (key.startsWith('measure') && selected.every(a => a.type === 'measureArea'))
         || key === 'profielType'
         || (_SCHAALGEBIED_VULSLEUTELS.has(key) && selected.some(a => a.type === 'scaleRegion'))) {
       storeShowMultiSelection(selected);
