@@ -198,6 +198,26 @@
   user-select: none;
 }
 
+/* Let the perimeter checkbox label use the available row width. */
+.property-group label.measure-perimeter-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+}
+
+.measure-perimeter-option input[type="checkbox"] {
+  flex: 0 0 16px;
+  margin: 0;
+}
+
+.measure-perimeter-option span {
+  min-width: 0;
+}
+
 .property-group input[type="color"],
 .property-group input[data-getal],
 .property-group input[type="text"],

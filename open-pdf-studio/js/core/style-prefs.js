@@ -83,6 +83,7 @@ export function writeStylePrefs(annotation, prefs, touched = null) {
 
   // Zijdematen van een meetvlak (#536): aan of uit, standaard uit.
   if (m.showLabel) prefs[p + m.showLabel] = annotation.measureShowLabel !== false;
+  if (m.showPerimeter) prefs[p + m.showPerimeter] = annotation.measureShowPerimeter === true;
   if (m.edgeLengths) prefs[p + m.edgeLengths] = annotation.measureShowEdgeLengths === true;
   // Tekstgrootte van de zijdematen (#1529): zonder eigen waarde de standaard.
   if (m.edgeFontSize) prefs[p + m.edgeFontSize] = zijdeTekstGrootte(annotation);
