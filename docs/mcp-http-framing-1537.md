@@ -105,7 +105,12 @@ De afzonderlijke workflow `mcp-release-wire.yml` downloadt de vaste officiële
 installer, controleert de hash en pakt hem uit zonder de installer uit te
 voeren. Op een tijdelijke Windows-runner start hij de exacte appbinary met
 zijn eigen meegeleverde DLL's en een nieuw gegevens- en WebView2-profiel.
-Hij gebruikt de bestaande CLI-opt-in voor MCP en gewone GUI-initialisatie,
+Hij gebruikt gewone GUI-initialisatie en test twee routes op aparte runners:
+de bestaande CLI-opt-in, en de Tauri-opdracht `mcp_instellen` die de
+appinstelling gebruikt. Voor die tweede route verbindt de proef via een
+lokale WebView2-debugpoort met zijn eigen schone app-profiel en controleert
+hij dat de MCP-status `bron: instelling` meldt. Hij start daarbij zonder
+MCP-vlag en zonder `OPS_ENABLE_MCP=1`. Beide routes draaien
 zonder wijziging van releaseflags, DLL's of manifest. Portable modus voorkomt
 installatie-acties en houdt de gegevens gescheiden. Dit blijft een verschil
 met de geïnstalleerde gebruikersomgeving en kwalificeert de installer niet.
@@ -126,5 +131,8 @@ bewaren van een onvolledige opname bij timeout:
 node --test open-pdf-studio/scripts/mcp-release-wire.test.mjs
 ```
 
-De uitvoering van de officiële Windows-app in deze nieuwe workflow moet nog
-worden bevestigd. Er is nog geen productiecorrectie of oplossing van #1537.
+De eerste CLI-proef met de officiële binary slaagde op head `af5feed0c`:
+175 bytes JSON met Content-Length 175 en zonder Transfer-Encoding. Zie
+https://github.com/OpenAEC-Foundation/open-pdf-studio/actions/runs/50461879843.
+De toegevoegde route via de appinstelling moet nog op Windows worden bevestigd.
+Er is nog geen productiecorrectie of oplossing van #1537.

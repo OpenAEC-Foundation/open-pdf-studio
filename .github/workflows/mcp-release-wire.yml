@@ -14,6 +14,10 @@ jobs:
   released-process:
     runs-on: windows-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [cli, preferences]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,13 +45,13 @@ jobs:
       - name: Capture the actual release process on TCP
         shell: pwsh
         run: |
-          node open-pdf-studio/scripts/test-mcp-release-wire.mjs "$env:MCP_RELEASE_EXE" "$env:RUNNER_TEMP/mcp-wire-evidence"
+          node open-pdf-studio/scripts/test-mcp-release-wire.mjs "$env:MCP_RELEASE_EXE" "$env:RUNNER_TEMP/mcp-wire-evidence" '${{ matrix.mode }}'
           exit $LASTEXITCODE
       - name: Preserve raw request, response and process logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mcp-release-wire
+          name: mcp-release-wire-${{ matrix.mode }}
           path: |
             ${{ runner.temp }}/mcp-wire-evidence/*.bin
             ${{ runner.temp }}/mcp-wire-evidence/*.txt
