@@ -113,4 +113,3 @@ export function zaadVan(a) {
   const z = a?.[RUIMTE_ZAAD];
   return z && getal(z.x) !== null && getal(z.y) !== null ? z : null;
 }
-
