@@ -75,9 +75,56 @@ Common Controls v6; `build.rs` koppelt die alleen bij GNU-testbuilds. De MSVC
 CI-stap bouwt de library-tests nu eerst zonder uitvoeren, vindt de exacte
 executable via Cargo-JSON en voegt dat bestaande manifest met de Windows SDK
 tool toe. Daarna voert hij dezelfde HTTP-tests uit en geeft iedere foutcode
-door. Deze correctie moet nog op de Windows-runner worden bevestigd.
+door. Deze correctie is bevestigd: alle zes native MCP-tests slagen ook op
+de Windows-runner op head `d9fc96395`.
 
 De volledige native Linux-suite voor MCP HTTP slaagde met Rust 1.99.1:
 6 tests, inclusief de echte catalogus van 133646 bytes, voor HTTP/1.0 en HTTP/1.1.
 De nieuwe macOS collaboration-native-run slaagde eveneens. Dit bewijst nog
 niet dat de HTTP-fout van de Windows-gebruiker is opgelost.
+
+## Officiële Windows-release via TCP
+
+De melder heeft op 19 december de volledige .NET TcpClient-uitwisseling
+toegevoegd: issuecomment `7862781982` bij #1537. De aanvraag is 58 bytes JSON,
+met een juiste Content-Length. De gemelde respons is 310 bytes: 131 bytes
+headers, vier bytes scheiding en 175 bytes JSON. Chunkgroottes en de
+afsluitende nulchunk ontbreken, terwijl Transfer-Encoding chunked vermeldt.
+Het verschil met de eerdere 171-byte proef komt door `serverInfo.version`:
+`0.1.0` bevat vier bytes minder dan `2026.51.7`. Het verklaart de framingfout niet.
+
+De officiële 2026.51.7-installer heeft SHA256
+`23cbb50adfa63780d49478da4306bb7c4a01010f0996b73a63023b4c83420a1e`.
+Het zonder uitvoering uitgepakte programma heeft SHA256
+`303490e926dc57c854cab185503b32090949ee19511198c1cf43151729b3ae13`:
+precies de nieuwe hash van de melder. De release-tag verwijst naar main
+`9a386bd5990603495cff19348881552c11bfc46f`. De portable zip heeft een andere
+executablehash en wordt daarom niet als vervanging gebruikt.
+
+De afzonderlijke workflow `mcp-release-wire.yml` downloadt de vaste officiële
+installer, controleert de hash en pakt hem uit zonder de installer uit te
+voeren. Op een tijdelijke Windows-runner start hij de exacte appbinary met
+zijn eigen meegeleverde DLL's en een nieuw gegevens- en WebView2-profiel.
+Hij gebruikt de bestaande CLI-opt-in voor MCP en gewone GUI-initialisatie,
+zonder wijziging van releaseflags, DLL's of manifest. Portable modus voorkomt
+installatie-acties en houdt de gegevens gescheiden. Dit blijft een verschil
+met de geïnstalleerde gebruikersomgeving en kwalificeert de installer niet.
+
+De proef weigert een bezette poort 9223, controleert dat de nieuwe app-PID de
+listener bezit en verstuurt exact dezelfde aanvraag. Hij bewaart de ruwe
+aanvraag en respons als artifacts, ook bij een framingfout of timeout. Hij
+controleert status, JSON-ID, servernaam/-versie en zowel Content-Length als
+eenvoudige chunked framing. Chunkextensies en trailers zijn geen onderdeel
+van dit diagnostische formaat. Na afloop stopt alleen de zelf gestarte
+procesboom. Deze proef vraagt geen documenten, tokens of beveiligingswijzigingen.
+
+De zes Node-tests controleren de volledige gemelde foutrespons, geldige vaste
+en chunked antwoorden, afgebroken/ambigue framing, TCP-pakketgrenzen en het
+bewaren van een onvolledige opname bij timeout:
+
+```sh
+node --test open-pdf-studio/scripts/mcp-release-wire.test.mjs
+```
+
+De uitvoering van de officiële Windows-app in deze nieuwe workflow moet nog
+worden bevestigd. Er is nog geen productiecorrectie of oplossing van #1537.

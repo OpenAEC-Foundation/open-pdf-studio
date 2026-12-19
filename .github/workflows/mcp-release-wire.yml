@@ -1,0 +1,56 @@
+name: MCP official Windows release framing
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mcp-release-wire.yml'
+      - 'open-pdf-studio/scripts/*mcp-release-wire*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  released-process:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test wire capture and framing checks
+        run: node --test open-pdf-studio/scripts/mcp-release-wire.test.mjs
+      - name: Download and extract official 2026.51.7 installer without running it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'mcp-release-wire'
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          gh release download v2026.51.7 --repo OpenAEC-Foundation/open-pdf-studio --pattern Open.PDF.Studio_2026.51.7_x64-setup.exe --dir $dir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $installer = Join-Path $dir 'Open.PDF.Studio_2026.51.7_x64-setup.exe'
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant() -ne '23cbb50adfa63780d49478da4306bb7c4a01010f0996b73a63023b4c83420a1e') { throw 'Unexpected installer SHA256' }
+          & 'C:\Program Files\7-Zip\7z.exe' x $installer "-o$(Join-Path $dir 'app')" -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $executables = @(Get-ChildItem (Join-Path $dir 'app') -Recurse -Filter open-pdf-studio.exe)
+          if ($executables.Count -ne 1) { throw 'Expected exactly one app executable' }
+          "MCP_RELEASE_EXE=$($executables[0].FullName)" >> $env:GITHUB_ENV
+      - name: Capture the actual release process on TCP
+        shell: pwsh
+        run: |
+          node open-pdf-studio/scripts/test-mcp-release-wire.mjs "$env:MCP_RELEASE_EXE" "$env:RUNNER_TEMP/mcp-wire-evidence"
+          exit $LASTEXITCODE
+      - name: Preserve raw request, response and process logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-release-wire
+          path: |
+            ${{ runner.temp }}/mcp-wire-evidence/*.bin
+            ${{ runner.temp }}/mcp-wire-evidence/*.txt
+            ${{ runner.temp }}/mcp-wire-evidence/*.json
+            ${{ runner.temp }}/mcp-wire-evidence/*.log
+          if-no-files-found: warn
