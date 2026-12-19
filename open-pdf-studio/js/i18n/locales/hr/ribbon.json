@@ -880,7 +880,11 @@
     "countNewStarted": "Novo brojanje: {{name}}",
     "countDefaultDoors": "Vrata",
     "countDefaultWindows": "Prozori",
-    "countDefaultSockets": "Utičnice"
+    "countDefaultSockets": "Utičnice",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "Korektura",
