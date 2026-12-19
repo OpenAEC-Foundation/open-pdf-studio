@@ -106,6 +106,13 @@
   </screenshots>
 
   <releases>
+    <release version="2026.51.57" date="2026-12-19"/>
+    <release version="2026.51.56" date="2026-12-19"/>
+    <release version="2026.51.55" date="2026-12-19"/>
+    <release version="2026.51.54" date="2026-12-19"/>
+    <release version="2026.51.37" date="2026-12-18"/>
+    <release version="2026.51.36" date="2026-12-18"/>
+    <release version="2026.51.35" date="2026-12-18"/>
     <release version="2026.51.7" date="2026-12-18"/>
     <release version="2026.51.6" date="2026-12-15"/>
     <release version="2026.51.4" date="2026-12-15"/>
