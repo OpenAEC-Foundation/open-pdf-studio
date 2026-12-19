@@ -173,3 +173,14 @@ test('het veldregister draagt de dynamische eenheid', () => {
     assert.equal(typeof velden.find(f => f.key === key).unitOf, 'function', `${key} mist unitOf`);
   }
 });
+
+// #1546: de gebruikersnaam verandert, bestaande filledArea-objecten blijven meetellen.
+test('Fill Region is de Engelse type-naam in een staat, met dezelfde geometrie en hoeveelheid', () => {
+  const ann = { type: 'filledArea', page: 1,
+    points: [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }] };
+  const before = JSON.stringify(ann);
+  const res = buildSchedule([ann], { categories: ['area'], fields: ['type', 'area'] });
+  assert.equal(eersteRij(res).vals.type, 'Fill Region');
+  assert.equal(eersteRij(res).vals.area, 100);
+  assert.equal(JSON.stringify(ann), before);
+});
