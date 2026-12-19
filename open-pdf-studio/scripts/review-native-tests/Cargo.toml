@@ -1,6 +1,6 @@
 [package]
 name = "opds-review-native-tests"
-version = "2026.51.33"
+version = "2026.51.8"
 edition = "2021"
 publish = false
 
