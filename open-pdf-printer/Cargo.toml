@@ -1,6 +1,6 @@
 [package]
 name = "open-pdf-printer"
-version = "2026.51.50"
+version = "2026.51.51"
 edition = "2021"
 license = "MIT"
 description = "Installs and removes the virtual printer of Open PDF Studio and its extra paper sizes through the Windows print spooler"

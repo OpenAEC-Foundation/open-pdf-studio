@@ -41,7 +41,11 @@ try {
     return { x: r.x + 250 * doc.scale, y: r.y + 200 * doc.scale };
   });
   await page.mouse.click(point.x, point.y);
-  await page.waitForFunction(async () => (await import('/js/core/state.ts')).getActiveDocument().annotations.some(a => a.opsRuimteZaad));
+  await page.evaluate(async () => { window.__roomState = await import('/js/core/state.ts'); });
+  await page.waitForFunction(() => {
+    const doc = window.__roomState.getActiveDocument();
+    return doc.annotations.some(a => a.opsRuimteZaad) && doc.undoStack.length === 1;
+  });
   const report = await page.evaluate(async () => {
     const { getActiveDocument, state } = await import('/js/core/state.ts');
     const { undo, redo, recordBulkModify, recordPropertyChange, flushPropertyChange } = await import('/js/core/undo-manager.js');
@@ -78,6 +82,7 @@ try {
     return { placed, repeat, undone, redone, enlarged, undoMove, redoMove, stale, invalid, noScale, readOnly, reloaded, thickness, undoThickness,
       untouched: before === JSON.stringify(doc.annotations), tag: doc.annotations.find(a => a.symbolId === 'room-tag').params };
   });
+  console.log(JSON.stringify(report, null, 2));
   for (const key of ['placed','repeat','redone','undoMove']) assert.ok(Math.abs(report[key].area-12)<1e-8, key);
   assert.equal(report.placed.count, 6); assert.equal(report.placed.stack, 1);
   assert.equal(report.repeat.stack, 1); assert.equal(report.undone.count, 4);
@@ -93,5 +98,4 @@ try {
   assert.equal(report.reloaded.reason, 'stale');
   if (process.argv[2]) await page.screenshot({path:process.argv[2],fullPage:true});
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify(report, null, 2));
 } finally { await browser?.close(); await server.close(); await rm(cache,{recursive:true,force:true}); }

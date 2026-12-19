@@ -1,3 +1,4 @@
+import { gevelelementenOpPagina, wandenOpPagina, omsluitingOpPagina, middenVan, ruimteVolgPatch, reserveOppervlakte, zaadVan } from './ruimte-volg-plan.js';
 import { meetPunt } from '../annotations/meet-punt.js';
 // De opdracht achter `app_floorplan`: de drie relaties van #450 uitvoeren op
 // het geopende document — een sparing hoort bij een wand, een ruimte bij de
@@ -83,42 +84,6 @@ function paginaVan(params, omgeving) {
   return { page };
 }
 
-/** Gevelelementen (vliesgevel, kozijn — #475) op een pagina. */
-function gevelelementenOpPagina(annotaties, page) {
-  return (annotaties || []).filter((a) => a?.type === 'parametricSymbol'
-    && GEVEL_PRESETS[a.symbolId] && (a.page ?? 1) === page);
-}
-
-/** De wanden op een pagina, in de vorm die de rekenmodules verwachten. */
-function wandenOpPagina(annotaties, page) {
-  return (annotaties || [])
-    .filter((a) => a?.type === 'wall' && (a.page ?? 1) === page)
-    .map((a) => ({
-      id: a.id, startX: a.startX, startY: a.startY, endX: a.endX, endY: a.endY,
-      dikteMm: getal(a.dikteMm) || 100,
-      // Join per uiteinde (#476), voor inspect.
-      noJoinStart: a.noJoinStart === true, noJoinEnd: a.noJoinEnd === true,
-      // Gehoste openingen (#1229), voor inspect en de maatketting.
-      ...(wandOpeningen(a).length ? { openingen: wandOpeningen(a) } : {}),
-    }));
-}
-
-/**
- * Wat een ruimte omsluit: de wanden plus de gevelelementen. Een vliesgevel
- * sluit een ruimte net zo goed af als een wand; hij telt mee met de dikte
- * van de wand waarin hij staat (dan loopt de contour recht door het gat), of
- * los met zijn eigen diepte.
- */
-function omsluitingOpPagina(annotaties, page) {
-  const wanden = wandenOpPagina(annotaties, page);
-  for (const g of gevelelementenOpPagina(annotaties, page)) {
-    const l = twoPointEndpoints(g);
-    const dikte = getal(g.params?.host?.dikteMm) || gevelIndeling(g.params, g.symbolId).diepteMm;
-    wanden.push({ id: g.id, startX: l.startX, startY: l.startY, endX: l.endX, endY: l.endY, dikteMm: dikte });
-  }
-  return wanden;
-}
-
 /** De gehoste kozijnen op een pagina (deur/raam als parametricSymbol). */
 function sparingenOpPagina(annotaties, page) {
   return (annotaties || []).filter((a) => a?.type === 'parametricSymbol'
@@ -138,13 +103,6 @@ function schaalOp(omgeving, page, punt) {
   const p = punt || { x: 0, y: 0 };
   const k = omgeving.pxPerMmAt(page, p.x, p.y);
   return k > 0 ? k : null;
-}
-
-function middenVan(wanden) {
-  if (!wanden.length) return { x: 0, y: 0 };
-  let x = 0, y = 0;
-  for (const w of wanden) { x += (w.startX + w.endX) / 2; y += (w.startY + w.endY) / 2; }
-  return { x: x / wanden.length, y: y / wanden.length };
 }
 
 // ── actie: wall ──────────────────────────────────────────────────────────
@@ -876,54 +834,6 @@ async function actieRuimten(params, omgeving, page) {
   return { ok: true, page, placed: gemaakt, openEnds: losseEinden };
 }
 
-/** Dezelfde volgwijzigingen voor MCP-refresh en een wandbewerking in de app. */
-export function ruimteVolgPlan(annotaties, page, pxPerMmAt, imperiaal = () => false) {
-  const wanden = omsluitingOpPagina(annotaties, page);
-  const midden = middenVan(wanden);
-  const pxPerMm = pxPerMmAt(page, midden.x, midden.y);
-  if (!wanden.length || !(pxPerMm > 0)) return [];
-  const { ruimten } = ruimtenUitWanden(wanden, { pxPerMm, maxGatMm: 3000 });
-  const patches = [];
-  for (const a of annotaties) {
-    if ((a.page ?? 1) !== page || !zaadVan(a)) continue;
-    const r = ruimteBijZaad(ruimten, zaadVan(a));
-    // Een opengebroken contour houdt zijn laatst bekende vorm, zoals MCP-refresh.
-    if (!r) continue;
-    const eigen = isRuimteTag(a) ? ruimteVanTag(a, annotaties) : null;
-    const unit = imperiaal(page, r.labelPunt.x, r.labelPunt.y) ? 'ft²' : 'm²';
-    patches.push({ id: a.id, props: ruimteVolgPatch(a, r, eigen, unit) });
-  }
-  return patches;
-}
-
-function ruimteVolgPatch(a, r, eigenRuimte, unit) {
-  if (a.type === 'measureArea') return { points: r.polygoon };
-  if (isRuimteTag(a)) {
-    const { oppervlakteEenheid: _oud, ...params } = a.params || {};
-    return {
-      ...tagVolgtRuimte(a, r.labelPunt),
-      params: {
-        ...params,
-        ...(eigenRuimte ? { naam: eigenRuimte[RUIMTE_NAAM] || '', nummer: eigenRuimte[RUIMTE_NUMMER] || '' } : {}),
-        oppervlakteM2: reserveOppervlakte(r.oppervlakteM2, unit),
-        ...(unit === 'ft²' ? { oppervlakteEenheid: unit } : {}),
-        ankerX: r.labelPunt.x, ankerY: r.labelPunt.y,
-      },
-    };
-  }
-  return { x: r.labelPunt.x - (a.width || 0) / 2, y: r.labelPunt.y - (a.height || 0) / 2 };
-}
-
-/**
- * De reservekopie van de oppervlakte in een tag (m²). Metrisch op twee
- * decimalen, zoals altijd; voor een tag in vierkante voet fijner, zodat het
- * afronden op hele voet niet van de afgeronde m² afhangt.
- */
-function reserveOppervlakte(oppervlakteM2, eenheid) {
-  const f = eenheid === 'ft²' ? 1e6 : 100;
-  return Math.round(oppervlakteM2 * f) / f;
-}
-
 /** Het geplaatste ruimtevlak voor een gevonden ruimte (via zijn zaadpunt). */
 function geplaatsteRuimte(annotaties, page, ruimten, r) {
   return (annotaties || []).find((a) => (a.page ?? 1) === page && isRuimteVlak(a)
@@ -957,16 +867,6 @@ async function zetRuimteNaam(omgeving, vlak, naam, nummer) {
       },
     });
   }
-}
-
-/** Het zaadpunt van een geplaatst ruimte-onderdeel (vlak, tag of oud label). */
-function zaadVan(a) {
-  if (isRuimteTag(a)) {
-    const x = getal(a.params?.zaadX), y = getal(a.params?.zaadY);
-    return x !== null && y !== null ? { x, y } : null;
-  }
-  const z = a?.[RUIMTE_ZAAD];
-  return z && getal(z.x) !== null && getal(z.y) !== null ? z : null;
 }
 
 /**

@@ -1,6 +1,6 @@
 // Ruimtebewerkingen zijn documentgebonden. Het asynchrone MCP-rekenpad werkt
 // op een kopie; alleen een nog actuele klik mag het resultaat overnemen.
-import { plattegrondOpdracht, ruimteVolgPlan } from './mcp-plattegrond.js';
+import { ruimteVolgPlan } from './ruimte-volg-plan.js';
 import { schaalBronOpPunt } from '../annotations/schaal-op-punt.js';
 import { pixelsPerUnitFor } from '../annotations/scale-region-scale.js';
 import { nettoVlakOppervlak } from '../annotations/vlak-ringen.js';
@@ -51,6 +51,7 @@ export async function bereidRuimteKlikVoor(doc, page, punt, fallback, maak, teks
   const env = omgevingVoor(werk, fallback);
   // Een klik zonder expliciete schaal mag geen schijnbaar echte m² opleveren.
   if (!(env.pxPerMmAt(page, punt.x, punt.y) > 0)) return { ok: false, reason: 'scale' };
+  const { plattegrondOpdracht } = await import('./mcp-plattegrond.js');
   const result = await plattegrondOpdracht({ action: 'rooms', page, place: true, seeds: [punt] }, {
     ...env,
     maak(type, page, props) {
