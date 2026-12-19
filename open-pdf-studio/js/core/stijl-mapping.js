@@ -35,9 +35,9 @@ export function getStyleMapping(type) {
       return { prefix: 'circle', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', hatch: hasHatch };
     // fontFamily: het gekozen lettertype gaat mee in de standaardstijl (#765).
     case 'textbox':
-      return { prefix: 'textbox', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fontSize: 'FontSize', fontFamily: 'FontFamily', textColor: 'TextColor', ...TEKSTSTIJL };
+      return { prefix: 'textbox', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fontSize: 'FontSize', fontFamily: 'FontFamily', textColor: 'TextColor', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', ...TEKSTSTIJL };
     case 'callout':
-      return { prefix: 'callout', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fontSize: 'FontSize', fontFamily: 'FontFamily', textColor: 'TextColor', ...TEKSTSTIJL };
+      return { prefix: 'callout', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'BorderWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fontSize: 'FontSize', fontFamily: 'FontFamily', textColor: 'TextColor', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', ...TEKSTSTIJL };
     case 'polygon':
       return { prefix: 'polygon', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', hatch: hasHatch };
     case 'cloud':
