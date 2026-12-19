@@ -6,6 +6,7 @@ import test from 'node:test';
 import { PDFDocument, PDFName } from 'pdf-lib';
 
 import { extractAnnotationColors } from './color-extraction.js';
+import { streepPatroon } from '../../annotations/line-types.js';
 import { randloosUitExtra } from './geen-rand.js';
 
 const RECT = [100, 100, 300, 200];
@@ -27,7 +28,7 @@ test('eigen sleutel: lijndikte-instelling en eigen kleur komen terug', async () 
     OPS_NoStroke: { W: 3, C: [0.8, 0, 0] },
   });
   assert.equal(extra.ic, '#00ff00', 'vulling blijft');
-  assert.equal(extra.borderStyle, 'dashed', 'lijnstijl blijft');
+  assert.deepEqual(streepPatroon(extra.borderStyle), [8, 4], 'exacte streeplengtes blijven');
   assert.deepEqual(randloosUitExtra(extra), { strokeColor: 'none', lineWidth: 3, color: '#cc0000' });
 });
 

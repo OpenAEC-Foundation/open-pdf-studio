@@ -1,5 +1,5 @@
 import { BLEND_MODES } from '../../../annotations/blend-modes.js';
-import { LIJNTYPEN } from '../../../annotations/line-types.js';
+import { LIJNTYPEN, importedDashPattern } from '../../../annotations/line-types.js';
 import { GEOMETRIC_LINE_STYLES, supportsGeometricLineStyle } from '../../../annotations/geometric-line-styles.js';
 import { getActiveDocument } from '../../../core/state.js';
 import { Show, For, createSignal, createEffect } from 'solid-js';
@@ -258,6 +258,7 @@ export default function AppearanceSection() {
               <Show when={annotProps.borderStyle === 'mixed'}>
                 <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
               </Show>
+              <Show when={importedDashPattern(annotProps.borderStyle)}><option value={annotProps.borderStyle}>{tCommon('custom')}</option></Show>
               <For each={LIJNTYPEN}>{(lt) => <option value={lt.id}>{tCommon(lt.i18n)}</option>}</For>
                 <Show when={geometricStylesAvailable()}><For each={GEOMETRIC_LINE_STYLES}>{style =>
                   <option value={style}>{t(`linePatterns.${style}`)}</option>

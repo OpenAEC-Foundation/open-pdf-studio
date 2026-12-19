@@ -1084,6 +1084,7 @@ js/annotations/vlak-omtrek-label.test.mjs
 js/core/favoriete-kleuren.test.mjs
 js/core/standaardstijl-volgende.test.mjs
 js/pdf/lijntypen-rondgang.test.mjs
+js/pdf/imported-dashes.test.mjs
 js/pdf/loader/maat-streepstijl.test.mjs
 js/pdf/maat-koppen-lint.test.mjs
 js/pdf/pagina-kopie-links.test.mjs

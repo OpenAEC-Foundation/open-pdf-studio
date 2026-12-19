@@ -397,6 +397,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-lijntypen-browser.mjs
 
+      - name: Test imported PDF dash arrays (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-imported-dashes-browser.mjs
+
       - name: Test in the browser - meten omtrek kop (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-meten-omtrek-kop-browser.mjs
