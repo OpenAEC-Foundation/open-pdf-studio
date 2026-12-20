@@ -116,3 +116,14 @@ pub async fn pdf_sign(
     let _ = app.fs_scope().allow_file(&doel_pad);
     Ok(doel)
 }
+
+/// Controleer de vectorroute voor het tonen van de voorvertoning, zonder
+/// toegang tot certificaten. De schrijver controleert de bytes opnieuw.
+#[tauri::command]
+pub async fn pdf_vector_appearance(base64: String) -> bool {
+    use base64::Engine;
+    tauri::async_runtime::spawn_blocking(move || {
+        base64.len() <= 2_796_204 && base64::engine::general_purpose::STANDARD
+            .decode(base64).is_ok_and(|bytes| onderteken::vectorweergave_mogelijk(&bytes))
+    }).await.unwrap_or(false)
+}

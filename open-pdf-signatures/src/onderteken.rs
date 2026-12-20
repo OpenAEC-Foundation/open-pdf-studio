@@ -23,6 +23,13 @@ use super::status::Integriteit;
 use super::verifieer::verifieer_document;
 use super::vertrouwen::Vertrouwensarchief;
 
+mod pdf_afbeelding;
+
+/// Dezelfde import als bij het ondertekenen, zonder sleutel of doelbestand.
+pub fn vectorweergave_mogelijk(bytes: &[u8]) -> bool {
+    pdf_afbeelding::importeer(bytes, 144., 72., &mut || (1, 0)).is_ok()
+}
+
 /// SubFilter van de handtekening (ISO 32000-2 §12.8.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
 pub enum Subfilter {
@@ -51,7 +58,8 @@ pub struct ZichtbaarVeld {
     pub pagina: u32,
     /// `[x1, y1, x2, y2]` in de gebruikersruimte van de pagina (PDF-punten).
     pub rechthoek: [f64; 4],
-    /// De weergave als PNG of JPEG (base64), getekend in de leesrichting van de
+    /// De volledige weergave als PNG, JPEG of statische PDF van één pagina
+    /// (base64, PDF maximaal 2 MiB), getekend in de leesrichting van de
     /// pagina: bij `/Rotate 90` of `270` dus met breedte en hoogte verwisseld.
     /// Zonder afbeelding een leeg (onzichtbaar getekend) veld op die plek.
     #[serde(default)]
@@ -411,17 +419,26 @@ fn onderteken_met_gat(
             );
             let rotatie = geerfd(&doc, &pagina, b"Rotate").and_then(|o| o.as_i64().ok()).unwrap_or(0).rem_euclid(360);
             let ap_id = nieuw_id();
+            let (b, h) = if rotatie == 90 || rotatie == 270 { (ry - ly, rx - lx) } else { (rx - lx, ry - ly) };
             let afbeelding = match &z.weergave_base64 {
                 Some(b64) if !b64.is_empty() => {
+                    let b64 = b64.trim();
+                    // De eerste zes base64-tekens van %PDF-. Begrens vóór de allocatie.
+                    if b64.starts_with("JVBERi") && b64.len() > pdf_afbeelding::MAX_BYTES.div_ceil(3) * 4 {
+                        return Err(pdf_afbeelding::fout());
+                    }
                     let bytes = base64::engine::general_purpose::STANDARD
-                        .decode(b64.trim())
+                        .decode(b64)
                         .map_err(|e| OndertekenFout::AfbeeldingOnleesbaar { detail: e.to_string() })?;
-                    Some(afbeelding_objecten(&bytes, &mut nieuw_id)?)
+                    Some(if bytes.starts_with(b"%PDF-") {
+                        pdf_afbeelding::importeer(&bytes, b, h, &mut nieuw_id)?
+                    } else {
+                        afbeelding_objecten(&bytes, &mut nieuw_id)?
+                    })
                 }
                 _ => None,
             };
-            let (b, h) = if rotatie == 90 || rotatie == 270 { (ry - ly, rx - lx) } else { (rx - lx, ry - ly) };
-            objecten.push(weergave_stroom(ap_id, b, h, rotatie, afbeelding.as_ref().map(|a| a.id)));
+            objecten.push(weergave_stroom(ap_id, b, h, rotatie, afbeelding.as_ref()));
             if let Some(a) = afbeelding {
                 objecten.extend(a.objecten);
             }
@@ -514,6 +531,7 @@ fn common_name_van(o: &Ondertekenaar) -> String {
 
 struct Afbeelding {
     id: ObjectId,
+    plaatsing: Option<[f64; 6]>,
     objecten: Vec<NieuwObject>,
 }
 
@@ -568,12 +586,12 @@ fn afbeelding_objecten(bytes: &[u8], nieuw_id: &mut impl FnMut() -> ObjectId) ->
         d.set("SMask", Object::Reference(masker_id));
     }
     objecten.insert(0, stroom(id, d, &rgb, true));
-    Ok(Afbeelding { id, objecten })
+    Ok(Afbeelding { id, objecten, plaatsing: None })
 }
 
 /// De weergavestroom: breedte `b` en hoogte `h` in de leesrichting; bij een
 /// gedraaide pagina draait `/Matrix` de weergave mee terug (ISO 32000-1 §12.5.5).
-fn weergave_stroom(id: ObjectId, b: f64, h: f64, rotatie: i64, afbeelding: Option<ObjectId>) -> NieuwObject {
+fn weergave_stroom(id: ObjectId, b: f64, h: f64, rotatie: i64, afbeelding: Option<&Afbeelding>) -> NieuwObject {
     let mut d = Dictionary::new();
     d.set("Type", Object::Name(b"XObject".to_vec()));
     d.set("Subtype", Object::Name(b"Form".to_vec()));
@@ -593,13 +611,21 @@ fn weergave_stroom(id: ObjectId, b: f64, h: f64, rotatie: i64, afbeelding: Optio
     let mut inhoud = Vec::new();
     if let Some(img) = afbeelding {
         let mut xo = Dictionary::new();
-        xo.set("Img", Object::Reference(img));
+        xo.set("Img", Object::Reference(img.id));
         res.set("XObject", Object::Dictionary(xo));
         inhoud.extend_from_slice(b"q ");
-        schrijf_getal(&mut inhoud, b);
-        inhoud.extend_from_slice(b" 0 0 ");
-        schrijf_getal(&mut inhoud, h);
-        inhoud.extend_from_slice(b" 0 0 cm /Img Do Q\n");
+        if let Some(matrix) = img.plaatsing {
+            // Meer precisie voor sterk verkleinde PDF-pagina's.
+            for v in matrix {
+                let _ = write!(inhoud, "{v:.10} ");
+            }
+        } else {
+            schrijf_getal(&mut inhoud, b);
+            inhoud.extend_from_slice(b" 0 0 ");
+            schrijf_getal(&mut inhoud, h);
+            inhoud.extend_from_slice(b" 0 0 ");
+        }
+        inhoud.extend_from_slice(b"cm /Img Do Q\n");
     }
     d.set("Resources", Object::Dictionary(res));
     stroom(id, d, &inhoud, false)
