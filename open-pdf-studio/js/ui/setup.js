@@ -119,6 +119,10 @@ function setupTauriDragDrop() {
         if (ext === '.pdf') {
           const { index } = createTab(filePath);
           await loadPDFIfNeeded(filePath, index);
+        } else if (ext === '.epub') {
+          // Een EPUB opent in de leesweergave (epub/), in een eigen tabblad.
+          const { index } = createTab(filePath);
+          await loadPDFIfNeeded(filePath, index);
         } else if (ext === '.dwf' || ext === '.dwfx') {
           // Een DWF/DWFx wordt een nieuw PDF-document (#1367).
           const { openDwfBestand } = await import('../pdf/dwfx/dwf-openen.js');
@@ -180,6 +184,11 @@ function setupHtmlDragDrop() {
       openAfbeelding: async (blob) => {
         const { pasteImageFromBlob } = await import('../annotations/clipboard.js');
         await pasteImageFromBlob(blob);
+      },
+      openEpub: async (naam, bytes) => {
+        cacheWebFile(naam, bytes);
+        const { index } = createTab(naam);
+        await loadPDFIfNeeded(naam, index);
       },
       openDwf: async (naam, bytes) => {
         const { openDwfBestand } = await import('../pdf/dwfx/dwf-openen.js');

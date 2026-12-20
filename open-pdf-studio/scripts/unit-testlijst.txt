@@ -1104,3 +1104,8 @@ js/pdf/crop-selection-geometry.test.mjs
 js/pdf/saver/radio-fields.test.mjs
 js/plugins/save-hooks.test.mjs
 js/pdf/zijdematen-grootte-verschuiving.test.mjs
+js/epub/zip.test.mjs
+js/epub/epub-boek.test.mjs
+js/epub/epub-veilig.test.mjs
+js/epub/epub-zoek.test.mjs
+js/epub/epub-stand.test.mjs
