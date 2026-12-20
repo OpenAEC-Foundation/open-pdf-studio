@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { register } from 'node:module';
+import { onthoudOpgeslagenVersie } from './opgeslagen-versie.js';
 import {
   pdfDatum, foutMelding, isTijdstempelFout, weergaveRegels, vakNaarPdf, weergaveMaat, normaliseerKeuzes,
   STANDAARD_KEUZES, geldigeTijdstempelUrl,
@@ -129,9 +130,11 @@ function scenario() {
   state.documents = [{ filePath: 'in.pdf', pdfDoc: {} }];
   state.activeDocumentIndex = 0;
   const doc = getActiveDocument();
+  const bytes = new Uint8Array([1, 2, 3]);
+  onthoudOpgeslagenVersie(doc, bytes);
   const oproepen = [];
   const nep = globalThis.__nep = {
-    getCachedPdfBytes: () => new Uint8Array([1, 2, 3]),
+    getCachedPdfBytes: () => bytes,
     isTauri: () => true, isMobile: () => false, saveFileDialog: () => 'uit.pdf',
     invoke: (...args) => { oproepen.push(args); },
     createTab: () => ({ index: 1 }),
@@ -172,6 +175,37 @@ test('alleen op Windows-desktop uitlezen, ook bij gelijke namen de gekozen vinge
     bron: 'in.pdf', doel: 'uit.pdf', vingerafdruk: tweede.vingerafdruk, tijdstempelUrl: null,
     opties: { subfilter: 'ETSI.CAdES.detached', zichtbaar: null, reden: 'Test', plaats: null, contact: null, tijdstip: args.opties.tijdstip },
   });
+});
+
+test('een werkkopie mag niet de versie uit een ander tabblad ondertekenen', async () => {
+  const { doc, teken, nep, oproepen } = scenario();
+  doc.saveTargetPath = doc.filePath;
+  doc.filePath = 'werkkopie.pdf';
+  state.documents.push({ filePath: doc.saveTargetPath, pdfDoc: {} });
+  const tweede = state.documents[1];
+  const vervanging = new Uint8Array([4, 5, 6]);
+  onthoudOpgeslagenVersie(tweede, vervanging);
+  nep.getCachedPdfBytes = (pad) => pad === tweede.filePath ? vervanging : null;
+  assert.equal((await teken()).reden, 'fout');
+  assert.deepEqual(oproepen, []);
+
+  // Een nieuwe geslaagde opslag van het eerste tabblad maakt het weer tekenbaar.
+  const eigen = new Uint8Array([7, 8, 9]);
+  onthoudOpgeslagenVersie(doc, eigen);
+  nep.getCachedPdfBytes = (pad) => pad === doc.saveTargetPath ? eigen : null;
+  assert.equal((await teken()).ok, true);
+  assert.equal(oproepen[0][1].bron, 'in.pdf');
+  assert.deepEqual(oproepen[0][1].bronHash, [...new Uint8Array(await crypto.subtle.digest('SHA-256', eigen))]);
+});
+
+test('vervangende cache tijdens Opslaan als stopt voor de provider', async () => {
+  const { teken, nep, oproepen } = scenario();
+  nep.saveFileDialog = () => {
+    nep.getCachedPdfBytes = () => new Uint8Array([4, 5, 6]);
+    return 'uit.pdf';
+  };
+  assert.equal((await teken()).reden, 'fout');
+  assert.deepEqual(oproepen, []);
 });
 
 test('bestandsroute blijft standaard en gebruikt geen Windows-gegevens', async () => {

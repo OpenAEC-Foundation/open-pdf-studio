@@ -17,6 +17,7 @@ import { leesOpslagJson, schrijfOpslagJson } from '../../core/opslag.js';
 import i18next from '../../i18n/config.js';
 import { standaardDoelPad, doelIsGeopend } from '../print-doel.js';
 import { heeftBeveiligdeInhoud } from '../wachtwoord-pdf.js';
+import { isOpgeslagenVersie } from './opgeslagen-versie.js';
 import {
   pdfDatum, foutMelding, isTijdstempelFout, weergaveRegels, vakNaarPdf, weergaveMaat, normaliseerKeuzes,
   bruikbaarWindowsCertificaat,
@@ -196,10 +197,12 @@ export async function voerOndertekeningUit({ doc, keuzes, wachtwoord, certificaa
     && !doc.modified && bronVoorOndertekenen(doc) === bron;
   // Bind beide pogingen aan de opgeslagen versie die in de app is geladen.
   let bronHash;
+  let versieKlopt;
   if (windows) {
     const { getCachedPdfBytes } = await import('../loader.js');
     const bytes = getCachedPdfBytes(bron);
-    if (!bytes?.length) return { ok: false, reden: 'fout', tekst: t('sourceChanged') };
+    versieKlopt = () => isOpgeslagenVersie(doc, bytes) && getCachedPdfBytes(bron) === bytes;
+    if (!versieKlopt()) return { ok: false, reden: 'fout', tekst: t('sourceChanged') };
     try {
       bronHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
     } catch {
@@ -261,6 +264,7 @@ export async function voerOndertekeningUit({ doc, keuzes, wachtwoord, certificaa
   let tijdstempelUrl = keuzes.tijdstempelUrl || null;
   for (;;) {
     if (!zelfdeDocument()) return afgebroken;
+    if (windows && !versieKlopt()) return { ok: false, reden: 'fout', tekst: t('sourceChanged') };
     if (doelIsGeopend(doel, state.documents)) {
       return { ok: false, reden: 'fout', tekst: i18next.t('dialogs:print.targetIsOpenFile') };
     }
