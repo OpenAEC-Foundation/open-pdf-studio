@@ -1,0 +1,121 @@
+.batch-sign-preview {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  color: var(--theme-text, inherit);
+}
+
+.batch-sign-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  height: clamp(180px, 44vh, 520px);
+  min-height: 120px;
+  overflow: hidden;
+  contain: size;
+  border: 1px solid var(--theme-border, #acacac);
+  background: var(--theme-hover, #c0c0c0);
+}
+
+.batch-sign-page {
+  position: relative;
+  background: white;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+}
+
+.batch-sign-page canvas,
+.batch-sign-overlay img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.batch-sign-overlay {
+  position: absolute;
+  outline: 1px dashed var(--theme-accent, #0078d7);
+  outline-offset: -1px;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+.batch-sign-overlay img {
+  object-fit: contain;
+  object-position: right bottom;
+}
+
+.batch-sign-handle {
+  position: absolute;
+  /* Leave the centre draggable even on large engineering sheets. */
+  top: -12px;
+  left: -12px;
+  width: min(24px, 35% + 12px);
+  height: min(24px, 35% + 12px);
+  cursor: nwse-resize;
+}
+
+.batch-sign-handle::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1px solid white;
+  background: var(--theme-accent, #0078d7);
+}
+
+.batch-sign-overlay[aria-disabled="true"] {
+  pointer-events: none;
+  outline: none;
+}
+
+.batch-sign-overlay[aria-disabled="true"] .batch-sign-handle {
+  display: none;
+}
+
+.batch-sign-warning {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 6px 8px;
+  background: var(--theme-surface, white);
+  border-top: 1px solid var(--theme-border, #acacac);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.batch-sign-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(84px, 100%), 1fr));
+  gap: 8px;
+}
+
+.batch-sign-fields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.batch-sign-fields input.crop-margins-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.batch-sign-fields input:focus-visible {
+  outline: 2px solid var(--theme-accent, #0078d7);
+  outline-offset: 1px;
+}

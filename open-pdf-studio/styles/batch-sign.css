@@ -1,0 +1,96 @@
+.modal-dialog.batch-sign {
+  width: min(980px, 100%);
+  max-height: 100%;
+  color: var(--theme-text);
+  overflow-wrap: anywhere;
+}
+
+.batch-sign .modal-body {
+  overflow: auto;
+  padding: 14px;
+  font-size: 12px;
+}
+
+.batch-sign .modal-footer,
+.digital-sign-dialog .crop-margins-footer {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.batch-sign-edit,
+.batch-sign-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.batch-sign-identity,
+.batch-sign-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.batch-sign-identity {
+  gap: 12px;
+  flex-wrap: nowrap;
+  margin-bottom: 12px;
+}
+
+.batch-sign-identity img {
+  background: white;
+  max-height: 54px;
+  max-width: 35%;
+  object-fit: contain;
+  border: 1px solid var(--theme-border);
+}
+
+.batch-sign-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.batch-sign-selection select,
+.batch-sign-selection input:not([type=checkbox]) {
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  border: 1px solid var(--theme-border);
+  font: inherit;
+  padding: 4px;
+  min-width: 0;
+}
+
+.batch-sign-selection input[type=text]:not([data-getal]) {
+  display: block;
+  width: 100%;
+}
+
+.batch-sign-selection input[data-getal] { width: 54px; }
+.batch-sign-selection .pref-btn { min-width: 26px; }
+.batch-sign-selection option { padding: 4px; }
+.batch-sign-selection small { font: inherit; line-height: 1.4; }
+.batch-sign-review { margin: 10px 0; padding-inline-start: 24px; }
+.batch-sign-review li { padding: 8px 0; border-bottom: 1px solid var(--theme-border); }
+.batch-sign-review span { margin-inline-start: 12px; font-weight: bold; }
+.batch-sign [role=alert] { margin-top: 8px; }
+.batch-sign :focus-visible { outline: 2px solid var(--theme-accent, #0078d7); outline-offset: 1px; }
+
+@media (max-width: 720px) {
+  .batch-sign-layout { grid-template-columns: minmax(0, 1fr); }
+  .batch-sign-selection select { height: 76px; }
+}
+
+
+.modal-dialog.digital-sign-dialog {
+  max-width: 100%;
+  max-height: 100%;
+}
+.digital-sign-dialog .modal-body { overflow: auto; }
+.digital-sign-dialog .pref-fieldset,
+.digital-sign-dialog .crop-margins-input-wide { min-width: 0; }

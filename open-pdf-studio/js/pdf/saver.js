@@ -22,6 +22,7 @@ import { kopieNaam } from '../core/host-opslaan-als.js';
 import { legDocumentVast, blijfBijOrigineel, wisselNaarNieuwBestand } from './host-opslaan-als-document.js';
 import { bestandsnaamUitPad } from '../core/bestandsnaam.js';
 import { getCachedPdfBytes, setCachedPdfBytes, clearCachedPdfBytes, rememberPreviousPdfBytes, hidePdfABar } from './loader.js';
+import { onthoudOpgeslagenVersie } from './handtekeningen/opgeslagen-versie.js';
 import { PDFDocument, PDFString, PDFHexString, PDFName, PDFArray, PDFDict, PDFStream, degrees,
   PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFOptionList } from 'pdf-lib';
 import { embedPngSnel } from './embed-png-rust.js';
@@ -3942,10 +3943,12 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
     // Update cache so subsequent saves use the latest PDF as base. The bytes
     // it replaces stay available to Compare as "before the last save".
     rememberPreviousPdfBytes(outputPath);
-    setCachedPdfBytes(outputPath, savedBytes.slice());
+    const opgeslagenBytes = savedBytes.slice();
+    setCachedPdfBytes(outputPath, opgeslagenBytes);
     // A close/reload during the atomic write cannot be undone here. Keep the
     // new live document dirty, and never publish the old save as its state.
     if (!stillCurrent()) throw changedDuringSave();
+    onthoudOpgeslagenVersie(activeDoc, opgeslagenBytes);
 
     if (activeDoc.pdfaCompliance) {
       activeDoc.pdfaCompliance = pdfaUitkomst.behouden;
