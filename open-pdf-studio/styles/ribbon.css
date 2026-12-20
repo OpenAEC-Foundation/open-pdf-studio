@@ -744,7 +744,10 @@
    .ribbon-form-number since it only ever holds 1-3 digits. */
 .ribbon-slider-number {
   height: 18px;
-  width: 34px;
+  /* Three digits, the shared step controls (19px), padding, borders and
+     caret room. Keep this width on focus so the ribbon does not reflow. */
+  width: calc(3ch + 24px);
+  min-width: calc(3ch + 24px);
   font-size: 11px;
   padding: 0 2px;
   border: 1px solid var(--theme-ribbon-input-border);
@@ -1920,7 +1923,6 @@
 .ribbon-container.ribbon-eenregel .ribbon-input-label { display: none; }
 .ribbon-container.ribbon-eenregel .ribbon-slider { width: 48px; }
 .ribbon-container.ribbon-eenregel .ribbon-form-number { width: 44px; min-width: 0; }
-.ribbon-container.ribbon-eenregel .ribbon-slider-number { width: 36px; }
 .ribbon-container.ribbon-eenregel .ribbon-form-select { min-width: 0; width: auto; max-width: 104px; }
 .ribbon-container.ribbon-eenregel #fmt-layer { max-width: 96px; }
 
