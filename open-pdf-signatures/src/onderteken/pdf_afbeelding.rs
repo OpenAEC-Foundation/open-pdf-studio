@@ -442,7 +442,7 @@ fn tekenopdrachten(inhoud: Content, doc: &Document, bron: &Dictionary) -> Result
                 0
             }
             "n" if !tekst => { pad = false; 0 }
-            "h" | "W" | "W*" if false && pad => 0,
+            "h" if !tekst && pad => 0,
             "m" if !tekst => { pad = true; 2 }
             "re" if !tekst => { pad = true; 4 }
             "l" if !tekst && pad => 2,

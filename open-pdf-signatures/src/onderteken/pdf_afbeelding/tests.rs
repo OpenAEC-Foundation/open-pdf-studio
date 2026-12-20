@@ -168,3 +168,12 @@ fn gecomprimeerde_objecten_en_xref_zoals_pdf_lib() {
     assert!(String::from_utf8(inhoud).unwrap().contains("2 3 4 5 re"));
     assert_eq!(matrix, [1., 0., 0., 1., 0., 0.]);
 }
+
+#[test]
+fn gesloten_paden_zonder_knipmasker() {
+    for (op, geldig) in [("h", true), ("W", false), ("W*", false)] {
+        let lijn = format!("q 8 45 m 8 25 25 8 45 8 c 2 w {op} 0 0 .6 RG S Q");
+        let bytes = proef(&lijn, "", "<< >>", "", "");
+        assert_eq!(pagina(&bytes, 180., 90.).is_ok(), geldig, "{op}");
+    }
+}
