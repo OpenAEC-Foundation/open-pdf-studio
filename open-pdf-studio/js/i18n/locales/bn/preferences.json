@@ -226,6 +226,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "মাউস চাকার জুমের ধাপ",
+    "wheelZoomStepDefault": "ডিফল্ট",
     "reverseWheelZoom": "মাউস হুইল দিয়ে জুমের দিক উল্টান",
     "middleDoubleClickFit": "পৃষ্ঠা মানানসই করতে মাউসের মাঝের বোতামে ডাবল-ক্লিক করুন",
     "rightButtonDrag": "Dragging with the right mouse button",

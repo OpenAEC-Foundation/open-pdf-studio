@@ -230,6 +230,8 @@
     "wheelModeScroll": "Scrollt; Ctrl+wiel zoomt",
     "wheelModeZoom": "Zoomt; Ctrl+wiel scrollt",
     "wheelModeAuto": "Automatisch: zoomt bij tekeningen, scrollt in tekstdocumenten; Ctrl draait het om",
+    "wheelZoomStep": "Zoomstap van het muiswiel",
+    "wheelZoomStepDefault": "Standaard",
     "reverseWheelZoom": "Zoomrichting van het muiswiel omkeren",
     "middleDoubleClickFit": "Dubbelklikken met de middelste muisknop past de pagina in het venster",
     "rightButtonDrag": "Slepen met de rechtermuisknop",

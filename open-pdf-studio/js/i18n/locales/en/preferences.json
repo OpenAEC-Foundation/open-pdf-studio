@@ -285,6 +285,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "Mouse wheel zoom step",
+    "wheelZoomStepDefault": "Default",
     "reverseWheelZoom": "Reverse mouse wheel zoom direction",
     "middleDoubleClickFit": "Double-click the middle mouse button to zoom to fit",
     "rightButtonDrag": "Dragging with the right mouse button",

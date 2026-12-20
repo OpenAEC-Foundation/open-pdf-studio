@@ -228,6 +228,8 @@
     "wheelModeScroll": "Desplaza; Ctrl+rueda hace zoom",
     "wheelModeZoom": "Hace zoom; Ctrl+rueda desplaza",
     "wheelModeAuto": "Automático: zoom en dibujos, desplazamiento en documentos de texto; Ctrl lo invierte",
+    "wheelZoomStep": "Incremento de zoom con la rueda del ratón",
+    "wheelZoomStepDefault": "Predeterminado",
     "reverseWheelZoom": "Invertir la dirección del zoom con la rueda del ratón",
     "middleDoubleClickFit": "Doble clic con el botón central del ratón para ajustar la página",
     "rightButtonDrag": "Arrastrar con el botón derecho del ratón",

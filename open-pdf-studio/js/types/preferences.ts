@@ -286,6 +286,7 @@ export interface Preferences {
   wheelZoomWithoutCtrl: boolean;
   wheelAutoZoom: boolean;
   reverseWheelZoom: boolean;
+  wheelZoomStep: number;
   middleDoubleClickFit: boolean;
   /** Slepen met de rechtermuisknop: alleen het snelmenu, of het blad verschuiven (#1241). */
   rightButtonDrag: 'menu' | 'pan';

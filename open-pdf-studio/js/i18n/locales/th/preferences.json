@@ -226,6 +226,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "ระดับการซูมด้วยล้อเมาส์",
+    "wheelZoomStepDefault": "ค่าเริ่มต้น",
     "reverseWheelZoom": "กลับทิศทางการซูมด้วยล้อเมาส์",
     "middleDoubleClickFit": "ดับเบิลคลิกปุ่มกลางของเมาส์เพื่อปรับให้พอดีหน้า",
     "rightButtonDrag": "Dragging with the right mouse button",

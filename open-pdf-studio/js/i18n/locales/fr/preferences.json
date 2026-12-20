@@ -226,6 +226,8 @@
     "wheelModeScroll": "Fait défiler ; Ctrl+molette zoome",
     "wheelModeZoom": "Zoome ; Ctrl+molette fait défiler",
     "wheelModeAuto": "Automatique : zoome sur les plans, fait défiler les documents texte ; Ctrl inverse",
+    "wheelZoomStep": "Pas de zoom de la molette",
+    "wheelZoomStepDefault": "Par défaut",
     "reverseWheelZoom": "Inverser le sens du zoom avec la molette",
     "middleDoubleClickFit": "Double-cliquer avec le bouton central de la souris pour ajuster la page",
     "rightButtonDrag": "Glisser avec le bouton droit de la souris",

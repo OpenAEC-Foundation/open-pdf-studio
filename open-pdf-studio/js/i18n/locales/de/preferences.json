@@ -226,6 +226,8 @@
     "wheelModeScroll": "Scrollt; Strg+Rad zoomt",
     "wheelModeZoom": "Zoomt; Strg+Rad scrollt",
     "wheelModeAuto": "Automatisch: zoomt bei Zeichnungen, scrollt in Textdokumenten; Strg kehrt es um",
+    "wheelZoomStep": "Zoomschritt des Mausrads",
+    "wheelZoomStepDefault": "Standard",
     "reverseWheelZoom": "Zoomrichtung des Mausrads umkehren",
     "middleDoubleClickFit": "Doppelklick mit der mittleren Maustaste passt die Seite ein",
     "rightButtonDrag": "Ziehen mit der rechten Maustaste",
