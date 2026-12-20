@@ -1,10 +1,10 @@
 import { getActiveDocument } from '../core/state.js';
-import { viewportGeometrie } from '../pdf/weergave-rotatie.js';
+import { viewportDeviceMatrix, viewportGeometrie } from '../pdf/weergave-rotatie.js';
 import { weergaveRotatie, weergaveTransform } from '../pdf/weergave-ruimte.js';
 
 /**
  * Apply the correct canvas transform for drawing tool previews/interactions.
- * In vector viewport mode: uses viewport zoom + offset (no DPR).
+ * In vector viewport mode: scales the viewport transform by DPR.
  * In legacy mode: uses doc.scale (with DPR handled elsewhere).
  * Call ctx.save() before and ctx.restore() after.
  */
@@ -15,7 +15,10 @@ export function applyToolTransform(ctx) {
   // bypass the viewport singleton and use doc.scale via the PDF.js path.
   if (vp && vp.active && doc?.filePath) {
     // Zoom + verschuiving, en de weergaverotatie (#200) daaronder.
-    ctx.setTransform(...viewportGeometrie(vp).matrix);
+    const vpGeo = viewportGeometrie(vp);
+    const dpr = window.devicePixelRatio || 1;
+    const deviceMatrix = viewportDeviceMatrix(vpGeo.matrix, dpr);
+    ctx.setTransform(...deviceMatrix);
   } else {
     const scale = doc?.scale || 1.5;
     const canvas = ctx.canvas;

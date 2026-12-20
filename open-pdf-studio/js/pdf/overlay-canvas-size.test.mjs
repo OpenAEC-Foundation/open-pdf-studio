@@ -34,11 +34,12 @@ function nepCanvas(width = 300, height = 150, cssWidth = '', cssHeight = '') {
     set width(v) { w = Math.trunc(v); this.wissen++; },
     get height() { return h; },
     set height(v) { h = Math.trunc(v); this.wissen++; },
+    dataset: {},
     style: { width: cssWidth, height: cssHeight },
   };
 }
 
-const VIEWPORT_MAAT = { bron: 'viewport', width: 855, height: 697, cssWidth: '', cssHeight: '' };
+const VIEWPORT_MAAT = { bron: 'viewport', width: 1283, height: 1046, cssWidth: '855px', cssHeight: '697px' };
 
 test('overlay volgt de viewport alleen met actieve viewport én bestandspad', () => {
   assert.equal(overlayVolgtViewport({ viewportActief: true, heeftBestandspad: true }), true);
@@ -98,10 +99,10 @@ test('regressie p1 → p2 → p3: overlay staat na elke navigatie op de viewport
     pasOverlayMaatToe(ann, maat);
     pasOverlayMaatToe(hl, maat);
     for (const c of [ann, hl]) {
-      assert.equal(c.width, 855);
-      assert.equal(c.height, 697);
-      assert.equal(c.style.width, '');
-      assert.equal(c.style.height, '');
+      assert.equal(c.width, 1283);
+      assert.equal(c.height, 1046);
+      assert.equal(c.style.width, '855px');
+      assert.equal(c.style.height, '697px');
     }
     // Fit-page na de navigatie; op p3 is dit exact de zoom van p2, dus er
     // volgt geen _render()-frame meer. De overlay mag daar niet op leunen.
@@ -113,31 +114,39 @@ test('regressie p1 → p2 → p3: overlay staat na elke navigatie op de viewport
 test('een op paginamaat blijven hangende overlay wordt hersteld', () => {
   const ann = nepCanvas(1283, 593, '855px', '395px');
   assert.equal(pasOverlayMaatToe(ann, VIEWPORT_MAAT), true);
-  assert.equal(ann.width, 855);
-  assert.equal(ann.height, 697);
-  assert.equal(ann.style.width, '');
-  assert.equal(ann.style.height, '');
+  assert.equal(ann.width, 1283);
+  assert.equal(ann.height, 1046);
+  assert.equal(ann.style.width, '855px');
+  assert.equal(ann.style.height, '697px');
 });
 
 test('alleen een achtergebleven inline CSS-maat telt ook als afwijking', () => {
-  const ann = nepCanvas(855, 697, '855px', '395px');
+  const ann = nepCanvas(1283, 1046, '855px', '395px');
   assert.equal(pasOverlayMaatToe(ann, VIEWPORT_MAAT), true);
   assert.equal(ann.wissen, 0, 'backing store ongemoeid als alleen CSS afwijkt');
-  assert.equal(ann.style.height, '');
+  assert.equal(ann.style.height, '697px');
 });
 
-test('fractionele viewportmaat: herhaald toepassen wist het canvas niet opnieuw', () => {
-  const ann = nepCanvas();
-  const maat = bepaalOverlayMaat({
-    viewportActief: true, heeftBestandspad: true, viewportCssW: VP_W, viewportCssH: VP_H,
+for (const dpr of [1, 1.25, 1.5, 2]) {
+  test(`viewport op dpr ${dpr}: zelfde pixelraster en CSS-maat als het paginacanvas`, () => {
+    const width = Math.round(855 * dpr);
+    const height = Math.round(697 * dpr);
+    const maat = bepaalOverlayMaat({
+      viewportActief: true, heeftBestandspad: true, dpr,
+      viewportCssW: width / dpr, viewportCssH: height / dpr,
+    });
+    assert.deepEqual(maat, { bron: 'viewport', width, height, cssWidth: '855px', cssHeight: '697px' });
+    const ann = nepCanvas();
+    ann.dataset.backingScale = '0.5';
+    assert.equal(pasOverlayMaatToe(ann, maat), true);
+    assert.equal('backingScale' in ann.dataset, false);
+    const na1 = ann.wissen;
+    for (let frame = 0; frame < 5; frame++) {
+      assert.equal(pasOverlayMaatToe(ann, maat), false);
+    }
+    assert.equal(ann.wissen, na1);
   });
-  assert.equal(pasOverlayMaatToe(ann, maat), true);
-  const na1 = ann.wissen;
-  for (let frame = 0; frame < 5; frame++) {
-    assert.equal(pasOverlayMaatToe(ann, maat), false);
-  }
-  assert.equal(ann.wissen, na1);
-});
+}
 
 test('geen viewport (leeg document of webversie): paginamaat × dpr zoals voorheen', () => {
   const blanco = bepaalOverlayMaat({
@@ -211,7 +220,7 @@ test('paginamodus: de backing store blijft onder de grens, CSS-maat blijft de pa
 });
 
 test('pasOverlayMaatToe zet de begrensde schaal op het canvas en haalt hem weer weg', () => {
-  const ann = { ...nepCanvas(10, 10), dataset: {} };
+  const ann = nepCanvas(10, 10);
   const groot = bepaalOverlayMaat({
     viewportActief: false, heeftBestandspad: false, paginaCssW: 76288, paginaCssH: 53888, dpr: 2,
   });
