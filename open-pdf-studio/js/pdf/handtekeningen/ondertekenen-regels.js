@@ -23,6 +23,9 @@ export function pdfDatum(datum = new Date()) {
 // Foutcodes van pdf_sign (open-pdf-signatures/src/onderteken.rs, OndertekenFout)
 // en pdf_certificate_info (certificaat.rs, InfoFout) → vertaalsleutel.
 const FOUTEN = {
+  'afgebroken': 'cancelled',
+  'bron-gewijzigd': 'sourceChanged',
+  'sleutelprovider': 'providerError',
   'verkeerd-wachtwoord': 'errors.wrongPassword',
   'geen-prive-sleutel': 'errors.noPrivateKey',
   'geen-certificaat': 'errors.noCertificate',
@@ -54,6 +57,12 @@ export function foutMelding(fout) {
 /** Mislukte de ondertekening alleen op het tijdstempel? Dan mag het zonder (na een vraag). */
 export function isTijdstempelFout(fout) {
   return !!fout && typeof fout === 'object' && fout.code === 'tijdstempel';
+}
+
+/** Alleen een expliciet gekozen Windows-certificaat met een SHA-256-vingerafdruk. */
+export function bruikbaarWindowsCertificaat(info) {
+  return info?.ondersteund === true && info.sleutelgebruikOndertekenen !== false
+    && typeof info.vingerafdruk === 'string' && /^[0-9a-f]{64}$/i.test(info.vingerafdruk);
 }
 
 /**

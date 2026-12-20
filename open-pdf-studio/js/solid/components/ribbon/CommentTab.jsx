@@ -52,6 +52,9 @@ const scheduleIcon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"
 // drawing groups inside a single AdaptiveGroups container.
 export function CommentGroups() {
   const { t } = useTranslation('ribbon');
+  const tekenTip = () => window.__TAURI__?.os?.type?.() === 'windows'
+    ? `${t('comment.digitalSignTooltip')}\n${t('dialogs:digitalSign.windowsSource')}`
+    : t('comment.digitalSignTooltip');
 
   // Kleur en breedte (#668) werken op hetzelfde doel als de opmaakwerkbalk:
   // de selectie, anders het volgende object van het actieve gereedschap (of
@@ -141,7 +144,7 @@ export function CommentGroups() {
             disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === 'signature'} onClick={() => setTool('signature')} />
           {/* Cryptografisch ondertekenen met een certificaat (#374). Ook bij een
               PDF/A: de handtekening komt in een incrementele toevoeging. */}
-          <RibbonButton id="btn-digital-sign" title={t('comment.digitalSignTooltip')} icon={digitalSignIcon} label={t('comment.digitalSign')}
+          <RibbonButton id="btn-digital-sign" title={tekenTip()} icon={digitalSignIcon} label={t('comment.digitalSign')}
             disabled={noPdf()}
             onClick={async () => {
               const { startDigitaalOndertekenen } = await import('../../../pdf/handtekeningen/ondertekenen.js');

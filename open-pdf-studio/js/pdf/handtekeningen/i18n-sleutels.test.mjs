@@ -89,7 +89,7 @@ const ONDERTEKENEN_GELIJK = { it: ['File', 'Password'] };
 
 test('ondertekenen: alle locales met dezelfde sleutels en plaatshouders, en vertaald', () => {
   const en = lees('en', 'digitalSign');
-  assert.equal(Object.keys(en).length, 55);
+  assert.equal(Object.keys(en).length, 61);
   const gevonden = [];
   for (const taal of readdirSync(MAP)) {
     const t = lees(taal, 'digitalSign');
