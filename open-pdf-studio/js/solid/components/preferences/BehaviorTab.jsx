@@ -1,3 +1,4 @@
+import { WHEEL_ZOOM_STEPS, wheelZoomStep } from '../../../core/wheel-zoom.js';
 import { wielModus, wielVoorkeuren } from '../../../ui/setup/wiel-beleid.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { lintStand, wijzigingVoorStand } from '../ribbon/ribbon-stand.js';
@@ -221,6 +222,14 @@ export default function BehaviorTab(props) {
             <option value="scroll">{t('behavior.wheelModeScroll')}</option>
             <option value="zoom">{t('behavior.wheelModeZoom')}</option>
             <option value="auto">{t('behavior.wheelModeAuto')}</option>
+          </select>
+        </div>
+        <div class="pref-row">
+          <label for="pref-wheel-zoom-step">{t('behavior.wheelZoomStep')}</label>
+          <select id="pref-wheel-zoom-step"
+            value={wheelZoomStep({ wheelZoomStep: p.wheelZoomStep[0]() })}
+            onChange={e => p.wheelZoomStep[1](Number(e.target.value))}>
+            {WHEEL_ZOOM_STEPS.map(step => <option value={step}>{step ? `${step}%` : t('behavior.wheelZoomStepDefault')}</option>)}
           </select>
         </div>
         <div class="pref-row pref-checkbox-row">

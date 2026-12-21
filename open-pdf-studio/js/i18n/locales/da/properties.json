@@ -219,6 +219,8 @@
     "headSize": "Hovedstørrelse"
   },
   "textFormat": {
+    "subscript": "Sænket skrift",
+    "superscript": "Hævet skrift",
     "title": "Tegn",
     "textColor": "Tekstfarve",
     "font": "Skrifttype",

@@ -292,6 +292,7 @@ export function applyDefaultStyle(annotation) {
   }
 
   if (m.showLabel) annotation.measureShowLabel = prefs[p + m.showLabel] !== false;
+  if (m.showPerimeter) annotation.measureShowPerimeter = prefs[p + m.showPerimeter] !== false;
   if (m.edgeLengths) annotation.measureShowEdgeLengths = prefs[p + m.edgeLengths] === true;
   // Tekstgrootte van de zijdematen (#1529); 11 pt is de standaard en blijft ongeschreven.
   if (m.edgeFontSize && zijdeTekstGrootte({ measureEdgeFontSize: prefs[p + m.edgeFontSize] }) !== ZIJDE_TEKST_GROOTTE) {

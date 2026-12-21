@@ -219,6 +219,8 @@
     "headSize": "سر کا سائز"
   },
   "textFormat": {
+    "subscript": "ذیلی تحریر",
+    "superscript": "بالائی تحریر",
     "title": "حرف",
     "textColor": "متن کا رنگ",
     "font": "فونٹ",

@@ -108,6 +108,8 @@
     "importCadDesc": "Importera en DWG- eller DXF-ritning som en PDF-sida i skala, med lager och mätskala"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Exportera",
     "exportImages": "Exportera som bilder",
     "exportImagesDesc": "Spara sidor som PNG- eller JPEG-bildfiler",

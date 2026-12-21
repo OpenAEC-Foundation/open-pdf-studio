@@ -1,3 +1,4 @@
+import { scriptScale, scriptRise } from '../../text/script-format.js';
 import { layoutTextboxLines, textboxTekstInzet, verticaleVerschuiving } from './textbox-layout.js';
 import { aantalBogen } from '../wolk-boog.js';
 import { klemMaat, MIN_VORM_MAAT_PT } from '../minimummaat.js';
@@ -225,7 +226,7 @@ export function computeTextboxContentHeight(annotation) {
   // same bug fixed in textbox-layout.js) undercounted CJK text as a single
   // unbreakable "word" and never grew the box to fit it. Switches font per
   // run (bold/italic) same as layoutTextboxForExport, for mixed-style text.
-  const fontFor = (bold, italic) => `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontSize}px ${fontFamily}`;
+  const fontFor = (bold, italic, script) => `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontSize * scriptScale(script)}px ${fontFamily}`;
   const measure = (t, bold, italic) => { ctx.font = fontFor(bold, italic); return ctx.measureText(t).width; };
   const totalLines = layoutTextboxLines(annotation, maxWidth, measure).length;
 
@@ -268,7 +269,7 @@ export function layoutTextboxForExport(annotation) {
 
   // Regelafbraak met inline opmaak (runs): elke regel bestaat uit chunks met
   // eigen vet/cursief; `text`/`width` blijven voor bestaande aanroepers.
-  const fontFor = (bold, italic) => `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontSize}px ${fontFamily}`;
+  const fontFor = (bold, italic, script) => `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontSize * scriptScale(script)}px ${fontFamily}`;
   const measure = (t, bold, italic) => { ctx.font = fontFor(bold, italic); return ctx.measureText(t).width; };
   const lines = layoutTextboxLines(annotation, maxWidth, measure).map(l => ({
     text: l.chunks.map(c => c.text).join(''), width: l.width, chunks: l.chunks,
@@ -376,7 +377,7 @@ export function drawTextboxContent(ctx, annotation, padding) {
   // Regelafbraak met inline opmaak: chunks per regel met eigen vet/cursief
   // (zie textbox-layout.js). Zonder runs is dit identiek aan het oude
   // woord-voor-woord gedrag in de basisstijl.
-  const fontFor = (bold, italic) => `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontSize}px ${fontFamily}`;
+  const fontFor = (bold, italic, script) => `${italic ? 'italic ' : ''}${bold ? 'bold ' : ''}${fontSize * scriptScale(script)}px ${fontFamily}`;
   const measure = (t, bold, italic) => { ctx.font = fontFor(bold, italic); return ctx.measureText(t).width; };
   const baseFill = ctx.fillStyle;
   const lines = layoutTextboxLines(annotation, maxWidth, measure);
@@ -401,9 +402,11 @@ export function drawTextboxContent(ctx, annotation, padding) {
     // heading line — while the rest of the box is plain, and a single
     // whole-line flag can't express that.
     for (const c of ln.chunks) {
-      ctx.font = fontFor(c.bold, c.italic);
+      ctx.font = fontFor(c.bold, c.italic, c.script);
+      const runY = y - scriptRise(c.script, fontSize);
+      const scale = scriptScale(c.script);
       ctx.fillStyle = c.color || baseFill;
-      ctx.fillText(c.text, penX, y);
+      ctx.fillText(c.text, penX, runY);
       const cw = ctx.measureText(c.text).width;
       if (c.underline || c.strikethrough) {
         ctx.strokeStyle = ctx.fillStyle;
@@ -415,7 +418,7 @@ export function drawTextboxContent(ctx, annotation, padding) {
           // instead of just under this one's descenders. Use a fraction of
           // the box's own descent instead: it scales with the font and
           // stays well inside this line's own band regardless of spacing.
-          const underlineY = y + descent * 0.5;
+          const underlineY = runY + descent * scale * 0.5;
           ctx.beginPath();
           ctx.moveTo(penX, underlineY);
           ctx.lineTo(penX + cw, underlineY);
@@ -425,7 +428,7 @@ export function drawTextboxContent(ctx, annotation, padding) {
           // Strikethrough crosses the text body, which sits ABOVE the
           // baseline — not fontSize*0.6 below it (that put the earlier,
           // effectively-dead code path's stroke under the descenders).
-          const strikeY = y - ascent * 0.3;
+          const strikeY = runY - ascent * scale * 0.3;
           ctx.beginPath();
           ctx.moveTo(penX, strikeY);
           ctx.lineTo(penX + cw, strikeY);

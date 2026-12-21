@@ -108,6 +108,8 @@
     "importCadDesc": "Імпортувати креслення DWG або DXF як сторінку PDF у масштабі, з шарами та масштабом"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Експорт",
     "exportImages": "Експортувати як зображення",
     "exportImagesDesc": "Зберегти сторінки як файли зображень PNG або JPEG",

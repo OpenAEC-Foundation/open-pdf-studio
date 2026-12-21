@@ -1,5 +1,5 @@
 // Lint van één regel (#1477), Bewerken op het tabblad Opmaak (#1386) en het
-// lettertype van een stempel (#1472) in de echte app.
+// lettertype van een stempel (#1472) en gelijke werkbalkpictogrammen (#1540) in de echte app.
 //   node scripts/test-lint-eenregel-browser.mjs [map-voor-schermafbeeldingen]
 // Met de map: schermafbeeldingen van het lint van één regel per tabblad.
 // Met LINT_BASIS=<bestand.json> (gemeten vóór de wijziging met
@@ -27,7 +27,7 @@ const zetEenRegel = (page, aan) => page.evaluate(async (aan) => {
   const { state } = await import('/js/core/state.ts');
   state.preferences.ribbonSingleRow = aan;
 }, aan);
-// LINT_DEEL=2 (of 1, 3, 23): alleen die delen draaien.
+// LINT_DEEL=2 (of 1, 3, 4, 23): alleen die delen draaien.
 const aan = (n) => !process.env.LINT_DEEL || process.env.LINT_DEEL.includes(n);
 const wacht = (page, ms = 500) => page.waitForTimeout(ms);
 
@@ -75,7 +75,7 @@ async function eenRegelControle(page) {
       if (Math.round(r.width) !== 24 || Math.round(r.height) !== 24) uit.slecht.push(`knop ${b.id || b.title} is ${r.width}x${r.height}`);
       if (!b.title && !b.getAttribute('aria-label')) uit.zonderTooltip.push(b.id || b.className);
       const ic = b.querySelector('.ribbon-btn-icon');
-      if (ic && zichtbaar(ic)) { uit.pictogrammen++; const ir = ic.getBoundingClientRect(); if (Math.round(ir.width) !== 16 || Math.round(ir.height) !== 16) uit.slecht.push(`pictogram van ${b.id} is ${ir.width}x${ir.height}`); }
+      if (ic && zichtbaar(ic)) { uit.pictogrammen++; const ir = ic.getBoundingClientRect(); if (Math.round(ir.width) !== 18 || Math.round(ir.height) !== 18) uit.slecht.push(`pictogram van ${b.id} is ${ir.width}x${ir.height}`); }
       if (r.right > breedte + 1) uit.slecht.push(`knop ${b.id} valt buiten het lint`);
     }
     for (const c of houder.querySelectorAll(':scope > .ribbon-content select, :scope > .ribbon-content input:not([type=hidden]), :scope > .ribbon-content .ribbon-row-btn')) {
@@ -91,6 +91,38 @@ try {
   await server.listen();
   browser = await chromium.launch({ headless: true });
   const verslag = {};
+
+  // #1540: de compacte actiepictogrammen volgen de werkbalk bovenin,
+  // ook na interfaceschaling. Keuzepijltjes zijn geen actiepictogrammen.
+  if (aan('4')) {
+    const page = await nieuwePagina(1280);
+    await zetEenRegel(page, true);
+    for (const schaal of [100, 125, 150, 200]) {
+      await page.evaluate(async schaal => (await import('/js/core/ui-scale.js')).pasUiSchaalToe(schaal), schaal);
+      for (const tab of ['organize', 'home', 'drawing']) {
+        await zetTab(page, tab);
+        const maten = await page.evaluate(() => {
+          const maat = el => { const r = el.getBoundingClientRect(); return { width: r.width, height: r.height }; };
+          const boven = document.querySelector('.quick-access-btn:not(.quick-save-arrow) svg');
+          const pictogrammen = [...document.querySelectorAll('.ribbon-container > .ribbon-content .ribbon-btn-icon svg, .ribbon-container > .ribbon-content .ribbon-row-btn svg:not(.dropdown-arrow)')]
+            .filter(el => el.getClientRects().length && el.getBoundingClientRect().width > 0);
+          return { boven: maat(boven), knoppen: pictogrammen.map(el => {
+            const knop = el.closest('button'); const r = el.getBoundingClientRect(), b = knop.getBoundingClientRect();
+            return { id: knop.id || knop.title, maat: maat(el), past: r.left >= b.left && r.right <= b.right && r.top >= b.top && r.bottom <= b.bottom };
+          }) };
+        });
+        assert.deepEqual(maten.boven, { width: 18 * schaal / 100, height: 18 * schaal / 100 });
+        assert.ok(maten.knoppen.length > 0, `${tab}: zichtbare pictogrammen`);
+        for (const knop of maten.knoppen) {
+          assert.deepEqual(knop.maat, maten.boven, `${tab}/${knop.id} bij ${schaal}%: gelijke pictogramgrootte`);
+          assert.ok(knop.past, `${tab}/${knop.id} bij ${schaal}%: pictogram past in zijn knop`);
+        }
+        if (schermMap && tab === 'organize' && schaal === 125) await page.screenshot({ path: path.join(schermMap, 'toolbar-icons-125.png'), clip: { x: 0, y: 0, width: 900, height: 160 } });
+      }
+    }
+    await page.close();
+    verslag.pictogramSchalen = [100, 125, 150, 200];
+  }
 
   // ── Deel 1a: het gewone lint is niet veranderd (dozen van elk tabblad) ──
   const basis = basisBestand ? JSON.parse(fs.readFileSync(basisBestand, 'utf8')) : null;

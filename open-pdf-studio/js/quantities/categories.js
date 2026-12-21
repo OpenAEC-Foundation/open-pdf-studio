@@ -84,7 +84,7 @@ export const TYPE_NAMES = {
   line: 'Line', arrow: 'Arrow', wall: 'Wall', box: 'Rectangle', mask: 'Mask',
   redaction: 'Redaction', circle: 'Circle', ellipse: 'Ellipse', highlight: 'Highlight',
   cloud: 'Cloud', polygon: 'Polygon', polyline: 'Polyline', cloudPolyline: 'Cloud polyline',
-  spline: 'Spline', arc: 'Arc', draw: 'Freehand', filledArea: 'Filled area',
+  spline: 'Spline', arc: 'Arc', draw: 'Freehand', filledArea: 'Fill Region',
   textbox: 'Text box', callout: 'Callout', comment: 'Sticky note', text: 'Text',
   stamp: 'Stamp', signature: 'Signature', image: 'Image',
   parametricSymbol: 'Symbol', count: 'Count marker',

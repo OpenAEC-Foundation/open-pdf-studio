@@ -219,6 +219,8 @@
     "headSize": "حجم الرأس"
   },
   "textFormat": {
+    "subscript": "منخفض",
+    "superscript": "مرتفع",
     "title": "الحرف",
     "textColor": "لون النص",
     "font": "الخط",

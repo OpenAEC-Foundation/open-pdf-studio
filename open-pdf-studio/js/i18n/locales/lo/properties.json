@@ -266,6 +266,8 @@
     "headSize": "ຂະໜາດຫົວເສັ້ນ"
   },
   "textFormat": {
+    "subscript": "ຕົວຫ້ອຍ",
+    "superscript": "ຕົວຍົກ",
     "title": "ຕົວອັກສອນ",
     "textColor": "ສີຂໍ້ຄວາມ",
     "font": "ແບບຕົວອັກສອນ",

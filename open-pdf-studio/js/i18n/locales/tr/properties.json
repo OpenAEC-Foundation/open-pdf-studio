@@ -219,6 +219,8 @@
     "headSize": "Uç Boyutu"
   },
   "textFormat": {
+    "subscript": "Alt simge",
+    "superscript": "Üst simge",
     "title": "Karakter",
     "textColor": "Metin Rengi",
     "font": "Yazı Tipi",

@@ -219,6 +219,8 @@
     "headSize": "Dimensione punta"
   },
   "textFormat": {
+    "subscript": "Pedice",
+    "superscript": "Apice",
     "title": "Carattere",
     "textColor": "Colore del testo",
     "font": "Carattere",

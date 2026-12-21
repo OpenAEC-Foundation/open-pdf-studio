@@ -1,3 +1,4 @@
+import { preserveDashPattern } from '../../annotations/line-types.js';
 import { lijnkleurUitAp, vulkleurUitAp } from './ap-lijnkleur.js';
 import { apSomKomtOvereen, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 import { isGeometricLineStyle } from '../../annotations/geometric-line-styles.js';
@@ -1301,11 +1302,12 @@ const result = {};
           const dRaw = bsDict.get(PDFName.of('D'));
           if (dRaw) {
             const dArr = context.lookup(dRaw) || dRaw;
-            if (dArr && typeof dArr.size === 'function' && dArr.size() >= 2) {
+            if (dArr && typeof dArr.size === 'function' && dArr.size() >= 1) {
               // The app's own patterns (saver/utils.js buildBorderStyle) give
               // their own style, also dash-dot and long-dash; otherwise short
               // dashes and gaps (<= 3, older [2 2]) are dotted and the rest is
-              // dashed (older [8 4]).
+              // dashed (older [8 4]). Preserve the literal array if that
+              // classification would change the pattern drawn.
               const d = [];
               for (let i = 0; i < dArr.size(); i++) d.push(pdfNum(dArr.get(i)));
               // /W (line width) and the private /OPS_LineType key help to
@@ -1313,7 +1315,7 @@ const result = {};
               const bsW = pdfNum(context.lookup(bsDict.get(PDFName.of('W'))) || bsDict.get(PDFName.of('W')));
               const sleutelRaw = bsDict.get(PDFName.of('OPS_LineType'));
               const sleutel = sleutelRaw ? String(context.lookup(sleutelRaw) || sleutelRaw).replace(/^\//, '') : null;
-              colors.borderStyle = lijnstijlUitStreep(d, bsW, sleutel);
+              colors.borderStyle = preserveDashPattern(d, lijnstijlUitStreep(d, bsW, sleutel));
             }
           }
         }
@@ -1590,7 +1592,7 @@ const result = {};
                     const eersteRun = rcLines.flat()[0];
                     const gemengd = rcLines.flat().some(r =>
                       r.bold !== !!eersteRun?.bold || r.italic !== !!eersteRun?.italic ||
-                      !!r.underline !== !!eersteRun?.underline || !!r.strikethrough !== !!eersteRun?.strikethrough);
+                      !!r.underline !== !!eersteRun?.underline || !!r.strikethrough !== !!eersteRun?.strikethrough || r.script);
                     if (gemengd) {
                       colors.textRuns = rcLines;
                     } else {

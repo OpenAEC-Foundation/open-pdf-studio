@@ -219,6 +219,8 @@
     "headSize": "اندازه سر"
   },
   "textFormat": {
+    "subscript": "زیرنویس",
+    "superscript": "بالانویس",
     "title": "نویسه",
     "textColor": "رنگ متن",
     "font": "قلم",

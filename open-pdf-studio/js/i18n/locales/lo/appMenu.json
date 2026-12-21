@@ -108,6 +108,8 @@
     "importCadDesc": "ນຳເຂົ້າແບບແຕ້ມ DWG ຫຼື DXF ເປັນໜ້າ PDF ຕາມມາດຕາສ່ວນ, ພ້ອມເລເຢີ ແລະ ມາດຕາສ່ວນວັດແທກ"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "ສົ່ງອອກ",
     "exportImages": "ສົ່ງອອກເປັນຮູບພາບ",
     "exportImagesDesc": "ບັນທຶກໜ້າຕ່າງໆເປັນຟາຍຮູບ PNG ຫຼື JPEG",

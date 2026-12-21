@@ -277,6 +277,7 @@ test('isOpenableDocumentPath: PDF paths and content:// URIs only', () => {
   assert.equal(isOpenableDocumentPath('/home/u/plan.pdf'), true);
   assert.equal(isOpenableDocumentPath('content://media/external/file/42'), true);
   assert.equal(isOpenableDocumentPath('CONTENT://media/external/file/42'), true);
+  assert.equal(isOpenableDocumentPath('C:/s/boek.EPUB'), true);
   assert.equal(isOpenableDocumentPath('C:/s/notes.txt'), false);
   assert.equal(isOpenableDocumentPath('https://open/plan'), false);
   assert.equal(isOpenableDocumentPath(''), false);
@@ -347,6 +348,7 @@ test('documentNeedsLoad: only an empty tab that is not loading', () => {
   assert.equal(documentNeedsLoad(placeholder('C:/p/a.pdf')), true);
   assert.equal(documentNeedsLoad({ ...placeholder('C:/p/a.pdf'), pdfDoc: {} }), false);
   assert.equal(documentNeedsLoad({ ...placeholder('C:/p/a.pdf'), _isLoading: true }), false);
+  assert.equal(documentNeedsLoad({ ...placeholder('C:/p/a.epub'), epub: { titel: 'Boek' } }), false);
   assert.equal(documentNeedsLoad(null), false);
   assert.equal(documentNeedsLoad(undefined), false);
 });
@@ -378,7 +380,8 @@ test('File > Open does not reload a file that is already open', () => {
 
 for (const [name, file, routes] of [
   ['recent files, places and open-from-URL', '../solid/components/app-menu/OpenPanel.jsx', 3],
-  ['drag and drop', '../ui/setup.js', 2],
+  // PDF en EPUB, in de bureaubladroute en in de webroute
+  ['drag and drop', '../ui/setup.js', 4],
   ['saved sessions', '../stores/sessions.js', 1],
 ]) {
   test(`${name}: every open route is guarded`, () => {

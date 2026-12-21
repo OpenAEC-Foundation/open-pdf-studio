@@ -219,6 +219,8 @@
     "headSize": "Ukuran Kepala"
   },
   "textFormat": {
+    "subscript": "Subskrip",
+    "superscript": "Superskrip",
     "title": "Karakter",
     "textColor": "Warna Teks",
     "font": "Font",

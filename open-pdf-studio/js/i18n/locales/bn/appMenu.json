@@ -108,6 +108,8 @@
     "importCadDesc": "একটি DWG বা DXF অঙ্কনকে স্কেল অনুযায়ী PDF পৃষ্ঠা হিসেবে আমদানি করুন, স্তর ও পরিমাপ স্কেলসহ"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "রপ্তানি",
     "exportImages": "চিত্র হিসেবে রপ্তানি",
     "exportImagesDesc": "পৃষ্ঠাগুলি PNG বা JPEG চিত্র ফাইল হিসেবে সংরক্ষণ করুন",

@@ -41,7 +41,7 @@ export function snapAngle(angle, snapDegrees) {
 
 // Get display name for annotation type
 export function getTypeDisplayName(type) {
-  const key = `types.${type}`;
+  const key = type === 'filledArea' ? 'quantities.type.filledArea' : `types.${type}`;
   const translated = i18next.t(key, { ns: 'properties' });
   if (translated !== key) return translated;
   return type.charAt(0).toUpperCase() + type.slice(1);

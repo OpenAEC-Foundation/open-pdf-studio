@@ -108,6 +108,8 @@
     "importCadDesc": "ஒரு DWG அல்லது DXF வரைபடத்தை அளவுகோலுடன் PDF பக்கமாக இறக்குமதி செய், அடுக்குகள் மற்றும் அளவீட்டு அளவுகோலுடன்"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "ஏற்றுமதி",
     "exportImages": "படங்களாக ஏற்றுமதி செய்",
     "exportImagesDesc": "பக்கங்களை PNG அல்லது JPEG படக் கோப்புகளாகச் சேமி",

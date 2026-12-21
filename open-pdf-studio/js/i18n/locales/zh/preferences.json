@@ -10,7 +10,8 @@
     "fileAssociation": "文件关联",
     "virtualPrinter": "虚拟打印机",
     "pageDisplay": "页面显示",
-    "keyboardShortcuts": "键盘快捷键"
+    "keyboardShortcuts": "键盘快捷键",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "恢复默认设置",
   "resetConfirm": "将所有首选项恢复为默认值？",
@@ -226,6 +227,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "鼠标滚轮缩放步长",
+    "wheelZoomStepDefault": "默认",
     "reverseWheelZoom": "反转鼠标滚轮缩放方向",
     "middleDoubleClickFit": "双击鼠标中键以适合页面",
     "rightButtonDrag": "Dragging with the right mouse button",
@@ -408,6 +411,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "启用内置双字母 CAD 命令 (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "键盘快捷键",
     "search": "按命令或按键搜索",
     "command": "命令",
@@ -460,5 +464,15 @@
       "splitPaneLarger": "放大活动窗格",
       "splitPaneSmaller": "缩小活动窗格"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

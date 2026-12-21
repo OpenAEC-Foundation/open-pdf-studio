@@ -155,12 +155,14 @@ export default function MeasurementSection() {
             <input type="text" readonly value={annotProps.measurePerimeterText || ''} />
           </div>
           <div class="property-group">
-            <label>{t('measurement.showPerimeter')}</label>
-            <input type="checkbox"
-              checked={annotProps.measureShowPerimeter === true}
-              disabled={isLocked()}
-              onChange={(e) => updateAnnotProp('measureShowPerimeter', e.target.checked)}
-            />
+            <label class="measure-perimeter-option">
+              <input id="prop-measure-show-perimeter" type="checkbox"
+                checked={annotProps.measureShowPerimeter === true}
+                disabled={isLocked()}
+                onChange={(e) => updateAnnotProp('measureShowPerimeter', e.target.checked)}
+              />
+              <span>{t('measurement.showPerimeter')}</span>
+            </label>
           </div>
         </Show>
 

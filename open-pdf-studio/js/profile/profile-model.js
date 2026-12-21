@@ -34,6 +34,7 @@
 //
 // Pure: no app state, no DOM. The app binding is profile-app.js.
 
+import { normalizeWallTypes } from '../plattegrond/wall-type-preferences.js';
 import {
   isLayoutSleutel, normaliseerLayout, layoutWijzigingen, normaliseerWerkruimten,
 } from '../core/werkruimte.js';
@@ -200,6 +201,7 @@ const same = (a, b) => stable(a) === stable(b);
 
 /** A value of a general preference in the right shape, or INVALID. */
 function preferenceValue(key, value, defaults) {
+  if (key === 'wallTypes') return isObject(value) ? normalizeWallTypes(value) : INVALID;
   if (defaults && hasOwn(defaults, key)) {
     const d = defaults[key];
     if (typeof d === 'boolean') return typeof value === 'boolean' ? value : INVALID;

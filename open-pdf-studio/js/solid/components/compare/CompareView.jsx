@@ -1,4 +1,4 @@
-import { wheelZoomDelta } from '../../../core/wheel-zoom.js';
+import { wheelZoomDelta, wheelZoomFactor } from '../../../core/wheel-zoom.js';
 import { wielZoomtBij } from '../../../ui/setup/wiel-beleid.js';
 import { paginaMaat } from '../../../pdf/weergave-ruimte.js';
 import { getActiveDocument } from '../../../core/state.js';
@@ -978,7 +978,7 @@ export default function CompareView() {
       e.preventDefault();
       const delta = wheelZoomDelta(e.deltaY, state.preferences);
       if (delta === 0) return;
-      const factor = delta < 0 ? 1.1 : 1 / 1.1;
+      const factor = wheelZoomFactor(delta < 0 ? 1 : -1, state.preferences) ?? (delta < 0 ? 1.1 : 1 / 1.1);
       zoomAnchored(activePane(e.clientX), e.clientX, e.clientY, factor);
       return;
     }

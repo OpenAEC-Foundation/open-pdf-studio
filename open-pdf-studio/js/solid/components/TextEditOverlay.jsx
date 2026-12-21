@@ -33,6 +33,8 @@ function buildInitialHtml(lines, plainText, base) {
       let h = escapeHtml(String(r?.text ?? ''));
       if (r?.italic) h = `<i>${h}</i>`;
       if (r?.bold) h = `<b>${h}</b>`;
+      if (r?.script === 'super') h = `<sup>${h}</sup>`;
+      if (r?.script === 'sub') h = `<sub>${h}</sub>`;
       return h;
     }).join('');
     return `<div>${inner || '<br>'}</div>`;
@@ -67,17 +69,19 @@ export default function TextEditOverlay() {
       if (ann) { ann.fontUnderline = value ?? !ann.fontUnderline; redraw(); }
       return true;
     }
-    if (prop !== 'fontBold' && prop !== 'fontItalic') return false;
+    const commands = { fontBold: 'bold', fontItalic: 'italic', superscript: 'superscript', subscript: 'subscript' };
+    if (!commands[prop] || ann?.locked) return false;
     editorRef.focus();
     const sel = window.getSelection();
     if (sel && sel.rangeCount && sel.isCollapsed) {
       // Geen selectie: het hele woord onder de caret.
       try { sel.modify('move', 'backward', 'word'); sel.modify('extend', 'forward', 'word'); } catch (_) { /* best effort */ }
     }
-    const cmd = prop === 'fontBold' ? 'bold' : 'italic';
+    const cmd = commands[prop];
     const nu = document.queryCommandState(cmd);
     if (value === undefined || value === null || !!value !== nu) document.execCommand(cmd);
     syncFromDom();
+    autoGrow();
     redraw();
     return true;
   }
@@ -123,6 +127,11 @@ export default function TextEditOverlay() {
       // Escape verlaat de hele plaats-tekst-flow: terug naar selecteren, zodat
       // de volgende klik niet weer een tekstvlak neerzet.
       import('../../tools/manager.js').then(m => m.setTool && m.setTool('select')).catch(() => {});
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === '=' || e.key === '+')) {
+      e.preventDefault(); e.stopPropagation();
+      applyFormat(e.shiftKey ? 'superscript' : 'subscript');
       return;
     }
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
@@ -216,6 +225,8 @@ export default function TextEditOverlay() {
   return (
     <Show when={active()}>
       <div style={wrapperStyle()}>
+        <style>{`.inline-text-editor sup, .inline-text-editor sub { font-size:70%; line-height:0; }
+          .inline-text-editor sup { vertical-align:super; } .inline-text-editor sub { vertical-align:sub; }`}</style>
         <div
           ref={editorRef}
           class="inline-text-editor"

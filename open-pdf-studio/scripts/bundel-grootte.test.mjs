@@ -54,7 +54,13 @@ const DIST = path.join(app, 'dist');
 // 1,8), gehost 4263,0 KiB (gzip 1390,8): het behoud van eenheden bij omtrek en oppervlakte,
 // de omhullende van toelichtingslijnen en de gedeelde paginabronnen bij
 // opslaan, die alle in het laad-, teken- of opslagpad zitten.
-export const BUDGET_KB = 4265;
+// 21-12-2026, rondes 44 en 45 met de EPUB-lezer: desktop 4273,1 KiB (gzip
+// 1383,6, binnen het budget). Erbij: sub- en superscript in het tekenpad van
+// tekst, de instelbare zoomstap van het muiswiel, streeppatronen van
+// geïmporteerde lijnen, de stapgrootte van getalvelden en het doorsturen van
+// een EPUB naar zijn eigen lezer bij openen, opslaan en sluiten. De lezer zelf,
+// de omzetting en de vensters laden apart.
+export const BUDGET_KB = 4285;
 export const BUDGET_GZIP_KB = 1393;
 
 /** Het pad (relatief aan dist/) van het module-script in index.html. */

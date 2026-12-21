@@ -1,4 +1,4 @@
-import { wheelZoomDelta } from '../../../core/wheel-zoom.js';
+import { wheelZoomDelta, wheelZoomFactor } from '../../../core/wheel-zoom.js';
 import { createSignal, createEffect, onCleanup, onMount, Show, untrack } from 'solid-js';
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
@@ -171,7 +171,7 @@ export default function WatermarkPreview(props) {
       if(e.ctrlKey) {
         e.preventDefault(); e.stopPropagation();
         const delta = wheelZoomDelta(e.deltaY, state.preferences);
-        if (delta !== 0) setZoom(z=>Math.min(4,Math.max(.5,z*(delta>0?.9:1.1))));
+        if (delta !== 0) setZoom(z=>Math.min(4,Math.max(.5,z*(wheelZoomFactor(delta < 0 ? 1 : -1, state.preferences) ?? (delta>0?.9:1.1)))));
       }
     }}>
       <Show when={error()}><span role="alert">{common('failedToLoadPdf')}</span></Show>

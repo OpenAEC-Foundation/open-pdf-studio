@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const cache = await mkdtemp(path.join(tmpdir(), 'opds-zoom-anchor-'));
 const server = await createServer({
   root, cacheDir: cache, logLevel: 'error',
-  server: { host: '127.0.0.1', port: 18033, strictPort: false, hmr: false },
+  server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false },
 });
 const fixture = await PDFDocument.create();
 const sheet = fixture.addPage([1300, 1700]);
@@ -27,6 +27,8 @@ try {
   for (const dpr of [1, 2]) {
     const page = await browser.newPage({ viewport: { width: 1400, height: 950 }, deviceScaleFactor: dpr });
     page.setDefaultTimeout(15000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { timeout: 120000 });
     await page.waitForSelector('#tool-select', { timeout: 120000 });
     // The real preferences dialog saves, cancels and resets this opt-in setting.
@@ -36,22 +38,29 @@ try {
         openDialog('preferences', { tab: 'behavior' });
       });
       const preference = page.locator('#pref-reverse-wheel-zoom');
+      const step = page.locator('#pref-wheel-zoom-step');
+      const savedStep = () => page.evaluate(async () => (await import('/js/core/state.ts')).state.preferences.wheelZoomStep);
+      assert.equal(await savedStep(), 0);
       const savedReverse = () => page.evaluate(async () => (await import('/js/core/state.ts')).state.preferences.reverseWheelZoom);
       assert.equal(await savedReverse(), false);
-      await openPreferences(); await preference.check();
+      await openPreferences(); await preference.check(); await step.selectOption('5');
       await page.locator('.preferences-footer .pref-btn-primary').click();
       await page.reload(); await page.waitForSelector('#tool-select');
       assert.equal(await savedReverse(), true, 'saved preference survives reload');
-      await openPreferences(); await preference.uncheck();
+      assert.equal(await savedStep(), 5, 'wheel step survives Save and reload');
+      await openPreferences(); await preference.uncheck(); await step.selectOption('2');
       await page.locator('.pref-footer-right .pref-btn-secondary').click();
       assert.equal(await savedReverse(), true, 'Cancel keeps the saved preference');
+      assert.equal(await savedStep(), 5, 'Cancel keeps the saved wheel step');
       await openPreferences();
       page.once('dialog', dialog => dialog.accept());
       await page.locator('.preferences-footer > .pref-btn-secondary').click();
       assert.equal(await preference.isChecked(), false, 'Reset restores normal direction');
+      assert.equal(await step.inputValue(), '0', 'Reset restores default wheel steps');
       await page.locator('.preferences-footer .pref-btn-primary').click();
       await page.reload(); await page.waitForSelector('#tool-select');
       assert.equal(await savedReverse(), false);
+      assert.equal(await savedStep(), 0);
       console.log('PASS preference default, Save/reload, Cancel and Reset/reload');
     }
     for (const kind of ['blank', 'opened-rotated']) {
@@ -73,10 +82,12 @@ try {
         assert.equal(loaded.rotation, 90);
         assert.deepEqual(loaded.crop, [50, 60, 1250, 1660]);
       } else assert.equal(loaded.filePath, null);
-      for (const reverse of [false, true]) {
-        await page.evaluate(async reverse => {
-          (await import('/js/core/state.ts')).state.preferences.reverseWheelZoom = reverse;
-        }, reverse);
+      for (const wheelZoomStep of [0, 5]) for (const reverse of [false, true]) {
+        await page.evaluate(async ({ reverse, wheelZoomStep }) => {
+          const { state } = await import('/js/core/state.ts');
+          state.preferences.reverseWheelZoom = reverse;
+          state.preferences.wheelZoomStep = wheelZoomStep;
+        }, { reverse, wheelZoomStep });
         for (const mode of ['single', 'continuous']) {
           await page.evaluate(async ({ mode, reverse }) => {
             const { setViewMode, setZoom, reRenderVisibleContinuousPages } = await import('/js/pdf/renderer.js');
@@ -92,7 +103,7 @@ try {
           }, { mode, reverse });
           // Alternating gestures keep the page scrollable without interrupting
           // an earlier wheel render with an unrelated absolute zoom reset.
-          for (const input of ['key-in', 'key-out', 'wheel-in', 'wheel-out', 'wheel-burst', 'wheel-plain', 'wheel-meta']) {
+          for (const input of ['key-in', 'key-out', 'wheel-in', 'wheel-out', 'wheel-burst', 'wheel-plain', 'wheel-meta', ...(wheelZoomStep ? ['wheel-fine', 'wheel-notch120'] : [])]) {
             const before = await page.evaluate(async ({ mode, input }) => {
               const { getActiveDocument } = await import('/js/core/state.ts');
               const c = document.getElementById('pdf-container'), r = c.getBoundingClientRect();
@@ -114,10 +125,10 @@ try {
               // coordinates must not be relative to the event target bounds.
               await page.evaluate(({ anchor, input, reverse }) => {
                 const target = document.getElementById('pdf-container');
-                for (let n = 0; n < (input === 'wheel-burst' ? 2 : 1); n++) {
+                for (let n = 0; n < (input === 'wheel-burst' ? 2 : input === 'wheel-fine' ? 5 : 1); n++) {
                   target.dispatchEvent(new WheelEvent('wheel', {
                     clientX: anchor.x, clientY: anchor.y,
-                    deltaY: ['wheel-out', 'wheel-plain'].includes(input) ? 100 : -100,
+                    deltaY: ['wheel-out', 'wheel-plain'].includes(input) ? 100 : input === 'wheel-fine' ? -10 : input === 'wheel-notch120' ? -120 : -100,
                     ctrlKey: !['wheel-plain', 'wheel-meta'].includes(input), metaKey: input === 'wheel-meta',
                     bubbles: true, cancelable: true,
                   }));
@@ -137,16 +148,22 @@ try {
             }, mode);
             const expectIn = input.startsWith('key') ? input === 'key-in' : !['wheel-out', 'wheel-plain'].includes(input) !== reverse;
             assert.equal(after.scale > before.scale, expectIn, `${mode} ${input} reverse=${reverse}: zoom direction; ${JSON.stringify({ before, after })}`);
+            if (wheelZoomStep && input.startsWith('wheel')) {
+              const count = input === 'wheel-burst' ? 2 : 1;
+              const expected = before.scale * 1.05 ** (count * (expectIn ? 1 : -1));
+              assert.ok(Math.abs(after.scale - expected) < .0011, `${mode} ${input}: exact custom step (${after.scale} vs ${expected})`);
+            }
             const fx = (before.anchor.x - before.rect.left) / before.rect.width;
             const fy = (before.anchor.y - before.rect.top) / before.rect.height;
             const dx = after.left + fx * after.width - before.anchor.x;
             const dy = after.top + fy * after.height - before.anchor.y;
-            assert.ok(Math.abs(dx) < 2 && Math.abs(dy) < 2, `${kind} ${mode} ${input} reverse=${reverse} DPR${dpr}: anchor drift (${dx}, ${dy}); ${JSON.stringify({ before, after })}`);
-            console.log(`PASS ${kind} ${mode} ${input} reverse=${reverse} DPR${dpr}: drift ${dx.toFixed(2)}, ${dy.toFixed(2)} CSS px`);
+            assert.ok(Math.abs(dx) < 2 && Math.abs(dy) < 2, `${kind} ${mode} ${input} step=${wheelZoomStep} reverse=${reverse} DPR${dpr}: anchor drift (${dx}, ${dy}); ${JSON.stringify({ before, after })}`);
+            console.log(`PASS ${kind} ${mode} ${input} step=${wheelZoomStep} reverse=${reverse} DPR${dpr}: drift ${dx.toFixed(2)}, ${dy.toFixed(2)} CSS px`);
           }
         }
       }
     }
+    assert.deepEqual(errors, [], `DPR${dpr}: no uncaught browser errors`);
     await page.close();
   }
 } finally {

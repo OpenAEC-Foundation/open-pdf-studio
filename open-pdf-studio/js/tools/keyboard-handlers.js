@@ -312,8 +312,12 @@ function reeksTabel(e) {
   const tabel = new Map();
   // Een letter die de gebruiker zelf aan een opdracht gaf (#714), gaat voor
   // de ingebouwde commando's die ermee beginnen.
-  for (const [letters, actie] of Object.entries(CAD_CHORDS)) {
-    if (!eigenLetter(letters[0])) tabel.set(letters, actie);
+  // Opt-in: missing preferences from older versions also leave single T immediate.
+  // Registry sequences below remain available independently of this setting.
+  if (state.preferences.enableCadChords === true) {
+    for (const [letters, actie] of Object.entries(CAD_CHORDS)) {
+      if (!eigenLetter(letters[0])) tabel.set(letters, actie);
+    }
   }
   // Toetsreeksen alleen zonder Shift (Caps Lock geeft geen shiftKey).
   if (!e.shiftKey) {

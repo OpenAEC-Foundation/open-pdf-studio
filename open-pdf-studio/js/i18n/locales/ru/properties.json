@@ -219,6 +219,8 @@
     "headSize": "Размер наконечника"
   },
   "textFormat": {
+    "subscript": "Подстрочный",
+    "superscript": "Надстрочный",
     "title": "Символ",
     "textColor": "Цвет текста",
     "font": "Шрифт",

@@ -10,7 +10,8 @@
     "fileAssociation": "Dateizuordnung",
     "virtualPrinter": "Virtueller Drucker",
     "pageDisplay": "Seitenanzeige",
-    "keyboardShortcuts": "Tastenkombinationen"
+    "keyboardShortcuts": "Tastenkombinationen",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "Standardwerte wiederherstellen",
   "resetConfirm": "Alle Einstellungen auf Standardwerte zurücksetzen?",
@@ -226,6 +227,8 @@
     "wheelModeScroll": "Scrollt; Strg+Rad zoomt",
     "wheelModeZoom": "Zoomt; Strg+Rad scrollt",
     "wheelModeAuto": "Automatisch: zoomt bei Zeichnungen, scrollt in Textdokumenten; Strg kehrt es um",
+    "wheelZoomStep": "Zoomschritt des Mausrads",
+    "wheelZoomStepDefault": "Standard",
     "reverseWheelZoom": "Zoomrichtung des Mausrads umkehren",
     "middleDoubleClickFit": "Doppelklick mit der mittleren Maustaste passt die Seite ein",
     "rightButtonDrag": "Ziehen mit der rechten Maustaste",
@@ -408,6 +411,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Integrierte CAD-Befehle mit zwei Buchstaben aktivieren (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Tastenkombinationen",
     "search": "Nach Befehl oder Taste suchen",
     "command": "Befehl",
@@ -460,5 +464,15 @@
       "splitPaneLarger": "Aktiven Bereich vergrößern",
       "splitPaneSmaller": "Aktiven Bereich verkleinern"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

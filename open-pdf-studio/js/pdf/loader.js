@@ -296,6 +296,15 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
   const doc = state.documents[docIndex];
   if (!doc) return;
 
+  // Een EPUB is geen PDF: hij opent in de leesweergave, in hetzelfde tabblad.
+  // Zo bereiken alle open-routes (bestandskiezer, slepen, opstart, tweede
+  // instantie, recente bestanden, sessieherstel) hem zonder eigen tak.
+  if (/\.epub$/i.test(String(filePath || ''))) {
+    const { openEpubInTab } = await import('../epub/epub-openen.js');
+    await openEpubInTab(filePath, docIndex, preloadedData);
+    return;
+  }
+
   // Guard against loading into a document that's already loading
   if (doc._isLoading) return;
   doc._isLoading = true;
@@ -931,7 +940,8 @@ export async function openPDFFile() {
     // Allow selecting multiple PDFs at once; each opens in its own tab.
     // CAD-tekeningen mogen ook: die gaan via het importvenster (#400).
     // DWF/DWFx-tekeningen worden bij het openen een PDF (#1367).
-    const result = await openFileDialog(['pdf', 'dwg', 'dxf', 'dwfx', 'dwf'], { defaultPath, multiple: true });
+    // EPUB-boeken openen in de leesweergave (epub/).
+    const result = await openFileDialog(['pdf', 'epub', 'dwg', 'dxf', 'dwfx', 'dwf'], { defaultPath, multiple: true });
     if (result) {
       // Tauri returns an array with { multiple: true }; the invoke-fallback
       // still returns a single string — normalize to an array of paths.

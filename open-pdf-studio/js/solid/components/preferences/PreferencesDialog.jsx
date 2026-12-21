@@ -1,4 +1,4 @@
-import { createSignal, createEffect, onCleanup, Switch, Match, For } from 'solid-js';
+import { lazy, createSignal, createEffect, onCleanup, Switch, Match, For } from 'solid-js';
 import Dialog from '../Dialog.jsx';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { DEFAULT_PREFERENCES } from '../../../core/constants.js';
@@ -18,11 +18,14 @@ import FileAssocTab from './FileAssocTab.jsx';
 import VirtualPrinterTab from './VirtualPrinterTab.jsx';
 import KeyboardShortcutsTab from './KeyboardShortcutsTab.jsx';
 
+const WallTypesTab = lazy(() => import('./WallTypesTab.jsx'));
+
 const DESKTOP_ONLY_TABS = ['fileassoc', 'vprinter', 'shortcuts'];
 
 const TAB_IDS = [
   { id: 'general', key: 'tabs.general' },
   { id: 'annotations', key: 'tabs.annotations' },
+  { id: 'wallTypes', key: 'tabs.wallTypes' },
   { id: 'behavior', key: 'tabs.behavior' },
   { id: 'pageDisplay', key: 'tabs.pageDisplay' },
   { id: 'shortcuts', key: 'tabs.keyboardShortcuts' },
@@ -100,6 +103,7 @@ export default function PreferencesDialog(props) {
   }
 
   function handleSave() {
+    const prevWallTypes = JSON.stringify(state.preferences.wallTypes);
     const prevThinLines = state.preferences.thinLines;
     const prevPageSharpen = state.preferences.pageSharpen;
     const prevLayout = leesLayout(state.preferences);
@@ -129,7 +133,7 @@ export default function PreferencesDialog(props) {
       import('../../../annotations/measurement.js').then(m => m.recalculateAllMeasurements());
     }
     // Statussets of de statusbadge gewijzigd (#1076): lijst en tekening volgen.
-    if (statusVoorkeuren() !== prevStatus) {
+    if (statusVoorkeuren() !== prevStatus || JSON.stringify(state.preferences.wallTypes) !== prevWallTypes) {
       import('../../../annotations/rendering.js').then(m => {
         if (getActiveDocument()?.viewMode === 'continuous') m.redrawContinuous();
         else m.redrawAnnotations();
@@ -236,6 +240,9 @@ export default function PreferencesDialog(props) {
             </Match>
             <Match when={activeTab() === 'annotations'}>
               <AnnotationsTab prefs={prefs} />
+            </Match>
+            <Match when={activeTab() === 'wallTypes'}>
+              <WallTypesTab prefs={prefs} />
             </Match>
             <Match when={activeTab() === 'behavior'}>
               <BehaviorTab prefs={prefs} />

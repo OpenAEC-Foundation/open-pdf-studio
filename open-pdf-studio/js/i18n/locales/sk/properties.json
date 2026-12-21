@@ -219,6 +219,8 @@
     "headSize": "Veľkosť hlavičky"
   },
   "textFormat": {
+    "subscript": "Dolný index",
+    "superscript": "Horný index",
     "title": "Znak",
     "textColor": "Farba textu",
     "font": "Písmo",
