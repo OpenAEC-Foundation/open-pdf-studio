@@ -1109,3 +1109,7 @@ js/epub/epub-boek.test.mjs
 js/epub/epub-veilig.test.mjs
 js/epub/epub-zoek.test.mjs
 js/epub/epub-stand.test.mjs
+js/epub/epub-anker.test.mjs
+js/epub/epub-annot-formaat.test.mjs
+js/epub/epub-annot-geschiedenis.test.mjs
+js/epub/epub-druk.test.mjs

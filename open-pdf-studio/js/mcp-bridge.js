@@ -255,6 +255,17 @@ async function handleOpenPdf(params) {
   }
   tabsMod.switchToTab(tabIndex);
   const doc = stateMod.state.documents[tabIndex];
+  // Een EPUB opent in de leesweergave en heeft geen pdfDoc: niet op een PDF wachten.
+  if (/\.epub$/i.test(path)) {
+    if (!doc.epub) await loaderMod.loadPDFIfNeeded(path, tabIndex);
+    if (!stateMod.state.documents.includes(doc) || !doc.epub) {
+      return { ok: false, error: 'the book could not be opened', file_path: path };
+    }
+    return {
+      ok: true, kind: 'epub', tab_id: tabIndex, file_path: path, fileName: doc.fileName,
+      file_name: doc.fileName, chapter_count: doc.epub.hoofdstukken, title: doc.epub.titel,
+    };
+  }
   if (!doc.pdfDoc) {
     // Automation gets the document as it opens by default (page 1, fitted),
     // not the view a person left it with (#1245).
@@ -2332,10 +2343,17 @@ async function handleNewBlankPdf(params) {
   };
 }
 
+// Een EPUB-boek slaat zijn aantekeningen in het boek zelf op (epub/epub-opslaan.js).
+async function handleSaveEpub(doc, path) {
+  const ok = await (await import('./epub/epub-opslaan.js')).slaEpubOp(doc, { opslaanAls: !!path, pad: path });
+  return ok ? { ok: true, path: path || doc.filePath, kind: 'epub' } : { ok: false, error: 'save reported failure' };
+}
+
 async function handleSavePdf(params) {
   const path = (typeof params?.path === 'string' && params.path) ? params.path : null;
   const stateMod = await import('./core/state.js');
   const doc = stateMod.getActiveDocument();
+  if (doc?.epub) return handleSaveEpub(doc, path);
   if (!doc?.pdfDoc) return { ok: false, error: 'no active document' };
   // Opened with a password: read-only, never saved (not even as a copy).
   const pwMod = await import('./pdf/wachtwoord-pdf.js');

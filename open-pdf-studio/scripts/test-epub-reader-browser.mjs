@@ -253,15 +253,21 @@ try {
   assert.ok(Math.abs(na.fractie - voor.fractie) < 0.03, `the scroll position is restored (${voor.fractie} -> ${na.fractie})`);
   assert.deepEqual(na.instellingen, voor.instellingen, 'the reader settings are restored');
 
-  // ── PDF-only commands are off for the book tab ──
+  // ── PDF-only commands are off for the book tab; Save and Print are on (annotating, saving, printing) ──
   const uit = await page.evaluate(async () => {
-    const save = document.querySelector('.quick-save-split .quick-access-btn');
-    const { savePDF } = await import('/js/pdf/save-commands.js');
-    const { getActiveDocument } = await import('/js/core/state.ts');
-    return { saveUit: save ? save.disabled : null, savePDF: await savePDF(), gewijzigd: getActiveDocument().modified };
+    const { getActiveDocument, noPdf } = await import('/js/core/state.ts');
+    const knoppen = [...document.querySelectorAll('.quick-access-btn')];
+    return {
+      noPdf: noPdf(),
+      opslaan: document.querySelector('.quick-save-split .quick-access-btn')?.disabled,
+      afdrukken: knoppen.find((b) => /Ctrl\+P/.test(b.title))?.disabled,
+      gewijzigd: getActiveDocument().modified,
+      exporteren: document.querySelector('#ribbon-fullscreen') !== null,
+    };
   });
-  assert.equal(uit.saveUit, true, 'the Save button is disabled for a book');
-  assert.equal(uit.savePDF, false, 'saving a book does nothing');
+  assert.equal(uit.noPdf, true, 'a book has no PDF behind it');
+  assert.equal(uit.opslaan, false, 'the Save button works for a book');
+  assert.equal(uit.afdrukken, false, 'the Print button works for a book');
   assert.equal(uit.gewijzigd, false);
 
   // ── A book with DRM is refused, with a message, without leaving a tab ──

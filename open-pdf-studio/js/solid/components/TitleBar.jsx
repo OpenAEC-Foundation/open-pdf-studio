@@ -66,7 +66,8 @@ export default function TitleBar() {
     const versie = hostVersieLabel(d, tCommon);
     return (d.modified ? '* ' : '') + d.fileName + (versie ? ` · ${versie}` : '');
   };
-  const hasPdf = () => !!state.documents[state.activeDocumentIndex]?.pdfDoc;
+  // Een EPUB-boek kan ook opgeslagen en afgedrukt worden (js/epub/).
+  const hasPdf = () => { const d = state.documents[state.activeDocumentIndex]; return !!(d?.pdfDoc || d?.epub); };
   const undoEnabled = () => {
     const d = doc();
     return !!d && !!d.undoStack && d.undoStack.length > 0;
@@ -107,8 +108,8 @@ export default function TitleBar() {
           <SaveSplitButton saveLabel={tCommon('save')} saveAsLabel={tCommon('saveAs')}
             exportLabel={tCommon('quickAccess.exportRaster')} disabled={!hasPdf()}
             readOnly={doc()?.hostAlleenLezen === true} blocked={hasDialogs()}
-            onSave={() => { const d = doc(); return import('../../pdf/saver.js').then(m => m.savePDF(null, {}, d)); }}
-            onSaveAs={() => { const d = doc(); return import('../../pdf/saver.js').then(m => m.savePDFAs(d)); }}
+            onSave={() => { const d = doc(); return import('../../pdf/save-commands.js').then(m => m.savePDF(null, {}, d)); }}
+            onSaveAs={() => { const d = doc(); return import('../../pdf/save-commands.js').then(m => m.savePDFAs(d)); }}
             ifcxLabel={ifcxOpslaanLabel(tCommon('saveAs'))} onSaveAsIfcx={() => opslaanAlsIfcx()}
             onExport={handleExportRaster} />
 

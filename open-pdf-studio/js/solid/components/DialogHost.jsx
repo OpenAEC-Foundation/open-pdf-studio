@@ -32,6 +32,7 @@ const ChoosePagesDialog = lazy(() => import('./dialogs/ChoosePagesDialog.jsx'));
 const SplitDocumentDialog = lazy(() => import('./dialogs/SplitDocumentDialog.jsx'));
 const MergePdfsDialog = lazy(() => import('./dialogs/MergePdfsDialog.jsx'));
 const PrintDialog = lazy(() => import('./dialogs/PrintDialog.jsx'));
+const EpubPrintDialog = lazy(() => import('./dialogs/EpubPrintDialog.jsx'));
 const PageSetupDialog = lazy(() => import('./dialogs/PageSetupDialog.jsx'));
 const WatermarkDialog = lazy(() => import('./dialogs/WatermarkDialog.jsx'));
 const HeaderFooterDialog = lazy(() => import('./dialogs/HeaderFooterDialog.jsx'));
@@ -164,6 +165,7 @@ const DIALOG_MAP = {
   'crop-margins': CropMarginsDialog,
   'straighten-page': StraightenDialog,
   'shift-page': ShiftPageDialog,
+  'epub-print': EpubPrintDialog,
   'protect-pdf': ProtectPdfDialog,
   'ocr-language': OcrLanguageDialog,
   'ocr-review': OcrReviewDialog,

@@ -6,7 +6,7 @@ import { bouwEpub, bouwZip } from './epub-testhulp.mjs';
 
 test('EPUB 3: metadata, ruggengraat, nav en omslag', async () => {
   const boek = await leesEpub(bouwEpub());
-  assert.deepEqual(boek.metadata, { titel: 'Testboek', auteur: 'A. Schrijver', taal: 'nl' });
+  assert.deepEqual(boek.metadata, { titel: 'Testboek', auteur: 'A. Schrijver', taal: 'nl', identifier: 'urn:test:1' });
   assert.equal(boek.spine.length, 2);
   assert.equal(boek.spine[0].pad, 'OEBPS/tekst/hfd1.xhtml');
   assert.equal(boek.omslagPad, 'OEBPS/afb/cover.png');

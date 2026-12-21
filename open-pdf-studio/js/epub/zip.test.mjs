@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EpubFout, leesZip } from './zip.js';
+import { EpubFout, leesZip, schrijfZip } from './zip.js';
 import { bouwZip } from './epub-testhulp.mjs';
 
 const tekst = (b) => new TextDecoder().decode(b);
@@ -66,4 +66,50 @@ test('een onderdeel boven de grens wordt niet uitgepakt', async () => {
   const cen = dv.getUint32(b.length - 22 + 16, true);
   dv.setUint32(cen + 24, 300 * 1024 * 1024, true);
   await assert.rejects(() => leesZip(b).lees('a'), (e) => e.sleutel === 'tooLarge');
+});
+
+// ── schrijfZip ──
+
+test('schrijfZip: voegt een onderdeel toe en laat de rest byte voor byte staan', async () => {
+  const { crc32 } = await import('./zip.js');
+  const bron = bouwZip([
+    { naam: 'mimetype', data: 'application/epub+zip', opslaan: true },
+    { naam: 'map/', data: '', opslaan: true },
+    { naam: 'a.txt', data: 'abc '.repeat(3000) },
+    { naam: 'b.bin', data: Uint8Array.from([0, 1, 2, 255]), opslaan: true },
+  ]);
+  const uit = schrijfZip(bron, { voeg: [{ naam: 'META-INF/x.json', data: '{"a":1}' }] });
+  const oud = leesZip(bron);
+  const nieuw = leesZip(uit);
+  assert.deepEqual(nieuw.namen, [...oud.namen, 'META-INF/x.json']);
+  assert.equal(nieuw.invoeren[0].naam, 'mimetype');
+  assert.equal(nieuw.invoeren[0].methode, 0, 'mimetype blijft opgeslagen');
+  for (const naam of oud.namen) {
+    const o = oud.invoeren.find((e) => e.naam === naam);
+    const n = nieuw.invoeren.find((e) => e.naam === naam);
+    assert.equal(n.methode, o.methode, `${naam}: dezelfde compressie`);
+    assert.deepEqual([...nieuw.ruw(n)], [...oud.ruw(o)], `${naam}: dezelfde ruwe bytes`);
+    assert.deepEqual([...await nieuw.lees(naam)], [...await oud.lees(naam)]);
+  }
+  assert.ok(nieuw.invoeren.some((e) => e.naam === 'map/'), 'lege mappen blijven');
+  assert.equal(tekst(await nieuw.lees('META-INF/x.json')), '{"a":1}');
+  assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
+});
+
+test('schrijfZip: vervangt een bestaand onderdeel op zijn plaats en verwijdert op verzoek', async () => {
+  const bron = bouwZip([
+    { naam: 'mimetype', data: 'application/epub+zip', opslaan: true },
+    { naam: 'x.json', data: 'oud' },
+    { naam: 'y.txt', data: 'blijft' },
+  ]);
+  const vervangen = leesZip(schrijfZip(bron, { voeg: [{ naam: 'x.json', data: 'nieuw' }] }));
+  assert.deepEqual(vervangen.namen, ['mimetype', 'x.json', 'y.txt']);
+  assert.equal(tekst(await vervangen.lees('x.json')), 'nieuw');
+  const weg = leesZip(schrijfZip(bron, { verwijder: ['x.json'] }));
+  assert.deepEqual(weg.namen, ['mimetype', 'y.txt']);
+});
+
+test('schrijfZip: mimetype komt vooraan, ook als het ergens anders stond', () => {
+  const bron = bouwZip([{ naam: 'a', data: 'x' }, { naam: 'mimetype', data: 'application/epub+zip', opslaan: true }]);
+  assert.equal(leesZip((schrijfZip(bron))).invoeren[0].naam, 'mimetype');
 });

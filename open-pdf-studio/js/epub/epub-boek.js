@@ -55,6 +55,7 @@ function leesMetadata(opf) {
     titel: lijst('title')[0] || '',
     auteur: lijst('creator').join(', '),
     taal: lijst('language')[0] || '',
+    identifier: lijst('identifier')[0] || '',
   };
 }
 

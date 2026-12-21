@@ -103,6 +103,7 @@
 }
 
 .epub-lijf {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -284,4 +285,155 @@
 .epub-tab-actief .sp-float,
 .epub-tab-actief .tp-ctx-menu {
   display: none !important;
+}
+
+/* ── Aantekeningen: popup, kleuren, notitiepaneel ── */
+
+.epub-popup {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 150px;
+  max-width: 280px;
+  padding: 4px;
+  background: var(--theme-surface, #f5f5f5);
+  border: 1px solid var(--theme-border, #d4d4d4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  color: var(--theme-text, #333333);
+}
+
+.epub-popup[hidden] {
+  display: none;
+}
+
+.epub-popup-rij {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.epub-popup-kleuren {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+}
+
+.epub-kleur {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--theme-border, #b0b0b0);
+  cursor: default;
+}
+
+.epub-kleur.epub-huidig {
+  outline: 2px solid #0078d7;
+  outline-offset: 0;
+  font-weight: normal;
+}
+
+.epub-kleur-yellow { background: #ffd43b; }
+.epub-kleur-green { background: #69db7c; }
+.epub-kleur-blue { background: #74c0fc; }
+.epub-kleur-pink { background: #ff8cc0; }
+
+.epub-popup-gevaar:hover:not(:disabled) {
+  background: #e81123;
+  border-color: #e81123;
+  color: #ffffff;
+}
+
+.epub-popup-notitie {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.epub-popup-tekst {
+  width: 100%;
+  min-width: 200px;
+  resize: vertical;
+  padding: 3px 4px;
+  border: 1px solid var(--theme-border, #d4d4d4);
+  background: var(--theme-bg, #ffffff);
+  color: inherit;
+  font-size: 12px;
+  border-radius: 0;
+}
+
+.epub-popup-ok {
+  background: var(--theme-accent, #0078d7);
+  color: #ffffff;
+}
+
+.epub-notitielijst {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.epub-notitielijst[hidden] {
+  display: none;
+}
+
+.epub-notitie-kop {
+  padding: 6px 8px 2px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.epub-notitie-item {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: 4px 8px 4px 22px;
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+
+.epub-notitie-item:hover {
+  background: var(--theme-hover, #e5e5e5);
+}
+
+.epub-notitie-kleur {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 7px;
+  width: 8px;
+  height: 8px;
+}
+
+.epub-notitie-citaat {
+  display: block;
+  font-style: italic;
+}
+
+.epub-notitie-tekst {
+  display: block;
+  margin-top: 2px;
+}
+
+.epub-notitie-status {
+  display: block;
+  margin-top: 2px;
+  color: #c42b1c;
+  font-size: 11px;
+}
+
+.epub-notitie-kwijt .epub-notitie-citaat {
+  opacity: 0.7;
+}
+
+.epub-druk-voortgang {
+  opacity: 0.8;
+}
+
+.presentation-mode .epub-popup {
+  z-index: 25;
 }

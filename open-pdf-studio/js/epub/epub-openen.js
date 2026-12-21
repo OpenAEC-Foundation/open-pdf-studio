@@ -48,7 +48,7 @@ export async function openEpubInTab(filePath, docIndex, bytes = null) {
     // Gesloten tijdens het lezen: niets meer te tonen.
     if (!state.documents.includes(doc)) return false;
     const { registreerBoek } = await import('./epub-weergave.js');
-    registreerBoek(doc, boek);
+    await registreerBoek(doc, boek, data);
     doc.epub = {
       titel: boek.metadata.titel || '',
       auteur: boek.metadata.auteur || '',
