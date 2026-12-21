@@ -219,6 +219,8 @@
     "headSize": "端头大小"
   },
   "textFormat": {
+    "subscript": "下标",
+    "superscript": "上标",
     "title": "字符",
     "textColor": "文字颜色",
     "font": "字体",

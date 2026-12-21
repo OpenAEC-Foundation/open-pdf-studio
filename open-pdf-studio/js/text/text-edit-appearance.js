@@ -1,3 +1,4 @@
+import { validScript } from './script-format.js';
 export function normalizePageRotation(rotation) {
   const normalized = ((Number(rotation) || 0) % 360 + 360) % 360;
   return normalized === 90 || normalized === 180 || normalized === 270 ? normalized : 0;
@@ -453,15 +454,17 @@ export function normalizeRuns(runs) {
     const color = run?.color || null;
     const underline = !!run?.underline;
     const strikethrough = !!run?.strikethrough;
+    const script = validScript(run?.script);
     const prev = out[out.length - 1];
     if (prev && prev.bold === bold && prev.italic === italic && (prev.color || null) === color
-      && !!prev.underline === underline && !!prev.strikethrough === strikethrough) {
+      && !!prev.underline === underline && !!prev.strikethrough === strikethrough && (prev.script || null) === script) {
       prev.text += text;
     } else {
       out.push({
         text, bold, italic, ...(color ? { color } : {}),
         ...(underline ? { underline: true } : {}),
         ...(strikethrough ? { strikethrough: true } : {}),
+        ...(script ? { script } : {}),
       });
     }
   }
@@ -482,7 +485,8 @@ export function opmaakGewijzigd(runs, beginRuns) {
     || !!r.italic !== !!b[k].italic
     || (r.color || null) !== (b[k].color || null)
     || !!r.underline !== !!b[k].underline
-    || !!r.strikethrough !== !!b[k].strikethrough);
+    || !!r.strikethrough !== !!b[k].strikethrough
+    || (r.script || null) !== (b[k].script || null));
 }
 
 // Wist de gebruiker alle tekst van een bestaande run (en niet van een nieuw

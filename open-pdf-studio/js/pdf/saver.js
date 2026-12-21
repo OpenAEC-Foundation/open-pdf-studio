@@ -1,3 +1,4 @@
+import { scriptScale, scriptRise } from '../text/script-format.js';
 import { syncCloudNote } from '../annotations/cloud-note.js';
 import { runBeforeSaveHooks } from '../plugins/save-hooks.js';
 import { boogRechteWolk, boogVrijeWolk, isWolkVeelhoek, isWolkTekstvak, heeftWolkrand, eigenBoog, buitenom } from '../annotations/wolk-boog.js';
@@ -1998,6 +1999,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                 if (ftIngebed) ftIngebedFonts.set(ftIngebed.naam, ftIngebed.font);
                 ftStreamContent += `/${beginFont} ${ftFontSize} Tf\n`;
                 let huidigFont = beginFont;
+                let huidigeGrootte = ftFontSize;
+                let huidigeRise = 0;
                 // Een typemachineregel staat met de breedte waarmee zijn vak is
                 // gemaakt (saver/typemachine.js): in de vervangende font is hij
                 // breder dan op het canvas en blijft hij zo toch binnen het vak.
@@ -2017,12 +2020,18 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                   const chunks = (ln.chunks && ln.chunks.length) ? ln.chunks : [{ text: ln.text, bold: !!ann.fontBold, italic: !!ann.fontItalic }];
                   let penX = textX;
                   for (const c of chunks) {
+                    const runScale = scriptScale(c.script);
+                    const runSize = ftFontSize * runScale;
+                    const rise = scriptRise(c.script, ftFontSize);
+                    if (rise !== huidigeRise) { ftStreamContent += `${rise} Ts\n`; huidigeRise = rise; }
+                    // Dezelfde fontnaam kan nu een andere grootte hebben.
+                    if (runSize !== huidigeGrootte) { huidigFont = null; huidigeGrootte = runSize; }
                     // Kleur en decoratie van dit stuk tekst (runs uit /RC, #619).
                     const kleur = c.color ? hexToRgb(c.color).join(' ') : basisKleur;
                     if (kleur !== huidigeKleur) { ftStreamContent += `${kleur} rg\n`; huidigeKleur = kleur; }
-                    const cw = layout.measure ? layout.measure(c.text, c.bold, c.italic) : 0;
-                    if (c.underline) decoraties.push({ x: penX, y: textY - layout.descent * 0.5, w: cw, kleur });
-                    if (c.strikethrough) decoraties.push({ x: penX, y: textY + layout.ascent * 0.3, w: cw, kleur });
+                    const cw = layout.measure ? layout.measure(c.text, c.bold, c.italic) * runScale : 0;
+                    if (c.underline) decoraties.push({ x: penX, y: textY + rise - layout.descent * runScale * 0.5, w: cw, kleur });
+                    if (c.strikethrough) decoraties.push({ x: penX, y: textY + rise + layout.ascent * runScale * 0.3, w: cw, kleur });
                     penX += cw;
                     // Het gekozen lettertype ingebed (#1020): tekens die het
                     // font heeft gaan met dat font, de rest langs de oude weg.
@@ -2031,18 +2040,18 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                       for (const deel of splitsOpDekking(c.text, (cp) => ingebed.glyphs.hasGlyphForCodePoint(cp))) {
                         if (deel.ingebed) {
                           ftIngebedFonts.set(ingebed.naam, ingebed.font);
-                          if (ingebed.naam !== huidigFont) { ftStreamContent += `/${ingebed.naam} ${ftFontSize} Tf\n`; huidigFont = ingebed.naam; }
+                          if (ingebed.naam !== huidigFont) { ftStreamContent += `/${ingebed.naam} ${runSize} Tf\n`; huidigFont = ingebed.naam; }
                           ftStreamContent += `${ingebed.font.encodeText(deel.tekst).toString()} Tj\n`;
                         } else if (cjkTekst && heeftNietWinAnsi(deel.tekst)) {
                           for (const run of await cjkKeten.runs(deel.tekst)) {
-                            if (run.naam !== huidigFont) { ftStreamContent += `/${run.naam} ${ftFontSize} Tf\n`; huidigFont = run.naam; }
+                            if (run.naam !== huidigFont) { ftStreamContent += `/${run.naam} ${runSize} Tf\n`; huidigFont = run.naam; }
                             ftStreamContent += `${run.font.encodeText(run.tekst).toString()} Tj\n`;
                             ftCjkFonts.add(run.naam);
                           }
                         } else {
                           const f = mapFontToPdfName(ann.fontFamily, c.bold, c.italic);
                           ftUsedFonts.add(f);
-                          if (f !== huidigFont) { ftStreamContent += `/${f} ${ftFontSize} Tf\n`; huidigFont = f; }
+                          if (f !== huidigFont) { ftStreamContent += `/${f} ${runSize} Tf\n`; huidigFont = f; }
                           ftStreamContent += `(${winAnsiLiteral(deel.tekst)}) Tj\n`;
                         }
                       }
@@ -2051,7 +2060,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                     if (cjkTekst && heeftNietWinAnsi(c.text)) {
                       // Per teken het eerste CJK-font dat het heeft (TC, dan SC).
                       for (const run of await cjkKeten.runs(c.text)) {
-                        if (run.naam !== huidigFont) { ftStreamContent += `/${run.naam} ${ftFontSize} Tf\n`; huidigFont = run.naam; }
+                        if (run.naam !== huidigFont) { ftStreamContent += `/${run.naam} ${runSize} Tf\n`; huidigFont = run.naam; }
                         ftStreamContent += `${run.font.encodeText(run.tekst).toString()} Tj\n`;
                         ftCjkFonts.add(run.naam);
                       }
@@ -2059,7 +2068,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                     }
                     const f = mapFontToPdfName(ann.fontFamily, c.bold, c.italic);
                     ftUsedFonts.add(f);
-                    if (f !== huidigFont) { ftStreamContent += `/${f} ${ftFontSize} Tf\n`; huidigFont = f; }
+                    if (f !== huidigFont) { ftStreamContent += `/${f} ${runSize} Tf\n`; huidigFont = f; }
                     // WinAnsi-codes als octale escapes: pdf-lib zou van '€'
                     // anders de lage byte (0xAC, '¬') in de stream zetten.
                     const escaped = winAnsiLiteral(c.text);

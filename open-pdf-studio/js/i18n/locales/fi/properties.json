@@ -219,6 +219,8 @@
     "headSize": "Pään koko"
   },
   "textFormat": {
+    "subscript": "Alaindeksi",
+    "superscript": "Yläindeksi",
     "title": "Merkki",
     "textColor": "Tekstin väri",
     "font": "Kirjasin",

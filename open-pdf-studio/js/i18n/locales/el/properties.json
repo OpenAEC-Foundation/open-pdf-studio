@@ -219,6 +219,8 @@
     "headSize": "Μέγεθος κεφαλής"
   },
   "textFormat": {
+    "subscript": "Δείκτης",
+    "superscript": "Εκθέτης",
     "title": "Χαρακτήρας",
     "textColor": "Χρώμα κειμένου",
     "font": "Γραμματοσειρά",

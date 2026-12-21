@@ -219,6 +219,8 @@
     "headSize": "גודל ראש"
   },
   "textFormat": {
+    "subscript": "כתב תחתי",
+    "superscript": "כתב עילי",
     "title": "תו",
     "textColor": "צבע טקסט",
     "font": "גופן",

@@ -226,6 +226,8 @@
     "headSize": "Taille de l'extrémité"
   },
   "textFormat": {
+    "subscript": "Indice",
+    "superscript": "Exposant",
     "title": "Caractère",
     "textColor": "Couleur du texte",
     "font": "Police",

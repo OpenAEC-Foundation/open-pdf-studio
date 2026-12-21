@@ -166,6 +166,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-wall-join-labels-browser.mjs
 
+      - name: Test subscript and superscript PDF roundtrip (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-text-script-browser.mjs
+
       - name: Test textbox colour and defaults (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-text-color-browser.mjs
