@@ -1109,3 +1109,4 @@ js/pdf/zijdematen-grootte-verschuiving.test.mjs
 
 js/core/callout-head-defaults.test.mjs
 js/plattegrond/wall-type-preferences.test.mjs
+scripts/pdfjs-isolated-pattern.test.mjs
