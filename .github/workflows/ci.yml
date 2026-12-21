@@ -401,6 +401,18 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-optional-cad-chords-browser.mjs
 
+      - name: Test in the browser - EPUB reader (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-epub-reader-browser.mjs
+
+      - name: Test in the browser - EPUB annotations, saving and printing (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-epub-annotaties-browser.mjs
+
+      - name: Test in the browser - PDF to EPUB and EPUB to PDF (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-epub-conversie-browser.mjs
+
       - name: Test in the browser - edge label size and position (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-edge-labels-browser.mjs

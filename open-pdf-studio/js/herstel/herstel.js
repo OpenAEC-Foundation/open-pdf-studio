@@ -131,6 +131,8 @@ async function basisGrootte(doc) {
 }
 
 async function maakOpname(doc, r, reden) {
+  // Een EPUB-boek heeft geen PDF-momentopname (zijn wijzigingen zijn alleen aantekeningen).
+  if (doc.epub) return false;
   const grootte = await basisGrootte(doc);
   if (grootte > MAX_BRON_BYTES) {
     if (!r.teGrootGemeld) {

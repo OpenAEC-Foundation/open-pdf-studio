@@ -108,6 +108,8 @@
     "importCadDesc": "Importă un desen DWG sau DXF ca pagină PDF la scară, cu straturi și o scară de măsurare"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Export",
     "exportImages": "Export ca imagini",
     "exportImagesDesc": "Salvati paginile ca fisiere imagine PNG sau JPEG",

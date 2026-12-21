@@ -108,6 +108,8 @@
     "importCadDesc": "DWG veya DXF çizimini ölçekli bir PDF sayfası olarak, katmanlar ve ölçek ile içe aktarın"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Dışa Aktar",
     "exportImages": "Görüntü Olarak Dışa Aktar",
     "exportImagesDesc": "Sayfaları PNG veya JPEG görüntü dosyaları olarak kaydedin",

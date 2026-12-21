@@ -227,6 +227,12 @@ export async function selectPrintArea() {
 }
 
 export function showPrintDialog(selectedArea = null) {
+  // Een EPUB-boek drukt af via de leesweergave (epub/epub-druk-dialoog.js),
+  // ook in de webversie: daar gaat het via het afdrukvenster van de browser.
+  if (getActiveDocument()?.epub) {
+    openDialog('epub-print', {});
+    return;
+  }
   // De webversie heeft geen spooler. De menu-ingang staat er uit, maar Ctrl+P
   // en het snelmenu komen hier ook langs: dan de ene melding in plaats van een
   // venster met een lege printerlijst (#456).

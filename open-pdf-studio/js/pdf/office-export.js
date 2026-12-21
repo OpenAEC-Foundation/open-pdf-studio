@@ -10,7 +10,7 @@ import { textItemsToBoxes, recoverLayout, recoverDrawingLayout } from './office-
 import { buildDocx, buildOdt, buildXlsx } from './office-files.js';
 import { bevestigExportVerlies } from '../ui/chrome/export-verlies-bevestigen.js';
 
-async function pageImage(page, rotation) {
+export async function pageImage(page, rotation) {
   const base = page.getViewport({ scale: 1, rotation });
   // Reference image, bounded even for large CAD sheets.
   const viewport = page.getViewport({ scale: Math.min(1.5, 2000 / Math.max(base.width, base.height)), rotation });
