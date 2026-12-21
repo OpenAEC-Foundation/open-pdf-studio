@@ -219,6 +219,8 @@
     "headSize": "মাথার আকার"
   },
   "textFormat": {
+    "subscript": "অধোলিপি",
+    "superscript": "অধিলিপি",
     "title": "অক্ষর",
     "textColor": "পাঠ্যের রঙ",
     "font": "ফন্ট",

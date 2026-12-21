@@ -119,7 +119,7 @@ export default function SchedulePanel() {
           <h2>{t('quantities.title')}</h2>
           <div style={{ display: 'flex', gap: '0', 'align-items': 'center', height: '100%' }}>
             <button class="schedule-header-btn" title={t('quantities.properties')} onClick={() => setPropertiesVisible(true)}>⚙ {t('quantities.properties')}</button>
-            <button class="schedule-header-btn" title={t('quantities.placeOnPdf')} onClick={placeOnPdf}>PDF</button>
+            <button class="schedule-header-btn" title={t('quantities.placeOnPdf')} onClick={placeOnPdf}>{t('quantities.placeOnPdf')}</button>
             <button class="schedule-header-btn" title={t('quantities.exportCsv')} onClick={exportCSV}>CSV</button>
             <button class="modal-close-btn" title={t('quantities.close')} onClick={() => setScheduleVisible(false)}>
               <svg width="10" height="10" viewBox="0 0 10 10"><line x1="0" y1="0" x2="10" y2="10" stroke="currentColor" stroke-width="1.2" /><line x1="10" y1="0" x2="0" y2="10" stroke="currentColor" stroke-width="1.2" /></svg>

@@ -219,6 +219,8 @@
     "headSize": "Размер на края"
   },
   "textFormat": {
+    "subscript": "Долен индекс",
+    "superscript": "Горен индекс",
     "title": "Символ",
     "textColor": "Цвят на текста",
     "font": "Шрифт",

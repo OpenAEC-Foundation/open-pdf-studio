@@ -108,6 +108,8 @@
     "importCadDesc": "Nhập bản vẽ DWG hoặc DXF thành trang PDF theo tỷ lệ, có lớp và tỷ lệ đo"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Xuất",
     "exportImages": "Xuất dưới dạng Hình ảnh",
     "exportImagesDesc": "Lưu các trang dưới dạng tệp hình ảnh PNG hoặc JPEG",

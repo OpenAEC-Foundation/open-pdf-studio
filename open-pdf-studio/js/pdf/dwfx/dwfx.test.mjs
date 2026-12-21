@@ -428,7 +428,7 @@ test('elke taal heeft de meldingen, met de plaatshouders van het Engels', () => 
 test('Openen, slepen en de automatiseringskoppeling sturen DWF/DWFx naar de omzetting', () => {
   const loader = bron('../loader.js');
   const open = loader.slice(loader.indexOf('export async function openPDFFile('));
-  assert.match(open, /openFileDialog\(\['pdf', 'dwg', 'dxf', 'dwfx', 'dwf'\]/);
+  assert.match(open, /openFileDialog\(\['pdf', 'epub', 'dwg', 'dxf', 'dwfx', 'dwf'\]/);
   assert.ok(open.indexOf('dwf.isDwfBestand(path)') < open.indexOf('openAlsCadTekening(path)'));
   const setup = bron('../../ui/setup.js');
   assert.match(setup, /ext === '\.dwf' \|\| ext === '\.dwfx'[\s\S]{0,200}openDwfBestand\(filePath\)/);

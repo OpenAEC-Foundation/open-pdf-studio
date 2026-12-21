@@ -108,6 +108,8 @@
     "importCadDesc": "Import a DWG or DXF drawing as a PDF page to scale, with layers and a measuring scale"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Export",
     "exportImages": "Export as Images",
     "exportImagesDesc": "Save pages as PNG or JPEG image files",

@@ -37,6 +37,7 @@ export function tekstvakRc(ann, { fontSize, fontFamily, color }) {
     const d = decoratie(r.underline, r.strikethrough);
     if (d) stijl.push(`text-decoration:${d}`);
     if (r.color) stijl.push(`color:${r.color}`);
+    if (r.script) stijl.push(`vertical-align:${r.script}`, 'font-size:70%');
     if (stijl.length) h = `<span style="${stijl.join(';')}">${h}</span>`;
     return h;
   }).join('') || '&#160;') + '</p>').join('');

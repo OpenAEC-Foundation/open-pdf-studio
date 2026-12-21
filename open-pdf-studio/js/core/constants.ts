@@ -144,6 +144,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // 'left' (the clicks are the left face, the body lies to the right) or
   // 'right'. The stored wall is always its centerline.
   wallLocationLine: 'center',
+  wallTypes: {},
 
   // Ribbon collapsed state: when true the ribbon body is hidden and only the
   // tab strip is shown (toggled by the chevron at the end of the tab strip).
@@ -397,6 +398,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Muiswiel automatisch (#1337): zoomen bij tekeningen, scrollen in tekst; zie ui/setup/wiel-beleid.js.
   wheelAutoZoom: false,
   reverseWheelZoom: false,
+  wheelZoomStep: 0, // 0: existing zoom levels; otherwise percent of current zoom
   // Dubbelklik met de middelste muisknop = huidige pagina passend (#767).
   middleDoubleClickFit: true,
   // Slepen met de rechtermuisknop (#1241): 'menu' = zoals altijd (alleen het
@@ -490,6 +492,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // shortcuts differ from the defaults, { 'view.fitPage': ['Ctrl+K'] }.
   // See core/keybindings/registry.js.
   keyboardShortcuts: {},
+  // Built-in two-letter CAD commands are opt-in (#1533).
+  enableCadChords: false,
 
   // Panels
   // Indeling van de werkruimte (#932, core/werkruimte.js): blijft over een

@@ -1,3 +1,5 @@
+import { getalStap } from '../core/getal-invoer.js';
+
 // One floating pair of buttons serves all locale-aware numeric fields.
 // Do not reparent framework-owned inputs or change their event/validation path.
 export function installeerGetalStappen(doc) {
@@ -33,6 +35,10 @@ export function installeerGetalStappen(doc) {
   function position() {
     frame = 0;
     if (!active?.isConnected || active.disabled || active.readOnly) { hide(); return; }
+    const label = active.getAttribute('aria-label') || active.labels?.[0]?.textContent?.trim() || active.title || '';
+    const increment = getalStap(active.value, active.getAttribute('step'));
+    buttons[0].setAttribute('aria-label', `${label} +${increment}`.trim());
+    buttons[1].setAttribute('aria-label', `${label} −${increment}`.trim());
     const r = active.getBoundingClientRect();
     const rtl = win.getComputedStyle(active).direction === 'rtl';
     const x = rtl ? r.left + 9 : r.right - 9, y = r.top + r.height / 2;
@@ -52,11 +58,6 @@ export function installeerGetalStappen(doc) {
       || el.closest('.watermark-spin, .number-stepper')) return;
     if (active !== el) {
       hide(); active = el; active.classList.add('numeric-field-stepping');
-      const label = el.getAttribute('aria-label') || el.labels?.[0]?.textContent?.trim() || el.title || '';
-      const step = el.getAttribute('step');
-      const increment = step && step !== 'any' ? step : '1';
-      buttons[0].setAttribute('aria-label', `${label} +${increment}`.trim());
-      buttons[1].setAttribute('aria-label', `${label} −${increment}`.trim());
     }
     schedule();
   }
@@ -74,6 +75,7 @@ export function installeerGetalStappen(doc) {
   doc.addEventListener('focusout', () => queueMicrotask(() => {
     if (active && doc.activeElement !== active && !controls.contains(doc.activeElement)) hide();
   }));
+  doc.addEventListener('input', e => { if (e.target === active) schedule(); });
   doc.addEventListener('scroll', schedule, true);
   doc.addEventListener('pointermove', schedule);
   win.addEventListener('resize', schedule);

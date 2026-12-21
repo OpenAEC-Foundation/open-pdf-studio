@@ -108,6 +108,8 @@
     "importCadDesc": "Ingiza mchoro wa DWG au DXF kama ukurasa wa PDF kwa kipimo, ukiwa na tabaka na kipimo cha upimaji"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Hamisha nje",
     "exportImages": "Hamisha kama Picha",
     "exportImagesDesc": "Hifadhi kurasa kama faili za picha za PNG au JPEG",

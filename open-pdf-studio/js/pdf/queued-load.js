@@ -35,7 +35,7 @@
  * @returns {boolean}
  */
 export function documentNeedsLoad(doc) {
-  return !!doc && !doc.pdfDoc && !doc._isLoading;
+  return !!doc && !doc.pdfDoc && !doc.epub && !doc._isLoading;
 }
 
 /**
@@ -77,7 +77,8 @@ export function queuedLoadTarget(documents, doc) {
 export function isOpenableDocumentPath(filePath) {
   if (typeof filePath !== 'string' || !filePath) return false;
   if (/^content:\/\//i.test(filePath)) return true;
-  return filePath.toLowerCase().endsWith('.pdf');
+  // Een EPUB opent in de leesweergave (epub/epub-openen.js), via loadPDF().
+  return /\.(pdf|epub)$/i.test(filePath);
 }
 
 /**

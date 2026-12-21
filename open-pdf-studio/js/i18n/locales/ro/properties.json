@@ -219,6 +219,8 @@
     "headSize": "Dimensiune cap"
   },
   "textFormat": {
+    "subscript": "Indice",
+    "superscript": "Exponent",
     "title": "Caracter",
     "textColor": "Culoare text",
     "font": "Font",

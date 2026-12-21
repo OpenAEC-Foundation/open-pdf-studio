@@ -219,6 +219,8 @@
     "headSize": "Veličina vrha"
   },
   "textFormat": {
+    "subscript": "Indeks",
+    "superscript": "Eksponent",
     "title": "Znak",
     "textColor": "Boja teksta",
     "font": "Font",

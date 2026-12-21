@@ -484,6 +484,11 @@
   cursor: pointer;
 }
 
+/* Native keuzelijsten volgen dezelfde tekstmaat als PrefSelect (#1539). */
+.pref-row select {
+  font-size: 11px;
+}
+
 .pref-select-display {
   flex: 1;
   min-width: 0;

@@ -108,6 +108,8 @@
     "importCadDesc": "Importa un disegno DWG o DXF come pagina PDF in scala, con livelli e una scala di misura"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Esporta",
     "exportImages": "Esporta come immagini",
     "exportImagesDesc": "Salva le pagine come file immagine PNG o JPEG",

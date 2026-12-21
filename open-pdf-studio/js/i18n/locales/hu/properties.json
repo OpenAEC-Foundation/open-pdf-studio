@@ -219,6 +219,8 @@
     "headSize": "Fejméret"
   },
   "textFormat": {
+    "subscript": "Alsó index",
+    "superscript": "Felső index",
     "title": "Karakter",
     "textColor": "Szövegszín",
     "font": "Betűtípus",
