@@ -463,6 +463,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-comment-popup-browser.mjs
 
+      - name: Test in the browser - page-anchored notes (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-page-anchored-notes-browser.mjs
+
       - name: Test compact save and print controls (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-save-print-ui-browser.mjs
