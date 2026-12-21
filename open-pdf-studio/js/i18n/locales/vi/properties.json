@@ -219,6 +219,8 @@
     "headSize": "Kích thước Đầu mút"
   },
   "textFormat": {
+    "subscript": "Chỉ số dưới",
+    "superscript": "Chỉ số trên",
     "title": "Ký tự",
     "textColor": "Màu chữ",
     "font": "Phông chữ",

@@ -6,13 +6,13 @@
 // 2. Oude types schrijven geen extra sleutel: hun bestanden blijven gelijk.
 // 3. Bestanden van oudere versies ([8 4], [2 2]) en van andere schrijvers
 //    (patroon met of zonder lijndikte) laden als het type dat erbij hoort;
-//    een onbekend patroon wordt gestreept of gestippeld, zoals voorheen.
+//    het oorspronkelijke patroon blijft behouden, ook zonder bekend type.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PDFName, PDFNumber, PDFDocument } from 'pdf-lib';
 import { leegBlad, opslaan, laad, woordenboeken } from './rondgang.testhulp.mjs';
-import { LIJNTYPEN } from '../annotations/line-types.js';
+import { LIJNTYPEN, streepPatroon } from '../annotations/line-types.js';
 
 const basis = {
   page: 1, rotation: 0, color: '#1144cc', strokeColor: '#1144cc', fillColor: null,
@@ -95,21 +95,21 @@ const FOREIGN = [
   [[4.02, 3, 15.98, 3], 1, 'dash-4-3-16-3', 'within the tolerance'],
   [[8, 6, 4, 6], 2, 'dash-4-3-2-3', 'scaled with the line width'],
   [[16, 8, 8, 8], 2, 'dash-8-4-4-4', 'scaled with the line width'],
-  [[6, 3, 1, 3], 1, 'dashed', 'unknown pattern (not kept)'],
-  [[1, 3], 1, 'dotted', 'unknown short pattern (not kept)'],
+  [[6, 3, 1, 3], 1, 'dashed', 'unknown pattern'],
+  [[1, 3], 1, 'dotted', 'unknown short pattern'],
 ];
 for (const [patroon, breedte, verwacht, uitleg] of FOREIGN) {
-  test(`foreign /D [${patroon.join(' ')}] at /W ${breedte} loads as ${verwacht} (${uitleg})`, async () => {
+  test(`foreign /D [${patroon.join(' ')}] at /W ${breedte} retains its exact lengths (${uitleg})`, async () => {
     const eerste = await opslaan(await leegBlad(), [{ ...VORMEN.box, lineWidth: breedte, borderStyle: 'dashed' }]);
     const vreemd = await herschrijf(eerste, patroon, breedte);
     const [m] = await laad(vreemd);
-    assert.equal(m.borderStyle, verwacht);
+    assert.deepEqual(streepPatroon(m.borderStyle), patroon, 'literal imported lengths');
   });
 }
 
 test('the private key sets the new [2 2] apart from the older dotted [2 2], and is ignored when /D no longer fits', async () => {
   const eerste = await opslaan(await leegBlad(), [{ ...VORMEN.box, borderStyle: 'dash-2-2' }]);
   assert.equal((await laad(eerste))[0].borderStyle, 'dash-2-2');
-  assert.equal((await laad(await herschrijf(eerste, [2, 2], undefined, true)))[0].borderStyle, 'dotted', 'without the key: dotted');
-  assert.equal((await laad(await herschrijf(eerste, [8, 4], undefined, false)))[0].borderStyle, 'dashed', 'key but other /D: by pattern');
+  assert.deepEqual(streepPatroon((await laad(await herschrijf(eerste, [2, 2], undefined, true)))[0].borderStyle), [2, 2]);
+  assert.deepEqual(streepPatroon((await laad(await herschrijf(eerste, [8, 4], undefined, false)))[0].borderStyle), [8, 4]);
 });

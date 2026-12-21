@@ -202,6 +202,8 @@
     "closedArrowReversed": "Gesloten pijl (omgekeerd)"
   },
   "textFormat": {
+    "subscript": "Subscript",
+    "superscript": "Superscript",
     "title": "Teken",
     "textColor": "Tekstkleur",
     "font": "Lettertype",

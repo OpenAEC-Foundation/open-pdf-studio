@@ -16,7 +16,7 @@
 //   die een invoerhandler halverwege terugschrijft ("0" -> 1 terwijl "0,1"
 //   bedoeld is) volgt pas bij Enter, Escape of het verlaten van het veld;
 //   daarna volgt ook de notatie van de taal.
-// - pijl omhoog/omlaag stapt met step, binnen min en max.
+// - pijl omhoog/omlaag stapt met step of de invoerprecisie, binnen min en max.
 // - letters worden niet aangenomen, net als in een getalveld.
 // - een LENGTEVELD (data-getal="lengte") neemt daarnaast een voet-inchmaat
 //   aan (12'-6 3/8", 6", 1.5'; #1145): `value` geeft die tekst dan zoals ze
@@ -25,7 +25,7 @@
 // - op een veld in een gebied met data-getal-sleep (het eigenschappenpaneel)
 //   kan gesleept worden om de waarde te veranderen (#1168, getal-slepen.js).
 
-import { normaliseerGetalTekst, leesGetal, toonGetal } from '../core/getal-invoer.js';
+import { normaliseerGetalTekst, leesGetal, toonGetal, getalStap } from '../core/getal-invoer.js';
 import { installeerGetalStappen } from './getal-stappen.js';
 import { installeerGetalSlepen } from './getal-slepen.js';
 import { leesVoetInch, VOET_INCH_TEKENS } from '../core/voet-inch.js';
@@ -172,11 +172,12 @@ function aantalDecimalen(n) {
  * @returns {number}
  */
 export function stapWaarde(tekst, richting, { min, max, step } = {}) {
-  let stap = leesGetal(step ?? '');
-  if (!(stap > 0)) stap = 1; // ook step="any"
+  const stap = getalStap(tekst, step);
   const lo = leesGetal(min ?? '');
   const hi = leesGetal(max ?? '');
-  const basis = Number.isFinite(lo) ? lo : 0;
+  // Alleen een expliciete stap definieert een raster vanaf min. De afgeleide
+  // precisie stapt vanaf nul, ook als min fijner is (0.6 met min=0.01 → 0.7).
+  const basis = leesGetal(step) > 0 && Number.isFinite(lo) ? lo : 0;
   const huidig = leesGetal(tekst);
   let nieuw;
   if (!Number.isFinite(huidig)) {
@@ -188,7 +189,8 @@ export function stapWaarde(tekst, richting, { min, max, step } = {}) {
   }
   if (Number.isFinite(lo) && nieuw < lo) nieuw = lo;
   if (Number.isFinite(hi) && nieuw > hi) nieuw = hi;
-  const dec = Math.max(aantalDecimalen(stap), aantalDecimalen(basis));
+  const dec = Math.max(aantalDecimalen(stap), aantalDecimalen(basis),
+    Number.isFinite(lo) ? aantalDecimalen(lo) : 0, Number.isFinite(hi) ? aantalDecimalen(hi) : 0);
   return Number(nieuw.toFixed(Math.min(dec, 12)));
 }
 

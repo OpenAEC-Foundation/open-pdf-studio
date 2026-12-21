@@ -108,6 +108,8 @@
     "importCadDesc": "ייבוא שרטוט DWG או DXF כעמוד PDF בקנה מידה, עם שכבות וקנה מידה למדידה"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "ייצוא",
     "exportImages": "ייצוא כתמונות",
     "exportImagesDesc": "שמירת עמודים כקבצי תמונה PNG או JPEG",

@@ -112,6 +112,7 @@ const OPDRACHTEN = [
   { pad: '../bcf/bcf-ui.js', soort: 'bcf', functie: 'export async function exportBcfToFile', daarna: 'buildBcfZip(' },
   { pad: './flattened-copy.js', soort: 'flattened', functie: 'export async function maakGevlakteKopie', daarna: 'await saveFileDialog(' },
   { pad: './office-export.js', soort: 'format', functie: 'export async function exportOffice', daarna: 'await saveFileDialog(' },
+  { pad: '../epub/pdf-naar-epub.js', soort: 'epub', functie: 'export async function exportEpub', daarna: 'await saveFileDialog(' },
   { pad: './pdfx-export.js', soort: 'pdfx', functie: 'export async function exportAsPdfX', daarna: 'await saveFileDialog(' },
   { pad: '../solid/components/dialogs/PdfADialog.jsx', soort: 'pdfa', functie: 'const slaOp = async', daarna: 'slaOpAlsPdfA(' },
   { pad: './exporter.js', soort: 'raster', functie: 'export async function exportAsRasterPdf', daarna: 'await saveFileDialog(' },

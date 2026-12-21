@@ -108,6 +108,8 @@
     "importCadDesc": "Importovat výkres DWG nebo DXF jako stránku PDF v měřítku, s hladinami a měřítkem"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Exportovat",
     "exportImages": "Exportovat jako obrázky",
     "exportImagesDesc": "Uložit stránky jako obrazové soubory PNG nebo JPEG",

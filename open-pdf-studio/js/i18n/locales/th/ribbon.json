@@ -880,7 +880,11 @@
     "countNewStarted": "การนับใหม่: {{name}}",
     "countDefaultDoors": "ประตู",
     "countDefaultWindows": "หน้าต่าง",
-    "countDefaultSockets": "เต้ารับ"
+    "countDefaultSockets": "เต้ารับ",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "พิสูจน์อักษร",

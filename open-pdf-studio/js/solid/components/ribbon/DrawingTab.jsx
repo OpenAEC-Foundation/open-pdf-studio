@@ -234,6 +234,8 @@ export function DrawingGroups() {
             disabled={ro()} active={state.currentTool === 'wallDoor'} onClick={() => startWallOpeningTool('door')} />
           <RibbonButton size="small" id="dr-wall-window" title={t('drawing.wallWindow')} icon={wallWindowIcon}
             disabled={ro()} active={state.currentTool === 'wallWindow'} onClick={() => startWallOpeningTool('window')} />
+          <RibbonButton size="small" id="dr-room" title={t('drawing.room')} icon={measureAreaIcon}
+            disabled={ro()} active={state.currentTool === 'room'} onClick={() => setTool('room')} />
           <RibbonButton size="small" id="dr-arrow" title={t('comment.arrow')} icon={arrowIcon}
             disabled={ro()} active={state.currentTool === 'arrow'} onClick={() => setTool('arrow')} />
           <RibbonButton size="small" id="dr-spline-arrow" title={t('comment.splineArrowTitle')} icon={splineArrowIcon}
@@ -246,7 +248,7 @@ export function DrawingGroups() {
             disabled={ro()} active={state.currentTool === 'box'} onClick={() => setTool('box')} />
           <RibbonButton size="small" id="dr-arc" title={t('drawing.arc')} icon={arcIcon}
             disabled={ro()} active={state.currentTool === 'arc'} onClick={() => setTool('arc')} />
-          <RibbonButton size="small" id="dr-hatch" title={t('comment.filledArea')} icon={hatchIcon}
+          <RibbonButton size="small" id="dr-hatch" title={t('comment.filledAreaTitle')} label={t('comment.filledArea')} icon={hatchIcon}
             disabled={ro()} active={state.currentTool === 'filledArea'} onClick={() => setTool('filledArea')} />
           <RibbonButton size="small" id="dr-text" title={t('comment.textBox')} icon={textboxIcon}
             disabled={ro()} active={state.currentTool === 'textbox'} onClick={() => setTool('textbox')} />

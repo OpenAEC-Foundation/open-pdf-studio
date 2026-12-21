@@ -1,0 +1,439 @@
+/* ========================================
+   EPUB-leesweergave (js/epub/epub-weergave.js)
+   Compact, vierkante hoeken, geen animaties.
+   ======================================== */
+
+.epub-view {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  flex-direction: column;
+  position: relative;
+  background: var(--theme-bg, #ffffff);
+  color: var(--theme-text, #333333);
+  font-family: var(--ui-font);
+  font-size: 12px;
+}
+
+.epub-view.epub-aan {
+  display: flex;
+}
+
+.epub-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  padding: 3px 6px;
+  background: var(--theme-surface, #f5f5f5);
+  border-bottom: 1px solid var(--theme-border, #d4d4d4);
+  user-select: none;
+  min-width: 0;
+}
+
+.epub-knop {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: default;
+  flex-shrink: 0;
+}
+
+.epub-knop:hover:not(:disabled) {
+  background: var(--theme-hover, #e5e5e5);
+  border-color: var(--theme-border, #d4d4d4);
+}
+
+.epub-knop:disabled {
+  opacity: 0.4;
+}
+
+.epub-knop[aria-pressed="true"] {
+  background: var(--theme-hover, #e5e5e5);
+  border-color: var(--theme-border, #d4d4d4);
+}
+
+.epub-keuze {
+  height: 24px;
+  max-width: 90px;
+  padding: 0 2px;
+  border: 1px solid var(--theme-border, #d4d4d4);
+  background: var(--theme-bg, #ffffff);
+  color: inherit;
+  font-size: 12px;
+  border-radius: 0;
+  cursor: default;
+  flex-shrink: 0;
+}
+
+.epub-titel {
+  font-weight: 600;
+  margin-inline-start: 8px;
+  flex: 0 1 auto;
+  max-width: 60%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.epub-hoofdstuk {
+  flex: 0 100 auto;
+  margin-inline-start: 8px;
+  opacity: 0.75;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.epub-ruimte {
+  flex: 1;
+}
+
+.epub-voortgang {
+  min-width: 36px;
+  text-align: end;
+  margin-inline-end: 6px;
+  flex-shrink: 0;
+}
+
+.epub-lijf {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.epub-zijpaneel {
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  min-width: 160px;
+  flex-shrink: 0;
+  background: var(--theme-surface, #f5f5f5);
+  border-inline-end: 1px solid var(--theme-border, #d4d4d4);
+  min-height: 0;
+}
+
+.epub-zijpaneel[hidden] {
+  display: none;
+}
+
+.epub-paneelkop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 2px 8px;
+  border-bottom: 1px solid var(--theme-border, #d4d4d4);
+  background: linear-gradient(#ffffff, #f5f5f5);
+  color: #333333;
+}
+
+.epub-paneeltitel {
+  font-weight: 600;
+}
+
+.epub-paneel-sluit:hover:not(:disabled) {
+  background: #e81123;
+  border-color: #e81123;
+  color: #ffffff;
+}
+
+.epub-inhoudlijst,
+.epub-zoeklijst {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.epub-inhoudlijst {
+  flex: 1;
+}
+
+.epub-inhoudlijst[hidden],
+.epub-zoekblok[hidden] {
+  display: none;
+}
+
+.epub-leeg {
+  padding: 8px;
+  opacity: 0.7;
+}
+
+.epub-inhoudsitem,
+.epub-treffer-item {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+
+.epub-inhoudsitem:hover:not(:disabled),
+.epub-treffer-item:hover {
+  background: var(--theme-hover, #e5e5e5);
+}
+
+.epub-inhoudsitem:disabled {
+  opacity: 0.55;
+}
+
+.epub-huidig {
+  background: var(--theme-hover, #e5e5e5);
+  font-weight: 600;
+}
+
+.epub-zoekblok {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.epub-zoekinvoer {
+  margin: 6px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--theme-border, #d4d4d4);
+  background: var(--theme-bg, #ffffff);
+  color: inherit;
+  font-size: 12px;
+  border-radius: 0;
+}
+
+.epub-zoekstatus {
+  padding: 0 8px 4px;
+  opacity: 0.75;
+}
+
+.epub-zoeklijst {
+  flex: 1;
+}
+
+.epub-treffer-kop {
+  display: block;
+  opacity: 0.7;
+  font-size: 11px;
+}
+
+.epub-treffer-regel {
+  display: block;
+}
+
+.epub-frame {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: #ffffff;
+}
+
+.epub-view[data-thema="sepia"] .epub-frame { background: #f4ecd8; }
+.epub-view[data-thema="donker"] .epub-frame { background: #1e1e1e; }
+
+.epub-hotspot {
+  display: none;
+}
+
+/* Schermvullend lezen: alleen de tekst. De balk komt tevoorschijn als de muis
+   de bovenrand raakt (de rest van de interface verbergt presentatie.js). */
+.presentation-mode .epub-bar {
+  display: none;
+}
+
+.presentation-mode .epub-bar.epub-bar-zichtbaar {
+  display: flex;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+}
+
+.presentation-mode .epub-hotspot {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  z-index: 19;
+}
+
+.presentation-mode .epub-view {
+  background: #000000;
+}
+
+/* Een boek heeft geen pagina's om te bewerken: de PDF-panelen gaan weg zolang
+   een EPUB-tabblad voorop staat. Alleen verborgen, niets verplaatst of
+   bewaard: bij een ander tabblad staat alles weer precies zoals het was. */
+.epub-tab-actief .content > :not(.main-view),
+.epub-tab-actief .main-view > .palette-dock-row,
+.epub-tab-actief .tp-float,
+.epub-tab-actief .sp-float,
+.epub-tab-actief .tp-ctx-menu {
+  display: none !important;
+}
+
+/* ── Aantekeningen: popup, kleuren, notitiepaneel ── */
+
+.epub-popup {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 150px;
+  max-width: 280px;
+  padding: 4px;
+  background: var(--theme-surface, #f5f5f5);
+  border: 1px solid var(--theme-border, #d4d4d4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  color: var(--theme-text, #333333);
+}
+
+.epub-popup[hidden] {
+  display: none;
+}
+
+.epub-popup-rij {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.epub-popup-kleuren {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+}
+
+.epub-kleur {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--theme-border, #b0b0b0);
+  cursor: default;
+}
+
+.epub-kleur.epub-huidig {
+  outline: 2px solid #0078d7;
+  outline-offset: 0;
+  font-weight: normal;
+}
+
+.epub-kleur-yellow { background: #ffd43b; }
+.epub-kleur-green { background: #69db7c; }
+.epub-kleur-blue { background: #74c0fc; }
+.epub-kleur-pink { background: #ff8cc0; }
+
+.epub-popup-gevaar:hover:not(:disabled) {
+  background: #e81123;
+  border-color: #e81123;
+  color: #ffffff;
+}
+
+.epub-popup-notitie {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.epub-popup-tekst {
+  width: 100%;
+  min-width: 200px;
+  resize: vertical;
+  padding: 3px 4px;
+  border: 1px solid var(--theme-border, #d4d4d4);
+  background: var(--theme-bg, #ffffff);
+  color: inherit;
+  font-size: 12px;
+  border-radius: 0;
+}
+
+.epub-popup-ok {
+  background: var(--theme-accent, #0078d7);
+  color: #ffffff;
+}
+
+.epub-notitielijst {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.epub-notitielijst[hidden] {
+  display: none;
+}
+
+.epub-notitie-kop {
+  padding: 6px 8px 2px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.epub-notitie-item {
+  display: block;
+  width: 100%;
+  text-align: start;
+  padding: 4px 8px 4px 22px;
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: default;
+}
+
+.epub-notitie-item:hover {
+  background: var(--theme-hover, #e5e5e5);
+}
+
+.epub-notitie-kleur {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 7px;
+  width: 8px;
+  height: 8px;
+}
+
+.epub-notitie-citaat {
+  display: block;
+  font-style: italic;
+}
+
+.epub-notitie-tekst {
+  display: block;
+  margin-top: 2px;
+}
+
+.epub-notitie-status {
+  display: block;
+  margin-top: 2px;
+  color: #c42b1c;
+  font-size: 11px;
+}
+
+.epub-notitie-kwijt .epub-notitie-citaat {
+  opacity: 0.7;
+}
+
+.epub-druk-voortgang {
+  opacity: 0.8;
+}
+
+.presentation-mode .epub-popup {
+  z-index: 25;
+}

@@ -219,6 +219,8 @@
     "headSize": "Tamanho da ponta"
   },
   "textFormat": {
+    "subscript": "Subscrito",
+    "superscript": "Sobrescrito",
     "title": "Caractere",
     "textColor": "Cor do texto",
     "font": "Fonte",

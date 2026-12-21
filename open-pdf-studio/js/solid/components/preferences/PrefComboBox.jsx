@@ -81,6 +81,8 @@ export default function PrefComboBox(props) {
         inputmode="decimal"
         data-getal
         class="pref-combo-input"
+        min={min}
+        max={max}
         data-min={min}
         data-max={max}
         data-step={props.dragStep}

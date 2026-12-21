@@ -106,7 +106,8 @@
   </screenshots>
 
   <releases>
-    <release version="2026.51.58" date="2026-12-19"/>
+    <release version="2026.52.5" date="2026-12-21"/>
+    <release version="2026.52.1" date="2026-12-21"/>
     <release version="2026.51.7" date="2026-12-18"/>
     <release version="2026.51.6" date="2026-12-15"/>
     <release version="2026.51.4" date="2026-12-15"/>

@@ -4,6 +4,7 @@ on:
     paths:
       - 'open-pdf-studio/scripts/*soft-mask*'
       - 'open-pdf-studio/scripts/pdfjs-*'
+      - 'open-pdf-studio/scripts/*isolated-pattern*'
       - 'open-pdf-studio/js/pdf/exporter.js'
       - 'open-pdf-studio/vite*.config.js'
       - 'open-pdf-studio/package*.json'
@@ -29,10 +30,13 @@ jobs:
         working-directory: open-pdf-studio
       - name: PDF.js display regressions
         working-directory: open-pdf-studio
-        run: node --test scripts/pdfjs-soft-mask-bounds.test.mjs scripts/pdfjs-knockout-bounds.test.mjs scripts/pdfjs-even-odd-fill.test.mjs
+        run: node --test scripts/pdfjs-soft-mask-bounds.test.mjs scripts/pdfjs-knockout-bounds.test.mjs scripts/pdfjs-even-odd-fill.test.mjs scripts/pdfjs-isolated-pattern.test.mjs
       - name: Built app and web-unit pixels and PNG exports against independent references
         working-directory: open-pdf-studio
         run: node scripts/test-soft-mask-browser.mjs
       - name: Skipped fill rules and cropped PNG export against MuPDF
         working-directory: open-pdf-studio
         run: node scripts/test-pdfjs-even-odd-browser.mjs
+      - name: Isolated pattern cells and cropped PNG export against MuPDF
+        working-directory: open-pdf-studio
+        run: node scripts/test-pdfjs-isolated-pattern-browser.mjs

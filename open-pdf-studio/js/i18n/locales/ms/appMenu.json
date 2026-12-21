@@ -108,6 +108,8 @@
     "importCadDesc": "Import lukisan DWG atau DXF sebagai halaman PDF mengikut skala, dengan lapisan dan skala ukuran"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Eksport",
     "exportImages": "Eksport sebagai Imej",
     "exportImagesDesc": "Simpan halaman sebagai fail imej PNG atau JPEG",

@@ -178,6 +178,12 @@
   "longDash": "Trazo largo",
   "longDashDot": "Trazo largo-punto",
   "longDashDotDot": "Trazo largo-punto-punto",
+  "dash2x2": "Discontinuo fino (2-2)",
+  "dash3x3": "Discontinuo corto (3-3)",
+  "dash4x4": "Discontinuo medio (4-4)",
+  "dash4x3x2x3": "Trazo fino-punto (4-3-2-3)",
+  "dash4x3x16x3": "Trazo corto-largo (4-3-16-3)",
+  "dash8x4x4x4": "Trazo largo-corto (8-4-4-4)",
   "portrait": "Vertical",
   "landscape": "Horizontal",
   "custom": "Personalizado",
@@ -416,5 +422,12 @@
     "errorGeneric": "No se pudo iniciar sesión. Vuelva a intentarlo.",
     "statusSignedIn": "Sesión iniciada: {{name}}",
     "statusSignedOut": "Sin sesión iniciada"
+  },
+  "favorites": {
+    "title": "Favoritos",
+    "addCurrent": "Agregar el color actual a favoritos",
+    "duplicate": "Este color ya está en favoritos.",
+    "full": "La lista de favoritos está llena.",
+    "deleteHint": "clic derecho para eliminar"
   }
 }

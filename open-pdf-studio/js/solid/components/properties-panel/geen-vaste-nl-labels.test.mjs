@@ -6,6 +6,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { WALL_MATERIALS, ISOLATIE_MATERIALEN } from '../../../plattegrond/wall-type-preferences.js';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const MAP = new URL('./', import.meta.url);
@@ -84,12 +85,6 @@ test('all languages have the keys of the building-element sections', () => {
 // The material tables keep their ids (stored in documents); each id that is
 // not a proper name has a translated display name in English and Dutch.
 test('wall materials keep their ids and have a display name per language', () => {
-  // Read from the source: the module itself needs the app state.
-  const bron = lees(new URL('../../../annotations/rendering/walls.js', import.meta.url));
-  const tabel = (naam) => [...bron.split(`export const ${naam} = [`)[1].split('];')[0]
-    .matchAll(/id: '([^']+)', label: '([^']+)'/g)].map((m) => ({ id: m[1], label: m[2] }));
-  const WALL_MATERIALS = tabel('WALL_MATERIALS');
-  const ISOLATIE_MATERIALEN = tabel('ISOLATIE_MATERIALEN');
   assert.deepEqual(WALL_MATERIALS.map((m) => m.id), [
     'nen47-metselwerk-baksteen', 'nen47-metselwerk-kunststeen', 'nen47-beton-prefab',
     'nen47-beton-gewapend', 'isolatie', 'none',

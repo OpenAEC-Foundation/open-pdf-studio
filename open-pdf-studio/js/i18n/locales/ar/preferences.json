@@ -10,7 +10,8 @@
     "fileAssociation": "اقتران الملفات",
     "virtualPrinter": "الطابعة الافتراضية",
     "pageDisplay": "عرض الصفحة",
-    "keyboardShortcuts": "اختصارات لوحة المفاتيح"
+    "keyboardShortcuts": "اختصارات لوحة المفاتيح",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "إعادة التعيين إلى الافتراضي",
   "resetConfirm": "هل تريد إعادة تعيين جميع التفضيلات إلى القيم الافتراضية؟",
@@ -226,6 +227,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "خطوة التكبير بعجلة الفأرة",
+    "wheelZoomStepDefault": "الافتراضي",
     "reverseWheelZoom": "عكس اتجاه التكبير بعجلة الماوس",
     "middleDoubleClickFit": "النقر المزدوج بزر الماوس الأوسط لملاءمة الصفحة",
     "rightButtonDrag": "Dragging with the right mouse button",
@@ -408,6 +411,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "تمكين أوامر CAD المدمجة المكونة من حرفين (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "اختصارات لوحة المفاتيح",
     "search": "البحث حسب الأمر أو المفتاح",
     "command": "الأمر",
@@ -460,5 +464,15 @@
       "splitPaneLarger": "تكبير الجزء النشط",
       "splitPaneSmaller": "تصغير الجزء النشط"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

@@ -880,7 +880,11 @@
     "countNewStarted": "نئی گنتی: {{name}}",
     "countDefaultDoors": "دروازے",
     "countDefaultWindows": "کھڑکیاں",
-    "countDefaultSockets": "ساکٹ"
+    "countDefaultSockets": "ساکٹ",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "پروف ریڈنگ",

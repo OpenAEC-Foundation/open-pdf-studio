@@ -833,7 +833,11 @@
     "countNewStarted": "ການນັບໃໝ່: {{name}}",
     "countDefaultDoors": "ປະຕູ",
     "countDefaultWindows": "ປ່ອງຢ້ຽມ",
-    "countDefaultSockets": "ປລັກໄຟ"
+    "countDefaultSockets": "ປລັກໄຟ",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "theme": {
     "system": "ຕາມລະບົບ (ກວດຫາອັດຕະໂນມັດ)",

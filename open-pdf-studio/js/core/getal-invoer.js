@@ -101,6 +101,17 @@ export function leesGetal(invoer) {
   return tekst === '' ? NaN : Number(tekst);
 }
 
+/** Expliciete positieve stap, anders de getypte precisie (maximaal 12 decimalen). */
+export function getalStap(tekst, step) {
+  const expliciet = leesGetal(step);
+  if (expliciet > 0) return expliciet;
+  const canoniek = normaliseerGetalTekst(tekst);
+  if (!canoniek) return 1;
+  const [mantisse, exponent = '0'] = canoniek.toLowerCase().split('e');
+  const decimalen = Math.max(0, (mantisse.split('.')[1] || '').length - Number(exponent));
+  return Number(`1e-${Math.min(decimalen, 12)}`);
+}
+
 /**
  * Als leesGetal, maar null in plaats van NaN.
  * @param {unknown} invoer

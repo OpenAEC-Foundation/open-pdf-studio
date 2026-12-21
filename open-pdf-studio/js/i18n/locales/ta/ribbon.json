@@ -880,7 +880,11 @@
     "countNewStarted": "புதிய எண்ணிக்கை: {{name}}",
     "countDefaultDoors": "கதவுகள்",
     "countDefaultWindows": "ஜன்னல்கள்",
-    "countDefaultSockets": "சாக்கெட்டுகள்"
+    "countDefaultSockets": "சாக்கெட்டுகள்",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "மெய்ப்புத் திருத்தம்",

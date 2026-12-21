@@ -219,6 +219,8 @@
     "headSize": "முனை அளவு"
   },
   "textFormat": {
+    "subscript": "கீழொட்டு",
+    "superscript": "மேலொட்டு",
     "title": "எழுத்து",
     "textColor": "உரை நிறம்",
     "font": "எழுத்துரு",

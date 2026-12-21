@@ -880,7 +880,11 @@
     "countNewStarted": "Neue Zählung: {{name}}",
     "countDefaultDoors": "Türen",
     "countDefaultWindows": "Fenster",
-    "countDefaultSockets": "Steckdosen"
+    "countDefaultSockets": "Steckdosen",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "Korrektur",
