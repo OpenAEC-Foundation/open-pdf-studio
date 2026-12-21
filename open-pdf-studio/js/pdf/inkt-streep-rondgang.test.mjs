@@ -7,7 +7,7 @@
 // Daarnaast schreef /BS /D een ander patroon ([8 4] en [2 2]) dan het scherm
 // en de appearances ([3 4] en [2 4]); een lezer die zijn appearance zelf uit
 // /BS opbouwt, tekende de streep dus anders. /BS /D volgt nu het scherm, en
-// de lader herkent zowel het nieuwe als het oude patroon.
+// de lader bewaart ook de exacte lengtes van oude patronen.
 //
 // Opslaan en heropenen met de echte saver en lader (rondgang.testhulp.mjs);
 // het beeld met MuPDF.
@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as mupdf from 'mupdf';
 import { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
+import { applyBorderStyle } from '../annotations/rendering/decorations.js';
 import { leegBlad, opslaan, laad, woordenboeken } from './rondgang.testhulp.mjs';
 
 const basis = {
@@ -96,15 +97,28 @@ test('doorgetrokken muisstreek: geen patroon en geen onderbrekingen', async () =
   assert.equal(m.borderStyle, 'solid');
 });
 
-test('oude bestanden: /BS /D [8 4] blijft gestreept, [2 2] gestippeld', async () => {
+test('oude bestanden: exacte /BS /D [8 4] en [2 2] blijven op scherm en na opslaan', async () => {
   for (const [stijl, oud] of [['dashed', [8, 4]], ['dotted', [2, 2]]]) {
     const bytes = await opslaan(await leegBlad(), [{ ...basis, id: stijl, type: 'draw', path: pad(), borderStyle: stijl }]);
     const doc = await PDFDocument.load(bytes);
     const annot = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
     const bs = doc.context.lookup(annot.get(PDFName.of('BS')));
     bs.set(PDFName.of('D'), doc.context.obj(oud));
-    const [m] = await laad(await doc.save());
-    assert.equal(m.borderStyle, stijl, `${oud} -> ${stijl}`);
+    // Laat de appearance uit de oude /BS opbouwen; de eerder gemaakte
+    // appearance bevat nog het nieuwe patroon [3 4] of [2 4].
+    annot.delete(PDFName.of('AP'));
+    let bewaard = await doc.save();
+    for (let ronde = 0; ronde < 2; ronde++) {
+      const [m] = await laad(bewaard);
+      let scherm;
+      applyBorderStyle({ setLineDash(d) { scherm = d; } }, m.borderStyle);
+      assert.deepEqual(scherm, oud, 'exacte lengtes op het scherm');
+      bewaard = await opslaan(bewaard, [m]);
+      const { inhoud, bsStijl, streep } = await inkt(bewaard);
+      assert.equal(bsStijl, '/D');
+      assert.deepEqual(streep, oud, 'exacte lengtes in /BS /D');
+      assert.ok(inhoud.includes(`[${oud.join(' ')}] 0 d`), 'exacte lengtes in /AP');
+    }
   }
 });
 

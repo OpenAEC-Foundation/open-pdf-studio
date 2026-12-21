@@ -76,3 +76,13 @@ test('niets gesleept is geen fout', async () => {
   assert.deepEqual(await openGesleepteBestanden(null, h), []);
   assert.deepEqual(await openGesleepteBestanden([], h), []);
 });
+
+test('een gesleepte EPUB gaat naar de leesweergave, onder zijn naam en met zijn bytes', async () => {
+  assert.equal(soortVanBestand('boek.EPUB'), 'epub');
+  const geopend = [];
+  const uitkomst = await openGesleepteBestanden([
+    { name: 'boek.epub', arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer },
+  ], { openEpub: async (naam, bytes) => { geopend.push([naam, [...bytes]]); } });
+  assert.deepEqual(geopend, [['boek.epub', [1, 2, 3]]]);
+  assert.deepEqual(uitkomst, [{ naam: 'boek.epub', soort: 'epub', gelukt: true }]);
+});

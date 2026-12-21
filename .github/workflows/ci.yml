@@ -166,6 +166,14 @@ jobs:
           node scripts/test-lazy-save-browser.mjs
           node scripts/test-lazy-save-browser.mjs --vite-query
 
+      - name: Test wall join checkbox layout (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-wall-join-labels-browser.mjs
+
+      - name: Test subscript and superscript PDF roundtrip (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-text-script-browser.mjs
+
       - name: Test textbox colour and defaults (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-text-color-browser.mjs
@@ -273,6 +281,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-tab-view-mode-browser.mjs
 
+      - name: Test in the browser - preferences dropdown typography (Linux)
+        if: runner.os == 'Linux'
+        run: node scripts/test-preferences-select-font-browser.mjs
+
       - name: Test last view on reopen (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-last-view-browser.mjs
@@ -292,6 +304,10 @@ jobs:
       - name: Test status bar zoom buttons and the mouse wheel setting (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round31-browser.mjs
+
+      - name: Test the room click tool and wall-following undo (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-room-tool-browser.mjs
 
       - name: Test the page scale in the status bar (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -357,9 +373,17 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-app-frame-scroll-browser.mjs
 
+      - name: Test in the browser - numeric default steps (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-numeric-default-step-browser.mjs
+
       - name: Test in the browser - measurement label visibility (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-measurement-label-visibility-browser.mjs
+
+      - name: Test area perimeter defaults and label layout (Linux)
+        if: runner.os == 'Linux'
+        run: node scripts/test-area-perimeter-defaults-browser.mjs
 
       - name: Test in the browser - Tool Set collections (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -376,6 +400,22 @@ jobs:
       - name: Test in the browser - area precision (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-area-precision-browser.mjs
+
+      - name: Test in the browser - optional CAD commands (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-optional-cad-chords-browser.mjs
+
+      - name: Test in the browser - EPUB reader (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-epub-reader-browser.mjs
+
+      - name: Test in the browser - EPUB annotations, saving and printing (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-epub-annotaties-browser.mjs
+
+      - name: Test in the browser - PDF to EPUB and EPUB to PDF (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-epub-conversie-browser.mjs
 
       - name: Test in the browser - edge label size and position (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -396,6 +436,10 @@ jobs:
       - name: Test in the browser - lijntypen (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-lijntypen-browser.mjs
+
+      - name: Test imported PDF dash arrays (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-imported-dashes-browser.mjs
 
       - name: Test in the browser - meten omtrek kop (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -421,6 +465,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-stijl-werkkist-browser.mjs
 
+      - name: Test wall type preferences (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-wall-type-preferences-browser.mjs
+
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bidi-currency-browser.mjs
@@ -434,6 +482,10 @@ jobs:
       - name: Test deleted comment popup lifecycle (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-comment-popup-browser.mjs
+
+      - name: Test in the browser - page-anchored notes (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-page-anchored-notes-browser.mjs
 
       - name: Test compact save and print controls (Linux)
         if: matrix.platform == 'ubuntu-22.04'

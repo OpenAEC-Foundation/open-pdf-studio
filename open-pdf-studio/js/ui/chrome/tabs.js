@@ -266,6 +266,13 @@ function toonTab(index) {
 
     // Refresh active left panel tab content
     refreshActiveTab();
+  } else if (newDoc && newDoc.epub) {
+    // Een EPUB heeft geen pagina's: de leesweergave (epub/epub-weergave.js)
+    // neemt het beeld over. Geen miniaturen, geen paginacanvas.
+    if (placeholder) placeholder.style.display = 'none';
+    if (pdfContainer) pdfContainer.classList.remove('visible');
+    clearPdfView();
+    clearThumbnails();
   } else {
     // No PDF loaded for this document yet — show placeholder
     if (placeholder) placeholder.style.display = '';
@@ -273,6 +280,7 @@ function toonTab(index) {
     clearPdfView();
     clearThumbnails();
   }
+  zetEpubWeergaveVoor(newDoc);
 
   // Update UI elements
   updateAllStatus();
@@ -294,6 +302,25 @@ function toonTab(index) {
   }
 
   return eersteRender;
+}
+
+/**
+ * Toon de leesweergave als dit een EPUB-tabblad is, anders verberg haar. De
+ * leesweergave (epub/) wordt pas geladen als er een EPUB open is geweest.
+ * @param {object|null} doc
+ */
+export function zetEpubWeergaveVoor(doc) {
+  const toon = !!doc?.epub;
+  if (!toon && !document.getElementById('epub-view')) return;
+  if (toon) {
+    // Ook voor een boek dat pas klaar is nadat het tabblad al voorop stond.
+    const placeholder = document.getElementById('placeholder');
+    if (placeholder) placeholder.style.display = 'none';
+    document.getElementById('pdf-container')?.classList.remove('visible');
+  }
+  import('../../epub/epub-weergave.js')
+    .then((m) => m.zetEpubDocument(toon ? doc : null))
+    .catch((e) => console.warn('[epub] weergave niet gezet:', e));
 }
 
 /**
@@ -371,6 +398,14 @@ export async function closeTab(index, force = false, dialogAction = null) {
   // on, and nothing meaningful to resume. Which file, which zoom/scroll and
   // when not to write: see reader-mode-view.js / reader-mode-tracking.js.
   persistReaderPosition(doc);
+  // EPUB: leesstand bewaren en de blob-adressen van het hoofdstuk vrijgeven.
+  if (doc.epub) {
+    try {
+      (await import('../../epub/epub-weergave.js')).sluitEpubDocument(doc);
+    } catch (e) {
+      console.warn('[epub] sluiten mislukt:', e);
+    }
+  }
   // Last view (#1245): every file with a path, unless switched off in the
   // preferences. Taken here for the same reason: the view is still intact.
   try {
@@ -472,6 +507,7 @@ export async function closeTab(index, force = false, dialogAction = null) {
     import('../../pdf/pdf-viewport.js').then(m => m.vergeetGetoondDocument()).catch(() => {});
     clearThumbnails();
     refreshAllTabs();
+    zetEpubWeergaveVoor(null);
     updateWindowTitle();
     import('../../search/find-bar.js').then(m => m.closeFindBar());
     import('../../pdf/handtekeningen/verificatie.js').then(m => m.toonBalkVoorActiefDocument());

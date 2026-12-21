@@ -219,6 +219,8 @@
     "headSize": "ขนาดหัว"
   },
   "textFormat": {
+    "subscript": "ตัวห้อย",
+    "superscript": "ตัวยก",
     "title": "ตัวอักษร",
     "textColor": "สีข้อความ",
     "font": "แบบอักษร",

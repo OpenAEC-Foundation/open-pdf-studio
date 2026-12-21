@@ -12,7 +12,7 @@
 // waarschuwing over formuliervelden.
 
 export const EXPORT_SOORTEN = Object.freeze([
-  'xfdf', 'bcf', 'flattened', 'docx', 'odt', 'xlsx', 'pdfx', 'pdfa', 'raster', 'cad',
+  'xfdf', 'bcf', 'flattened', 'docx', 'odt', 'xlsx', 'epub', 'pdfx', 'pdfa', 'raster', 'cad',
 ]);
 
 /**
@@ -146,6 +146,17 @@ export function exportVerliezen(soort, inhoud = {}, opties = {}) {
       if (i.formuliervelden) met(uit, 'formFieldValues');
       break;
     }
+    case 'epub': {
+      // Tekstmarkeringen (markeren, onderstrepen) gaan als aantekening van het
+      // boek mee als hun tekst terug te vinden is; al het andere niet.
+      if (paginas > 0) met(uit, 'layout');
+      if (paginas > 0 && i.tekst === false) met(uit, 'noText');
+      const anders = anns.filter((a) => a.type !== 'textHighlight' && a.type !== 'textUnderline');
+      if (anders.length) met(uit, 'epubAnnotations', anders.length);
+      if (paginas > 0) met(uit, opties.afbeeldingen ? 'epubImagesOnly' : 'drawingsNotExported');
+      if (i.formuliervelden) met(uit, 'formFieldValues');
+      break;
+    }
     case 'pdfx': {
       if (i.gewijzigd) met(uit, 'unsavedChanges');
       if (opties.conformance !== 'X-4') {
@@ -207,7 +218,7 @@ export const VERLIES_CODES = Object.freeze([
   'unsavedChanges', 'pdfxTransparency', 'pdfxLayers', 'scriptsRemoved', 'hiddenRemoved',
   'attachmentsRemoved', 'layersMerged', 'pdfaTransparency', 'pdfaFlattened', 'attachmentsOnlyPdfa',
   'textAsImage', 'vectorsAsPixels', 'markupsBurnedIn', 'formFieldsAsImage', 'bookmarks', 'attachments',
-  'layers', 'cadAnnotationsOff', 'cadNotes', 'cadHidden',
+  'layers', 'cadAnnotationsOff', 'cadNotes', 'cadHidden', 'epubAnnotations', 'epubImagesOnly',
 ]);
 
 /**

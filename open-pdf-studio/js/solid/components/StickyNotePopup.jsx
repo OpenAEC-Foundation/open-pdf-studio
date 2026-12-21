@@ -9,6 +9,7 @@ import { redrawAnnotations, redrawContinuous } from '../../annotations/rendering
 import { cloneAnnotation } from '../../annotations/factory.js';
 import { recordModify } from '../../core/undo-manager.js';
 import { paginaNaarClient, clientNaarPagina } from '../../pdf/weergave-ruimte.js';
+import { volgViewport } from '../../pdf/pdf-viewport.js';
 import { WEERGAVE_GEDRAAID } from '../../pdf/weergave-draaien.js';
 
 // Icon name to label mapping
@@ -43,7 +44,7 @@ function popupCanvas(a) {
   const doc = getActiveDocument();
   if (doc?.viewMode === 'continuous' && a?.page != null) {
     const c = document.querySelector(`.page-wrapper[data-page="${a.page}"] .canvas-container-cont`);
-    if (c) return c;
+    return c;
   }
   return annotationCanvas || document.getElementById('annotation-canvas');
 }
@@ -53,6 +54,9 @@ function StickyNotePopup(props) {
   let textareaRef;
   let popupRef;
   const [dragging, setDragging] = createSignal(false);
+  const [resizing, setResizing] = createSignal(false);
+  const [pageVisible, setPageVisible] = createSignal(false);
+  const [viewRect, setViewRect] = createSignal(null);
   const [dragOffset, setDragOffset] = createSignal({ x: 0, y: 0 });
   const [localPos, setLocalPos] = createSignal({ x: 0, y: 0 });
   const initW = props.entry.annotation?.popupWidth || 230;
@@ -94,13 +98,52 @@ function StickyNotePopup(props) {
     window.removeEventListener(WEERGAVE_GEDRAAID, naWeergaveGedraaid);
   });
 
-  // Calculate initial position
+  // Scrollen verandert DOM-rechthoeken zonder een store-write; de enkele
+  // viewport verplaatst zijn pagina zelfs zonder DOM-scroll. Volg beide op
+  // aanvraag, hooguit één herberekening per frame, zolang deze editor bestaat.
+  onMount(() => {
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        setWeergaveTik(n => n + 1);
+      });
+    };
+    const stopViewport = volgViewport(schedule);
+    window.addEventListener('scroll', schedule, { capture: true, passive: true });
+    window.addEventListener('resize', schedule);
+    const container = document.getElementById('pdf-container');
+    const resize = new ResizeObserver(schedule);
+    const pages = new MutationObserver(schedule);
+    if (container) {
+      resize.observe(container);
+      pages.observe(container, { childList: true, subtree: true });
+    }
+    schedule();
+    onCleanup(() => {
+      stopViewport(); resize.disconnect(); pages.disconnect();
+      window.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('resize', schedule);
+      if (frame) cancelAnimationFrame(frame);
+    });
+  });
+
+  // Calculate the page-anchored position
   createEffect(() => {
     weergaveTik();
     const a = ann();
-    if (!a) return;
+    const doc = getActiveDocument();
+    const container = document.getElementById('pdf-container');
+    const bounds = container?.getBoundingClientRect();
+    setViewRect(bounds);
     const canvas = popupCanvas(a);
-    if (!canvas) return;
+    const onPage = a && doc && canvas && bounds?.width > 0 && bounds?.height > 0
+      && (doc.viewMode === 'continuous' || (a.page ?? doc.currentPage) === doc.currentPage);
+    const rect = canvas?.getBoundingClientRect();
+    setPageVisible(!!onPage && (doc.viewMode !== 'continuous'
+      || (rect.bottom > bounds.top && rect.top < bounds.bottom
+        && rect.right > bounds.left && rect.left < bounds.right)));
+    if (!onPage || dragging() || resizing()) return;
     const canvasRect = canvas.getBoundingClientRect();
     const scale = state.documents?.[state.activeDocumentIndex]?.scale || 1.5;
 
@@ -126,6 +169,15 @@ function StickyNotePopup(props) {
       y: canvasRect.top + py * scale
     });
   });
+
+  // Een fixed editor mag bij het wegscrollen niet over de werkbalk of een
+  // zijpaneel blijven liggen. De schermpositie blijft ongewijzigd; alleen
+  // het deel binnen de documentweergave is zichtbaar en aanklikbaar.
+  const clip = () => {
+    const r = viewRect(), p = localPos(), s = size();
+    if (!r) return 'inset(100%)';
+    return `inset(${Math.max(0, r.top - p.y)}px ${Math.max(0, p.x + s.w - r.right)}px ${Math.max(0, p.y + s.h - r.bottom)}px ${Math.max(0, r.left - p.x)}px)`;
+  };
 
   // Sync active state to annotation for canvas leader rendering
   createEffect(() => {
@@ -212,6 +264,7 @@ function StickyNotePopup(props) {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
+    setResizing(true);
     const startX = e.clientX;
     const startY = e.clientY;
     const startSize = size();
@@ -251,9 +304,15 @@ function StickyNotePopup(props) {
       if (a && resized) {
         a.popupWidth = s.w;
         a.popupHeight = s.h;
+        // Boven/links vergroten verschuift ook het paginapunt. Bewaar dat,
+        // anders springt de editor bij de volgende scroll terug.
+        const p = localPos();
+        const point = clientNaarPagina(a.page ?? getActiveDocument()?.currentPage ?? 1, p.x, p.y);
+        if (point) updatePopupPosition(a.id, point.x, point.y);
         a.modifiedAt = new Date().toISOString();
         recordModify(a.id, before, a);
       }
+      setResizing(false);
     };
 
     document.addEventListener('mousemove', handleMouseMove);
@@ -309,6 +368,8 @@ function StickyNotePopup(props) {
       ref={popupRef}
       class="sticky-popup"
       style={{
+        visibility: pageVisible() ? 'visible' : 'hidden',
+        'clip-path': clip(),
         left: `${localPos().x}px`,
         top: `${localPos().y}px`,
         width: `${size().w}px`,

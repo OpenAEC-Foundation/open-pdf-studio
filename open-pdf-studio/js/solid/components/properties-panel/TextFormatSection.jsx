@@ -1,3 +1,4 @@
+import { active as annotationTextEditing, applyEditorFormat } from '../../stores/textEditOverlayStore.js';
 import { Show, For, createMemo, createResource } from 'solid-js';
 import { leesGetal } from '../../../core/getal-invoer.js';
 import { annotProps, sectionVis, updateAnnotProp, cycleSelectNext, panelMode, pdfTekstBronFont } from '../../stores/propertiesStore.js';
@@ -111,6 +112,14 @@ export default function TextFormatSection() {
               onClick={() => updateAnnotProp('fontStrikethrough', annotProps.fontStrikethrough === 'mixed' ? true : !annotProps.fontStrikethrough)}>
               <s>S</s>
             </button>
+            <Show when={annotationTextEditing()}>
+              <button type="button" class="text-style-btn" id="prop-text-subscript"
+                title={t('textFormat.subscript')} aria-label={t('textFormat.subscript')} disabled={isLocked()}
+                onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()} onClick={() => applyEditorFormat('subscript')}>x<sub>2</sub></button>
+              <button type="button" class="text-style-btn" id="prop-text-superscript"
+                title={t('textFormat.superscript')} aria-label={t('textFormat.superscript')} disabled={isLocked()}
+                onPointerDown={e => e.preventDefault()} onMouseDown={e => e.preventDefault()} onClick={() => applyEditorFormat('superscript')}>x<sup>2</sup></button>
+            </Show>
           </div>
         </div>
 

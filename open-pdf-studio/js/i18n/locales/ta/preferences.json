@@ -10,7 +10,8 @@
     "fileAssociation": "கோப்பு தொடர்பு",
     "virtualPrinter": "மெய்நிகர் அச்சுப்பொறி",
     "pageDisplay": "பக்க காட்சி",
-    "keyboardShortcuts": "விசைப்பலகை குறுக்குவழிகள்"
+    "keyboardShortcuts": "விசைப்பலகை குறுக்குவழிகள்",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "இயல்புநிலைக்கு மீட்டமை",
   "resetConfirm": "அனைத்து விருப்பத்தேர்வுகளையும் இயல்பு மதிப்புகளுக்கு மீட்டமைக்கவா?",
@@ -226,6 +227,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "சுட்டிச் சக்கரப் பெரிதாக்கல் படி",
+    "wheelZoomStepDefault": "இயல்புநிலை",
     "reverseWheelZoom": "சுட்டி உருளையின் பெரிதாக்கும் திசையை மாற்று",
     "middleDoubleClickFit": "பக்கத்தைப் பொருத்த சுட்டியின் நடு பொத்தானை இருமுறை சொடுக்கவும்",
     "rightButtonDrag": "Dragging with the right mouse button",
@@ -408,6 +411,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "உள்ளமைந்த இரு எழுத்து CAD கட்டளைகளை இயக்கு (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "விசைப்பலகை குறுக்குவழிகள்",
     "search": "கட்டளை அல்லது விசை மூலம் தேடு",
     "command": "கட்டளை",
@@ -460,5 +464,15 @@
       "splitPaneLarger": "செயலில் உள்ள பலகத்தைப் பெரிதாக்கு",
       "splitPaneSmaller": "செயலில் உள்ள பலகத்தைச் சிறிதாக்கு"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

@@ -890,7 +890,11 @@
     "snapVertex": "Vértice",
     "snapStartPoint": "Punto inicial",
     "snapCenter": "Centro",
-    "moveBasePoint": "Mover: haga clic en el punto base y luego en el destino (ambos puntos usan referencia a objetos)"
+    "moveBasePoint": "Mover: haga clic en el punto base y luego en el destino (ambos puntos usan referencia a objetos)",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "Revisión",

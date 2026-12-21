@@ -880,7 +880,11 @@
     "countNewStarted": "Uusi laskenta: {{name}}",
     "countDefaultDoors": "Ovet",
     "countDefaultWindows": "Ikkunat",
-    "countDefaultSockets": "Pistorasiat"
+    "countDefaultSockets": "Pistorasiat",
+    "room": "Room",
+    "roomHint": "Click inside walls to measure the net room area.",
+    "roomNoScale": "Set the measurement scale with Calibrate first.",
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
   },
   "proofread": {
     "group": "Oikoluku",

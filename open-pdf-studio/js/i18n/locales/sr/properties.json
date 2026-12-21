@@ -219,6 +219,8 @@
     "headSize": "Величина главе"
   },
   "textFormat": {
+    "subscript": "Индекс",
+    "superscript": "Експонент",
     "title": "Карактер",
     "textColor": "Боја текста",
     "font": "Фонт",

@@ -273,6 +273,8 @@
     "headSize": "Head Size"
   },
   "textFormat": {
+    "subscript": "Subscript",
+    "superscript": "Superscript",
     "title": "Character",
     "textColor": "Text Color",
     "font": "Font",
@@ -864,7 +866,7 @@
       "spline": "Spline",
       "arc": "Arc",
       "draw": "Freehand",
-      "filledArea": "Filled area",
+      "filledArea": "Fill Region",
       "textbox": "Text box",
       "callout": "Callout",
       "comment": "Sticky note",

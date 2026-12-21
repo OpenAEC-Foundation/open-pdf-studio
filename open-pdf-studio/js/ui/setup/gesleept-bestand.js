@@ -17,6 +17,8 @@ const AFBEELDINGEN = ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.svg'];
 const TEKENINGEN = ['.dwg', '.dxf'];
 // DWF/DWFx worden in JavaScript omgezet en werken dus ook hier (#1367).
 const DWF = ['.dwf', '.dwfx'];
+// EPUB-boeken openen in de leesweergave (epub/); ook in de webversie.
+const EPUB = ['.epub'];
 
 /** '.pdf' uit 'map/Bestand.PDF'; lege string zonder punt. */
 export function bestandsExtensie(naam) {
@@ -26,7 +28,7 @@ export function bestandsExtensie(naam) {
 
 /**
  * Wat is dit voor bestand, en kan de webversie er iets mee?
- * @returns {'pdf'|'afbeelding'|'tekening'|'dwf'|'onbekend'}
+ * @returns {'pdf'|'afbeelding'|'tekening'|'dwf'|'epub'|'onbekend'}
  */
 export function soortVanBestand(naam) {
   const ext = bestandsExtensie(naam);
@@ -34,6 +36,7 @@ export function soortVanBestand(naam) {
   if (AFBEELDINGEN.includes(ext)) return 'afbeelding';
   if (TEKENINGEN.includes(ext)) return 'tekening';
   if (DWF.includes(ext)) return 'dwf';
+  if (EPUB.includes(ext)) return 'epub';
   return 'onbekend';
 }
 
@@ -45,6 +48,7 @@ export function soortVanBestand(naam) {
  * @param {(naam: string, bytes: Uint8Array) => Promise<void>} haken.openPdf
  * @param {(bestand: File) => Promise<void>} haken.openAfbeelding
  * @param {(naam: string, bytes: Uint8Array) => Promise<void>} [haken.openDwf] voor DWF/DWFx
+ * @param {(naam: string, bytes: Uint8Array) => Promise<void>} [haken.openEpub] voor EPUB-boeken
  * @param {(functie: string) => void} [haken.geenWebvariant] voor tekeningen
  * @returns {Promise<Array<{naam: string, soort: string, gelukt: boolean}>>}
  */
@@ -64,6 +68,10 @@ export async function openGesleepteBestanden(bestanden, haken) {
       } else if (soort === 'dwf' && haken.openDwf) {
         const bytes = new Uint8Array(await bestand.arrayBuffer());
         await haken.openDwf(naam, bytes);
+        uitkomst.push({ naam, soort, gelukt: true });
+      } else if (soort === 'epub' && haken.openEpub) {
+        const bytes = new Uint8Array(await bestand.arrayBuffer());
+        await haken.openEpub(naam, bytes);
         uitkomst.push({ naam, soort, gelukt: true });
       } else if (soort === 'tekening') {
         // CAD-invoer draait op de Rust-kant en bestaat hier niet. Eén melding

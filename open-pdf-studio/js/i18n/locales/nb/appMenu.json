@@ -108,6 +108,8 @@
     "importCadDesc": "Importer en DWG- eller DXF-tegning som en PDF-side i målestokk, med lag og målestokk"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Eksporter",
     "exportImages": "Eksporter som bilder",
     "exportImagesDesc": "Lagre sider som PNG- eller JPEG-bildefiler",

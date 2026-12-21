@@ -29,6 +29,10 @@ async function actiefDocument() {
 
 export function isPresentatie() { return actief; }
 
+// Een EPUB-tabblad heeft zijn eigen leesbediening (epub/epub-weergave.js):
+// de paginatoetsen en de paginabalk van de presentatie horen daar niet bij.
+const epubActief = () => !!document.getElementById('epub-view')?.classList.contains('epub-aan');
+
 /** Eén pagina, passend op het scherm. Ook na een ander tabblad of formaat. */
 async function maakPassend() {
   if (!actief) return;
@@ -71,7 +75,7 @@ async function dialoogOpen() {
 }
 
 function opToets(e) {
-  if (!actief) return;
+  if (!actief || epubActief()) return;
   const actie = presentatieActie(e, { typend: isTypend(document.activeElement) });
   if (!actie) return;
   // Synchroon beslissen wie de toets krijgt; een open dialoog houdt hem.
@@ -101,7 +105,7 @@ function knop(tekst, titel, klik) {
 }
 
 async function bouwBalk() {
-  if (balk || !heeftPagina()) return;
+  if (balk || !heeftPagina() || epubActief()) return;
   const t = await vertaal();
   balk = document.createElement('div');
   balk.className = 'presentation-bar';

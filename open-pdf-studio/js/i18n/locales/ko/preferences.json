@@ -10,7 +10,8 @@
     "fileAssociation": "파일 연결",
     "virtualPrinter": "가상 프린터",
     "pageDisplay": "페이지 표시",
-    "keyboardShortcuts": "바로 가기 키"
+    "keyboardShortcuts": "바로 가기 키",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "기본값으로 초기화",
   "resetConfirm": "모든 환경 설정을 기본값으로 초기화하시겠습니까?",
@@ -226,6 +227,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "마우스 휠 확대/축소 간격",
+    "wheelZoomStepDefault": "기본값",
     "reverseWheelZoom": "마우스 휠 확대/축소 방향 반전",
     "middleDoubleClickFit": "마우스 가운데 버튼을 두 번 클릭하여 페이지 맞춤",
     "rightButtonDrag": "Dragging with the right mouse button",
@@ -408,6 +411,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "내장 두 글자 CAD 명령 활성화 (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "바로 가기 키",
     "search": "명령 또는 키로 검색",
     "command": "명령",
@@ -460,5 +464,15 @@
       "splitPaneLarger": "활성 창 크게 하기",
       "splitPaneSmaller": "활성 창 작게 하기"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

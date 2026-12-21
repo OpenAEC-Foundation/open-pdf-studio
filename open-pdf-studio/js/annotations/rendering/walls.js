@@ -27,55 +27,12 @@ import { wandOpeningen, openingIntervallen } from '../wand-openingen.js';
 
 const UNIT_TO_MM = { mm: 1, cm: 10, m: 1000, in: 25.4, ft: 304.8 };
 
-// ── Wall material registry — SINGLE SOURCE for renderer + properties UI ───
-// kind 'hatch' = TWO-layer fill: solid background colour (`bg`) + a line
-// pattern from the hatch catalog in `fg` colour (NEN convention: metselwerk
-// = red diagonal on light red, beton = black diagonal on grey, …).
-// kind 'iso' = insulation: solid background + 60° zigzag spanning the full
-// wall thickness (triangles scale with dikte).
-// `dens` = pattern density (filledArea convention, 100 = standard; lower =
-// denser).
-// Colours/patterns for the stone materials come from the INB template
-// (style-types NEN47 rows): metselwerk = BLACK paired 45° lines on brick red
-// #CD7C61 at scale 213; kunststeen/kalkzandsteen = black single 45° on
-// #C0C0C0 at 106. Beton = fine black diagonal on grey 128.
-export const WALL_MATERIALS = [
-  { id: 'nen47-metselwerk-baksteen', label: 'Metselwerk', kind: 'hatch', bg: '#CD7C61', fg: '#000000', pattern: 'wand-metselwerk', dens: 100 },
-  { id: 'nen47-metselwerk-kunststeen', label: 'Kalkzandsteen', kind: 'hatch', bg: '#C0C0C0', fg: '#000000', pattern: 'nen47-metselwerk-kunststeen', dens: 500 },
-  { id: 'nen47-beton-prefab', label: 'Prefab beton', kind: 'hatch', bg: '#808080', fg: '#000000', pattern: 'diagonal-left', dens: 180 },
-  { id: 'nen47-beton-gewapend', label: 'Beton (gewapend)', kind: 'hatch', bg: '#9c9c9c', fg: '#000000', pattern: 'diagonal-right', dens: 180 },
-  { id: 'isolatie', label: 'Isolatie', kind: 'iso' },
-  { id: 'none', label: 'Geen arcering', kind: 'none' },
-];
+import { state } from '../../core/state.js';
+import { resolveWallType } from '../../plattegrond/wall-type-preferences.js';
+export { WALL_MATERIALS, ISOLATIE_MATERIALEN } from '../../plattegrond/wall-type-preferences.js';
 
-// Insulation sub-materials (param `isolatieType` on the wall): background
-// colour per the reference sheet + a darker tone for the 60° zigzag.
-export const ISOLATIE_MATERIALEN = [
-  { id: 'steenwol', label: 'Steenwol', bg: '#b3a04a', fg: '#6f6328' },
-  { id: 'glaswol', label: 'Glaswol', bg: '#fbe98a', fg: '#b3a14e' },
-  { id: 'pir', label: 'PIR', bg: '#f2eec9', fg: '#b0a978' },
-  { id: 'eps', label: 'EPS', bg: '#dbdbe3', fg: '#94949f' },
-  { id: 'kooltherm', label: 'Kooltherm', bg: '#d98d7d', fg: '#96544a' },
-  { id: 'pur', label: 'PUR', bg: '#ccd4b4', fg: '#8b9470' },
-];
-
-const _MAT_BY_ID = new Map(WALL_MATERIALS.map(m => [m.id, m]));
-const _ISO_BY_ID = new Map(ISOLATIE_MATERIALEN.map(m => [m.id, m]));
-
-/** Resolve a wall's material — accepts the current ids AND the legacy
- *  'iso-<materiaal>' hatchPattern values (older walls keep rendering). */
 export function resolveWallMaterial(ann) {
-  const id = ann?.hatchPattern;
-  if (!id || id === 'none') return null;
-  if (id.startsWith('iso-')) {
-    return { ..._MAT_BY_ID.get('isolatie'), iso: _ISO_BY_ID.get(id.slice(4)) || ISOLATIE_MATERIALEN[0] };
-  }
-  const mat = _MAT_BY_ID.get(id);
-  if (!mat) return { id, kind: 'hatch', pattern: id }; // raw catalog pattern id
-  if (mat.kind === 'iso') {
-    return { ...mat, iso: _ISO_BY_ID.get(ann?.isolatieType) || ISOLATIE_MATERIALEN[0] };
-  }
-  return mat;
+  return resolveWallType(ann, state.preferences);
 }
 
 /** Page points per real millimetre for a wall (scale at its start point). */

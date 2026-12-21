@@ -7,7 +7,7 @@ import MarkupStatusesEditor from './MarkupStatusesEditor.jsx';
 import FavorieteKleurenEditor from './FavorieteKleurenEditor.jsx';
 import UnitSystemRow from './UnitSystemRow.jsx';
 import { roundingChoices } from '../../../annotations/measurement-rounding.js';
-import { LIJNTYPEN } from '../../../annotations/line-types.js';
+import { LIJNTYPEN, importedDashPattern } from '../../../annotations/line-types.js';
 import { PAPIER_EENHEDEN } from '../../../annotations/papiermaat-eenheid.js';
 import { BREUK_PRECISIES } from '../../../core/voet-inch.js';
 import { OPPERVLAKTE_KEUZES } from '../../../annotations/oppervlakte-eenheid.js';
@@ -37,7 +37,10 @@ export default function AnnotationsTab(props) {
   const p = props.prefs;
   const [subTab, setSubTab] = createSignal('general');
 
-  const borderStyleOpts = LIJNTYPEN.map((lt) => ({ value: lt.id, label: tCommon(lt.i18n) }));
+  const borderStyleOpts = (value) => [
+    ...(importedDashPattern(value) ? [{ value, label: tCommon('custom') }] : []),
+    ...LIJNTYPEN.map((lt) => ({ value: lt.id, label: tCommon(lt.i18n) })),
+  ];
 
   const lineEndingOpts = (ns) => [
     { value: 'none', label: tCommon('none') },
@@ -301,7 +304,7 @@ export default function AnnotationsTab(props) {
               </div>
               <div class="pref-row">
                 <label>{t('annotations.borderStyle')}</label>
-                <PrefSelect value={p.textboxBorderStyle[0]} setValue={p.textboxBorderStyle[1]} options={borderStyleOpts} />
+                <PrefSelect value={p.textboxBorderStyle[0]} setValue={p.textboxBorderStyle[1]} options={borderStyleOpts(p.textboxBorderStyle[0]())} />
               </div>
               <div class="pref-row">
                 <label>{t('annotations.opacity')}</label>
@@ -335,7 +338,7 @@ export default function AnnotationsTab(props) {
               </div>
               <div class="pref-row">
                 <label>{t('annotations.borderStyle')}</label>
-                <PrefSelect value={p.calloutBorderStyle[0]} setValue={p.calloutBorderStyle[1]} options={borderStyleOpts} />
+                <PrefSelect value={p.calloutBorderStyle[0]} setValue={p.calloutBorderStyle[1]} options={borderStyleOpts(p.calloutBorderStyle[0]())} />
               </div>
               <div class="pref-row">
                 <label>{t('annotations.opacity')}</label>
@@ -397,7 +400,7 @@ export default function AnnotationsTab(props) {
               </div>
               <div class="pref-row">
                 <label>{t('drawing.borderStyle')}</label>
-                <PrefSelect value={p.lineBorderStyle[0]} setValue={p.lineBorderStyle[1]} options={borderStyleOpts} />
+                <PrefSelect value={p.lineBorderStyle[0]} setValue={p.lineBorderStyle[1]} options={borderStyleOpts(p.lineBorderStyle[0]())} />
               </div>
               <div class="pref-row">
                 <label>{t('drawing.opacity')}</label>
@@ -421,7 +424,7 @@ export default function AnnotationsTab(props) {
               </div>
               <div class="pref-row">
                 <label>{t('drawing.borderStyle')}</label>
-                <PrefSelect value={p.arrowBorderStyle[0]} setValue={p.arrowBorderStyle[1]} options={borderStyleOpts} />
+                <PrefSelect value={p.arrowBorderStyle[0]} setValue={p.arrowBorderStyle[1]} options={borderStyleOpts(p.arrowBorderStyle[0]())} />
               </div>
               <div class="pref-row">
                 <label>{t('drawing.start')}</label>
@@ -475,7 +478,7 @@ export default function AnnotationsTab(props) {
               </div>
               <div class="pref-row">
                 <label>{t('shapes.borderStyle')}</label>
-                <PrefSelect value={p.rectBorderStyle[0]} setValue={p.rectBorderStyle[1]} options={borderStyleOpts} />
+                <PrefSelect value={p.rectBorderStyle[0]} setValue={p.rectBorderStyle[1]} options={borderStyleOpts(p.rectBorderStyle[0]())} />
               </div>
               <div class="pref-row">
                 <label>{t('shapes.opacity')}</label>
@@ -499,7 +502,7 @@ export default function AnnotationsTab(props) {
               </div>
               <div class="pref-row">
                 <label>{t('shapes.borderStyle')}</label>
-                <PrefSelect value={p.circleBorderStyle[0]} setValue={p.circleBorderStyle[1]} options={borderStyleOpts} />
+                <PrefSelect value={p.circleBorderStyle[0]} setValue={p.circleBorderStyle[1]} options={borderStyleOpts(p.circleBorderStyle[0]())} />
               </div>
               <div class="pref-row">
                 <label>{t('shapes.opacity')}</label>
@@ -616,7 +619,7 @@ export default function AnnotationsTab(props) {
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.borderStyle')}</label>
-                  <PrefSelect value={p.measureDistBorderStyle[0]} setValue={p.measureDistBorderStyle[1]} options={borderStyleOpts} />
+                  <PrefSelect value={p.measureDistBorderStyle[0]} setValue={p.measureDistBorderStyle[1]} options={borderStyleOpts(p.measureDistBorderStyle[0]())} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.opacity')}</label>
@@ -676,7 +679,7 @@ export default function AnnotationsTab(props) {
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.borderStyle')}</label>
-                  <PrefSelect value={p.measureAreaBorderStyle[0]} setValue={p.measureAreaBorderStyle[1]} options={borderStyleOpts} />
+                  <PrefSelect value={p.measureAreaBorderStyle[0]} setValue={p.measureAreaBorderStyle[1]} options={borderStyleOpts(p.measureAreaBorderStyle[0]())} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.opacity')}</label>
@@ -735,7 +738,7 @@ export default function AnnotationsTab(props) {
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.borderStyle')}</label>
-                  <PrefSelect value={p.measurePerimBorderStyle[0]} setValue={p.measurePerimBorderStyle[1]} options={borderStyleOpts} />
+                  <PrefSelect value={p.measurePerimBorderStyle[0]} setValue={p.measurePerimBorderStyle[1]} options={borderStyleOpts(p.measurePerimBorderStyle[0]())} />
                 </div>
                 <div class="pref-row">
                   <label>{t('measurement.opacity')}</label>

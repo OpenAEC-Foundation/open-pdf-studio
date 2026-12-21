@@ -71,6 +71,7 @@
     "fillColor": "Couleur de remplissage",
     "strokeColor": "Couleur de trait",
     "color": "Couleur",
+    "lineworkColor": "Couleur du tracé",
     "opacity": "Opacité",
     "fillOpacity": "Opacité du remplissage",
     "strokeOpacity": "Opacité du trait",
@@ -204,6 +205,12 @@
   },
   "lineEndings": {
     "title": "Extrémités de ligne",
+    "leaderSide": "Côté de la ligne de repère",
+    "leaderSideAuto": "Automatique",
+    "leaderSideLeft": "Gauche",
+    "leaderSideRight": "Droite",
+    "leaderSideTop": "Haut",
+    "leaderSideBottom": "Bas",
     "start": "Début",
     "end": "Fin",
     "openArrow": "Flèche ouverte",
@@ -219,6 +226,8 @@
     "headSize": "Taille de l'extrémité"
   },
   "textFormat": {
+    "subscript": "Indice",
+    "superscript": "Exposant",
     "title": "Caractère",
     "textColor": "Couleur du texte",
     "font": "Police",
@@ -229,7 +238,13 @@
     "underline": "Souligné",
     "strikethrough": "Barré",
     "fontNotEmbedded": "{{font}} n'est pas incorporée dans le PDF. Les lecteurs qui n'ont pas cette police affichent {{fallback}}.",
-    "fontReplaced": "{{font}} ne peut pas être incorporée dans le PDF. Le texte est enregistré en {{fallback}}."
+    "fontReplaced": "{{font}} ne peut pas être incorporée dans le PDF. Le texte est enregistré en {{fallback}}.",
+    "fontEmbedReason": {
+      "licence": "Sa licence n'autorise pas l'incorporation.",
+      "collection": "Elle fait partie d'une collection de polices (.ttc), qui ne peut pas être incorporée.",
+      "bitmap-only": "Sa licence n'autorise que l'incorporation en bitmap.",
+      "no-outlines": "Elle n'a pas de contours pouvant être incorporés."
+    }
   },
   "paragraph": {
     "title": "Paragraphe",

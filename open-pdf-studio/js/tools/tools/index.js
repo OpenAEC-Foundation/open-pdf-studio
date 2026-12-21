@@ -44,6 +44,7 @@ import { filletTool, chamferTool } from './corner-tools.js';
 import { spotCoordTool } from './spot-coord-tool.js';
 import { coordOriginTool } from './coord-origin-tool.js';
 import { linkTool } from './link-tool.js';
+import { roomTool } from './room-tool.js';
 import { wallDoorTool, wallWindowTool } from './wall-opening-tool.js';
 
 export function registerAllTools() {
@@ -88,6 +89,7 @@ export function registerAllTools() {
   // annotations/betonbalk.js.
   registerTool('betonbalk', lineTool);
   // Door / window hosted by a wall (#1229): hover a wall and click.
+  registerTool('room', roomTool);
   registerTool('wallDoor', wallDoorTool);
   registerTool('wallWindow', wallWindowTool);
   registerTool('arc', arcTool);

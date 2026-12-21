@@ -219,6 +219,8 @@
     "headSize": "Mida de l'extrem"
   },
   "textFormat": {
+    "subscript": "Subíndex",
+    "superscript": "Superíndex",
     "title": "Caràcter",
     "textColor": "Color del text",
     "font": "Tipus de lletra",

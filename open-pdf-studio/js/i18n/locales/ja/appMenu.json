@@ -108,6 +108,8 @@
     "importCadDesc": "DWGまたはDXF図面を縮尺どおりのPDFページとしてインポートします。画層と計測縮尺付き"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "エクスポート",
     "exportImages": "画像としてエクスポート",
     "exportImagesDesc": "ページを PNG または JPEG 画像ファイルとして保存します",

@@ -87,6 +87,17 @@ export default function ExportPanel() {
   };
 
   // IFCX (#876, beta): own dialog with pages and content options.
+  // EPUB: een boek dat meebeweegt met het venster (js/epub/pdf-naar-epub.js).
+  const handleExportEpub = () => {
+    const doc = getActiveDocument();
+    if (!doc?.pdfDoc) {
+      showMessage(tCommon('noDocumentOpen'));
+      return;
+    }
+    closeAppMenu();
+    openDialog('epub-export', { doc });
+  };
+
   const handleExportIfcx = async () => {
     if (await opslaanAlsIfcx()) closeAppMenu();
   };
@@ -240,6 +251,14 @@ export default function ExportPanel() {
           <div class="bs-export-card-info">
             <h3>{t('exportPanel.exportRaster')}</h3>
             <p>{t('exportPanel.exportRasterDesc')}</p>
+          </div>
+        </div>
+
+        <div class="bs-export-card" id="export-epub" onClick={handleExportEpub}>
+          <div class="bs-export-card-icon" aria-hidden="true"><strong>EPUB</strong></div>
+          <div class="bs-export-card-info">
+            <h3>{t('exportPanel.exportEpub')}</h3>
+            <p>{t('exportPanel.exportEpubDesc')}</p>
           </div>
         </div>
 

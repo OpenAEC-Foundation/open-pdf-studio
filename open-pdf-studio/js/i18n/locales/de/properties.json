@@ -219,6 +219,8 @@
     "headSize": "Spitzengröße"
   },
   "textFormat": {
+    "subscript": "Tiefgestellt",
+    "superscript": "Hochgestellt",
     "title": "Zeichen",
     "textColor": "Textfarbe",
     "font": "Schriftart",

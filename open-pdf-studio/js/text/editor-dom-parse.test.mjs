@@ -124,3 +124,14 @@ test('parse: letterlijke CR/CRLF in een tekstknoop telt als regeleinde', () => {
   const r2 = root(el('div', [tekst('a\r\nb')]));
   assert.equal(platteTekst(parseEditorDom(r2)), 'a\nb');
 });
+
+test('sub-/superscript blijven aparte runs, ook met vet/cursief en CSS uit /RC', () => {
+  const lines = parseEditorDom(root(el('div', [tekst('H'), el('sub', [tekst('2')]), tekst('O x'),
+    el('sup', [el('b', [tekst('n')])]), tekst(' y'), el('span', [el('i', [tekst('i')])], { style: { verticalAlign: 'sub' } })])));
+  assert.deepEqual(lines[0].map(r => [r.text, r.script || null]), [['H', null], ['2', 'sub'], ['O x', null], ['n', 'super'], [' y', null], ['i', 'sub']]);
+  assert.equal(lines[0][3].bold, true); assert.equal(lines[0][5].italic, true);
+});
+test('baseline wist alleen de geërfde scriptpositie', () => {
+  const r = parseEditorDom(root(el('sup', [tekst('a'), el('span', [tekst('b')], { style: { verticalAlign: 'baseline' } }), tekst('c')])))[0];
+  assert.deepEqual(r.map(x => x.script || null), ['super', null, 'super']);
+});
