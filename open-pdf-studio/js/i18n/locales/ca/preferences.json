@@ -227,6 +227,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "Pas de zoom de la roda del ratolí",
+    "wheelZoomStepDefault": "Predeterminat",
     "reverseWheelZoom": "Inverteix la direcció del zoom amb la roda del ratolí",
     "middleDoubleClickFit": "Feu doble clic amb el botó central del ratolí per ajustar la pàgina",
     "rightButtonDrag": "Dragging with the right mouse button",

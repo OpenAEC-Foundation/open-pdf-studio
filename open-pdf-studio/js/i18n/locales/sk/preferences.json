@@ -227,6 +227,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "Krok priblíženia kolieskom myši",
+    "wheelZoomStepDefault": "Predvolené",
     "reverseWheelZoom": "Obrátiť smer priblíženia kolieskom myši",
     "middleDoubleClickFit": "Dvojklik stredným tlačidlom myši prispôsobí stránku",
     "rightButtonDrag": "Dragging with the right mouse button",

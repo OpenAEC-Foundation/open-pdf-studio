@@ -398,6 +398,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Muiswiel automatisch (#1337): zoomen bij tekeningen, scrollen in tekst; zie ui/setup/wiel-beleid.js.
   wheelAutoZoom: false,
   reverseWheelZoom: false,
+  wheelZoomStep: 0, // 0: existing zoom levels; otherwise percent of current zoom
   // Dubbelklik met de middelste muisknop = huidige pagina passend (#767).
   middleDoubleClickFit: true,
   // Slepen met de rechtermuisknop (#1241): 'menu' = zoals altijd (alleen het

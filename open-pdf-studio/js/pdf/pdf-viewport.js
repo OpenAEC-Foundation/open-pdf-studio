@@ -1478,7 +1478,7 @@ export function zoomStepAtPoint(screenX, screenY, direction) {
 }
 
 // Continuous (multiplicative) zoom. Kept for callers that want non-snapped
-// zoom — e.g. animated keyboard zoom. Wheel zoom uses zoomStepAtPoint.
+// zoom, including a custom percentage wheel step. Default wheel zoom snaps.
 // Strict anchor: callers (trackpad pinch, animated keyboard zoom) all
 // expect the cursor world point to stay fixed.
 export function zoomAtPoint(screenX, screenY, factor) {

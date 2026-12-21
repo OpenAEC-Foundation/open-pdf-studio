@@ -227,6 +227,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "마우스 휠 확대/축소 간격",
+    "wheelZoomStepDefault": "기본값",
     "reverseWheelZoom": "마우스 휠 확대/축소 방향 반전",
     "middleDoubleClickFit": "마우스 가운데 버튼을 두 번 클릭하여 페이지 맞춤",
     "rightButtonDrag": "Dragging with the right mouse button",
