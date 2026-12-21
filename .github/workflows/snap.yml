@@ -178,4 +178,4 @@ jobs:
           SNAP_FILE="${{ steps.snapcraft.outputs.snap }}"
           snapcraft upload "$SNAP_FILE" --release=stable
         env:
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ (github.event_name == 'workflow_dispatch' || secrets.SNAP_STABLE_CREDENTIALS == '') && secrets.SNAPCRAFT_STORE_CREDENTIALS || '' }}
