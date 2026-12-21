@@ -90,9 +90,12 @@ jobs:
         run: |
           set -euo pipefail
           sudo snap install snapcraft --classic || snap list snapcraft
-          sudo apt-get update -qq
-          sudo apt-get install -y squashfs-tools python3-yaml
-          unsquashfs -cat "$FILE" meta/snap.yaml | python3 -c 'import yaml,sys,os; m=yaml.safe_load(sys.stdin); assert (m["name"],str(m["version"]),m["architectures"],m["grade"])==(os.environ["STUDIO_SNAP_NAME"],os.environ["TAG"][1:],["amd64"],"stable")'
+          if ! command -v unsquashfs >/dev/null || ! /usr/bin/python3 -c 'import yaml'; then
+            opts=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+            sudo apt-get "${opts[@]}" update -qq
+            sudo apt-get "${opts[@]}" install -y squashfs-tools python3-yaml
+          fi
+          unsquashfs -cat "$FILE" meta/snap.yaml | /usr/bin/python3 -c 'import yaml,sys,os; m=yaml.safe_load(sys.stdin); assert (m["name"],str(m["version"]),m["architectures"],m["grade"])==(os.environ["STUDIO_SNAP_NAME"],os.environ["TAG"][1:],["amd64"],"stable")'
           python3 "$RUNNER_TEMP/version.py"
       - name: Publish to stable
         if: steps.verify.outputs.tag && steps.verify.outputs.tag == steps.check.outputs.tag && (github.event_name == 'schedule' || inputs.publish)
