@@ -1,5 +1,9 @@
 {
   "epub": {
+    "pdfRtlPages": "Pages in right-to-left script (as images)",
+    "pdfRtlImages": "{{count}} pages in right-to-left script (Arabic, Hebrew) were added as page images: the text extraction of such pages gives the letters in the wrong order.",
+    "pdfRtlReversed": "{{count}} pages in right-to-left script were added as page images, in reverse order (the back half of a flip book).",
+    "saveBadExtension": "{{path}} cannot be saved: a book can only be saved as .epub or .pdf.",
     "cover": "Cover",
     "toPdfPlaceholder": "This chapter could not be drawn in the PDF.",
     "toPdfPlaceholders": "{{count}} chapters could not be drawn and have a page that says so.",

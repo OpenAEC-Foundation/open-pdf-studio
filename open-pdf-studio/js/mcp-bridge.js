@@ -2345,6 +2345,12 @@ async function handleNewBlankPdf(params) {
 
 // Een EPUB-boek slaat zijn aantekeningen in het boek zelf op (epub/epub-opslaan.js).
 async function handleSaveEpub(doc, path) {
+  // Een .pdf-pad zet het boek om naar PDF (standaardinstellingen); het tabblad blijft het boek met zijn eigen naam.
+  if (path && !/\.epub$/i.test(path)) {
+    if (!/\.pdf$/i.test(path)) return { ok: false, error: 'a book can only be saved as .epub or .pdf', path };
+    const r = await (await import('./epub/epub-naar-pdf.js')).schrijfBoekAlsPdf(doc, path);
+    return r.ok ? { ok: true, kind: 'pdf', path, pages: r.paginas, fallbackChapters: r.terugval, placeholderChapters: r.plaatshouders } : { ok: false, kind: 'pdf', error: r.error, path };
+  }
   const ok = await (await import('./epub/epub-opslaan.js')).slaEpubOp(doc, { opslaanAls: !!path, pad: path });
   return ok ? { ok: true, path: path || doc.filePath, kind: 'epub' } : { ok: false, error: 'save reported failure' };
 }

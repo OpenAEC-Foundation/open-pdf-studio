@@ -7,6 +7,7 @@
 // Puur: geen DOM, geen pdf.js.
 
 import { maakAnker } from './epub-anker.js';
+import { bereikOnderHorizontaal } from './pdf-tekst.js';
 import { maakAantekening } from './epub-annot-formaat.js';
 
 const PALET = {
@@ -25,38 +26,9 @@ export function dichtstbijzijndeKleur(rgb) {
   return beste;
 }
 
-/**
- * Het deel van de tekst van één box dat onder een horizontaal bereik ligt.
- * Een box is vaak een hele regel (zo schrijven veel programma's tekst): dan
- * telt alleen het stuk onder de markering, geschat naar de breedte en
- * afgerond naar hele woorden.
- */
 function deelVanBox(box, links, rechts) {
-  const van = Math.max(box.x, links);
-  const tot = Math.min(box.x + box.width, rechts);
-  if (tot <= van) return '';
-  const tekst = String(box.text || '');
-  const f1 = (van - box.x) / box.width;
-  const f2 = (tot - box.x) / box.width;
-  if (f1 <= 0.04 && f2 >= 0.96) return tekst;
-  let s = Math.round(f1 * tekst.length);
-  let e = Math.round(f2 * tekst.length);
-  // Midden in een woord: het woord telt mee als meer dan de helft binnen de markering valt.
-  const woord = (i) => {
-    let a = i; let z = i;
-    while (a > 0 && !/\s/.test(tekst[a - 1])) a--;
-    while (z < tekst.length && !/\s/.test(tekst[z])) z++;
-    return [a, z];
-  };
-  if (s > 0 && s < tekst.length && !/\s/.test(tekst[s - 1]) && !/\s/.test(tekst[s])) {
-    const [a, z] = woord(s);
-    s = s - a <= (z - a) / 2 ? a : z;
-  }
-  if (e > 0 && e < tekst.length && !/\s/.test(tekst[e - 1]) && !/\s/.test(tekst[e])) {
-    const [a, z] = woord(e);
-    e = e - a > (z - a) / 2 ? z : a;
-  }
-  return tekst.slice(s, Math.max(s, e)).trim();
+  const r = bereikOnderHorizontaal(box, links, rechts);
+  return r ? String(box.text).slice(r[0], r[1]).trim() : '';
 }
 
 /** De tekst die onder de rechthoeken van een markering ligt, in leesvolgorde. */

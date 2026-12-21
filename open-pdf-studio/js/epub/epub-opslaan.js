@@ -58,6 +58,15 @@ export async function slaEpubOp(doc, { opslaanAls = false, pad = null } = {}) {
 
   let doel = pad;
   const eigenPad = doc.filePath;
+  // Een boek wordt nooit onder een .pdf-naam (of een andere naam dan .epub) als EPUB geschreven:
+  // een .pdf-pad wordt een omzetting met de standaardinstellingen, de rest wordt geweigerd.
+  if (pad && !/\.epub$/i.test(pad)) {
+    if (!/\.pdf$/i.test(pad)) { showMessage(t('saveBadExtension', { path: pad })); return false; }
+    const { schrijfBoekAlsPdf } = await import('./epub-naar-pdf.js');
+    const r = await schrijfBoekAlsPdf(doc, pad);
+    if (!r.ok) showMessage(t('saveFailed', { path: pad, error: r.error }));
+    return r.ok;
+  }
   // Alleen-lezen of zonder eigen bestand: een doel laten kiezen, nooit stil overschrijven.
   const kies = !doel && (opslaanAls || !eigenPad || opslaanNaarOpslaanAls(doc));
   if (kies) {

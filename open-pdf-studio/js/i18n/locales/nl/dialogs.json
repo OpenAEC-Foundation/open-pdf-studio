@@ -1,5 +1,9 @@
 {
   "epub": {
+    "pdfRtlPages": "Pagina's in rechts-naar-links-schrift (als afbeeldingen)",
+    "pdfRtlImages": "{{count}} pagina's in rechts-naar-links-schrift (Arabisch, Hebreeuws) zijn als paginabeelden toegevoegd: de tekstuitlezing van zulke pagina's geeft de letters in de verkeerde volgorde.",
+    "pdfRtlReversed": "{{count}} pagina's in rechts-naar-links-schrift zijn als paginabeelden toegevoegd, in omgekeerde volgorde (de achterste helft van een omkeerboek).",
+    "saveBadExtension": "{{path}} kan niet worden opgeslagen: een boek wordt alleen als .epub of .pdf bewaard.",
     "cover": "Omslag",
     "toPdfPlaceholder": "Dit hoofdstuk kon niet in de PDF worden getekend.",
     "toPdfPlaceholders": "{{count}} hoofdstukken konden niet worden getekend en hebben een pagina die dat zegt.",

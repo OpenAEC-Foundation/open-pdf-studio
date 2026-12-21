@@ -425,6 +425,21 @@ export async function converteerBoekNaarPdf(doc, { papier = 'A4', marge = 'norma
 }
 
 /**
+ * Zet het boek om en schrijf het PDF-bestand, zonder vensters of vragen (voor
+ * Opslaan als met een .pdf-naam en de MCP-opdracht). Het tabblad blijft het boek.
+ * @returns {Promise<{ ok: boolean, path: string, paginas?: number, terugval?: number, plaatshouders?: number, error?: string }>}
+ */
+export async function schrijfBoekAlsPdf(doc, pad, { papier = 'A4', marge = 'normaal', aantekeningen = true } = {}) {
+  try {
+    const r = await converteerBoekNaarPdf(doc, { papier, marge, aantekeningen });
+    await writeBinaryFileAtomic(pad, r.bytes);
+    return { ok: true, path: pad, paginas: r.paginas, terugval: r.terugval.length, plaatshouders: r.plaatshouders.length };
+  } catch (e) {
+    return { ok: false, path: pad, error: e?.message || String(e) };
+  }
+}
+
+/**
  * "Opslaan als PDF": kies het bestand, zet om, schrijf, en bied aan het te openen.
  * @param {{ doc?: object, papier?: string, marge?: string, aantekeningen?: boolean, pad?: string|null }} o
  * @returns {Promise<boolean>}

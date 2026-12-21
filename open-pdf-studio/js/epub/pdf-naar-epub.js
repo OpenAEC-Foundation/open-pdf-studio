@@ -18,7 +18,7 @@ import { bevestigExportVerlies } from '../ui/chrome/export-verlies-bevestigen.js
 import { textItemsToBoxes } from '../pdf/office-layout.js';
 import { loadBookmarksFromPdf } from '../pdf/bladwijzers-lezen.js';
 import { pageImage } from '../pdf/office-export.js';
-import { bouwElementen, naarXhtml, stijlVanFontNaam } from './pdf-tekst.js';
+import { bouwElementen, naarXhtml, stijlVanFontNaam, tekstBruikbaar, rtlAandeel, splitsRtlPaginas } from './pdf-tekst.js';
 import { splitsHoofdstukken, hoofdstukBestand } from './pdf-hoofdstukken.js';
 import { bouwEpub3 } from './epub-bouw.js';
 import { markeringenNaarAantekeningen } from './pdf-annot-naar-boek.js';
@@ -37,41 +37,19 @@ const mul = (m, c) => [
   m[4] * c[0] + m[5] * c[2] + c[4], m[4] * c[1] + m[5] * c[3] + c[5],
 ];
 
-async function beeldNaarPng(img) {
-  let bron = null;
-  let w = img.width;
-  let h = img.height;
-  if (img.bitmap) { bron = img.bitmap; w = img.bitmap.width; h = img.bitmap.height; }
-  else if (img.data && (img.kind === 2 || img.kind === 3 || img.data.length === w * h * 3 || img.data.length === w * h * 4)) {
-    const rgba = new Uint8ClampedArray(w * h * 4);
-    const drie = img.data.length === w * h * 3;
-    for (let i = 0, j = 0; i < w * h; i++) {
-      rgba[j++] = img.data[i * (drie ? 3 : 4)];
-      rgba[j++] = img.data[i * (drie ? 3 : 4) + 1];
-      rgba[j++] = img.data[i * (drie ? 3 : 4) + 2];
-      rgba[j++] = drie ? 255 : img.data[i * 4 + 3];
-    }
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    c.getContext('2d').putImageData(new ImageData(rgba, w, h), 0, 0);
-    bron = c;
-  } else return null;
-  const schaal = Math.min(1, MAX_BEELD / Math.max(w, h));
-  const c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(w * schaal)); c.height = Math.max(1, Math.round(h * schaal));
-  c.getContext('2d').drawImage(bron, 0, 0, c.width, c.height);
-  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-  c.width = 0; c.height = 0;
-  return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
-}
-
-/** De afbeeldingen van een pagina met hun plaats (paginapunten, y naar beneden). */
+/**
+ * De afbeeldingen van een pagina met hun plaats (paginapunten, y naar beneden).
+ * De plaats komt uit de operatorlijst (de transformatie op het moment van
+ * tekenen); de pixels komen uit een weergave van de pagina waaruit de plaats
+ * wordt uitgesneden. pdf.js geeft de beeldgegevens zelf niet vrij zonder te
+ * weergeven (de objecten komen pas na het tekenen), en zo hebben kleurruimten,
+ * maskers en JPX hetzelfde resultaat als op het scherm.
+ */
 async function afbeeldingenVanPagina(page, viewport, paginaNummer, aantalBoxen, lijst) {
   const OPS = pdfjsLib.OPS;
   let ctm = [1, 0, 0, 1, 0, 0];
   const stapel = [];
-  const uit = [];
-  let n = 0;
+  const kandidaten = [];
   for (let i = 0; i < lijst.fnArray.length; i++) {
     const fn = lijst.fnArray[i];
     const args = lijst.argsArray[i];
@@ -80,31 +58,53 @@ async function afbeeldingenVanPagina(page, viewport, paginaNummer, aantalBoxen, 
     else if (fn === OPS.transform) ctm = mul(args, ctm);
     else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
       const punten = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => viewport.convertToViewportPoint(ctm[0] * x + ctm[2] * y + ctm[4], ctm[1] * x + ctm[3] * y + ctm[5]));
-      const xs = punten.map((p) => p[0]); const ys = punten.map((p) => p[1]);
+      const xs = punten.map((q) => q[0]); const ys = punten.map((q) => q[1]);
       const x = Math.min(...xs); const y = Math.min(...ys);
       const breedte = Math.max(...xs) - x; const hoogte = Math.max(...ys) - y;
       if (breedte < 24 || hoogte < 24) continue;
       // Een afbeelding over de hele pagina naast echte tekst is een achtergrond of een scan met tekstlaag.
       if (aantalBoxen >= 20 && breedte * hoogte > viewport.width * viewport.height * 0.85) continue;
-      let img = args[0];
-      if (fn === OPS.paintImageXObject) {
-        img = await new Promise((res) => {
-          const timer = setTimeout(() => res(null), 4000);
-          try { page.objs.get(args[0], (o) => { clearTimeout(timer); res(o); }); } catch { clearTimeout(timer); res(null); }
-        });
-      }
-      if (!img) continue;
-      const bytes = await beeldNaarPng(img).catch(() => null);
-      if (bytes) uit.push({ x, y, breedte, hoogte, naam: `afb/p${paginaNummer}-${++n}.png`, bytes });
+      kandidaten.push({ x, y, breedte, hoogte });
+      if (kandidaten.length >= 16) break;
     }
+  }
+  if (!kandidaten.length) return [];
+  const schaal = Math.min(2, 2400 / Math.max(viewport.width, viewport.height));
+  const wv = page.getViewport({ scale: schaal, rotation: viewport.rotation });
+  const pagina = document.createElement('canvas');
+  pagina.width = Math.ceil(wv.width); pagina.height = Math.ceil(wv.height);
+  const uit = [];
+  try {
+    await page.render({ canvasContext: pagina.getContext('2d'), viewport: wv, annotationMode: 0, background: 'white' }).promise;
+    let n = 0;
+    for (const k of kandidaten) {
+      const sx = Math.max(0, Math.floor(k.x * schaal)); const sy = Math.max(0, Math.floor(k.y * schaal));
+      const sb = Math.min(pagina.width - sx, Math.ceil(k.breedte * schaal)); const sh = Math.min(pagina.height - sy, Math.ceil(k.hoogte * schaal));
+      if (sb < 8 || sh < 8) continue;
+      const verklein = Math.min(1, MAX_BEELD / Math.max(sb, sh));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(sb * verklein)); c.height = Math.max(1, Math.round(sh * verklein));
+      c.getContext('2d').drawImage(pagina, sx, sy, sb, sh, 0, 0, c.width, c.height);
+      // Foto's (groot) als JPEG, tekeningen en kleine beelden als PNG.
+      const foto = c.width * c.height > 160000;
+      const blob = await new Promise((r) => c.toBlob(r, foto ? 'image/jpeg' : 'image/png', 0.85));
+      c.width = 0; c.height = 0;
+      if (blob) uit.push({ ...k, naam: `afb/p${paginaNummer}-${++n}.${foto ? 'jpg' : 'png'}`, bytes: new Uint8Array(await blob.arrayBuffer()) });
+    }
+  } catch (e) {
+    console.warn('[pdf-naar-epub] page image not read:', e);
+  } finally {
+    pagina.width = 0; pagina.height = 0;
   }
   return uit;
 }
 
 // ── Links en markeringen ───────────────────────────────────────────────────
 
-function rechthoekNaarWeergave(viewport, rect) {
-  const [x1, y1, x2, y2] = viewport.convertToViewportRectangle(rect);
+// pdf.js 6 heeft alleen convertToViewportPoint (convertToViewportRectangle is weg): twee hoekpunten.
+export function rechthoekNaarWeergave(viewport, rect) {
+  const [x1, y1] = viewport.convertToViewportPoint(rect[0], rect[1]);
+  const [x2, y2] = viewport.convertToViewportPoint(rect[2], rect[3]);
   return { x: Math.min(x1, x2), y: Math.min(y1, y2), breedte: Math.abs(x2 - x1), hoogte: Math.abs(y2 - y1) };
 }
 
@@ -170,6 +170,7 @@ export async function leesPdfVoorBoek(pdf, paginaNummers, { afbeeldingen = true,
       const s = fontStijl.get(naam);
       b.vet = s.vet; b.cursief = s.cursief;
     });
+    const paginaLinks = [];
     let annotaties = [];
     try { annotaties = await page.getAnnotations({ intent: 'display' }); } catch { annotaties = []; }
     for (const a of annotaties) {
@@ -180,10 +181,7 @@ export async function leesPdfVoorBoek(pdf, paginaNummers, { afbeeldingen = true,
         if (url) link = { url };
         else if (a.dest) { const p = await paginaVanBestemming(pdf, a.dest); if (p) link = { pagina: p }; }
         if (!link) continue;
-        for (const b of boxen) {
-          const mx = b.x + b.width / 2; const my = b.y + b.height / 2;
-          if (mx >= r.x && mx <= r.x + r.breedte && my >= r.y && my <= r.y + r.hoogte) b.link = link;
-        }
+        paginaLinks.push({ ...r, link });
       } else if (a.subtype === 'Highlight' || a.subtype === 'Underline') {
         markeringen.push({
           pagina: nummer, soort: a.subtype === 'Underline' ? 'underline' : 'highlight',
@@ -197,7 +195,8 @@ export async function leesPdfVoorBoek(pdf, paginaNummers, { afbeeldingen = true,
     if (afbeeldingen && operatoren) plaatjes = await afbeeldingenVanPagina(page, viewport, nummer, boxen.length, operatoren).catch(() => []);
     for (const p of plaatjes) { beelden.set(p.naam, p.bytes); delete p.bytes; }
     boxenPerPagina.set(nummer, boxen);
-    paginas.push({ nummer, breedte: viewport.width, hoogte: viewport.height, boxen, afbeeldingen: plaatjes });
+    const paginaTekst = items.map((it) => it.str).join(' ');
+    paginas.push({ nummer, breedte: viewport.width, hoogte: viewport.height, boxen, links: paginaLinks, afbeeldingen: plaatjes, rtl: paginaTekst.length >= 20 && rtlAandeel(paginaTekst) > 0.3 });
     await pauze();
   }
   const bladwijzers = await loadBookmarksFromPdf(pdf);
@@ -219,21 +218,31 @@ export async function bouwBoekUitPdf(gelezen, { titel, auteur = '', taal = '', f
   const label = { voorwerk: t('pdfFrontMatter'), paginas: (a, b) => t('pdfPages', { from: a, to: b }) };
   let elementen;
   let aantalTekens = 0;
+  // Pagina's in rechts-naar-links-schrift worden paginabeelden in een eigen hoofdstuk (zie splitsRtlPaginas).
+  const rtlDeel = eenBeeldPerPagina ? { tekstPaginas: paginaNummers, rtlPaginas: [], omgekeerd: false, titel: '' } : splitsRtlPaginas(paginas, bladwijzers);
+  const rtlSet = new Set(rtlDeel.rtlPaginas);
+  const tekstNummers = rtlDeel.tekstPaginas;
+  const rtlElementen = rtlDeel.rtlPaginas.map((n, k) => ({ soort: 'beeld', naam: `afb/pagina-${n}.png`, pagina: n, paginaStart: n, rtlVolgorde: k }));
   if (eenBeeldPerPagina) {
     elementen = paginas.map((p) => ({ soort: 'beeld', naam: `afb/pagina-${p.nummer}.png`, pagina: p.nummer, paginaStart: p.nummer }));
   } else {
     const koppen = bladwijzers.map((b) => ({ titel: b.title, niveau: 1 + depth(bladwijzers, b) }));
-    const r = bouwElementen(paginas, { koppen });
+    const r = bouwElementen(paginas.filter((p) => !rtlSet.has(p.nummer)), { koppen });
     elementen = r.elementen;
     aantalTekens = r.aantalTekens;
   }
-  const { hoofdstukken, toc, soort } = splitsHoofdstukken(elementen, {
-    bladwijzers, aantalPaginas: paginaNummers.length, paginaNummers, titel: boekTitel, label,
-    perN: eenBeeldPerPagina ? 20 : 10,
-  });
+  const splitsBron = rtlSet.size ? bladwijzers.filter((b) => !rtlSet.has(b.page)) : bladwijzers;
+  let { hoofdstukken, toc, soort } = tekstNummers.length
+    ? splitsHoofdstukken(elementen, { bladwijzers: splitsBron, aantalPaginas: tekstNummers.length, paginaNummers: tekstNummers, titel: boekTitel, label, perN: eenBeeldPerPagina ? 20 : 10 })
+    : { hoofdstukken: [], toc: [], soort: 'rtl' };
+  if (rtlElementen.length) {
+    const titelRtl = rtlDeel.titel || t('pdfRtlPages');
+    hoofdstukken = [...hoofdstukken, { titel: titelRtl, elementen: rtlElementen, vanPagina: Math.min(...rtlDeel.rtlPaginas), totPagina: Math.max(...rtlDeel.rtlPaginas) }];
+    toc = [...toc, { titel: titelRtl, hoofdstuk: hoofdstukken.length - 1, anker: '', kinderen: [] }];
+  }
   const bestandVan = (i) => hoofdstukBestand(i).replace('tekst/', '');
   const paginaHoofdstuk = (p) => hoofdstukken.findIndex((h) => p >= h.vanPagina && p <= h.totPagina);
-  const bestaandeAnkers = new Set(elementen.filter((e) => e.paginaStart).map((e) => e.paginaStart));
+  const bestaandeAnkers = new Set([...elementen, ...rtlElementen].filter((e) => e.paginaStart).map((e) => e.paginaStart));
   const ankerPagina = (p) => [...bestaandeAnkers].sort((a, b) => a - b).find((x) => x >= p) ?? null;
   const hrefVoorPagina = (p) => {
     const a = ankerPagina(p);
@@ -258,6 +267,7 @@ export async function bouwBoekUitPdf(gelezen, { titel, auteur = '', taal = '', f
   } else {
     const gebruikt = new Set(elementen.filter((e) => e.soort === 'beeld').map((e) => e.naam));
     for (const naam of gebruikt) if (afbeeldingen.has(naam)) beelden.push({ naam, bytes: afbeeldingen.get(naam) });
+    for (const e of rtlElementen) beelden.push({ naam: e.naam, bytes: await beeldBytes(e.pagina) });
   }
   const bytes = await bouwEpub3({
     metadata: { titel: boekTitel, auteur, taal: taal || 'en', id, gewijzigd: new Date().toISOString() },
@@ -266,7 +276,7 @@ export async function bouwBoekUitPdf(gelezen, { titel, auteur = '', taal = '', f
     aantekeningen: aantekeningen.length ? serialiseer(aantekeningen, { boekId: id, titel: boekTitel }) : null,
     inhoudLabel: t('contents'),
   });
-  return { bytes, hoofdstukken: hoofdstukken.length, soort, aantekeningen: aantekeningen.length, markeringenGemist: gemist, aantalTekens };
+  return { bytes, hoofdstukken: hoofdstukken.length, soort, aantekeningen: aantekeningen.length, markeringenGemist: gemist, aantalTekens, rtlPaginas: rtlDeel.rtlPaginas.length, omgekeerd: rtlDeel.omgekeerd };
 }
 
 function depth(lijst, b) {
@@ -305,11 +315,14 @@ export async function converteerPdfNaarEpub({ doc = getActiveDocument(), pages, 
 
 /** Staat er selecteerbare tekst op de eerste pagina's? (voor de melding in het venster) */
 export async function heeftPdfTekst(pdf, maxPaginas = 5) {
+  const paginas = [];
   for (let i = 1; i <= Math.min(pdf.numPages, maxPaginas); i++) {
-    const c = await (await pdf.getPage(i)).getTextContent();
-    if (c.items.some((it) => typeof it.str === 'string' && it.str.trim())) return true;
+    const page = await pdf.getPage(i);
+    const c = await page.getTextContent();
+    const [x1, y1, x2, y2] = page.view;
+    paginas.push({ tekens: c.items.reduce((n, it) => n + (typeof it.str === 'string' ? it.str.trim().length : 0), 0), breedte: Math.abs(x2 - x1), hoogte: Math.abs(y2 - y1) });
   }
-  return false;
+  return tekstBruikbaar(paginas).bruikbaar;
 }
 
 /**
@@ -353,6 +366,7 @@ async function vraagOpenen(doel, bytes, r) {
   const melding = [t('pdfDone', { name: String(doel).split(/[\\/]/).pop(), count: r.hoofdstukken })];
   if (r.aantekeningen) melding.push(t('pdfAnnotationsKept', { count: r.aantekeningen }));
   if (r.markeringenGemist) melding.push(t('pdfAnnotationsMissed', { count: r.markeringenGemist }));
+  if (r.rtlPaginas) melding.push(t(r.omgekeerd ? 'pdfRtlReversed' : 'pdfRtlImages', { count: r.rtlPaginas }));
   melding.push(t('pdfOpenNow'));
   const { vraagOpenen: open } = await import('./epub-conversie-hulp.js');
   await open({ titel: t('pdfDoneTitle'), melding: melding.join('\n'), doel, bytes });

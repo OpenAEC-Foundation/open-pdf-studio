@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { PDFDocument, StandardFonts, PDFName, PDFHexString, rgb } from 'pdf-lib';
+import { PDFDocument, StandardFonts, PDFName, PDFHexString, PDFString, rgb } from 'pdf-lib';
 import { bouwEpub, PNG_1X1 } from '../js/epub/epub-testhulp.mjs';
 import { leesEpub } from '../js/epub/epub-boek.js';
 import { leesZip } from '../js/epub/zip.js';
@@ -42,7 +42,18 @@ async function maakPdf() {
   tekst(p1, 'Chapter One', 760, { f: vet, size: 24 });
   tekst(p1, 'The old lighthouse stood on a cliff above the rest-', 720);
   tekst(p1, 'less sea and guided every ship safely home.', 705);
-  tekst(p1, 'A second paragraph follows here with other words.', 670);
+  // Een regel in losse stukken, zoals veel programma's het schrijven; twee stukken zijn links.
+  {
+    let x = 72;
+    const stukken = ['A ', 'second paragraph', ' follows ', 'here', ' with other words.'];
+    const plek = [];
+    for (const st of stukken) {
+      p1.drawText(st, { x, y: 670, size: 11, font: normaal });
+      plek.push([x, x + normaal.widthOfTextAtSize(st, 11)]);
+      x += normaal.widthOfTextAtSize(st, 11);
+    }
+    var linkExtern = plek[1]; var linkIntern = plek[3];
+  }
   tekst(p2, 'Chapter Two', 760, { f: vet, size: 24 });
   tekst(p2, 'Another chapter begins with a short paragraph.', 720);
   p2.drawImage(plaatje, { x: 72, y: 540, width: 200, height: 120 });
@@ -56,6 +67,14 @@ async function maakPdf() {
     C: [1, 1, 0], F: 4, Contents: PDFHexString.fromText('remember this'), T: PDFHexString.fromText('Kim'),
   }));
   p1.node.addAnnot(markering);
+  p1.node.addAnnot(ctx.register(ctx.obj({
+    Type: 'Annot', Subtype: 'Link', Rect: [linkExtern[0], 667, linkExtern[1], 681], Border: [0, 0, 0],
+    A: ctx.obj({ Type: 'Action', S: 'URI', URI: PDFString.of('https://example.org/uit-de-pdf') }),
+  })));
+  p1.node.addAnnot(ctx.register(ctx.obj({
+    Type: 'Annot', Subtype: 'Link', Rect: [linkIntern[0], 667, linkIntern[1], 681], Border: [0, 0, 0],
+    Dest: ctx.obj([p2.ref, PDFName.of('XYZ'), 0, 800, null]),
+  })));
   // Outline: Chapter One (p1), Chapter Two (p2) met een kind
   const wortel = ctx.nextRef();
   const [a, b, c] = [ctx.nextRef(), ctx.nextRef(), ctx.nextRef()];
@@ -151,6 +170,8 @@ try {
   assert.match(h1, /<h1[^>]*>(<span id="p1"><\/span>)?Chapter One<\/h1>/);
   assert.match(h1, /restless sea and guided every ship safely home\./, 'the hyphenated line end is joined');
   assert.ok(!/rest-/.test(h1));
+  assert.match(h1, /<a href="https:\/\/example\.org\/uit-de-pdf">second paragraph<\/a>/, 'an external link of the PDF is kept (pdf.js 6 has no convertToViewportRectangle)');
+  assert.match(h1, /<a href="h002\.xhtml#p2">here<\/a>/, 'an internal link points at the right chapter and page anchor');
   assert.equal((h1.match(/<p>/g) || []).length, 2, 'two paragraphs');
   const h2 = await b.leesTekst(b.spine[1].pad);
   assert.match(h2, /<img src="\.\.\/afb\/p2-1\.png"/);
@@ -228,6 +249,21 @@ try {
   assert.equal(sb.spine.length, 1);
   assert.match(await sb.leesTekst(sb.spine[0].pad), /<img src="\.\.\/afb\/pagina-1\.png"/);
   assert.ok(leesZip(Uint8Array.from(scanBoek)).heeft('OEBPS/afb/pagina-1.png'));
+
+  // Een tekening (groot blad met een paar labels) geeft ook de melding, geen rommelig boek
+  const tekening = await PDFDocument.create();
+  const tp = tekening.addPage([2384, 1684]);
+  const hv = await tekening.embedFont(StandardFonts.Helvetica);
+  for (const [i, label] of ['Woonkamer', 'Keuken', 'Slaapkamer 1', 'Gang'].entries()) tp.drawText(label, { x: 200 + i * 400, y: 800, size: 40, font: hv });
+  await open('tekening.pdf', await tekening.save());
+  await wachtOpPdf();
+  await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    (await import('/js/solid/stores/dialogStore.js')).openDialog('epub-export', { doc: getActiveDocument() });
+  });
+  await page.waitForSelector('.epub-export-geen-tekst');
+  assert.equal(await page.locator('.epub-export-een-per-pagina').isChecked(), true, 'a drawing with a few labels gets the "no usable text" message and page images');
+  await page.evaluate(async () => (await import('/js/solid/stores/dialogStore.js')).closeDialog('epub-export'));
 
   // ═════ B. EPUB -> PDF ═════
   await open('boek.epub', boek);

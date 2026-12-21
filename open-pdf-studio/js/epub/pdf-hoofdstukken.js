@@ -54,7 +54,17 @@ export function splitsHoofdstukken(elementen, { bladwijzers = [], paginaNummers,
   }
 
   // 2. Koppen van niveau 1
-  const kop1 = elementen.map((e, i) => ({ e, i })).filter(({ e }) => e.soort === 'kop' && e.niveau === 1 && kopTekst(e));
+  // Een titel die steeds terugkomt (een lopende kop op elke pagina, de titel op omslag en titelpagina) is geen hoofdstuk.
+  const telTitels = new Map();
+  for (const e of elementen) if (e.soort === 'kop' && e.niveau === 1) telTitels.set(kopTekst(e).toLowerCase(), (telTitels.get(kopTekst(e).toLowerCase()) || 0) + 1);
+  const gezien = new Set();
+  const kop1 = elementen.map((e, i) => ({ e, i })).filter(({ e }) => {
+    if (e.soort !== 'kop' || e.niveau !== 1 || !kopTekst(e)) return false;
+    const k = kopTekst(e).toLowerCase();
+    if (gezien.has(k)) return false;
+    gezien.add(k);
+    return true;
+  });
   if (kop1.length >= 2) {
     const hoofdstukken = [];
     if (kop1[0].i > 0) {
@@ -81,7 +91,11 @@ export function splitsHoofdstukken(elementen, { bladwijzers = [], paginaNummers,
       const groep = paginaNummers.slice(s, s + perN);
       const van = groep[0];
       const tot = groep.at(-1);
-      hoofdstukken.push({ titel: label.paginas(van, tot), elementen: elementen.filter((e) => e.pagina >= van && e.pagina <= tot), vanPagina: van, totPagina: tot });
+      const deel = elementen.filter((e) => e.pagina >= van && e.pagina <= tot);
+      // Naam naar de eerste kop in dit stuk (leesbaar), anders naar de pagina's.
+      const eersteKop = deel.find((e) => e.soort === 'kop' && kopTekst(e).length >= 3);
+      const naam = eersteKop ? kopTekst(eersteKop).slice(0, 70) : label.paginas(van, tot);
+      hoofdstukken.push({ titel: naam, elementen: deel, vanPagina: van, totPagina: tot });
     }
     return { hoofdstukken, toc: hoofdstukken.map((h, i) => ({ titel: h.titel, hoofdstuk: i, anker: '', kinderen: [] })), soort: 'paginas' };
   }

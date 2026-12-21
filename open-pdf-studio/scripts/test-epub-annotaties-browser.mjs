@@ -271,6 +271,26 @@ try {
   assert.equal(terug.find((a) => a.soort === 'note').notitie, 'Aangepaste notitie');
   assert.equal((await gewijzigd()).gewijzigd, false, 'a freshly opened book with annotations is not modified');
 
+  // ── A .pdf path converts the book; the book is never written under a .pdf name ──
+  const nuNaam = await page.evaluate(async () => (await import('/js/core/state.ts')).getActiveDocument().fileName);
+  const pdfDl = page.waitForEvent('download');
+  const naarPdf = await page.evaluate(async () => (await import('/js/mcp-bridge.js')).runAppEvent('mcp:save-pdf', { path: 'uit-boek.pdf' }));
+  assert.equal(naarPdf.ok, true, JSON.stringify(naarPdf));
+  assert.equal(naarPdf.kind, 'pdf');
+  assert.ok(naarPdf.pages >= 1, 'the answer has the page count');
+  const pdfBytes = await lees(await (await pdfDl).createReadStream());
+  assert.equal(new TextDecoder().decode(pdfBytes.slice(0, 5)), '%PDF-', 'the file is a PDF, not EPUB bytes');
+  assert.equal(await page.evaluate(async () => { const d = (await import('/js/core/state.ts')).getActiveDocument(); return [d.fileName, d.filePath]; }).then((x) => x[0]), nuNaam, 'the book tab keeps its own name');
+  assert.equal(await page.evaluate(async () => (await import('/js/core/state.ts')).getActiveDocument().filePath), 'Aantekeningenboek.epub');
+  const slecht = await page.evaluate(async () => (await import('/js/mcp-bridge.js')).runAppEvent('mcp:save-pdf', { path: 'raar.txt' }));
+  assert.equal(slecht.ok, false);
+  assert.match(slecht.error, /\.epub or \.pdf/, 'another extension is refused with a clear error');
+  // De Save As-route van het scherm heeft dezelfde garantie
+  const viaScherm = page.waitForEvent('download');
+  assert.equal(await page.evaluate(async () => (await import('/js/pdf/save-commands.js')).savePDFAs(undefined, 'via-scherm.pdf')), true);
+  assert.equal(new TextDecoder().decode((await lees(await (await viaScherm).createReadStream())).slice(0, 5)), '%PDF-');
+  assert.equal(await page.evaluate(async () => (await import('/js/core/state.ts')).getActiveDocument().fileName), nuNaam);
+
   // ── Save As (through the MCP bridge, with a path) ──
   const als = page.waitForEvent('download');
   const antwoord = await page.evaluate(async () => (await import('/js/mcp-bridge.js')).runAppEvent('mcp:save-pdf', { path: 'kopie.epub' }));
@@ -315,7 +335,8 @@ try {
   await page.evaluate(async () => {
     const m = await import('/js/epub/epub-druk-bouw.js');
     window.__druk = [];
-    m.zetDrukHaak(async (html) => { window.__druk.push(html); });
+    window.__drukTitels = [];
+    m.zetDrukHaak(async (html) => { window.__druk.push(html); window.__drukTitels.push(document.title); });
   });
   await page.keyboard.press('Control+p');
   await page.waitForSelector('.epub-print-dialog');
@@ -331,6 +352,9 @@ try {
   assert.match(druk1, /epub-ann-blue/, 'highlights are in the print document');
   assert.match(druk1, /<sup class="epub-noot">1<\/sup>/, 'the note is numbered in the text');
   assert.match(druk1, /<div class="druk-noten">.*Aangepaste notitie/s, 'the notes list follows the chapter');
+  assert.match(druk1, /<title>Aantekeningenboek( – [^<]+)?<\/title>/, 'the print document has its own title (book, and chapter when one chapter is printed)');
+  assert.match(druk1, /<title>Aantekeningenboek – /, 'one chapter: the chapter name is in the title');
+  assert.match(await page.evaluate(() => window.__drukTitels[0]), /^Aantekeningenboek – /, 'the window title is the book while printing, so a print header shows it');
   assert.match(druk1, /@page \{ margin: 20mm; \}/);
   assert.ok(!/<script/i.test(druk1) && !/https?:\/\/(?!www\.w3\.org)/.test(druk1.replace(/Content-Security-Policy[^>]*>/, '')), 'no script, no network address');
   assert.equal(await page.locator('.epub-print-dialog').count(), 0, 'the dialog closes when printing starts');
@@ -345,7 +369,9 @@ try {
   assert.equal((druk2.match(/<section class="druk-hoofdstuk">/g) || []).length, 3, 'the whole book');
   assert.ok(!/<span class="epub-ann/.test(druk2), 'no annotations when switched off');
   assert.ok(!/druk-noten">/.test(druk2));
+  assert.match(druk2, /<title>Aantekeningenboek<\/title>/, 'the whole book: just the book title');
   assert.match(druk2, /@page \{ margin: 10mm; \}/);
+  await page.waitForFunction(() => /\.epub - Open PDF Studio/.test(document.title), null, { timeout: 5000 }); // the window title is restored after printing
 
   await page.keyboard.press('Control+p');
   await page.waitForSelector('.epub-print-dialog');

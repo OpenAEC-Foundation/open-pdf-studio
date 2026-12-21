@@ -15,6 +15,7 @@ import { vindAnker } from './epub-anker.js';
 import { tekstKaart, tekenAantekeningen, WORTEL_ID } from './epub-annot-dom.js';
 import { kiesHoofdstukken, nummerNotities, maakDrukDocument } from './epub-druk.js';
 import { sessieVan } from './epub-weergave.js';
+import { inhoudsItemVoorSpine } from './epub-boek.js';
 
 const t = (sleutel, opties) => i18next.t(`epub.${sleutel}`, { ns: 'dialogs', ...opties });
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', avif: 'image/avif', bmp: 'image/bmp', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf' };
@@ -77,10 +78,18 @@ async function bouwHoofdstuk(s, index, { metAantekeningen, notenLijst = true }, 
 export async function bouwDrukBron(doc, opties, hulp = {}) {
   const r = await bouwHoofdstukDelen(doc, opties, hulp);
   if (!r) return null;
+  // De titel staat in de kop van het afdrukvoorbeeld: de boektitel, en bij één hoofdstuk ook de naam daarvan.
+  let titel = r.titel;
+  if (r.delen.length === 1) {
+    const s = sessieVan(doc);
+    const i = s ? inhoudsItemVoorSpine(s.inhoud, r.delen[0].index) : -1;
+    const naam = i >= 0 ? s.inhoud[i].label : '';
+    if (naam) titel = `${r.titel} – ${naam}`;
+  }
   const html = maakDrukDocument({
-    titel: r.titel, taal: r.taal, rtl: r.rtl, marge: opties.marge, notenKop: t('printNotesHeading'), hoofdstukken: r.delen,
+    titel, taal: r.taal, rtl: r.rtl, marge: opties.marge, notenKop: t('printNotesHeading'), hoofdstukken: r.delen,
   });
-  return { html, urls: r.urls, hoofdstukken: r.delen.length };
+  return { html, urls: r.urls, hoofdstukken: r.delen.length, titel };
 }
 
 /**
@@ -117,7 +126,10 @@ export async function bouwHoofdstukDelen(doc, opties, { voortgang = () => {}, ge
  * Geeft een belofte terug die klaar is als het afdrukvenster gesloten is
  * (of na een time-out); daarna gaan het iframe en de blob-adressen weg.
  */
-export async function drukAf({ html, urls }) {
+export async function drukAf({ html, urls, titel = '' }) {
+  // Sommige afdrukvensters (WebView2) zetten de titel van het hoofdvenster in de kop: zolang we afdrukken is die titel die van het boek.
+  const vorigeTitel = document.title;
+  if (titel) document.title = titel;
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
   frame.setAttribute('aria-hidden', 'true');
@@ -147,6 +159,7 @@ export async function drukAf({ html, urls }) {
       try { w.focus(); w.print(); } catch (e) { console.warn('[epub] afdrukken mislukt:', e); resolve(); }
     });
   } finally {
+    document.title = vorigeTitel;
     opruimen();
   }
 }

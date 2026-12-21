@@ -67,3 +67,16 @@ test('hulpfuncties', () => {
   assert.equal(hoofdstukBestand(11), 'tekst/h012.xhtml');
   assert.equal(kopTekst(kop(1, '  Een  \n titel ')), 'Een titel');
 });
+
+test('een titel die steeds terugkomt (omslag, titelpagina, lopende kop) maakt maar één hoofdstuk', () => {
+  const elementen = [kop(1, 'Rapport'), al(1), kop(2, 'Rapport'), al(2), kop(3, 'Inleiding'), al(3), kop(5, 'Uitgangspunten'), al(5), kop(6, 'Rapport'), al(6)];
+  const r = splitsHoofdstukken(elementen, { aantalPaginas: 6, paginaNummers: paginas(6), titel: 'Boek', label });
+  assert.equal(r.soort, 'koppen');
+  assert.deepEqual(r.hoofdstukken.map((h) => h.titel), ['Rapport', 'Inleiding', 'Uitgangspunten']);
+});
+
+test('zonder bladwijzers en koppen van niveau 1: de naam van een stuk is zijn eerste kop, anders de pagina\'s', () => {
+  const elementen = paginas(25).map((p) => (p === 12 ? kop(p, 'Een tussenkop', 2) : al(p)));
+  const r = splitsHoofdstukken(elementen, { aantalPaginas: 25, paginaNummers: paginas(25), titel: 'Boek', label, perN: 10 });
+  assert.deepEqual(r.hoofdstukken.map((h) => h.titel), ['Pagina 1–10', 'Een tussenkop', 'Pagina 21–25']);
+});
