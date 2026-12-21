@@ -108,6 +108,8 @@
     "importCadDesc": "Tuo DWG- tai DXF-piirustus PDF-sivuksi mittakaavassa, tasoineen ja mittakaavamerkinnällä"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Vie",
     "exportImages": "Vie kuvina",
     "exportImagesDesc": "Tallenna sivut PNG- tai JPEG-kuvatiedostoina",

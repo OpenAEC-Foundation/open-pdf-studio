@@ -198,3 +198,11 @@ test('verzamelExportInhoud: a scan without text, an empty document, and failing 
   const geen = await verzamelExportInhoud(null);
   assert.equal(geen.paginas, 0);
 });
+
+test('EPUB: wat niet meekomt (indeling, andere markeringen, tekeningen), en wat wel (tekstmarkeringen)', () => {
+  const inhoud = { paginas: 3, tekst: true, annotaties: [{ type: 'textHighlight' }, { type: 'textUnderline' }, { type: 'box' }, { type: 'line' }], formuliervelden: 2 };
+  assert.deepEqual(exportVerliezen('epub', inhoud, { afbeeldingen: true }).map((v) => v.code), ['layout', 'epubAnnotations', 'epubImagesOnly', 'formFieldValues']);
+  assert.equal(exportVerliezen('epub', inhoud).find((v) => v.code === 'epubAnnotations').aantal, 2);
+  assert.ok(exportVerliezen('epub', inhoud).some((v) => v.code === 'drawingsNotExported'));
+  assert.deepEqual(exportVerliezen('epub', { paginas: 1, tekst: false, annotaties: [] }, { afbeeldingen: true }).map((v) => v.code), ['layout', 'noText', 'epubImagesOnly']);
+});

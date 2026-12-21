@@ -61,8 +61,13 @@ export async function slaEpubOp(doc, { opslaanAls = false, pad = null } = {}) {
   // Alleen-lezen of zonder eigen bestand: een doel laten kiezen, nooit stil overschrijven.
   const kies = !doel && (opslaanAls || !eigenPad || opslaanNaarOpslaanAls(doc));
   if (kies) {
-    doel = await platform.saveFileDialog(standaardNaam(doc), [{ name: 'EPUB', extensions: ['epub'] }]);
+    doel = await platform.saveFileDialog(standaardNaam(doc), [{ name: 'EPUB', extensions: ['epub'] }, { name: 'PDF', extensions: ['pdf'] }]);
     if (!doel) return false;
+    // Een PDF als doel: het boek wordt omgezet (papier en marges in een venster), niet als EPUB geschreven.
+    if (/\.pdf$/i.test(doel)) {
+      (await import('../solid/stores/dialogStore.js')).openDialog('epub-pdf', { pad: doel });
+      return false;
+    }
     if (!/\.epub$/i.test(doel)) doel += '.epub';
   }
   doel = doel || eigenPad;

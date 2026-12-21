@@ -108,6 +108,8 @@
     "importCadDesc": "DWG 또는 DXF 도면을 축척에 맞춰 PDF 페이지로 가져옵니다. 도면층과 측정 축척 포함"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "내보내기",
     "exportImages": "이미지로 내보내기",
     "exportImagesDesc": "페이지를 PNG 또는 JPEG 이미지 파일로 저장합니다",

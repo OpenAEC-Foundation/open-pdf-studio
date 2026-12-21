@@ -108,6 +108,8 @@
     "importCadDesc": "किसी DWG या DXF ड्राइंग को पैमाने पर PDF पृष्ठ के रूप में आयात करें, परतों और माप पैमाने के साथ"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "निर्यात करें",
     "exportImages": "छवियों के रूप में निर्यात करें",
     "exportImagesDesc": "पृष्ठों को PNG या JPEG छवि फ़ाइलों के रूप में सहेजें",

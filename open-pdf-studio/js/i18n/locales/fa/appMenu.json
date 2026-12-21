@@ -108,6 +108,8 @@
     "importCadDesc": "درون‌ریزی نقشه DWG یا DXF به‌صورت صفحه PDF با مقیاس، همراه با لایه‌ها و مقیاس اندازه‌گیری"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "صدور",
     "exportImages": "صدور به صورت تصاویر",
     "exportImagesDesc": "ذخیره صفحات به صورت فایل‌های تصویر PNG یا JPEG",

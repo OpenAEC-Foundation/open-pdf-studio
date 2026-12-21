@@ -51,7 +51,7 @@ const BRON = [
 /** Adressen die alleen iets aanduiden en nooit worden opgevraagd. */
 function alleenAanduiding(host) {
   return /^(ns|schemas?)\./.test(host)
-    || ['www.w3.org', 'purl.org', 'www.color.org', 'www.npes.org', 'www.aiim.org', 'www.xfa.org', 'www.idpf.org', 'schema.tauri.app'].includes(host)
+    || ['www.w3.org', 'purl.org', 'www.color.org', 'www.npes.org', 'www.aiim.org', 'www.xfa.org', 'www.idpf.org', 'www.daisy.org', 'schema.tauri.app'].includes(host)
     // RFC 2606: voorbeeldadressen in documentatie en ingebouwde tests.
     || /(^|\.)example\.(com|org|net)$/.test(host) || /\.(example|invalid|test)$/.test(host);
 }

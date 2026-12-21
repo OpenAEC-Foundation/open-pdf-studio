@@ -108,6 +108,8 @@
     "importCadDesc": "DWG- vagy DXF-rajz importálása méretarányos PDF-oldalként, rétegekkel és méretaránnyal"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Exportálás",
     "exportImages": "Exportálás képként",
     "exportImagesDesc": "Oldalak mentése PNG vagy JPEG képfájlokként",

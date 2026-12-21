@@ -230,3 +230,55 @@ export function schrijfZip(bytes, { voeg = [], verwijder = [], nu = new Date() }
   for (const d of alles) { totaal.set(d, o); o += d.length; }
   return totaal;
 }
+
+/** Raw deflate van `data` (CompressionStream, aanwezig in WebView2, browsers en Node >= 18). */
+async function deflate(data) {
+  const stroom = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stroom).arrayBuffer());
+}
+
+/**
+ * Een ZIP van niets maken. `opslaan: true` bewaart een onderdeel zonder
+ * compressie (mimetype, afbeeldingen die al gecomprimeerd zijn); de rest wordt
+ * gedeflate. De volgorde blijft zoals opgegeven: zet `mimetype` vooraan.
+ * @param {Array<{ naam: string, data: Uint8Array|string, opslaan?: boolean }>} onderdelen
+ * @returns {Promise<Uint8Array>}
+ */
+export async function schrijfNieuweZip(onderdelen, { nu = new Date() } = {}) {
+  const enc = new TextEncoder();
+  const stap = dosTijd(nu);
+  const delen = [];
+  const centraal = [];
+  let offset = 0;
+  for (const o of onderdelen) {
+    const naamBytes = enc.encode(o.naam);
+    const data = typeof o.data === 'string' ? enc.encode(o.data) : o.data;
+    const klein = data.length < 64;
+    const ruw = o.opslaan || klein ? data : await deflate(data);
+    const methode = ruw === data ? 0 : 8;
+    const crc = crc32(data);
+    const lok = new DataView(new ArrayBuffer(30));
+    lok.setUint32(0, SIG_LOKAAL, true); lok.setUint16(4, 20, true); lok.setUint16(6, 0x0800, true);
+    lok.setUint16(8, methode, true); lok.setUint16(10, stap.tijd, true); lok.setUint16(12, stap.datum, true);
+    lok.setUint32(14, crc, true); lok.setUint32(18, ruw.length, true); lok.setUint32(22, data.length, true);
+    lok.setUint16(26, naamBytes.length, true);
+    const kop = new Uint8Array(lok.buffer);
+    delen.push(kop, naamBytes, ruw);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, SIG_CENTRAAL, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+    cen.setUint16(8, 0x0800, true); cen.setUint16(10, methode, true); cen.setUint16(12, stap.tijd, true); cen.setUint16(14, stap.datum, true);
+    cen.setUint32(16, crc, true); cen.setUint32(20, ruw.length, true); cen.setUint32(24, data.length, true);
+    cen.setUint16(28, naamBytes.length, true); cen.setUint32(42, offset, true);
+    centraal.push(new Uint8Array(cen.buffer), naamBytes);
+    offset += kop.length + naamBytes.length + ruw.length;
+  }
+  const cenGrootte = centraal.reduce((n, d) => n + d.length, 0);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, SIG_EOCD, true); eocd.setUint16(8, onderdelen.length, true); eocd.setUint16(10, onderdelen.length, true);
+  eocd.setUint32(12, cenGrootte, true); eocd.setUint32(16, offset, true);
+  const alles = [...delen, ...centraal, new Uint8Array(eocd.buffer)];
+  const totaal = new Uint8Array(alles.reduce((n, d) => n + d.length, 0));
+  let o = 0;
+  for (const d of alles) { totaal.set(d, o); o += d.length; }
+  return totaal;
+}

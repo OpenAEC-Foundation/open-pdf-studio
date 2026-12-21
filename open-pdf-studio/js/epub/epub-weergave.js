@@ -165,8 +165,9 @@ function bouwUi() {
   const thema = keuze('epub-keuze-thema', THEMAS, (w) => zetInstelling({ thema: w }));
   const zoekKnop = knop('epub-knop-zoek', '⌕', () => openZoek());
   const notitiesKnop = knop('epub-knop-notities', '✎', () => zetPaneel(actief?.paneel === 'notities' ? null : 'notities'));
+  const pdfKnop = knop('epub-knop-pdf', 'PDF', () => import('../solid/stores/dialogStore.js').then((m) => m.openDialog('epub-pdf', {})));
   const schermKnop = knop('epub-knop-scherm', '⛶', () => wisselVolScherm());
-  balk.append(inhoudKnop, vorig, volgend, titel, hoofdstukLabel, ruimte, voortgang, kleiner, groter, breedte, thema, notitiesKnop, zoekKnop, schermKnop);
+  balk.append(inhoudKnop, vorig, volgend, titel, hoofdstukLabel, ruimte, voortgang, kleiner, groter, breedte, thema, notitiesKnop, zoekKnop, pdfKnop, schermKnop);
 
   const lijf = el('div', 'epub-lijf');
   const zijpaneel = el('div', 'epub-zijpaneel');
@@ -203,7 +204,7 @@ function bouwUi() {
   ui = {
     root, balk, hotspot, titel, hoofdstukLabel, voortgang, vorig, volgend, kleiner, groter,
     breedte, thema, schermKnop, zijpaneel, paneelTitel, paneelSluit, inhoudLijst, zoekBlok,
-    zoekInvoer, zoekStatus, zoekLijst, frame, inhoudKnop, zoekKnop, notitiesKnop, notitieLijst, popup, lijf,
+    zoekInvoer, zoekStatus, zoekLijst, frame, inhoudKnop, zoekKnop, notitiesKnop, notitieLijst, popup, lijf, pdfKnop,
   };
 
   hotspot.addEventListener('mouseenter', () => balk.classList.add('epub-bar-zichtbaar'));
@@ -242,6 +243,7 @@ function werkTekstenBij() {
   etiket(ui.groter, t('largerText'));
   etiket(ui.zoekKnop, t('find'));
   etiket(ui.notitiesKnop, t('notes'));
+  etiket(ui.pdfKnop, t('toPdfTitle'));
   etiket(ui.breedte, t('lineWidth'));
   etiket(ui.thema, t('theme'));
   const namen = { smal: 'widthNarrow', normaal: 'widthNormal', breed: 'widthWide', licht: 'themeLight', sepia: 'themeSepia', donker: 'themeDark' };

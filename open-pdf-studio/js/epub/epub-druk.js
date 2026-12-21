@@ -73,12 +73,12 @@ ${kleuren}
 
 /**
  * @param {{
- *   titel: string, taal?: string, rtl?: boolean, marge?: 'normaal'|'smal', notenKop?: string,
+ *   titel: string, taal?: string, rtl?: boolean, marge?: 'normaal'|'smal', notenKop?: string, extraCss?: string,
  *   hoofdstukken: Array<{ kop?: string, lichaam: string, klasse?: string, noten?: Array<{nr: number, citaat: string, notitie: string}> }>
  * }} o
  * @returns {string} een compleet HTML-document
  */
-export function maakDrukDocument({ titel, taal = 'en', rtl = false, marge = 'normaal', notenKop = '', hoofdstukken }) {
+export function maakDrukDocument({ titel, taal = 'en', rtl = false, marge = 'normaal', notenKop = '', hoofdstukken, extraCss = '' }) {
   const delen = hoofdstukken.map((h) => {
     const noten = h.noten && h.noten.length
       ? `<div class="druk-noten">${notenKop ? `<h2>${escapeAttr(notenKop)}</h2>` : ''}<ol>${h.noten.map((n) => `<li value="${n.nr}"><blockquote>${escapeAttr(n.citaat)}</blockquote>${escapeAttr(n.notitie)}</li>`).join('')}</ol></div>`
@@ -88,5 +88,5 @@ export function maakDrukDocument({ titel, taal = 'en', rtl = false, marge = 'nor
   const koppen = hoofdstukken.map((h) => h.kop || '').filter(Boolean).join('\n');
   return `<!DOCTYPE html><html lang="${escapeAttr(taal)}"${rtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8">`
     + `<meta http-equiv="Content-Security-Policy" content="${CSP}"><title>${escapeAttr(titel)}</title>`
-    + `${koppen}<style>${drukCss({ marge })}</style></head><body><div id="druk">${delen.join('\n')}</div></body></html>`;
+    + `${koppen}<style>${drukCss({ marge })}${extraCss}</style></head><body><div id="druk">${delen.join('\n')}</div></body></html>`;
 }

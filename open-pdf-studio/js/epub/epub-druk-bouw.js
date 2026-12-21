@@ -25,7 +25,7 @@ let haak = null;
 export function zetDrukHaak(fn) { haak = fn; }
 
 /** Eén hoofdstuk als veilige HTML, met of zonder de aantekeningen erin. */
-async function bouwHoofdstuk(s, index, { metAantekeningen }, urls) {
+async function bouwHoofdstuk(s, index, { metAantekeningen, notenLijst = true }, urls) {
   const { boek } = s;
   const item = boek.spine[index];
   const html = await boek.leesTekst(item.pad);
@@ -59,7 +59,7 @@ async function bouwHoofdstuk(s, index, { metAantekeningen }, urls) {
       a.status = r.status;
       if (r.status !== 'niet-gevonden') { a.start = r.start; a.einde = r.einde; }
     }
-    const genummerd = nummerNotities(eigen);
+    const genummerd = notenLijst ? nummerNotities(eigen) : [];
     tekenAantekeningen(doc, eigen, { nummers: new Map(genummerd.map((n) => [n.aantekening.id, n.nr])) });
     lichaam = doc.getElementById(WORTEL_ID).innerHTML;
     noten = genummerd.map((n) => ({ nr: n.nr, citaat: n.aantekening.citaat, notitie: n.aantekening.notitie }));
@@ -74,7 +74,23 @@ async function bouwHoofdstuk(s, index, { metAantekeningen }, urls) {
  * @param {{ voortgang?: (n: number, totaal: number) => void, geannuleerd?: () => boolean }} [hulp]
  * @returns {Promise<{ html: string, urls: string[], hoofdstukken: number } | null>} null als geannuleerd
  */
-export async function bouwDrukBron(doc, opties, { voortgang = () => {}, geannuleerd = () => false } = {}) {
+export async function bouwDrukBron(doc, opties, hulp = {}) {
+  const r = await bouwHoofdstukDelen(doc, opties, hulp);
+  if (!r) return null;
+  const html = maakDrukDocument({
+    titel: r.titel, taal: r.taal, rtl: r.rtl, marge: opties.marge, notenKop: t('printNotesHeading'), hoofdstukken: r.delen,
+  });
+  return { html, urls: r.urls, hoofdstukken: r.delen.length };
+}
+
+/**
+ * De veilige delen van de gekozen hoofdstukken, elk apart (voor het afdrukken
+ * in één document en voor "Opslaan als PDF", dat elk hoofdstuk apart uitlegt).
+ * `notenLijst: false` laat de genummerde noten weg (de PDF krijgt de notities
+ * als annotatie). De blob-adressen in `urls` geeft de aanroeper vrij.
+ * @returns {Promise<{ delen: Array<{ index: number, kop: string, lichaam: string, klasse: string, noten: any[] }>, urls: string[], titel: string, taal: string, rtl: boolean } | null>} null als geannuleerd
+ */
+export async function bouwHoofdstukDelen(doc, opties, { voortgang = () => {}, geannuleerd = () => false } = {}) {
   const s = sessieVan(doc);
   if (!s) throw new Error('no book');
   const lijst = kiesHoofdstukken({ bereik: opties.bereik, huidig: s.hoofdstuk, van: opties.van, tot: opties.tot, aantal: s.boek.spine.length });
@@ -84,7 +100,7 @@ export async function bouwDrukBron(doc, opties, { voortgang = () => {}, geannule
     for (let i = 0; i < lijst.length; i++) {
       if (geannuleerd()) { for (const u of urls) URL.revokeObjectURL(u); return null; }
       voortgang(i + 1, lijst.length);
-      delen.push(await bouwHoofdstuk(s, lijst[i], { metAantekeningen: !!opties.aantekeningen }, urls));
+      delen.push({ index: lijst[i], ...(await bouwHoofdstuk(s, lijst[i], { metAantekeningen: !!opties.aantekeningen, notenLijst: opties.notenLijst !== false }, urls)) });
       await new Promise((r) => setTimeout(r, 0));
     }
   } catch (e) {
@@ -93,13 +109,7 @@ export async function bouwDrukBron(doc, opties, { voortgang = () => {}, geannule
   }
   if (geannuleerd()) { for (const u of urls) URL.revokeObjectURL(u); return null; }
   const taal = s.boek.metadata.taal || 'en';
-  const html = maakDrukDocument({
-    titel: s.boek.metadata.titel || doc.fileName || '',
-    taal, rtl: RTL.has(taal.split('-')[0].toLowerCase()),
-    marge: opties.marge, notenKop: t('printNotesHeading'),
-    hoofdstukken: delen,
-  });
-  return { html, urls, hoofdstukken: lijst.length };
+  return { delen, urls, titel: s.boek.metadata.titel || doc.fileName || '', taal, rtl: RTL.has(taal.split('-')[0].toLowerCase()) };
 }
 
 /**

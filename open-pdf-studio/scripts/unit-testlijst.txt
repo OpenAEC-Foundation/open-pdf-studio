@@ -1113,3 +1113,9 @@ js/epub/epub-anker.test.mjs
 js/epub/epub-annot-formaat.test.mjs
 js/epub/epub-annot-geschiedenis.test.mjs
 js/epub/epub-druk.test.mjs
+js/epub/epub-bouw.test.mjs
+js/epub/epub-pdf-bouw.test.mjs
+js/epub/epub-pdf-pagina.test.mjs
+js/epub/pdf-annot-naar-boek.test.mjs
+js/epub/pdf-hoofdstukken.test.mjs
+js/epub/pdf-tekst.test.mjs
