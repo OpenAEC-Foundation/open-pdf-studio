@@ -1,9 +1,9 @@
-import { wheelZoomDelta } from '../../core/wheel-zoom.js';
+import { wheelZoomDelta, wheelZoomFactor, wheelZoomStep } from '../../core/wheel-zoom.js';
 import { wielZoomtBij, volgCtrlToets } from './wiel-beleid.js';
 import { paginaMaat } from '../../pdf/weergave-ruimte.js';
 import { state, getActiveDocument } from '../../core/state.js';
 import { goToPage } from '../../pdf/renderer.js';
-import { viewport, zoomStepAtPoint, suppressNextFit, wielPanViewport, stopPanMomentum, schermPaginaMaat } from '../../pdf/pdf-viewport.js';
+import { viewport, zoomStepAtPoint, zoomAtPoint, suppressNextFit, wielPanViewport, stopPanMomentum, schermPaginaMaat } from '../../pdf/pdf-viewport.js';
 import { leesWielDelta, maakWielHerkenning, maakWielScroller, maakElementVerschuiver } from '../../pdf/wiel-scroll.js';
 import { vloeiendScrollenAan } from '../../core/vloeiend-scrollen.js';
 import { getTool } from '../../tools/tool-registry.js';
@@ -65,6 +65,24 @@ function _resetZoomAccumSoon() {
   }, 200);
 }
 
+// One notch, or enough fine pinch deltas, produces one step. Shared with
+// custom continuous zoom so a 100/120-pixel notch has the same size in both.
+function collectZoomStep(dy) {
+  const direction = dy < 0 ? 1 : -1;
+  if (Math.abs(dy) >= ZOOM_DELTA_THRESHOLD) {
+    _zoomAccum = 0;
+    _zoomAccumSign = 0;
+    return direction;
+  }
+  if (_zoomAccumSign !== 0 && _zoomAccumSign !== direction) _zoomAccum = 0;
+  _zoomAccumSign = direction;
+  _zoomAccum += Math.abs(dy);
+  const step = _zoomAccum >= ZOOM_DELTA_THRESHOLD ? direction : 0;
+  if (step) _zoomAccum = 0;
+  _resetZoomAccumSoon();
+  return step;
+}
+
 // Coalescing-staat voor continu zoomen: factoren binnen een frame worden
 // vermenigvuldigd en 1x per rAF toegepast (zie de continue tak hieronder).
 // Wheel/pinch delta collected since the last zoom step; one round zoom level
@@ -73,6 +91,7 @@ let _contZoomAcc = 0;
 const _CONT_ZOOM_STEP_DELTA = 60;
 let _contZoomAnchor = { anchorY: null, anchorX: null };
 let _contZoomRaf = 0;
+let _lastWheelZoomStep = 0;
 
 export function setupWheelZoom() {
   volgCtrlToets();
@@ -95,6 +114,16 @@ export function setupWheelZoom() {
       e.preventDefault();
       const zoomDelta = wheelZoomDelta(e.deltaY, state.preferences);
       if (zoomDelta === 0) return;
+      const stepPreference = wheelZoomStep(state.preferences);
+      if (stepPreference !== _lastWheelZoomStep) {
+        // A newly selected step starts a fresh gesture, without leftover
+        // default-level deltas swallowing the first custom notch (#1577).
+        _contZoomAcc = 0;
+        _zoomAccum = 0;
+        _zoomAccumSign = 0;
+        _lastWheelZoomStep = stepPreference;
+      }
+      const factor = wheelZoomFactor(zoomDelta < 0 ? 1 : -1, state.preferences);
       // Starting a zoom gesture: kill any in-flight wheel scroll so the page
       // doesn't keep gliding mid-zoom (would tear the cursor anchor away).
       stopPanMomentum();
@@ -118,7 +147,7 @@ export function setupWheelZoom() {
             // _CONT_ZOOM_STEP_DELTA moves one round zoom level (100, 125,
             // 150, 200...). Applied at most once per animation frame, since
             // each continuousZoomBy forces layouts over all pages.
-            _contZoomAcc += -contDy;
+            _contZoomAcc += factor === null ? -contDy : collectZoomStep(contDy) * _CONT_ZOOM_STEP_DELTA;
             _contZoomAnchor = { anchorY, anchorX };
             if (!_contZoomRaf) {
               _contZoomRaf = requestAnimationFrame(async () => {
@@ -130,10 +159,12 @@ export function setupWheelZoom() {
                 if (!doc) return;
                 let target = doc.scale;
                 for (let i = 0; i < Math.abs(steps); i++) {
-                  target = nextScaleStep(target, steps > 0 ? +1 : -1);
+                  const stepFactor = wheelZoomFactor(steps > 0 ? 1 : -1, state.preferences);
+                  target = stepFactor === null ? nextScaleStep(target, steps > 0 ? 1 : -1) : target * stepFactor;
                 }
                 const anker = _contZoomAnchor;
                 const m = await import('../../pdf/renderer.js');
+                if (getActiveDocument() !== doc || doc !== activeDoc) return;
                 m.continuousZoomBy(target / doc.scale, anker.anchorY, anker.anchorX);
               });
             }
@@ -145,10 +176,12 @@ export function setupWheelZoom() {
         // preserves the content under the cursor, just like the native view.
         const wheelDy = zoomDelta;
         if (wheelDy !== 0) {
+          if (factor !== null && !collectZoomStep(wheelDy)) return;
           const point = { x: e.clientX, y: e.clientY };
           const m = await import('../../pdf/renderer.js');
           if (getActiveDocument() !== activeDoc) return;
-          if (wheelDy < 0) await m.zoomIn(point); else await m.zoomOut(point);
+          if (factor !== null) await m.zoomEnkelePaginaNaar(activeDoc.scale * factor, point);
+          else if (wheelDy < 0) await m.zoomIn(point); else await m.zoomOut(point);
         }
         return;
       }
@@ -164,27 +197,10 @@ export function setupWheelZoom() {
         || e.target.getBoundingClientRect();
       const sx = e.clientX - rect.left;
       const sy = e.clientY - rect.top;
-      const dy = zoomDelta;
-      const direction = dy < 0 ? 1 : -1;  // preference-adjusted zoom direction
-
-      // Mouse wheel notch (large deltaY) → step immediately.
-      // Trackpad pinch (small deltaY) → accumulate, only step at threshold.
-      if (Math.abs(dy) >= ZOOM_DELTA_THRESHOLD) {
-        _zoomAccum = 0;
-        _zoomAccumSign = 0;
-        zoomStepAtPoint(sx, sy, direction);
-      } else {
-        // Reset accumulator if direction reversed
-        if (_zoomAccumSign !== 0 && _zoomAccumSign !== direction) {
-          _zoomAccum = 0;
-        }
-        _zoomAccumSign = direction;
-        _zoomAccum += Math.abs(dy);
-        if (_zoomAccum >= ZOOM_DELTA_THRESHOLD) {
-          _zoomAccum = 0;
-          zoomStepAtPoint(sx, sy, direction);
-        }
-        _resetZoomAccumSoon();
+      const direction = collectZoomStep(zoomDelta);
+      if (direction) {
+        if (factor === null) zoomStepAtPoint(sx, sy, direction);
+        else zoomAtPoint(sx, sy, factor);
       }
       return;
     }

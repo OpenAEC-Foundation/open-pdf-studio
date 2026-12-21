@@ -107,6 +107,8 @@
     "importCadDesc": "Een DWG- of DXF-tekening importeren als PDF-pagina op schaal, met lagen en meetschaal"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "Een boek dat met het venster meebeweegt, met hoofdstukken en inhoudsopgave",
     "title": "Exporteren",
     "exportImages": "Exporteren als afbeeldingen",
     "exportImagesDesc": "Pagina's opslaan als PNG- of JPEG-afbeeldingsbestanden",

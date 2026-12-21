@@ -219,6 +219,8 @@
     "headSize": "끝 모양 크기"
   },
   "textFormat": {
+    "subscript": "아래 첨자",
+    "superscript": "위 첨자",
     "title": "문자",
     "textColor": "텍스트 색상",
     "font": "글꼴",

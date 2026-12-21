@@ -60,6 +60,7 @@ export interface Preferences {
   keepToolActive: boolean;
   lineContinue: boolean;
   wallLocationLine: 'center' | 'left' | 'right';
+  wallTypes: Record<string, { bg?: string; fg?: string; thicknesses?: number[] }>;
   ribbonCollapsed: boolean;
   ribbonSingleRow: boolean;
 
@@ -286,6 +287,7 @@ export interface Preferences {
   wheelZoomWithoutCtrl: boolean;
   wheelAutoZoom: boolean;
   reverseWheelZoom: boolean;
+  wheelZoomStep: number;
   middleDoubleClickFit: boolean;
   /** Slepen met de rechtermuisknop: alleen het snelmenu, of het blad verschuiven (#1241). */
   rightButtonDrag: 'menu' | 'pan';
@@ -348,6 +350,8 @@ export interface Preferences {
   unitsDefaultMetric: boolean;
   // Keyboard shortcuts changed by the user (#714): command id -> combinations.
   keyboardShortcuts: Record<string, string[]>;
+  /** Opt-in built-in two-letter CAD commands; registry sequences stay active. */
+  enableCadChords: boolean;
 
   // Panels
   leftPanelCollapsed: boolean;

@@ -10,7 +10,8 @@
     "fileAssociation": "Přiřazení souborů",
     "virtualPrinter": "Virtuální tiskárna",
     "pageDisplay": "Zobrazení stránky",
-    "keyboardShortcuts": "Klávesové zkratky"
+    "keyboardShortcuts": "Klávesové zkratky",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "Obnovit výchozí",
   "resetConfirm": "Obnovit všechny předvolby na výchozí hodnoty?",
@@ -226,6 +227,8 @@
     "wheelModeScroll": "Scrolls; Ctrl+wheel zooms",
     "wheelModeZoom": "Zooms; Ctrl+wheel scrolls",
     "wheelModeAuto": "Automatic: zooms on drawings, scrolls in text documents; Ctrl turns it round",
+    "wheelZoomStep": "Krok přiblížení kolečkem myši",
+    "wheelZoomStepDefault": "Výchozí",
     "reverseWheelZoom": "Obrátit směr přiblížení kolečkem myši",
     "middleDoubleClickFit": "Dvojklik prostředním tlačítkem myši přizpůsobí stránku",
     "rightButtonDrag": "Dragging with the right mouse button",
@@ -408,6 +411,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Povolit vestavěné dvoupísmenné příkazy CAD (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Klávesové zkratky",
     "search": "Hledat podle příkazu nebo klávesy",
     "command": "Příkaz",
@@ -460,5 +464,15 @@
       "splitPaneLarger": "Zvětšit aktivní podokno",
       "splitPaneSmaller": "Zmenšit aktivní podokno"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
   }
 }

@@ -187,3 +187,16 @@ test('covered or removed fields leave no clickable buttons behind', () => {
   knoppen.kinderen[0].klik();
   assert.deepEqual(el.gestuurd, []);
 });
+
+
+test('step button labels track implicit decimal precision while editing (#1544)', () => {
+  const { doc, knoppen, veld, wijsAan } = opzet();
+  const el = veld({ 'aria-label': 'Width' }); el.value = '0,6'; wijsAan(el);
+  assert.equal(knoppen.kinderen[0].getAttribute('aria-label'), 'Width +0.1');
+  el.value = '12.25'; doc.vuur('input', { target: el }); doc.frame();
+  assert.equal(knoppen.kinderen[1].getAttribute('aria-label'), 'Width −0.01');
+  el.value = '12'; doc.vuur('input', { target: el }); doc.frame();
+  assert.equal(knoppen.kinderen[0].getAttribute('aria-label'), 'Width +1');
+  el.setAttribute('step', '10'); wijsAan(el);
+  assert.equal(knoppen.kinderen[0].getAttribute('aria-label'), 'Width +10');
+});

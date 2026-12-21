@@ -108,6 +108,8 @@
     "importCadDesc": "Εισαγωγή σχεδίου DWG ή DXF ως σελίδα PDF σε κλίμακα, με επίπεδα και κλίμακα μέτρησης"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "Εξαγωγή",
     "exportImages": "Εξαγωγή ως εικόνες",
     "exportImagesDesc": "Αποθήκευση σελίδων ως αρχεία εικόνας PNG ή JPEG",

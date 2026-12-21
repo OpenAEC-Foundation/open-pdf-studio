@@ -10,7 +10,8 @@
     "fileAssociation": "Asociación de archivos",
     "virtualPrinter": "Impresora virtual",
     "pageDisplay": "Visualización de página",
-    "keyboardShortcuts": "Atajos de teclado"
+    "keyboardShortcuts": "Atajos de teclado",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "Restablecer valores predeterminados",
   "resetConfirm": "¿Restablecer todas las preferencias a los valores predeterminados?",
@@ -228,6 +229,8 @@
     "wheelModeScroll": "Desplaza; Ctrl+rueda hace zoom",
     "wheelModeZoom": "Hace zoom; Ctrl+rueda desplaza",
     "wheelModeAuto": "Automático: zoom en dibujos, desplazamiento en documentos de texto; Ctrl lo invierte",
+    "wheelZoomStep": "Incremento de zoom con la rueda del ratón",
+    "wheelZoomStepDefault": "Predeterminado",
     "reverseWheelZoom": "Invertir la dirección del zoom con la rueda del ratón",
     "middleDoubleClickFit": "Doble clic con el botón central del ratón para ajustar la página",
     "rightButtonDrag": "Arrastrar con el botón derecho del ratón",
@@ -412,6 +415,7 @@
     "unitsNotSaved": "Este navegador no permite que la aplicación guarde la configuración: la elección dura hasta que se vuelva a cargar la página."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Activar comandos CAD integrados de dos letras (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Atajos de teclado",
     "search": "Buscar por comando o tecla",
     "command": "Comando",
@@ -464,5 +468,34 @@
       "splitPaneLarger": "Agrandar el panel activo",
       "splitPaneSmaller": "Reducir el panel activo"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
+  },
+  "favoriteColors": {
+    "title": "Colores favoritos",
+    "hint": "Los favoritos aparecen debajo de la paleta en cada lista desplegable de colores. Los cambios se aplican de inmediato y nunca modifican los colores ya usados en una anotación.",
+    "empty": "Aún no hay colores favoritos.",
+    "hex": "Hex",
+    "rgb": "RGB",
+    "hsv": "HSV",
+    "name": "Nombre (opcional)",
+    "add": "Agregar",
+    "update": "Reemplazar el color seleccionado",
+    "errorHex": "El color hexadecimal no es válido. Use #RRGGBB, por ejemplo #1A2B3C.",
+    "errorRgb": "El color RGB no es válido. Use R, G, B con valores de 0 a 255.",
+    "errorHsv": "El color HSV no es válido. Use H, S, V con un tono de 0 a 360 y una saturación y un valor de 0 a 100.",
+    "duplicate": "Este color ya está en favoritos.",
+    "full": "La lista de favoritos está llena.",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "delete": "Eliminar"
   }
 }

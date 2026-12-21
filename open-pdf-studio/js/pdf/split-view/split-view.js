@@ -1,4 +1,4 @@
-import { wheelZoomDelta } from '../../core/wheel-zoom.js';
+import { wheelZoomDelta, wheelZoomFactor } from '../../core/wheel-zoom.js';
 // Gesplitste weergave (#715, #893): twee panelen, op hetzelfde of twee documenten.
 //
 // Zie split-staat.js voor het ontwerp. Hier de DOM-kant:
@@ -22,7 +22,7 @@ import { op } from './split-haken.js';
 import * as S from './split-staat.js';
 import {
   viewport, volgViewport, leesAnkers, viewportCanvasMaat, pasViewportMaatAan,
-  zetViewportStand, stopPanMomentum, wielPanViewport, zoomStepAtPoint,
+  zetViewportStand, stopPanMomentum, wielPanViewport, zoomStepAtPoint, zoomAtPoint,
   bewaarStandVoorLayoutwissel, markAnchored,
 } from '../pdf-viewport.js';
 import { renderPage, renderContinuous, setViewMode, continuousZoomBy } from '../renderer.js';
@@ -776,7 +776,9 @@ function opWiel(e) {
   if (zoomen) {
     if (!e.deltaY) return;
     const huidig = s.vp ? s.vp.zoom : s.scale;
-    const doel = nextScaleStep(huidig, richting);
+    const stepFactor = wheelZoomFactor(richting, state.preferences);
+    const doel = stepFactor === null ? nextScaleStep(huidig, richting)
+      : Math.min(s.vp ? 64 : 24, Math.max(s.vp ? 0.0625 : 0.05, huidig * stepFactor));
     if (!(doel > 0) || doel === huidig) return;
     const factor = doel / huidig;
     if (s.vp) s = { ...s, vp: S.zoomViewportRond(s.vp, factor, px, py), scale: doel };
@@ -801,7 +803,9 @@ function stuurNaarLive(doc, { zoomen, richting, dx, dy, stap }) {
   if (liveViewportToont(doc)) {
     if (zoomen) {
       const m = viewportCanvasMaat();
-      zoomStepAtPoint(m.cssW / 2, m.cssH / 2, richting);
+      const factor = wheelZoomFactor(richting, state.preferences);
+      if (factor === null) zoomStepAtPoint(m.cssW / 2, m.cssH / 2, richting);
+      else zoomAtPoint(m.cssW / 2, m.cssH / 2, factor);
     } else {
       wielPanViewport(dx, dy, stap);
     }
@@ -810,7 +814,8 @@ function stuurNaarLive(doc, { zoomen, richting, dx, dy, stap }) {
   if (!c) return;
   if (zoomen) {
     if (doc.viewMode === 'continuous' && doc.scale > 0) {
-      const doel = nextScaleStep(doc.scale, richting);
+      const factor = wheelZoomFactor(richting, state.preferences);
+      const doel = factor === null ? nextScaleStep(doc.scale, richting) : doc.scale * factor;
       continuousZoomBy(doel / doc.scale, c.clientHeight / 2, c.clientWidth / 2);
     }
     return;

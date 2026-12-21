@@ -11,6 +11,7 @@
 // `measure(text, bold, italic)` zodat renderer, saver en tests dezelfde
 // regelafbraak krijgen.
 
+import { validScript, scriptScale } from '../../text/script-format.js';
 import { vormInzet } from './textbox-vorm.js';
 
 /**
@@ -111,6 +112,7 @@ export function textboxLineRuns(ann) {
       ...(r?.color ? { color: r.color } : {}),
       ...(r?.underline ? { underline: true } : {}),
       ...(r?.strikethrough ? { strikethrough: true } : {}),
+      ...(validScript(r?.script) ? { script: r.script } : {}),
     })));
   }
   return text.split('\n').map(t => (t ? [{ text: t, ...base }] : []));
@@ -121,7 +123,7 @@ export function hasMixedRuns(ann) {
   const lines = textboxLineRuns(ann);
   const base = { bold: !!ann?.fontBold, italic: !!ann?.fontItalic };
   return lines.some(line => line.some(r => r.bold !== base.bold || r.italic !== base.italic || r.color
-    || r.underline || r.strikethrough));
+    || r.underline || r.strikethrough || r.script));
 }
 
 // CJK text (Chinese/Japanese/Korean) has no spaces between "words" — every
@@ -153,13 +155,15 @@ function woordenVanRegel(runs) {
       if (!huidig) huidig = { delen: [], eindigtMetSpatie: false };
       const laatste = huidig.delen[huidig.delen.length - 1];
       if (laatste && laatste.bold === !!r.bold && laatste.italic === !!r.italic && (laatste.color || null) === (r.color || null)
-        && !!laatste.underline === !!r.underline && !!laatste.strikethrough === !!r.strikethrough) {
+        && !!laatste.underline === !!r.underline && !!laatste.strikethrough === !!r.strikethrough
+        && (laatste.script || null) === (r.script || null)) {
         laatste.text += ch;
       } else {
         huidig.delen.push({
           text: ch, bold: !!r.bold, italic: !!r.italic, ...(r.color ? { color: r.color } : {}),
           ...(r.underline ? { underline: true } : {}),
           ...(r.strikethrough ? { strikethrough: true } : {}),
+          ...(r.script ? { script: r.script } : {}),
         });
       }
       if (ch === ' ') { huidig.eindigtMetSpatie = true; woorden.push(huidig); huidig = null; }
@@ -170,7 +174,7 @@ function woordenVanRegel(runs) {
   return woorden;
 }
 
-const meetDelen = (delen, measure) => delen.reduce((w, d) => w + measure(d.text, d.bold, d.italic), 0);
+const meetDelen = (delen, measure) => delen.reduce((w, d) => w + measure(d.text, d.bold, d.italic) * scriptScale(d.script), 0);
 
 // Voeg delen samen met dezelfde stijl (aangrenzend).
 function voegSamen(delen) {
@@ -179,7 +183,8 @@ function voegSamen(delen) {
     if (!d.text) continue;
     const p = uit[uit.length - 1];
     if (p && p.bold === d.bold && p.italic === d.italic && (p.color || null) === (d.color || null)
-      && !!p.underline === !!d.underline && !!p.strikethrough === !!d.strikethrough) p.text += d.text;
+      && !!p.underline === !!d.underline && !!p.strikethrough === !!d.strikethrough
+      && (p.script || null) === (d.script || null)) p.text += d.text;
     else uit.push({ ...d });
   }
   return uit;

@@ -219,6 +219,8 @@
     "headSize": "Розмір наконечника"
   },
   "textFormat": {
+    "subscript": "Нижній індекс",
+    "superscript": "Верхній індекс",
     "title": "Символ",
     "textColor": "Колір тексту",
     "font": "Шрифт",

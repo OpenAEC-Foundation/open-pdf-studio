@@ -108,6 +108,8 @@
     "importCadDesc": "按比例将 DWG 或 DXF 图纸导入为 PDF 页面,包含图层和测量比例"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "导出",
     "exportImages": "导出为图像",
     "exportImagesDesc": "将页面保存为 PNG 或 JPEG 图像文件",

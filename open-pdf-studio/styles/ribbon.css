@@ -347,10 +347,10 @@
 }
 
 /* Rotate arrows read poorly at 14px; use the full icon slot */
-#rotate-left .ribbon-btn-icon svg,
-#rotate-right .ribbon-btn-icon svg,
-#view-rotate-left .ribbon-btn-icon svg,
-#view-rotate-right .ribbon-btn-icon svg {
+.ribbon-container:not(.ribbon-eenregel) #rotate-left .ribbon-btn-icon svg,
+.ribbon-container:not(.ribbon-eenregel) #rotate-right .ribbon-btn-icon svg,
+.ribbon-container:not(.ribbon-eenregel) #view-rotate-left .ribbon-btn-icon svg,
+.ribbon-container:not(.ribbon-eenregel) #view-rotate-right .ribbon-btn-icon svg {
   width: 16px;
   height: 16px;
 }
@@ -744,7 +744,10 @@
    .ribbon-form-number since it only ever holds 1-3 digits. */
 .ribbon-slider-number {
   height: 18px;
-  width: 34px;
+  /* Three digits, the shared step controls (19px), padding, borders and
+     caret room. Keep this width on focus so the ribbon does not reflow. */
+  width: calc(3ch + 24px);
+  min-width: calc(3ch + 24px);
   font-size: 11px;
   padding: 0 2px;
   border: 1px solid var(--theme-ribbon-input-border);
@@ -1859,7 +1862,7 @@
 }
 .ribbon-container.ribbon-eenregel .ribbon-grid-spacer { display: none; }
 
-/* Knoppen: een vierkantje met alleen het pictogram. */
+/* Knoppen: 18px-pictogrammen zoals de snelle werkbalk (#1540), binnen 24px-knoppen. */
 .ribbon-container.ribbon-eenregel .ribbon-btn,
 .ribbon-container.ribbon-eenregel .ribbon-btn.small,
 .ribbon-container.ribbon-eenregel .ribbon-btn.medium {
@@ -1869,7 +1872,7 @@
   width: 24px;
   min-width: 24px;
   height: 24px;
-  padding: 3px;
+  padding: 2px;
   margin: 0;
   gap: 0;
 }
@@ -1879,20 +1882,21 @@
 .ribbon-container.ribbon-eenregel .ribbon-btn .ribbon-btn-icon,
 .ribbon-container.ribbon-eenregel .ribbon-btn.small .ribbon-btn-icon,
 .ribbon-container.ribbon-eenregel .ribbon-btn.medium .ribbon-btn-icon {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 .ribbon-container.ribbon-eenregel .ribbon-btn .ribbon-btn-icon svg,
 .ribbon-container.ribbon-eenregel .ribbon-btn.small .ribbon-btn-icon svg,
 .ribbon-container.ribbon-eenregel .ribbon-btn.medium .ribbon-btn-icon svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 /* Het grote pictogram naast een kolom knoppen is versiering. */
 .ribbon-container.ribbon-eenregel .ribbon-big-icon { display: none; }
 
 /* Knoppen met pictogram en tekst naast elkaar: alleen het pictogram. */
-.ribbon-container.ribbon-eenregel .ribbon-row-btn { height: 24px; padding: 3px; }
+.ribbon-container.ribbon-eenregel .ribbon-row-btn { height: 24px; padding: 2px; }
+.ribbon-container.ribbon-eenregel .ribbon-row-btn svg:not(.dropdown-arrow) { width: 18px; height: 18px; }
 .ribbon-container.ribbon-eenregel .ribbon-row-btn > span:not(:first-child):not(.dropdown-arrow) { display: none; }
 
 /* Invoer: de naam weg, het veld blijft. */
@@ -1920,7 +1924,6 @@
 .ribbon-container.ribbon-eenregel .ribbon-input-label { display: none; }
 .ribbon-container.ribbon-eenregel .ribbon-slider { width: 48px; }
 .ribbon-container.ribbon-eenregel .ribbon-form-number { width: 44px; min-width: 0; }
-.ribbon-container.ribbon-eenregel .ribbon-slider-number { width: 36px; }
 .ribbon-container.ribbon-eenregel .ribbon-form-select { min-width: 0; width: auto; max-width: 104px; }
 .ribbon-container.ribbon-eenregel #fmt-layer { max-width: 96px; }
 

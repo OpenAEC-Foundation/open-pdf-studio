@@ -13,6 +13,7 @@ import { patchBidiGlyphs } from './pdfjs-bidi-glyphs.mjs';
 import { patchBidiCombiningMarks } from './pdfjs-bidi-marks.mjs';
 import { patchFormXObjectCache } from './pdfjs-form-xobject-cache.mjs';
 import { patchKnockoutBounds, PDFJS_DISPLAY_MODULE } from './pdfjs-knockout-bounds.mjs';
+import { patchIsolatedPatternCrop } from './pdfjs-isolated-pattern.mjs';
 import { patchEvenOddFill } from './pdfjs-even-odd-fill.mjs';
 import { patchSoftMaskBounds } from './pdfjs-soft-mask-bounds.mjs';
 
@@ -108,8 +109,9 @@ export function patchPdfjsWorker(source) {
 // pdfjs-knockout-bounds.mjs). #1028: zero-alpha soft masks outside their
 // bounds (local qualification of the unmerged PDF.js #22480 proposal).
 // #1521: consume skipped even-odd fills (unmerged PDF.js #22780 proposal).
+// #1575: isolated cells at device resolution (unmerged PDF.js #22801 proposal).
 export function patchPdfjsDisplay(source) {
-  return patchEvenOddFill(patchSoftMaskBounds(patchKnockoutBounds(source)));
+  return patchIsolatedPatternCrop(patchEvenOddFill(patchSoftMaskBounds(patchKnockoutBounds(source))));
 }
 
 // `workerPath` is the pdfjs-dist worker to patch: the app uses the legacy
@@ -127,7 +129,7 @@ export function pdfjsPostscriptProgress({ workerPath = 'legacy/build/pdf.worker.
       build = config.command === 'build';
       const require = createRequire(resolve(config.root, 'package.json'));
       const version = JSON.parse(readFileSync(require.resolve('pdfjs-dist/package.json'), 'utf8')).version;
-      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #636 and #637 / #1028 / #1521 backports.`);
+      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #636 and #637 / #1028 / #1521 / #1575 backports.`);
       worker = patchPdfjsWorker(readFileSync(require.resolve(`pdfjs-dist/${workerPath}`), 'utf8'));
       devPath = `${config.base.startsWith('/') ? config.base : '/'}node_modules/pdfjs-dist/${workerPath}`;
     },
@@ -160,7 +162,7 @@ export function pdfjsPostscriptProgress({ workerPath = 'legacy/build/pdf.worker.
       // Fail closed: zit pdf.mjs in de bundel, dan moet hij gepatcht zijn.
       const shipped = Object.values(bundle).some(chunk => chunk.type === 'chunk'
         && Object.keys(chunk.modules ?? {}).some(id => PDFJS_DISPLAY_MODULE.test(id.split('?')[0])));
-      if (shipped && !displayPatched) this.error('PDF.js display library shipped without the #637 / #1028 / #1521 display fixes.');
+      if (shipped && !displayPatched) this.error('PDF.js display library shipped without the #637 / #1028 / #1521 / #1575 display fixes.');
     },
     configureServer(server) {
       // loader.js uses this literal URL in dev; never modify shared node_modules.

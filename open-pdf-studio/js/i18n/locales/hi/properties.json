@@ -219,6 +219,8 @@
     "headSize": "शीर्ष आकार"
   },
   "textFormat": {
+    "subscript": "अधोलिपि",
+    "superscript": "अधिलिपि",
     "title": "वर्ण",
     "textColor": "टेक्स्ट रंग",
     "font": "फ़ॉन्ट",

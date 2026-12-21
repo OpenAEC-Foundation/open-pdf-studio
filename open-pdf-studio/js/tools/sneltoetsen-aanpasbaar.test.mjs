@@ -251,6 +251,7 @@ test('T (the one-letter command-line chord) still opens the text box tool, unles
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
     begin();
+    state.preferences.enableCadChords = true;
     log.length = 0;
     await handleKeydown(toets('t', 'KeyT'));
     mock.timers.tick(1300);
@@ -262,6 +263,7 @@ test('T (the one-letter command-line chord) still opens the text box tool, unles
     mock.timers.tick(1300);
     assert.deepEqual(log, []);
   } finally {
+    delete state.preferences.enableCadChords;
     mock.timers.reset();
     begin();
   }
@@ -609,3 +611,34 @@ test('style commands reuse translated labels in every shipped locale', async () 
     assert.ok(ctx.annotation.setAsDefaultStyle, locale.name);
   }
 });
+
+// #1533: only the built-in aliases are optional; registry sequences remain active.
+for (const enabled of [undefined, false, true]) {
+  test(`CAD aliases preference ${enabled}: single T, TR, custom sequences and single bindings`, async () => {
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      begin();
+      state.preferences.enableCadChords = enabled;
+      assert.deepEqual(await reeks([toets('t', 'KeyT')]), enabled === true ? [] : ['setTool textbox']);
+      mock.timers.tick(1199);
+      await klaar();
+      assert.deepEqual(log, enabled === true ? [] : ['setTool textbox']);
+      mock.timers.tick(1);
+      await klaar();
+      assert.deepEqual(log, ['setTool textbox']);
+      const tr = await reeks([toets('t', 'KeyT'), toets('r', 'KeyR')]);
+      assert.deepEqual(tr, enabled === true ? ['setTool trim'] : ['setTool textbox']);
+      begin({ 'tool.line': ['D L', 'T T'] });
+      assert.deepEqual(await reeks([toets('d', 'KeyD'), toets('l', 'KeyL')]), ['setTool line']);
+      assert.deepEqual(await reeks([toets('t', 'KeyT'), toets('t', 'KeyT')]), ['setTool line']);
+      assert.deepEqual(await reeks([toets('t', 'KeyT')]), []);
+      mock.timers.tick(1200); await klaar();
+      assert.deepEqual(log, ['setTool textbox'], 'user T T still delays T');
+      begin({ 'view.fitWidth': ['C'] });
+      assert.deepEqual(await reeks([toets('c', 'KeyC')]), ['fitWidth']);
+    } finally {
+      mock.timers.tick(1200); await klaar();
+      mock.timers.reset(); delete state.preferences.enableCadChords; begin();
+    }
+  });
+}

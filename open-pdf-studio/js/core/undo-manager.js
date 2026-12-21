@@ -6,6 +6,21 @@ import { applyOcrShift } from '../pdf/shift-page-geometry.js';
 import { toonOrigineelInTekstlaag, toonBewerkingInTekstlaag } from '../text/tekstlaag-bewerking.js';
 import { voegWijzigingenSamen } from './undo-samenvoegen.js';
 import { hostingBijCommando } from '../plattegrond/hosting-haak.js';
+import { ruimteVolgStappen } from '../plattegrond/ruimte-bewerken.js';
+import { vlakTekst } from '../annotations/measurement.js';
+
+function metRuimteVolgen(cmd, doc) {
+  const extra = ruimteVolgStappen(cmd, doc, state.preferences.measureScale, vlakTekst);
+  if (!extra.length) return cmd;
+  // Paneelwijzigingen worden na een debounce vastgelegd: de eerdere redraw
+  // kende deze contour nog niet. Alleen het nog actieve document hertekenen.
+  import('../annotations/rendering.js').then(({ redrawAnnotations, redrawContinuous }) => {
+    if (getActiveDocument() !== doc) return;
+    if (doc.viewMode === 'continuous') redrawContinuous(); else redrawAnnotations();
+  }).catch(e => console.warn('[room] redraw failed', e));
+  return { type: 'compound', commands: [cmd, ...extra] };
+}
+
 const MAX_UNDO_STACK = 100;
 let undoTransactionDepth = 0;
 let undoTransactionCommands = null;
@@ -246,9 +261,11 @@ export function execute(cmd) {
     metHosting = hostingBijCommando(cmd, getActiveDocument());
     if (metHosting === false) return;
   }
+  if (cmd && cmd.type !== 'compound') metHosting = metRuimteVolgen(metHosting || cmd, getActiveDocument());
   if (undoTransactionDepth > 0) {
     // Binnen een transactie blijven het losse stappen van die transactie.
-    if (metHosting) undoTransactionCommands.push(...metHosting.commands);
+    if (metHosting?.type === 'compound') undoTransactionCommands.push(...metHosting.commands);
+    else if (metHosting) undoTransactionCommands.push(metHosting);
     else undoTransactionCommands.push(cmd);
     return;
   }
@@ -1205,6 +1222,7 @@ export function flushPropertyChange() {
       return;
     }
     if (metHosting) cmd = metHosting;
+    cmd = metRuimteVolgen(cmd, targetDoc);
     if (waardeSleepActief && undoTransactionDepth > 0) {
       // Tijdens het slepen van een getal hoort ook deze stap bij de sleep.
       undoTransactionCommands.push(cmd);

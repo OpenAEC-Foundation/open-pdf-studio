@@ -10,7 +10,8 @@
     "fileAssociation": "Association de fichiers",
     "virtualPrinter": "Imprimante virtuelle",
     "pageDisplay": "Affichage de page",
-    "keyboardShortcuts": "Raccourcis clavier"
+    "keyboardShortcuts": "Raccourcis clavier",
+    "wallTypes": "Wall types"
   },
   "resetToDefaults": "Rétablir les valeurs par défaut",
   "resetConfirm": "Réinitialiser toutes les préférences aux valeurs par défaut ?",
@@ -121,7 +122,9 @@
     "markupStatusMoveUp": "Move up",
     "markupStatusMoveDown": "Move down",
     "showStatusBadges": "Show the status as a coloured badge on the markup",
-    "showStatusBadgesHint": "A small square in the colour of the status on the corner of each markup with a status. Shown on screen only; it is not printed, exported or saved in the PDF."
+    "showStatusBadgesHint": "A small square in the colour of the status on the corner of each markup with a status. Shown on screen only; it is not printed, exported or saved in the PDF.",
+    "snapToVertices": "Accrocher aux sommets (nœuds de polyligne)",
+    "snapToStartPoints": "Accrocher aux points de départ"
   },
   "drawing": {
     "freehandDefaults": "Valeurs par défaut du dessin à main levée",
@@ -226,6 +229,8 @@
     "wheelModeScroll": "Fait défiler ; Ctrl+molette zoome",
     "wheelModeZoom": "Zoome ; Ctrl+molette fait défiler",
     "wheelModeAuto": "Automatique : zoome sur les plans, fait défiler les documents texte ; Ctrl inverse",
+    "wheelZoomStep": "Pas de zoom de la molette",
+    "wheelZoomStepDefault": "Par défaut",
     "reverseWheelZoom": "Inverser le sens du zoom avec la molette",
     "middleDoubleClickFit": "Double-cliquer avec le bouton central de la souris pour ajuster la page",
     "rightButtonDrag": "Glisser avec le bouton droit de la souris",
@@ -240,7 +245,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Défilement fluide",
     "smoothScrollingHint": "Anime le défilement à la molette et les sauts vers une page, qui glisse encore un instant. Désactivé : la page s'arrête dès que la molette s'arrête. Sous Linux, un redémarrage peut être nécessaire.",
-    "dynamicScaling": "Mise à l'échelle automatique des annotations"
+    "dynamicScaling": "Mise à l'échelle automatique des annotations",
+    "snapToVertices": "Accrocher aux sommets (nœuds de polyligne)",
+    "snapToStartPoints": "Accrocher aux points de départ"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Application PDF par défaut",
@@ -408,6 +415,7 @@
     "unitsNotSaved": "This browser does not let the app store settings: the choice lasts until the page is reloaded."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Activer les commandes CAO intégrées à deux lettres (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Raccourcis clavier",
     "search": "Rechercher par commande ou touche",
     "command": "Commande",
@@ -460,5 +468,34 @@
       "splitPaneLarger": "Agrandir le volet actif",
       "splitPaneSmaller": "Réduire le volet actif"
     }
+  },
+  "wallTypes": {
+    "description": "Set the colours of existing and new walls per material. Changes apply when you save these preferences.",
+    "background": "Hatch background",
+    "lines": "Hatch lines",
+    "thicknesses": "Standard thicknesses (mm)",
+    "thicknessHint": "Separate sizes with semicolons, e.g. 100; 150; 214. Use 1–20 sizes from 10 to 1000 mm. Custom lists use millimetres on every sheet.",
+    "invalidThickness": "Invalid list. The last valid thicknesses have been kept.",
+    "reset": "Reset this wall type",
+    "sharing": "To share these settings, save them first, then use File → User profile → Export / Import with Preferences selected."
+  },
+  "favoriteColors": {
+    "title": "Couleurs favorites",
+    "hint": "Les favoris apparaissent sous la palette dans chaque liste déroulante de couleurs. Les modifications s'appliquent immédiatement et ne changent jamais les couleurs déjà utilisées dans une annotation.",
+    "empty": "Aucune couleur favorite pour le moment.",
+    "hex": "Hex",
+    "rgb": "RVB",
+    "hsv": "TSV",
+    "name": "Nom (facultatif)",
+    "add": "Ajouter",
+    "update": "Remplacer la couleur sélectionnée",
+    "errorHex": "Couleur hexadécimale non valide. Utilisez #RRGGBB, par exemple #1A2B3C.",
+    "errorRgb": "Couleur RVB non valide. Utilisez R, V, B avec des valeurs de 0 à 255.",
+    "errorHsv": "Couleur TSV non valide. Utilisez T, S, V avec une teinte de 0 à 360, et une saturation et une valeur de 0 à 100.",
+    "duplicate": "Cette couleur est déjà dans les favoris.",
+    "full": "La liste des favoris est pleine.",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "delete": "Supprimer"
   }
 }

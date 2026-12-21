@@ -108,6 +108,8 @@
     "importCadDesc": "استيراد رسم DWG أو DXF كصفحة PDF بمقياس رسم، مع طبقات ومقياس قياس"
   },
   "exportPanel": {
+    "exportEpub": "EPUB",
+    "exportEpubDesc": "A book that reflows with the window, with chapters and contents",
     "title": "تصدير",
     "exportImages": "تصدير كصور",
     "exportImagesDesc": "حفظ الصفحات كملفات صور PNG أو JPEG",

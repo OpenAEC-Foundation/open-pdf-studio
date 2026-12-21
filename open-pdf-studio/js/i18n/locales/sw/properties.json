@@ -219,6 +219,8 @@
     "headSize": "Ukubwa wa Kichwa"
   },
   "textFormat": {
+    "subscript": "Hati ya chini",
+    "superscript": "Hati ya juu",
     "title": "Herufi",
     "textColor": "Rangi ya Maandishi",
     "font": "Fonti",

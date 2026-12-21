@@ -10,7 +10,8 @@
     "fileAssociation": "Bestandskoppeling",
     "virtualPrinter": "Virtuele printer",
     "pageDisplay": "Paginaweergave",
-    "keyboardShortcuts": "Sneltoetsen"
+    "keyboardShortcuts": "Sneltoetsen",
+    "wallTypes": "Wandtypen"
   },
   "resetToDefaults": "Standaardwaarden herstellen",
   "resetConfirm": "Alle voorkeuren terugzetten naar standaardwaarden?",
@@ -230,6 +231,8 @@
     "wheelModeScroll": "Scrollt; Ctrl+wiel zoomt",
     "wheelModeZoom": "Zoomt; Ctrl+wiel scrollt",
     "wheelModeAuto": "Automatisch: zoomt bij tekeningen, scrollt in tekstdocumenten; Ctrl draait het om",
+    "wheelZoomStep": "Zoomstap van het muiswiel",
+    "wheelZoomStepDefault": "Standaard",
     "reverseWheelZoom": "Zoomrichting van het muiswiel omkeren",
     "middleDoubleClickFit": "Dubbelklikken met de middelste muisknop past de pagina in het venster",
     "rightButtonDrag": "Slepen met de rechtermuisknop",
@@ -412,6 +415,7 @@
     "unitsNotSaved": "Deze browser laat de app geen instellingen bewaren: de keuze geldt tot de pagina opnieuw wordt geladen."
   },
   "keyboardShortcuts": {
+    "enableCadChords": "Ingebouwde CAD-commando’s met twee letters inschakelen (TR, EX, TX, TL, CS, MV, CO, RO)",
     "title": "Sneltoetsen",
     "search": "Zoeken op opdracht of toets",
     "command": "Opdracht",
@@ -483,5 +487,15 @@
     "moveUp": "Omhoog",
     "moveDown": "Omlaag",
     "delete": "Verwijderen"
+  },
+  "wallTypes": {
+    "description": "Stel per materiaal de kleuren van bestaande en nieuwe wanden in. Wijzigingen gelden na het opslaan van deze voorkeuren.",
+    "background": "Arcering achtergrond",
+    "lines": "Arcering lijnen",
+    "thicknesses": "Standaarddiktes (mm)",
+    "thicknessHint": "Scheid maten met puntkomma’s, bijvoorbeeld 100; 150; 214. Gebruik 1–20 maten van 10 tot 1000 mm. Eigen lijsten gebruiken op elk blad millimeters.",
+    "invalidThickness": "Ongeldige lijst. De laatste geldige diktes zijn behouden.",
+    "reset": "Dit wandtype herstellen",
+    "sharing": "Om deze instellingen te delen: sla ze eerst op en gebruik daarna Bestand → Gebruikersprofiel → Exporteren / Importeren met Voorkeuren geselecteerd."
   }
 }
