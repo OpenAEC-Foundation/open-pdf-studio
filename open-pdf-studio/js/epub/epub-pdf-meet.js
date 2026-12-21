@@ -14,12 +14,14 @@ const MONO = /^(PRE|CODE|KBD|SAMP|TT)$/;
 const BASISLIJN = { times: 0.805, courier: 0.735 };
 
 /** CSS voor het opmeten: dezelfde lettertypen als in het PDF-bestand, zodat de breedtes kloppen. */
-export function meetCss(breedtePx, hoogtePx) {
+export function meetCss(breedtePx, hoogtePx, { lettertypen = true } = {}) {
+  // Met `lettertypen: false` houdt het boek zijn eigen lettertypen (de uitleg voor de terugval met paginabeelden).
+  const fonts = lettertypen ? `
+#druk, #druk * { font-family: "Times New Roman", Times, "Liberation Serif", serif !important; }
+#druk pre, #druk code, #druk kbd, #druk samp, #druk tt, #druk pre * , #druk code * { font-family: "Courier New", Courier, "Liberation Mono", monospace !important; }` : '';
   return `
 html, body { margin: 0 !important; padding: 0 !important; }
-#druk { width: ${breedtePx}px; }
-#druk, #druk * { font-family: "Times New Roman", Times, "Liberation Serif", serif !important; }
-#druk pre, #druk code, #druk kbd, #druk samp, #druk tt, #druk pre * , #druk code * { font-family: "Courier New", Courier, "Liberation Mono", monospace !important; }
+#druk { width: ${breedtePx}px; }${fonts}
 #druk img, #druk svg { max-width: 100% !important; max-height: ${Math.max(50, hoogtePx - 8)}px !important; }
 `;
 }

@@ -1,5 +1,10 @@
 {
   "epub": {
+    "cover": "Cover",
+    "toPdfPlaceholder": "This chapter could not be drawn in the PDF.",
+    "toPdfPlaceholders": "{{count}} chapters could not be drawn and have a page that says so.",
+    "toPdfTextFallback": "{{count}} chapters could not be made into page images and were written as text; characters no font has became a question mark.",
+    "toPdfFontsFailed": "{{count}} fonts of the book could not be embedded in the page images; those chapters use a system font.",
     "pdfFrontMatter": "Front matter",
     "pdfPages": "Pages {{from}}–{{to}}",
     "pdfConverting": "Converting to EPUB...",

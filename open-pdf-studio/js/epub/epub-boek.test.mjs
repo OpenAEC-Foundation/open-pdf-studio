@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { leesEpub, vlakInhoud, inhoudsItemVoorSpine, decodeTekst } from './epub-boek.js';
+import { leesEpub, vlakInhoud, inhoudsItemVoorSpine, decodeTekst, aantalVoorInhoud, voorInhoudSoort } from './epub-boek.js';
 import { losOp, fragmentVan, isExterneLink } from './epub-pad.js';
 import { bouwEpub, bouwZip } from './epub-testhulp.mjs';
 
@@ -113,4 +113,15 @@ test('een opf-href die uit het archief ontsnapt, levert geen onderdeel op', asyn
     { naam: 'o.opf', data: '<package><metadata/><manifest><item id="a" href="../../a.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/></spine></package>' },
   ]);
   await assert.rejects(() => leesEpub(z), (e) => e.sleutel === 'empty');
+});
+
+test('hoofdstukken vóór de inhoudsopgave: omslag en titelpagina', () => {
+  const vlak = [{ spine: 2, niveau: 0 }, { spine: 3, niveau: 0 }, { spine: -1, niveau: 1 }];
+  assert.equal(aantalVoorInhoud(vlak), 2);
+  assert.equal(voorInhoudSoort(vlak, 0, { heeftOmslag: true }), 'cover');
+  assert.equal(voorInhoudSoort(vlak, 0, { heeftOmslag: false }), 'title');
+  assert.equal(voorInhoudSoort(vlak, 1, { heeftOmslag: true }), 'title');
+  assert.equal(voorInhoudSoort(vlak, 2, { heeftOmslag: true }), null);
+  assert.equal(aantalVoorInhoud([]), 0);
+  assert.equal(aantalVoorInhoud([{ spine: 0, niveau: 0 }]), 0);
 });

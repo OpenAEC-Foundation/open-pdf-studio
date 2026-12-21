@@ -11,7 +11,7 @@
 // Puur pdf-lib, geen DOM: draait ook in Node (tests).
 
 import {
-  PDFDocument, PDFName, PDFString, PDFHexString, StandardFonts, rgb, setCharacterSpacing,
+  PDFDocument, PDFName, PDFString, PDFHexString, StandardFonts, rgb, setCharacterSpacing, setTextRenderingMode, TextRenderingMode,
 } from 'pdf-lib';
 
 const FAMILIES = {
@@ -182,6 +182,22 @@ async function tekenTekst(page, hoogte, op, font, reserveFont) {
   const y = hoogte - op.y;
   const { tekst, ontbreekt } = schoonVoorFont(op.tekst, dekking);
   let ontbrekend = 0;
+  // Onzichtbare tekst onder een paginabeeld (doorzoekbaar en te selecteren): wat het lettertype niet kan schrijven, laten we weg.
+  if (op.onzichtbaar) {
+    // Wat het lettertype niet kent (Arabisch, Hebreeuws, Cyrillisch) wordt een spatie: het Latijnse deel blijft op zijn plaats.
+    const leesbaar = tekst.replace(/\u0000/g, ' ');
+    if (!leesbaar.trim()) return 0;
+    page.pushOperators(setTextRenderingMode(TextRenderingMode.Invisible));
+    const natuurlijk = f.widthOfTextAtSize(leesbaar, op.fs);
+    const aantal = [...leesbaar].length;
+    const verschil = op.breedte && aantal > 1 ? op.breedte - natuurlijk : 0;
+    const spatie = Math.abs(verschil) / (op.breedte || 1) < 0.25 ? verschil / (aantal - 1) : 0;
+    if (spatie) page.pushOperators(setCharacterSpacing(spatie));
+    page.drawText(leesbaar, { x: op.x, y, size: op.fs, font: f, color: kleur });
+    if (spatie) page.pushOperators(setCharacterSpacing(0));
+    page.pushOperators(setTextRenderingMode(TextRenderingMode.Fill));
+    return 0;
+  }
   if (!ontbreekt.length) {
     if (!tekst.trim()) return 0;
     const natuurlijk = f.widthOfTextAtSize(tekst, op.fs);

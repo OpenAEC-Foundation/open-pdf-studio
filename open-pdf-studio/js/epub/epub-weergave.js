@@ -11,7 +11,7 @@
 // het boek staat hier, buiten de reactieve opslag.
 
 import i18next from '../i18n/config.js';
-import { vlakInhoud, inhoudsItemVoorSpine } from './epub-boek.js';
+import { vlakInhoud, inhoudsItemVoorSpine, voorInhoudSoort } from './epub-boek.js';
 import { maakVeilig, htmlBronnen, cssBronnen, htmlNaarTekst, escapeAttr, CSP } from './epub-veilig.js';
 import { zoekInBoek, vindTreffers } from './epub-zoek.js';
 import { isExterneLink } from './epub-pad.js';
@@ -537,7 +537,12 @@ function ga(naarBegin, heelBoek) {
 function hoofdstukNaam(s, index) {
   const i = inhoudsItemVoorSpine(s.inhoud, index);
   const label = i >= 0 ? s.inhoud[i].label : '';
-  return label || t('untitledChapter', { n: index + 1 });
+  if (label) return label;
+  // Omslag en titelpagina staan vóór de inhoudsopgave en hebben daar geen naam.
+  const soort = voorInhoudSoort(s.inhoud, index, { heeftOmslag: !!s.boek.omslagPad });
+  if (soort === 'cover') return t('cover');
+  if (soort === 'title') return s.boek.metadata.titel || t('untitledChapter', { n: index + 1 });
+  return t('untitledChapter', { n: index + 1 });
 }
 
 function werkBar() {

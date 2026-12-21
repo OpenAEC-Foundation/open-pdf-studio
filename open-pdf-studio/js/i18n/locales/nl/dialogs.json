@@ -1,5 +1,10 @@
 {
   "epub": {
+    "cover": "Omslag",
+    "toPdfPlaceholder": "Dit hoofdstuk kon niet in de PDF worden getekend.",
+    "toPdfPlaceholders": "{{count}} hoofdstukken konden niet worden getekend en hebben een pagina die dat zegt.",
+    "toPdfTextFallback": "{{count}} hoofdstukken konden niet als paginabeelden en zijn als tekst geschreven; tekens die geen lettertype heeft, werden een vraagteken.",
+    "toPdfFontsFailed": "{{count}} lettertypen van het boek konden niet in de paginabeelden worden ingebed; die hoofdstukken gebruiken een systeemlettertype.",
     "pdfFrontMatter": "Voorwerk",
     "pdfPages": "Pagina {{from}}–{{to}}",
     "pdfConverting": "Omzetten naar EPUB...",

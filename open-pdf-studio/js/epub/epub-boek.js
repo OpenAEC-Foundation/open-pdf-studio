@@ -193,6 +193,26 @@ export function vlakInhoud(toc, niveau = 0, uit = []) {
   return uit;
 }
 
+/**
+ * Hoeveel hoofdstukken (vanaf het begin van de ruggengraat) staan vóór het
+ * eerste item van de inhoudsopgave: een omslag, een titelpagina. Zonder
+ * (bruikbare) inhoudsopgave 0.
+ */
+export function aantalVoorInhoud(vlak) {
+  const eerste = vlak.filter((v) => v.spine >= 0).map((v) => v.spine);
+  return eerste.length ? Math.max(0, Math.min(...eerste)) : 0;
+}
+
+/**
+ * Wat is een hoofdstuk dat niet in de inhoudsopgave staat? 'cover' voor het
+ * eerste als het boek een omslag heeft, 'title' voor een titelpagina daarna,
+ * anders null (dan een nummer).
+ */
+export function voorInhoudSoort(vlak, index, { heeftOmslag = false } = {}) {
+  if (index >= aantalVoorInhoud(vlak)) return null;
+  return index === 0 && heeftOmslag ? 'cover' : 'title';
+}
+
 /** Index in de inhoudsopgave van het hoofdstuk dat bij deze spine-positie hoort (laatste item <= spine), of -1. */
 export function inhoudsItemVoorSpine(vlak, spineIndex) {
   let gevonden = -1;

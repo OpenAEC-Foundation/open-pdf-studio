@@ -20,7 +20,7 @@ import { showMessage } from '../bridge.js';
 import { maakDrukDocument } from './epub-druk.js';
 import { bouwHoofdstukDelen } from './epub-druk-bouw.js';
 import { sessieVan } from './epub-weergave.js';
-import { vlakInhoud } from './epub-boek.js';
+import { aantalVoorInhoud, voorInhoudSoort, vlakInhoud } from './epub-boek.js';
 import { meetCss, meetHoofdstuk, vraagtBeeldTerugval } from './epub-pdf-meet.js';
 import {
   paginaMaten, bepaalPaginaGrenzen, paginaVan, pxNaarPt, eerstePaginas,
@@ -77,37 +77,115 @@ async function naarDataUrl(url) {
   return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(blob); });
 }
 
+function svgDataUrl(svg) {
+  const bytes = new TextEncoder().encode(svg);
+  let binair = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binair += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:image/svg+xml;base64,${btoa(binair)}`;
+}
+
+const GELDIGE_ATTRIBUUT = /^[A-Za-z_][\w.-]*$/;
+
 /**
- * Terugval: elke pagina van het hoofdstuk als afbeelding, via een
- * SVG-<foreignObject> van het uitgelegde document (geen scripts, geen netwerk).
+ * Een kloon van het uitgelegde document die als XML te serialiseren is (nodig
+ * voor een SVG-<foreignObject>): geen scripts, geen attributen of elementen met
+ * een naamruimte-voorvoegsel zonder naamruimte (epub:type, o:p), en alle
+ * blob-adressen (afbeeldingen én lettertypen en achtergronden in de CSS) als
+ * data-adres, want een SVG-afbeelding kan geen blob of netwerk laden.
+ * @returns {Promise<{ xhtml: string, hulp: { afbeeldingen: number, afbeeldingenMislukt: number, fonts: number, fontsMislukt: number } }>}
  */
-async function paginaAfbeeldingen(frame, starts, hoogtePx, breedtePx, paginaHoogtePx, schaal = 2) {
-  const d = frame.contentDocument;
+export async function maakSvgBron(d) {
   const kloon = d.documentElement.cloneNode(true);
-  for (const img of kloon.querySelectorAll('img')) {
+  const hulp = { afbeeldingen: 0, afbeeldingenMislukt: 0, fonts: 0, fontsMislukt: 0 };
+  for (const sc of [...kloon.querySelectorAll('script')]) sc.remove();
+  for (const el of [...kloon.querySelectorAll('*')]) {
+    for (const a of [...el.attributes]) {
+      const naam = a.name;
+      if (/^on/i.test(naam)) { el.removeAttribute(naam); continue; }
+      if (naam === 'xmlns' || /^xmlns:/.test(naam)) { el.removeAttribute(naam); continue; }
+      if (naam === 'xml:lang' || naam === 'xml:space') continue;
+      if (naam.includes(':') || !GELDIGE_ATTRIBUUT.test(naam)) el.removeAttribute(naam);
+    }
+    if (el.localName.includes(':') || !GELDIGE_ATTRIBUUT.test(el.localName)) {
+      const vervanger = d.createElement('span');
+      while (el.firstChild) vervanger.appendChild(el.firstChild);
+      el.replaceWith(vervanger);
+    }
+  }
+  const cache = new Map();
+  const inline = (url) => {
+    if (!cache.has(url)) cache.set(url, naarDataUrl(url).catch(() => null));
+    return cache.get(url);
+  };
+  for (const img of [...kloon.querySelectorAll('img')]) {
     const src = img.getAttribute('src');
-    if (src && src.startsWith('blob:')) { try { img.setAttribute('src', await naarDataUrl(src)); } catch { img.removeAttribute('src'); } }
+    if (!src || !src.startsWith('blob:')) continue;
+    const data = await inline(src);
+    if (data) { img.setAttribute('src', data); hulp.afbeeldingen++; } else { img.removeAttribute('src'); hulp.afbeeldingenMislukt++; }
+  }
+  const blobRe = /url\(\s*(["']?)(blob:[^)"']+)\1\s*\)/g;
+  const vervang = async (css, soort) => {
+    const urls = [...new Set([...css.matchAll(blobRe)].map((m) => m[2]))];
+    const map = new Map();
+    for (const u of urls) {
+      const data = await inline(u);
+      map.set(u, data);
+      if (soort === 'font') { if (data) hulp.fonts++; else hulp.fontsMislukt++; } else if (data) hulp.afbeeldingen++; else hulp.afbeeldingenMislukt++;
+    }
+    return css.replace(blobRe, (m, q, u) => (map.get(u) ? `url("${map.get(u)}")` : 'url("")'));
+  };
+  for (const st of [...kloon.querySelectorAll('style')]) {
+    let css = st.textContent;
+    if (!css.includes('blob:')) continue;
+    // Eerst de lettertypen (in @font-face-blokken), dan de rest.
+    const blokken = [...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => m[0]);
+    for (const blok of blokken) css = css.replace(blok, await vervang(blok, 'font'));
+    css = await vervang(css, 'afbeelding');
+    st.textContent = css;
+  }
+  for (const el of [...kloon.querySelectorAll('[style]')]) {
+    const v = el.getAttribute('style');
+    if (v.includes('blob:')) el.setAttribute('style', await vervang(v, 'afbeelding'));
   }
   const xhtml = new XMLSerializer().serializeToString(kloon);
+  const controle = new DOMParser().parseFromString(xhtml, 'application/xhtml+xml').querySelector('parsererror');
+  if (controle) throw new Error(`chapter markup is not well-formed: ${controle.textContent.slice(0, 120)}`);
+  return { xhtml, hulp };
+}
+
+/**
+ * Terugval: elke pagina van het hoofdstuk als afbeelding, via een
+ * SVG-<foreignObject> van het uitgelegde document (geen scripts, geen netwerk;
+ * de lettertypen en afbeeldingen van het boek zijn ingebed als data-adres).
+ */
+async function paginaAfbeeldingen(frame, starts, hoogtePx, breedtePx, paginaHoogtePx, geannuleerd = () => false, schaal = 1.5) {
+  const { xhtml, hulp } = await maakSvgBron(frame.contentDocument);
   const uit = [];
   for (let i = 0; i < starts.length; i++) {
+    if (geannuleerd()) throw Object.assign(new Error('cancelled'), { geannuleerd: true });
     const van = starts[i];
     const tot = i + 1 < starts.length ? starts[i + 1] : Math.max(hoogtePx, van + 1);
     const h = Math.min(paginaHoogtePx, tot - van);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${breedtePx * schaal}" height="${h * schaal}" viewBox="0 ${van} ${breedtePx} ${h}">`
       + `<foreignObject x="0" y="0" width="${breedtePx}" height="${Math.max(hoogtePx, van + h)}">${xhtml}</foreignObject></svg>`;
-    const img = new Image();
-    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('page image')); img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; });
-    const c = document.createElement('canvas');
-    c.width = Math.ceil(breedtePx * schaal); c.height = Math.ceil(h * schaal);
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-    uit.push({ bytes: blob ? new Uint8Array(await blob.arrayBuffer()) : null, hoogtePx: h });
-    c.width = 0; c.height = 0;
+    // Een data-adres: een SVG uit een blob-adres maakt het canvas onbruikbaar ("tainted"), een data-adres niet.
+    const url = svgDataUrl(svg);
+    {
+      const img = new Image();
+      await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('page image')); img.src = url; });
+      if (img.decode) await img.decode().catch(() => {});
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(breedtePx * schaal); c.height = Math.ceil(h * schaal);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      // JPEG: pdf-lib neemt het zonder te decoderen over (PNG decoderen kost seconden per pagina) en het bestand blijft klein.
+      const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.75));
+      uit.push({ bytes: blob ? new Uint8Array(await blob.arrayBuffer()) : null, hoogtePx: h });
+      c.width = 0; c.height = 0;
+    }
   }
-  return uit;
+  return { plaatjes: uit, hulp };
 }
 
 /** Het reservelettertype (op het bureaublad het meegeleverde Noto) voor tekens die Times niet heeft. */
@@ -122,7 +200,15 @@ async function reserveLettertype() {
 
 /** De inhoudsopgave van het boek als plat/niet-plat lijstje voor de outline. */
 function uitlijnBron(s) {
-  if (s.boek.toc.length) return s.boek.toc;
+  if (s.boek.toc.length) {
+    // Omslag en titelpagina vóór de inhoudsopgave krijgen ook een plaats in de outline.
+    const vlak = vlakInhoud(s.boek.toc);
+    const ervoor = Array.from({ length: aantalVoorInhoud(vlak) }, (_, i) => ({
+      label: voorInhoudSoort(vlak, i, { heeftOmslag: !!s.boek.omslagPad }) === 'cover' ? t('cover') : (s.boek.metadata.titel || t('untitledChapter', { n: i + 1 })),
+      spine: i, fragment: '', kinderen: [],
+    }));
+    return [...ervoor, ...s.boek.toc];
+  }
   return s.boek.spine.map((_, i) => ({ label: t('untitledChapter', { n: i + 1 }), spine: i, fragment: '', kinderen: [] }));
 }
 
@@ -131,7 +217,7 @@ function uitlijnBron(s) {
  * @param {object} doc
  * @param {{ papier?: 'A4'|'Letter'|'A5', marge?: 'normaal'|'smal', aantekeningen?: boolean }} opties
  * @param {{ voortgang?: (i: number, n: number) => void, geannuleerd?: () => boolean }} [hulp]
- * @returns {Promise<{ bytes: Uint8Array, paginas: number, hoofdstukken: number, terugval: Array<{ hoofdstuk: number, reden: string }>, ontbrekendeTekens: number, markeringen: number }>}
+ * @returns {Promise<{ bytes: Uint8Array, paginas: number, hoofdstukken: number, terugval: Array<{ hoofdstuk: number, reden: string, fonts: number, fontsMislukt: number }>, plaatshouders: Array<{ hoofdstuk: number, reden: string }>, tekstTerugval: Array<{ hoofdstuk: number, reden: string }>, ontbrekendeTekens: number, markeringen: number }>}
  */
 export async function converteerBoekNaarPdf(doc, { papier = 'A4', marge = 'normaal', aantekeningen = true } = {}, { voortgang = () => {}, geannuleerd = () => false } = {}) {
   const s = sessieVan(doc);
@@ -148,45 +234,74 @@ export async function converteerBoekNaarPdf(doc, { papier = 'A4', marge = 'norma
     const beelden = new Map();
     const terugval = [];
     const n = r.delen.length;
+    const plaatshouders = [];
+    const tekstTerugval = [];
+    const nieuwePaginas = (aantal) => Array.from({ length: aantal }, () => ({ breedte: maten.breedtePt, hoogte: maten.hoogtePt, ops: [], links: [], markeringen: [] }));
+    const itemsVan = (m) => [
+      ...m.runs.map((x) => ({ top: x.top, bottom: x.bottom })),
+      ...m.beelden.map((x) => ({ top: x.top, bottom: x.bottom })),
+      ...m.lijnen.map((x) => ({ top: x.top, bottom: x.bottom })),
+    ];
+    const xPt = (x) => maten.margePt + pxNaarPt(x);
     for (let i = 0; i < n; i++) {
       if (geannuleerd()) throw afbreken();
       voortgang(i, n);
       const del = r.delen[i];
-      const html = maakDrukDocument({
+      const maakHtml = (lettertypen) => maakDrukDocument({
         titel: r.titel, taal: r.taal, rtl: r.rtl, marge, hoofdstukken: [{ kop: del.kop, lichaam: del.lichaam, klasse: del.klasse, noten: [] }],
-        extraCss: meetCss(maten.inhoudBreedtePx, maten.inhoudHoogtePx),
+        extraCss: meetCss(maten.inhoudBreedtePx, maten.inhoudHoogtePx, { lettertypen }),
       });
-      const frame = await maakFrame(html, maten.inhoudBreedtePx);
+      const frames = [];
       try {
-        const d = frame.contentDocument;
-        const meting = meetHoofdstuk(d, frame.contentWindow);
-        let reden = vraagtBeeldTerugval(d, meting);
+        const frame = await maakFrame(maakHtml(true), maten.inhoudBreedtePx);
+        frames.push(frame);
+        const meting = meetHoofdstuk(frame.contentDocument, frame.contentWindow);
+        let reden = vraagtBeeldTerugval(frame.contentDocument, meting);
         if (!reden && !maakReserveFont) {
           const tekens = meting.runs.reduce((a, x) => a + x.tekst.replace(/\s/g, '').length, 0);
           const onbekend = meting.runs.reduce((a, x) => a + telOnbekend(x.tekst, dekking), 0);
           if (tekens && onbekend / tekens > MAX_ONBEKEND_AANDEEL) reden = 'glyphs';
         }
-        const items = [
-          ...meting.runs.map((x) => ({ top: x.top, bottom: x.bottom })),
-          ...meting.beelden.map((x) => ({ top: x.top, bottom: x.bottom })),
-          ...meting.lijnen.map((x) => ({ top: x.top, bottom: x.bottom })),
-        ];
-        const starts = bepaalPaginaGrenzen(items, maten.inhoudHoogtePx);
-        const aantal = starts.length;
-        const paginas = Array.from({ length: aantal }, () => ({ breedte: maten.breedtePt, hoogte: maten.hoogtePt, ops: [], links: [], markeringen: [] }));
-        const lokaal = (top) => { const p = paginaVan(starts, top); return { p, y: maten.margePt + pxNaarPt(top - starts[p]) }; };
-        const xPt = (x) => maten.margePt + pxNaarPt(x);
 
-        if (reden) {
-          terugval.push({ hoofdstuk: del.index, reden });
-          const plaatjes = await paginaAfbeeldingen(frame, starts, meting.hoogte, maten.inhoudBreedtePx, maten.inhoudHoogtePx);
-          plaatjes.forEach((pl, k) => {
-            if (!pl.bytes) return;
-            const id = `h${i}-p${k}`;
-            beelden.set(id, { bytes: pl.bytes, type: 'png' });
-            paginas[k].ops.push({ t: 'beeld', x: maten.margePt, y: maten.margePt, b: maten.inhoudBreedtePt, h: pxNaarPt(pl.hoogtePx), id });
-          });
-        } else {
+        // Links en markeringen van een meting op pagina's zetten (de bestemming van een interne link volgt later).
+        const linksEnMarkeringen = (m, starts, paginas) => {
+          const lokaal = (top) => { const p = paginaVan(starts, top); return { p, y: maten.margePt + pxNaarPt(top - starts[p]) }; };
+          const linkAanvragen = [];
+          for (const l of m.links) {
+            const { p, y } = lokaal(l.top);
+            const basis = { x: xPt(l.x), y, b: pxNaarPt(l.breedte), h: pxNaarPt(l.hoogte) };
+            if (l.url) paginas[p].links.push({ ...basis, url: l.url });
+            else linkAanvragen.push({ pagina: p, basis, spine: l.spine ?? del.index, frag: l.frag });
+          }
+          let aantalMarkeringen = 0;
+          if (aantekeningen) {
+            for (const [id, rects] of m.markeringen) {
+              const a = s.annotaties.find((x) => x.id === id);
+              if (!a || !rects.length) continue;
+              aantalMarkeringen++;
+              const perPagina = new Map();
+              for (const rc of rects) {
+                const { p, y } = lokaal(rc.top);
+                if (!perPagina.has(p)) perPagina.set(p, []);
+                perPagina.get(p).push({ x: xPt(rc.x), y, b: pxNaarPt(rc.breedte), h: pxNaarPt(rc.hoogte) });
+              }
+              let eerste = true;
+              for (const [p, lijst] of perPagina) {
+                paginas[p].markeringen.push({
+                  soort: a.soort === 'underline' ? 'underline' : 'highlight', rects: lijst, kleur: KLEUR[a.kleur] || KLEUR.yellow,
+                  notitie: eerste ? a.notitie : '', auteur: a.auteur,
+                });
+                eerste = false;
+              }
+            }
+          }
+          return { linkAanvragen, aantalMarkeringen };
+        };
+        // Route 1: echte tekst
+        const tekstRoute = async () => {
+          const starts = bepaalPaginaGrenzen(itemsVan(meting), maten.inhoudHoogtePx);
+          const paginas = nieuwePaginas(starts.length);
+          const lokaal = (top) => { const p = paginaVan(starts, top); return { p, y: maten.margePt + pxNaarPt(top - starts[p]) }; };
           for (const x of meting.runs) {
             const { p } = lokaal(x.top);
             paginas[p].ops.push({
@@ -207,41 +322,62 @@ export async function converteerBoekNaarPdf(doc, { papier = 'A4', marge = 'norma
             const { p, y } = lokaal(b.top);
             paginas[p].ops.push({ t: 'beeld', x: xPt(b.x), y, b: pxNaarPt(b.breedte), h: pxNaarPt(b.hoogte), id });
           }
-        }
-        // Links (de bestemming van een interne link volgt als alle hoofdstukken bekend zijn)
-        const linkAanvragen = [];
-        for (const l of meting.links) {
-          const { p, y } = lokaal(l.top);
-          const basis = { x: xPt(l.x), y, b: pxNaarPt(l.breedte), h: pxNaarPt(l.hoogte) };
-          if (l.url) paginas[p].links.push({ ...basis, url: l.url });
-          else linkAanvragen.push({ pagina: p, basis, spine: l.spine ?? del.index, frag: l.frag });
-        }
-        // Markeringen en notities als echte annotaties
-        let aantalMarkeringen = 0;
-        if (aantekeningen) {
-          for (const [id, rects] of meting.markeringen) {
-            const a = s.annotaties.find((x) => x.id === id);
-            if (!a || !rects.length) continue;
-            aantalMarkeringen++;
-            const perPagina = new Map();
-            for (const rc of rects) {
-              const { p, y } = lokaal(rc.top);
-              if (!perPagina.has(p)) perPagina.set(p, []);
-              perPagina.get(p).push({ x: xPt(rc.x), y, b: pxNaarPt(rc.breedte), h: pxNaarPt(rc.hoogte) });
-            }
-            let eerste = true;
-            for (const [p, lijst] of perPagina) {
-              paginas[p].markeringen.push({
-                soort: a.soort === 'underline' ? 'underline' : 'highlight', rects: lijst, kleur: KLEUR[a.kleur] || KLEUR.yellow,
-                notitie: eerste ? a.notitie : '', auteur: a.auteur,
-              });
-              eerste = false;
-            }
+          return { starts, paginas, meting, ...linksEnMarkeringen(meting, starts, paginas) };
+        };
+        // Route 2: paginabeelden, met de eigen lettertypen van het boek
+        const beeldRoute = async () => {
+          const frame2 = await maakFrame(maakHtml(false), maten.inhoudBreedtePx);
+          frames.push(frame2);
+          const m2 = meetHoofdstuk(frame2.contentDocument, frame2.contentWindow);
+          const starts = bepaalPaginaGrenzen(itemsVan(m2), maten.inhoudHoogtePx);
+          const paginas = nieuwePaginas(starts.length);
+          const { plaatjes, hulp } = await paginaAfbeeldingen(frame2, starts, m2.hoogte, maten.inhoudBreedtePx, maten.inhoudHoogtePx, geannuleerd);
+          if (!plaatjes.length || plaatjes.some((pl) => !pl.bytes)) throw new Error('page image');
+          // Onzichtbare tekst onder de beelden: wat in het Latijnse schrift staat, blijft doorzoekbaar en te selecteren.
+          for (const x of m2.runs) {
+            const p = paginaVan(starts, x.top);
+            paginas[p].ops.push({
+              t: 'tekst', onzichtbaar: true, x: xPt(x.x), y: maten.margePt + pxNaarPt(x.basislijn - starts[p]), tekst: x.tekst, fs: x.fs,
+              familie: x.familie, vet: x.vet, cursief: x.cursief, breedte: pxNaarPt(x.breedte),
+            });
           }
+          plaatjes.forEach((pl, k) => {
+            const id = `h${i}-p${k}`;
+            beelden.set(id, { bytes: pl.bytes, type: 'jpg' });
+            paginas[k].ops.push({ t: 'beeld', x: maten.margePt, y: maten.margePt, b: maten.inhoudBreedtePt, h: pxNaarPt(pl.hoogtePx), id });
+          });
+          terugval.push({ hoofdstuk: del.index, reden, ...hulp });
+          return { starts, paginas, meting: m2, ...linksEnMarkeringen(m2, starts, paginas) };
+        };
+        // Route 3: een pagina die zegt dat dit hoofdstuk niet te tekenen was
+        const plaatshouder = () => {
+          const paginas = nieuwePaginas(1);
+          paginas[0].ops.push(
+            { t: 'tekst', x: maten.margePt, y: maten.margePt + 24, tekst: t('untitledChapter', { n: del.index + 1 }), fs: 16, vet: true },
+            { t: 'tekst', x: maten.margePt, y: maten.margePt + 48, tekst: t('toPdfPlaceholder'), fs: 11 },
+          );
+          plaatshouders.push({ hoofdstuk: del.index, reden });
+          return { starts: [0], paginas, meting: { ankers: new Map(), hoogte: 0 }, linkAanvragen: [], aantalMarkeringen: 0 };
+        };
+
+        let uitkomst;
+        if (reden) {
+          try {
+            uitkomst = await beeldRoute();
+          } catch (e) {
+            if (e?.geannuleerd) throw e;
+            console.warn(`[epub-naar-pdf] chapter ${del.index + 1}: page images failed (${reden}):`, e);
+            if (reden === 'glyphs') { tekstTerugval.push({ hoofdstuk: del.index, reden }); uitkomst = await tekstRoute(); } else uitkomst = plaatshouder();
+          }
+        } else {
+          uitkomst = await tekstRoute();
         }
-        hoofdstukken.push({ index: del.index, starts, paginas, ankers: meting.ankers, linkAanvragen, aantalMarkeringen, hoogte: meting.hoogte });
+        hoofdstukken.push({
+          index: del.index, starts: uitkomst.starts, paginas: uitkomst.paginas, ankers: uitkomst.meting.ankers,
+          linkAanvragen: uitkomst.linkAanvragen, aantalMarkeringen: uitkomst.aantalMarkeringen, hoogte: uitkomst.meting.hoogte,
+        });
       } finally {
-        frame.remove();
+        for (const f of frames) f.remove();
       }
       await pauze();
     }
@@ -280,7 +416,7 @@ export async function converteerBoekNaarPdf(doc, { papier = 'A4', marge = 'norma
       paginas: allePaginas, beelden, uitlijn, maakReserveFont,
     });
     return {
-      bytes, paginas: allePaginas.length, hoofdstukken: n, terugval, ontbrekendeTekens,
+      bytes, paginas: allePaginas.length, hoofdstukken: n, terugval, plaatshouders, tekstTerugval, ontbrekendeTekens,
       markeringen: hoofdstukken.reduce((a, h) => a + h.aantalMarkeringen, 0),
     };
   } finally {
@@ -311,6 +447,10 @@ export async function exportBoekAlsPdf({ doc = getActiveDocument(), papier = 'A4
     hideLoading();
     const regels = [t('toPdfDone', { name: String(doel).split(/[\\/]/).pop(), pages: r.paginas })];
     if (r.terugval.length) regels.push(t('toPdfFallback', { count: r.terugval.length }));
+    const fontsMislukt = r.terugval.reduce((a, x) => a + (x.fontsMislukt || 0), 0);
+    if (fontsMislukt) regels.push(t('toPdfFontsFailed', { count: fontsMislukt }));
+    if (r.tekstTerugval.length) regels.push(t('toPdfTextFallback', { count: r.tekstTerugval.length }));
+    if (r.plaatshouders.length) regels.push(t('toPdfPlaceholders', { count: r.plaatshouders.length }));
     if (r.ontbrekendeTekens) regels.push(t('toPdfMissingChars', { count: r.ontbrekendeTekens }));
     regels.push(t('toPdfOpenNow'));
     const { vraagOpenen } = await import('./epub-conversie-hulp.js');

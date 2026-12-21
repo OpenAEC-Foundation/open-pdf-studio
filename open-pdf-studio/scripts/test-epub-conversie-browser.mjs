@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
@@ -82,8 +83,14 @@ const boek = bouwEpub({
     { titel: 'Eerste hoofdstuk', html: hoofdstuk1 },
     { titel: 'Tweede hoofdstuk', html: '<h1>Tweede hoofdstuk</h1><p>Een tweede hoofdstuk met een <a href="hfd1.xhtml#begin">link naar het begin</a> en een <a href="https://example.org/x">externe link</a>.</p><p><img src="../afb/cover.png" alt="plaatje" width="100" height="60"/></p><p>Laatste zin van het tweede hoofdstuk.</p>' },
     { titel: 'Derde hoofdstuk', html: '<h1>Derde hoofdstuk</h1><p>Привет мир, dit is een hoofdstuk met Cyrillisch.</p>' },
+    // Een rechts-naar-links-hoofdstuk zoals echte boeken het hebben: een eigen lettertype (@font-face), een
+    // naamruimte-attribuut (epub:type), xml:lang, entiteiten en een element met een voorvoegsel, die het
+    // omzetten naar paginabeelden eerder liet mislukken.
+    { titel: 'Arabisch hoofdstuk', html: '<style>@font-face { font-family: "ToetsFont"; src: url("../fonts/toets.ttf"); } .ar { font-family: "ToetsFont", serif; }</style>'
+      + '<section epub:type="chapter" dir="rtl" lang="ar" xml:lang="ar"><h1 id="ar1" epub:type="title">مرحبا بالعالم</h1>'
+      + '<p class="ar" dir="rtl">السلام عليكم &nbsp;&copy;&mdash; هذا نص عربي مع <o:p>عنصر</o:p> وبعض الكلمات اللاتينية: Latin words stay searchable.</p></section>' },
   ],
-  extra: [{ naam: BESTAND, data: annotaties }],
+  extra: [{ naam: BESTAND, data: annotaties }, { naam: 'OEBPS/fonts/toets.ttf', data: readFileSync(new URL('../public/pdfjs/web/standard_fonts/LiberationSans-Regular.ttf', import.meta.url)), opslaan: true }],
 });
 
 const lees = async (stream) => { const delen = []; for await (const d of stream) delen.push(d); return new Uint8Array(Buffer.concat(delen)); };
@@ -232,8 +239,11 @@ try {
     return { ...r, bytes: Array.from(r.bytes) };
   });
   assert.ok(pdfUit.paginas > 2, `several pages (${pdfUit.paginas})`);
-  assert.equal(pdfUit.hoofdstukken, 3);
-  assert.deepEqual(pdfUit.terugval.map((t) => [t.hoofdstuk, t.reden]), [[2, 'glyphs']], 'only the Cyrillic chapter falls back to page images');
+  assert.equal(pdfUit.hoofdstukken, 4);
+  assert.deepEqual(pdfUit.terugval.map((t) => [t.hoofdstuk, t.reden]), [[2, 'glyphs'], [3, 'rtl']], 'the Cyrillic and the Arabic chapter fall back to page images');
+  assert.equal(pdfUit.terugval[1].fonts, 1, 'the font of the book is embedded in the page images');
+  assert.equal(pdfUit.terugval[1].fontsMislukt, 0);
+  assert.deepEqual(pdfUit.plaatshouders, [], 'no chapter had to be replaced by a placeholder page');
   assert.equal(pdfUit.markeringen, 1);
   const metPdf = await PDFDocument.load(Uint8Array.from(pdfUit.bytes));
   assert.equal(metPdf.getTitle(), 'Het boek voor PDF');
@@ -252,8 +262,10 @@ try {
     assert.ok(i > vorige, `"${z}" is in the PDF text, after the previous one`);
     vorige = i;
   }
-  assert.ok(!alles.includes('Привет'), 'the fallback chapter has no text, it is page images');
-  assert.equal(paginas.at(-1).trim(), '', 'the last page (the fallback chapter) has no extractable text');
+  assert.ok(!alles.includes('Привет'), 'characters no font has are not in the text layer');
+  assert.ok(alles.includes('dit is een hoofdstuk met Cyrillisch'), 'the Latin text of a page-image chapter stays searchable (invisible text under the image)');
+  assert.ok(alles.includes('Latin words stay searchable'));
+  assert.ok(!/[\u0600-\u06ff]/.test(alles), 'no Arabic in the text layer, it is in the page image');
 
   const info = await page.evaluate(async () => {
     const { state } = await import('/js/core/state.ts');
@@ -270,9 +282,9 @@ try {
     }
     return { titels, annots, aantal: d.pdfDoc.numPages };
   });
-  assert.deepEqual(info.titels.map((t) => t[0]), ['Eerste hoofdstuk', 'Tweede hoofdstuk', 'Derde hoofdstuk']);
+  assert.deepEqual(info.titels.map((t) => t[0]), ['Eerste hoofdstuk', 'Tweede hoofdstuk', 'Derde hoofdstuk', 'Arabisch hoofdstuk']);
   assert.equal(info.titels[0][1], 0);
-  assert.ok(info.titels[1][1] > 0 && info.titels[2][1] > info.titels[1][1], `the outline points at later pages (${JSON.stringify(info.titels)})`);
+  assert.ok(info.titels[1][1] > 0 && info.titels[2][1] > info.titels[1][1] && info.titels[3][1] > info.titels[2][1], `the outline points at later pages (${JSON.stringify(info.titels)})`);
   assert.match(paginas[info.titels[1][1]], /Tweede hoofdstuk/, 'the outline entry for chapter two points at the page with its heading');
   assert.ok(info.annots.some((a) => a.soort === 'Link' && a.url === 'https://example.org/x'), 'the external link works');
   assert.ok(info.annots.some((a) => a.soort === 'Link' && a.doel === 0), 'the internal link points at the first page');
@@ -281,6 +293,27 @@ try {
   assert.equal(markering.pagina, 0);
   // Ook de app zelf leest de markering terug
   await page.waitForFunction(async () => (await import('/js/core/state.ts')).state.documents.find((x) => x.fileName === 'boek.pdf')?.annotations?.some((a) => /highlight/i.test(a.type)), null, { timeout: 15000 });
+
+  // De SVG-bron voor de paginabeelden: goed gevormd, zonder blob-adressen, een lettertype dat niet te lezen is wordt geteld
+  const svgBron = await page.evaluate(async () => {
+    const { maakSvgBron } = await import('/js/epub/epub-naar-pdf.js');
+    const goed = URL.createObjectURL(new Blob(['font'], { type: 'font/ttf' }));
+    const kapot = URL.createObjectURL(new Blob(['font'], { type: 'font/ttf' }));
+    URL.revokeObjectURL(kapot);
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-same-origin');
+    document.body.appendChild(f);
+    f.srcdoc = `<!DOCTYPE html><html><head><style>@font-face { font-family: A; src: url("${goed}"); } @font-face { font-family: B; src: url('${kapot}'); } .x { background: url(${goed}); }</style></head>`
+      + '<body><section epub:type="chapter" xml:lang="ar" onclick="x()"><o:p>iets</o:p><p class="x" style="color:red" data-x="1">a &nbsp; b<br>c<script>alert(1)</script></p></section></body></html>';
+    await new Promise((r) => { f.onload = r; });
+    const r = await maakSvgBron(f.contentDocument);
+    f.remove();
+    return r;
+  });
+  assert.ok(!/blob:/.test(svgBron.xhtml), 'no blob address is left in the page-image source');
+  assert.ok(!/epub:type|onclick|<script|<o:p/.test(svgBron.xhtml), 'namespace attributes, handlers, scripts and prefixed elements are gone');
+  assert.deepEqual([svgBron.hulp.fonts, svgBron.hulp.fontsMislukt], [1, 1], 'one font embedded, one that could not be read is counted');
+  assert.match(svgBron.xhtml, /data:font\/ttf;base64/);
 
   // Het venster in de lezer: Letter, smalle marges, "nu openen?" -> nee
   await page.evaluate(async () => {

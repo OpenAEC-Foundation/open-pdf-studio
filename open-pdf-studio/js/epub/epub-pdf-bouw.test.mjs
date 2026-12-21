@@ -101,3 +101,19 @@ test('de breedte van het lettertype van de pagina wordt over de tekens verdeeld 
   const l2 = await (await (await lees(ver.bytes)).doc.getPage(1)).getOperatorList();
   assert.equal(l2.fnArray.includes(pdfjs.OPS.setCharSpacing), false);
 });
+
+test('onzichtbare tekst onder een paginabeeld: het Latijnse deel blijft doorzoekbaar, wat geen lettertype heeft valt weg', async () => {
+  const { bytes, ontbrekendeTekens } = await bouwPdf({
+    paginas: [{ breedte: 400, hoogte: 200, ops: [
+      { t: 'tekst', onzichtbaar: true, x: 10, y: 50, tekst: 'Привет мир, hello world', fs: 12, breedte: 150 },
+      { t: 'tekst', onzichtbaar: true, x: 10, y: 80, tekst: 'Привет', fs: 12, breedte: 40 },
+    ] }],
+  });
+  assert.equal(ontbrekendeTekens, 0, 'onzichtbare tekst telt geen ontbrekende tekens');
+  const { pdfjs, doc } = await lees(bytes);
+  const t = (await (await doc.getPage(1)).getTextContent()).items.map((i) => i.str).join('|');
+  assert.match(t, /hello world/);
+  assert.ok(!/Привет/.test(t));
+  const lijst = await (await doc.getPage(1)).getOperatorList();
+  assert.ok(lijst.fnArray.includes(pdfjs.OPS.setTextRenderingMode), 'de tekst is onzichtbaar geschreven (render mode 3)');
+});
