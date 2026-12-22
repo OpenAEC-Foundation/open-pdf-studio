@@ -104,7 +104,7 @@
     "findCtrlF": "Keresés (Ctrl+F)",
     "resizePages": "Oldalak átméretezése",
     "resize": "Átméretezés",
-    "ifcExport": "Mentés IFC-jelentésként (.ifcreport)",
+    "ifcExport": "Mentés IFC-jelentésként (.ifcx)",
     "emailPdf": "Küldés e-mailben (PDF mellékletként)",
     "cadExport": "CAD-be",
     "cadExportTitle": "A vektoros rajz exportálása DXF vagy DWG formátumba"

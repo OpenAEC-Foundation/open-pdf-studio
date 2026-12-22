@@ -104,7 +104,7 @@
     "findCtrlF": "ຊອກຫາ (Ctrl+F)",
     "resizePages": "ປ່ຽນຂະໜາດໜ້າ",
     "resize": "ປ່ຽນຂະໜາດ",
-    "ifcExport": "ບັນທຶກເປັນລາຍງານ IFC (.ifcreport)",
+    "ifcExport": "ບັນທຶກເປັນລາຍງານ IFC (.ifcx)",
     "emailPdf": "ສົ່ງຜ່ານອີເມວ (ຕິດຄັດໄຟລ໌ PDF)",
     "cadExport": "ສົ່ງອອກໄປເປັນ CAD",
     "cadExportTitle": "ສົ່ງອອກຮູບແຕ້ມເວັກເຕີເປັນ DXF ຫຼື DWG"

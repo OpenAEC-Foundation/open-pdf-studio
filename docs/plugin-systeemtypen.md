@@ -1188,7 +1188,7 @@ worden hier niet gestart:
 ## 15. Bekende grenzen (buiten #567)
 
 - Instances houden een **kopie** van `ifcCategory` en `ifcPredefinedType`,
-  en de IFC-export leest die kopie (`ifc-export.js:22` en `:54`). Een
+  en de IFC-export leest die kopie (`ifc-entity.js`). Een
   IFC-wijziging op het type werkt pas door bij een typewissel of omzetting.
   De voorgestelde vervolgstap: bij de export het type laten winnen.
 - Wijzigingen in de registry vallen buiten de undo van het document. Dat is

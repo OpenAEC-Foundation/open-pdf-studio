@@ -12,7 +12,10 @@ beslissen voordat de export uit de bèta gaat. De code staat in `open-pdf-studio
 |---------|-----|
 | `ifcx-inhoud.js` | Leest één pagina: paden, tekstregels, plaatsingen van afbeeldingen, PDF-lagen (pdf-lib, puur) |
 | `ifcx-afbeelding.js` | Afbeeldings-XObject naar JPEG / JPEG 2000 / PNG, of de reden waarom niet |
-| `ifcx-document.js` | De IFCX-schrijver, de schema's van de eigen attributen en een structuurcontrole |
+| `ifcx-document.js` | De IFCX-schrijver en een structuurcontrole |
+| `ifcx-markeringen.js` | Wat een markering wordt: eigenschappen, review, meting, telgroep, post |
+| `ifcx-schema.js` | Versie van het gedeelde schema en de definities (`openaec::pdf::*`) |
+| `ifc-export.js` | De knop *IFC-report*: dezelfde schrijver, met de PDF ingesloten |
 | `ifcx-export.js` | Koppeling met de app: bytecache, meetschaal, opslagvenster, wegschrijven |
 | `ifcx-opdracht.js` | Argumenten en antwoord van het MCP-gereedschap |
 | `IfcxExportDialog.jsx` | Het optievenster |
@@ -22,31 +25,36 @@ beslissen voordat de export uit de bèta gaat. De code staat in `open-pdf-studio
 * **IFCX alpha** (`"ifcxVersion": "ifcx_alpha"`), de JSON-vorm van IFC5 zoals
   buildingSMART die publiceert in de ontwikkelrepository van IFC5. Het formaat is nog
   niet definitief; dat is de belangrijkste reden dat de export een bèta is.
-* Twee schema-imports per URI:
-  `https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx` (klassen,
-  `bsi::ifc::class`, `bsi::ifc::presentation::diffuseColor`) en
-  `https://ifcx.dev/@openusd.org/usd@v1.ifcx` (`usd::xformop`,
-  `usd::usdgeom::basiscurves`, `usd::usdgeom::mesh`, `usd::usdgeom::visibility`).
-  De app vraagt deze adressen nooit op; ze staan alleen in het bestand.
-* Alles wat PDF-specifiek is gebruikt een eigen naamruimte `opds::pdf::*`, gedeclareerd
-  in het `schemas`-blok van elk bestand, zodat een lezer het kan controleren zonder iets
-  op te halen.
+* Eén import: de vaste release **v2026.52.0** van het gedeelde OpenAEC-schema,
+  `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.0/openaec.ifcx`
+  (#1606). Die bevat ook de IFC- en USD-definities (`bsi::ifc::class`,
+  `bsi::ifc::presentation::diffuseColor`, `usd::xformop`, `usd::usdgeom::basiscurves`,
+  `usd::usdgeom::mesh`, `usd::usdgeom::visibility`). `imports` staat vóór `data`, zodat een
+  lezer de versie vindt zonder het hele bestand te lezen. `header.openaecSchema` wordt niet
+  geschreven (de README van de schemarepository vraagt dat niet meer). De app vraagt het
+  adres nooit op; het staat alleen in het bestand. De versie staat in het exportvenster en
+  in *Over*.
+* Begrippen die al gedeeld zijn, gebruikt de app onder hun gedeelde naam. Wat alleen van
+  deze app is, heet `openaec::pdf::<begrip>`; de definities staan in
+  `parts/open-pdf-studio.ifcx` van de schemarepository, met een kopie in
+  `js/pdf/ifcx-schema/` die een test gelijk houdt met `ifcx-schema.js`.
+* In `schemas` van het bestand staan alleen de namen die de release niet heeft: alle
+  `openaec::pdf::*`, en `openaec::document`, `openaec::issue` en
+  `openaec::source::embeddedFile`.
 * Validatie in deze bèta: `valideerIfcx()` in `ifcx-document.js`, die de unit-tests op
   elk gegenereerd bestand draaien. Die controleert de kopvelden, de importlijst, unieke
-  knooppaden, dat elk doel van `children` en `inherits` bestaat, dat er geen kringen
-  zijn, en dat elk attribuut uit een geïmporteerde naamruimte komt of klopt met zijn
-  gedeclareerde schema. Validatie tegen het officiële IFCX-JSON-schema en openen in de
+  knooppaden, dat elk doel van `children`, `inherits` en elke verwijzing bestaat, dat er geen
+  kringen zijn, en dat elk attribuut uit upstream komt of klopt met zijn definitie. Validatie tegen het officiële IFCX-JSON-schema en openen in de
   viewer van buildingSMART zijn open vraag 1.
 
-### Samenhang met het bestaande `.ifcreport`
+### De IFC-report
 
-`ifc-export.js` (lintknop *IFC-report*) blijft ongewijzigd. Dat blijft een rapport
-*naast* de PDF: de PDF als base64 plus één entiteit per annotatie. De IFCX-export is
-een *omzetting* van de inhoud van de PDF. Beide delen de afbeelding van annotaties:
-`ifc-entity.js` (`ifcEntityFor`) geeft de IFC-klasse, naam en eigenschappen van een
-annotatie, zodat een wand in beide bestanden `IfcWall` is, een staalprofiel `IfcMember`
-met zijn profielnaam, enzovoort. De kopvelden van het rapport (generator, aanmaakdatum,
-bronbestand, eenheden) komen terug als `opds::pdf::document` op de wortelknoop.
+De lintknop *IFC-report* schrijft ook `.ifcx` (voorstel `<naam>-report.ifcx`); een eigen
+extensie heeft de app niet (#1620). Het bestand is dezelfde structuur, zonder omzetting van de
+pagina-inhoud: de PDF zit er als `openaec::source::embeddedFile` op de wortel in (met grootte en
+SHA-256), de bladen dragen alleen hun maat en hun markeringen. De app heeft nooit een
+`.ifcreport` kunnen openen en opent ook geen `.ifcx`; oude `.ifcreport`-bestanden blijven zoals
+ze zijn. Een beveiligd document wordt niet uitgevoerd.
 
 ## Documentstructuur
 
@@ -54,9 +62,8 @@ bronbestand, eenheden) komen terug als `opds::pdf::document` op de wortelknoop.
 {
   "header":  { "id": "opds-ifcx-<root path>", "ifcxVersion": "ifcx_alpha",
                "dataVersion": "0.1.0", "author": "Open PDF Studio", "timestamp": "<ISO 8601>" },
-  "imports": [ { "uri": "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx" },
-               { "uri": "https://ifcx.dev/@openusd.org/usd@v1.ifcx" } ],
-  "schemas": { "opds::pdf::document": { "uri": "…", "value": { "dataType": "Object", … } }, … },
+  "imports": [ { "uri": "https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.0/openaec.ifcx" } ],
+  "schemas": { "openaec::pdf::document": { "value": { "dataType": "Object", … } }, … },
   "data":    [ { "path": "<uuid>", "children": { "<name>": "<uuid>" },
                  "inherits": { "<name>": "<uuid>" }, "attributes": { … } }, … ]
 }
@@ -65,28 +72,34 @@ bronbestand, eenheden) komen terug als `opds::pdf::document` op de wortelknoop.
 Knopenboom (de namen zijn de sleutels in `children`):
 
 ```
-<wortel>                    IfcProject, opds::pdf::document
-├── sheet-001               opds::pdf::sheet, usd::xformop (schaal + plaats), bladrand
-│   ├── drawing             opds::pdf::layer kind=drawing
+<wortel>                    IfcProject, openaec::pdf::document
+├── sheet-001               openaec::pdf::sheet, usd::xformop (schaal + plaats), bladrand
+│   ├── drawing             openaec::pdf::layer kind=drawing
 │   │   ├── pdf-layer-001   één groep per PDF-laag (alleen als de pagina lagen heeft)
 │   │   │   ├── path-000001 usd::usdgeom::basiscurves  (erft een stijlknoop)
 │   │   │   └── fill-000002 usd::usdgeom::mesh         (erft een stijlknoop)
-│   ├── text                opds::pdf::layer kind=text
-│   │   └── text-000001     opds::pdf::text, usd::xformop
-│   ├── raster              opds::pdf::layer kind=raster
-│   │   └── image-0001      opds::pdf::placement, vierhoek-mesh (erft de beeldknoop)
-│   └── annotations         opds::pdf::layer kind=annotations
+│   ├── text                openaec::pdf::layer kind=text
+│   │   └── text-000001     openaec::pdf::text, usd::xformop
+│   ├── raster              openaec::pdf::layer kind=raster
+│   │   └── image-0001      openaec::pdf::placement, vierhoek-mesh (erft de beeldknoop)
+│   └── annotations         openaec::pdf::layer kind=annotations
 │       ├── layer-001       één groep per annotatielaag van de app (als er meer zijn)
-│       │   └── annotation-00001   bsi::ifc::class, opds::pdf::annotation, geometrie
-└── sheet-002 …
+│       │   └── annotation-00001   bsi::ifc::class, openaec::pdf::annotation, geometrie
+├── sheet-002 …
+├── count-group-001         openaec::pdf::countGroup, met een openaec::quantity als kind
+└── item-list               openaec::pdf::itemList
+    ├── item-0001           openaec::pdf::item
+    └── line-0001           begrotingsregel: openaec::quantity (kind), openaec::cost::estimateItem
 ```
+
+Een meting heeft haar `openaec::quantity`-knopen als kind.
 
 Knopen buiten de boom, waarnaar `inherits` verwijst:
 
 * **stijlknopen**: één per verschillende lijn-/vulstijl (`bsi::ifc::class` IfcAnnotation,
-  `bsi::ifc::presentation::diffuseColor`, `opds::pdf::style`). Een CAD-blad met 50 000
+  `bsi::ifc::presentation::diffuseColor`, `openaec::pdf::style`). Een CAD-blad met 50 000
   lijnen in zes pennen schrijft zes stijlknopen, geen 50 000 kopieën.
-* **beeldknopen**: één per afbeeldings-XObject (`opds::pdf::image` met de data). Een logo
+* **beeldknopen**: één per afbeeldings-XObject (`openaec::pdf::image` met de data). Een logo
   dat op elke pagina staat, wordt één keer opgeslagen.
 
 Paden hebben de vorm van een UUID: een willekeurig voorvoegsel per export plus een
@@ -94,96 +107,93 @@ teller, zodat ze uniek zijn zonder per knoop een UUID te maken. De namen van kin
 (`sheet-001`, `path-000001`) zijn stabiel en sorteerbaar; het echte paginalabel staat in
 de attributen.
 
-Een volledig klein voorbeeld (één pagina, schaal 1:100, één lijn, één tekst, één meting;
-het `schemas`-blok ingekort):
+Een klein fragment (één meting met haar hoeveelheid):
 
 ```json
-{
- "header": { "id": "opds-ifcx-3f2a9c1e-7b4d-40a5-8000-000000000001", "ifcxVersion": "ifcx_alpha",
-             "dataVersion": "0.1.0", "author": "Open PDF Studio", "timestamp": "2026-10-31T12:00:00.000Z" },
- "imports": [ { "uri": "https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx" },
-              { "uri": "https://ifcx.dev/@openusd.org/usd@v1.ifcx" } ],
- "schemas": { "…": "de 8 opds::pdf::-schema's" },
- "data": [
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000002",
-    "attributes": { "bsi::ifc::class": { "code": "IfcAnnotation", "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcAnnotation" },
-                    "opds::pdf::style": { "stroke": [1, 0, 0], "lineWidth": 0.000706, "dashed": false },
-                    "bsi::ifc::presentation::diffuseColor": [1, 0, 0] } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000003",
-    "inherits": { "style": "3f2a9c1e-7b4d-40a5-8000-000000000002" },
-    "attributes": { "usd::usdgeom::basiscurves": { "points": [[0.003528, 0.007056, 0], [0.038806, 0.007056, 0]] } } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000004",
-    "children": { "path-000001": "3f2a9c1e-7b4d-40a5-8000-000000000003" },
-    "attributes": { "opds::pdf::layer": { "kind": "drawing", "name": "Drawing", "source": "pdf-content" } } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000005",
-    "attributes": { "bsi::ifc::class": { "code": "IfcAnnotation", "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcAnnotation" },
-                    "bsi::ifc::presentation::diffuseColor": [0, 0, 0] } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000006",
-    "inherits": { "style": "3f2a9c1e-7b4d-40a5-8000-000000000005" },
-    "attributes": { "opds::pdf::text": { "value": "A-101", "fontSize": 0.004233, "font": "Helvetica", "rotation": 0 },
-                    "usd::xformop": { "transform": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0.007056, 0.088194, 0, 1]] } } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000007",
-    "children": { "text-000001": "3f2a9c1e-7b4d-40a5-8000-000000000006" },
-    "attributes": { "opds::pdf::layer": { "kind": "text", "name": "Text", "source": "pdf-content" } } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000008",
-    "attributes": { "bsi::ifc::class": { "code": "IfcAnnotation", "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcAnnotation" },
-                    "opds::pdf::annotation": { "id": "m1", "type": "measureDistance", "author": "Ann",
-                                               "measure": { "value": 2540, "unit": "mm", "text": "2540 mm" },
-                                               "properties": { "measureText": "2540 mm" } },
-                    "usd::usdgeom::basiscurves": { "points": [[0.003528, 0.070556, 0], [0.028928, 0.070556, 0]] } } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000009",
-    "children": { "annotation-00001": "3f2a9c1e-7b4d-40a5-8000-000000000008" },
-    "attributes": { "opds::pdf::layer": { "kind": "annotations", "name": "Annotations", "source": "app-annotations" } } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-00000000000a",
-    "children": { "drawing": "3f2a9c1e-7b4d-40a5-8000-000000000004",
-                  "text": "3f2a9c1e-7b4d-40a5-8000-000000000007",
-                  "annotations": "3f2a9c1e-7b4d-40a5-8000-000000000009" },
-    "attributes": {
-      "opds::pdf::sheet": { "pageNumber": 1, "label": "A-101", "widthPt": 400, "heightPt": 300, "rotation": 0,
-                            "cropBox": [0, 0, 400, 300], "scaleDenominator": 100, "scale": "1:100", "origin": [0, 0, 0],
-                            "counts": { "paths": 1, "texts": 1, "images": 0, "annotations": 1 },
-                            "skipped": { "inlineImages": 0, "shadings": 0, "invisibleText": 0, "undecodableText": 0, "nestedForms": 0 } },
-      "usd::xformop": { "transform": [[100, 0, 0, 0], [0, 100, 0, 0], [0, 0, 100, 0], [0, 0, 0, 1]] },
-      "usd::usdgeom::basiscurves": { "points": [[0, 0, 0], [0.141111, 0, 0], [0.141111, 0.105833, 0], [0, 0.105833, 0], [0, 0, 0]] } } },
-  { "path": "3f2a9c1e-7b4d-40a5-8000-000000000001",
-    "children": { "sheet-001": "3f2a9c1e-7b4d-40a5-8000-00000000000a" },
-    "attributes": { "bsi::ifc::class": { "code": "IfcProject", "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcProject" },
-                    "opds::pdf::document": { "fileName": "plan.pdf", "pageCount": 1, "exportedPages": [1],
-                                             "generator": "open-pdf-studio", "created": "2026-10-31T12:00:00.000Z",
-                                             "units": "m", "beta": true } } }
- ]
-}
+[
+ { "path": "3f2a9c1e-7b4d-40a5-8000-000000000008",
+   "children": { "quantity-01": "3f2a9c1e-7b4d-40a5-8000-000000000009" },
+   "attributes": {
+     "bsi::ifc::class": { "code": "IfcAnnotation", "uri": "https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/IfcAnnotation" },
+     "openaec::pdf::annotation": { "id": "m1", "type": "measureDistance", "author": "Ann", "properties": { "measureText": "2540 mm" } },
+     "openaec::pdf::measurement": { "kind": "length", "value": 2540, "unit": "mm", "text": "2540 mm", "scaleDenominator": 100 },
+     "usd::usdgeom::basiscurves": { "points": [[0.003528, 0.070556, 0], [0.028928, 0.070556, 0]] } } },
+ { "path": "3f2a9c1e-7b4d-40a5-8000-000000000009",
+   "attributes": { "openaec::quantity": { "name": "length", "value": 2.54, "unit": "m",
+                   "formula": "measured on the PDF, scale 1:100", "status": "measured",
+                   "element": "3f2a9c1e-7b4d-40a5-8000-000000000008" } } }
+]
 ```
 
 ### Eigen attributen
 
+De betekenis van elk veld staat ook in `parts/README.md` van de schemarepository. Maten op
+papier zijn in meters, hoeken in radialen.
+
 | Attribuut | Op | Velden |
 |-----------|----|--------|
-| `opds::pdf::document` | wortel | fileName, pageCount, exportedPages, generator, created, units (`m`), beta |
-| `opds::pdf::sheet` | blad | pageNumber, label, widthPt, heightPt, rotation, cropBox, scaleDenominator, scale, origin, counts, truncated, skipped |
-| `opds::pdf::layer` | laag / groep | kind (`drawing`, `text`, `raster`, `annotations`), name, source (`pdf-content`, `pdf-ocg`, `app-annotations`, `annotation-layer`) |
-| `opds::pdf::style` | stijlknoop | stroke `[r,g,b]`, fill `[r,g,b]`, lineWidth (m papier), dashed, fillRule |
-| `opds::pdf::text` | tekstregel | value, fontSize (m papier), font, rotation (graden) |
-| `opds::pdf::image` | beeldknoop | mimeType, widthPx, heightPx, encoding, data, byteLength, omitted |
-| `opds::pdf::placement` | plaatsing van een afbeelding | matrix `[a,b,c,d,e,f]`: het eenheidsvierkant van de afbeelding naar meters op het blad |
-| `opds::pdf::annotation` | annotatie | id, type, name, subject, author, text, layer, createdAt, modifiedAt, color, lineWidth, measure, replies, properties |
+| `openaec::pdf::document` | wortel | generator, createdAt, pageCount, exportedPages, beta, classCounts (class, count) |
+| `openaec::pdf::sheet` | blad | pageNumber, label, widthPt, heightPt, rotationDeg, cropBoxPt, scaleDenominator, scale, origin, counts, truncated, skipped |
+| `openaec::pdf::layer` | laag / groep | kind (`drawing`, `text`, `raster`, `annotations`), name, source (`pdf-content`, `pdf-ocg`, `app-annotations`, `annotation-layer`) |
+| `openaec::pdf::style` | stijlknoop | stroke `[r,g,b]`, fill `[r,g,b]`, lineWidth, dashed, fillRule |
+| `openaec::pdf::text` | tekstregel | value, fontSize, font, rotation |
+| `openaec::pdf::image` | beeldknoop | widthPx, heightPx, omitted (de data in `openaec::source::embeddedFile`) |
+| `openaec::pdf::placement` | plaatsing van een afbeelding | matrix `[a,b,c,d,e,f]`: het eenheidsvierkant van de afbeelding naar meters op het blad |
+| `openaec::pdf::annotation` | markering | id, type, name, subject, author, text, layer, createdAt, modifiedAt, color, fillColor, opacity, lineWidth, lineStyle, fontFamily, fontSize, rotation, holes, areas, hatchPattern, systemType, dimensionType, properties |
+| `openaec::pdf::leaders` | markering | per aanhaallijn: knee, tip, endStyle |
+| `openaec::pdf::statusHistory` | markering | per stap: status, by, at, model, label |
+| `openaec::pdf::measurement` | meting | kind (`length`, `perimeter`, `area`, `angle`), value, unit, text, precision, depth, scaleDenominator |
+| `openaec::pdf::scale` | schaalgebied of schaalstok | kind (`region`, `bar`), denominator, text, unit |
+| `openaec::pdf::countGroup` | telgroep | id, name, color, markerStyle, symbol |
+| `openaec::pdf::countMark` | telmarkering | group, number |
+| `openaec::pdf::itemList` | postenlijst | version, currency, columns (key, name, type, choices, decimals, total, confidential, formula) |
+| `openaec::pdf::item` | post | id, code, description, unit, quantityFrom, formula, price, fields (key, text, number, boolean), components (item, formula) |
+| `openaec::pdf::itemAssignment` | markering | item, overrides (code, description, unit, price, fields) |
+
+### Gedeelde begrippen
+
+| Gegeven | Begrip |
+|---------|--------|
+| bronbestand | `openaec::document` (wortel) |
+| de PDF (IFC-report) en de data van een afbeelding | `openaec::source::embeddedFile` |
+| gemeten en getelde hoeveelheden, in m, m2, m3, rad of st | `openaec::quantity` |
+| begrotingsregel van een post met prijs | `openaec::cost::estimateItem` |
+| opmerking, reviewstatus en antwoorden | `openaec::issue` en `openaec::links` (`remarks`) |
+| naam van telgroep, post en regel | `openaec::label` |
+
+## Prijzen
+
+Prijzen gaan niet ongemerkt de deur uit. Zonder dat erom gevraagd wordt, staan in het bestand
+geen prijzen, bedragen, `openaec::cost::estimateItem`, vertrouwelijke kolommen (definitie en
+waarden), prijsafwijkingen of formules die een prijs of vertrouwelijke kolom lezen. De regels zijn
+die van *Kopie zonder prijzen opslaan* (`posten/zonder-prijzen.js`).
+
+* Het exportvenster heeft het vinkje *Prijzen en vertrouwelijke kolommen meenemen*, standaard
+  uit, alleen als de postenlijst een prijs of vertrouwelijke kolom heeft.
+* De IFC-report sluit de PDF in. Heeft het document prijzen, dan vraagt de app eerst wat erin
+  moet; de kopie zonder prijzen is de standaardkeuze.
+* `app_export_ifcx` heeft `includePrices`, standaard `false`.
+* Bedragen die in de pagina-inhoud zelf staan (een platgeslagen staat) zijn er niet uit te halen:
+  de app noemt de pagina's en vraagt of het toch moet, het MCP-gereedschap meldt ze als
+  waarschuwing.
+* Een postenlijst uit een nieuwere versie wordt zonder prijzen in haar geheel weggelaten.
 
 ## Vertaaltabel
 
 | PDF / app | IFCX |
 |-----------|------|
-| Pagina | bladknoop: `opds::pdf::sheet`, rand als `basiscurves`, `usd::xformop` met de schaal |
-| Paginalabel (`/PageLabels`) | `opds::pdf::sheet.label` |
+| Pagina | bladknoop: `openaec::pdf::sheet`, rand als `basiscurves`, `usd::xformop` met de schaal |
+| Paginalabel (`/PageLabels`) | `openaec::pdf::sheet.label` |
 | `/Rotate`, CropBox | toegepast op alle geometrie; vastgelegd als `rotation`, `cropBox` |
 | Meetschaal van de app | `scaleDenominator`, `scale`, en de schaal in de bladtransformatie |
 | Getrokken pad (`S`, `s`, `B`…) | één `basiscurves`-knoop per deelpad, bogen afgevlakt |
 | Gevuld pad (`f`, `f*`, `B`…) | één `mesh`-knoop, één vlak per deelpad, vulregel in de stijl |
-| Lijn-/vulkleur, lijndikte, streepjes | stijlknoop (`diffuseColor`, `opds::pdf::style`) |
-| Tekstoperatoren (`Tj`, `TJ`, `'`, `"`) | één `opds::pdf::text`-knoop per regel, samengevoegd langs de basislijn |
+| Lijn-/vulkleur, lijndikte, streepjes | stijlknoop (`diffuseColor`, `openaec::pdf::style`) |
+| Tekstoperatoren (`Tj`, `TJ`, `'`, `"`) | één `openaec::pdf::text`-knoop per regel, samengevoegd langs de basislijn |
 | Afbeeldings-XObject | beeldknoop (data één keer) + plaatsingsknoop per gebruik |
 | Form-XObject | gevolgd met zijn `/Matrix` (max. 12 niveaus) |
 | Optionele inhoud (`/OC` marked content, `/OC` op een form of afbeelding) | groepsknoop per PDF-laag, `visibility: invisible` als die standaard uit staat |
-| Annotatie van de app | `bsi::ifc::class` uit `ifcEntityFor`, `opds::pdf::annotation`, geometrie |
+| Annotatie van de app | `bsi::ifc::class` uit `ifcEntityFor`, `openaec::pdf::annotation`, geometrie en de attributen hierboven |
 | Annotatielaag van de app | groepsknoop in de annotatielaag, met zijn zichtbaarheid |
 
 ### Bladen
@@ -210,7 +220,7 @@ geen overdraagbare manier om lijnen en Béziers in één curve te mengen, en elk
 IFCX-lezer kan een polylijn tekenen. Echte boogdata is open vraag 4.
 
 Vullingen worden `usd::usdgeom::mesh`-knopen met één n-hoek per gesloten deelpad; de
-vulregel staat in `opds::pdf::style.fillRule`, zodat een lezer gaten kan herstellen.
+vulregel staat in `openaec::pdf::style.fillRule`, zodat een lezer gaten kan herstellen.
 
 ### Tekst
 
@@ -219,7 +229,7 @@ bestaande fonttabellen (`buildFontInfos` in `saver/text-edit-inplace.js`: ToUnic
 eenvoudige coderingen, Type0 Identity met ToUnicode), glyphbreedtes schuiven de positie
 op, en opeenvolgende tekstoperatoren op één basislijn met hetzelfde lettertype, dezelfde
 grootte en kleur worden samengevoegd tot één regel (met een spatie bij een gat). Een
-regel is een knoop met `opds::pdf::text` (tekst, lettergrootte en lettertypenaam) en een
+regel is een knoop met `openaec::pdf::text` (tekst, lettergrootte en lettertypenaam) en een
 `usd::xformop` die de oorsprong op het begin van de basislijn zet en meedraait met de
 tekst. Onzichtbare tekst (weergavemodus 3, OCR-lagen) en tekst zonder bruikbare codering
 blijven weg en worden geteld in `skipped`.
@@ -227,7 +237,7 @@ blijven weg en worden geteld in `skipped`.
 ### Raster
 
 **Keuze: ingebed als base64**, niet als losse bestanden ernaast. Eén bestand is wat
-gebruikers mailen en wat het bestaande `.ifcreport` al doet (dat bedt de PDF in als
+gebruikers mailen en wat het bestaande IFC-report ook doet (dat bedt de PDF in als
 base64); een IFCX zonder zijn afbeeldingen zou stil inhoud verliezen als het alleen
 wordt gekopieerd. De prijs is de grootte (base64 voegt een derde toe); de limieten
 hieronder houden die in de hand.
@@ -241,7 +251,7 @@ hieronder houden die in de hand.
   kleurruimten houden hun plaatsing, zonder `data` en met de reden in `omitted`.
 * Een gescande pagina is gewoon een blad met één afbeelding die het hele blad bedekt.
 * De afbeelding wordt één keer per XObject opgeslagen; elk gebruik is een
-  plaatsingsknoop die haar erft, met `opds::pdf::placement.matrix` (de beeldmatrix van de
+  plaatsingsknoop die haar erft, met `openaec::pdf::placement.matrix` (de beeldmatrix van de
   PDF in meters op het blad) en een vierhoek-mesh van de hoeken, zodat een viewer laat
   zien waar ze staat.
 
@@ -252,16 +262,18 @@ toegepast.
 
 ### Annotaties
 
-Alle annotaties van de app (markeringen, opmerkingen met hun antwoorden, metingen met
-waarde, eenheid en tekst, stempels, tekenonderdelen) gaan naar de laag `annotations`
+Alle annotaties van de app (markeringen, opmerkingen met hun status en antwoorden, metingen met
+hun schaal, telmarkeringen, posten, stempels, tekenonderdelen) gaan naar de laag `annotations`
 van het blad, nooit naar de tekening-, tekst- of rasterlaag, zodat een lezer ze als één
 groep kan uitzetten. Elke annotatieknoop krijgt:
 
-* `bsi::ifc::class` uit de bestaande afbeelding van het `.ifcreport` (`ifc-entity.js`):
+* `bsi::ifc::class` uit de afbeelding in `ifc-entity.js`:
   wanden `IfcWall`, vloersystemen `IfcSlab`, staalprofielen `IfcMember`, ruimten
   `IfcSpace`, stramienen `IfcGrid`, symbolen hun IFC-categorie, de rest `IfcAnnotation`;
-* `opds::pdf::annotation` met id, type, auteur, tekst, antwoorden, meting en de
-  eigenschappen van diezelfde afbeelding (wanddikte, sjabloon en parameters, profiel);
+* `openaec::pdf::annotation` met id, type, auteur, tekst, opmaak en de eigenschappen van
+  diezelfde afbeelding (wanddikte, sjabloon en parameters, profiel);
+* waar van toepassing de aanhaallijnen, de meting met haar hoeveelheid, de schaal, de
+  telgroep, de post en de opmerking met status en antwoorden;
 * geometrie op het blad: een polylijn voor punten/paden, een lijn voor begin/eind, een
   gesloten omtrek (meegedraaid met de annotatie) voor kaders en stempels, een ellips voor
   cirkels, of alleen een positie (`usd::xformop`) voor een opmerkingspictogram.
@@ -282,7 +294,7 @@ annotatielaag, met de laagnaam en de zichtbaarheid.
   zodat een lijn in het samengestelde model zijn echte lengte in meters heeft. Zonder
   bekende schaal is de factor 1 (papiermaat). Kinderen bevatten de schaal nooit zelf;
   een lezer die papiercoördinaten wil, leest de geometrie van de kinderen direct.
-* Bladen liggen naast elkaar langs x (`opds::pdf::sheet.origin`), elk na de geschaalde
+* Bladen liggen naast elkaar langs x (`openaec::pdf::sheet.origin`), elk na de geschaalde
   breedte van het vorige blad plus 5 cm, zodat een viewer ze naast elkaar toont.
 * `usd::xformop.transform` is een 4x4-matrix in rijvectorvorm met de verschuiving in de
   laatste rij, zoals in de voorbeelden van IFC5.
@@ -341,7 +353,7 @@ over welke van de verliesgevende delen dan behouden moeten blijven (open vraag 6
 1. **Validatie**: waartegen testen we: het IFCX-JSON-schema van buildingSMART, de
    IFC5-viewer, of beide? Moet de CI het bestand openen in een referentie-implementatie?
 2. **Klasse van een blad**: IFC5 kent nog geen blad. Houden we het blad als knoop zonder
-   klasse met `opds::pdf::sheet`, of geven we het een klasse (bijvoorbeeld `IfcAnnotation`
+   klasse met `openaec::pdf::sheet`, of geven we het een klasse (bijvoorbeeld `IfcAnnotation`
    of een documentverwijzing)? Dezelfde vraag voor de wortel (nu `IfcProject`).
 3. **Plaats van de bladen**: naast elkaar langs x (nu), allemaal in de oorsprong (de
    werkelijke coördinaten van verschillende verdiepingen overlappen), of op een
@@ -352,8 +364,8 @@ over welke van de verliesgevende delen dan behouden moeten blijven (open vraag 6
    Welke groottegrenzen zijn aanvaardbaar voor een zware set scans?
 6. **Heen en terug**: moet Open PDF Studio IFCX terug inlezen, en welke delen moeten dan
    behouden blijven (alleen annotaties, of ook de tekening)?
-7. **Eigen naamruimte**: is `opds::pdf::*` het juiste voorvoegsel, en waar moeten de
-   schema-URI's naar wijzen (nu naar dit document)?
+7. **Schemaversie**: de app staat vast op v2026.52.0; wanneer gaat zij naar een release
+   waarin `openaec::pdf::*` zelf zit?
 8. **Knippen**: knippaden toepassen (de geometrie afsnijden) of de volledige geometrie
    houden en het knipgebied als eigen knoop schrijven?
 9. **Padgrens**: is 50 000 paden per pagina de juiste standaard, en moet een grens de

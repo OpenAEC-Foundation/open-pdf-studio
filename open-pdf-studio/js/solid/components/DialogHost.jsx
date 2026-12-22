@@ -2,6 +2,7 @@ import { For, Show, createMemo, lazy } from 'solid-js';
 import { getDialogs } from '../stores/dialogStore.js';
 import MessageDialog from './dialogs/MessageDialog.jsx';
 import ConfirmDialog from './dialogs/ConfirmDialog.jsx';
+import IfcReportPricesDialog from './dialogs/IfcReportPricesDialog.jsx';
 import ExportVerliesDialog from './dialogs/ExportVerliesDialog.jsx';
 import PasswordDialog from './dialogs/PasswordDialog.jsx';
 import RecoveryDialog from './dialogs/RecoveryDialog.jsx';
@@ -192,6 +193,7 @@ const DIALOG_MAP = {
   'shortcuts': ShortcutsDialog,
   'extensions': ExtensionsDialog,
   'confirm': ConfirmDialog,
+  'ifc-report-prices': IfcReportPricesDialog,
   'export-verlies': ExportVerliesDialog,
   'host-save-as': HostSaveAsDialog,
   'host-keuze': HostKeuzeDialog,

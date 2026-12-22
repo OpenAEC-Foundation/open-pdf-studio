@@ -1,31 +1,21 @@
-// Export the active document as an `.ifcreport` — an IFCX-style JSON
-// container that pairs the source PDF (base64) with every annotation,
-// where the drafting components are mapped onto IFC classes:
+// The IFC report: an IFCX file (.ifcx) that pairs the source PDF — embedded,
+// openaec::source::embeddedFile — with every markup as readable data: its IFC
+// class (ifc-entity.js), geometry on the sheet, review, measurements and item
+// list. The page content itself is not converted; the PDF in the file has it.
 //
-//   wall                     → IfcWall        (dikte, materiaal, as start→end)
-//   vloer-* parametric       → IfcSlab        (systeem + type, ware maat)
-//   staal-* parametric       → IfcMember      (profiel + maat; name = maat,
-//                                              e.g. "K100/5")
-//   ifc-space parametric     → IfcSpace       (naam/nummer)
-//   stramien parametric      → IfcGrid
-//   measure* / overige       → IfcAnnotation
-//
-// The format is deliberately a single self-contained JSON document (ifcx
-// "entities + attributes" shape) so downstream tooling can read the report
-// without needing the original PDF next to it.
+// It is written by the same writer as File > Export > IFCX (ifcx-export.js),
+// so the names are those of the shared OpenAEC IFCX schema. The app has no
+// report format of its own (#1620) and reads no report back.
 
 import { getActiveDocument } from '../core/state.js';
-import { ifcEntityFor } from './ifc-entity.js';
+import { exporteerIfcx, kiesIfcxDoel, documentToontPrijzen, paginasMetBedragen } from './ifcx-export.js';
+import { openDialog } from '../solid/stores/dialogStore.js';
+import { showConfirm } from '../ui/chrome/confirm-dialog.js';
+import { tp } from '../posten/teksten.js';
 import i18next from '../i18n/config.js';
 
-function _b64(bytes) {
-  let bin = '';
-  const CHUNK = 0x8000;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
-  }
-  return btoa(bin);
-}
+/** 'without', 'with' or null (cancelled). */
+const vraagPrijzen = () => new Promise((resolve) => openDialog('ifc-report-prices', { resolve }));
 
 export async function exportIfcReport() {
   const doc = getActiveDocument();
@@ -33,63 +23,36 @@ export async function exportIfcReport() {
     alert(i18next.t('noDocumentOpen'));
     return;
   }
-
-  // Read the CURRENT file bytes from disk (annotations live in the report
-  // itself — the embedded PDF is the underlying drawing).
-  let pdfB64 = null;
+  const mislukt = (error) => alert(i18next.t('ifcExport.failed', { ns: 'dialogs', error }));
   try {
-    if (doc.filePath && window.__TAURI__?.fs) {
-      const bytes = await window.__TAURI__.fs.readFile(doc.filePath);
-      pdfB64 = _b64(new Uint8Array(bytes));
+    let prijzen = false;
+    if (await documentToontPrijzen(doc)) {
+      const keuze = await vraagPrijzen();
+      if (!keuze) return;
+      prijzen = keuze === 'with';
     }
-  } catch (e) {
-    console.warn('[ifc-export] PDF embed failed (report continues without):', e);
-  }
-
-  const pages = [];
-  const pageCount = doc.pdfDoc?.numPages ?? 1;
-  for (let p = 1; p <= pageCount; p++) {
-    const dims = doc.pageDims?.[p];
-    pages.push({ num: p, widthPt: dims?.widthPt ?? null, heightPt: dims?.heightPt ?? null });
-  }
-
-  const entities = (doc.annotations || []).map(ifcEntityFor);
-  const counts = {};
-  for (const e of entities) counts[e.class] = (counts[e.class] || 0) + 1;
-
-  const report = {
-    header: {
-      format: 'ifcx-report',
-      version: '1.0',
-      generator: 'open-pdf-studio',
-      created: new Date().toISOString(),
-      source: doc.fileName || null,
-      units: 'pt (1/72 inch); real-world sizes in mm where noted',
-    },
-    document: { fileName: doc.fileName || null, pageCount, pages },
-    summary: counts,
-    entities,
-    pdf: pdfB64
-      ? { mimeType: 'application/pdf', encoding: 'base64', data: pdfB64 }
-      : null,
-  };
-
-  // Save-as dialog → .ifcreport
-  try {
-    const dlg = window.__TAURI__?.dialog;
-    if (!dlg) throw new Error('dialog API unavailable');
-    const suggested = (doc.fileName || 'document').replace(/\.pdf$/i, '') + '.ifcreport';
-    const target = await dlg.save({
-      title: i18next.t('ifcExport.saveTitle', { ns: 'dialogs' }),
-      defaultPath: suggested,
-      filters: [{ name: 'IFC report', extensions: ['ifcreport'] }],
-    });
+    if (!prijzen) {
+      // A flattened schedule is page content: its amounts stay in the PDF.
+      const paginas = await paginasMetBedragen(doc);
+      if (paginas.length && !(await showConfirm({
+        title: tp('copyTitle'), message: tp('copyPageAmounts', { pages: paginas.join(', ') }),
+      }))) return;
+    }
+    const target = await kiesIfcxDoel(doc, '-report');
     if (!target) return;
-    try { await window.__TAURI__.core.invoke('allow_fs_scope', { path: target }); } catch {}
-    await window.__TAURI__.fs.writeTextFile(target, JSON.stringify(report));
-    console.log('[ifc-export] geschreven:', target, `(${entities.length} entiteiten)`);
+    const uit = await exporteerIfcx(doc, {
+      pad: target,
+      paginas: [],
+      opties: { inhoud: false, raster: false, tekst: false, annotaties: true, prijzen },
+      metPdf: true,
+    });
+    if (uit.ok) return;
+    if (uit.code === 'protected') alert(i18next.t('protectedPdfReadOnly', { ns: 'common' }));
+    else if (uit.code === 'noBytes') mislukt(i18next.t('ifcxExport.noBytes', { ns: 'dialogs' }));
+    else if (uit.code === 'newer-version' || uit.code === 'unreadable-list') alert(tp(`copyError.${uit.code}`));
+    else mislukt(uit.error || uit.code);
   } catch (e) {
     console.error('[ifc-export] save failed:', e);
-    alert(i18next.t('ifcExport.failed', { ns: 'dialogs', error: e?.message ?? e }));
+    mislukt(e?.message ?? e);
   }
 }

@@ -788,6 +788,12 @@
     "failed": "IFC 보고서를 저장하지 못했습니다: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "가격과 기밀 열 포함",
+    "pricesQuestion": "이 문서에는 가격 또는 기밀 열이 있습니다. 보고서에는 PDF가 포함됩니다. 이를 제외한 사본을 포함할까요?",
+    "withoutPrices": "가격 제외",
+    "withPrices": "가격 포함",
+    "listLeftOut": "항목 목록은 최신 버전에서 만들어져 제외했습니다.",
+    "schemaVersion": "IFCX 스키마 버전: {{version}}",
     "title": "IFCX로 내보내기(베타)",
     "betaNote": "베타: IFCX(IFC5)는 아직 개발 중입니다. 결과를 사용하기 전에 확인하세요.",
     "pages": "페이지:",

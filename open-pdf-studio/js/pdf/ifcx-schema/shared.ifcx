@@ -1,0 +1,366 @@
+{
+  "header": {
+    "id": "urn:openaec:schema:open-pdf-studio:shared",
+    "ifcxVersion": "ifcx_alpha",
+    "dataVersion": "0.1.0",
+    "author": "OpenAEC Foundation",
+    "timestamp": "2026-12-22T00:00:00Z"
+  },
+  "imports": [],
+  "schemas": {
+    "openaec::label": {
+      "value": {
+        "dataType": "String"
+      }
+    },
+    "openaec::links": {
+      "value": {
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "Object",
+            "objectRestrictions": {
+              "values": {
+                "relation": {
+                  "dataType": "String"
+                },
+                "target": {
+                  "dataType": "Reference"
+                },
+                "part": {
+                  "dataType": "Boolean",
+                  "optional": true
+                }
+              }
+            }
+          }
+        },
+        "dataType": "Array"
+      }
+    },
+    "openaec::quantity": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "formula": {
+              "dataType": "String"
+            },
+            "status": {
+              "dataType": "String"
+            },
+            "unit": {
+              "dataType": "String"
+            },
+            "value": {
+              "dataType": "Real"
+            },
+            "name": {
+              "dataType": "String",
+              "optional": true
+            },
+            "quantitySet": {
+              "dataType": "String",
+              "optional": true
+            },
+            "element": {
+              "dataType": "Reference",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::cost::estimateItem": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "assumption": {
+              "dataType": "String"
+            },
+            "currency": {
+              "dataType": "String"
+            },
+            "quantity": {
+              "dataType": "Reference"
+            },
+            "rate": {
+              "dataType": "Real"
+            },
+            "status": {
+              "dataType": "String"
+            },
+            "total": {
+              "dataType": "Real"
+            },
+            "unit": {
+              "dataType": "String"
+            }
+          }
+        }
+      }
+    },
+    "openaec::document": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "id": {
+              "dataType": "String",
+              "optional": true
+            },
+            "file": {
+              "dataType": "String",
+              "optional": true
+            },
+            "title": {
+              "dataType": "String",
+              "optional": true
+            },
+            "label": {
+              "dataType": "String",
+              "optional": true
+            },
+            "path": {
+              "dataType": "String",
+              "optional": true
+            },
+            "kind": {
+              "dataType": "String",
+              "optional": true
+            },
+            "status": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "work",
+                  "shared",
+                  "published",
+                  "archived"
+                ]
+              },
+              "optional": true
+            },
+            "revision": {
+              "dataType": "String",
+              "optional": true
+            },
+            "revisions": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "code": {
+                        "dataType": "String"
+                      },
+                      "date": {
+                        "dataType": "String"
+                      },
+                      "by": {
+                        "dataType": "String"
+                      },
+                      "note": {
+                        "dataType": "String"
+                      },
+                      "size": {
+                        "dataType": "Integer"
+                      },
+                      "modified": {
+                        "dataType": "Integer"
+                      },
+                      "copy": {
+                        "dataType": "String",
+                        "optional": true
+                      }
+                    }
+                  }
+                }
+              },
+              "optional": true
+            },
+            "elements": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "key": {
+                        "dataType": "String"
+                      },
+                      "path": {
+                        "dataType": "String",
+                        "optional": true
+                      },
+                      "name": {
+                        "dataType": "String"
+                      },
+                      "model": {
+                        "dataType": "String"
+                      }
+                    }
+                  }
+                }
+              },
+              "optional": true
+            },
+            "changed": {
+              "dataType": "String",
+              "optional": true
+            },
+            "by": {
+              "dataType": "String",
+              "optional": true
+            },
+            "out": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "by": {
+                    "dataType": "String"
+                  },
+                  "since": {
+                    "dataType": "String"
+                  }
+                }
+              },
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::issue": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "guid": {
+              "dataType": "String"
+            },
+            "type": {
+              "dataType": "String"
+            },
+            "status": {
+              "dataType": "String"
+            },
+            "author": {
+              "dataType": "String"
+            },
+            "date": {
+              "dataType": "String"
+            },
+            "description": {
+              "dataType": "String"
+            },
+            "page": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "at": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 2,
+                "max": 2,
+                "value": {
+                  "dataType": "Real"
+                }
+              },
+              "optional": true
+            },
+            "world": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 3,
+                "max": 3,
+                "value": {
+                  "dataType": "Real",
+                  "quantityKind": "Length"
+                }
+              },
+              "optional": true
+            },
+            "source": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "kind": {
+                    "dataType": "String"
+                  },
+                  "markup": {
+                    "dataType": "String",
+                    "optional": true
+                  }
+                }
+              },
+              "optional": true
+            },
+            "comments": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "guid": {
+                        "dataType": "String"
+                      },
+                      "author": {
+                        "dataType": "String"
+                      },
+                      "date": {
+                        "dataType": "String"
+                      },
+                      "comment": {
+                        "dataType": "String"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openaec::source::embeddedFile": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "encoding": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "base64"
+                ]
+              }
+            },
+            "data": {
+              "dataType": "String"
+            },
+            "fileName": {
+              "dataType": "String",
+              "optional": true
+            },
+            "mediaType": {
+              "dataType": "String",
+              "optional": true
+            },
+            "byteLength": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "sha256": {
+              "dataType": "String",
+              "optional": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "data": []
+}

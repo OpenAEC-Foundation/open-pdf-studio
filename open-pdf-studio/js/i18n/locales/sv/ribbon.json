@@ -104,7 +104,7 @@
     "findCtrlF": "Hitta (Ctrl+F)",
     "resizePages": "Ändra sidstorlek",
     "resize": "Ändra storlek",
-    "ifcExport": "Spara som IFC-rapport (.ifcreport)",
+    "ifcExport": "Spara som IFC-rapport (.ifcx)",
     "emailPdf": "Skicka via e-post (PDF som bilaga)",
     "cadExport": "Till CAD",
     "cadExportTitle": "Exportera vektorritningen till DXF eller DWG"

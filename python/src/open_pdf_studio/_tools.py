@@ -634,7 +634,7 @@ TOOLS: Dict[str, Dict[str, Any]] = {
         "title": "Export to IFCX (beta)",
         "read_only": False,
         "destructive": True,
-        "params": {"annotations": "annotations", "max_paths_per_page": "maxPathsPerPage", "pages": "pages", "path": "path", "raster": "raster", "text": "text"},
+        "params": {"annotations": "annotations", "include_prices": "includePrices", "max_paths_per_page": "maxPathsPerPage", "pages": "pages", "path": "path", "raster": "raster", "text": "text"},
         "required": ("path",),
     },
     "app_print_to_pdf": {
@@ -2640,7 +2640,7 @@ class ToolMethods:
         """
         return self._call_tool("app_export_cad", _pack({"allowLarge": allow_large, "annotations": annotations, "area": area, "format": format, "layers": layers, "layersOff": layers_off, "origin": origin, "pages": pages, "path": path, "scale": scale, "scaleMode": scale_mode, "units": units}))
 
-    def export_ifcx(self, path: str, *, annotations: Optional[bool] = None, max_paths_per_page: Optional[int] = None, pages: Optional[str] = None, raster: Optional[bool] = None, text: Optional[bool] = None) -> Any:
+    def export_ifcx(self, path: str, *, annotations: Optional[bool] = None, include_prices: Optional[bool] = None, max_paths_per_page: Optional[int] = None, pages: Optional[str] = None, raster: Optional[bool] = None, text: Optional[bool] = None) -> Any:
         """Export to IFCX (beta).
 
         Convert pages of the current document to an IFCX file (beta; the
@@ -2652,13 +2652,17 @@ class ToolMethods:
         last saved state of the PDF; annotations are current. A page with more
         paths than the limit keeps the first ones and the answer warns about the
         rest; once the file reaches its size limit (320 M characters) the
-        remaining pages are left out with a warning. Refused for a document
-        opened with a password. Replaces an existing file at `path`.
+        remaining pages are left out with a warning. Prices, amounts and
+        confidential columns of the item list are left out unless includePrices
+        is true. Refused for a document opened with a password. Replaces an
+        existing file at `path`.
 
         Args:
             path (string, required): Absolute path of the target file (.ifcx).
             annotations (boolean): Include the annotations on their own layer
                 (default true).
+            include_prices (boolean) [MCP: includePrices]: Include prices and
+                confidential columns of the item list (default false).
             max_paths_per_page (integer) [MCP: maxPathsPerPage]: Limit of paths
                 per page (default 50000); the rest of a heavier page is left out
                 with a warning.
@@ -2668,7 +2672,7 @@ class ToolMethods:
 
         MCP tool ``app_export_ifcx`` (modifies or discards state).
         """
-        return self._call_tool("app_export_ifcx", _pack({"annotations": annotations, "maxPathsPerPage": max_paths_per_page, "pages": pages, "path": path, "raster": raster, "text": text}))
+        return self._call_tool("app_export_ifcx", _pack({"annotations": annotations, "includePrices": include_prices, "maxPathsPerPage": max_paths_per_page, "pages": pages, "path": path, "raster": raster, "text": text}))
 
     def print_to_pdf(self, path: str, *, auto_rotate: Optional[bool] = None, center: Optional[bool] = None, content: Optional[Literal["document", "document-and-markups"]] = None, orientation: Optional[Literal["auto", "portrait", "landscape"]] = None, pages: Optional[str] = None, paper: Optional[Literal["page", "A0", "A1", "A2", "A3", "A4", "A5", "A0L", "A1L", "A2L", "A3L", "Letter", "Legal", "Tabloid", "ARCH A", "ARCH B", "ARCH C", "ARCH D", "ARCH E", "ARCH E1", "ANSI C", "ANSI D", "ANSI E"]] = None, scaling: Optional[Literal["fit", "shrink", "actual", "custom-scale"]] = None, zoom: Optional[float] = None) -> Any:
         """Print to PDF file.

@@ -788,6 +788,12 @@
     "failed": "IFC レポートの保存に失敗しました：{{error}}"
   },
   "ifcxExport": {
+    "includePrices": "価格と機密列を含める",
+    "pricesQuestion": "この文書には価格または機密列があります。レポートには PDF が埋め込まれます。それらを除いたコピーを埋め込みますか？",
+    "withoutPrices": "価格なし",
+    "withPrices": "価格あり",
+    "listLeftOut": "項目一覧は新しいバージョンで作成されたため省略しました。",
+    "schemaVersion": "IFCX スキーマのバージョン: {{version}}",
     "title": "IFCX にエクスポート（ベータ）",
     "betaNote": "ベータ版: IFCX（IFC5）はまだ開発中です。結果を利用する前に確認してください。",
     "pages": "ページ:",
