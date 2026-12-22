@@ -210,7 +210,9 @@ test('a placed table with item columns keeps its rows', async () => {
 
 // Every piece of text in a file: all streams decompressed, all strings decoded.
 async function alleTekst(bytes) {
-  const delen = [new TextDecoder('latin1').decode(bytes)];
+  // Byte for byte: TextDecoder('latin1') is windows-1252 in most Node versions,
+  // which breaks the compressed streams and makes this search blind.
+  const delen = [Buffer.from(bytes).toString('latin1')];
   const raw = delen[0];
   for (const m of raw.matchAll(/stream\r?\n([\s\S]*?)endstream/g)) {
     try { delen.push(zlib.inflateSync(Buffer.from(m[1], 'latin1')).toString('latin1')); } catch { /* not deflated */ }
