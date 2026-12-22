@@ -450,13 +450,15 @@ export async function bouwAnnotatieDocument(activeDoc = getActiveDocument(), { a
  * en elke pagina krijgt een pauze, zodat de bediening blijft reageren.
  * @returns {Promise<Uint8Array>}
  */
-export async function bouwMomentopname(doc) {
+export async function bouwMomentopname(doc, { deelKopie = false } = {}) {
   if (!doc?.pdfDoc) throw new Error('no document');
   // Ontsleutelde inhoud van een beveiligd bestand komt niet in het herstel.
   if (heeftBeveiligdeInhoud(doc)) throw new Error('password-protected documents are not snapshotted');
   if (_saveBezig) await _saveBezig.catch(() => {});
   if (_momentopnameBezig) await _momentopnameBezig.catch(() => {});
-  const taak = metOpslagSlot(() => _savePDFNu(null, doc, { momentopname: true }));
+  // `deelKopie`: the bytes leave the app (copy without prices), so the
+  // recovery-only record of redacted areas does not travel with them.
+  const taak = metOpslagSlot(() => _savePDFNu(null, doc, { momentopname: true, deelKopie }));
   const klaar = taak.then(() => {}, () => {});
   _momentopnameBezig = klaar;
   klaar.then(() => { if (_momentopnameBezig === klaar) _momentopnameBezig = null; });
@@ -466,7 +468,7 @@ export async function bouwMomentopname(doc) {
 /** Objecten per pauze bij een momentopname (gewoon opslaan: 5000, pdf-lib-snelheid.js). */
 const MOMENTOPNAME_OBJECTEN_PER_TIK = 500;
 
-async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, momentopname = false, annulering: eigenAnnulering = null } = {}) {
+async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, momentopname = false, deelKopie = false, annulering: eigenAnnulering = null } = {}) {
   const currentPath = activeDoc?.filePath;
   const sourcePdf = activeDoc?.pdfDoc;
   const appliedRotations = {};
@@ -2657,6 +2659,13 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             if (ann.groupByMode) {
               stDict.OPS_GroupBy = pdfTextString(ann.groupByMode);
             }
+            // A placed table with item columns keeps its rows in the file; the
+            // column keys let "copy without prices" leave amounts out.
+            if (ann.columnKeys?.some((k) => /^(item|col_)/.test(k))) {
+              const { scheduleId, title, columns, columnKeys, groupField, rows } = ann;
+              stDict.OPS_ScheduleTable = pdfTextString(JSON.stringify(
+                { scheduleId, title, columns, columnKeys, groupField, rows }));
+            }
             annotDict = context.obj(stDict);
             break;
           }
@@ -3772,6 +3781,12 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
 
       // Save named line-style presets into the catalog (travel with the PDF)
       saveStylePresetsToCatalog(pdfDocLib, activeDoc.stylePresets || null);
+      // The item list (issues 1401/1589): only when the model holds one, so a
+      // document without items saves as before.
+      if (activeDoc.postenlijst) {
+        const { writeItemList } = await import('./saver/posten-catalog.js');
+        writeItemList(pdfDocLib, activeDoc.postenlijst);
+      }
       if (activeDoc.pdfContentView !== undefined) {
         const { writeContentView } = await import('./saver/content-view.js');
         writeContentView(pdfDocLib, activeDoc.pdfContentView);
@@ -3809,7 +3824,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
       // it, so a recovered document still re-applies the areas.
       {
         const { applyPendingRedactions } = await import('./redaction/apply.js');
-        await applyPendingRedactions(pdfDocLib, { keepRecord: momentopname });
+        await applyPendingRedactions(pdfDocLib, { keepRecord: momentopname && !deelKopie });
       }
       // Schalen van de app als /VP + /Measure, en de schaalcontroles per
       // blad (#629). Van een pagina waarvan de annotaties nog niet geladen

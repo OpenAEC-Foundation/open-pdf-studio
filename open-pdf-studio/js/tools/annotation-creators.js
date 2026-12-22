@@ -17,6 +17,7 @@ import { pxPerMmAt } from '../symbols/real-size.js';
 import { syncTwoPointGeometry, syncTwoPointLengthParam } from '../symbols/two-point.js';
 import { pendingParams, pendingSymbolId } from '../solid/stores/parametricSymbolStore.js';
 import { activeCountCategory as _activeCountCategory, nextCountNumber as _nextCountNumber } from '../solid/stores/countStore.js';
+import { haken } from '../posten/haken.js';
 import { ifcCategoryForParametric, ifcCategoryForAnnotationType } from '../solid/data/ifcCategoryMap.js';
 import { STAVENREEKS_DEFAULTS } from '../annotations/stavenreeks.js';
 import { BETONBALK_DEFAULTS } from '../annotations/betonbalk.js';
@@ -630,6 +631,8 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         page: getActiveDocument()?.currentPage || 1,
         x: startX, y: startY,
         categoryId: cat?.id || null,
+        // The item of the group (issues 1401/1589).
+        ...(haken.telVelden?.(cat?.id) || {}),
         // Groepsnaam op de markering zelf: zo komt de groep na opslaan en
         // heropenen terug (#935).
         ...(cat?.name ? { categoryName: cat.name } : {}),

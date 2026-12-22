@@ -1,0 +1,39 @@
+/* The Items window and the item section of the properties panel (issues 1401/1589). */
+/* A fixed height: choosing a row adds its components below, and a window that
+   grew would move its buttons away from under the pointer. */
+.items-dialog { width: min(1120px, 96vw); height: min(680px, 90vh); color: var(--theme-text, #333); font-size: 12px; }
+.items-dialog .modal-body { overflow: auto; flex: 1; min-height: 0; }
+.items-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.items-bar .items-spacer { flex: 1; }
+.items-table { width: 100%; border-collapse: collapse; }
+.items-table th { text-align: left; font-weight: normal; padding: 2px 4px; border-bottom: 1px solid var(--theme-border, #999); white-space: nowrap; }
+.items-table td { padding: 1px 2px; vertical-align: middle; }
+.items-table tr.sel td { background: var(--theme-hover, #e5f1fb); }
+.items-dialog input[type="text"], .items-dialog select, .item-section input[type="text"], .item-section select {
+  font-family: inherit; font-size: 12px; color: var(--theme-text, #333); background: var(--theme-bg, #fff);
+  border: 1px solid var(--theme-border, #888); padding: 2px 4px; min-width: 0; box-sizing: border-box;
+}
+.items-table input[type="text"], .items-table select { width: 100%; }
+.items-table input.items-num { text-align: right; }
+.items-dialog input.invalid { border-color: #c42b1c; }
+.items-table .col-code { width: 110px; }
+.items-table .col-unit { width: 56px; }
+.items-table .col-kind { width: 92px; }
+.items-table .col-price { width: 84px; }
+.items-table .col-actions { width: 52px; white-space: nowrap; }
+.items-table .pref-btn { min-width: 0; padding: 1px 7px; }
+.items-heading { margin: 10px 0 4px; font-weight: bold; }
+.items-note { color: #c42b1c; margin: 4px 0; white-space: pre-line; }
+.items-preview { border: 1px solid var(--theme-border, #999); padding: 8px; margin-bottom: 8px; max-height: 220px; overflow: auto; }
+.items-empty { padding: 8px 4px; opacity: 0.7; }
+.item-section { font-size: 11px; color: var(--theme-text, #333); padding: 2px 8px; }
+.item-section .item-row { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }
+.item-section .item-row label { flex: 0 0 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-section .item-row input[type="text"], .item-section .item-row select { flex: 1; width: 0; font-size: 11px; }
+.item-section .item-mark { color: #c42b1c; }
+.item-section .item-clear {
+  flex: 0 0 18px; padding: 0; visibility: hidden; font-family: inherit; cursor: default;
+  color: inherit; background: transparent; border: 1px solid var(--theme-border, #888);
+}
+.item-section .item-row.deviates .item-clear { visibility: visible; }
+.item-section .item-note { color: #c42b1c; }

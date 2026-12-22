@@ -185,6 +185,10 @@ jobs:
       - name: Test quantities area reload and unit formatting (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-quantities-area-browser.mjs
+
+      - name: Test in the browser - item list and estimate (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-item-list-browser.mjs
       - name: Test quantities configuration files (Linux)
         run: node scripts/test-quantities-config-browser.mjs
       - name: Test user profile export, import, backups and bulk tool sets (Linux)

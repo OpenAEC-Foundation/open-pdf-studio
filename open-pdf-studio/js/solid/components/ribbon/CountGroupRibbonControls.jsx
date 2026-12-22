@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js';
+import { createSignal, lazy, Show, Suspense } from 'solid-js';
 import RibbonButtonStack from './RibbonButtonStack.jsx';
 import PrefSelect from '../preferences/PrefSelect.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
@@ -11,6 +11,9 @@ import {
 import { volgendeTelGroepKleur, TELSCHAAL_KEUZES, telSchaal } from '../../../annotations/telling.js';
 import { showConfirm } from '../../../ui/chrome/confirm-dialog.js';
 import { showMessage } from '../../stores/dialogStore.js';
+
+// Loads only for a document with an item list (issues 1401/1589).
+const GroupItemSelect = lazy(() => import('../../../posten/ui/GroupItemSelect.jsx'));
 
 function redraw() {
   if (getActiveDocument()?.viewMode === 'continuous') redrawContinuous();
@@ -129,6 +132,9 @@ export default function CountGroupRibbonControls() {
           disabled={!nieuweNaam().trim() || !activeCountCategory()}
           onClick={hernoem}>✎</button>
       </div>
+      <Show when={getActiveDocument()?.postenlijst?.items?.length}>
+        <Suspense><GroupItemSelect /></Suspense>
+      </Show>
     </RibbonButtonStack>
   );
 }

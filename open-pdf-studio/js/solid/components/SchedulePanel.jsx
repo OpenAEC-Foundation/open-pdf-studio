@@ -15,7 +15,7 @@ import QuantitiesProperties from './QuantitiesProperties.jsx';
 
 // Dezelfde celopmaak als de geplaatste staat en de CSV (schedule-templates.js),
 // met het decimaalteken van de taal (#629).
-import { formatRowCell, fmtTotal } from '../../quantities/schedule-templates.js';
+import { formatRowCell, fmtTotal, tableKeys } from '../../quantities/schedule-templates.js';
 import { isKleurCel } from '../../quantities/kleur-cel.js';
 
 export default function SchedulePanel() {
@@ -103,6 +103,7 @@ export default function SchedulePanel() {
       width: Math.max(300, r.columns.length * 90), height: 24 + (rows.length + 1) * 18,
       title: t('quantities.title'),
       columns: r.columns.map(c => c.label + (c.unit ? ` (${c.unit})` : '')),
+      ...tableKeys(r),
       rows,
       color: '#000000', lineWidth: 0.5, opacity: 1,
     });

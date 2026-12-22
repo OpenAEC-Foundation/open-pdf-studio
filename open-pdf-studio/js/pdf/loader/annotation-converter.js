@@ -50,6 +50,7 @@ import { kiesTekstvakTekst, runsZonderInspringing } from './tekstvak-tekst.js';
 import { inzetUitDsMarge, tolerantieVoorDsInzet } from '../../annotations/rendering/textbox-layout.js';
 import { caretPropsFromPdf, textEditPropsFromPdf } from './correction-load.js';
 import { algemeneEigenschappen } from './annotatie-algemeen.js';
+import { plaatsStaat } from './staat-tabel.js';
 import { ontdraaiVorm } from '../saver/vorm-draaiing.js';
 import { krommenUitPdf } from '../curve-pdf.js';
 import { splineAlsPolylijn } from '../../annotations/spline-krommen.js';
@@ -491,6 +492,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           height: stRect.height,
           scheduleData,
           groupByMode: extraColors.opsGroupBy || 'type',
+          ...plaatsStaat(extraColors.opsScheduleTable),
           color: '#000000',
           lineWidth: 0.5,
           opacity: 1,

@@ -599,6 +599,10 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (typeof collection === 'string' && collection) colors.collection = collection.slice(0, 256);
       const locationOverride = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_LocationOverride')));
       if (typeof locationOverride === 'string') colors.locationOverride = locationOverride.slice(0, 1000);
+      const itemId = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_Item')));
+      if (typeof itemId === 'string' && itemId) colors.itemId = itemId.slice(0, 80);
+      const itemOverrides = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_ItemOverrides')));
+      if (itemOverrides && itemOverrides.length < 20000) { try { colors.itemOverrides = JSON.parse(itemOverrides); } catch {} }
 
       // Drukgevoelige inkt (#385): druk per punt, minimale breedte, gladheid.
       if (subtypeName === '/Ink') Object.assign(colors, leesInktSleutels(annotDict, context));
@@ -797,6 +801,11 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (opsScheduleRaw) {
         const sd = leesPdfTekst(context, opsScheduleRaw);
         if (sd !== undefined) colors.opsScheduleData = sd;
+      }
+      const opsTableRaw = annotDict.get(PDFName.of('OPS_ScheduleTable'));
+      if (opsTableRaw) {
+        const table = leesPdfTekst(context, opsTableRaw);
+        if (table !== undefined) colors.opsScheduleTable = table;
       }
       const opsGroupByRaw = annotDict.get(PDFName.of('OPS_GroupBy'));
       if (opsGroupByRaw) {

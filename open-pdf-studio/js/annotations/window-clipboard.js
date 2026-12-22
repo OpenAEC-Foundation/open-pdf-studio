@@ -25,6 +25,8 @@ async function prepare(annotations) {
 }
 if (typeof window !== 'undefined') {
   channel=createWindowClipboard({send,prepare,apply(annotations,at) {
+    // Markups with an item from another window: load the support before a paste.
+    if (annotations.some(a => a?._itemSource)) import('../posten/app.js').catch(() => {});
     state.clipboardAnnotation=annotations[0];
     state.clipboardAnnotations=annotations.length>1 ? annotations : null;
     state._internalCopyAt=at; state._pasteSeq=0;

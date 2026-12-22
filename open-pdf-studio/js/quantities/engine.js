@@ -203,5 +203,6 @@ export function buildSchedule(elements, cfg = {}, opts = {}) {
     grandTotals: subtotal(rows, colDefs),
     count: rows.length,
     itemize: cfg.itemize !== false,
+    ...(groupLevel ? { groupField: groupLevel.field } : {}),
   };
 }

@@ -1131,3 +1131,13 @@ js/pdf/loader/meettekst-verouderd.test.mjs
 js/pdf/saver/meet-label.test.mjs
 js/tools/punt-stappen.test.mjs
 js/pdf/document-extensies.test.mjs
+js/posten/begroting.test.mjs
+js/posten/csv-regel.test.mjs
+js/posten/csv.test.mjs
+js/posten/formule.test.mjs
+js/posten/model.test.mjs
+js/posten/paginas.test.mjs
+js/posten/samenvoegen.test.mjs
+js/posten/staat.test.mjs
+js/posten/teksten.test.mjs
+js/pdf/posten-rondgang.test.mjs

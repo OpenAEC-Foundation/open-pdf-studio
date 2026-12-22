@@ -450,6 +450,19 @@ export function uniqueName(base, taken) {
   }
 }
 
+const MAX_POST_CHARS = 60000;
+
+/** A definition of an item list item as stored, or null. */
+export function normalizePost(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || typeof raw.code !== 'string') return null;
+  try {
+    const text = JSON.stringify(raw);
+    return text.length <= MAX_POST_CHARS ? JSON.parse(text) : null;
+  } catch {
+    return null;
+  }
+}
+
 function normalizeItem(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (!isToolSetType(raw.type)) return null;
@@ -470,6 +483,9 @@ function normalizeItem(raw) {
   };
   if (layer !== undefined) item.layer = layer;
   if (collection) Object.assign(item, collection);
+  // The item of the item list (issues 1401/1589): code plus definition.
+  const post = normalizePost(raw.post);
+  if (post) item.post = post;
   return item;
 }
 

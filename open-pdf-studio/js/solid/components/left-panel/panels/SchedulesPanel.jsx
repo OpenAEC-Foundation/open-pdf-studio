@@ -12,6 +12,8 @@ import { scheduleResultToCsv } from '../../../../quantities/schedule-csv.js';
 import { saveFileDialog, writeBinaryFile, openFileDialog, readBinaryFile } from '../../../../core/platform.js';
 import { readTagUpdates } from '../../../../quantities/takeoff-tags.js';
 import ScheduleWizard from '../../ScheduleWizard.jsx';
+import { laadPostenApp } from '../../../../posten/haken.js';
+import { getActiveDocument } from '../../../../core/state.js';
 
 export default function SchedulesPanel() {
   const { t } = useTranslation('properties');
@@ -45,7 +47,14 @@ export default function SchedulesPanel() {
     return s ? buildResultForSchedule(s) : null;
   });
 
-  function addSelected() {
+  // The estimate reads the item list (issues 1401/1589), which loads on use.
+  async function addSelected() {
+    if (tpl() === 'estimate') {
+      const app = await laadPostenApp();
+      await app.ensureList();
+      await app.estimateSchedule(t('schedules.tpl.estimate'));
+      return;
+    }
     const def = STANDARD_SCHEDULE_TEMPLATES.find(x => x.id === tpl());
     if (!def) return;
     addScheduleFromTemplate(def.id, t(def.nameKey));
@@ -109,6 +118,9 @@ export default function SchedulesPanel() {
     if (uit.unknownCountCategories.length) {
       regels.push(t('schedules.importTagsUnknownCount', { names: uit.unknownCountCategories.join(', ') }));
     }
+    if (uit.unknownItemCodes?.length) {
+      regels.push(t('schedules.importTagsUnknownItems', { names: uit.unknownItemCodes.join(', ') }));
+    }
     showMessage(regels.join('\n'), titel);
   }
 
@@ -118,12 +130,19 @@ export default function SchedulesPanel() {
         <span>{t('schedules.title')}</span>
       </div>
 
+      {/* The item list (issues 1401/1589). */}
+      <div class="schedules-add">
+        <button class="schedules-add-btn schedules-items-btn" id="schedules-items"
+          disabled={!getActiveDocument()} onClick={() => openDialog('items')}>{t('schedules.items')}</button>
+      </div>
+
       {/* Toevoegen vanaf standaard-sjabloon + nieuwe (blanco) wizard */}
       <div class="schedules-add">
         <select class="schedules-tpl-select" value={tpl()} onChange={(e) => setTpl(e.currentTarget.value)}>
           <For each={STANDARD_SCHEDULE_TEMPLATES}>
             {(def) => <option value={def.id}>{t(def.nameKey)}</option>}
           </For>
+          <option value="estimate">{t('schedules.tpl.estimate')}</option>
         </select>
         <button class="schedules-add-btn" title={t('schedules.add')} onClick={addSelected}>+</button>
         <button class="schedules-add-btn" title={t('wizard.newSchedule')} onClick={addBlankAndConfigure}>⚙</button>

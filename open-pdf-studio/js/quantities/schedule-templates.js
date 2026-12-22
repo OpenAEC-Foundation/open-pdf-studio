@@ -148,6 +148,11 @@ export function fmtTotal(val, col) {
   return formatGetal(val, col?.decimals ?? 2) + (col?.unit ? ` ${eenheidNotatie(col.unit)}` : '');
 }
 
+/** What the columns of a table hold, and what its group rows group by. */
+export function tableKeys(r) {
+  return { columnKeys: r.columns.map((c) => c.key), ...(r.groupField ? { groupField: r.groupField } : {}) };
+}
+
 // Zet een buildSchedule-resultaat om naar de tabel-vorm die de scheduleTable-
 // annotatie rendert: { columns: string[], rows: {cells, group?, total?, grand?}[] }.
 // Retourneert tevens berekende breedte/hoogte in app-space punten.
@@ -167,5 +172,5 @@ export function scheduleResultToTable(r, title) {
 
   const width = Math.max(300, columns.length * 90);
   const height = 24 + (rows.length + 1) * 18;
-  return { columns, rows, width, height, title: title || qLabel('quantities.title', 'Quantities') };
+  return { columns, rows, width, height, title: title || qLabel('quantities.title', 'Quantities'), ...tableKeys(r) };
 }

@@ -12,7 +12,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorkerUrl from 'virtual:opds-pdfjs-worker-url';
 import { isTauri, isMobile, heeftRustRenderer, readBinaryFile, openFileDialog, lockFile, unlockFile, leesHostPad, invoke } from '../core/platform.js';
 import { leesDocument, vergrendelDocument, OpenBestandFout } from './bestand-openen.js';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import { resetAnnotationStorage } from './form-layer.js';
 import { addRecentFile, getRecentFiles } from '../mobile/recent-files.js';
 import { resumeReaderTracking } from './reader-mode-view.js';
@@ -753,6 +753,13 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
         if (presets.length > 0) doc.stylePresets = presets;
       }).catch(() => { /* presets zijn optioneel — negeer leesfouten */ });
     }
+
+    // Item list (issues 1401/1589): its support loads only for a file that has one.
+    getSharedPdfLibDoc(doc).then(async (pdfLibDoc) => {
+      if (isClosed() || !pdfLibDoc?.catalog.has(PDFName.of('OPS_Items'))) return;
+      const app = await (await import('../posten/haken.js')).laadPostenApp();
+      if (!isClosed()) app.neemLijstUitBestand(doc, pdfLibDoc);
+    }).catch((e) => console.warn('[items] not read:', e?.message || e));
 
     // Goedkeuringsaanvragen (#651) uit de catalogus, op dezelfde manier.
     {

@@ -1835,6 +1835,13 @@
   background: var(--theme-panel-tab-hover, #e8e8e8);
 }
 
+.schedules-add-btn.schedules-items-btn {
+  width: 100%;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 3px 6px;
+}
+
 .schedules-add-btn svg {
   display: block;
   margin: 0 auto;

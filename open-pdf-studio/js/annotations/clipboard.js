@@ -19,9 +19,16 @@ import { addToClipboardHistory } from './clipboard-history.js';
 import { shareAnnotationClipboard, refreshAnnotationClipboard } from './window-clipboard.js';
 import { isAlleenLezen } from '../pdf/wachtwoord-pdf.js';
 import { isTauri, isMobile, invoke } from '../core/platform.js';
+import { haken } from '../posten/haken.js';
 import {
   choosePasteSource, outOfFocusSinceCopy, writeAnnotationMarker, readClipboardImage, samePixels,
 } from './paste-source.js';
+
+// Pasted markups with an item bring it into this document (posten/app.js).
+function metPosten(annotations, record) {
+  if (haken.metPosten) return haken.metPosten(annotations, record);
+  return record();
+}
 
 function pasteTargetUnchanged(doc) {
   return doc && getActiveDocument() === doc && !isAlleenLezen(doc);
@@ -194,8 +201,9 @@ export function copyAnnotation(annotation, { geschiedenis = true } = {}) {
   state._internalCopyAt = Date.now();
   state.clipboardAnnotation = cloneAnnotation(annotation);
   state.clipboardAnnotations = null;
+  haken.bijKopie?.([state.clipboardAnnotation]);
   if (geschiedenis) {
-    addToClipboardHistory([annotation]);
+    addToClipboardHistory([state.clipboardAnnotation]);
     shareAnnotationClipboard([state.clipboardAnnotation]);
   }
   // Reset the paste cascade so the first paste lands one step from the source
@@ -451,8 +459,10 @@ export function pasteAnnotation({ bijMuis = true, _synced = false } = {}) {
   }
 
   const _pasteDoc2 = getActiveDocument();
-  if (_pasteDoc2) _pasteDoc2.annotations.push(newAnnotation);
-  recordAdd(newAnnotation, { copy: true });
+  metPosten([newAnnotation], () => {
+    if (_pasteDoc2) _pasteDoc2.annotations.push(newAnnotation);
+    recordAdd(newAnnotation, { copy: true });
+  });
   if (_pasteDoc2) { _pasteDoc2.selectedAnnotation = newAnnotation; _pasteDoc2.selectedAnnotations = [newAnnotation]; }
   showProperties(newAnnotation);
 
@@ -489,7 +499,8 @@ export function copyAnnotations(annotations) {
     (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
   state.clipboardAnnotations = ordered.map(a => cloneAnnotation(a));
   state.clipboardAnnotation = state.clipboardAnnotations[0]; // backward compat
-  addToClipboardHistory(ordered);
+  haken.bijKopie?.(state.clipboardAnnotations);
+  addToClipboardHistory(state.clipboardAnnotations);
   shareAnnotationClipboard(state.clipboardAnnotations);
   markSystemClipboard();
   state._pasteSeq = 0; // reset paste cascade (see copyAnnotation)
@@ -540,9 +551,10 @@ export function pasteAnnotations({ _synced = false } = {}) {
   relinkPastedCorrections(state.clipboardAnnotations, newAnnotations);
   relinkCopiedZones(state.clipboardAnnotations, newAnnotations);
   const _pasteDocAdd = getActiveDocument();
-  if (_pasteDocAdd) _pasteDocAdd.annotations.push(...newAnnotations);
-
-  recordBulkAdd(newAnnotations);
+  metPosten(newAnnotations, () => {
+    if (_pasteDocAdd) _pasteDocAdd.annotations.push(...newAnnotations);
+    recordBulkAdd(newAnnotations);
+  });
   const _pasteDoc3 = getActiveDocument();
   if (_pasteDoc3) {
     _pasteDoc3.selectedAnnotations = newAnnotations;
@@ -598,15 +610,14 @@ export function pasteAnnotationsInPlace({ _synced = false } = {}) {
       if (originalImg) imageCache.set(newImageId, originalImg);
       newAnn.imageId = newImageId;
     }
-    doc.annotations.push(newAnn);
   }
 
   // Ongedaan maken via het bestaande undo-command-pad.
-  if (newAnnotations.length === 1) {
-    recordAdd(newAnnotations[0], { copy: true });
-  } else {
-    recordBulkAdd(newAnnotations);
-  }
+  metPosten(newAnnotations, () => {
+    doc.annotations.push(...newAnnotations);
+    if (newAnnotations.length === 1) recordAdd(newAnnotations[0], { copy: true });
+    else recordBulkAdd(newAnnotations);
+  });
 
   doc.selectedAnnotations = newAnnotations;
   doc.selectedAnnotation = newAnnotations[0];

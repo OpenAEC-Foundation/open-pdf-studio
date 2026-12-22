@@ -5,7 +5,7 @@ import { FILTER_OPS } from './engine.js';
 export const CONFIG_EXTENSION = 'opds-quantities';
 const TYPE = 'open-pdf-studio/quantities';
 const fields = new Set(Object.values(FIELD_REGISTRY).flat().map(f => f.key));
-const categories = new Set(CATEGORY_ORDER);
+const categories = new Set([...CATEGORY_ORDER, 'item']);
 const appearanceKeys = ['gridlines', 'outline', 'stripe', 'showTitle', 'showHeaders'];
 const requireValid = (ok) => { if (!ok) throw new Error('Invalid quantities configuration'); };
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -13,9 +13,14 @@ const text = x => typeof x === 'string' && x.length <= 32768;
 function keys(value, allowed) {
   requireValid(object(value) && Object.keys(value).every(k => allowed.includes(k)));
 }
+// Fields of the item list and its own columns belong to a document, so they
+// are recognised by their form.
+const ITEM_FIELD = /^(item[A-Z][A-Za-z]*|col_[a-z][a-z0-9_]{0,40})$/;
+const knownField = (k) => fields.has(k) || ITEM_FIELD.test(k);
 function names(value, allowed) {
-  requireValid(Array.isArray(value) && value.length <= allowed.size
-    && value.every(k => allowed.has(k)) && new Set(value).size === value.length);
+  const known = allowed === fields ? knownField : (k) => allowed.has(k);
+  requireValid(Array.isArray(value) && value.length <= allowed.size + 60
+    && value.every(k => typeof k === 'string' && known(k)) && new Set(value).size === value.length);
   return [...value];
 }
 function bool(value) { requireValid(typeof value === 'boolean'); return value; }
@@ -30,13 +35,13 @@ export function validateQuantitiesConfig(c) {
   const out = { categories: names(c.categories, categories), fields: names(c.fields, fields) };
   out.filters = rows(c.filters, 8, f => {
     keys(f, ['field', 'op', 'value']);
-    requireValid((f.field === '' || fields.has(f.field)) && (f.op === '' || FILTER_OPS.includes(f.op)));
+    requireValid((f.field === '' || knownField(f.field)) && (f.op === '' || FILTER_OPS.includes(f.op)));
     requireValid(text(f.value) || (typeof f.value === 'number' && Number.isFinite(f.value)));
     return { ...f };
   });
   out.sort = rows(c.sort, 4, s => {
     keys(s, ['field', 'dir', 'group', 'header', 'footer']);
-    requireValid((s.field === '' || fields.has(s.field)) && ['asc', 'desc'].includes(s.dir));
+    requireValid((s.field === '' || knownField(s.field)) && ['asc', 'desc'].includes(s.dir));
     for (const k of ['group', 'header', 'footer']) if (s[k] !== undefined) bool(s[k]);
     return { ...s };
   });
@@ -44,7 +49,7 @@ export function validateQuantitiesConfig(c) {
   requireValid(object(c.format));
   out.format = {};
   for (const [key, f] of Object.entries(c.format)) {
-    requireValid(fields.has(key));
+    requireValid(knownField(key));
     keys(f, ['heading', 'unit', 'decimals', 'align', 'total']);
     for (const k of ['heading', 'unit']) if (f[k] !== undefined) requireValid(text(f[k]));
     if (f.decimals != null) requireValid(Number.isInteger(f.decimals) && f.decimals >= 0 && f.decimals <= 6);
