@@ -377,6 +377,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-numeric-default-step-browser.mjs
 
+      - name: Test in the browser - ribbon opacity input and overflow focus (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-ribbon-opacity-browser.mjs
+
       - name: Test in the browser - measurement label visibility (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-measurement-label-visibility-browser.mjs

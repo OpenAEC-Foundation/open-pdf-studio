@@ -42,6 +42,7 @@ export default function AdaptiveGroups(props) {
   let flyoutRef;       // the fixed-position flyout panel itself
   let overflowBtnRef;
   let rafId = 0;
+  let measuredGroups = [];
 
   // The flyout uses position:fixed so it escapes the adaptive container's
   // `overflow:hidden` (which is required to clip horizontally collapsing
@@ -109,6 +110,7 @@ export default function AdaptiveGroups(props) {
     // Only measure based on inline placement: temporarily put any flyout
     // nodes back inline so widths are correct.
     const nodes = groupNodes();
+    measuredGroups = nodes;
     if (nodes.length === 0) {
       setOverflowStart(Infinity);
       return;
@@ -182,7 +184,15 @@ export default function AdaptiveGroups(props) {
   onMount(() => {
     const ro = new ResizeObserver(scheduleMeasure);
     if (containerRef) ro.observe(containerRef);
-    const mo = new MutationObserver(scheduleMeasure);
+    const mo = new MutationObserver(() => {
+      // syncDom verplaatst dezelfde groepen tussen lint en flyout. Op die
+      // eigen mutaties opnieuw meten verplaatst het actieve invoerveld elke
+      // frame en verbreekt de focus (#1579). Meet wel bij echte wijzigingen
+      // in de opgeloste groepen, inclusief hun volgorde.
+      const nodes = groupNodes();
+      if (nodes.length !== measuredGroups.length
+          || nodes.some((node, i) => node !== measuredGroups[i])) scheduleMeasure();
+    });
     if (inlineHostRef) mo.observe(inlineHostRef, { childList: true });
     document.addEventListener('mousedown', onDocClick, true);
     document.addEventListener('keydown', onKey, true);
