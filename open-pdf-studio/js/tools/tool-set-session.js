@@ -44,6 +44,13 @@ export function activeToolSetItemId() {
   return session ? session.item.id : null;
 }
 
+// An item with a definition of the item list (issues 1401/1589): the handler
+// puts the item on the new annotation and returns the change to record with it.
+let postHandler = null;
+export function setToolSetPostHandler(fn) {
+  postHandler = typeof fn === 'function' ? fn : null;
+}
+
 export function activeToolSetTool() {
   return session ? session.tool : null;
 }
@@ -150,5 +157,6 @@ export function applyToolSetToNewAnnotation(ann, currentTool, doc) {
   if (r.layerAdded && typeof session.onLayerAdded === 'function') {
     try { session.onLayerAdded(); } catch (_) { /* panel refresh only */ }
   }
-  return r.applied;
+  const change = r.applied && session.item.post ? postHandler?.(ann, session.item.post) : null;
+  return change || r.applied;
 }

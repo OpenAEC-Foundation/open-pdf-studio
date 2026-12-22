@@ -1,4 +1,4 @@
-import { For } from 'solid-js';
+import { For, Show, Suspense, lazy, createMemo } from 'solid-js';
 import { activeTab, collapsed, toggleLeftPanelCollapsed } from '../../stores/leftPanelStore.js';
 import LeftPanelTab from './LeftPanelTab.jsx';
 import {
@@ -17,12 +17,15 @@ import DestinationsPanel from './panels/DestinationsPanel.jsx';
 import TagsPanel from './panels/TagsPanel.jsx';
 import LinksPanel from './panels/LinksPanel.jsx';
 import MeasurementsPanel from './panels/MeasurementsPanel.jsx';
-import SchedulesPanel from './panels/SchedulesPanel.jsx';
 import ToolSetsPanel from './panels/ToolSetsPanel.jsx';
 import StampsPanel from './panels/StampsPanel.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 
+// The schedules panel (with its wizard) loads when its tab is first opened.
+const SchedulesPanel = lazy(() => import('./panels/SchedulesPanel.jsx'));
+
 export default function LeftPanel() {
+  const schedulesOpened = createMemo((seen) => seen || activeTab() === 'schedules', false);
   const { t } = useTranslation('properties');
 
   const TABS = [
@@ -71,7 +74,9 @@ export default function LeftPanel() {
         <TagsPanel />
         <LinksPanel />
         <MeasurementsPanel />
-        <SchedulesPanel />
+        <Show when={schedulesOpened()}>
+          <Suspense><SchedulesPanel /></Suspense>
+        </Show>
         <ToolSetsPanel />
         <StampsPanel />
       </div>

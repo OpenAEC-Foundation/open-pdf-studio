@@ -1813,9 +1813,9 @@
   min-width: 0;
   font-size: 11px;
   padding: 2px 4px;
-  border: 1px solid var(--theme-input-border, #ccc);
+  border: 1px solid var(--theme-border, #ccc);
   border-radius: 0;
-  background: var(--theme-input-bg, #fff);
+  background: var(--theme-surface, #fff);
   color: var(--theme-text, #000);
 }
 
@@ -1835,6 +1835,13 @@
   background: var(--theme-panel-tab-hover, #e8e8e8);
 }
 
+.schedules-add-btn.schedules-items-btn {
+  width: 100%;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 3px 6px;
+}
+
 .schedules-add-btn svg {
   display: block;
   margin: 0 auto;
@@ -1849,8 +1856,9 @@
 
 .schedules-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  column-gap: 6px;
   padding: 4px 8px 4px 6px;
   font-size: 11px;
   cursor: default;
@@ -1887,6 +1895,7 @@
 }
 
 .schedules-name {
+  color: var(--theme-text);
   flex: 1;
   min-width: 0;
   white-space: nowrap;
@@ -1901,7 +1910,7 @@
   padding: 1px 3px;
   border: 1px solid var(--theme-active, #0078d4);
   border-radius: 0;
-  background: var(--theme-input-bg, #fff);
+  background: var(--theme-surface, #fff);
   color: var(--theme-text, #000);
 }
 
@@ -1924,20 +1933,15 @@
 }
 
 .schedules-actions {
-  position: absolute;
-  inset-inline-end: 0;
-  top: 0;
-  bottom: 0;
-  display: none;
+  flex-basis: 100%;
+  display: flex;
+  justify-content: flex-end;
   align-items: center;
   gap: 2px;
-  padding-inline: 4px;
-  background: var(--theme-panel-tab-hover, #e8e8e8);
 }
 
-.schedules-item:hover .schedules-actions,
-.schedules-item:focus-within .schedules-actions {
-  display: flex;
+.schedules-actions .schedules-item-btn {
+  opacity: 1;
 }
 
 .schedules-item.schedules-editing .schedules-actions {

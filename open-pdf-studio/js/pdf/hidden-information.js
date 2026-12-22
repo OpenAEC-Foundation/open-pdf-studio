@@ -7,6 +7,8 @@ const dict=v=>v instanceof PDFRawStream?v.dict:v instanceof PDFDict?v:null;
 const CATEGORIES=['metadata','comments','attachments','actions'];
 // Keys this app stores for itself (OCR review text, layer and scale data).
 const privateKeys=d=>d.keys().map(k=>k.decodeText()).filter(k=>k.startsWith('OPS_'));
+// What a key holds, where that is worth naming.
+const PRIVATE_DETAIL={OPS_Items:'Item list of the quantities, with prices',OPS_ItemOverrides:'Own prices or values of a markup',OPS_ScheduleTable:'Rows of a placed schedule, with any amounts'};
 function walk(pdf,visit) {
   const seen=new Set();
   const stack=[{value:pdf.context.trailerInfo.Root || pdf.context.getObjectRef(pdf.catalog),path:'Catalog'},{value:pdf.context.trailerInfo.Info,path:'Info'}];
@@ -31,7 +33,7 @@ function inventory(pdf) {
     if(d.has(N('Metadata')))add('metadata',path+'/Metadata','XMP metadata stream');
     if(d.has(N('PieceInfo')))add('metadata',path+'/PieceInfo','Private application data');
     if(d.has(N('Thumb')))add('metadata',path+'/Thumb','Page thumbnail image');
-    for(const key of privateKeys(d))add('metadata',path+'/'+key,'Private application data: '+key);
+    for(const key of privateKeys(d))add('metadata',path+'/'+key,PRIVATE_DETAIL[key]||'Private application data: '+key);
     if((type==='Annot'||(subtype&&d.has(N('Rect'))))&&subtype!=='Widget')add('comments',path,'Annotation: '+subtype);
     if(type==='EmbeddedFile'||d.has(N('EF')))add('attachments',path,'Embedded file');
     if(['A','AA','OpenAction','JavaScript'].some(k=>d.has(N(k)))||d.has(N('JS')))
@@ -47,7 +49,7 @@ function inventory(pdf) {
     'Inspection covers structural metadata, thumbnails, private application keys, annotations, embedded files, actions, XFA forms and optional-content dictionaries.',
     'Invisible text, clipped/covered page content, image pixels and arbitrary application-private streams are not classified or removed.',
     'Removing comments removes non-widget annotations, including visible markups and links, and their structure-tree references. Removing actions also disables navigation and form actions and drops XFA forms; AcroForm fields remain and are flagged to regenerate their appearances.',
-    'Removing metadata also drops page thumbnails and private keys of this application, such as OCR review text, layers and scale settings.',
+    'Removing metadata also drops page thumbnails and private keys of this application, such as OCR review text, layers, scale settings and the item list with its prices.',
     'A rewritten copy cannot preserve existing digital signatures. Conformance requires independent validation.',
   ]};
 }

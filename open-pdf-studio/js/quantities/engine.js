@@ -203,5 +203,8 @@ export function buildSchedule(elements, cfg = {}, opts = {}) {
     grandTotals: subtotal(rows, colDefs),
     count: rows.length,
     itemize: cfg.itemize !== false,
+    ...(groupLevel ? { groupField: groupLevel.field } : {}),
+    // An estimate without grouping: its subtotal would repeat the grand total.
+    ...(!groupLevel && cats.length === 1 && cats[0] === 'item' ? { noSubtotal: true } : {}),
   };
 }

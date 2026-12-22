@@ -12,6 +12,7 @@ import { scheduleUsesLayer } from '../../quantities/categories.js';
 import { verrijkVoorStaat, documentEenheid, metLaagNamen } from './staatElementen.js';
 import { metSchaalBronnen } from '../../annotations/schaal-bronnen.js';
 import { countTallies } from './countStore.js';
+import { haken, laadPostenApp, staatVersie } from '../../posten/haken.js';
 import { wapeningsElementen } from '../../quantities/wapening.js';
 import { getTemplate } from '../../symbols/registry.js';
 import { STANDARD_SCHEDULE_TEMPLATES, getTemplateById } from '../../quantities/schedule-templates.js';
@@ -22,6 +23,12 @@ import { getAnnotationBounds } from '../../core/state.js';
 import { cloneAnnotation } from '../../annotations/factory.js';
 import { recordBulkModify, registerUndoHandler } from '../../core/undo-manager.js';
 import { redrawAnnotations, redrawContinuous } from '../../annotations/rendering.js';
+
+const POSTEN_VELD = /^(item|col_)/;
+function leestPosten(config) {
+  return (config?.categories || []).includes('item') || (config?.fields || []).some((k) => POSTEN_VELD.test(k))
+    || (config?.sort || []).some((s) => POSTEN_VELD.test(s?.field || ''));
+}
 
 function countCatName(categoryId) {
   const t = countTallies().find(c => c.id === categoryId);
@@ -46,7 +53,10 @@ function collectElements(config = {}) {
     ? [...anns, ...wapeningsElementen(doc?.annotations || [], getTemplate)]
     : anns;
   // De Laag-kolom (#1130): alleen als de staat hem toont, erop filtert of sorteert.
-  return scheduleUsesLayer(config) ? metLaagNamen(doc, elementen, standaardLaagNaam()) : elementen;
+  const metLagen = scheduleUsesLayer(config) ? metLaagNamen(doc, elementen, standaardLaagNaam()) : elementen;
+  // Item fields (issues 1401/1589), once the item list support is loaded.
+  if (haken.staatElementen) return haken.staatElementen(doc, metLagen, config);
+  return metLagen;
 }
 
 // --- Persistente lijst van schedules ---
@@ -160,6 +170,11 @@ export function getScheduleById(id) {
 /** Bouw het (reactieve) engine-resultaat voor een schedule tegen het actieve doc. */
 export function buildResultForSchedule(schedule) {
   if (!schedule) return null;
+  // A schedule with item fields loads the support and recalculates then.
+  staatVersie();
+  if (!haken.staatElementen && leestPosten(schedule.config)) {
+    laadPostenApp().catch((e) => console.warn('[items] not loaded:', e));
+  }
   // De schedule-config gaat ongewijzigd naar de engine (de werkboek-koppeling
   // vergelijkt hem); de documentschaal is een aparte invoer.
   return buildSchedule(collectElements(schedule.config), schedule.config,
@@ -182,6 +197,7 @@ export function applyScheduleTagUpdates(updates) {
       zones ??= collectZones(anns);
       return locationFor(ann, zones, getAnnotationBounds(ann))?.path || '';
     },
+    item: haken.csvPost,
     countCategoryName: (id) => countCatName(id),
     countCategoryId: (naam) => {
       const t = countTallies().find(c => c.name === naam || c.id === naam);
@@ -204,6 +220,7 @@ export function applyScheduleTagUpdates(updates) {
     notFound: plan.notFound.length,
     locked: plan.locked.length,
     unknownCountCategories: plan.unknownCountCategories,
+    ...(plan.unknownItemCodes ? { unknownItemCodes: plan.unknownItemCodes } : {}),
   };
 }
 

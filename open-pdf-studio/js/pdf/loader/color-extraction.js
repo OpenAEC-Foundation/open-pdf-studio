@@ -14,6 +14,9 @@ import { laagVanOc } from '../saver/annotatie-lagen.js';
 import { leesRuweSleutels } from '../saver/ruwe-sleutels.js';
 import { dictVingerafdruk } from '../saver/bron-vingerafdruk.js';
 import { leesPlattegrondMeta } from './plattegrond-meta.js';
+import { wolkStreekUitAp } from './wolk-ap.js';
+import { verouderdeMeettekst, tekstenUitAp } from './meettekst-verouderd.js';
+import { LABEL_SLEUTEL } from '../saver/meet-label.js';
 import { leesLijnSleutels } from './maatlijn-uit-bestand.js';
 import { eenheidFactor } from '../../annotations/vlak-zijden.js';
 import { getalopmaakReeks } from '../pdf-viewports.js';
@@ -80,6 +83,48 @@ async function apStreamBytes(stream) {
   const dict = stream.dict || stream;
   if (dict.get(PDFName.of('Filter'))?.toString() === '/FlateDecode') return (await inflateBytes(bytes)) || null;
   return bytes;
+}
+
+// Zie meettekst-verouderd.js: de getekende waarde in plaats van een
+// /Contents die bij een eerdere opslag achterbleef, of null.
+async function leesVerouderdeMeettekst(context, annotDict, eigen) {
+  try {
+    const ap = context.lookup(annotDict.get(PDFName.of('AP')));
+    const stroom = ap instanceof PDFDict ? context.lookup(ap.get(PDFName.of('N'))) : null;
+    if (!stroom) return null;
+    const bytes = await apStreamBytes(stroom);
+    if (!bytes) return null;
+    return verouderdeMeettekst({
+      soort: leesTekstString(context, annotDict.get(PDFName.of('OPS_Subtype'))),
+      contents: leesTekstString(context, annotDict.get(PDFName.of('Contents'))),
+      eigen,
+      m: leesTekstString(context, annotDict.get(PDFName.of('M'))),
+      teksten: tekstenUitAp(new TextDecoder('latin1').decode(bytes)),
+    });
+  } catch {
+    return null;
+  }
+}
+
+// De inhoud van de appearance en van de vormen die zij aanroept.
+async function apInhouden(context, annotDict) {
+  const uit = [];
+  try {
+    const ap = context.lookup(annotDict.get(PDFName.of('AP')));
+    const stroom = ap instanceof PDFDict ? context.lookup(ap.get(PDFName.of('N'))) : null;
+    if (!stroom?.dict) return uit;
+    const vormen = context.lookup(stroom.dict.get(PDFName.of('Resources')))?.get?.(PDFName.of('XObject'));
+    const lijst = context.lookup(vormen);
+    const stromen = [stroom, ...(lijst instanceof PDFDict ? lijst.values().map((v) => context.lookup(v)) : [])];
+    for (const s of stromen) {
+      if (!s?.dict || s.dict.get(PDFName.of('Subtype'))?.toString() === '/Image') continue;
+      const bytes = await apStreamBytes(s);
+      if (bytes) uit.push(new TextDecoder('latin1').decode(bytes));
+    }
+  } catch {
+    // Een kapotte appearance zegt niets.
+  }
+  return uit;
 }
 
 // The keys of the app that say again what the standard keys and the
@@ -554,6 +599,10 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (typeof collection === 'string' && collection) colors.collection = collection.slice(0, 256);
       const locationOverride = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_LocationOverride')));
       if (typeof locationOverride === 'string') colors.locationOverride = locationOverride.slice(0, 1000);
+      const itemId = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_Item')));
+      if (typeof itemId === 'string' && itemId) colors.itemId = itemId.slice(0, 80);
+      const itemOverrides = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_ItemOverrides')));
+      if (itemOverrides && itemOverrides.length < 20000) { try { colors.itemOverrides = JSON.parse(itemOverrides); } catch {} }
 
       // Drukgevoelige inkt (#385): druk per punt, minimale breedte, gladheid.
       if (subtypeName === '/Ink') Object.assign(colors, leesInktSleutels(annotDict, context));
@@ -601,6 +650,19 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (opsErfRaw && String(context.lookup(opsErfRaw) || opsErfRaw) === 'true') colors.opsScaleInherited = true;
       const opsMeettekst = leesPdfTekst(context, annotDict.get(PDFName.of('OPS_MeasureText')));
       if (typeof opsMeettekst === 'string' && opsMeettekst) colors.opsMeasureText = opsMeettekst;
+
+      // Verschoven label van een meetvlak of omtrekmaat (#1600).
+      const labelRaw = annotDict.get(PDFName.of(LABEL_SLEUTEL));
+      if (labelRaw !== undefined) {
+        const labelOffset = getallenUit(context, labelRaw);
+        if (labelOffset) colors.opsLabelOffset = labelOffset;
+      }
+
+      // Een achtergebleven /Contents van een eigen meting (#1585).
+      if (annotDict.get(PDFName.of('OPS_Subtype')) !== undefined && annotDict.get(PDFName.of('Measure')) !== undefined) {
+        const vervanging = await leesVerouderdeMeettekst(context, annotDict, opsMeettekst);
+        if (vervanging !== null) colors.opsVervangendeMeettekst = vervanging;
+      }
 
       // Read /OPS_TextOffsetX/Y (user-dragged dimension-text offset from the
       // dimension-line midpoint, stored in the visual annotation frame)
@@ -739,6 +801,11 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (opsScheduleRaw) {
         const sd = leesPdfTekst(context, opsScheduleRaw);
         if (sd !== undefined) colors.opsScheduleData = sd;
+      }
+      const opsTableRaw = annotDict.get(PDFName.of('OPS_ScheduleTable'));
+      if (opsTableRaw) {
+        const table = leesPdfTekst(context, opsTableRaw);
+        if (table !== undefined) colors.opsScheduleTable = table;
       }
       const opsGroupByRaw = annotDict.get(PDFName.of('OPS_GroupBy'));
       if (opsGroupByRaw) {
@@ -1460,13 +1527,50 @@ const result = {};
 
       // /RD van een rechthoek of ellips: de vorm ligt zoveel binnen /Rect,
       // de rand daar weer binnen (pdf/vorm-rand-inzet.js).
-      if (subtypeName === '/Square' || subtypeName === '/Circle') {
-        // Zonder /BS en /Border is de rand 1 (PDF 32000-1: /Border [0 0 1]).
-        // pdf.js geeft dan 0: op het scherm een haarlijn, bij opslaan /W 0
-        // (onzichtbaar in andere lezers), en geen inzet bij /RD.
-        if (colors.borderWidth === undefined && !bwBsRaw && !annotDict.get(PDFName.of('Border'))) {
-          colors.borderWidth = 1;
+      // Zonder /BS en /Border is de rand 1 (PDF 32000-1: /Border [0 0 1]).
+      // pdf.js geeft dan 0: op het scherm een haarlijn, bij opslaan /W 0
+      // (onzichtbaar in andere lezers), en geen inzet bij /RD. Ook voor een
+      // veelhoek, polylijn en inktstreek van een ander programma (#1598).
+      if (['/Square', '/Circle', '/Polygon', '/PolyLine', '/Ink'].includes(subtypeName)
+          && colors.borderWidth === undefined && !bwBsRaw && !annotDict.get(PDFName.of('Border'))) {
+        colors.borderWidth = 1;
+      }
+
+      // Een wolk van een ander programma zonder rand of randkleur die in haar
+      // appearance wel een lijn trekt (#1598), zie wolk-ap.js.
+      if (colors.borderCloudy && ['/Square', '/Polygon'].includes(subtypeName)
+          && annotDict.get(PDFName.of('OPS_Subtype')) === undefined
+          && annotDict.get(PDFName.of('OPS_NoStroke')) === undefined) {
+        const randkleur = context.lookup(annotDict.get(PDFName.of('C')));
+        const zonderC = !(randkleur instanceof PDFArray) || randkleur.size() === 0;
+        if (zonderC || colors.borderWidth === 0) {
+          const streek = wolkStreekUitAp(await apInhouden(context, annotDict));
+          if (streek) colors.wolkApStreek = { ...streek, zonderC };
         }
+      }
+
+      // Ondergeschikt lid van een groep (/RT /Group): pdf.js geeft dan /C van de
+      // hoofdannotatie, maar de lezers tekenen de eigen kleur (#1598: bij een
+      // wolk met tekstballon werd de wolk zo wit, de vulkleur van de ballon).
+      if (annotDict.get(PDFName.of('IRT')) !== undefined && String(annotDict.get(PDFName.of('RT'))) === '/Group') {
+        const hex = pdfColorToHex(context.lookup(annotDict.get(PDFName.of('C'))), context);
+        colors.eigenGroepKleur = hex ? [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) : [];
+      }
+
+      // /Path (PDF 2.0) in plaats van /Vertices: de punten van elk segment.
+      if (subtypeName === '/Polygon' && annotDict.get(PDFName.of('Vertices')) === undefined) {
+        const pad = context.lookup(annotDict.get(PDFName.of('Path')));
+        if (pad instanceof PDFArray) {
+          const punten = [];
+          for (let j = 0; j < pad.size(); j++) {
+            const deel = getallenUit(context, pad.get(j));
+            if (deel && deel.length >= 2) punten.push(...deel.slice(-2));
+          }
+          if (punten.length >= 6) colors.padVertices = punten;
+        }
+      }
+
+      if (subtypeName === '/Square' || subtypeName === '/Circle') {
         const rdRaw = annotDict.get(PDFName.of('RD'));
         const rdArr = rdRaw !== undefined ? (context.lookup(rdRaw) || rdRaw) : null;
         if (rdArr && typeof rdArr.size === 'function' && rdArr.size() === 4) {

@@ -57,12 +57,12 @@ export default function CountGroupSection() {
             }}
           >
             <Show when={groepWaarde() === GEMENGD}>
-              <option value={GEMENGD}>{t('countGroup.mixed')}</option>
+              <option value={GEMENGD} selected>{t('countGroup.mixed')}</option>
             </Show>
             <For each={countGroups()}>{(g) => (
-              <option value={g.id}>{`${g.name} (${g.count})`}</option>
+              <option value={g.id} selected={groepWaarde() === g.id}>{`${g.name} (${g.count})`}</option>
             )}</For>
-            <option value={GEEN_TELGROEP}>{t('countGroup.none')}</option>
+            <option value={GEEN_TELGROEP} selected={groepWaarde() === GEEN_TELGROEP}>{t('countGroup.none')}</option>
           </select>
         </div>
         <Show when={groep()}>
@@ -103,7 +103,7 @@ export default function CountGroupSection() {
                 updateCountGroup(groep().id, { markerScale: Number(e.target.value) / 100 });
                 verversPaneel();
               }}>
-              <For each={TELSCHAAL_KEUZES}>{(p) => <option value={String(p)}>{`${p}%`}</option>}</For>
+              <For each={TELSCHAAL_KEUZES}>{(p) => <option value={String(p)} selected={Math.round(telSchaal(groep()) * 100) === p}>{`${p}%`}</option>}</For>
             </select>
           </div>
         </Show>

@@ -1,3 +1,5 @@
+import { documentSoort } from '../pdf/document-extensies.js';
+import { openOmzetten } from '../pdf/open-omzetten.js';
 import { openDialog, getDialogs } from '../solid/stores/dialogStore.js';
 import { dropDoelBijPunt } from './panels/miniatuur-slepen.js';
 import { installSpacePan } from '../tools/space-pan.js';
@@ -116,21 +118,17 @@ function setupTauriDragDrop() {
 
       for (const filePath of paths) {
         const ext = getFileExtension(filePath);
-        if (ext === '.pdf') {
+        const soort = documentSoort(filePath);
+        if (soort === 'pdf') {
           const { index } = createTab(filePath);
           await loadPDFIfNeeded(filePath, index);
-        } else if (ext === '.epub') {
+        } else if (soort === 'epub') {
           // Een EPUB opent in de leesweergave (epub/), in een eigen tabblad.
           const { index } = createTab(filePath);
           await loadPDFIfNeeded(filePath, index);
-        } else if (ext === '.dwf' || ext === '.dwfx') {
-          // Een DWF/DWFx wordt een nieuw PDF-document (#1367).
-          const { openDwfBestand } = await import('../pdf/dwfx/dwf-openen.js');
-          await openDwfBestand(filePath);
-        } else if (ext === '.dwg' || ext === '.dxf') {
-          // Een CAD-tekening opent via het importvenster (#400).
-          const { openAlsCadTekening } = await import('../pdf/cad-import.js');
-          await openAlsCadTekening(filePath);
+        } else if (soort) {
+          // Een tekening (DWG/DXF, DWF/DWFx) wordt eerst omgezet (#400, #1367).
+          await openOmzetten(filePath);
         } else if (IMAGE_EXTENSIONS.includes(ext)) {
           await addImageFromFile(filePath);
         }

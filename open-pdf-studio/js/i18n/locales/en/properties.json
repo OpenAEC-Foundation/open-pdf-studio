@@ -533,6 +533,7 @@
       "symbol": "Symbol schedule",
       "text": "Text schedule",
       "full": "Full quantities",
+      "estimate": "Estimate",
       "image": "Images & stamps",
       "bendingSchedule": "Bending schedule",
       "rebarWeight": "Rebar weight schedule (per Ø)"
@@ -547,6 +548,8 @@
     "importTagsNotFound": "{{count}} rows refer to markups that are no longer in this document.",
     "importTagsLocked": "{{count}} markups are locked and were not changed.",
     "importTagsUnknownCount": "Unknown count categories (not applied): {{names}}",
+    "importTagsUnknownItems": "Unknown item codes (not applied): {{names}}",
+    "items": "Items...",
     "importTagsNoId": "This file has no ID column. Export the schedule as CSV first, edit it and import that file.",
     "importTagsNoColumns": "The file has no tag column this schedule can take back (Label, IFC category, Location, Count category).",
     "importTagsEmpty": "The file is empty.",
@@ -809,7 +812,8 @@
       "symbol": "Symbol",
       "image": "Image",
       "other": "Other",
-      "reinforcement": "Reinforcement"
+      "reinforcement": "Reinforcement",
+      "item": "Items"
     },
     "field": {
       "category": "Category",

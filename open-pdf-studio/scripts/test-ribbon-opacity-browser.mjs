@@ -71,7 +71,8 @@ try {
   }
   async function enter(id, value) {
     const input = textField(id);
-    await input.dblclick({ position: { x: 8, y: 8 } });
+    // Click the text inset, clear of the shared step buttons.
+    await input.dblclick({ position: { x: 3, y: 8 } });
     await page.keyboard.press('ControlOrMeta+A');
     await page.keyboard.type(value, { delay: 50 });
     await waitForLayout();
@@ -83,6 +84,30 @@ try {
       window.opacityTest.core.getActiveDocument().annotations[0][property], property), Number(value) / 100);
   }
 
+  let flyoutCases = 0;
+  for (const singleRow of [false, true]) {
+    for (const scale of [100, 150]) {
+      console.log('Overflow scenario:', { singleRow, scale });
+      await page.setViewportSize({ width: (singleRow ? 600 : 900) * scale / 100, height: 1100 });
+      await page.evaluate(({ singleRow, scale }) => {
+        window.opacityTest.core.state.preferences.ribbonSingleRow = singleRow;
+        window.opacityTest.pasUiSchaalToe(scale);
+      }, { singleRow, scale });
+      await waitForLayout();
+      const more = page.locator('.ribbon-overflow-btn:visible');
+      if (!(await more.getAttribute('class')).includes(' open')) await more.click();
+      await waitForLayout();
+      for (const id of ['fmt-opacity', 'fmt-fill-opacity']) {
+        assert.equal(await page.locator(`.ribbon-overflow-flyout #${id}`).count(), 1, `${id}: test the overflow control`);
+        for (const value of ['25', '100']) {
+          await enter(id, value);
+          flyoutCases++;
+        }
+      }
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.ribbon-overflow-flyout:visible').count(), 0, 'Escape closes overflow');
+    }
+  }
   let cases = 0;
   for (const singleRow of [false, true]) {
     for (const scale of [100, 125, 150]) {
@@ -144,7 +169,7 @@ try {
   assert.deepEqual(await page.evaluate(() => window.opacityTest.core.getActiveDocument().annotations.map(a => a.fillOpacity)), [0.25, 0.25]);
   assert.deepEqual(errors, [], 'no uncaught browser errors');
   if (process.env.OPDS_OPACITY_SCREENSHOT) await page.screenshot({ path: process.env.OPDS_OPACITY_SCREENSHOT });
-  console.log(`PASS ${cases} typing/readability cases, normal/single-row ribbon at 100/125/150%, sliders, step buttons, limits, undo/redo and multi-selection`);
+  console.log(`PASS ${flyoutCases} overflow and ${cases} inline typing/readability cases, normal/single-row ribbon at 100/125/150%, sliders, step buttons, limits, undo/redo and multi-selection`);
 } finally {
   await browser?.close();
   await server.close();

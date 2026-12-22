@@ -39,6 +39,8 @@ export function placeScheduleAt(scheduleId, x, y, pageNum) {
     height: table.height,
     title: table.title,
     columns: table.columns,
+    columnKeys: table.columnKeys,
+    ...(table.groupField ? { groupField: table.groupField } : {}),
     rows: table.rows,
     color: '#000000',
     lineWidth: 0.5,

@@ -2291,7 +2291,8 @@ class ToolMethods:
                 instead of creating one.
             template_id (string) [MCP: templateId]: Template for a new schedule:
                 area, length, count, symbol, text, image, full, buigstaat (rebar
-                bending schedule) or wapeningsstaat (rebar weight per diameter).
+                bending schedule), wapeningsstaat (rebar weight per diameter) or
+                estimate (quantity, price and amount per item of the item list).
                 Default: area.
             x (number): Left edge in page points (default 40).
             y (number): Top edge in page points (default 40).

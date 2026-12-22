@@ -26,9 +26,10 @@ import { COLLECTION_TYPES } from '../../annotations/tool-set-collection.js';
 import { toolSetFromXfdf } from '../../annotations/tool-sets-xfdf.js';
 import {
   armToolSetItem, endToolSetSession, onToolSetSessionChange,
-  applyToolSetToNewAnnotation, activeToolSetItemId,
+  applyToolSetToNewAnnotation, activeToolSetItemId, setToolSetPostHandler,
 } from '../../tools/tool-set-session.js';
 import { setAddAnnotationHook } from '../../core/undo-manager.js';
+import { haken, laadPostenApp } from '../../posten/haken.js';
 import { leesOpslag, schrijfOpslag } from '../../core/opslag.js';
 import { openDialog, showMessage } from './dialogStore.js';
 import { switchToLeftPanelTab } from './leftPanelStore.js';
@@ -50,6 +51,7 @@ const tb = (key, opts) => i18next.t(`properties:toolSetsBulk.${key}`, opts);
 
 // Every annotation the user adds passes here (undo-manager recordAdd); the
 // active item, if any, puts its properties on it.
+setToolSetPostHandler((ann, post) => haken.gereedschapPost?.(ann, post));
 setAddAnnotationHook((ann) => applyToolSetToNewAnnotation(ann, state.currentTool, getActiveDocument()));
 
 // ── Persistence ──────────────────────────────────────────────────────────
@@ -229,6 +231,26 @@ export function renameToolSetItem(id, name) {
   return r?.error || null;
 }
 
+/** Give a tool set item an item of the item list (code plus definition), or none. */
+export function setToolSetItemPost(id, post) {
+  const current = catalog();
+  commit({
+    catalog: {
+      ...current,
+      sets: current.sets.map((s) => ({
+        ...s,
+        items: s.items.map((i) => {
+          if (i.id !== id) return i;
+          const { post: _old, ...rest } = i;
+          return post ? { ...rest, post } : rest;
+        }),
+      })),
+    },
+  });
+  // The running session holds a copy of the item.
+  if (activeItemId() === id) stopActiveItem();
+}
+
 /** Placed annotations are not affected: they hold their own copy of every value. */
 export function deleteToolSetItem(id) {
   if (activeItemId() === id) stopActiveItem();
@@ -280,6 +302,11 @@ export async function saveAnnotationToToolSet(ann) {
   } catch { item=null; }
   if (getActiveDocument()!==sourceDoc) return null;
   if (!item) { showMessage(t('errorSave'),t('title')); return null; }
+  // The item of the markup travels along as code plus definition.
+  if (ann.itemId && members.length === 1) {
+    const post = haken.definitie?.(ann.itemId, sourceDoc);
+    if (post) item.post = post;
+  }
   const r = commit(addItem(catalog(), set.id, item));
   if (!r || r.error) {
     showMessage(t('errorSave'), t('title'));
@@ -343,6 +370,8 @@ export async function useToolSetItem(id) {
   // Refused (read-only PDF/A): no session.
   if (state.currentTool !== tool) return;
   collection?.armCollection(found.item);
+  // An item with a definition needs the item list of this document first.
+  if (found.item.post) await (await laadPostenApp()).ensureList();
   armToolSetItem(found.item, state.preferences, {
     onLayerAdded: () => layers.annotationLayersChanged?.(),
     formatMeasurement: measurement.formatMeasurement,
