@@ -161,6 +161,23 @@ papier zijn in meters, hoeken in radialen.
 | opmerking, reviewstatus en antwoorden | `openaec::issue` en `openaec::links` (`remarks`) |
 | naam van telgroep, post en regel | `openaec::label` |
 
+## Prijzen
+
+Prijzen gaan niet ongemerkt de deur uit. Zonder dat erom gevraagd wordt, staan in het bestand
+geen prijzen, bedragen, `openaec::cost::estimateItem`, vertrouwelijke kolommen (definitie en
+waarden), prijsafwijkingen of formules die een prijs of vertrouwelijke kolom lezen. De regels zijn
+die van *Kopie zonder prijzen opslaan* (`posten/zonder-prijzen.js`).
+
+* Het exportvenster heeft het vinkje *Prijzen en vertrouwelijke kolommen meenemen*, standaard
+  uit, alleen als de postenlijst een prijs of vertrouwelijke kolom heeft.
+* De IFC-report sluit de PDF in. Heeft het document prijzen, dan vraagt de app eerst wat erin
+  moet; de kopie zonder prijzen is de standaardkeuze.
+* `app_export_ifcx` heeft `includePrices`, standaard `false`.
+* Bedragen die in de pagina-inhoud zelf staan (een platgeslagen staat) zijn er niet uit te halen:
+  de app noemt de pagina's en vraagt of het toch moet, het MCP-gereedschap meldt ze als
+  waarschuwing.
+* Een postenlijst uit een nieuwere versie wordt zonder prijzen in haar geheel weggelaten.
+
 ## Vertaaltabel
 
 | PDF / app | IFCX |

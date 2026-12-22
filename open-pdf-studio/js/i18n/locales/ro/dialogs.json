@@ -788,6 +788,11 @@
     "failed": "Salvarea raportului IFC a eșuat: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Include prețurile și coloanele confidențiale",
+    "pricesQuestion": "Documentul conține prețuri sau coloane confidențiale. Raportul încorporează fișierul PDF. Încorporați o copie fără ele?",
+    "withoutPrices": "Fără prețuri",
+    "withPrices": "Cu prețuri",
+    "listLeftOut": "Lista de articole provine dintr-o versiune mai nouă și a fost omisă.",
     "schemaVersion": "Versiunea schemei IFCX: {{version}}",
     "title": "Exportă în IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) este încă în dezvoltare. Verificați rezultatul înainte de a vă baza pe el.",

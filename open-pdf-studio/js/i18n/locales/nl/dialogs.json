@@ -911,6 +911,11 @@
     "failed": "IFC-report opslaan mislukt: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Prijzen en vertrouwelijke kolommen meenemen",
+    "pricesQuestion": "Dit document bevat prijzen of vertrouwelijke kolommen. De rapportage bevat de PDF zelf. Een kopie zonder die gegevens insluiten?",
+    "withoutPrices": "Zonder prijzen",
+    "withPrices": "Met prijzen",
+    "listLeftOut": "De postenlijst komt uit een nieuwere versie en is weggelaten.",
     "schemaVersion": "Versie van het IFCX-schema: {{version}}",
     "title": "Exporteren naar IFCX (bèta)",
     "betaNote": "Bèta: IFCX (IFC5) is nog in ontwikkeling. Controleer het resultaat voordat u erop vertrouwt.",

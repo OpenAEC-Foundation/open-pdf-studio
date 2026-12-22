@@ -805,6 +805,11 @@
     "failed": "Échec de l'enregistrement du rapport IFC : {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Inclure les prix et les colonnes confidentielles",
+    "pricesQuestion": "Ce document contient des prix ou des colonnes confidentielles. Le rapport intègre le PDF. Intégrer une copie sans ces données ?",
+    "withoutPrices": "Sans les prix",
+    "withPrices": "Avec les prix",
+    "listLeftOut": "La liste des postes provient d’une version plus récente et a été omise.",
     "schemaVersion": "Version du schéma IFCX : {{version}}",
     "title": "Exporter vers IFCX (bêta)",
     "betaNote": "Bêta : IFCX (IFC5) est encore en développement. Vérifiez le résultat avant de vous y fier.",

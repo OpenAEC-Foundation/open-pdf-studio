@@ -11,6 +11,8 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { PDFDocument } from 'pdf-lib';
 
+// The one place the version is set.
+const versie = /SCHEMA_VERSION = '([^']+)'/.exec(await readFile(new URL('../js/pdf/ifcx-schema.js', import.meta.url), 'utf8'))[1];
 const root = fileURLToPath(new URL('../', import.meta.url));
 process.chdir(root);
 const cache = await mkdtemp(path.join(tmpdir(), 'opds-ifcx-schema-'));
@@ -42,7 +44,7 @@ try {
     const { setList } = await import('/js/posten/app.js');
     const { normalizeList } = await import('/js/posten/model.js');
     const doc = getActiveDocument();
-    setList(doc, normalizeList({ items: [{ id: 'w', code: 'W1', description: 'Wall', unit: 'm', quantity: 'length', price: 10 }] }));
+    setList(doc, normalizeList({ items: [{ id: 'w', code: 'W1', description: 'Wall', unit: 'm', quantity: 'length', price: 7771.13 }] }));
     doc.measureScale = { pixelsPerUnit: 72 / 25.4 / 100, unit: 'mm', scaleRatio: '1:100' };
     doc.annotations.push(createAnnotation({
       id: 'maat', type: 'measureDistance', page: 1, startX: 100, startY: 300, endX: 400, endY: 300,
@@ -76,21 +78,41 @@ try {
   };
   const van = (doc, naam) => doc.data.filter((n) => n.attributes?.[naam]).map((n) => n.attributes[naam]);
 
-  const gewoon = await schrijf('schema.ifcx', { opties: { raster: true, tekst: true, annotaties: true } });
-  assert.match(gewoon.imports[0].uri, /ifcx-schema\/releases\/download\/v2026\.52\.0\/openaec\.ifcx$/);
+  const gewoon = await schrijf('schema.ifcx', { opties: { raster: true, tekst: true, annotaties: true, prijzen: true } });
+  assert.equal(gewoon.imports[0].uri, `https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/${versie}/openaec.ifcx`);
   assert.equal(van(gewoon, 'openaec::pdf::measurement')[0].scaleDenominator.toFixed(3), '100.000', 'the scale of the document');
-  assert.equal(van(gewoon, 'openaec::cost::estimateItem')[0].rate, 10);
+  assert.equal(van(gewoon, 'openaec::cost::estimateItem')[0].rate, 7771.13);
   assert.equal(van(gewoon, 'openaec::issue')[0].status, 'accepted');
   assert.ok(van(gewoon, 'usd::usdgeom::basiscurves').length >= 2);
+
+  const kaal = await schrijf('schema-kaal.ifcx', { opties: { raster: true, tekst: true, annotaties: true } });
+  assert.ok(!JSON.stringify(kaal).includes('7771'), 'no price unless asked');
 
   const rapport = await schrijf('schema-report.ifcx', { opties: { inhoud: false, raster: false, tekst: false, annotaties: true }, metPdf: true });
   const [bestand] = van(rapport, 'openaec::source::embeddedFile');
   assert.equal(Buffer.from(bestand.data, 'base64').subarray(0, 5).toString(), '%PDF-');
   assert.equal(van(rapport, 'openaec::pdf::annotation').length, 2);
 
+  // The export window: the price box is there, off.
+  await page.evaluate(async () => (await import('/js/solid/stores/dialogStore.js')).openDialog('ifcx-export'));
+  assert.equal(await page.locator('#ifcx-include-prices').isChecked(), false);
+  await page.evaluate(async () => (await import('/js/solid/stores/dialogStore.js')).closeDialog('ifcx-export'));
+
+  // The IFC report asks first; the default embeds the copy without prices.
+  const wacht = page.waitForEvent('download', { timeout: 60000 });
+  wacht.catch(() => {});
+  await page.evaluate(async () => { (await import('/js/pdf/ifc-export.js')).exportIfcReport(); });
+  await page.getByRole('button', { name: /^(Without prices|Zonder prijzen)$/ }).click({ timeout: 30000 });
+  const gevraagd = JSON.parse(await readFile(await (await wacht).path(), 'utf8'));
+  const [inhoud] = van(gevraagd, 'openaec::source::embeddedFile');
+  const pdfZonder = await PDFDocument.load(Buffer.from(inhoud.data, 'base64'));
+  const { readItemList } = await import('../js/pdf/saver/posten-catalog.js');
+  assert.deepEqual(readItemList(pdfZonder).items.map((i) => i.price), [null]);
+  assert.deepEqual(van(gevraagd, 'openaec::cost::estimateItem'), []);
+
   for (const venster of ['ifcx-export', 'about']) {
     await page.evaluate(async (naam) => (await import('/js/solid/stores/dialogStore.js')).openDialog(naam), venster);
-    await page.getByText(/v2026\.52\.0/).first().waitFor({ timeout: 30000 });
+    await page.getByText(versie).first().waitFor({ timeout: 30000 });
     await page.evaluate(async (naam) => (await import('/js/solid/stores/dialogStore.js')).closeDialog(naam), venster);
   }
   assert.deepEqual(errors, []);

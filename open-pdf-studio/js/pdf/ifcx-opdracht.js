@@ -8,7 +8,7 @@
 
 import { padFout } from './cad-mcp-opdracht.js';
 
-export const ARGUMENTEN = Object.freeze(['path', 'pages', 'raster', 'text', 'annotations', 'maxPathsPerPage']);
+export const ARGUMENTEN = Object.freeze(['path', 'pages', 'raster', 'text', 'annotations', 'maxPathsPerPage', 'includePrices']);
 export const MAX_PADEN_GRENS = 1_000_000;
 
 const fout = (error, extra = {}) => ({ ok: false, error, ...extra });
@@ -16,7 +16,7 @@ const fout = (error, extra = {}) => ({ ok: false, error, ...extra });
 /**
  * @param {unknown} params  arguments of app_export_ifcx
  * @returns {{ok:false, error:string} | {ok:true, pad:string, paginas:string,
- *   opties:{raster:boolean, tekst:boolean, annotaties:boolean, limieten?:{maxPaden:number}}}}
+ *   opties:{raster:boolean, tekst:boolean, annotaties:boolean, prijzen?:true, limieten?:{maxPaden:number}}}}
  */
 export function leesIfcxOpdracht(params) {
   if (params !== undefined && params !== null && (typeof params !== 'object' || Array.isArray(params))) {
@@ -43,6 +43,10 @@ export function leesIfcxOpdracht(params) {
     if (typeof p[arg] !== 'boolean') return fout(`params.${arg} must be true or false`);
     opties[veld] = p[arg];
   }
+  if (p.includePrices !== undefined) {
+    if (typeof p.includePrices !== 'boolean') return fout('params.includePrices must be true or false');
+    if (p.includePrices) opties.prijzen = true;
+  }
   if (p.maxPathsPerPage !== undefined) {
     const n = p.maxPathsPerPage;
     if (!Number.isInteger(n) || n < 1 || n > MAX_PADEN_GRENS) return fout(`params.maxPathsPerPage must be a whole number from 1 to ${MAX_PADEN_GRENS}`);
@@ -59,6 +63,7 @@ export function ifcxUitkomst(opdracht, resultaat, waarschuwingen = []) {
   for (const w of v.warnings || []) {
     if (w.code === 'cap') warnings.push(`page ${w.page}: ${w.kept} of ${w.total} ${w.kind} exported; the rest is over the limit`);
     else if (w.code === 'image') beelden++;
+    else if (w.code === 'list') warnings.push('the item list was made by a newer version and is left out; includePrices takes it along');
     else if (w.code === 'size') warnings.push(`page ${w.page} and the pages after it (${w.skipped} in all) were not exported: the file reached its size limit`);
   }
   if (beelden) warnings.push(`${beelden} image(s) kept their placement but not their pixels (unsupported encoding or size limit)`);

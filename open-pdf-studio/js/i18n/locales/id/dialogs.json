@@ -788,6 +788,11 @@
     "failed": "Gagal menyimpan laporan IFC: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Sertakan harga dan kolom rahasia",
+    "pricesQuestion": "Dokumen ini berisi harga atau kolom rahasia. Laporan menyematkan PDF. Sematkan salinan tanpa data itu?",
+    "withoutPrices": "Tanpa harga",
+    "withPrices": "Dengan harga",
+    "listLeftOut": "Daftar item berasal dari versi lebih baru dan tidak disertakan.",
     "schemaVersion": "Versi skema IFCX: {{version}}",
     "title": "Ekspor ke IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) masih dalam pengembangan. Periksa hasilnya sebelum Anda mengandalkannya.",

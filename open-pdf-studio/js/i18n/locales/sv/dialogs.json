@@ -788,6 +788,11 @@
     "failed": "Det gick inte att spara IFC-rapporten: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Ta med priser och konfidentiella kolumner",
+    "pricesQuestion": "Dokumentet innehåller priser eller konfidentiella kolumner. Rapporten bäddar in PDF-filen. Bädda in en kopia utan dem?",
+    "withoutPrices": "Utan priser",
+    "withPrices": "Med priser",
+    "listLeftOut": "Postlistan kommer från en nyare version och har utelämnats.",
     "schemaVersion": "IFCX-schemaversion: {{version}}",
     "title": "Exportera till IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) är fortfarande under utveckling. Kontrollera resultatet innan du förlitar dig på det.",

@@ -11,6 +11,8 @@ import { basisnaam } from './cad-export-logica.js';
 import { bouwIfcx } from './ifcx-document.js';
 import { bladKader } from './ifcx-inhoud.js';
 import { heeftBeveiligdeInhoud } from './wachtwoord-pdf.js';
+import { documentHeeftPrijzen, lijstHeeftPrijzen, pdfHeeftPrijzen } from './ifcx-prijzen.js';
+import { copyWithoutPrices } from '../posten/zonder-prijzen.js';
 
 export const IFCX_EXTENSIE = 'ifcx';
 
@@ -34,11 +36,40 @@ function ankerVan(ann) {
   return { x: deel.reduce((a, p) => a + p.x, 0) / deel.length, y: deel.reduce((a, p) => a + p.y, 0) / deel.length, width: 0, height: 0 };
 }
 
-/** The item list of the document with the lines over the exported markups. */
-async function postenVan(doc, annotaties) {
+/** The item list of the document; the lines cover the markups of the exported pages. */
+async function postenVan(doc, paginas) {
   if (!doc?.postenlijst) return null;
   const { estimateOf } = await import('../posten/app.js');
-  return { lijst: doc.postenlijst, regels: estimateOf(doc, annotaties).lines };
+  return {
+    lijst: doc.postenlijst,
+    regelsVoor: (lijst, annotaties) => estimateOf({ measureScale: doc.measureScale, postenlijst: lijst },
+      annotaties.filter((a) => paginas.has(a?.page ?? 1))).lines,
+  };
+}
+
+/** Does the document have prices that a copy of the PDF would take along? */
+export async function documentToontPrijzen(doc) {
+  if (documentHeeftPrijzen(doc?.postenlijst, doc?.annotations)) return true;
+  const bron = doc?.filePath ? getCachedPdfBytes(doc.filePath) : null;
+  if (!bron?.length) return false;
+  return pdfHeeftPrijzen(await PDFDocument.load(bron, { ignoreEncryption: true, updateMetadata: false }));
+}
+
+/**
+ * Pages whose own content shows an amount of the item list (a flattened
+ * schedule): that cannot be taken out, so it is reported.
+ */
+export async function paginasMetBedragen(doc) {
+  if (!lijstHeeftPrijzen(doc?.postenlijst)) return [];
+  const { pagesShowingAmounts } = await import('../posten/copy.js');
+  return pagesShowingAmounts(doc);
+}
+
+/** The document as saving would write it, without prices (posten/copy.js). */
+async function kopieZonderPrijzen(doc) {
+  const { bouwMomentopname } = await import('./saver.js');
+  const { maakCjkFontKeten } = await import('./saver/cjk-fonts.js');
+  return copyWithoutPrices(await bouwMomentopname(doc, { deelKopie: true }), { cjkFor: maakCjkFontKeten });
 }
 
 /** Save dialog for the target file, with a proposal next to the PDF. */
@@ -51,7 +82,7 @@ export async function kiesIfcxDoel(doc, achtervoegsel = '') {
 /**
  * Exports the document to IFCX.
  * @param {object} doc  the active document
- * @param {{pad:string, paginas:number[], opties:{raster:boolean, tekst:boolean, annotaties:boolean, inhoud?:boolean, limieten?:object},
+ * @param {{pad:string, paginas:number[], opties:{raster:boolean, tekst:boolean, annotaties:boolean, inhoud?:boolean, prijzen?:boolean, limieten?:object},
  *   metPdf?:boolean, voortgang?:(klaar:number, totaal:number)=>void, afgebroken?:()=>boolean}} o
  * @returns {Promise<{ok:true, pad:string, bytes:number, verslag:object} | {ok:false, code:string, error?:string, verslag?:object}>}
  */
@@ -70,7 +101,13 @@ export async function exporteerIfcx(doc, { pad, paginas, opties, metPdf = false,
   }
   const labels = await paginaLabels(doc);
   const gekozen = new Set(paginas?.length ? paginas : Array.from({ length: pdf.getPageCount() }, (_, i) => i + 1));
-  const posten = await postenVan(doc, (doc.annotations || []).filter((a) => gekozen.has(a?.page ?? 1)));
+  const posten = await postenVan(doc, gekozen);
+  let ingesloten = metPdf ? bron : null;
+  if (metPdf && !opties.prijzen && (documentHeeftPrijzen(doc.postenlijst, doc.annotations) || pdfHeeftPrijzen(pdf))) {
+    const kopie = await kopieZonderPrijzen(doc);
+    if (!kopie.ok) return { ok: false, code: kopie.error };
+    ingesloten = kopie.bytes;
+  }
   const maten = (nr) => {
     const { breedte, hoogte } = bladKader(pdf.getPage(nr - 1));
     return { breedte, hoogte };
@@ -83,7 +120,7 @@ export async function exporteerIfcx(doc, { pad, paginas, opties, metPdf = false,
     annotatieLagen: doc.annotationLayers || [],
     schaalOp: (ann) => meetschaalOp(ann.page ?? 1, ankerVan(ann), maten(ann.page ?? 1)),
     posten,
-    pdfBytes: metPdf ? bron : null,
+    pdfBytes: ingesloten,
     opties,
     bron: doc.fileName || null,
     voortgang,

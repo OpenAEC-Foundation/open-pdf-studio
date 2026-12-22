@@ -245,7 +245,7 @@ fn export_ifcx_tool() -> Value {
     json!(
         {
             "name": "app_export_ifcx",
-            "description": "Convert pages of the current document to an IFCX file (beta; the JSON-based IFC5 format, alpha schema) without opening the export dialog. It writes one sheet node per page with the page size, label, rotation and measurement scale, the vector paths, text runs and embedded images on their own layers, and the annotations of the app on a separate layer (drafting components keep their IFC class). Page content comes from the last saved state of the PDF; annotations are current. A page with more paths than the limit keeps the first ones and the answer warns about the rest; once the file reaches its size limit (320 M characters) the remaining pages are left out with a warning. Refused for a document opened with a password. Replaces an existing file at `path`.",
+            "description": "Convert pages of the current document to an IFCX file (beta; the JSON-based IFC5 format, alpha schema) without opening the export dialog. It writes one sheet node per page with the page size, label, rotation and measurement scale, the vector paths, text runs and embedded images on their own layers, and the annotations of the app on a separate layer (drafting components keep their IFC class). Page content comes from the last saved state of the PDF; annotations are current. A page with more paths than the limit keeps the first ones and the answer warns about the rest; once the file reaches its size limit (320 M characters) the remaining pages are left out with a warning. Prices, amounts and confidential columns of the item list are left out unless includePrices is true. Refused for a document opened with a password. Replaces an existing file at `path`.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -254,7 +254,8 @@ fn export_ifcx_tool() -> Value {
                     "raster":          { "type": "boolean", "description": "Include embedded images (default true)." },
                     "text":            { "type": "boolean", "description": "Include the text runs of the pages (default true)." },
                     "annotations":     { "type": "boolean", "description": "Include the annotations on their own layer (default true)." },
-                    "maxPathsPerPage": { "type": "integer", "description": "Limit of paths per page (default 50000); the rest of a heavier page is left out with a warning." }
+                    "maxPathsPerPage": { "type": "integer", "description": "Limit of paths per page (default 50000); the rest of a heavier page is left out with a warning." },
+                    "includePrices":   { "type": "boolean", "description": "Include prices and confidential columns of the item list (default false)." }
                 },
                 "required": ["path"],
                 "additionalProperties": false

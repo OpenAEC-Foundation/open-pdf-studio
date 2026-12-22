@@ -18,6 +18,7 @@ import {
   ifcEntityFor, zonderLeeg, annotatieInfo, leiders, statusGeschiedenis, isOpmerking, opmerking,
   meting, schaalMarkering, telGroepInfo, kolomWaarden, afwijkingen,
 } from './ifcx-markeringen.js';
+import { zonderPrijzenVoorExport } from './ifcx-prijzen.js';
 import { schaalTekst } from './cad-export-logica.js';
 
 export const IFCX_VERSIE = 'ifcx_alpha';
@@ -42,6 +43,8 @@ export const STANDAARD_OPTIES = Object.freeze({
   // false: only the frame of each page and its markups, not the page content
   // (the IFC report, which embeds the PDF itself).
   inhoud: true,
+  // Prices, amounts and confidential columns go along only when asked.
+  prijzen: false,
   // The whole file, in characters of JSON. A heavy CAD page gives ~13 MB; the
   // text of the file is one string, and a JS string cannot grow past ~512 M
   // characters (the export then failed with "Invalid string length" after a
@@ -675,7 +678,7 @@ async function ingeslotenPdf(bytes, naam) {
  * @param {import('pdf-lib').PDFDocument} pdfDoc  pdf-lib document
  * @param {{paginas?:number[], labels?:(string|null)[], schaalVoor?:(nr:number, kader:object)=>number|null,
  *   annotaties?:object[], annotatieLagen?:object[], opties?:object, bron?:string|null, tijd?:string,
- *   posten?:{lijst:object, regels?:object[]}|null, schaalOp?:(ann:object)=>number|null,
+ *   posten?:{lijst:object, regelsVoor?:(lijst:object, annotaties:object[])=>object[]}|null, schaalOp?:(ann:object)=>number|null,
  *   pdfBytes?:Uint8Array|null, zaad?:string, voortgang?:(klaar:number, totaal:number)=>void, afgebroken?:()=>boolean,
  *   wacht?:()=>Promise<void>}} [o]
  * @returns {Promise<{tekst:string|null, verslag:{pages:number[], counts:object, warnings:object[], cancelled:boolean}}>}
@@ -687,9 +690,17 @@ export async function bouwIfcx(pdfDoc, o = {}) {
   const schrijver = new IfcxSchrijver({ bron: o.bron ?? null, paginaAantal: totaalPaginas, tijd: o.tijd, zaad: o.zaad, opties: o.opties || {} });
   const { opties } = schrijver;
   const { uit: ocgUit } = ocgStand(pdfDoc);
-  const annotaties = Array.isArray(o.annotaties) ? o.annotaties : [];
+  let annotaties = Array.isArray(o.annotaties) ? o.annotaties : [];
+  let lijst = o.posten?.lijst ?? null;
+  if (!opties.prijzen) {
+    const zonder = zonderPrijzenVoorExport(lijst, annotaties);
+    ({ lijst, annotaties } = zonder);
+    if (zonder.weggelaten) schrijver.waarschuwingen.push({ code: 'list' });
+  }
   schrijver.schaalOp = o.schaalOp ?? null;
-  if (opties.annotaties) schrijver.zetPosten(o.posten);
+  // The lines are calculated from the list that leaves, so nothing that
+  // follows from a price comes along.
+  if (opties.annotaties && lijst) schrijver.zetPosten({ lijst, regels: o.posten.regelsVoor?.(lijst, annotaties) ?? [] });
   if (o.pdfBytes?.length) schrijver.pdfBestand = await ingeslotenPdf(o.pdfBytes, o.bron);
 
   for (let i = 0; i < paginas.length; i++) {
@@ -749,6 +760,8 @@ export function waarschuwingTeksten(t, verslag) {
       regels.push(t(key, { page: w.page, kept: w.kept, total: w.total }));
     } else if (w.code === 'image') {
       beelden++;
+    } else if (w.code === 'list') {
+      regels.push(t('ifcxExport.listLeftOut'));
     } else if (w.code === 'size') {
       regels.push(t('ifcxExport.sizeLimit', { page: w.page }));
     }

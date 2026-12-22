@@ -788,6 +788,11 @@
     "failed": "No s'ha pogut desar l'informe IFC: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Inclou preus i columnes confidencials",
+    "pricesQuestion": "Aquest document té preus o columnes confidencials. L’informe incrusta el PDF. Voleu incrustar-ne una còpia sense?",
+    "withoutPrices": "Sense preus",
+    "withPrices": "Amb preus",
+    "listLeftOut": "La llista de partides és d’una versió més nova i s’ha omès.",
     "schemaVersion": "Versió de l’esquema IFCX: {{version}}",
     "title": "Exporta a IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) encara està en desenvolupament. Comproveu el resultat abans de confiar-hi.",

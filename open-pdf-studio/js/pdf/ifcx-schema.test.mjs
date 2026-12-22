@@ -24,8 +24,8 @@ test('the definitions are those of the copies of the schema repository', () => {
   assert.deepEqual(SHARED_SCHEMAS, deel('./ifcx-schema/shared.ifcx'));
   for (const naam of Object.keys(SCHEMAS)) assert.match(naam, /^openaec::pdf::[a-z][A-Za-z]*$/);
   for (const naam of NOT_IN_RELEASE) assert.ok(SHARED_SCHEMAS[naam], naam);
-  assert.equal(SCHEMA_VERSION, 'v2026.52.0');
-  assert.equal(SCHEMA_URI, 'https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/v2026.52.0/openaec.ifcx');
+  assert.match(SCHEMA_VERSION, /^v\d{4}\.\d{1,2}\.\d+$/, 'a fixed release');
+  assert.equal(SCHEMA_URI, 'https://github.com/OpenAEC-Foundation/ifcx-schema/releases/download/' + SCHEMA_VERSION + '/openaec.ifcx');
 });
 
 test('SI: a number with a quantityKind is in SI, a number in another unit names it', () => {
@@ -123,9 +123,10 @@ const van = (doc, naam) => doc.data.filter((n) => n.attributes?.[naam]).map((n) 
 async function exporteer(extra = {}) {
   const bytes = await proefPdf();
   const annotaties = markeringen();
-  const posten = { lijst: LIJST, regels: buildEstimate(LIJST, annotaties, { documentUnit: 'mm' }).lines };
+  const posten = { lijst: LIJST, regelsVoor: (lijst, anns) => buildEstimate(lijst, anns, { documentUnit: 'mm' }).lines };
   const { tekst } = await bouwIfcx(await PDFDocument.load(bytes), {
     annotaties, posten, bron: 'proef.pdf', tijd: '2026-12-22T12:00:00.000Z', zaad: 'abc', ...extra,
+    opties: { prijzen: true, ...extra.opties },
   });
   return { tekst, doc: JSON.parse(tekst), bytes, annotaties };
 }

@@ -788,6 +788,11 @@
     "failed": "Gagal menyimpan laporan IFC: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Sertakan harga dan lajur sulit",
+    "pricesQuestion": "Dokumen ini mengandungi harga atau lajur sulit. Laporan membenamkan PDF. Benamkan salinan tanpa data itu?",
+    "withoutPrices": "Tanpa harga",
+    "withPrices": "Berserta harga",
+    "listLeftOut": "Senarai item daripada versi lebih baharu dan ditinggalkan.",
     "schemaVersion": "Versi skema IFCX: {{version}}",
     "title": "Eksport ke IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) masih dalam pembangunan. Semak hasilnya sebelum anda bergantung padanya.",

@@ -788,6 +788,11 @@
     "failed": "IFC raporu kaydedilemedi: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Fiyatları ve gizli sütunları dahil et",
+    "pricesQuestion": "Bu belgede fiyatlar veya gizli sütunlar var. Rapor PDF dosyasını gömer. Bunlar olmadan bir kopya gömülsün mü?",
+    "withoutPrices": "Fiyatsız",
+    "withPrices": "Fiyatlı",
+    "listLeftOut": "Kalem listesi daha yeni bir sürüme ait olduğu için çıkarıldı.",
     "schemaVersion": "IFCX şema sürümü: {{version}}",
     "title": "IFCX olarak dışa aktar (beta)",
     "betaNote": "Beta: IFCX (IFC5) hâlâ geliştirme aşamasında. Sonuca güvenmeden önce kontrol edin.",

@@ -788,6 +788,11 @@
     "failed": "Lagring av IFC-rapporten mislyktes: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Ta med priser og konfidensielle kolonner",
+    "pricesQuestion": "Dokumentet inneholder priser eller konfidensielle kolonner. Rapporten bygger inn PDF-filen. Bygge inn en kopi uten dem?",
+    "withoutPrices": "Uten priser",
+    "withPrices": "Med priser",
+    "listLeftOut": "Postlisten er fra en nyere versjon og er utelatt.",
     "schemaVersion": "IFCX-skjemaversjon: {{version}}",
     "title": "Eksporter til IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) er fortsatt under utvikling. Kontroller resultatet før du stoler på det.",

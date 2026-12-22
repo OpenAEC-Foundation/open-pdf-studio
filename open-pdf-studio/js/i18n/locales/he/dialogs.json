@@ -788,6 +788,11 @@
     "failed": "שמירת דוח ה-IFC נכשלה: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "כלול מחירים ועמודות חסויות",
+    "pricesQuestion": "המסמך מכיל מחירים או עמודות חסויות. הדוח מטמיע את ה-PDF. להטמיע עותק בלעדיהם?",
+    "withoutPrices": "ללא מחירים",
+    "withPrices": "עם מחירים",
+    "listLeftOut": "רשימת הפריטים נוצרה בגרסה חדשה יותר והושמטה.",
     "schemaVersion": "גרסת סכמת IFCX: {{version}}",
     "title": "ייצוא ל-IFCX (בטא)",
     "betaNote": "בטא: IFCX (IFC5) עדיין בפיתוח. בדקו את התוצאה לפני שתסתמכו עליה.",
