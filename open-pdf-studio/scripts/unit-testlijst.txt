@@ -1125,3 +1125,7 @@ js/epub/epub-pdf-pagina.test.mjs
 js/epub/pdf-annot-naar-boek.test.mjs
 js/epub/pdf-hoofdstukken.test.mjs
 js/epub/pdf-tekst.test.mjs
+js/annotations/callout-leider-aangepast.test.mjs
+js/pdf/loader/wolk-ap.test.mjs
+js/pdf/loader/meettekst-verouderd.test.mjs
+js/pdf/saver/meet-label.test.mjs

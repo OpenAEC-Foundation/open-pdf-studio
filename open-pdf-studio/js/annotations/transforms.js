@@ -1,4 +1,4 @@
-import { zetCalloutLeider, zetCalloutRotatie, calloutVerticaal } from './callout-draaien.js';
+import { zetCalloutLeider, zetCalloutRotatie, calloutVerticaal, leiderAangepast } from './callout-draaien.js';
 import { HANDLE_TYPES } from '../core/constants.js';
 import { state } from '../core/state.js';
 import { snapAngle } from '../utils/helpers.js';
@@ -424,6 +424,10 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
         } else {
           annotation.kneeX = userKneeX;
         }
+      } else if (handleType === HANDLE_TYPES.CALLOUT_ARROW && leiderAangepast(originalAnn)) {
+        // A leader the user placed keeps its side and bend; only the arrow
+        // tip moves (#1601).
+        annotation._leaderVertical = leiderAangepast(originalAnn).vertical;
       } else {
         recalcCalloutLeader(annotation);
       }
