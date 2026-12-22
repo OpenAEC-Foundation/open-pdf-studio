@@ -1,6 +1,7 @@
 // Ruimtebewerkingen zijn documentgebonden. Het asynchrone MCP-rekenpad werkt
 // op een kopie; alleen een nog actuele klik mag het resultaat overnemen.
-import { ruimteVolgPlan } from './ruimte-volg-plan.js';
+import { ruimteVolgPlan, omsluitingOpPagina, middenVan } from './ruimte-volg-plan.js';
+import { zoekGaten } from './ruimte.js';
 import { schaalBronOpPunt } from '../annotations/schaal-op-punt.js';
 import { pixelsPerUnitFor } from '../annotations/scale-region-scale.js';
 import { nettoVlakOppervlak } from '../annotations/vlak-ringen.js';
@@ -42,6 +43,16 @@ export function meetRuimte(a, doc, fallback, tekst) {
   if (tekst) a.measureText = tekst(a, { value: a.measureValue, unit: a.measureUnit });
 }
 
+/** Why the click found no room, for the message and the mark (#1610). */
+function ruimteDiagnose(annotations, page, punt, env) {
+  const wanden = omsluitingOpPagina(annotations, page);
+  if (!wanden.length) return { reden: 'geenWanden', gaten: [] };
+  const midden = middenVan(wanden);
+  const pxPerMm = env.pxPerMmAt(page, midden.x, midden.y);
+  if (!(pxPerMm > 0)) return { reden: 'open', gaten: [] };
+  return { ...zoekGaten(wanden, punt, { pxPerMm, maxGatMm: 3000 }), imperiaal: env.imperiaalOp(page, punt.x, punt.y) };
+}
+
 export async function bereidRuimteKlikVoor(doc, page, punt, fallback, maak, tekst) {
   const annotations = kopie(doc.annotations);
   const bron = JSON.stringify(annotations);
@@ -72,7 +83,9 @@ export async function bereidRuimteKlikVoor(doc, page, punt, fallback, maak, teks
     },
     transactie: fn => fn(),
   });
-  if (!result.ok || !result.placed?.length) return { ok: false, reason: 'enclosure' };
+  if (!result.ok || !result.placed?.length) {
+    return { ok: false, reason: 'enclosure', diagnose: ruimteDiagnose(werk.annotations, page, punt, env) };
+  }
   return { ok: true, bron, annotations: werk.annotations, result };
 }
 

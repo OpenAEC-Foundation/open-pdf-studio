@@ -69,6 +69,8 @@ import { bitmapVoor, tekenSchermPreview, bijNieuweTegel, KNIPSEL_UITVOER_FOUT, g
 import { invalidateScaleRegionCache, pixelsPerUnitFor, userUnitVanPagina, getRegionScaleFactor } from './scale-region.js';
 import { metSchaalBronnen } from './schaal-bronnen.js';
 import { drawSnapIndicator } from '../tools/snap-engine.js';
+import { tekenRuimteGaten } from '../tools/tools/ruimte-gat-overlay.js';
+import { omtrekLabel } from './measure-depth.js';
 import { drawMoveInferenceOverlay } from '../tools/inference-overlay.js';
 import { drawImageAlignGuides } from '../tools/image-align-snap.js';
 import { getTemplate, bijTemplateDataGeladen } from '../symbols/registry.js';
@@ -2327,7 +2329,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
         const lastPt = mpPts[mpPts.length - 1];
         ctx.font = '11px Arial';
         ctx.fillStyle = strokeColor;
-        ctx.fillText(annotation.measureText, lastPt.x + 8, lastPt.y - 4);
+        ctx.fillText(omtrekLabel(annotation), lastPt.x + 8, lastPt.y - 4);
       }
       break;
     }
@@ -3403,6 +3405,7 @@ export function redrawAnnotations(lightweight = false) {
   // Embedded image-removal tool highlights (issue #184).
   drawEmbeddedImageOverlay(annotationCtx, curPage);
   drawScanTextOverlay(annotationCtx, curPage);
+  tekenRuimteGaten(annotationCtx, _renderDoc, curPage, effectiveScale);
   // Text cursor and selection of the proofreading mode (#508).
   drawProofreadingOverlay(annotationCtx, curPage, _renderDoc?.id, effectiveScale);
 
@@ -3608,6 +3611,8 @@ function tekenPaginaLagen(ctx, pageNum, width, height, overrideDpr, renderOffset
   }
 
   if (lagen.bewerkhulp) {
+    // Where the Room tool found the walls open (#1610).
+    tekenRuimteGaten(ctx, doc, pageNum, effectiveScale);
     // Interactive image-crop overlay for the page being cropped (continuous).
     drawImageCropOverlay(ctx, pageNum);
 

@@ -13,6 +13,14 @@ alleen de eigen instellingen voor dat materiaal. Individuele arceringskleur-
 en dichtheidswaarden op een annotatie behouden hun bestaande voorrang.
 De NEN-patronen, wandverbindingen en geometrie veranderen niet.
 
+Een geplaatste wand toont in het paneel **Wand** de arceringsachtergrond en de
+lijnkleur van zijn wandtype. Kiest u daar een andere kleur, dan geldt die alleen
+voor deze wand; **Kleuren van wandtype** zet hem terug. Het arceringspatroon volgt
+het materiaal.
+
+Met het wandgereedschap actief staan in hetzelfde paneel de instellingen voor de
+volgende wand (dikte, materiaal, kleuren, locatielijn). Ze blijven bewaard.
+
 Het eigenschappenpaneel **Wand** toont de maten van het gekozen materiaal als
 knoppen. Het bestaande invoerveld blijft beschikbaar voor een eigen dikte.
 Kalkzandsteen begint met 100, 150 en 214 mm; de algemene metrische lijst is

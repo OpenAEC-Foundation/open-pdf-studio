@@ -429,6 +429,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-edge-labels-browser.mjs
 
+      - name: Test in the browser - walls, rooms, L-shape and measured height (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-round47-walls-browser.mjs
+
       - name: Test in the browser - undo while drawing, opening drawings, font size field (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round46-controls-browser.mjs

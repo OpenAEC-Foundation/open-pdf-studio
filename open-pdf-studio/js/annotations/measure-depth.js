@@ -49,3 +49,14 @@ export function formatDepthQuantity(q, decimals = 3) {
   if (!q || !Number.isFinite(q.value)) return '';
   return `${q.value.toFixed(decimals)} ${q.unit}`;
 }
+
+/**
+ * The label drawn next to a perimeter measurement: its length, and with a
+ * height also the surface (#1619). The stored measurement text stays the
+ * length.
+ */
+export function omtrekLabel(ann) {
+  const tekst = ann?.measureText || '';
+  const q = tekst && ann.type === 'measurePerimeter' ? depthQuantity(ann) : null;
+  return q ? `${tekst} · ${formatDepthQuantity(q, ann.measurePrecision ?? 2)}` : tekst;
+}

@@ -645,7 +645,11 @@
     "insulation": {
       "steenwol": "Lana de roca",
       "glaswol": "Lana de vidrio"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Viga de concreto",
@@ -847,7 +851,8 @@
       "rebarLength": "Longitud de barra",
       "rebarTotalLength": "Longitud total",
       "rebarMassPerM": "Masa por metro",
-      "rebarMass": "Masa"
+      "rebarMass": "Masa",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Línea",

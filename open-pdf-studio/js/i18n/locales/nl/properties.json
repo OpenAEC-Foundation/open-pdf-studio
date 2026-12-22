@@ -499,10 +499,10 @@
     "searchType": "Zoeken…",
     "editTypes": "Typen bewerken",
     "noTypesFound": "Geen typen gevonden",
-    "depth": "Diepte",
-    "depthUnit": "Diepte ({{unit}})",
+    "depth": "Hoogte / diepte",
+    "depthUnit": "Hoogte / diepte ({{unit}})",
     "depthNone": "Geen",
-    "depthTooltip": "Wandhoogte, vloerdikte enz., in de eenheid van de meting. Lengte × diepte geeft een oppervlak, vlak × diepte een inhoud.",
+    "depthTooltip": "Wandhoogte, vloerdikte enz., in de eenheid van de meting. Lengte × hoogte geeft een oppervlak, vlak × diepte een inhoud.",
     "surface": "Oppervlak",
     "volume": "Inhoud",
     "noScaleHint": "Dit document heeft nog geen schaal: de waarde is niet de werkelijke maat.",
@@ -648,7 +648,11 @@
     "insulation": {
       "steenwol": "Steenwol",
       "glaswol": "Glaswol"
-    }
+    },
+    "hatchBackground": "Arcering achtergrond",
+    "hatchLines": "Arcering lijnen",
+    "wallTypeColors": "Kleuren van wandtype",
+    "wallTypeColorsHint": "Weer de kleuren van het wandtype volgen (Voorkeuren → Wandtypen)"
   },
   "betonbalk": {
     "title": "Betonbalk",
@@ -851,7 +855,8 @@
       "rebarLength": "Staaflengte",
       "rebarTotalLength": "Totale lengte",
       "rebarMassPerM": "Massa per meter",
-      "rebarMass": "Gewicht"
+      "rebarMass": "Gewicht",
+      "surface": "Oppervlak (lengte × hoogte)"
     },
     "type": {
       "line": "Lijn",

@@ -34,8 +34,9 @@ import { rechtopRotatie } from '../pdf/weergave-ruimte.js';
 import { rechtopVak, nieuweMaatHoekVast } from '../pdf/weergave-rotatie.js';
 import { documentHeeftSchaal } from '../annotations/schaal-op-punt.js';
 import { handmatigeSchaal } from '../annotations/eenhedenstelsel.js';
-import { veelhoekUitPunten, regelmatigeVeelhoekPunten } from '../annotations/veelhoek-punten.js';
+import { veelhoekUitPunten, regelmatigeVeelhoekPunten, lVormPunten } from '../annotations/veelhoek-punten.js';
 import { wandStandaard } from '../plattegrond/blad-conventie.js';
+import { nieuweWandVelden, leesStandaarden } from '../plattegrond/constructie-standaarden.js';
 import { isImperiaalBladOpPunt } from '../plattegrond/blad-conventie-op-punt.js';
 import { hartlijnVanKliklijn } from '../plattegrond/wand-locatielijn.js';
 import { wallHalfWidthPx } from '../annotations/rendering/walls.js';
@@ -161,33 +162,29 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
       const wallPage = getActiveDocument()?.currentPage || 1;
       // The sheet convention at the first click decides the defaults (#1230):
       // a feet/inch sheet draws a plain 6 inch wall without hatch, a metric
-      // sheet the 100 mm masonry wall. A palette wall or a picked thickness
-      // or material (toolOverrides) still wins.
-      const wallDefault = wandStandaard(isImperiaalBladOpPunt(wallPage, startX, startY));
-      const wallDikteMm = o.wallDikteMm || wallDefault.dikteMm;
+      // sheet the 100 mm masonry wall. What the user set for the wall tool
+      // goes before that (#1609), and a palette wall (toolOverrides) before both.
+      const imperiaal = isImperiaalBladOpPunt(wallPage, startX, startY);
+      const velden = nieuweWandVelden({
+        prefs, overrides: o, imperiaal, standaard: wandStandaard(imperiaal),
+      });
       // Location line (#1230): the clicks follow the centerline (default) or
       // a face; the stored wall is always its centerline.
       const wallAxis = hartlijnVanKliklijn(
         { startX, startY, endX: end.x, endY: end.y },
-        wallHalfWidthPx({ page: wallPage, startX, startY, dikteMm: wallDikteMm }),
+        wallHalfWidthPx({ page: wallPage, startX, startY, dikteMm: velden.dikteMm }),
         o.wallLocationLine ?? prefs.wallLocationLine,
       );
       return {
         type: 'wall',
         page: wallPage,
         ...wallAxis,
-        dikteMm: wallDikteMm,
-        hatchPattern: o.wallPattern || wallDefault.hatchPattern,
-        isolatieType: o.wallIsolatieType || undefined,
+        ...velden,
         // Every wall is an IfcWall unless the palette entry says otherwise
         // (quantities, IFC export and the properties panel read this field).
-        ifcCategory: o.ifcCategory || ifcCategoryForAnnotationType('wall'),
+        ifcCategory: velden.ifcCategory || ifcCategoryForAnnotationType('wall'),
         // hatchScale intentionally NOT set: the material's own density
         // (WALL_MATERIALS.dens) applies unless the user overrides it.
-        color: '#000000',
-        strokeColor: '#000000',
-        lineWidth: 0.7,
-        opacity: 1,
       };
     }
 
@@ -197,16 +194,17 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
       // voorinstelling; toolOverrides kunnen haar per activatie overschrijven.
       const end = snap(startX, startY, endX, endY);
       const profiel = betonbalkLastProfiel();
+      const eigen = leesStandaarden(prefs, 'betonbalk');
       return {
         type: 'betonbalk',
         page: getActiveDocument()?.currentPage || 1,
         startX, startY,
         endX: end.x, endY: end.y,
-        breedteMm: o.betonbalkBreedteMm ?? profiel.breedteMm ?? BETONBALK_DEFAULTS.breedteMm,
-        hoogteMm: o.betonbalkHoogteMm ?? profiel.hoogteMm ?? BETONBALK_DEFAULTS.hoogteMm,
-        lijnstijl: o.betonbalkLijnstijl ?? BETONBALK_DEFAULTS.lijnstijl,
-        toonHartlijn: BETONBALK_DEFAULTS.toonHartlijn,
-        tagTonen: BETONBALK_DEFAULTS.tagTonen,
+        breedteMm: o.betonbalkBreedteMm ?? profiel.breedteMm ?? eigen.breedteMm ?? BETONBALK_DEFAULTS.breedteMm,
+        hoogteMm: o.betonbalkHoogteMm ?? profiel.hoogteMm ?? eigen.hoogteMm ?? BETONBALK_DEFAULTS.hoogteMm,
+        lijnstijl: o.betonbalkLijnstijl ?? eigen.lijnstijl ?? BETONBALK_DEFAULTS.lijnstijl,
+        toonHartlijn: eigen.toonHartlijn ?? BETONBALK_DEFAULTS.toonHartlijn,
+        tagTonen: eigen.tagTonen ?? BETONBALK_DEFAULTS.tagTonen,
         // Tag-teksthoogte ('labels') uit het tekeningtype op het
         // plaatsingspunt; component-default als terugval. Bij plaatsing
         // gestempeld (zie stavenreeks-fontSize hieronder voor de reden).
@@ -217,13 +215,14 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         ifcCategory: ifcCategoryForAnnotationType('betonbalk'),
         // NL constructie-componenten zijn standaard ZWART, net als wand en
         // stavenreeks; herkleuren kan achteraf in het eigenschappen-paneel.
-        color: '#000000',
-        strokeColor: '#000000',
+        color: eigen.strokeColor || '#000000',
+        strokeColor: eigen.strokeColor || '#000000',
+        ...(eigen.lineWidth !== undefined ? { lineWidth: eigen.lineWidth } : {}),
         // Tekenwerkcomponent: GEEN lineWidth stempelen — de lijndikte erft
         // live uit het tekeningtype van het schaalgebied (annotations/
         // drafting-rules.js), met DRAFTING_LINE_WIDTH als vaste terugval.
         // Een via het paneel gezette waarde wordt de "eigen instelling".
-        opacity: 1,
+        opacity: eigen.opacity ?? 1,
       };
     }
 
@@ -336,33 +335,15 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
       };
 
     case 'lshape': {
-      // L-shaped outline drawn as a closed polyline. The drag defines the
-      // bounding box; the L fills it with a fixed-ratio notch cut from the
-      // top-right. Stored as a 'polyline' so rendering / editing / saving all
-      // work unchanged; the first point is repeated at the end so the outline
-      // closes visually (the polyline renderer strokes the raw point list).
-      const b = bbox(startX, startY, endX, endY);
-      const x0 = b.x, y0 = b.y, x1 = b.x + b.width, y1 = b.y + b.height;
-      const armW = b.width * 0.45;   // vertical arm width (left)
-      const armH = b.height * 0.45;  // horizontal arm height (bottom)
-      const pts = [
-        { x: x0, y: y0 },              // top-left
-        { x: x0 + armW, y: y0 },       // top of vertical arm
-        { x: x0 + armW, y: y1 - armH },// inner corner
-        { x: x1, y: y1 - armH },       // top of horizontal arm (right)
-        { x: x1, y: y1 },              // bottom-right
-        { x: x0, y: y1 },              // bottom-left
-        { x: x0, y: y0 },              // close back to start
-      ];
+      // L-shaped closed outline (#1382), a polygon so fill, hatch and the
+      // corner handles work. The drag gives the bounding box and, by its
+      // direction, the orientation: down and to the right cuts the notch from
+      // the top right, dragging to the left or upwards mirrors the shape.
       return {
-        type: 'polyline',
+        type: 'polygon',
         page: getActiveDocument()?.currentPage || 1,
-        points: pts,
-        x: x0, y: y0, width: b.width, height: b.height,
-        ...randkleurenUitVoorkeur(prefs, 'polygon', 'polyline', getColorPickerValue()),
-        lineWidth: prefs.polygonLineWidth || getLineWidthValue(),
-        borderStyle: 'solid',
-        opacity: (prefs.polygonOpacity || 100) / 100,
+        ...veelhoekUitPunten(lVormPunten(startX, startY, endX, endY, bbox(startX, startY, endX, endY))),
+        ...veelhoekOpmaak(),
         ...o
       };
     }
@@ -595,31 +576,34 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
       }
       // NL constructie-componenten zijn standaard ZWART, net als de wand- en
       // symbool-tools; herkleuren kan achteraf in het eigenschappen-paneel.
+      const eigen = leesStandaarden(prefs, 'stavenreeks');
       return {
         type: 'stavenreeks',
         page: getActiveDocument()?.currentPage || 1,
         startX, startY,
         endX: sEndX, endY: sEndY,
-        count: o.stavenreeksCount ?? STAVENREEKS_DEFAULTS.count,
-        diameter: o.stavenreeksDiameter ?? STAVENREEKS_DEFAULTS.diameter,
-        barLengthMm: o.stavenreeksBarLengthMm ?? STAVENREEKS_DEFAULTS.barLengthMm,
-        legDir: o.stavenreeksLegDir ?? STAVENREEKS_DEFAULTS.legDir,
-        legLength: o.stavenreeksLegLength ?? STAVENREEKS_DEFAULTS.legLength,
-        lineTail: o.stavenreeksLineTail ?? STAVENREEKS_DEFAULTS.lineTail,
+        count: o.stavenreeksCount ?? eigen.count ?? STAVENREEKS_DEFAULTS.count,
+        diameter: o.stavenreeksDiameter ?? eigen.diameter ?? STAVENREEKS_DEFAULTS.diameter,
+        barLengthMm: o.stavenreeksBarLengthMm ?? eigen.barLengthMm ?? STAVENREEKS_DEFAULTS.barLengthMm,
+        legDir: o.stavenreeksLegDir ?? eigen.legDir ?? STAVENREEKS_DEFAULTS.legDir,
+        legLength: o.stavenreeksLegLength ?? eigen.legLength ?? STAVENREEKS_DEFAULTS.legLength,
+        lineTail: o.stavenreeksLineTail ?? eigen.lineTail ?? STAVENREEKS_DEFAULTS.lineTail,
         // Label-teksthoogte: override → anders de 'labels'-teksthoogte uit
         // het tekeningtype op het plaatsingspunt (drafting-rules.js), met de
         // component-default als laatste terugval. Bij plaatsing gestempeld
         // zodat render, hit-test en saver dezelfde maat zien.
-        fontSize: o.stavenreeksFontSize
+        ...(eigen.steelGrade ? { steelGrade: eigen.steelGrade } : {}),
+        fontSize: o.stavenreeksFontSize ?? eigen.fontSize
           ?? labelFontSizeAt(getActiveDocument()?.currentPage || 1, startX, startY,
                              STAVENREEKS_DEFAULTS.fontSize),
-        labelSide: o.stavenreeksLabelSide ?? STAVENREEKS_DEFAULTS.labelSide,
+        labelSide: o.stavenreeksLabelSide ?? eigen.labelSide ?? STAVENREEKS_DEFAULTS.labelSide,
         ifcCategory: ifcCategoryForAnnotationType('stavenreeks'),
-        color: '#000000',
-        strokeColor: '#000000',
+        color: eigen.strokeColor || '#000000',
+        strokeColor: eigen.strokeColor || '#000000',
+        ...(eigen.lineWidth !== undefined ? { lineWidth: eigen.lineWidth } : {}),
         // Lijndikte erft uit het tekeningtype (drafting-rules.js);
         // terugval DRAFTING_LINE_WIDTH. Bewust niet gestempeld.
-        opacity: 1,
+        opacity: eigen.opacity ?? 1,
       };
     }
 

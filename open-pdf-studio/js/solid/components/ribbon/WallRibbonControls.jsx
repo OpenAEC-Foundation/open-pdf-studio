@@ -4,6 +4,8 @@ import PrefSelect from '../preferences/PrefSelect.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { state } from '../../../core/state.js';
 import { savePreferences } from '../../../core/preferences.js';
+import { leesStandaarden, metStandaarden } from '../../../plattegrond/constructie-standaarden.js';
+import { toonGereedschapVelden } from '../../stores/gereedschapVelden.js';
 import { isImperiaalStelsel } from '../../../annotations/eenhedenstelsel.js';
 import { wandStandaard, wanddikteKeuzes, wanddikteKeuze, wanddikteLabel } from '../../../plattegrond/blad-conventie.js';
 import { LOCATIELIJNEN, normaliseerLocatielijn } from '../../../plattegrond/wand-locatielijn.js';
@@ -29,7 +31,9 @@ export default function WallRibbonControls() {
   const imperiaal = () => wandBladImperiaal() || isImperiaalStelsel(state.preferences?.scaleUnitSystem);
   const soortNaam = (soort, standaard) => tProperties(`wall.kinds.${soort}`, standaard);
 
-  const dikteMm = () => Number(state.toolOverrides?.wallDikteMm) || wandStandaard(imperiaal()).dikteMm;
+  const dikteMm = () => Number(state.toolOverrides?.wallDikteMm)
+    || leesStandaarden(state.preferences, 'wall', wandBladImperiaal()).dikteMm
+    || wandStandaard(imperiaal()).dikteMm;
   const dikteOpties = () => {
     const opties = wanddikteKeuzes(imperiaal(), soortNaam).map((k) => ({ value: String(k.dikteMm), label: k.label }));
     // A thickness from the other convention or from a palette wall stays in the list.
@@ -42,6 +46,10 @@ export default function WallRibbonControls() {
     const mm = Number(waarde);
     if (!(mm > 0)) return;
     state.toolOverrides = { ...(state.toolOverrides || {}), wallDikteMm: mm };
+    // Also for the next time the tool is chosen (#1609).
+    state.preferences.constructionDefaults = metStandaarden(state.preferences, 'wall', wandBladImperiaal(), { dikteMm: mm });
+    savePreferences();
+    toonGereedschapVelden('wall', () => state.currentTool === 'wall');
   };
 
   const locatielijn = () => normaliseerLocatielijn(state.preferences?.wallLocationLine);

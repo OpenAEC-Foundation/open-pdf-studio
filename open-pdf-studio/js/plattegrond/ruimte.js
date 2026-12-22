@@ -7,19 +7,18 @@
 // oppervlakte mee — dat is precies de meerwaarde.
 //
 // Werkwijze (puur, zonder app-state):
-//   1. Wandeindpunten clusteren tot knopen (tolerantie in paginapunten).
-//   2. Gaten die door een sparing zijn ontstaan overbruggen: twee in elkaars
+//   1. Gaten die door een sparing zijn ontstaan overbruggen: twee in elkaars
 //      verlengde liggende wandstukken met een gat ertussen horen bij de
 //      omsluiting; een deuropening is geen onderbreking van de ruimte.
-//   3. Vlakken van de planaire graaf aflopen (halve ribben, bij elke knoop
-//      de eerstvolgende met de klok mee) → elke begrensde lus is een ruimte.
-//   4. De lus is de HARTLIJN-contour; de netto ruimte ligt binnen de
-//      binnenvlakken, dus elke ribbe schuift een halve wanddikte naar binnen
-//      en de hoekpunten zijn de snijpunten van die verschoven lijnen.
+//   2. De wandbanden samenvoegen (ruimte-contour.js): elk gat in die vereniging
+//      is een ruimte, precies wat op het blad gesloten is. Een eiland erin gaat
+//      van de oppervlakte af (#1610).
+//   3. Sluit niets om het klikpunt, dan zoekt zoekGaten waar het open is.
 //
 // Alle coördinaten in paginapunten; `pxPerMm` rekent om naar werkelijke maat.
 
 import { rekenOm } from '../quantities/eenheid-omrekening.js';
+import { omtrekLussen, wandBand, naarBand, metKader } from './ruimte-contour.js';
 
 const EPS = 1e-9;
 
@@ -174,6 +173,7 @@ function blokkeertGat(w, p, gat, tol) {
 export function overbrugSparingen(wanden, opties = {}) {
   const maxGat = opties.maxGatPt ?? Infinity;
   const tol = opties.tolerantie ?? 1.5;
+  const minGat = Math.max(opties.minGatPt ?? 0, 0);
   const hoekTol = opties.hoekTol ?? 0.05;
   const uiteinden = [];
   const geldig = [];
@@ -190,7 +190,7 @@ export function overbrugSparingen(wanden, opties = {}) {
       const a = uiteinden[i], b = uiteinden[j];
       if (a.wand === b.wand || a.wand.id === b.wand.id) continue;
       const gat = eenheid(b.punt.x - a.punt.x, b.punt.y - a.punt.y);
-      if (!gat || gat.len <= tol || gat.len > maxGat) continue;
+      if (!gat || gat.len <= Math.max(tol, minGat) || gat.len > maxGat) continue;
       // Beide uiteinden moeten NAAR het gat toe wijzen en de wanden moeten
       // in elkaars verlengde liggen.
       if (a.naarBuiten.x * gat.x + a.naarBuiten.y * gat.y < 1 - hoekTol) continue;
@@ -250,90 +250,6 @@ export function splitsOpAansluitingen(ribben, tol = 1.5) {
   return uit;
 }
 
-function bouwGraaf(ribben, tol) {
-  const knopen = [];
-  const sleutel = (p) => {
-    for (let i = 0; i < knopen.length; i++) {
-      if (Math.hypot(knopen[i].x - p.x, knopen[i].y - p.y) <= tol) return i;
-    }
-    knopen.push({ x: p.x, y: p.y });
-    return knopen.length - 1;
-  };
-  const halve = [];
-  // Twee ribben tussen dezelfde knopen (een dubbel getekende wand, of een
-  // meegegeven brug over een wandstuk) zijn één ribbe: dubbele ribben maken
-  // in de vlakdoorloop lege tweehoeken en breken de omringende vlakken
-  // (#552). Een echte wand wint van een brug.
-  const paar = new Map();
-  for (const r of ribben) {
-    const a = sleutel({ x: r.startX, y: r.startY });
-    const b = sleutel({ x: r.endX, y: r.endY });
-    if (a === b) continue;                              // lus op één knoop
-    const k = a < b ? `${a}:${b}` : `${b}:${a}`;
-    const eerder = paar.get(k);
-    if (eerder !== undefined) {
-      if (halve[eerder].ribbe.brug && !r.brug) {
-        halve[eerder].ribbe = r;
-        halve[eerder + 1].ribbe = r;
-      }
-      continue;
-    }
-    const i = halve.length;
-    paar.set(k, i);
-    halve.push({ van: a, naar: b, ribbe: r, omgekeerd: i + 1, index: i });
-    halve.push({ van: b, naar: a, ribbe: r, omgekeerd: i, index: i + 1 });
-  }
-  const uit = knopen.map(() => []);
-  for (const h of halve) {
-    const k = knopen[h.van], n = knopen[h.naar];
-    h.hoek = Math.atan2(n.y - k.y, n.x - k.x);
-    uit[h.van].push(h);
-  }
-  for (const lijst of uit) lijst.sort((a, b) => a.hoek - b.hoek);
-  return { knopen, halve, uit };
-}
-
-/**
- * Vlakken van de planaire graaf. Bij aankomst via `h` in knoop v is de
- * volgende halve ribbe de VOORGANGER van de omgekeerde ribbe in de op hoek
- * gesorteerde lijst. Die keuze levert in paginacoördinaten (y omlaag) de
- * begrensde vlakken met een POSITIEVE shoelace; het buitenvlak loopt
- * andersom en valt zo vanzelf af.
- */
-function vlakken(graaf) {
-  const { knopen, halve, uit } = graaf;
-  const gezien = new Set();
-  const uit_ = [];
-  for (const start of halve) {
-    if (gezien.has(start.index)) continue;
-    const lus = [];
-    let h = start;
-    let veilig = 0;
-    while (!gezien.has(h.index) && veilig++ < halve.length + 2) {
-      gezien.add(h.index);
-      lus.push(h);
-      const omg = halve[h.omgekeerd];
-      const lijst = uit[h.naar];
-      const pos = lijst.indexOf(omg);
-      h = lijst[(pos - 1 + lijst.length) % lijst.length];
-    }
-    if (lus.length < 3) continue;
-    const poly = lus.map((e) => knopen[e.van]);
-    if (shoelace(poly) <= 0) continue;                  // buitenvlak
-    // Een lus die een ribbe heen én terug loopt is een doodlopend aanhangsel,
-    // geen ruimte.
-    const ribben = new Set();
-    let dubbel = false;
-    for (const e of lus) {
-      if (ribben.has(e.ribbe)) { dubbel = true; break; }
-      ribben.add(e.ribbe);
-    }
-    if (dubbel) continue;
-    uit_.push({ lus, poly });
-  }
-  return uit_;
-}
-
 /**
  * Binnencontour: elke hartlijn-ribbe schuift een halve wanddikte naar binnen
  * en de hoekpunten zijn de snijpunten van de verschoven lijnen. Bij
@@ -389,11 +305,90 @@ function afstandTotRand(p, poly) {
  */
 function zonderLaagringen(ruimten, ringMaxPt) {
   const ring = (a) => ruimten.some((b) => b !== a
-    && b.oppervlakteM2 < a.oppervlakteM2
+    && vlak(b.polygoon) < vlak(a.polygoon)
     && b.polygoon.every((p) => puntInPolygoon(p, a.polygoon))
     && a.polygoon.every((p) => afstandTotRand(p, b.polygoon) <= ringMaxPt));
   const weg = ruimten.filter(ring);
   for (const r of weg) ruimten.splice(ruimten.indexOf(r), 1);
+}
+
+/** Ligt p in de ruimte: binnen de ring en niet in een eiland? */
+function inRuimte(p, r) {
+  return puntInPolygoon(p, r.polygoon) && !(r.holes || []).some((h) => puntInPolygoon(p, h));
+}
+
+// Labelpunt van een ruimte met eilanden: ligt het gewone punt in een eiland,
+// dan het midden van de breedste vrije strook op een aantal hoogtes.
+function labelPuntMetGaten(poly, holes) {
+  const eerste = labelPunt(poly);
+  if (!holes.length || !holes.some((h) => puntInPolygoon(eerste, h))) return eerste;
+  const ys = poly.map((p) => p.y);
+  const onder = Math.min(...ys), hoog = Math.max(...ys) - onder;
+  let beste = null;
+  for (let k = 1; k < 16; k++) {
+    const y = onder + (hoog * k) / 16;
+    const xs = [];
+    for (const ring of [poly, ...holes]) {
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        if ((a.y > y) === (b.y > y)) continue;
+        xs.push(a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y));
+      }
+    }
+    xs.sort((p, q) => p - q);
+    for (let i = 0; i + 1 < xs.length; i += 2) {
+      const breedte = xs[i + 1] - xs[i];
+      if (!beste || breedte > beste.breedte) beste = { breedte, x: (xs[i] + xs[i + 1]) / 2, y };
+    }
+  }
+  return beste ? { x: beste.x, y: beste.y } : eerste;
+}
+
+// Hoe ver een wandband voorbij zijn uiteinde reikt (pt): een kwart millimeter
+// echte maat, zodat wat elkaar raakt gesloten is en 1 mm een gat blijft.
+function bereik(pxPerMm) {
+  return Math.min(0.5, Math.max(0.004, 0.25 * pxPerMm));
+}
+
+// Een collineair gat kleiner dan dit is geen sparing maar een tekenfout.
+const MIN_SPARING_MM = 100;
+
+function bereid(wanden, opties) {
+  const pxPerMm = opties.pxPerMm > 0 ? opties.pxPerMm : 1;
+  const echte = (wanden || []).filter((w) => eenheid(w.endX - w.startX, w.endY - w.startY));
+  const bruggen = opties.bruggen ?? overbrugSparingen(echte, {
+    maxGatPt: (opties.maxGatMm ?? 3000) * pxPerMm,
+    minGatPt: MIN_SPARING_MM * pxPerMm,
+    tolerantie: opties.tolerantie ?? 1.5,
+  });
+  return {
+    pxPerMm, echte, bruggen, eps: bereik(pxPerMm),
+    halfW: (w) => halveDikte(w) * pxPerMm,
+  };
+}
+
+/** Wandeinden die geen enkele andere wand raken: daar is de contour open. */
+function vrijeEinden({ echte, bruggen, eps, halfW }) {
+  const alle = [...echte, ...bruggen];
+  const banden = [];
+  for (const w of alle) {
+    const ring = wandBand(w, halfW, 0);
+    if (ring) banden.push({ w, kader: metKader({ ring }) });
+  }
+  const uit = [];
+  for (const w of echte) {
+    for (const [x, y] of [[w.startX, w.startY], [w.endX, w.endY]]) {
+      let beste = { afstand: Infinity, op: null };
+      for (const b of banden) {
+        const k = b.kader;
+        if (b.w === w || Math.max(k.minX - x, x - k.maxX, k.minY - y, y - k.maxY) >= beste.afstand) continue;
+        const n = naarBand({ x, y }, k.ring, k);
+        if (n.afstand < beste.afstand) beste = n;
+      }
+      if (beste.afstand > eps) uit.push({ x, y, wandId: w.id, wand: w, naar: beste.op, afstandPt: beste.afstand });
+    }
+  }
+  return uit;
 }
 
 /**
@@ -401,48 +396,102 @@ function zonderLaagringen(ruimten, ringMaxPt) {
  *
  * @param {Array} wanden  `{ id, startX, startY, endX, endY, dikteMm }`
  * @param {object} opties `{ pxPerMm, tolerantie, maxGatMm, bruggen }`
- * @returns {{ ruimten: Array<{ polygoon, hartlijn, oppervlakteM2, omtrekM,
+ * @returns {{ ruimten: Array<{ polygoon, holes?, oppervlakteM2, omtrekM,
  *   labelPunt, wandIds }>, losseEinden: Array<{x,y,wandId}> }}
  *   `losseEinden` zijn wandeinden die nergens op aansluiten: dáár is de
  *   contour niet gesloten. Melden, niet stilzwijgend half vullen.
  */
 export function ruimtenUitWanden(wanden, opties = {}) {
-  const pxPerMm = opties.pxPerMm > 0 ? opties.pxPerMm : 1;
-  const tol = opties.tolerantie ?? 1.5;
-  const echte = (wanden || []).filter((w) => eenheid(w.endX - w.startX, w.endY - w.startY));
-  const bruggen = opties.bruggen ?? overbrugSparingen(echte, {
-    maxGatPt: (opties.maxGatMm ?? 3000) * pxPerMm,
-    tolerantie: tol,
-  });
-  const graaf = bouwGraaf(splitsOpAansluitingen([...echte, ...bruggen], tol), tol);
+  const basis = bereid(wanden, opties);
+  const { pxPerMm, echte, bruggen, eps, halfW } = basis;
+  const lussen = omtrekLussen([...echte, ...bruggen], halfW, eps);
+  const bruggenSet = new Set(bruggen);
+  const binnenste = lussen.filter((l) => l.som > 0);
+
+  // Een eiland is de buitenomtrek van een groep wanden binnen een ruimte; het
+  // hoort bij de kleinste ruimte die het omsluit.
+  const eilanden = new Map();
+  for (const l of lussen) {
+    if (l.som > 0) continue;
+    let om = null;
+    for (const k of binnenste) {
+      if (k.som > -l.som && puntInPolygoon(l.ring[0], k.ring) && (!om || k.som < om.som)) om = k;
+    }
+    if (om) eilanden.set(om, [...(eilanden.get(om) || []), l]);
+  }
 
   const ruimten = [];
-  for (const { lus, poly } of vlakken(graaf)) {
-    const diktes = lus.map((e) => halveDikte(e.ribbe) * pxPerMm);
-    const binnen = binnenContour(poly, diktes);
-    if (binnen.length < 3) continue;
-    const oppPt = vlak(binnen);
-    if (oppPt <= EPS) continue;
+  // Kleiner dan 10 x 10 cm is een kier tussen wanden, geen ruimte.
+  const minPt = (100 * pxPerMm) ** 2;
+  for (const l of binnenste) {
+    const erin = eilanden.get(l) || [];
+    const holes = erin.map((e) => e.ring);
+    const oppPt = vlak(l.ring) - holes.reduce((som, h) => som + vlak(h), 0);
+    if (oppPt <= minPt) continue;
+    const ids = new Set();
+    for (const lus of [l, ...erin]) for (const w of lus.wanden) if (!bruggenSet.has(w)) ids.add(w.id);
     ruimten.push({
-      polygoon: binnen,
-      hartlijn: poly.map((p) => ({ x: p.x, y: p.y })),
+      polygoon: l.ring,
+      ...(holes.length ? { holes } : {}),
       oppervlakteM2: oppPt / (pxPerMm * pxPerMm) / 1e6,
-      omtrekM: omtrek(binnen) / pxPerMm / 1000,
-      labelPunt: labelPunt(binnen),
-      wandIds: [...new Set(lus.filter((e) => !e.ribbe.brug).map((e) => e.ribbe.id))],
+      omtrekM: omtrek(l.ring) / pxPerMm / 1000,
+      labelPunt: labelPuntMetGaten(l.ring, holes),
+      wandIds: [...ids],
     });
   }
   ruimten.sort((a, b) => b.oppervlakteM2 - a.oppervlakteM2);
   zonderLaagringen(ruimten, (opties.ringMaxMm ?? 600) * pxPerMm);
 
-  // Losse einden: knopen met graad 1 (wand die nergens op aansluit).
-  const losseEinden = [];
-  graaf.uit.forEach((lijst, i) => {
-    if (lijst.length !== 1) return;
-    const k = graaf.knopen[i];
-    losseEinden.push({ x: k.x, y: k.y, wandId: lijst[0].ribbe.id });
-  });
+  const losseEinden = vrijeEinden(basis).map(({ x, y, wandId }) => ({ x, y, wandId }));
   return { ruimten, losseEinden };
+}
+
+/**
+ * Waarom ligt er geen ruimte om `zaad`?
+ *
+ * @returns {{reden: 'opWand'|'gat'|'open', gaten: Array<{x1,y1,x2,y2,mm}>}}
+ *   'gat': met het dichtmaken van deze gaten ontstaat de ruimte;
+ *   'open': geen sluiting gevonden, `gaten` zijn de dichtstbijzijnde losse
+ *   einden.
+ */
+export function zoekGaten(wanden, zaad, opties = {}) {
+  const basis = bereid(wanden, opties);
+  const { pxPerMm, echte, bruggen, eps, halfW } = basis;
+  if ([...echte, ...bruggen].some((w) => {
+    const ring = wandBand(w, halfW, 0);
+    return ring && naarBand(zaad, ring).afstand === 0;
+  })) return { reden: 'opWand', gaten: [] };
+
+  const kandidaten = vrijeEinden(basis).filter((e) => e.naar).map((e) => {
+    const lengte = Math.hypot(e.naar.x - e.x, e.naar.y - e.y);
+    const u = { x: (e.naar.x - e.x) / lengte, y: (e.naar.y - e.y) / lengte };
+    return {
+      e,
+      vulling: {
+        id: 'gat', dikteMm: e.wand.dikteMm,
+        startX: e.x, startY: e.y, endX: e.naar.x + u.x * eps, endY: e.naar.y + u.y * eps,
+      },
+      uit: { x1: e.x, y1: e.y, x2: e.naar.x, y2: e.naar.y, mm: e.afstandPt / pxPerMm },
+    };
+  }).sort((a, b) => a.uit.mm - b.uit.mm).slice(0, 24);
+
+  const sluit = (lijst) => ruimtenUitWanden(echte, { ...opties, bruggen: [...bruggen, ...lijst.map((k) => k.vulling)] })
+    .ruimten.some((r) => inRuimte(zaad, r));
+
+  let nodig = [];
+  // Closing them all gives no room either: nothing to try one by one.
+  for (const k of kandidaten.length && sluit(kandidaten) ? kandidaten : []) {
+    nodig.push(k);
+    if (!sluit(nodig)) continue;
+    // Alleen de gaten houden zonder welke de ruimte weer open is.
+    for (const weg of [...nodig]) {
+      const zonder = nodig.filter((n) => n !== weg);
+      if (sluit(zonder)) nodig = zonder;
+    }
+    return { reden: 'gat', gaten: nodig.map((n) => n.uit) };
+  }
+  const afstand = (g) => Math.hypot(g.x1 - zaad.x, g.y1 - zaad.y);
+  return { reden: 'open', gaten: kandidaten.map((k) => k.uit).sort((a, b) => afstand(a) - afstand(b)).slice(0, 4) };
 }
 
 /** De ruimte waarin `zaad` ligt — de kleinste, zodat een ruimte binnen een
@@ -450,7 +499,7 @@ export function ruimtenUitWanden(wanden, opties = {}) {
 export function ruimteBijZaad(ruimten, zaad) {
   let beste = null;
   for (const r of ruimten || []) {
-    if (!puntInPolygoon(zaad, r.polygoon)) continue;
+    if (!inRuimte(zaad, r)) continue;
     if (!beste || r.oppervlakteM2 < beste.oppervlakteM2) beste = r;
   }
   return beste;

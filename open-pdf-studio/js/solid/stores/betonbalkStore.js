@@ -3,12 +3,10 @@
 // geplaatste balk krijgt automatisch deze doorsnede; de keuzelijst in het
 // eigenschappen-paneel werkt hem bij.
 import { createSignal } from 'solid-js';
-import { BETONBALK_DEFAULTS } from '../../annotations/betonbalk.js';
 
-const [lastProfiel, setLastProfielSignal] = createSignal({
-  breedteMm: BETONBALK_DEFAULTS.breedteMm,
-  hoogteMm: BETONBALK_DEFAULTS.hoogteMm,
-});
+// Empty until the user picks a section; until then the stored tool setting
+// or the component default applies (annotation-creators).
+const [lastProfiel, setLastProfielSignal] = createSignal({});
 
 export { lastProfiel as betonbalkLastProfiel };
 
