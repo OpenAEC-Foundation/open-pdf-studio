@@ -49,7 +49,6 @@ import {
   runsNaarHtml, bereikUitRange, rangeUitBereik,
 } from '../text/run-opmaak.js';
 import { heeftRtl, basisRichting, leesRtlRegel } from '../text/rtl-tekst.js';
-import { zoekRtlFont } from '../text/rtl-font.js';
 import { zetPdfTekstPaneelWaarde } from '../solid/stores/propertiesStore.js';
 import { weergaveRotatie, paginaNaarClient, clientNaarPagina } from '../pdf/weergave-ruimte.js';
 import { groepeerTekstBlokken, blokRegelafstand } from '../text/tekst-blokken.js';
@@ -294,6 +293,7 @@ let rtlFontAanwezig = null;
  * terug te schrijven is, blijft ongemoeid, met de reden.
  */
 async function magRtlBewerken(block) {
+  const { zoekRtlFont } = await import('../text/rtl-font.js');
   const regels = block?.lineData?.filter(l => l.rtl) || [];
   if (!regels.length) return true;
   const reden = regels.some(l => l.rtl.onleesbaar) ? 'textEditRtlUnreadable'
@@ -306,7 +306,8 @@ async function magRtlBewerken(block) {
 
 function warmGlyfDekking(tekst, bekend = '') {
   if (heeftRtl(tekst)) {
-    zoekRtlFont([...tekst].filter(c => c.trim()).join('')).then((f) => { rtlFontAanwezig = !!f; }).catch(() => {});
+    import('../text/rtl-font.js').then(({ zoekRtlFont }) => zoekRtlFont([...tekst].filter(c => c.trim()).join('')))
+      .then((f) => { rtlFontAanwezig = !!f; }).catch(() => {});
   }
   if (heeftKandidaten(tekst, bekend)) laadBundelDekking().catch(() => {});
 }

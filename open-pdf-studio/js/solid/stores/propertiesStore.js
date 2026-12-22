@@ -816,9 +816,14 @@ function sharedValue(selected, getter, fallback) {
   return first;
 }
 
-// De schaal van een meervoudige selectie (#1583): de gedeelde verhouding
-// "1:N", leeg als geen annotatie een eigen schaal heeft, anders 'mixed'.
+// De schaal van een meervoudige selectie: het gedeelde getal als ook de eenheid
+// gelijk is (het paneel toont het als verhouding), 0 als geen annotatie een
+// eigen schaal heeft. Bij verschillende eenheden telt de verhouding "1:N"
+// (#1583); verschilt die, dan 'mixed'.
 function gedeeldeMeetSchaal(selected) {
+  const doc = getActiveDocument();
+  const eenheid = sharedValue(selected, a => `${a.measureUnit || 'mm'}|${userUnitVanPagina(doc, a.page)}`, null);
+  if (eenheid !== null) return sharedValue(selected, a => (Number(a.measureScale) > 0 ? a.measureScale : 0), 'mixed');
   return sharedValue(selected, (a) => {
     if (!(Number(a.measureScale) > 0)) return 0;
     const v = schaalAlsVerhouding(a.measureScale, a.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), a.page));
@@ -879,7 +884,7 @@ export function storeShowMultiSelection(selected) {
     measureShowEdgeLengths: sharedValue(selected, a => a.measureShowEdgeLengths === true, 'mixed'),
     measureEdgeFontSize: sharedValue(selected, zijdeTekstGrootte, 'mixed'),
     measureShowPerimeter: sharedValue(selected, a => a.measureShowPerimeter === true, 'mixed'),
-    measureScale: sharedValue(selected, a => a.measureScale || 0, 'mixed'),
+    measureScale: gedeeldeMeetSchaal(selected),
     measureUnit: sharedValue(selected, a => lengteEenheid(a.measureUnit) || '', 'mixed'),
     measureAreaUnit: sharedValue(selected, a => a.measureAreaUnit || '', 'mixed'),
     measureDepth: sharedValue(selected, a => a.measureDepth ?? '', 'mixed'),
@@ -897,7 +902,6 @@ export function storeShowMultiSelection(selected) {
     readOnly: sharedReadOnly,
     marked: sharedMarked,
     layer: sharedValue(selected, a => laagKeuzeWaarde(a, getActiveDocument()), 'mixed'),
-    measureScale: gedeeldeMeetSchaal(selected),
     altText: sharedAltText,
     status: sharedStatus,
     color: sharedColor,

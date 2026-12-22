@@ -19,7 +19,9 @@ import { applyInPlaceTextEdits } from './text-edit-inplace.js';
 import { embedMcpTextFont, gebundeldeFontKeten } from '../../text/mcp-text-font.js';
 import { OntbrekendeGlyfenFout, isOntbrekendeGlyfenFout } from '../../text/glyf-dekking.js';
 import { heeftRtl, basisRichting, visueleStukken, voorFontkit, rtlRechterkant } from '../../text/rtl-tekst.js';
-import { embedRtlFont } from '../../text/rtl-font.js';
+
+// Pas laden als er tekst van rechts naar links in een bewerking staat.
+const embedRtlFont = async (...args) => (await import('../../text/rtl-font.js')).embedRtlFont(...args);
 
 // Save text edits into PDF pages.
 //

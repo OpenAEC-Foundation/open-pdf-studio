@@ -18,6 +18,7 @@ import InkSection from './InkSection.jsx';
 import DimensionsSection from './DimensionsSection.jsx';
 // Meetinstellingen pas laden wanneer een meting of meetgereedschap ze toont.
 const MeasurementSection = lazy(() => import('./MeasurementSection.jsx'));
+const WallSection = lazy(() => import('./WallSection.jsx'));
 import CountGroupSection from './CountGroupSection.jsx';
 import TextFormatSection from './TextFormatSection.jsx';
 import ParagraphSection from './ParagraphSection.jsx';
@@ -39,7 +40,6 @@ import CollapsibleSection from './CollapsibleSection.jsx';
 import ParametricSymbolSection from './ParametricSymbolSection.jsx';
 import GevelelementSection from './GevelelementSection.jsx';
 import StavenreeksSection from './StavenreeksSection.jsx';
-import WallSection from './WallSection.jsx';
 import BetonbalkSection from './BetonbalkSection.jsx';
 import SysteemrasterSection from './SysteemrasterSection.jsx';
 import { SectieContext, sectieVolgorde, zetStandaardSectieVolgorde } from '../../stores/sectieVolgordeStore.js';
@@ -275,7 +275,7 @@ const SECTIES = [
   ['parametricSymbol', ParametricSymbolSection],
   ['gevelelement', GevelelementSection],
   ['stavenreeks', StavenreeksSection],
-  ['wall', WallSection],
+  ['wall', () => <Show when={annotProps.annotationType === 'wall'}><WallSection /></Show>],
   ['betonbalk', BetonbalkSection],
   ['systeemraster', SysteemrasterSection],
   ['dynamicStamp', DynamicStampSection],
