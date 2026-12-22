@@ -56,7 +56,7 @@ try {
   await precision.selectOption('3');
   await page.waitForFunction(() => window.__areaLabels.includes('161.290 m²'));
   await scale.fill('1:0'); await scale.press('Tab');
-  assert.ok(Math.abs(Number(await scale.inputValue()) - expected) < 1e-9, 'ongeldige verhouding herstelt het veld');
+  assert.equal(await scale.inputValue(), '1:500', 'ongeldige verhouding herstelt het veld');
   const saved = await page.evaluate(async () => {
     const { getActiveDocument } = await import('/js/core/state.ts');
     return [...await (await import('/js/pdf/saver.js')).bouwMomentopname(getActiveDocument())];

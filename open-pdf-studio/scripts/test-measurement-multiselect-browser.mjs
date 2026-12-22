@@ -55,7 +55,7 @@ try {
     assert.equal(await field(text).locator('option:checked').innerText(), 'Mixed');
     assert.equal(await field(text).locator('option[value="mixed"]').evaluate(e => e.disabled && e.hidden), true);
   }
-  for (const text of ['Scale', 'Depth', 'Edge label size']) {
+  for (const text of ['Scale', 'Height / depth', 'Edge label size']) {
     assert.equal(await field(text).inputValue(), '', text);
     assert.equal(await field(text).getAttribute('placeholder'), 'Mixed');
   }
@@ -76,7 +76,7 @@ try {
   await page.evaluate(() => window.multiAreaTest.undo());
   assert.equal(await field('Precision').inputValue(), 'mixed');
   await field('Show edge lengths').check();
-  for (const [text, value] of [['Edge label size','16'], ['Depth','3']]) {
+  for (const [text, value] of [['Edge label size','16'], ['Height / depth','3']]) {
     await field(text).fill(value); await field(text).press('Tab');
   }
   await field('Unit').selectOption('m');
@@ -85,7 +85,8 @@ try {
   await field('Area unit').selectOption('ha');
   for (const text of ['Unit', 'Area unit']) assert.equal(await field(text).locator('option[value="mixed"]').count(), 0);
   assert.equal(await field('Unit').inputValue(), 'm');
-  assert.equal(await field('Scale').inputValue(), await page.evaluate(() => String(window.multiAreaTest.doc.annotations[0].measureScale)));
+  assert.equal(await field('Scale').inputValue(), '1:50', 'the shared scale shows as a ratio');
+  assert.ok(await page.evaluate(() => window.multiAreaTest.doc.annotations.every(a => typeof a.measureScale === 'number' && a.measureScale === window.multiAreaTest.doc.annotations[0].measureScale)));
   assert.deepEqual(await page.evaluate(() => window.multiAreaTest.doc.annotations.map(a => [a.measureEdgeFontSize,a.measureDepth,a.measureAreaUnit])), [[16,3,'ha'],[16,3,'ha'],[16,3,'ha']]);
   await page.evaluate(() => { const { p, doc } = window.multiAreaTest; doc.annotations[1].locked = true; p.storeShowMultiSelection(doc.annotations); });
   assert.equal(await perimeter.isDisabled(), true); assert.equal(await field('Precision').isDisabled(), true);
