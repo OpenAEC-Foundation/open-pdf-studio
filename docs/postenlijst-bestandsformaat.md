@@ -123,7 +123,7 @@ een bestand overal in te lezen is; eigen kolommen gebruiken hun naam als kop.
 | `Quantity` | `count`, `length`, `area`, `volume` of `formula` |
 | `Formula` | formule |
 | `Price` | prijs |
-| `Components` | onderdelen |
+| `Components` | onderdelen als `code: formule`, met een verticale streep ertussen |
 
-Een kop die ontbreekt, laat dat veld ongemoeid. De app toont vooraf wat er
-verandert.
+Een kop die ontbreekt, laat dat veld ongemoeid; een lege cel maakt het veld
+leeg. De app toont vooraf wat er verandert.
