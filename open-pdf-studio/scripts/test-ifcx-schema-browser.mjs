@@ -110,6 +110,29 @@ try {
   assert.deepEqual(readItemList(pdfZonder).items.map((i) => i.price), [null]);
   assert.deepEqual(van(gevraagd, 'openaec::cost::estimateItem'), []);
 
+  // Right after opening, the list of the file is not in the model yet: the
+  // export waits for it, and the price check sees it.
+  await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { bouwMomentopname } = await import('/js/pdf/saver.js');
+    const { createTab } = await import('/js/ui/chrome/tabs.js');
+    const { loadPDF } = await import('/js/pdf/loader.js');
+    const bytes = new Uint8Array(await bouwMomentopname(getActiveDocument()));
+    const { index } = createTab('/schema-terug.pdf');
+    await loadPDF('/schema-terug.pdf', index, bytes);
+  });
+  await page.waitForFunction(async () => (await import('/js/core/state.ts')).getActiveDocument().postenlijst?.items?.length === 1);
+  const vergeetLijst = () => page.evaluate(async () => { (await import('/js/core/state.ts')).getActiveDocument().postenlijst = undefined; });
+  await vergeetLijst();
+  const vroeg = await schrijf('schema-vroeg.ifcx', { opties: { raster: false, tekst: false, annotaties: true, prijzen: true } });
+  assert.equal(van(vroeg, 'openaec::pdf::item').length, 1, 'the export waits for the item list');
+  assert.equal(van(vroeg, 'openaec::cost::estimateItem')[0].rate, 7771.13);
+  await vergeetLijst();
+  assert.equal(await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    return (await import('/js/pdf/ifcx-export.js')).documentToontPrijzen(getActiveDocument());
+  }), true);
+
   for (const venster of ['ifcx-export', 'about']) {
     await page.evaluate(async (naam) => (await import('/js/solid/stores/dialogStore.js')).openDialog(naam), venster);
     await page.getByText(versie).first().waitFor({ timeout: 30000 });

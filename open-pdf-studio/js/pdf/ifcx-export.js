@@ -3,8 +3,9 @@
 // text (ifcx-document.js) and writes it. Used by the export dialog
 // (IfcxExportDialog.jsx) and the MCP tool app_export_ifcx (mcp-bridge.js).
 
-import { PDFDocument } from 'pdf-lib';
-import { getCachedPdfBytes } from './loader.js';
+import { PDFDocument, PDFName } from 'pdf-lib';
+import { getCachedPdfBytes, getSharedPdfLibDoc } from './loader.js';
+import { laadPostenApp } from '../posten/haken.js';
 import { saveFileDialog, writeBinaryFileAtomic } from '../core/platform.js';
 import { meetschaalOp } from './cad-export.js';
 import { basisnaam } from './cad-export-logica.js';
@@ -36,8 +37,24 @@ function ankerVan(ann) {
   return { x: deel.reduce((a, p) => a + p.x, 0) / deel.length, y: deel.reduce((a, p) => a + p.y, 0) / deel.length, width: 0, height: 0 };
 }
 
+/**
+ * The item list is read in the background after opening. Wait for it, so an
+ * export right after opening has the list and the price checks see it.
+ */
+export async function wachtOpPostenlijst(doc) {
+  if (!doc || doc.postenlijst !== undefined) return;
+  try {
+    const pdf = await getSharedPdfLibDoc(doc);
+    if (!pdf?.catalog.has(PDFName.of('OPS_Items'))) return;
+    (await laadPostenApp()).neemLijstUitBestand(doc, pdf);
+  } catch (e) {
+    console.warn('[ifcx] item list not read:', e?.message || e);
+  }
+}
+
 /** The item list of the document; the lines cover the markups of the exported pages. */
 async function postenVan(doc, paginas) {
+  await wachtOpPostenlijst(doc);
   if (!doc?.postenlijst) return null;
   const { estimateOf } = await import('../posten/app.js');
   return {
@@ -49,6 +66,7 @@ async function postenVan(doc, paginas) {
 
 /** Does the document have prices that a copy of the PDF would take along? */
 export async function documentToontPrijzen(doc) {
+  await wachtOpPostenlijst(doc);
   if (documentHeeftPrijzen(doc?.postenlijst, doc?.annotations)) return true;
   const bron = doc?.filePath ? getCachedPdfBytes(doc.filePath) : null;
   if (!bron?.length) return false;
@@ -60,6 +78,7 @@ export async function documentToontPrijzen(doc) {
  * schedule): that cannot be taken out, so it is reported.
  */
 export async function paginasMetBedragen(doc) {
+  await wachtOpPostenlijst(doc);
   if (!lijstHeeftPrijzen(doc?.postenlijst)) return [];
   const { pagesShowingAmounts } = await import('../posten/copy.js');
   return pagesShowingAmounts(doc);

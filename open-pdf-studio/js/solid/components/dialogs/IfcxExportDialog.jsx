@@ -1,4 +1,4 @@
-import { createSignal, Show, For } from 'solid-js';
+import { createSignal, onMount, Show, For } from 'solid-js';
 import Dialog from '../Dialog.jsx';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
@@ -24,7 +24,12 @@ export default function IfcxExportDialog() {
   const [annotations, setAnnotations] = createSignal(true);
   // Prices do not leave the document unless asked for.
   const [prices, setPrices] = createSignal(false);
-  const hasPrices = lijstHeeftPrijzen(doc?.postenlijst);
+  // The list may still be on its way when the window opens right after the file.
+  const [hasPrices, setHasPrices] = createSignal(lijstHeeftPrijzen(doc?.postenlijst));
+  onMount(async () => {
+    await (await import('../../../pdf/ifcx-export.js')).wachtOpPostenlijst(doc);
+    setHasPrices(lijstHeeftPrijzen(doc?.postenlijst));
+  });
   const [busy, setBusy] = createSignal(false);
   const [status, setStatus] = createSignal('');
   const [warnings, setWarnings] = createSignal([]);
@@ -48,7 +53,7 @@ export default function IfcxExportDialog() {
       return;
     }
     const mod = await import('../../../pdf/ifcx-export.js');
-    if (hasPrices && !prices()) {
+    if (!prices()) {
       // A flattened schedule is page content: its amounts stay in the file.
       const amounts = await mod.paginasMetBedragen(doc);
       if (amounts.length && !(await showConfirm({
@@ -64,7 +69,7 @@ export default function IfcxExportDialog() {
       const result = await mod.exporteerIfcx(doc, {
         pad: target,
         paginas: list,
-        opties: { raster: raster(), tekst: text(), annotaties: annotations(), prijzen: hasPrices && prices() },
+        opties: { raster: raster(), tekst: text(), annotaties: annotations(), prijzen: prices() },
         voortgang: (done, total) => setStatus(t('ifcxExport.progress', { done, total })),
         afgebroken: () => cancelled,
       });
@@ -143,7 +148,7 @@ export default function IfcxExportDialog() {
             <input type="checkbox" checked={annotations()} disabled={busy()} onChange={(e) => setAnnotations(e.target.checked)} /> {t('ifcxExport.includeAnnotations')}
           </label>
         </div>
-        <Show when={hasPrices}>
+        <Show when={hasPrices()}>
           <div class="extract-pages-row">
             <label class="extract-pages-checkbox-label">
               <input type="checkbox" id="ifcx-include-prices" checked={prices()} disabled={busy()} onChange={(e) => setPrices(e.target.checked)} /> {t('ifcxExport.includePrices')}
