@@ -47,6 +47,7 @@ import {
 } from './bron-vingerafdruk.js';
 import { SOORTEN_MET_EIGEN_TEKST } from '../loader/annotatie-opmerking.js';
 import { GEOMETRIE_SLEUTELS } from './ruwe-sleutels.js';
+import { LABEL_SLEUTEL } from './meet-label.js';
 
 export { dictVingerafdruk, veldVingerafdrukken };
 
@@ -247,6 +248,11 @@ export function samenvoegen(context, origineel, nieuw, { vorm = false, verschuiv
       // hij bij het heropenen een halve lijndikte groeien.
       if (v !== undefined && (origineel.get(N(k)) !== undefined || k === 'Rect' || k === 'AP' || k === 'RD')) uit.set(N(k), v);
     }
+    // De plaats van een verschoven label (#1600) volgt de nieuwe vorm, ook
+    // als het bestand de sleutel nog niet had.
+    const label = nieuw.get(N(LABEL_SLEUTEL));
+    if (label === undefined) uit.delete(N(LABEL_SLEUTEL));
+    else uit.set(N(LABEL_SLEUTEL), label);
     // Vorm van een ander programma die bij de oude vorm hoort (een kromme,
     // een tweede arm …, #621): weg, tenzij de app hem zelf opnieuw schreef.
     for (const k of GEOMETRIE_SLEUTELS) {
@@ -309,7 +315,7 @@ export function houdSoort(context, origineel, nieuw, ann, plan) {
 // Sleutel -> de modelvelden waaruit de saver hem schrijft.
 const ONVERANDERDE_TEKST = [
   ['Subj', ['subject', 'pdfSubject', 'stampName']],
-  ['Contents', ['subject', 'text', 'runs', 'stampText', 'stampName']],
+  ['Contents', ['subject', 'text', 'runs', 'stampText', 'stampName', 'measureText']],
   ['Name', ['stampName', 'stampText', 'icon']],
 ];
 

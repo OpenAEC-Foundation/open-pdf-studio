@@ -397,6 +397,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-area-precision-browser.mjs
 
+      - name: Test in the browser - measurement text, clouds and leaders after saving (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-round46-saving-browser.mjs
+
       - name: Test in the browser - optional CAD commands (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-optional-cad-chords-browser.mjs

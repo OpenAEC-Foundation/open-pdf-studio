@@ -138,6 +138,9 @@ export function maakBron(model, ref, dfps, mee = {}) {
   const dfp = dfps?.get?.(ref);
   if (!model || !ref || !dfp || model.id == null) return undefined;
   const bron = { ref, id: model.id, dfp, velden: veldVingerafdrukken(model) };
+  // Meettekst hersteld uit de appearance (#1585): telt als gewijzigd, zodat de
+  // volgende save ook /Contents rechtzet.
+  if (model._meettekstHersteld) delete bron.velden.measureText;
   const anker = ankerVan(model);
   if (anker) bron.anker = anker;
   const lijst = {};

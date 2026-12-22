@@ -42,6 +42,7 @@ import { schrijfHatchMeta } from './saver/hatch-meta.js';
 import { randBinnenRect, rectRondHartlijn, isGedraaideVorm, gedraaideVormRect } from './vorm-rand-inzet.js';
 import { schrijfWandJoinMeta } from './saver/wand-join-meta.js';
 import { schrijfPlattegrondMeta } from './saver/plattegrond-meta.js';
+import { schrijfLabelPlaats } from './saver/meet-label.js';
 import { schrijfSchalenInPdf } from './schaal-in-pdf.js';
 import { maatlijnAnnotatie, kopVullingSleutels } from './saver/maatlijn-opslaan.js';
 import { meetvlakRect } from './saver/meetvlak-opslaan.js';
@@ -3040,7 +3041,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // Over alle ringen, dus ook over een tweede deel naast de
               // buitenring: buiten de /Rect knipt een andere lezer het weg (#457).
               // Met zijdematen ook over hun tekst.
-              Rect: meetvlakRect(ann, convertX, convertY, maZijden, maDraaiing, maOmtrek ? maLabel : undefined),
+              // Een verschoven label hoort ook binnen de /Rect (#1600).
+              Rect: meetvlakRect(ann, convertX, convertY, maZijden, maDraaiing,
+                maOmtrek || (ann.labelX != null && ann.measureShowLabel !== false) ? maLabel : undefined),
               Vertices: maVertices,
               C: hexToColorArray(ann.strokeColor || '#ff0000'),
               CA: opacity,
@@ -3083,6 +3086,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const maZonderRand = !!randSleutelZonderRand(ann);
             // Verborgen label, zaadpunt en naam van een ruimte (plattegrond).
             schrijfPlattegrondMeta(annotDict, ann, context, convertX, convertY);
+            schrijfLabelPlaats(context, annotDict, ann, convertX, convertY);
             attachVectorAP(context, annotDict, buildMeasureAreaAP({
               points: ann.points, holes: ann.holes, X: convertX, Y: convertY,
               fillColorHex: ann.fillColor,
@@ -3252,6 +3256,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             // Diepte van de omtrekmaat (#311).
             schrijfPlattegrondMeta(annotDict, ann, context, convertX, convertY);
             annotDict.set(PDFName.of('BS'), buildBorderStyle(context, borderWidth, ann.borderStyle));
+            schrijfLabelPlaats(context, annotDict, ann, convertX, convertY);
             // Vector /AP so the polyline AND the perimeter value label render in
             // other viewers (label was Contents-only) — issue #256.
             attachVectorAP(context, annotDict, buildPolylineMeasureAP({
