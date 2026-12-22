@@ -156,6 +156,9 @@
     "errorUnsupported": "این سایت نمی‌تواند پرونده‌های جدید ذخیره کند. به‌جای آن پرونده را بارگیری کنید.",
     "errorFailed": "سایت پرونده را ذخیره نکرد: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "متن تغییر نکرد: هیچ قلم موجودی این نویسه‌ها را ندارد، بنابراین نمی‌توان آن‌ها را ذخیره کرد: {{chars}}",
   "textEditMissingGlyphsLater": "هیچ قلم موجودی این نویسه‌ها را ندارد، بنابراین نمی‌توان آن‌ها را ذخیره کرد: {{chars}}. این متن را تغییر دهید؛ تا آن زمان PDF ذخیره نمی‌شود.",
   "textEditMissingGlyphsSave": "PDF ذخیره نشد: متن ویرایش‌شده نویسه‌هایی دارد که هیچ قلم موجودی آن‌ها را ندارد: {{chars}}. آن متن را تغییر دهید و دوباره ذخیره کنید.",

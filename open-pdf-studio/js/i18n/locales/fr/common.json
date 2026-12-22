@@ -156,6 +156,9 @@
     "errorUnsupported": "Ce site ne peut pas enregistrer de nouveaux fichiers. Téléchargez plutôt le fichier.",
     "errorFailed": "Le site n’a pas enregistré le fichier : {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Le texte n'a pas été modifié : aucune police disponible ne contient ces caractères, ils ne peuvent donc pas être enregistrés : {{chars}}",
   "textEditMissingGlyphsLater": "Aucune police disponible ne contient ces caractères, ils ne peuvent donc pas être enregistrés : {{chars}}. Modifiez ce texte ; d'ici là, le PDF ne peut pas être enregistré.",
   "textEditMissingGlyphsSave": "Le PDF n'a pas été enregistré : un texte modifié contient des caractères qu'aucune police disponible ne contient : {{chars}}. Modifiez ce texte et enregistrez à nouveau.",

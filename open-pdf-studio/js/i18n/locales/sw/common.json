@@ -156,6 +156,9 @@
     "errorUnsupported": "Tovuti hii haiwezi kuhifadhi faili mpya. Pakua faili badala yake.",
     "errorFailed": "Tovuti haikuhifadhi faili: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Maandishi hayakubadilishwa: hakuna fonti inayopatikana yenye herufi hizi, kwa hiyo haziwezi kuhifadhiwa: {{chars}}",
   "textEditMissingGlyphsLater": "Hakuna fonti inayopatikana yenye herufi hizi, kwa hiyo haziwezi kuhifadhiwa: {{chars}}. Badilisha maandishi haya; hadi hapo PDF haiwezi kuhifadhiwa.",
   "textEditMissingGlyphsSave": "PDF haikuhifadhiwa: maandishi yaliyohaririwa yana herufi ambazo hakuna fonti inayopatikana iliyo nazo: {{chars}}. Badilisha maandishi hayo na uhifadhi tena.",

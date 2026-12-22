@@ -478,6 +478,7 @@
     "scale": "Escala",
     "scaleAuto": "Escala del document",
     "scaleTooltip": "Substitueix l'escala d'aquesta anotació (unitats per punt). Deixeu-ho buit per fer servir l'escala del document o de la regió.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Unitat",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

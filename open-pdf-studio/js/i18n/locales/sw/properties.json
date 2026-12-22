@@ -472,6 +472,7 @@
     "scale": "Kipimo",
     "scaleAuto": "Kipimo cha hati",
     "scaleTooltip": "Badilisha kipimo cha maelezo haya (vizio kwa kila pointi). Acha tupu kutumia kipimo cha hati/eneo.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Kizio",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

@@ -472,6 +472,7 @@
     "scale": "Skala",
     "scaleAuto": "Skala dokumen",
     "scaleTooltip": "Timpa skala untuk anotasi ini (satuan per poin). Kosongkan untuk memakai skala dokumen/wilayah.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Satuan",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

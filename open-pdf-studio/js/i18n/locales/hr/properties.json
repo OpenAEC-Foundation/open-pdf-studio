@@ -472,6 +472,7 @@
     "scale": "Mjerilo",
     "scaleAuto": "Mjerilo dokumenta",
     "scaleTooltip": "Zamijeni mjerilo za ovu oznaku (jedinice po točki). Ostavite prazno za mjerilo dokumenta/područja.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Jedinica",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

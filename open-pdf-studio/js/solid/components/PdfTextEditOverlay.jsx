@@ -1,10 +1,11 @@
-import { Show, createEffect, untrack } from 'solid-js';
+import { Show, createEffect, createSignal, untrack } from 'solid-js';
 import {
   active, editorStyle, text, setText, setLineRuns, initialLines, initRevision,
   keyDownHandler, blurHandler, selectOnFocus, setSelectOnFocus, dragHandlers,
 } from '../stores/pdfTextEditStore.js';
 import { normalizeRuns, runsPlainText } from '../../text/text-edit-appearance.js';
 import { parseEditorDom } from '../../text/editor-dom-parse.js';
+import { runsNaarHtml, tabSpacerHtml } from '../../text/run-opmaak.js';
 
 // Contenteditable overlay voor het bewerken van bestaande PDF-tekst.
 // Contenteditable (i.p.v. textarea) zodat inline opmaak — losse woorden vet of
@@ -32,44 +33,15 @@ function xLangsRegel(elRect, lijnRect, hoek) {
   }
 }
 
-function escapeHtml(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-// Bouw de initiële DOM: één <div> per regel; runs in <b>/<i>; lege regel <br>.
-// Atomische tab-spacer: representeert een TAB-teken in de contenteditable.
-// contenteditable="false" maakt hem 1 caret-eenheid (Backspace/Delete
-// verwijdert de hele tab); de breedte wordt per spacer berekend zodat elke
-// kolom exact op zijn eigen doel-x ligt (data-stop, in editor-px vanaf de
-// regelrand) - het uniforme CSS-tab-size-raster kon maar 1 kolomafstand aan.
-function tabSpacerHtml(stop) {
-  const stopAttr = Number.isFinite(stop) ? ` data-stop="${Math.round(stop * 100) / 100}"` : '';
-  return `<span class="pdf-tab-spacer" contenteditable="false"`
-    + ` style="display:inline-block;min-width:4px"${stopAttr}></span>`;
-}
-
+// Bouw de initiële DOM: één <div> per regel; runs volgens run-opmaak.js; lege
+// regel <br>. Een rechts-naar-links regel (#1607) krijgt dir="rtl".
 function buildInitialHtml(lines, plainText) {
   const rows = lines || String(plainText ?? '').split('\n').map(t => [{ text: t, bold: false, italic: false }]);
   return rows.map(row => {
     const runs = Array.isArray(row) ? row : (row?.runs || []);
     const style = Array.isArray(row) ? null : (row?.style || null);
     const stops = (!Array.isArray(row) && Array.isArray(row?.tabStops)) ? row.tabStops : null;
-    let tabIndex = 0;
-    const inner = (runs || []).map(r => {
-      const delen = String(r?.text ?? '').split('\t');
-      let h = '';
-      delen.forEach((deel, k) => {
-        if (k > 0) {
-          h += tabSpacerHtml(stops ? stops[tabIndex] : null);
-          tabIndex += 1;
-        }
-        h += escapeHtml(deel);
-      });
-      if (r?.italic) h = `<i>${h}</i>`;
-      if (r?.bold) h = `<b>${h}</b>`;
-      if (r?.color) h = `<span style="color: ${escapeHtml(r.color)}">${h}</span>`;
-      return h;
-    }).join('');
+    const inner = runsNaarHtml(runs, { stops, pxPerPt: Number(style?.pxPerPt) || 1 });
     let st = '';
     if (style) {
       const parts = [];
@@ -78,12 +50,15 @@ function buildInitialHtml(lines, plainText) {
       if (style.color) parts.push(`color: ${style.color}`);
       if (parts.length) st = ` style="${parts.join('; ')}"`;
     }
-    return `<div${st}>${inner || '<br>'}</div>`;
+    const dir = !Array.isArray(row) && row?.dir ? ` dir="${row.dir}"` : '';
+    return `<div${st}${dir}>${inner || '<br>'}</div>`;
   }).join('');
 }
 
 export default function PdfTextEditOverlay() {
   let editorRef;
+  // Linkerkant van een meegegroeide rechts-naar-links editor, voor de grip.
+  const [rtlLinks, setRtlLinks] = createSignal(null);
 
   const syncFromDom = () => {
     if (!editorRef) return;
@@ -119,6 +94,17 @@ export default function PdfTextEditOverlay() {
     }
   };
 
+  // Rechts-naar-links (#1607): de rechterkant van de editor blijft op zijn
+  // plek wanneer hij met de tekst meegroeit.
+  const houdRechterkant = (breedte, basis) => {
+    if (editorRef.firstElementChild?.getAttribute('dir') !== 'rtl' || editorHoek(basis)) return;
+    const links = parseFloat(basis.left);
+    const eerste = parseFloat(basis.width);
+    if (!Number.isFinite(links) || !Number.isFinite(eerste)) return;
+    editorRef.style.left = `${links + eerste - breedte}px`;
+    setRtlLinks(links + eerste - breedte);
+  };
+
   const resizeToContent = () => {
     if (!editorRef) return;
     const base = editorStyle() || {};
@@ -131,7 +117,9 @@ export default function PdfTextEditOverlay() {
     editorRef.style.width = `${minWidth}px`;
     editorRef.style.height = '0px';
     editorRef.style.height = `${Math.max(minHeight, editorRef.scrollHeight)}px`;
-    editorRef.style.width = `${Math.max(minWidth, editorRef.scrollWidth + 2)}px`;
+    const breedte = Math.max(minWidth, editorRef.scrollWidth + 2);
+    editorRef.style.width = `${breedte}px`;
+    houdRechterkant(breedte, base);
   };
 
   // (Her)opbouwen van de inhoud bij elke nieuwe editsessie.
@@ -142,6 +130,10 @@ export default function PdfTextEditOverlay() {
     // untrack: de store-tekst wordt hier alleen als beginwaarde gelezen; de
     // eigen sync mag dit effect niet opnieuw laten draaien.
     editorRef.innerHTML = buildInitialHtml(initialLines(), untrack(text));
+    // Ook het vak zelf rechts-naar-links (#1607): dan loopt de tekst naar
+    // links over en telt scrollWidth die overloop mee.
+    editorRef.dir = editorRef.firstElementChild?.getAttribute('dir') || 'auto';
+    setRtlLinks(null);
     syncFromDom();
     queueMicrotask(() => { layoutTabSpacers(); resizeToContent(); });
     editorRef.focus();
@@ -254,7 +246,7 @@ export default function PdfTextEditOverlay() {
     // weergave, #200), dan draait het handvat mee.
     const hoek = editorHoek(st);
     const rad = (hoek * Math.PI) / 180;
-    const left = (parseFloat(st.left) || 0) - 16 * Math.cos(rad) + 2 * Math.sin(rad);
+    const left = (rtlLinks() ?? (parseFloat(st.left) || 0)) - 16 * Math.cos(rad) + 2 * Math.sin(rad);
     const top = (parseFloat(st.top) || 0) - 16 * Math.sin(rad) - 2 * Math.cos(rad);
     return {
       ...(hoek ? { transform: `rotate(${hoek}deg)`, 'transform-origin': '0 0' } : {}),

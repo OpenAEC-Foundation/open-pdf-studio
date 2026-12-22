@@ -472,6 +472,7 @@
     "scale": "Méretarány",
     "scaleAuto": "Dokumentum méretaránya",
     "scaleTooltip": "Az annotáció méretarányának felülbírálása (egység pontonként). Hagyja üresen a dokumentum/terület méretarányának használatához.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Mértékegység",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

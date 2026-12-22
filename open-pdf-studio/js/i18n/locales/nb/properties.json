@@ -472,6 +472,7 @@
     "scale": "Målestokk",
     "scaleAuto": "Dokumentets målestokk",
     "scaleTooltip": "Overstyr målestokken for denne merknaden (enheter per punkt). La feltet stå tomt for å bruke dokumentets/områdets målestokk.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Enhet",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

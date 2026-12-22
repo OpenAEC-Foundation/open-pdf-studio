@@ -485,6 +485,7 @@
     "scale": "Échelle",
     "scaleAuto": "Échelle du document",
     "scaleTooltip": "Remplacer l'échelle pour cette annotation (unités par point). Laisser vide pour utiliser l'échelle du document ou de la zone.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Unité",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

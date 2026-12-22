@@ -472,6 +472,7 @@
     "scale": "축척",
     "scaleAuto": "문서 축척",
     "scaleTooltip": "이 주석의 축척을 재정의합니다(포인트당 단위). 비워 두면 문서/영역 축척을 사용합니다.",
+    "scaleExact": "{{value}} units per point",
     "unit": "단위",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

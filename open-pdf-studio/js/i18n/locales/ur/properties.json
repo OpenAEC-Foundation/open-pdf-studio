@@ -472,6 +472,7 @@
     "scale": "پیمانہ",
     "scaleAuto": "دستاویز کا پیمانہ",
     "scaleTooltip": "اس تشریح کے لیے پیمانہ تبدیل کریں (اکائیاں فی پوائنٹ)۔ دستاویز/علاقے کا پیمانہ استعمال کرنے کے لیے خالی چھوڑیں۔",
+    "scaleExact": "{{value}} units per point",
     "unit": "اکائی",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

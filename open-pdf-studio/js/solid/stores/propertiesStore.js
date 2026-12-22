@@ -1,4 +1,4 @@
-import { leesMeetSchaal } from '../../annotations/measure-scale-input.js';
+import { leesMeetSchaal, schaalAlsVerhouding } from '../../annotations/measure-scale-input.js';
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
 import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
@@ -809,6 +809,16 @@ function sharedValue(selected, getter, fallback) {
   return first;
 }
 
+// De schaal van een meervoudige selectie (#1583): de gedeelde verhouding
+// "1:N", leeg als geen annotatie een eigen schaal heeft, anders 'mixed'.
+function gedeeldeMeetSchaal(selected) {
+  return sharedValue(selected, (a) => {
+    if (!(Number(a.measureScale) > 0)) return 0;
+    const v = schaalAlsVerhouding(a.measureScale, a.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), a.page));
+    return v ? v.tekst : a.measureScale;
+  }, 'mixed');
+}
+
 // Show multi-selection properties
 export function storeShowMultiSelection(selected) {
   if (!selected || selected.length < 2) return;
@@ -870,6 +880,7 @@ export function storeShowMultiSelection(selected) {
     readOnly: sharedReadOnly,
     marked: sharedMarked,
     layer: sharedValue(selected, a => laagKeuzeWaarde(a, getActiveDocument()), 'mixed'),
+    measureScale: gedeeldeMeetSchaal(selected),
     altText: sharedAltText,
     status: sharedStatus,
     color: sharedColor,
@@ -1093,6 +1104,12 @@ export function storeShowTextEditProperties(info) {
   });
 
   setPanelMode('textEdit');
+}
+
+// Een opmaakknop op alleen de selectie (#1621) verandert het blok niet: het
+// paneel houdt dan de stijl van het blok.
+export function zetPdfTekstPaneelWaarde(sleutel, waarde) {
+  if (annotProps.id === '_pdfTextEdit' && waarde !== undefined) setAnnotProps(sleutel, waarde);
 }
 
 // Populate document info
@@ -1732,7 +1749,8 @@ function applyAnnotProp(key, value) {
       applyPropToAnnotation(ann, key, value);
     }
     recordBulkModify(selected, originals);
-    setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0 : value);
+    setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0
+      : key === 'measureScale' ? gedeeldeMeetSchaal(selected) : value);
 
     // After toggling lock, refresh the panel to update locked state. Bij
     // schaalgebieden volgt de getoonde vulling de kleur/doorzichtigheid (#611).

@@ -3,6 +3,7 @@
  * (the polygon has its own corner-by-corner tool, polygon-tool.js)
  * All use the same drag-to-create pattern via buildAnnotationProps + drawShapePreview
  */
+import { sleeptVierkant, vierkantEindpunt } from '../vierkant-slepen.js';
 import { beginCloudNote, cancelCloudNote, placeCloudNote, previewCloudNote } from '../cloud-note-placement.js';
 import { isKlikSleep } from '../../annotations/minimummaat.js';
 import { weergaveVectorNaarPagina } from '../../pdf/weergave-ruimte.js';
@@ -90,7 +91,7 @@ function _dimCommit() {
   let end = _dim.end || _dimEindpunt(null);
   if (!ctx || !end) { _dimStop(); return; }
   const tool = appState.currentTool;
-  if (tool === 'circle') end = _squareEnd(_dim.startX, _dim.startY, end.x, end.y);
+  if (tool === 'circle') end = vierkantEindpunt(_dim.startX, _dim.startY, end.x, end.y);
   _dimStop();
 
   const ann = ctx.createAnnotationFromTool(tool, _dim.startX, _dim.startY, end.x, end.y, {
@@ -140,7 +141,7 @@ export const shapeTool = {
       const end = _dimEindpunt(ctx);
       if (!end) return;
       _dim.end = state.currentTool === 'circle'
-        ? _squareEnd(_dim.startX, _dim.startY, end.x, end.y)
+        ? vierkantEindpunt(_dim.startX, _dim.startY, end.x, end.y)
         : end;
       ctx.drawShapePreview(_dim.end.x, _dim.end.y, e);
       return;
@@ -168,9 +169,9 @@ export const shapeTool = {
     let previewX = snap.snapped ? snap.x : x;
     let previewY = snap.snapped ? snap.y : y;
     state.lastSnapResult = snap.snapped ? snap : null;
-    // Circle tool: constrain the drag to a 1:1 square so it previews a true circle.
-    if (state.currentTool === 'circle') {
-      const sq = _squareEnd(state.startX, state.startY, previewX, previewY);
+    // Cirkel altijd, andere vakken met Shift/Ctrl (#1604): voorbeeld als vierkant.
+    if (sleeptVierkant(state.currentTool, e, state.preferences)) {
+      const sq = vierkantEindpunt(state.startX, state.startY, previewX, previewY);
       previewX = sq.x; previewY = sq.y;
       state.lastSnapResult = null;
     }
@@ -265,9 +266,9 @@ export const shapeTool = {
       return false;
     }
 
-    // Circle tool: square the bbox so the committed shape is a true circle.
-    if (tool === 'circle') {
-      const sq = _squareEnd(state.startX, state.startY, endX, endY);
+    // Hetzelfde vierkant als het voorbeeld (#1604).
+    if (sleeptVierkant(tool, e, state.preferences)) {
+      const sq = vierkantEindpunt(state.startX, state.startY, endX, endY);
       endX = sq.x; endY = sq.y;
     }
 
@@ -309,14 +310,6 @@ export const shapeTool = {
     _calloutStop(ctx);
   },
 };
-
-/** Constrain (ex,ey) so |dx| == |dy| relative to (sx,sy) — yields a square
- *  bounding box (a true circle) while preserving the drag direction. */
-function _squareEnd(sx, sy, ex, ey) {
-  const dx = ex - sx, dy = ey - sy;
-  const s = Math.max(Math.abs(dx), Math.abs(dy));
-  return { x: sx + (dx < 0 ? -s : s), y: sy + (dy < 0 ? -s : s) };
-}
 
 function _drawHoverSnap(ctx, x, y) {
   const snap = ctx.snap(x, y);

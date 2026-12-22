@@ -472,6 +472,7 @@
     "scale": "Skala",
     "scaleAuto": "Skala dokumentu",
     "scaleTooltip": "Zastąp skalę dla tej adnotacji (jednostki na punkt). Pozostaw puste, aby użyć skali dokumentu/obszaru.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Jednostka",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

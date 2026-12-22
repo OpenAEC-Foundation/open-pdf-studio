@@ -1144,3 +1144,8 @@ js/pdf/posten-rondgang.test.mjs
 js/posten/bedrag.test.mjs
 js/posten/bedragen-op-pagina.test.mjs
 js/posten/postenlijst-formaat.test.mjs
+js/text/rtl-tekst.test.mjs
+js/text/run-opmaak.test.mjs
+js/annotations/boog-grepen.test.mjs
+js/annotations/measure-scale-weergave.test.mjs
+js/tools/vierkant-slepen.test.mjs

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
-import { schrijfRadioWaarde } from './radio-fields.js';
+import { radioWeergaveData, schrijfRadioWaarde } from './radio-fields.js';
 
 async function fixture({ duplicate = false, noOpt = false } = {}) {
   const pdf = await PDFDocument.create();
@@ -114,4 +114,28 @@ test('onbekende en andere velden behouden de oorspronkelijke weergavegegevens', 
     assert.equal(radioWeergaveData(pdf, ann), ann);
     assert.equal(radioWeergaveData(null, ann), ann);
   }
+});
+
+// De widgets zoals pdf.js ze geeft, door de weergavehelper.
+const getoond = (pdf, group) => group.acroField.getWidgets().map((_, i) => radioWeergaveData(pdf, {
+  radioButton: true, fieldName: 'choice', id: `${group.acroField.Kids().get(i).objectNumber}R`,
+})).map(a => a.fieldValue === a.buttonValue);
+
+test('zonder /V bepaalt de weergavestand de keuze (#1584)', async () => {
+  const { pdf, group } = await fixture();
+  const widgets = group.acroField.getWidgets();
+  group.acroField.dict.delete(PDFName.of('V'));
+  assert.deepEqual(getoond(pdf, group), [true, false, false]);
+  assert.equal(group.acroField.dict.get(PDFName.of('V')), undefined, 'tonen wijzigt het bestand niet');
+  widgets[0].setAppearanceState(PDFName.of('Off'));
+  assert.deepEqual(getoond(pdf, group), [false, false, false], 'alles uit blijft uit');
+  widgets[0].setAppearanceState(widgets[0].getOnValue());
+  widgets[1].setAppearanceState(widgets[1].getOnValue());
+  assert.deepEqual(getoond(pdf, group), [false, false, false], 'twee verschillende aan-standen: niets gekozen');
+});
+
+test('een aanwezige /V blijft leidend boven de weergavestand (#1584)', async () => {
+  const { pdf, group } = await fixture();
+  group.acroField.dict.set(PDFName.of('V'), PDFName.of('Off'));
+  assert.deepEqual(getoond(pdf, group), [false, false, false]);
 });

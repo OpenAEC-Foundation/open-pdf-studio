@@ -472,6 +472,7 @@
     "scale": "Масштаб",
     "scaleAuto": "Масштаб документа",
     "scaleTooltip": "Переопределить масштаб для этой аннотации (единиц на пункт). Оставьте пустым, чтобы использовать масштаб документа/области.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Единица",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

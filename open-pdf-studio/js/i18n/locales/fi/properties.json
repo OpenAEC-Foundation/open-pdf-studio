@@ -472,6 +472,7 @@
     "scale": "Mittakaava",
     "scaleAuto": "Asiakirjan mittakaava",
     "scaleTooltip": "Ohita tämän merkinnän mittakaava (yksikköä pistettä kohden). Jätä tyhjäksi käyttääksesi asiakirjan/alueen mittakaavaa.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Yksikkö",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

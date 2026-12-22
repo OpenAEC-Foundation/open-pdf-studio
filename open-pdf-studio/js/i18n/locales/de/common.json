@@ -156,6 +156,9 @@
     "errorUnsupported": "Diese Website kann keine neuen Dateien speichern. Laden Sie die Datei stattdessen herunter.",
     "errorFailed": "Die Website hat die Datei nicht gespeichert: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Der Text wurde nicht geändert: Keine verfügbare Schriftart enthält diese Zeichen, daher können sie nicht gespeichert werden: {{chars}}",
   "textEditMissingGlyphsLater": "Keine verfügbare Schriftart enthält diese Zeichen, daher können sie nicht gespeichert werden: {{chars}}. Ändern Sie diesen Text; bis dahin kann die PDF nicht gespeichert werden.",
   "textEditMissingGlyphsSave": "Die PDF wurde nicht gespeichert: Bearbeiteter Text enthält Zeichen, die keine verfügbare Schriftart enthält: {{chars}}. Ändern Sie diesen Text und speichern Sie erneut.",
