@@ -1,4 +1,4 @@
-import { Show, For, onMount } from 'solid-js';
+import { Show, For, onMount, lazy } from 'solid-js';
 import { panelVisible, panelCollapsed, setPanelCollapsed, annotProps, sectionVis, updateAnnotProp, cycleSelectNext, nativePanelHidden, hydrateCollapsedSections, getCurrentAnnotation, SCHAALBALK_MIN_HOOGTE_PT } from '../../stores/propertiesStore.js';
 import { openDialog } from '../../stores/dialogStore.js';
 import { startScaleMeasureFlow } from '../../../tools/tools/scale-measure-tool.js';
@@ -15,7 +15,8 @@ import HatchPatternSection from './HatchPatternSection.jsx';
 import LineEndingsSection from './LineEndingsSection.jsx';
 import InkSection from './InkSection.jsx';
 import DimensionsSection from './DimensionsSection.jsx';
-import MeasurementSection from './MeasurementSection.jsx';
+// Meetinstellingen pas laden wanneer een meting of meetgereedschap ze toont.
+const MeasurementSection = lazy(() => import('./MeasurementSection.jsx'));
 import CountGroupSection from './CountGroupSection.jsx';
 import TextFormatSection from './TextFormatSection.jsx';
 import ParagraphSection from './ParagraphSection.jsx';
@@ -263,7 +264,7 @@ const SECTIES = [
   ['lineEndings', LineEndingsSection],
   ['ink', InkSection],
   ['dimensions', DimensionsSection],
-  ['measurement', MeasurementSection],
+  ['measurement', () => <Show when={sectionVis.measurement}><MeasurementSection /></Show>],
   ['countGroup', CountGroupSection],
   ['viewport', ViewportSection],
   ['scaleRegion', ScaleRegionSection],
