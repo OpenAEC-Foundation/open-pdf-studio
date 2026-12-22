@@ -168,6 +168,17 @@ export const splineTool = {
     return true;
   },
 
+  // Ctrl+Z / Ctrl+Y op de punten (#1599).
+  puntStand(ctx) {
+    return { points: ctx.state.splinePoints || [] };
+  },
+
+  zetPuntStand(ctx, stand) {
+    ctx.state.splinePoints = stand.points;
+    ctx.state.isDrawingSpline = stand.points.length > 0;
+    ctx.redraw();
+  },
+
   onDeactivate(ctx) {
     const { state } = ctx;
     if (state.isDrawingSpline) {

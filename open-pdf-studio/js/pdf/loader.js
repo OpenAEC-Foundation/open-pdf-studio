@@ -1,3 +1,5 @@
+import { DOCUMENT_EXTENSIES } from './document-extensies.js';
+import { openOmzetten } from './open-omzetten.js';
 import { sharpenPageRgba } from './render-sharpen-pref.js';
 import { state, getNextUntitledName, getActiveDocument } from '../core/state.js';
 import { showLoading, hideLoading } from '../ui/chrome/dialogs.js';
@@ -10,7 +12,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorkerUrl from 'virtual:opds-pdfjs-worker-url';
 import { isTauri, isMobile, heeftRustRenderer, readBinaryFile, openFileDialog, lockFile, unlockFile, leesHostPad, invoke } from '../core/platform.js';
 import { leesDocument, vergrendelDocument, OpenBestandFout } from './bestand-openen.js';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName } from 'pdf-lib';
 import { resetAnnotationStorage } from './form-layer.js';
 import { addRecentFile, getRecentFiles } from '../mobile/recent-files.js';
 import { resumeReaderTracking } from './reader-mode-view.js';
@@ -752,6 +754,13 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
       }).catch(() => { /* presets zijn optioneel — negeer leesfouten */ });
     }
 
+    // Item list (issues 1401/1589): its support loads only for a file that has one.
+    getSharedPdfLibDoc(doc).then(async (pdfLibDoc) => {
+      if (isClosed() || !pdfLibDoc?.catalog.has(PDFName.of('OPS_Items'))) return;
+      const app = await (await import('../posten/haken.js')).laadPostenApp();
+      if (!isClosed()) app.neemLijstUitBestand(doc, pdfLibDoc);
+    }).catch((e) => console.warn('[items] not read:', e?.message || e));
+
     // Goedkeuringsaanvragen (#651) uit de catalogus, op dezelfde manier.
     {
       getSharedPdfLibDoc(doc).then(async (pdfLibDoc) => {
@@ -941,7 +950,7 @@ export async function openPDFFile() {
     // CAD-tekeningen mogen ook: die gaan via het importvenster (#400).
     // DWF/DWFx-tekeningen worden bij het openen een PDF (#1367).
     // EPUB-boeken openen in de leesweergave (epub/).
-    const result = await openFileDialog(['pdf', 'epub', 'dwg', 'dxf', 'dwfx', 'dwf'], { defaultPath, multiple: true });
+    const result = await openFileDialog([...DOCUMENT_EXTENSIES], { defaultPath, multiple: true });
     if (result) {
       // Tauri returns an array with { multiple: true }; the invoke-fallback
       // still returns a single string — normalize to an array of paths.
@@ -950,15 +959,8 @@ export async function openPDFFile() {
       // The last selected file ends up as the active tab — same behaviour as
       // opening files one after another by hand.
       for (const path of paths) {
-        // Een DWF/DWFx wordt een nieuw PDF-document (#1367).
-        const dwf = await import('./dwfx/dwf-openen.js');
-        if (dwf.isDwfBestand(path)) {
-          await dwf.openDwfBestand(path);
-          continue;
-        }
-        // Een CAD-tekening is geen PDF: die gaat via het importvenster (#400).
-        const { openAlsCadTekening } = await import('./cad-import.js');
-        if (await openAlsCadTekening(path)) continue;
+        // DWF/DWFx en DWG/DXF zijn geen PDF: die worden eerst omgezet.
+        if (await openOmzetten(path)) continue;
         // Create a new tab for the file (will switch to existing tab if already open)
         const { index } = createTab(path);
         await loadPDFIfNeeded(path, index);

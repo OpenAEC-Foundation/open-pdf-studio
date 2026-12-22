@@ -57,6 +57,14 @@ export function schrijfAlgemeneSleutels(dict, ann, gebruikteNm) {
     const onderwerp = plek === 'subj' ? ann.subject : plek === 'contents' ? ann.pdfSubject : '';
     if (onderwerp || (plek === 'contents' && onderwerp === '')) dict.set(N('Subj'), pdfTextString(String(onderwerp)));
   }
+  // The item of the item list this markup belongs to, and what deviates from
+  // it (issues 1401/1589). Private keys: other programs ignore them.
+  if (typeof ann.itemId === 'string' && ann.itemId) {
+    dict.set(N('OPS_Item'), pdfTextString(ann.itemId.slice(0, 80)));
+    if (ann.itemOverrides && typeof ann.itemOverrides === 'object' && Object.keys(ann.itemOverrides).length) {
+      dict.set(N('OPS_ItemOverrides'), pdfTextString(JSON.stringify(ann.itemOverrides)));
+    }
+  }
   if (typeof ann.groupId === 'string' && ann.groupId) dict.set(N('OPS_Collection'), pdfTextString(ann.groupId.slice(0, 256)));
   const zone = zoneDefinition(ann.spatialZone);
   if (zone) dict.set(N('OPS_SpatialZone'), pdfTextString(JSON.stringify(zone)));

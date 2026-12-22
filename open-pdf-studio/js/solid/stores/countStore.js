@@ -8,6 +8,7 @@ import {
 } from '../../annotations/telling.js';
 import { deleteAnnotationsWithUndo } from '../../annotations/mutations.js';
 import i18next from '../../i18n/config.js';
+import { haken } from '../../posten/haken.js';
 import { language } from '../../i18n/useTranslation.js';
 import { updateStatusMessage } from '../../ui/chrome/status-bar.js';
 
@@ -150,6 +151,8 @@ export function assignCountGroup(markeringen, groupId) {
   const groepen = new Set(doel.map(telGroepSleutel));
   groepen.add(groep ? groep.id : '');
   const velden = telGroepVelden(groep);
+  // The item of a group goes with its markers (issues 1401/1589).
+  if (haken.groepItem) velden.itemId = (groep && haken.groepItem(groep.id)) || undefined;
   const nu = new Date().toISOString();
   for (const a of doel) {
     voor.set(a, cloneAnnotation(a));
