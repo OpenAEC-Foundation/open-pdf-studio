@@ -632,7 +632,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +838,8 @@
       "rebarLength": "ລວງຍາວເຫຼັກ",
       "rebarTotalLength": "ລວງຍາວລວມ",
       "rebarMassPerM": "ນ້ຳໜັກຕໍ່ແມັດ",
-      "rebarMass": "ນ້ຳໜັກ"
+      "rebarMass": "ນ້ຳໜັກ",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "ເສັ້ນຊື່",

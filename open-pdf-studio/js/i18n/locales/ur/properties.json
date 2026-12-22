@@ -632,7 +632,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +838,8 @@
       "rebarLength": "سریے کی لمبائی",
       "rebarTotalLength": "کل لمبائی",
       "rebarMassPerM": "فی میٹر وزن",
-      "rebarMass": "وزن"
+      "rebarMass": "وزن",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "لکیر",

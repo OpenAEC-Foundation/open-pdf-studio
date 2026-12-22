@@ -210,10 +210,10 @@
     "searchType": "Search…",
     "editTypes": "Edit types",
     "noTypesFound": "No types found",
-    "depth": "Depth",
-    "depthUnit": "Depth ({{unit}})",
+    "depth": "Height / depth",
+    "depthUnit": "Height / depth ({{unit}})",
     "depthNone": "None",
-    "depthTooltip": "Wall height, floor thickness, etc., in the unit of the measurement. Length × depth gives a surface, area × depth a volume.",
+    "depthTooltip": "Wall height, floor thickness, etc., in the unit of the measurement. Length × height gives a surface, area × depth a volume.",
     "surface": "Surface",
     "volume": "Volume",
     "noScaleHint": "This document has no scale yet: the value is not the real size.",
@@ -648,7 +648,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -851,7 +855,8 @@
       "rebarLength": "Bar length",
       "rebarTotalLength": "Total length",
       "rebarMassPerM": "Mass per metre",
-      "rebarMass": "Mass"
+      "rebarMass": "Mass",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Line",

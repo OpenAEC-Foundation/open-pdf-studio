@@ -79,3 +79,16 @@ export function resolveWallType(ann, preferences = {}) {
   if (!WALL_TYPE_IDS.includes(id)) return { id, kind: 'hatch', pattern: id };
   return wallTypeSettings(id, preferences);
 }
+
+/**
+ * Hatch colours of one wall: its own override (#1608), else those of its wall
+ * type. null without a material. `typeBg`/`typeFg` are what "reset" returns to.
+ */
+export function wandKleuren(ann, preferences = {}) {
+  const mat = resolveWallType(ann, preferences);
+  if (!mat || mat.kind === 'none') return null;
+  const soort = mat.kind === 'iso' ? mat.iso : mat;
+  const typeBg = soort.bg || null;
+  const typeFg = soort.fg || null;
+  return { bg: ann.hatchBg || typeBg, fg: ann.hatchColor || typeFg, typeBg, typeFg };
+}

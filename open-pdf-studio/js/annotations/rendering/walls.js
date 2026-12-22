@@ -95,13 +95,13 @@ function _drawIsolatieFill(ctx, ann, shape, mat) {
   ctx.clip();
 
   // Background colour
-  ctx.fillStyle = iso.bg || mat.bg || '#eeeeee';
+  ctx.fillStyle = ann.hatchBg || iso.bg || mat.bg || '#eeeeee';
   ctx.fill();
 
   // Zigzag in a darker tone of the material colour. Overshoot half a step
   // on both ends so mitred corners stay covered; apexes inset ~8% so the
   // triangle tips don't get clipped flat by the outline.
-  ctx.strokeStyle = iso.fg || '#7a7a7a';
+  ctx.strokeStyle = ann.hatchColor || iso.fg || '#7a7a7a';
   ctx.lineWidth = Math.max(0.35, Math.min(0.7, halfW * 0.07));
   const amp = halfW * 0.92;
   ctx.beginPath();
@@ -135,11 +135,12 @@ export function drawWall(ctx, ann, annotations) {
     _drawIsolatieFill(ctx, ann, shape, mat);
   } else if (mat) {
     // Two-layer material fill: solid background colour first…
-    if (mat?.bg) {
+    const achtergrond = ann.hatchBg || mat.bg;
+    if (achtergrond) {
       ctx.save();
       ctx.beginPath();
       _tracePieces(ctx, shape);
-      ctx.fillStyle = mat.bg;
+      ctx.fillStyle = achtergrond;
       ctx.fill();
       ctx.restore();
     }

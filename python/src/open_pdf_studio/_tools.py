@@ -2268,22 +2268,23 @@ class ToolMethods:
                 other. fields: the column keys, in order. Every category has
                 category, type, page, label, location, locationSource, layer, color,
                 ifcCategory, count; area adds area, length (the perimeter), dakhoek,
-                realArea; line-based adds length, barCount, barDiameter, barLength,
-                totalBarLength; count adds countCat; text-annotation adds text,
-                fontSize, fontFamily; text-built-in adds text, fontSize; symbol adds
-                thumbnail, symbolId; image adds thumbnail, imageName, width, height;
-                reinforcement adds rebarMark, rebarDiameter, rebarShape, rebarGrade,
-                rebarCount, rebarLength, rebarTotalLength, rebarMassPerM, rebarMass.
-                filters: [{ field, op, value }] with op one of =, !=, >, >=, <, <=,
-                has, none (has/none take no value); all filters must hold; = and !=
-                compare the text exactly (case-sensitive). sort: [{ field, dir:
-                asc|desc, group, header, footer }]; the first level with group:true
-                groups the rows and gives each group a subtotal. itemize: false
-                leaves out the row per element and keeps the subtotals. format: {
-                <field>: { heading, decimals, align: left|right, total, unit } }.
-                The `layer` field holds the name of the markup layer as
-                app_list_layers reports it. Example - lengths of everything on the
-                layer 'Walls', grouped by type:
+                realArea; line-based adds length, surface (length x height),
+                barCount, barDiameter, barLength, totalBarLength; count adds
+                countCat; text-annotation adds text, fontSize, fontFamily;
+                text-built-in adds text, fontSize; symbol adds thumbnail, symbolId;
+                image adds thumbnail, imageName, width, height; reinforcement adds
+                rebarMark, rebarDiameter, rebarShape, rebarGrade, rebarCount,
+                rebarLength, rebarTotalLength, rebarMassPerM, rebarMass. filters: [{
+                field, op, value }] with op one of =, !=, >, >=, <, <=, has, none
+                (has/none take no value); all filters must hold; = and != compare
+                the text exactly (case-sensitive). sort: [{ field, dir: asc|desc,
+                group, header, footer }]; the first level with group:true groups the
+                rows and gives each group a subtotal. itemize: false leaves out the
+                row per element and keeps the subtotals. format: { <field>: {
+                heading, decimals, align: left|right, total, unit } }. The `layer`
+                field holds the name of the markup layer as app_list_layers reports
+                it. Example - lengths of everything on the layer 'Walls', grouped by
+                type:
                 {"categories":["line-based"],"fields":["type","label","layer","length"],"filters":[{"field":"layer","op":"=","value":"Walls"}],"sort":[{"field":"type","dir":"asc","group":true}]}.
             name (string): Display name for the schedule.
             page (number): Page to place the table on (default: current page).
