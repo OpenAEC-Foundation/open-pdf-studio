@@ -16,7 +16,8 @@ import HatchPatternSection from './HatchPatternSection.jsx';
 import LineEndingsSection from './LineEndingsSection.jsx';
 import InkSection from './InkSection.jsx';
 import DimensionsSection from './DimensionsSection.jsx';
-import MeasurementSection from './MeasurementSection.jsx';
+// Meetinstellingen pas laden wanneer een meting of meetgereedschap ze toont.
+const MeasurementSection = lazy(() => import('./MeasurementSection.jsx'));
 import CountGroupSection from './CountGroupSection.jsx';
 import TextFormatSection from './TextFormatSection.jsx';
 import ParagraphSection from './ParagraphSection.jsx';
@@ -266,7 +267,7 @@ const SECTIES = [
   ['lineEndings', LineEndingsSection],
   ['ink', InkSection],
   ['dimensions', DimensionsSection],
-  ['measurement', MeasurementSection],
+  ['measurement', () => <Show when={sectionVis.measurement}><MeasurementSection /></Show>],
   ['countGroup', CountGroupSection],
   ['viewport', ViewportSection],
   ['scaleRegion', ScaleRegionSection],

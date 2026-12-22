@@ -433,6 +433,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round46-controls-browser.mjs
 
+      - name: Test in the browser - shared area measurement settings (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-measurement-multiselect-browser.mjs
+
       - name: Test in the browser - measurement scale ratios (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-measure-scale-ratio-browser.mjs
