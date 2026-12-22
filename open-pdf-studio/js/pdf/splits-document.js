@@ -105,6 +105,12 @@ async function kopieerPaginas(bron, indexen, extraDraai) {
   const uit = await PDFDocument.create();
   const gekopieerd = await uit.copyPages(bron, indexen);
   for (const p of gekopieerd) uit.addPage(p);
+  // The items the markups on these pages use (issues 1401/1589).
+  if (bron.catalog.has(PDFName.of('OPS_Items'))) {
+    const { writeItemsForPages } = await import('../posten/paginas.js');
+    const { readItemList } = await import('./saver/posten-catalog.js');
+    writeItemsForPages(uit, [{ list: readItemList(bron), pages: gekopieerd }]);
+  }
   const paginas = uit.getPages();
   const context = uit.context;
   // Bronindex -> plek in het nieuwe document (de eerste, als een pagina vaker komt).

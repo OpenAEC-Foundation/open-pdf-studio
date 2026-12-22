@@ -51,7 +51,7 @@ export function scheduleResultToCsv(r, { ids = false } = {}) {
         lines.push(cellen.join(','));
       }
     }
-    lines.push(cols.map((c, i) => i === 0 ? csvCell(qLabel('quantities.subtotal', 'Subtotal')) : csvCell(fmtTotal(g.subtotals[c.key], c))).join(','));
+    if (!r.noSubtotal) lines.push(cols.map((c, i) => i === 0 ? csvCell(qLabel('quantities.subtotal', 'Subtotal')) : csvCell(fmtTotal(g.subtotals[c.key], c))).join(','));
   }
   lines.push(cols.map((c, i) => i === 0 ? csvCell(qLabel('quantities.grandTotal', 'Grand total')) : csvCell(fmtTotal(r.grandTotals[c.key], c))).join(','));
   return lines.join('\n');

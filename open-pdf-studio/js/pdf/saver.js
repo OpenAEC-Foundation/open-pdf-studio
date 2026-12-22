@@ -42,6 +42,7 @@ import { schrijfHatchMeta } from './saver/hatch-meta.js';
 import { randBinnenRect, rectRondHartlijn, isGedraaideVorm, gedraaideVormRect } from './vorm-rand-inzet.js';
 import { schrijfWandJoinMeta } from './saver/wand-join-meta.js';
 import { schrijfPlattegrondMeta } from './saver/plattegrond-meta.js';
+import { schrijfLabelPlaats } from './saver/meet-label.js';
 import { schrijfSchalenInPdf } from './schaal-in-pdf.js';
 import { maatlijnAnnotatie, kopVullingSleutels } from './saver/maatlijn-opslaan.js';
 import { meetvlakRect } from './saver/meetvlak-opslaan.js';
@@ -449,13 +450,15 @@ export async function bouwAnnotatieDocument(activeDoc = getActiveDocument(), { a
  * en elke pagina krijgt een pauze, zodat de bediening blijft reageren.
  * @returns {Promise<Uint8Array>}
  */
-export async function bouwMomentopname(doc) {
+export async function bouwMomentopname(doc, { deelKopie = false } = {}) {
   if (!doc?.pdfDoc) throw new Error('no document');
   // Ontsleutelde inhoud van een beveiligd bestand komt niet in het herstel.
   if (heeftBeveiligdeInhoud(doc)) throw new Error('password-protected documents are not snapshotted');
   if (_saveBezig) await _saveBezig.catch(() => {});
   if (_momentopnameBezig) await _momentopnameBezig.catch(() => {});
-  const taak = metOpslagSlot(() => _savePDFNu(null, doc, { momentopname: true }));
+  // `deelKopie`: the bytes leave the app (copy without prices), so the
+  // recovery-only record of redacted areas does not travel with them.
+  const taak = metOpslagSlot(() => _savePDFNu(null, doc, { momentopname: true, deelKopie }));
   const klaar = taak.then(() => {}, () => {});
   _momentopnameBezig = klaar;
   klaar.then(() => { if (_momentopnameBezig === klaar) _momentopnameBezig = null; });
@@ -465,7 +468,7 @@ export async function bouwMomentopname(doc) {
 /** Objecten per pauze bij een momentopname (gewoon opslaan: 5000, pdf-lib-snelheid.js). */
 const MOMENTOPNAME_OBJECTEN_PER_TIK = 500;
 
-async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, momentopname = false, annulering: eigenAnnulering = null } = {}) {
+async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, momentopname = false, deelKopie = false, annulering: eigenAnnulering = null } = {}) {
   const currentPath = activeDoc?.filePath;
   const sourcePdf = activeDoc?.pdfDoc;
   const appliedRotations = {};
@@ -2638,10 +2641,14 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const sty1 = convertY(ann.y + ann.height);
             const stx2 = convertX(ann.x + ann.width);
             const sty2 = convertY(ann.y);
+            // The appearance draws the table for other programs, printing and
+            // flattening; its size follows the rows, as on screen.
+            const { tableRect, setTableAppearance } = await import('./saver/staat-tabel-ap.js');
+            const stRect = tableRect(annRaw, puntNaarPdf) || [stx1, sty1, stx2, sty2];
             const stDict = {
               Type: 'Annot',
               Subtype: 'Square',
-              Rect: [stx1, sty1, stx2, sty2],
+              Rect: stRect,
               C: [0, 0, 0],
               CA: opacity,
               T: pdfTextString(ann.author || 'User'),
@@ -2656,7 +2663,18 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             if (ann.groupByMode) {
               stDict.OPS_GroupBy = pdfTextString(ann.groupByMode);
             }
+            // The rows travel in the file, so the table comes back on reopen;
+            // the column keys let "copy without prices" leave amounts out.
+            if (Array.isArray(ann.columns) && Array.isArray(ann.rows)) {
+              const { scheduleId, title, columns, columnKeys, groupField, rows } = ann;
+              stDict.OPS_ScheduleTable = pdfTextString(JSON.stringify(
+                { scheduleId, title, columns, columnKeys, groupField, rows }));
+            }
             annotDict = context.obj(stDict);
+            await setTableAppearance(pdfDocLib, annotDict, annRaw, {
+              rect: stRect, rotate: pageRot, opacity, cjk: cjkKeten,
+              embedPng: (bytes) => embedPngSnel(pdfDocLib, bytes),
+            });
             break;
           }
 
@@ -3040,7 +3058,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // Over alle ringen, dus ook over een tweede deel naast de
               // buitenring: buiten de /Rect knipt een andere lezer het weg (#457).
               // Met zijdematen ook over hun tekst.
-              Rect: meetvlakRect(ann, convertX, convertY, maZijden, maDraaiing, maOmtrek ? maLabel : undefined),
+              // Een verschoven label hoort ook binnen de /Rect (#1600).
+              Rect: meetvlakRect(ann, convertX, convertY, maZijden, maDraaiing,
+                maOmtrek || (ann.labelX != null && ann.measureShowLabel !== false) ? maLabel : undefined),
               Vertices: maVertices,
               C: hexToColorArray(ann.strokeColor || '#ff0000'),
               CA: opacity,
@@ -3083,6 +3103,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const maZonderRand = !!randSleutelZonderRand(ann);
             // Verborgen label, zaadpunt en naam van een ruimte (plattegrond).
             schrijfPlattegrondMeta(annotDict, ann, context, convertX, convertY);
+            schrijfLabelPlaats(context, annotDict, ann, convertX, convertY);
             attachVectorAP(context, annotDict, buildMeasureAreaAP({
               points: ann.points, holes: ann.holes, X: convertX, Y: convertY,
               fillColorHex: ann.fillColor,
@@ -3252,6 +3273,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             // Diepte van de omtrekmaat (#311).
             schrijfPlattegrondMeta(annotDict, ann, context, convertX, convertY);
             annotDict.set(PDFName.of('BS'), buildBorderStyle(context, borderWidth, ann.borderStyle));
+            schrijfLabelPlaats(context, annotDict, ann, convertX, convertY);
             // Vector /AP so the polyline AND the perimeter value label render in
             // other viewers (label was Contents-only) — issue #256.
             attachVectorAP(context, annotDict, buildPolylineMeasureAP({
@@ -3767,6 +3789,12 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
 
       // Save named line-style presets into the catalog (travel with the PDF)
       saveStylePresetsToCatalog(pdfDocLib, activeDoc.stylePresets || null);
+      // The item list (issues 1401/1589): only when the model holds one, so a
+      // document without items saves as before.
+      if (activeDoc.postenlijst) {
+        const { writeItemList } = await import('./saver/posten-catalog.js');
+        writeItemList(pdfDocLib, activeDoc.postenlijst);
+      }
       if (activeDoc.pdfContentView !== undefined) {
         const { writeContentView } = await import('./saver/content-view.js');
         writeContentView(pdfDocLib, activeDoc.pdfContentView);
@@ -3804,7 +3832,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
       // it, so a recovered document still re-applies the areas.
       {
         const { applyPendingRedactions } = await import('./redaction/apply.js');
-        await applyPendingRedactions(pdfDocLib, { keepRecord: momentopname });
+        await applyPendingRedactions(pdfDocLib, { keepRecord: momentopname && !deelKopie });
       }
       // Schalen van de app als /VP + /Measure, en de schaalcontroles per
       // blad (#629). Van een pagina waarvan de annotaties nog niet geladen

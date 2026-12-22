@@ -13,12 +13,13 @@
 // Deze module bevat de beslissing en de volgorde; wát er opengaat komt via
 // `haken` binnen, zodat het geheel zonder DOM te testen is.
 
+import { documentSoort } from '../../pdf/document-extensies.js';
+
 const AFBEELDINGEN = ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.svg'];
-const TEKENINGEN = ['.dwg', '.dxf'];
-// DWF/DWFx worden in JavaScript omgezet en werken dus ook hier (#1367).
-const DWF = ['.dwf', '.dwfx'];
-// EPUB-boeken openen in de leesweergave (epub/); ook in de webversie.
-const EPUB = ['.epub'];
+// De documenttypen staan in de gedeelde lijst (document-extensies.js, #1602).
+// DWF/DWFx worden in JavaScript omgezet en werken dus ook hier (#1367); EPUB
+// opent in de leesweergave (epub/), ook in de webversie.
+const SOORT = { pdf: 'pdf', epub: 'epub', cad: 'tekening', dwf: 'dwf' };
 
 /** '.pdf' uit 'map/Bestand.PDF'; lege string zonder punt. */
 export function bestandsExtensie(naam) {
@@ -31,13 +32,8 @@ export function bestandsExtensie(naam) {
  * @returns {'pdf'|'afbeelding'|'tekening'|'dwf'|'epub'|'onbekend'}
  */
 export function soortVanBestand(naam) {
-  const ext = bestandsExtensie(naam);
-  if (ext === '.pdf') return 'pdf';
-  if (AFBEELDINGEN.includes(ext)) return 'afbeelding';
-  if (TEKENINGEN.includes(ext)) return 'tekening';
-  if (DWF.includes(ext)) return 'dwf';
-  if (EPUB.includes(ext)) return 'epub';
-  return 'onbekend';
+  if (AFBEELDINGEN.includes(bestandsExtensie(naam))) return 'afbeelding';
+  return SOORT[documentSoort(naam)] ?? 'onbekend';
 }
 
 /**

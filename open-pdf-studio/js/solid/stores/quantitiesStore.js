@@ -11,6 +11,7 @@ import { standaardLaagNaam } from '../../quantities/label-i18n.js';
 import { verrijkVoorStaat, documentEenheid, metLaagNamen } from './staatElementen.js';
 import { metSchaalBronnen } from '../../annotations/schaal-bronnen.js';
 import { countTallies } from './countStore.js';
+import { haken, staatVersie } from '../../posten/haken.js';
 import { wapeningsElementen } from '../../quantities/wapening.js';
 import { getTemplate } from '../../symbols/registry.js';
 import { scheduleVisible, setScheduleVisible, toggleSchedule } from './scheduleStore.js';
@@ -57,9 +58,12 @@ function collectElements() {
     : [...anns, ...bi, ...rebar];
   // De Locatie-kolommen kosten per element een zone-opzoeking: alleen als de
   // staat ze toont, erop filtert of erop sorteert.
-  if (!scheduleUsesLocation(cfg)) return elements;
+  const withItems = (list) => (haken.staatElementen
+    ? haken.staatElementen(doc, list, { categories: selectedCategories(), ...cfg }) : list);
+  staatVersie();
+  if (!scheduleUsesLocation(cfg)) return withItems(elements);
   const zones = collectZones(doc?.annotations);
-  return elements.map(a => ({ ...a, __location: locationFor(a, zones, getAnnotationBounds(a)) }));
+  return withItems(elements.map(a => ({ ...a, __location: locationFor(a, zones, getAnnotationBounds(a)) })));
 }
 
 function computeSchedule() {

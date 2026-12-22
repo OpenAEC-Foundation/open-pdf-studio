@@ -17,6 +17,11 @@ export const EDITABLE_TAG_FIELDS = Object.freeze(['label', 'ifcCategory', 'locat
 
 const MAX_CELL = 1000;
 
+// The item of a markup and what deviates from it (issues 1401/1589); own
+// columns of the item list are `col_<key>`.
+const ITEM_FIELDS = ['itemCode', 'itemDescription', 'itemPrice'];
+const isEditableField = (v) => EDITABLE_TAG_FIELDS.includes(v) || ITEM_FIELDS.includes(v) || /^col_/.test(v || '');
+
 /** Id van een echte annotatie achter een regel, of '' bij een pseudo-element. */
 export function rowAnnotationId(row) {
   const el = row?.el;
@@ -96,14 +101,14 @@ export function mapHeaders(koppen, kolommen = []) {
       if (k && !opKop.has(sleutel(k))) opKop.set(sleutel(k), c.key);
     }
   }
-  for (const k of EDITABLE_TAG_FIELDS) if (!opKop.has(sleutel(k))) opKop.set(sleutel(k), k);
+  for (const k of [...EDITABLE_TAG_FIELDS, ...ITEM_FIELDS]) if (!opKop.has(sleutel(k))) opKop.set(sleutel(k), k);
   let id = -1;
   const velden = new Map();
   koppen.forEach((kop, i) => {
     const k = sleutel(kop);
     if (k === sleutel(TAG_ID_HEADER)) { if (id < 0) id = i; return; }
     const veld = opKop.get(k);
-    if (veld && EDITABLE_TAG_FIELDS.includes(veld) && !velden.has(veld)) velden.set(veld, i);
+    if (veld && isEditableField(veld) && !velden.has(veld)) velden.set(veld, i);
   });
   return { id, velden };
 }
@@ -170,6 +175,7 @@ export function planTagChanges(annotaties, updates, hulp = {}) {
   const notFound = [];
   const locked = [];
   const onbekend = new Set();
+  const onbekendePosten = new Set();
   const bewerkbaar = hulp.isEditable || ((a) => !a.locked && !a.readOnly);
   for (const { id, fields } of updates || []) {
     const ann = opId.get(String(id));
@@ -193,11 +199,19 @@ export function planTagChanges(annotaties, updates, hulp = {}) {
         else onbekend.add(fields.countCat);
       }
     }
+    const post = hulp.item?.(ann, fields);
+    if (post) {
+      Object.assign(set, post.set);
+      if (post.unknown) onbekendePosten.add(post.unknown);
+    }
     if (Object.keys(set).length === 0) continue;
     if (!bewerkbaar(ann)) { locked.push(String(id)); continue; }
     changes.push({ ann, set });
   }
-  return { changes, notFound, locked, unknownCountCategories: [...onbekend] };
+  return {
+    changes, notFound, locked, unknownCountCategories: [...onbekend],
+    ...(onbekendePosten.size ? { unknownItemCodes: [...onbekendePosten] } : {}),
+  };
 }
 
 /**
@@ -205,6 +219,9 @@ export function planTagChanges(annotaties, updates, hulp = {}) {
  * lege tekst: de saver schrijft een leeg kenmerk niet weg.
  */
 export function applyTagChange(ann, set) {
-  for (const [k, v] of Object.entries(set)) ann[k] = v;
+  for (const [k, v] of Object.entries(set)) {
+    if (v === undefined) delete ann[k];
+    else ann[k] = v;
+  }
   return ann;
 }

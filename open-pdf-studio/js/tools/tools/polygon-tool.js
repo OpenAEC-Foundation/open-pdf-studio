@@ -35,6 +35,7 @@ import {
   applyToEndpoint,
   typeLengthHasBuffer,
 } from '../type-length-input.js';
+import { herarmeerLengteInvoer } from '../punt-invoer.js';
 
 // Schermafstand (px) waarbinnen een klik het eerste hoekpunt raakt en dus
 // sluit, zoals bij het meetvlak en de vrije wolk.
@@ -382,6 +383,25 @@ export const polygonTool = {
       e.preventDefault();
       _laatsteWeg(ctx);
     }
+  },
+
+  // Ctrl+Z / Ctrl+Y op de hoekpunten (#1599).
+  puntStand() {
+    return { points: _v.punten };
+  },
+
+  zetPuntStand(ctx, stand) {
+    if (stand.points.length === 0) { _afbreken(ctx); return; }
+    if (_v.pagina == null) _v.pagina = getActiveDocument()?.currentPage || ctx.pageNum || 1;
+    _v.punten = stand.points;
+    _v.richting.x = null;
+    _v.richting.y = null;
+    const laatste = stand.points[stand.points.length - 1];
+    _v.vorig = { x: laatste.x, y: laatste.y };
+    _zetPoolAnker(ctx);
+    herarmeerLengteInvoer(stand.points, () => _commitLengte(ctx));
+    ctx.redraw();
+    _tekenVoorbeeld(ctx, null, false);
   },
 
   // Esc breekt af: geen halve veelhoek achterlaten. De toetsenbord-handler

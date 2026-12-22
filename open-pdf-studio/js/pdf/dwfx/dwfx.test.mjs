@@ -428,15 +428,18 @@ test('elke taal heeft de meldingen, met de plaatshouders van het Engels', () => 
 test('Openen, slepen en de automatiseringskoppeling sturen DWF/DWFx naar de omzetting', () => {
   const loader = bron('../loader.js');
   const open = loader.slice(loader.indexOf('export async function openPDFFile('));
-  assert.match(open, /openFileDialog\(\['pdf', 'epub', 'dwg', 'dxf', 'dwfx', 'dwf'\]/);
-  assert.ok(open.indexOf('dwf.isDwfBestand(path)') < open.indexOf('openAlsCadTekening(path)'));
+  // De lijst en de verdeling staan op één plek (#1602): document-extensies.js
+  // en open-omzetten.js.
+  assert.match(open, /openFileDialog\(\[\.\.\.DOCUMENT_EXTENSIES\]/);
+  assert.match(open, /await openOmzetten\(path\)/);
+  assert.match(bron('../open-omzetten.js'), /soort === 'dwf'[\s\S]{0,150}openDwfBestand\(pad\)/);
   const setup = bron('../../ui/setup.js');
-  assert.match(setup, /ext === '\.dwf' \|\| ext === '\.dwfx'[\s\S]{0,200}openDwfBestand\(filePath\)/);
+  assert.match(setup, /await openOmzetten\(filePath\)/);
   assert.match(setup, /openDwf: async \(naam, bytes\) => \{[\s\S]{0,150}openDwfBestand\(naam, \{ bytes \}\)/);
   const mcp = bron('../../mcp-bridge.js');
   assert.match(mcp, /dwfMod\.isDwfBestand\(path\)[\s\S]{0,120}openDwfBestand\(path, \{ melden: false \}\)/);
   // De omzetter staat niet in de startbundel: alleen dynamisch geladen.
-  for (const [naam, tekst] of [['loader', loader], ['setup', setup], ['mcp', mcp]]) {
+  for (const [naam, tekst] of [['loader', loader], ['setup', setup], ['mcp', mcp], ['omzetten', bron('../open-omzetten.js')]]) {
     assert.doesNotMatch(tekst, /^import .*dwfx\//m, naam);
   }
   assert.doesNotMatch(bron('./dwf-openen.js'), /^import .*naar-pdf/m);

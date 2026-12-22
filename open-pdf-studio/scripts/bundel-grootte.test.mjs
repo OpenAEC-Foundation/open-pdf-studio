@@ -60,8 +60,11 @@ const DIST = path.join(app, 'dist');
 // geïmporteerde lijnen, de stapgrootte van getalvelden en het doorsturen van
 // een EPUB naar zijn eigen lezer bij openen, opslaan en sluiten. De lezer zelf,
 // de omzetting en de vensters laden apart.
+// 22-12-2026, ronde 46: gzip 1395,8 KiB; main stond al op ongeveer 1392,9.
+// Erbij: punten ongedaan maken tijdens het tekenen, de gedeelde lijst van
+// documenttypen en het herstel van meetteksten, labels en wolken bij het laden.
 export const BUDGET_KB = 4285;
-export const BUDGET_GZIP_KB = 1393;
+export const BUDGET_GZIP_KB = 1400;
 
 /** Het pad (relatief aan dist/) van het module-script in index.html. */
 export function entryUitIndex(html) {
