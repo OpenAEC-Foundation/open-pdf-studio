@@ -1,4 +1,5 @@
 import { areaVertexHit, AREA_VERTEX_HIT_PX } from '../annotations/area-vertices.js';
+import { puntHerstel } from './punt-stappen.js';
 import { applyAreaVertexEdit } from './area-vertex-editing.js';
 import { batch } from 'solid-js';
 import { state, getActiveDocument } from '../core/state.js';
@@ -220,6 +221,9 @@ export function handlePointerDown(e) {
   // Middelknop: de pan loopt via de centrale middelmuis-pan
   // (middelmuis-pan.js, capture op window) — nooit als gereedschapsklik.
   if (e.button === 1) return;
+
+  // Na een klik zet Ctrl+Y geen weggehaald punt meer terug (#1599).
+  puntHerstel.wis();
 
   // Palmafwijzing (#385): een gereedschap kan een aanwijzer weigeren (de hand
   // op het scherm terwijl de pen schrijft) — dan gebeurt er helemaal niets.

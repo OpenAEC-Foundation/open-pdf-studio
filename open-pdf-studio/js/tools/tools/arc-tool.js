@@ -142,6 +142,17 @@ export const arcTool = {
     }
   },
 
+  // Ctrl+Z / Ctrl+Y op de geklikte boogpunten (#1599).
+  puntStand() {
+    return { points: _arcState.clicks };
+  },
+
+  zetPuntStand(ctx, stand) {
+    _arcState.clicks = stand.points;
+    state.isDrawing = stand.points.length > 0;
+    ctx.redraw();
+  },
+
   onPointerUp(ctx, e) {
     if (_arcState.clicks.length > 0) return true;
     return false;

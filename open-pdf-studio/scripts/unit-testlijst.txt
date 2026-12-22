@@ -1125,3 +1125,5 @@ js/epub/epub-pdf-pagina.test.mjs
 js/epub/pdf-annot-naar-boek.test.mjs
 js/epub/pdf-hoofdstukken.test.mjs
 js/epub/pdf-tekst.test.mjs
+js/tools/punt-stappen.test.mjs
+js/pdf/document-extensies.test.mjs

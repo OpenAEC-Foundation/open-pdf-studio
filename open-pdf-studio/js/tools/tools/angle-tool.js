@@ -175,6 +175,17 @@ export const measureAngleTool = {
     }
   },
 
+  // Ctrl+Z / Ctrl+Y op de geklikte punten (#1599).
+  puntStand(ctx) {
+    return { points: ctx.state.dimPoints || [] };
+  },
+
+  zetPuntStand(ctx, stand) {
+    ctx.state.dimPoints = stand.points;
+    ctx.state.isDrawingDimension = stand.points.length > 0;
+    ctx.redraw();
+  },
+
   // Escape (GitHub #273): zelfde annulering als rechtermuisklik. De
   // keyboard-handler schakelt daarna naar de selectietool.
   onEscape(ctx) {

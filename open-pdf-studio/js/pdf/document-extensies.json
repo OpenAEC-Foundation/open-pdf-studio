@@ -1,0 +1,6 @@
+{
+  "pdf": ["pdf"],
+  "epub": ["epub"],
+  "cad": ["dwg", "dxf"],
+  "dwf": ["dwf", "dwfx"]
+}

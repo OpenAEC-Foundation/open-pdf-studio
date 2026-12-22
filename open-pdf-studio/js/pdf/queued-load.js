@@ -25,6 +25,8 @@
 // (state.documents[index]), not the raw object createDocument() returned:
 // indexOf() on the store compares proxies.
 
+import { documentSoort } from './document-extensies.js';
+
 /**
  * True when a tab still has to be filled with its file: nothing loaded yet and
  * no load running. A failed earlier load leaves both unset, so it is retried.
@@ -67,7 +69,8 @@ export function queuedLoadTarget(documents, doc) {
 }
 
 /**
- * May openFiles() open this path? A PDF path, or on Android a content:// URI:
+ * May openFiles() open this path? A path of any document type the app opens
+ * (document-extensies.js), or on Android a content:// URI:
  * "Open with" from another app hands over a URI without a file name, often
  * without ".pdf" at the end (.../document/msf%3A1234). The intent filter only
  * lets application/pdf through, so the URI itself is the PDF (#593).
@@ -77,8 +80,7 @@ export function queuedLoadTarget(documents, doc) {
 export function isOpenableDocumentPath(filePath) {
   if (typeof filePath !== 'string' || !filePath) return false;
   if (/^content:\/\//i.test(filePath)) return true;
-  // Een EPUB opent in de leesweergave (epub/epub-openen.js), via loadPDF().
-  return /\.(pdf|epub)$/i.test(filePath);
+  return documentSoort(filePath) !== null;
 }
 
 /**
@@ -95,16 +97,21 @@ export function isOpenableDocumentPath(filePath) {
  * @param {(index: number) => void} deps.switchToTab
  * @param {(filePath: string, index: number) => Promise<void>} deps.loadPDF
  * @param {(filePath: string) => void} [deps.onLoaded] - after a load that ran
+ * @param {(filePath: string) => Promise<unknown>} [deps.openConverted] - opens a
+ *   drawing that is converted first (DWG/DXF, DWF/DWFx) and so gets no tab here
  * @returns {(filePaths: string[], options?: {activate?: boolean}) => Promise<void>}
  */
-export function createFileOpenQueue({ documents, createTab, switchToTab, loadPDF, onLoaded }) {
+export function createFileOpenQueue({ documents, createTab, switchToTab, loadPDF, onLoaded, openConverted }) {
   let queue = Promise.resolve();
 
   return function openFiles(filePaths, { activate = true } = {}) {
     // 1. Create all tabs instantly (synchronous) so the tab bar updates right away
     const pending = [];
     for (const filePath of filePaths) {
-      if (isOpenableDocumentPath(filePath)) {
+      const soort = isOpenableDocumentPath(filePath) ? documentSoort(filePath) : null;
+      if (soort === 'cad' || soort === 'dwf') {
+        pending.push({ filePath, converted: true });
+      } else if (isOpenableDocumentPath(filePath)) {
         const { index } = createTab(filePath, false); // don't auto-switch
         // Keep the document itself, read back from the live list: tabs can be
         // closed or reordered while the loads below wait in the queue. NOT the
@@ -115,12 +122,17 @@ export function createFileOpenQueue({ documents, createTab, switchToTab, loadPDF
       }
     }
     // 2. Switch to the last new tab immediately (shows placeholder until load completes)
-    if (pending.length > 0 && activate) {
-      switchToTab(pending[pending.length - 1].index);
+    const tabs = pending.filter((p) => !p.converted);
+    if (tabs.length > 0 && activate) {
+      switchToTab(tabs[tabs.length - 1].index);
     }
     // 3. Chain loads onto the queue (serialized even across multiple callers)
-    for (const { filePath, doc } of pending) {
+    for (const { filePath, doc, converted } of pending) {
       queue = queue.then(async () => {
+        if (converted) {
+          await openConverted?.(filePath);
+          return;
+        }
         // Resolve the tab when the load actually runs. A tab closed meanwhile is
         // skipped, and so is a document that is already loaded (or loading via
         // another route): loading it again would reset it to page 1 and drop
