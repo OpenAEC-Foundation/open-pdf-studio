@@ -1146,3 +1146,4 @@ js/pdf/posten-rondgang.test.mjs
 js/posten/bedrag.test.mjs
 js/posten/bedragen-op-pagina.test.mjs
 js/posten/postenlijst-formaat.test.mjs
+scripts/pdfjs-monitor-fixes.test.mjs
