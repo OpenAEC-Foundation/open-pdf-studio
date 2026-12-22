@@ -16,6 +16,11 @@ try {
   await server.listen();
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+  // Vertraag de eerste meetpaneel-import om de asynchrone weergave mee te testen.
+  await page.route('**/MeasurementSection.jsx*', async route => {
+    await new Promise(resolve => setTimeout(resolve, 800));
+    await route.continue();
+  });
   page.on('pageerror', e => console.error('PAGEERROR', e.message));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { timeout: 120000 });
   await page.waitForSelector('#tool-select', { timeout: 120000 });
@@ -46,6 +51,7 @@ try {
   });
   // Kies de keuzelijst op haar unieke precisie-opties, niet de store-API.
   const precision = page.locator('#prop-measurement-section select').filter({ has: page.locator('option[value="9"]') });
+  await precision.waitFor({ state: 'visible', timeout: 10000 });
   assert.equal(await precision.count(), 1);
   for (const [digits, label] of [['0', '6 m²'], ['3', '6.223 m²']]) {
     await page.evaluate(() => { window.__areaLabels = []; });
