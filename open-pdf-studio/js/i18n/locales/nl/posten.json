@@ -13,6 +13,7 @@
   "importCsv": "CSV importeren...",
   "exportCsv": "CSV exporteren...",
   "addEstimate": "Begrotingsstaat toevoegen",
+  "pieces": "st",
   "estimate": "Begroting",
   "estimateAdded": "De begroting staat in de lijst met staten. Sleep hem op een pagina om te plaatsen.",
   "total": "Totaal: {{amount}}",

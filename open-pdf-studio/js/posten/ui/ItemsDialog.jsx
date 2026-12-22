@@ -22,7 +22,7 @@ import { kindForUnit } from '../hoeveelheid.js';
 import { listToCsv, planImport } from '../csv.js';
 import { ensureList, listOf, setList, usesOfItem, deleteItem, estimateSchedule, estimateOf, ready } from '../app.js';
 
-const UNITS = ['pcs', 'm', 'm²', 'm³', 'ft', 'ft²', 'ft³'];
+const UNITS = ['m', 'm²', 'm³', 'ft', 'ft²', 'ft³'];
 
 export default function ItemsDialog() {
   const { t: translate } = useTranslation('posten');
@@ -108,7 +108,7 @@ export default function ItemsDialog() {
     let n = list().items.length + 1;
     const used = new Set(list().items.map((i) => i.code.toLowerCase()));
     while (used.has(`item-${n}`)) n++;
-    const item = { id: newId(), code: `ITEM-${n}`, quantity: 'count', unit: 'pcs' };
+    const item = { id: newId(), code: `ITEM-${n}`, quantity: 'count', unit: t('pieces') };
     if (saveItem(item)) setSelected(item.id);
   }
 
@@ -257,7 +257,7 @@ export default function ItemsDialog() {
           </div>
         </Show>
 
-        <datalist id="items-units"><For each={UNITS}>{(u) => <option value={u} />}</For></datalist>
+        <datalist id="items-units"><For each={[t('pieces'), ...UNITS]}>{(u) => <option value={u} />}</For></datalist>
         <table class="items-table" id="items-table">
           <thead><tr>
             <th class="col-code">{t('field.itemCode')}</th>

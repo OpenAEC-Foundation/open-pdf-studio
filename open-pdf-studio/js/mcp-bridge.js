@@ -2716,7 +2716,8 @@ async function handlePlaceSchedule(params) {
     lijst: () => store.schedules(),
     sjabloon: (id) => (id === 'estimate' && posten ? { config: posten.ESTIMATE_CONFIG } : sjablonen.getTemplateById(id)),
     sjabloonIds: () => [...sjablonen.STANDARD_SCHEDULE_TEMPLATES.map((t) => t.id), 'estimate'],
-    voegToe: (gegevens) => store.addScheduleWithConfig(gegevens),
+    voegToe: (gegevens) => store.addScheduleWithConfig(
+      params?.templateId === 'estimate' && !params?.name && posten ? { ...gegevens, name: posten.estimateName() } : gegevens),
     werkBij: (id, wijziging) => _werkStaatBij(store, id, wijziging),
     verwijder: (id) => store.removeSchedule(id),
     plaats: (id, x, y, page) => drop.placeScheduleAt(id, x, y, page),

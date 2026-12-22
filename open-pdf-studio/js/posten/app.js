@@ -25,6 +25,8 @@ const textsReady = laadPostenTeksten().then(() => meldStaat());
 
 export { emptyList, itemById, itemLabel, ESTIMATE_CONFIG };
 export const ready = () => textsReady;
+/** The name a new estimate gets, in the app language. */
+export const estimateName = () => tp('estimate');
 
 registerScheduleFields({ t: tp, list: () => getActiveDocument()?.postenlijst || null });
 

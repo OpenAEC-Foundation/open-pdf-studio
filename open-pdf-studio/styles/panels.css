@@ -1895,6 +1895,7 @@
 }
 
 .schedules-name {
+  color: var(--theme-text);
   flex: 1;
   min-width: 0;
   white-space: nowrap;

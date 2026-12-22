@@ -13,6 +13,7 @@
   "importCsv": "Import CSV...",
   "exportCsv": "Export CSV...",
   "addEstimate": "Add estimate schedule",
+  "pieces": "pcs",
   "estimate": "Estimate",
   "estimateAdded": "The estimate is in the list of schedules. Drag it onto a page to place it.",
   "total": "Total: {{amount}}",
