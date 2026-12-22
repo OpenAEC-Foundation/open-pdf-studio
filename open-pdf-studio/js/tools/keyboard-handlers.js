@@ -1,5 +1,6 @@
 import { state, getActiveDocument, selectAllOnPage, clearSelection } from '../core/state.js';
 import { isVerwijderToets } from './verwijder-toets.js';
+import { puntHerstel } from './punt-stappen.js';
 import { beginUndoTransaction, endUndoTransaction, undo, redo, recordAdd, recordModify, recordBulkModify, recordClearPage } from '../core/undo-manager.js';
 import { setTool } from './manager.js';
 import { startStylePainter } from './tools/style-painter-tool.js';
@@ -227,6 +228,48 @@ function _buildEscapeToolContext() {
   } catch (_) {
     return null;
   }
+}
+
+// ── Ctrl+Z / Ctrl+Y tijdens het tekenen (#1599) ──────────────────────────
+// Gereedschappen die punt voor punt tekenen leveren puntStand/zetPuntStand
+// (punt-stappen.js). Zolang er getekend wordt gaat ongedaan maken over die
+// punten; anders, en na het laatste punt, gewoon over het document.
+/**
+ * Een punt terug (richting -1) of weer vooruit (+1) in de tekening in aanbouw.
+ * @param {-1|1} richting
+ * @param {{voorbeeld?: Event|null, keten?: boolean}} [opties] voorbeeld: de
+ *   toetsaanslag, om de elastiek weer onder de muis te tekenen; keten: ook
+ *   vastgelegde segmenten van een wandreeks.
+ * @returns {boolean} true als de toets hiermee is afgehandeld
+ */
+export function tekenpuntStap(richting, { voorbeeld = null, keten = false } = {}) {
+  let tool = getTool(state.currentTool);
+  if (!tool && getAnnotationType(state.currentTool)?.drawMode === 'polyline') tool = getTool('polyline');
+  if (!tool?.puntStand) return false;
+  const ctx = _buildEscapeToolContext();
+  if (!ctx) return false;
+  const toon = () => {
+    if (!voorbeeld) return;
+    redraw();
+    _refreshTypeLengthPreview({ shiftKey: false });
+  };
+  if (keten && tool.ketenStap) {
+    const klaar = tool.ketenStap(ctx, richting);
+    if (klaar) {
+      Promise.resolve(klaar).then(toon);
+      return true;
+    }
+  }
+  const sleutel = `${state.currentTool}:${getActiveDocument()?.id}`;
+  const stand = tool.puntStand(ctx);
+  const nieuw = richting < 0 ? puntHerstel.terug(sleutel, stand) : puntHerstel.vooruit(sleutel, stand);
+  if (!nieuw) {
+    if (richting < 0) puntHerstel.wis();
+    return false;
+  }
+  tool.zetPuntStand(ctx, nieuw);
+  toon();
+  return true;
 }
 
 // ── CAD-style two-letter command chords (AutoCAD-style command line) ──
@@ -496,9 +539,12 @@ export async function handleKeydown(e) {
   }
 
   // Keep Select All scoped to an active text-edit session, even when focus
-  // temporarily moved to the properties panel or the document itself.
+  // temporarily moved to the properties panel or the document itself. Not from
+  // another text field: in the font size field Ctrl+A selects the value, and
+  // jumping to the editor made the typed size replace the page text (#1587).
   if (ctrl && !shift && !e.altKey && shortcutKey === 'a'
-      && (state.isEditingText || state.pdfTextEditState)) {
+      && (state.isEditingText || state.pdfTextEditState)
+      && !(isInInput && !e.target.closest?.('.inline-text-editor, .pdf-text-editor'))) {
     const editor = document.querySelector('.inline-text-editor, .pdf-text-editor');
     if (editor) {
       e.preventDefault();
@@ -647,6 +693,13 @@ export async function handleKeydown(e) {
     return;
   }
 
+  // Backspace haalt tijdens het tekenen het laatste punt weg, net als Ctrl+Z
+  // (#1599). Vastgelegde wandsegmenten blijven staan.
+  if (e.key === 'Backspace' && isVerwijderToets(e) && !dialoogOpen && tekenpuntStap(-1, { voorbeeld: e })) {
+    e.preventDefault();
+    return;
+  }
+
   // Delegate keydown to active tool (e.g. arc mode toggle for measureArea)
   const _activeTool = getTool(state.currentTool);
   if (_activeTool && _activeTool.onKeyDown) {
@@ -737,15 +790,15 @@ async function voerStandaardToetsUit(e) {
   else if (ctrl && !shift && shortcutKey === 'z') {
     if (!aan(e, 'edit.undo', 'Ctrl+Z')) return;
     e.preventDefault();
-    undo();
+    if (!tekenpuntStap(-1, { voorbeeld: e, keten: true })) undo();
   } else if (ctrl && shortcutKey === 'y') {
     if (!aan(e, 'edit.redo', 'Ctrl+Y')) return;
     e.preventDefault();
-    redo();
+    if (!tekenpuntStap(1, { voorbeeld: e, keten: true })) redo();
   } else if (ctrl && shift && shortcutKey === 'z') {
     if (!aan(e, 'edit.redo', 'Ctrl+Shift+Z')) return;
     e.preventDefault();
-    redo();
+    if (!tekenpuntStap(1, { voorbeeld: e, keten: true })) redo();
   } else if (ctrl && !shift && shortcutKey === 'a') {
     if (!aan(e, 'edit.selectAll', 'Ctrl+A')) return;
     // Ctrl+A: Select all annotations on current page

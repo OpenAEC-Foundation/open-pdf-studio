@@ -125,6 +125,17 @@ export const splineArrowTool = {
     return true;
   },
 
+  // Ctrl+Z / Ctrl+Y op de punten (#1599).
+  puntStand(ctx) {
+    return { points: ctx.state.splineArrowPoints || [] };
+  },
+
+  zetPuntStand(ctx, stand) {
+    ctx.state.splineArrowPoints = stand.points;
+    ctx.state.isDrawingSplineArrow = stand.points.length > 0;
+    ctx.redraw();
+  },
+
   onDeactivate(ctx) {
     const { state: st } = ctx;
     if (st.isDrawingSplineArrow) {

@@ -1,5 +1,6 @@
 import { bindCollectionDrag } from '../../../../annotations/tool-set-collection-drag.js';
-import { For, Show, createSignal, onMount, onCleanup } from 'solid-js';
+import { For, Show, createSignal, onMount, onCleanup, lazy, Suspense } from 'solid-js';
+import { getActiveDocument } from '../../../../core/state.js';
 import { activeTab } from '../../../stores/leftPanelStore.js';
 import {
   catalog, loaded, selectedSetId, selectedItemId, activeItemId,
@@ -48,6 +49,8 @@ const TYPE_GLYPH = {
 };
 
 const DRAG_TYPE = 'application/x-opds-tool-set-item';
+// The item of a tool set item (issues 1401/1589), loaded only when there is one.
+const ToolItemSelect = lazy(() => import('../../../../posten/ui/ToolItemSelect.jsx'));
 
 export default function ToolSetsPanel() {
   const { t } = useTranslation('properties');
@@ -170,6 +173,10 @@ export default function ToolSetsPanel() {
           </For>
         </select>
       </div>
+      <Show when={selectedItemId() && (getActiveDocument()?.postenlijst?.items?.length
+        || catalog().sets.some((s) => s.items.some((i) => i.id === selectedItemId() && i.post)))}>
+        <Suspense><ToolItemSelect /></Suspense>
+      </Show>
       <div class="toolset-container">
         <Show when={loaded() && catalog().sets.length === 0}>
           <div class="toolset-empty">{t('toolSets.empty')}</div>

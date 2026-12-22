@@ -9,7 +9,7 @@ import { hideProperties } from '../ui/panels/properties-panel.js';
 import { saveFileDialog, writeBinaryFile, writeBinaryFileNew, readBinaryFile, isTauri, unlockFile, invoke, openFileDialog } from '../core/platform.js';
 import { showLoading, hideLoading } from '../ui/chrome/dialogs.js';
 import { recordPageStructure } from '../core/undo-manager.js';
-import { PDFDocument, degrees } from 'pdf-lib';
+import { PDFDocument, PDFName, degrees } from 'pdf-lib';
 import {
   herschikViewports, leesPdfViewports, leesUserUnits, viewportsVanPaginas, draaiViewports,
   beginViewportLezing, rondViewportLezingAf, viewportLezingLoopt,
@@ -127,6 +127,7 @@ export async function copyPages(pageNumbers) {
   const linkDoelen = verzamelLinkDoelen(srcDoc, indices);
   const copiedPages = await newDoc.copyPages(srcDoc, indices);
   for (const page of copiedPages) newDoc.addPage(page);
+  await postenNaarUittreksel(newDoc, [{ list: doc.postenlijst, pages: copiedPages }]);
 
   pageClipboard = {
     bytes: new Uint8Array(await newDoc.save()),
@@ -204,6 +205,7 @@ export async function pastePage(afterPageNum) {
       destDoc.insertPage(insertIdx + i, copiedPages[i]);
     }
     relinkCopiedPageZones(destDoc, copiedPages, doc);
+    await postenNaarDocument(doc, srcDoc, copiedPages);
 
     // Build page mapping
     const pageMapping = {};
@@ -260,6 +262,19 @@ export async function pastePage(afterPageNum) {
   } finally {
     hideLoading();
   }
+}
+
+// Items of the item list (issues 1401/1589) travel with copied pages, merged
+// on code. Loaded only when there is something to take along.
+async function postenNaarUittreksel(outDoc, parts) {
+  if (!parts.some((p) => p.list?.items?.length)) return;
+  const { writeItemsForPages } = await import('../posten/paginas.js');
+  writeItemsForPages(outDoc, parts);
+}
+async function postenNaarDocument(doc, srcDoc, pages) {
+  if (!srcDoc.catalog.has(PDFName.of('OPS_Items'))) return;
+  const { neemPostenMee } = await (await import('../posten/haken.js')).laadPostenApp();
+  await neemPostenMee(doc, srcDoc, pages);
 }
 
 // Copied pages keep the spatial zone ids of their original; an id that the
@@ -813,6 +828,7 @@ export async function insertPagesFromFile(refPage, position, sourcePath = null, 
       destDoc.insertPage(insertIdx + i, copiedPages[i]);
     }
     relinkCopiedPageZones(destDoc, copiedPages, doc);
+    await postenNaarDocument(doc, srcDoc, copiedPages);
     // PDF-lagen (OCG's) van de ingevoegde pagina's horen ook in de lagenlijst
     // van de catalogus; copyPages neemt alleen de verwijzingen in de inhoud
     // mee (#400).
@@ -1112,6 +1128,7 @@ async function kopieerBronPaginas(destDoc, entries, sources) {
     }
     const pages = await destDoc.copyPages(srcDoc, lijst.map((e) => e.index));
     lijst.forEach((e, i) => kopie.set(e.key, pages[i]));
+    (kopie.bronnen ||= []).push({ srcDoc, pages });
     try {
       voegLagenSamen(destDoc, pages, pdfLib, srcDoc, String(bron.name || '').split(/[\\/]/).pop() || '');
     } catch (e) {
@@ -1200,6 +1217,7 @@ export async function applyPageEdits(plan, { sources = {} } = {}) {
       nieuw.push(page);
     }
     if (kopie.size) relinkCopiedPageZones(pdfDoc, [...kopie.values()], doc);
+    for (const { srcDoc: fileDoc, pages } of kopie.bronnen || []) await postenNaarDocument(doc, fileDoc, pages);
 
     // 2. Every page in place, the deleted ones at the end; 3. those go.
     reorderPageTree(pdfDoc, order);
@@ -1309,6 +1327,13 @@ export async function extractPlannedPages(plan, keys, { sources = {}, savePath =
       }
       page.setRotation(degrees(normRotation(basis + e.rotation)));
     }
+    const parts = [{ list: doc.postenlijst, pages: [...vanDoc.values()] }];
+    for (const { srcDoc: fileDoc, pages } of vanBron.bronnen || []) {
+      if (!fileDoc.catalog.has(PDFName.of('OPS_Items'))) continue;
+      const { readItemList } = await import('./saver/posten-catalog.js');
+      parts.push({ list: readItemList(fileDoc), pages });
+    }
+    await postenNaarUittreksel(out, parts);
     const bytes = new Uint8Array(await out.save());
     await writeBinaryFile(pad, bytes);
     return true;
@@ -1418,6 +1443,7 @@ export async function replacePages(pageNumber) {
       destDoc.insertPage(pageNumber - 1 + i, copiedPages[i]);
     }
     relinkCopiedPageZones(destDoc, copiedPages, doc);
+    await postenNaarDocument(doc, srcDoc, copiedPages);
 
     // Build page mapping
     // Pages before the replaced page: unchanged
@@ -1602,6 +1628,12 @@ export async function mergeFiles(filePaths, position) {
       invoegIndex: insertIdx, positie: position, zoneIds: zoneIdsInAnnotations(doc?.annotations),
     });
     const totalInserted = samen.paginasIngevoegd;
+    let offset = insertIdx;
+    for (const b of bronnen) {
+      const n = b.paginas?.length ?? b.doc.getPageCount();
+      await postenNaarDocument(doc, b.doc, destDoc.getPages().slice(offset, offset + n));
+      offset += n;
+    }
     for (const b of bronnen) verslag.merged.push(b.pad);
     verslag.pagesInserted = totalInserted;
     verslag.carried = samen.bronnen.map((b, i) => ({ ...b, pad: bronnen[i].pad, uitApp: bronnen[i].uitApp }));

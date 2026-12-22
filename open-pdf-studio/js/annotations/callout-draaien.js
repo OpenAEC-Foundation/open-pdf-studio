@@ -109,6 +109,49 @@ export function calloutLeider(ann, wasVertical = false) {
   return { armOriginX: arm.x, armOriginY: arm.y, kneeX: knie.x, kneeY: knie.y, vertical };
 }
 
+/**
+ * Whether the user (or another program) placed the bend of this leader: the
+ * stored knee is not where the automatic leader puts it for the side the arm
+ * leaves from and the arrow tip it has (#1601). Such a leader keeps its bend
+ * when only the arrow tip is dragged. Read from the stored geometry, so it
+ * holds after saving and reopening without a flag of its own.
+ * @returns {{vertical: boolean}|null} the direction of the arm, or null for an automatic leader
+ */
+export function leiderAangepast(ann) {
+  const nodig = [ann?.kneeX, ann?.kneeY, ann?.armOriginX, ann?.armOriginY];
+  if (!nodig.every(Number.isFinite)) return null;
+  const { w, h } = maat(ann);
+  const cx = ann.x + w / 2;
+  const cy = ann.y + h / 2;
+  const hoek = draaiing(ann);
+  const inDoos = (x, y) => (hoek ? draaiPunt(x, y, cx, cy, -hoek) : { x, y });
+  const marge = 0.5;
+  const tip = calloutPunt(ann);
+  // A leader of two points (another program) has no bend of its own.
+  if (Math.hypot(ann.kneeX - tip.x, ann.kneeY - tip.y) <= marge) return null;
+  const t = inDoos(tip.x, tip.y);
+  const arm = inDoos(ann.armOriginX, ann.armOriginY);
+  const knie = inDoos(ann.kneeX, ann.kneeY);
+  // The edge of the box the arm leaves from.
+  const afstanden = [
+    ['left', Math.abs(arm.x - ann.x)], ['right', Math.abs(arm.x - (ann.x + w))],
+    ['top', Math.abs(arm.y - ann.y)], ['bottom', Math.abs(arm.y - (ann.y + h))],
+  ];
+  const [rand] = afstanden.reduce((a, b) => (b[1] < a[1] ? b : a));
+  const vertical = rand === 'top' || rand === 'bottom';
+  const naarBuiten = rand === 'left' || rand === 'top' ? -1 : 1;
+  const lengte = (vertical ? knie.y - arm.y : knie.x - arm.x) * naarBuiten;
+  const dwars = Math.abs(vertical ? knie.x - arm.x : knie.y - arm.y);
+  const buiten = (vertical ? t.y - arm.y : t.x - arm.x) * naarBuiten;
+  const gekozen = leiderZijde(ann) !== 'auto';
+  const verwacht = !gekozen ? Math.min(30, Math.abs(buiten) * 0.4) : buiten > 0 ? Math.min(30, buiten * 0.4) : 30;
+  // An automatic arm also points at the side the tip is on.
+  const zijdeKlopt = gekozen
+    || (vertical ? (t.y < cy) === (rand === 'top') : (t.x < cx) === (rand === 'left'));
+  const automatisch = zijdeKlopt && dwars <= marge && Math.abs(lengte - verwacht) <= marge;
+  return automatisch ? null : { vertical };
+}
+
 /** Put the leader of the callout on its box (after a move, a resize or a turn). */
 export function zetCalloutLeider(ann) {
   const l = calloutLeider(ann, ann._leaderVertical);

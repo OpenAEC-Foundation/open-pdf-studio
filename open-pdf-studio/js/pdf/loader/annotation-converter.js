@@ -21,6 +21,8 @@ import { wolkVakUitHoeken, wolkVakUitZeshoek } from '../saver/veelhoek-grondvorm
 import { vlakOmhullende } from '../../annotations/vlak-ringen.js';
 import { vlakSchaalUitMeasure } from '../../annotations/vlak-zijden.js';
 import { meettekstUitBestand } from '../saver/dimension-measure.js';
+import { wolkStreek } from './wolk-ap.js';
+import { labelUitBestand } from '../saver/meet-label.js';
 import { heeft as heeftKnipselBron } from '../../annotations/vector-snippet-store.js';
 import { syncTwoPointGeometry } from '../../symbols/two-point.js';
 import { migreerProfielParams } from '../../symbols/koker-notatie.js';
@@ -48,6 +50,7 @@ import { kiesTekstvakTekst, runsZonderInspringing } from './tekstvak-tekst.js';
 import { inzetUitDsMarge, tolerantieVoorDsInzet } from '../../annotations/rendering/textbox-layout.js';
 import { caretPropsFromPdf, textEditPropsFromPdf } from './correction-load.js';
 import { algemeneEigenschappen } from './annotatie-algemeen.js';
+import { plaatsStaat } from './staat-tabel.js';
 import { ontdraaiVorm } from '../saver/vorm-draaiing.js';
 import { krommenUitPdf } from '../curve-pdf.js';
 import { splineAlsPolylijn } from '../../annotations/spline-krommen.js';
@@ -161,6 +164,10 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
   let extraColors = extraVoorAnnotatie(annotColorMap, annot) || {};
   if (extraColors.pluginAnnotation) {
     return createAnnotation({ ...extraColors.pluginAnnotation, page: pageNum });
+  }
+  // Lid van een groep: de eigen kleur, niet die van de hoofdannotatie (#1598).
+  if (extraColors.eigenGroepKleur) {
+    annot = { ...annot, color: extraColors.eigenGroepKleur.length ? new Uint8ClampedArray(extraColors.eigenGroepKleur) : null };
   }
   // Door een ander programma gedraaid zonder de punten te draaien (#1330):
   // de punten naar waar de appearance ze tekent (vreemde-draaiing.js).
@@ -485,6 +492,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           height: stRect.height,
           scheduleData,
           groupByMode: extraColors.opsGroupBy || 'type',
+          ...plaatsStaat(extraColors.opsScheduleTable),
           color: '#000000',
           lineWidth: 0.5,
           opacity: 1,
@@ -613,6 +621,8 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       // scherm, anders is het nergens meer te vinden.
       if (extraColors.borderWidth === 0 && !onzichtbaarVlakUitExtra(extraColors)) sqProps.strokeColor = 'none';
       Object.assign(sqProps, randloosUitExtra(extraColors));
+      // Wolk waarvan alleen de appearance de lijn kent (#1598).
+      Object.assign(sqProps, wolkStreek(extraColors, sqProps.color));
       // Onzichtbaar vlak (#435): ook geen streek in de opgeslagen appearance.
       if (onzichtbaarVlakUitExtra(extraColors)) sqProps.onzichtbaarVlak = true;
       return createAnnotation(sqProps);
@@ -728,6 +738,11 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           // Een eigen maat in mm schreef "3530 mm" in /Contents en "3530" in
           // OPS_MeasureText (saver/dimension-measure.js, meetContents).
           if (extraColors.opsSubtype === 'measureDistance') mdText = meettekstUitBestand(mdText, extraColors.opsMeasureText);
+          // /Contents van een eerdere opslag achtergebleven (#1585).
+          if (extraColors.opsVervangendeMeettekst) {
+            mdText = extraColors.opsVervangendeMeettekst;
+            mdProps._meettekstHersteld = true;
+          }
           if (!mdText) {
             // Voet-inch met een breuk uit /D: dezelfde opmaak als tekenen en
             // slepen (core/maat-opmaak.js). Anders de tekst van voorheen, met
@@ -889,6 +904,11 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             borderStyle: mapBorderStyle(annot, extraColors),
             measureText: mpText,
           };
+          if (extraColors.opsVervangendeMeettekst) {
+            mpProps.measureText = extraColors.opsVervangendeMeettekst;
+            mpProps._meettekstHersteld = true;
+          }
+          Object.assign(mpProps, labelUitBestand(extraColors.opsLabelOffset, plPoints, convertPoint));
           // Read line endings from PDF LE array
           const mpLe = annot.lineEndings || [];
           if (mpLe.length >= 2) {
@@ -1014,6 +1034,8 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       break;
 
     case 'Polygon':
+      // /Path (PDF 2.0) in plaats van /Vertices (#1598).
+      if (!annot.vertices?.length && extraColors.padVertices) annot = { ...annot, vertices: extraColors.padVertices };
       if (annot.vertices && annot.vertices.length >= 6) {
         // Calculate bounding box and points in viewport coordinates
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -1279,6 +1301,11 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             // gearceerd meetvlak zijn arcering bij de volgende save.
             ...hatchUitExtra(extraColors),
           };
+          if (extraColors.opsVervangendeMeettekst) {
+            maProps.measureText = extraColors.opsVervangendeMeettekst;
+            maProps._meettekstHersteld = true;
+          }
+          Object.assign(maProps, labelUitBestand(extraColors.opsLabelOffset, polyPoints, convertPoint));
           if (maSchaal) {
             // De schaal uit /X staat in de eenheid van /X; het meetvlak rekent
             // hem in de lengte-eenheid van measureUnit (#536). Die twee laten
@@ -1368,6 +1395,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           ...(polyRotatie ? { rotation: polyRotatie } : {}),
         };
         Object.assign(polyProps, randloosUitExtra(extraColors)); // zonder rand (#431)
+        Object.assign(polyProps, wolkStreek(extraColors, polyProps.color)); // #1598
         // Arcering (#621); een vrije wolk biedt het paneel niet aan.
         if (polyType !== 'cloudPolyline') Object.assign(polyProps, vormHatchUitExtra(extraColors, polyProps.color));
 

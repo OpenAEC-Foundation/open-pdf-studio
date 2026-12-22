@@ -36,6 +36,7 @@ const CATEGORY_KEYS = {
   'symbol': 'symbol',
   'image': 'image',
   'reinforcement': 'reinforcement',
+  'item': 'item',
   'other': 'other',
 };
 
@@ -48,6 +49,7 @@ export const CATEGORY_FALLBACKS = {
   'symbol': 'Symbol',
   'image': 'Image',
   'reinforcement': 'Reinforcement',
+  'item': 'Items',
   'other': 'Other',
 };
 
@@ -460,11 +462,18 @@ export function scheduleUsesLayer({ fields = [], filters = [], sort = [] } = {})
     || (sort || []).some((s) => s?.field === 'layer');
 }
 
+// Fields that come with a feature that loads later: the item list (issues
+// 1401/1589) adds its item and own-column fields to every category.
+let extraFields = () => [];
+export function setExtraFieldProvider(fn) {
+  extraFields = typeof fn === 'function' ? fn : () => [];
+}
+
 /** Unie van velddefinities over geselecteerde categorieën, uniek op key (eerste wint). */
 export function fieldsForCategories(cats) {
   const m = new Map();
   for (const c of (cats || [])) {
-    for (const f of (FIELD_REGISTRY[c] || [])) {
+    for (const f of [...(FIELD_REGISTRY[c] || []), ...extraFields(c)]) {
       if (!m.has(f.key)) m.set(f.key, f);
     }
   }
