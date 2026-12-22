@@ -7,7 +7,7 @@
 //  - viewport: de RAF-lus van pdf-viewport.js bezit #pdf-canvas op
 //    containermaat en tekent de pagina met (zoom, offsetX, offsetY).
 //    Annotaties gaan met dezelfde transform over het HELE venster.
-//    Overlay = viewport in CSS-pixels, zonder inline CSS-maat.
+//    Overlay = viewport × dpr, CSS = viewport, net als #pdf-canvas.
 //  - pagina: PDF.js tekent de pagina rechtstreeks op #pdf-canvas (leeg
 //    document, webversie). Overlay = paginamaat × dpr, CSS = paginamaat.
 //
@@ -56,19 +56,18 @@ function isPositief(v) {
 /**
  * Bepaal de maat van de overlay-canvassen.
  *
- * width/height zijn gehele getallen, afgerond zoals een <canvas> ze opslaat
- * (unsigned long → naar beneden). Zo is een tweede toepassing met dezelfde,
- * fractionele viewportmaat (dpr 1,25 / 1,5) een no-op in plaats van een
- * canvas-wis per frame.
+ * De viewport komt ook binnen als backing / dpr. Rond beide maten
+ * afzonderlijk: 1283 / 1,5 is 855,333… CSS-px, maar de backing blijft
+ * 1283 px. Elk volgend frame moet dezelfde gehele maten opleveren.
  *
  * @param {object} o
  * @param {boolean} o.viewportActief
  * @param {boolean} o.heeftBestandspad
- * @param {number} [o.viewportCssW]  #pdf-canvas backing-breedte / dpr
- * @param {number} [o.viewportCssH]  #pdf-canvas backing-hoogte / dpr
+ * @param {number} [o.viewportCssW]  #pdf-canvas breedte in CSS-px
+ * @param {number} [o.viewportCssH]  #pdf-canvas hoogte in CSS-px
  * @param {number} [o.paginaCssW]    Paginabreedte in CSS-px op doc.scale
  * @param {number} [o.paginaCssH]    Paginahoogte in CSS-px op doc.scale
- * @param {number} [o.dpr]           devicePixelRatio (alleen paginamodus)
+ * @param {number} [o.dpr]           devicePixelRatio
  * @param {number} [o.maxPixels]     grens van de backing store (paginamodus)
  * @returns {{bron: 'viewport'|'pagina', width: number, height: number,
  *            cssWidth: string, cssHeight: string, backingScale?: number} | null}
@@ -86,18 +85,18 @@ export function bepaalOverlayMaat({
   dpr,
   maxPixels = OVERLAY_MAX_PIXELS,
 }) {
+  const r = isPositief(dpr) ? dpr : 1;
   if (overlayVolgtViewport({ viewportActief, heeftBestandspad })) {
     if (!isPositief(viewportCssW) || !isPositief(viewportCssH)) return null;
     return {
       bron: 'viewport',
-      width: Math.floor(viewportCssW),
-      height: Math.floor(viewportCssH),
-      cssWidth: '',
-      cssHeight: '',
+      width: Math.round(viewportCssW * r),
+      height: Math.round(viewportCssH * r),
+      cssWidth: `${Math.round(viewportCssW)}px`,
+      cssHeight: `${Math.round(viewportCssH)}px`,
     };
   }
   if (!isPositief(paginaCssW) || !isPositief(paginaCssH)) return null;
-  const r = isPositief(dpr) ? dpr : 1;
   const grens = begrensdeBacking(paginaCssW, paginaCssH, r, { maxPixels });
   const maat = {
     bron: 'pagina',
