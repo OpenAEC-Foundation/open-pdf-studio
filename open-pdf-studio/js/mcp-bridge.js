@@ -2700,11 +2700,22 @@ async function handlePlaceSchedule(params) {
   const regels = await import('./quantities/schedule-mcp.js');
   const sjablonen = await import('./quantities/schedule-templates.js');
   const drop = await import('./quantities/schedule-drop.js');
+  // The item list loads on demand (issues 1401/1589): have it ready, also for
+  // the first call, when this schedule reads it.
+  const gevraagd = store.schedules().find((s) => s.id === params?.scheduleId || (params?.name && s.name === params.name));
+  const metPosten = params?.templateId === 'estimate' || !!doc?.postenlijst
+    || /"(item(Code|Description|Unit|Quantity|Price|Amount|Note|Count)?|col_\w+)"/.test(JSON.stringify([params?.config, gevraagd?.config]));
+  let posten = null;
+  if (metPosten) {
+    posten = await (await import('./posten/haken.js')).laadPostenApp();
+    await posten.ready();
+    if (doc?.pdfDoc) await posten.ensureList(doc);
+  }
   const uit = regels.plaatsStaat(params, {
     doc: doc?.pdfDoc ? { currentPage: doc.currentPage, numPages: doc.pdfDoc.numPages } : null,
     lijst: () => store.schedules(),
-    sjabloon: (id) => sjablonen.getTemplateById(id),
-    sjabloonIds: () => sjablonen.STANDARD_SCHEDULE_TEMPLATES.map((t) => t.id),
+    sjabloon: (id) => (id === 'estimate' && posten ? { config: posten.ESTIMATE_CONFIG } : sjablonen.getTemplateById(id)),
+    sjabloonIds: () => [...sjablonen.STANDARD_SCHEDULE_TEMPLATES.map((t) => t.id), 'estimate'],
     voegToe: (gegevens) => store.addScheduleWithConfig(gegevens),
     werkBij: (id, wijziging) => _werkStaatBij(store, id, wijziging),
     verwijder: (id) => store.removeSchedule(id),

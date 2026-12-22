@@ -178,6 +178,7 @@ export default function SchedulePanel() {
                           )}
                         </Index>
                       </Show>
+                      <Show when={!(scheduleResult().noSubtotal && grandTotals())}>
                       <tr class="schedule-total-row">
                         <Index each={scheduleResult().columns}>
                           {(col, i) => (
@@ -187,6 +188,7 @@ export default function SchedulePanel() {
                           )}
                         </Index>
                       </tr>
+                      </Show>
                     </tbody>
                   )}
                 </Index>

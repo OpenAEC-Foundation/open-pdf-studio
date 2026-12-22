@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import zlib from 'node:zlib';
+import fs from 'node:fs';
 import { PDFDocument, PDFName, PDFString, PDFHexString, PDFStream, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { leegBlad, opslaan, laad, woordenboeken } from './rondgang.testhulp.mjs';
 
@@ -159,6 +160,46 @@ const tabel = () => ({
   ],
 });
 
+const apVan = (dict) => {
+  const ap = dict.lookup(naam('AP'));
+  const stream = ap?.lookup(naam('N'));
+  return stream ? new TextDecoder('latin1').decode(decodePDFRawStream(stream).decode()) : null;
+};
+
+test('a placed table is drawn in its appearance and comes back, also without item columns', async () => {
+  const plain = {
+    ...tabel(), id: 'p', columns: ['Type', 'Area (m\u00b2)', 'Cost (\u20ac)'], columnKeys: ['type', 'area', 'label'],
+    rows: [{ group: true, cells: ['Rooms (1)'] }, { cells: ['Area', '12.00', 'a very long text that does not fit in its column at all'] }],
+  };
+  const uit = await opslaan(await leegBlad(), [plain], {});
+  const dict = soort(await woordenboeken(uit), '/Square');
+  const ap = apVan(dict);
+  assert.match(ap, /\(Type\) Tj/);
+  assert.match(ap, /Area \\\(m\\262\\\)|Area \(m\\262\)|m\\262/, 'superscript two in WinAnsi');
+  assert.match(ap, /\\200/, 'euro sign in WinAnsi');
+  assert.match(ap, /a very long text[^)]*\\205\) Tj/, 'clipped with an ellipsis');
+  const rect = dict.lookup(naam('Rect')).asArray().map((v) => v.asNumber());
+  assert.deepEqual([rect[2] - rect[0], rect[3] - rect[1]], [500, 22 + 2 * 18], 'the size the screen draws');
+  const back = (await laad(uit)).find((m) => m.type === 'scheduleTable');
+  assert.deepEqual(back.rows, plain.rows);
+  // Saved again unchanged: the same dictionary.
+  const again = soort(await woordenboeken(await opslaan(uit, await laad(uit), {})), '/Square');
+  assert.equal(again.toString(), dict.toString());
+});
+
+test('a table stored without an appearance gets one; one without rows stays as it was', async () => {
+  const first = await opslaan(await leegBlad(), [tabel()], {});
+  const lib = await PDFDocument.load(first);
+  soort(await woordenboeken(first), '/Square');
+  const annot = lib.context.lookup(lib.getPage(0).node.Annots().get(0));
+  annot.delete(naam('AP'));
+  const older = await lib.save();
+  const resaved = await opslaan(older, await laad(older), {});
+  assert.ok(apVan(soort(await woordenboeken(resaved), '/Square')));
+  const empty = await opslaan(await leegBlad(), [{ ...basis, id: 'e', type: 'scheduleTable', x: 10, y: 10, width: 300, height: 40, scheduleData: [] }], {});
+  assert.equal(soort(await woordenboeken(empty), '/Square').has(naam('AP')), false);
+});
+
 test('a placed table with item columns keeps its rows', async () => {
   const uit = await opslaan(await leegBlad(), [tabel()], { document: { postenlijst: lijst() } });
   const t = (await laad(uit)).find((m) => m.type === 'scheduleTable');
@@ -210,6 +251,7 @@ test('copy without prices: no price, confidential value, override or old state i
     state.preferences = voorkeuren;
   }
   const voor = await alleTekst(bron);
+  assert.ok(apVan(soort(await woordenboeken(bron), '/Square')).includes('(7777.77) Tj'), 'the drawn table shows the price');
   for (const s of GEHEIM) assert.ok(voor.includes(s), `the search finds ${s} in the original`);
   const origineel = bron.slice();
 
@@ -228,10 +270,72 @@ test('copy without prices: no price, confidential value, override or old state i
   assert.deepEqual(modellen.find((m) => m.type === 'measureArea').itemOverrides, { fields: { pkg: 'Alt' } });
   const t = modellen.find((m) => m.type === 'scheduleTable');
   assert.deepEqual(t.columns, ['Code']);
+  const drawn = apVan(soort(await woordenboeken(r.bytes), '/Square'));
+  assert.ok(drawn.includes('(Code) Tj') && drawn.includes('(WALL-1) Tj'), 'redrawn without the price columns');
+  assert.equal(drawn.includes('Amount'), false);
   assert.deepEqual(t.rows.map((row) => row.cells), [['WALL-1'], ['Grand total']]);
 });
 
 test('copy without prices refuses a list it cannot read', async () => {
   const uit = await opslaan(await leegBlad(), [stip()], { document: { postenlijst: normalizeList({ version: 2, items: [] }) } });
   assert.equal((await copyWithoutPrices(uit)).error, 'newer-version');
+});
+
+const { flattenBytes } = await import('./flatten-bytes.js');
+
+test('a flattened table stays on the page as text', async () => {
+  const saved = await opslaan(await leegBlad(), [tabel()], {});
+  const flat = await flattenBytes(saved);
+  const bytes = flat.bytes || flat;
+  assert.ok((await alleTekst(bytes)).includes('(WALL-1) Tj'));
+  if (process.env.OPDS_TABLE_OUT) fs.writeFileSync(`${process.env.OPDS_TABLE_OUT}/table-flat.pdf`, bytes);
+});
+
+test('on a page with /Rotate 90 the table comes back where it was, upright', async () => {
+  const table = tabel();
+  const saved = await opslaan(await leegBlad({ rotatie: 90 }), [table], {});
+  const back = (await laad(saved)).find((m) => m.type === 'scheduleTable');
+  assert.deepEqual([back.x, back.y, back.width, back.height].map(Math.round), [table.x, table.y, table.width, 22 + 2 * 18]);
+  const dict = soort(await woordenboeken(saved), '/Square');
+  const rect = dict.lookup(naam('Rect')).asArray().map((v) => v.asNumber());
+  assert.deepEqual([rect[2] - rect[0], rect[3] - rect[1]], [58, 500], 'the page frame is turned');
+  assert.ok(apVan(dict).startsWith('q 0 1 1 0 '), 'drawn upright in the view');
+  if (process.env.OPDS_TABLE_OUT) fs.writeFileSync(`${process.env.OPDS_TABLE_OUT}/table-rot.pdf`, saved);
+});
+
+const { setTableAppearance } = await import('./saver/staat-tabel-ap.js');
+
+test('a character outside WinAnsi takes the fallback font, or a question mark without one', async () => {
+  const table = { x: 0, y: 0, width: 200, columns: ['\u03a9 m\u00b2'], rows: [] };
+  const draw = async (cjk) => {
+    const doc = await PDFDocument.create();
+    const dict = doc.context.obj({});
+    await setTableAppearance(doc, dict, table, { rect: [0, 0, 200, 22], cjk });
+    const form = dict.lookup(naam('AP')).lookup(naam('N'));
+    return {
+      content: new TextDecoder('latin1').decode(decodePDFRawStream(form).decode()),
+      fonts: form.dict.lookup(naam('Resources')).lookup(naam('Font')).keys().map((k) => k.decodeText()).sort(),
+    };
+  };
+  const doc = await PDFDocument.create();
+  const font = { ref: doc.context.register(doc.context.obj({})), widthOfTextAtSize: () => 6, encodeText: () => PDFHexString.of('0001') };
+  const withFont = await draw({ runs: async () => [{ naam: 'OPSCjk', font }] });
+  assert.ok(withFont.content.includes('/OPSCjk 10 Tf <0001> Tj'));
+  assert.deepEqual(withFont.fonts, ['HeBo', 'Helv', 'OPSCjk']);
+  const without = await draw(null);
+  assert.ok(without.content.includes('(? m\\262) Tj'), without.content);
+});
+
+test('an image cell is embedded; a format that cannot be embedded gets a placeholder', async () => {
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpkIwAAAABJRU5ErkJggg==';
+  const table = {
+    ...basis, id: 'img', type: 'scheduleTable', x: 20, y: 20, width: 200, height: 62,
+    columns: ['Preview', 'Other'], columnKeys: ['thumbnail', 'type'],
+    rows: [{ cells: [png, 'data:image/svg+xml;base64,PHN2Zy8+'] }],
+  };
+  const dict = soort(await woordenboeken(await opslaan(await leegBlad(), [table], {})), '/Square');
+  const form = dict.lookup(naam('AP')).lookup(naam('N'));
+  assert.equal(form.dict.lookup(naam('Resources')).lookup(naam('XObject')).keys().length, 1);
+  assert.match(apVan(dict), /\/Im1 Do/);
+  assert.equal(apVan(dict).includes('svg'), false);
 });

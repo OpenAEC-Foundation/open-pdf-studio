@@ -179,7 +179,7 @@ export default function SchedulesPanel() {
                       }}
                     />
                   </Show>
-                  {/* Liggen over de naam: in het standaardbrede paneel laten ze anders geen ruimte over. */}
+                  {/* Op een eigen regel: over de naam heen verborgen ze hem. */}
                   <span class="schedules-actions">
                   <button class="schedules-item-btn" title={t('wizard.configure')}
                     onClick={() => setConfiguringId(s.id)}>⚙</button>
@@ -232,6 +232,7 @@ export default function SchedulesPanel() {
                                       )}
                                     </For>
                                   </Show>
+                                  <Show when={!r().noSubtotal}>
                                   <tr class="sp-total">
                                     <For each={r().columns}>
                                       {(col, i) => (
@@ -241,6 +242,7 @@ export default function SchedulesPanel() {
                                       )}
                                     </For>
                                   </tr>
+                                  </Show>
                                 </tbody>
                               )}
                             </For>

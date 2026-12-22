@@ -11,6 +11,7 @@ import { parseList, serializeList, isNewerList } from './model.js';
 import { compile, namesOf } from './formule.js';
 import { readItemsText, ITEMS_KEY } from '../pdf/saver/posten-catalog.js';
 import { ruimOngebruikteObjectenOp } from '../pdf/saver/objecten-opruimen.js';
+import { setTableAppearance } from '../pdf/saver/staat-tabel-ap.js';
 
 const N = (s) => PDFName.of(s);
 
@@ -109,9 +110,11 @@ function* dictionaries(context) {
 
 /**
  * @param {Uint8Array} bytes  the document as saving would write it
+ * @param {{cjkFor?: (pdfDoc: object) => object}} [options]  the fallback fonts
+ *   for redrawing placed tables
  * @returns {Promise<{ok: true, bytes: Uint8Array} | {ok: false, error: 'newer-version'|'unreadable-list'}>}
  */
-export async function copyWithoutPrices(bytes) {
+export async function copyWithoutPrices(bytes, { cjkFor = null } = {}) {
   const pdfDoc = await PDFDocument.load(bytes, { updateMetadata: false });
   const context = pdfDoc.context;
   const stored = pdfDoc.catalog.get(N(ITEMS_KEY)) !== undefined;
@@ -126,7 +129,16 @@ export async function copyWithoutPrices(bytes) {
     pdfDoc.catalog.set(N(ITEMS_KEY), context.register(stream));
   }
 
-  for (const dict of dictionaries(context)) {
+  // The /Rotate of the page each annotation is on, for redrawing tables.
+  const rotations = new Map();
+  for (const page of pdfDoc.getPages()) {
+    const annots = page.node.lookup(N('Annots'));
+    if (!(annots instanceof PDFArray)) continue;
+    for (let i = 0; i < annots.size(); i++) rotations.set(annots.lookup(i), page.getRotation().angle);
+  }
+  const cjk = cjkFor ? cjkFor(pdfDoc) : null;
+
+  for (const dict of [...dictionaries(context)]) {
     const overrides = dict.lookup(N('OPS_ItemOverrides'));
     if (overrides !== undefined) {
       const out = overridesWithoutPrices(jsonOf(overrides), secret, columns);
@@ -135,11 +147,19 @@ export async function copyWithoutPrices(bytes) {
     }
     const table = dict.lookup(N('OPS_ScheduleTable'));
     if (table !== undefined) {
-      const out = tableWithoutPrices(jsonOf(table), secret);
-      if (out) dict.set(N('OPS_ScheduleTable'), PDFHexString.fromText(JSON.stringify(out)));
-      else dict.delete(N('OPS_ScheduleTable'));
-      // A drawn appearance of the table would still show the old columns.
+      const before = jsonOf(table);
+      // A table without item columns holds no prices and stays as it is.
+      if (Array.isArray(before?.columnKeys) && !before.columnKeys.some((k) => /^(item|col_)/.test(k))) continue;
+      const out = tableWithoutPrices(before, secret);
+      // The old drawing still shows the old columns: draw it anew.
       dict.delete(N('AP'));
+      if (!out) { dict.delete(N('OPS_ScheduleTable')); continue; }
+      dict.set(N('OPS_ScheduleTable'), PDFHexString.fromText(JSON.stringify(out)));
+      const rect = dict.lookup(N('Rect')).asArray().map((v) => context.lookup(v).asNumber());
+      const rotate = rotations.get(dict) || 0;
+      const opacity = dict.lookup(N('CA'))?.asNumber?.() ?? 1;
+      const width = rotate % 180 ? rect[3] - rect[1] : rect[2] - rect[0];
+      await setTableAppearance(pdfDoc, dict, { ...out, width }, { rect, rotate, opacity, cjk });
     }
   }
 

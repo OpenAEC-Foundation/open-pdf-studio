@@ -7,6 +7,7 @@
 import { setExtraFieldProvider, CATEGORY_ORDER } from '../quantities/categories.js';
 import { buildEstimate } from './begroting.js';
 import { emptyList } from './model.js';
+import { priceDecimals } from './bedrag.js';
 
 export const ESTIMATE_CONFIG = Object.freeze({
   categories: ['item'],
@@ -32,6 +33,8 @@ const field = (key, kind, get, extra = {}) => ({
 });
 const post = (name) => (el) => (el.__post ? el.__post[name] ?? null : null);
 const money = () => currentList()?.currency || '';
+// The price column shows as many decimals as the most precise price has.
+const decimalsOfPrices = () => Math.max(2, ...(currentList()?.items || []).map((i) => priceDecimals(i.price)));
 
 function itemFields() {
   return [
@@ -39,7 +42,7 @@ function itemFields() {
     field('itemDescription', 'text', post('description')),
     field('itemUnit', 'text', post('unit')),
     field('itemQuantity', 'number', post('quantity')),
-    field('itemPrice', 'number', post('price'), { dec: 2, unitOf: money }),
+    field('itemPrice', 'number', post('price'), { dec: decimalsOfPrices(), unitOf: money }),
     field('itemAmount', 'number', post('amount'), { dec: 2, sum: true, unitOf: money }),
     field('itemNote', 'text', post('note')),
   ];

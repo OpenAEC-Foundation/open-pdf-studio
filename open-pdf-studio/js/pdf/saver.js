@@ -2641,10 +2641,14 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             const sty1 = convertY(ann.y + ann.height);
             const stx2 = convertX(ann.x + ann.width);
             const sty2 = convertY(ann.y);
+            // The appearance draws the table for other programs, printing and
+            // flattening; its size follows the rows, as on screen.
+            const { tableRect, setTableAppearance } = await import('./saver/staat-tabel-ap.js');
+            const stRect = tableRect(annRaw, puntNaarPdf) || [stx1, sty1, stx2, sty2];
             const stDict = {
               Type: 'Annot',
               Subtype: 'Square',
-              Rect: [stx1, sty1, stx2, sty2],
+              Rect: stRect,
               C: [0, 0, 0],
               CA: opacity,
               T: pdfTextString(ann.author || 'User'),
@@ -2659,14 +2663,18 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             if (ann.groupByMode) {
               stDict.OPS_GroupBy = pdfTextString(ann.groupByMode);
             }
-            // A placed table with item columns keeps its rows in the file; the
-            // column keys let "copy without prices" leave amounts out.
-            if (ann.columnKeys?.some((k) => /^(item|col_)/.test(k))) {
+            // The rows travel in the file, so the table comes back on reopen;
+            // the column keys let "copy without prices" leave amounts out.
+            if (Array.isArray(ann.columns) && Array.isArray(ann.rows)) {
               const { scheduleId, title, columns, columnKeys, groupField, rows } = ann;
               stDict.OPS_ScheduleTable = pdfTextString(JSON.stringify(
                 { scheduleId, title, columns, columnKeys, groupField, rows }));
             }
             annotDict = context.obj(stDict);
+            await setTableAppearance(pdfDocLib, annotDict, annRaw, {
+              rect: stRect, rotate: pageRot, opacity, cjk: cjkKeten,
+              embedPng: (bytes) => embedPngSnel(pdfDocLib, bytes),
+            });
             break;
           }
 

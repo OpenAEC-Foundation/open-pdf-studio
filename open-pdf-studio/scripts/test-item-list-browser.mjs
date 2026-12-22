@@ -5,13 +5,14 @@
 // tool set item taking their item to another document, and deleting a used item.
 //   node scripts/test-item-list-browser.mjs [screenshot-folder]
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
+import zlib from 'node:zlib';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName, decodePDFRawStream } from 'pdf-lib';
 
 const shots = process.argv[2] ? path.resolve(process.argv[2]) : null;
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -324,7 +325,315 @@ try {
   await page.waitForFunction(() => /not included/.test(document.querySelector('#items-total')?.textContent || ''));
   await page.click('.items-dialog .modal-close-btn');
 
+  // ── Items through the other ways of moving pages and markups ──
+  const shown = async () => (await state()).codes.sort();
+  const download = async (action) => {
+    const waiting = page.waitForEvent('download', { timeout: 30000 });
+    await action();
+    const d = await waiting;
+    return readFile(await d.path());
+  };
+  const itemsIn = async (bytes) => {
+    const lib = await PDFDocument.load(bytes);
+    const stream = lib.context.lookup(lib.catalog.get(PDFName.of('OPS_Items')));
+    return stream ? JSON.parse(Buffer.from(decodePDFRawStream(stream).decode()).toString('utf8')).items : [];
+  };
+  const source = path.join(cache, 'with-items.pdf');
+  await writeFile(source, Buffer.from(saved));
+  // A file chosen in the file dialog of the web build, ready under its name.
+  const choose = async (file) => {
+    const waiting = page.waitForEvent('filechooser');
+    const name = page.evaluate(async () => (await import('/js/core/platform.js')).openFileDialog(['pdf']));
+    await (await waiting).setFiles(file);
+    return name;
+  };
+  const ALL = ['DOOR', 'FLOOR', 'SKIRT'];
+  const closeMessages = async () => {
+    await page.evaluate(async () => (await import('/js/solid/stores/dialogStore.js')).closeDialog('message'));
+  };
+
+  stap = 'save copy without prices, with the button';
+  await open(saved, 'for-copy.pdf');
+  await page.waitForTimeout(1500);
+  await page.evaluate(async () => (await import('/js/solid/stores/leftPanelStore.js')).switchToLeftPanelTab('schedules'));
+  await page.click('#schedules-items');
+  await page.waitForSelector('#items-without-prices:not([disabled])');
+  const written = await download(() => page.click('#items-without-prices'));
+  assert.deepEqual((await itemsIn(written)).map((i) => [i.code, i.price]), [['DOOR', null], ['FLOOR', null], ['SKIRT', null]]);
+  const bytesText = written.toString('latin1');
+  const streams = [bytesText];
+  for (const m of bytesText.matchAll(/stream\r?\n([\s\S]*?)endstream/g)) {
+    try { streams.push(zlib.inflateSync(Buffer.from(m[1], 'latin1')).toString('latin1')); } catch { /* not deflated */ }
+  }
+  for (const amount of ['125.50', '818.50', '150.00', '480.00']) {
+    assert.equal(streams.join('\n').includes(amount), false, `${amount} left in the copy`);
+  }
+  await page.waitForSelector('text=Saved without prices');
+  await closeMessages();
+  await page.click('.items-dialog .modal-close-btn');
+
+  stap = 'merge files';
+  await open(blank, 'merge.pdf');
+  await page.waitForTimeout(800);
+  const name = await choose(source);
+  await page.evaluate(async (name) => (await import('/js/pdf/page-manager.js')).mergeFiles([name], 'end'), name);
+  await page.waitForTimeout(2500);
+  assert.deepEqual(await shown(), ALL, 'merged files bring their items');
+  assert.equal((await state()).marks.length, 4);
+
+  stap = 'insert pages from a file';
+  await open(blank, 'insert.pdf');
+  await page.waitForTimeout(800);
+  await page.evaluate(async (name) => (await import('/js/pdf/page-manager.js')).insertPagesFromFile(1, 'after', name), name);
+  await page.waitForTimeout(2500);
+  assert.deepEqual(await shown(), ALL, 'inserted pages bring their items');
+  assert.equal((await state()).marks.length, 4);
+
+  stap = 'replace page';
+  await open(blank, 'replace.pdf');
+  await page.waitForTimeout(800);
+  const picker = page.waitForEvent('filechooser');
+  const replaced = page.evaluate(async () => (await import('/js/pdf/page-manager.js')).replacePages(1));
+  await (await picker).setFiles(source);
+  await replaced;
+  await page.waitForTimeout(2500);
+  assert.deepEqual(await shown(), ALL, 'a replacing page brings its items');
+  assert.equal((await state()).marks.length, 4);
+  await undo();
+  await page.waitForTimeout(2000);
+  assert.deepEqual(await shown(), [], 'undo of the page takes its items along');
+
+  stap = 'extract pages';
+  await open(saved, 'extract.pdf');
+  await page.waitForTimeout(1500);
+  const extracted = await download(() => page.evaluate(async () => (await import('/js/pdf/page-manager.js')).extractPages([1], false)));
+  assert.deepEqual((await itemsIn(extracted)).map((i) => i.code).sort(), ALL, 'extracted pages take their items');
+
+  stap = 'split';
+  const part = await download(() => page.evaluate(async () => (await import('/js/pdf/splits-app.js')).splitsDocument({ modus: 'pages', n: 1 })));
+  assert.deepEqual((await itemsIn(part)).map((i) => i.code).sort(), ALL, 'the parts of a split take their items');
+  await closeMessages();
+
+  stap = 'item of a tool set item, chosen in the panel';
+  await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { createAnnotation } = await import('/js/annotations/factory.js');
+    const store = await import('/js/solid/stores/toolSetsStore.js');
+    const ann = createAnnotation({ type: 'measureArea', page: 1, color: '#0000ff', points: [{ x: 500, y: 300 }, { x: 560, y: 300 }, { x: 560, y: 360 }], measureValue: 1, measureUnit: 'm²', measureText: '1 m²' });
+    getActiveDocument().annotations.push(ann);
+    await store.saveAnnotationToToolSet(ann);
+  });
+  await page.waitForSelector('#toolset-item-post');
+  await page.selectOption('#toolset-item-post', { label: 'FLOOR · Screed floor' });
+  await open(blank, 'drawn.pdf');
+  await page.waitForTimeout(800);
+  await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    getActiveDocument().measureScale = { pixelsPerUnit: 40, unit: 'm' };
+  });
+  await page.locator('#tool-sets-panel .toolset-item').last().click();
+  await page.waitForTimeout(800);
+  const sheet = await page.locator('#annotation-canvas').first().boundingBox();
+  const at = async (fx, fy, double = false) => {
+    await page.mouse.move(sheet.x + sheet.width * fx - 15, sheet.y + sheet.height * fy - 15, { steps: 3 });
+    await page.mouse.move(sheet.x + sheet.width * fx, sheet.y + sheet.height * fy, { steps: 3 });
+    await page.waitForTimeout(150);
+    if (double) await page.mouse.dblclick(sheet.x + sheet.width * fx, sheet.y + sheet.height * fy);
+    else { await page.mouse.down(); await page.mouse.up(); }
+    await page.waitForTimeout(350);
+  };
+  await at(0.55, 0.3); await at(0.75, 0.3); await at(0.75, 0.55); await at(0.55, 0.55, true);
+  await page.waitForTimeout(800);
+  assert.deepEqual(await state(), { codes: ['FLOOR'], marks: ['measureArea:FLOOR'], count: 1 }, 'an area drawn with the tool carries its item');
+  await page.evaluate(async () => (await import('/js/tools/manager.js')).setTool('select'));
+
+  stap = 'schedule wizard';
+  await open(saved, 'wizard.pdf');
+  await page.waitForTimeout(1500);
+  await page.evaluate(async () => (await import('/js/solid/stores/leftPanelStore.js')).switchToLeftPanelTab('schedules'));
+  await page.click('#panel-schedules .schedules-add-btn[title="New schedule wizard"], #panel-schedules .schedules-add-btn:text("⚙")');
+  const wizard = page.locator('.schedule-wizard');
+  await wizard.locator('label.q-check', { hasText: 'Items' }).click();
+  await wizard.locator('.q-tab').nth(3).click();
+  for (const label of ['Code', 'Amount']) await wizard.locator('.q-listitem', { hasText: label }).first().dblclick();
+  await wizard.locator('.modal-close-btn').click();
+  const preview = page.locator('.schedules-preview').last();
+  await preview.locator('.sp-grand').waitFor();
+  assert.match(await preview.innerText(), /DOOR/);
+  assert.match((await preview.locator('.sp-grand td').allTextContents()).join('|'), /818\.50 EUR/, 'wizard schedule totals the amounts');
+
+  stap = 'quantities panel';
+  await page.evaluate(async () => {
+    const store = await import('/js/solid/stores/quantitiesStore.js');
+    store.setScheduleVisible(true);
+    store.setPropertiesVisible(true);
+  });
+  const props = page.locator('.q-props-dialog:not(.schedule-wizard)');
+  await props.locator('.q-cats').waitFor();
+  while (await props.locator('.q-cats input:checked').count()) await props.locator('.q-cats input:checked').first().uncheck();
+  await props.locator('.q-cats label', { hasText: 'Items' }).click();
+  await props.locator('.q-tab').nth(0).click();
+  while (await props.locator('.q-fields-grid .q-listbox').nth(1).locator('.q-listitem').count()) {
+    await props.locator('.q-fields-grid .q-listbox').nth(1).locator('.q-listitem').first().dblclick();
+  }
+  for (const label of ['Code', 'Amount']) {
+    await props.locator('.q-fields-grid .q-listbox').nth(0).locator('.q-listitem', { hasText: label }).first().dblclick();
+  }
+  const panel = page.locator('.schedule-modeless .q-table');
+  await panel.waitFor();
+  assert.match(await panel.innerText(), /818\.50 EUR/, 'the quantities panel shows item amounts');
+  await page.evaluate(async () => {
+    const store = await import('/js/solid/stores/quantitiesStore.js');
+    store.setPropertiesVisible(false);
+    store.setScheduleVisible(false);
+  });
+
+  // ── The whole flow in Dutch, with a decimal comma: a wall ──
+  stap = 'Dutch: items';
+  await page.evaluate(async () => {
+    const { state } = await import('/js/core/state.ts');
+    state.preferences.language = 'nl';
+    await (await import('/js/i18n/useTranslation.js')).changeLanguage('nl');
+  });
+  await page.evaluate(async () => (await import('/js/solid/stores/schedulesStore.js')).setSchedules([]));
+  await open(blank, 'wand.pdf');
+  await page.waitForTimeout(1000);
+  await page.evaluate(async () => (await import('/js/solid/stores/leftPanelStore.js')).switchToLeftPanelTab('schedules'));
+  await page.click('#schedules-items');
+  await page.waitForSelector('#items-add');
+  const wall = await item('WAND', 'Metal-stud wand', 'm', '');
+  await item('PLAAT', 'Gipsplaat', 'm²', '3,25');
+  await item('STIJL', 'Metalen stijl', 'st', '2,1');
+  assert.equal(await page.locator('#items-table tbody tr').nth(2).locator('[data-field="price"]').inputValue(), '2,10', 'two decimals, Dutch');
+  const fill = async (locator, value) => { await locator.fill(value); await locator.press('Tab'); };
+  await fill(page.locator('#items-table tbody tr').nth(2).locator('[data-field="price"]'), '2,125');
+  assert.equal(await page.locator('#items-table tbody tr').nth(2).locator('[data-field="price"]').inputValue(), '2,125', 'typed decimals stay');
+  await fill(page.locator('#items-table tbody tr').nth(2).locator('[data-field="price"]'), '2,10');
+  await page.fill('#items-column-name', 'Met opslag');
+  await page.click('#items-add-column');
+  const column = page.locator('#items-columns tbody tr').first();
+  await column.locator('[data-field="type"]').selectOption('formula');
+  await fill(column.locator('[data-field="formula"]'), 'quantity * price * 1,1');
+  await column.locator('[data-field="total"]').check();
+  await wall.locator('[data-field="description"]').click();
+  for (const [index, label, formula] of [[0, 'PLAAT · Gipsplaat', 'area * 2'], [1, 'STIJL · Metalen stijl', 'ceil(length / 0,6) + 1']]) {
+    await page.click('#items-add-component');
+    await page.locator('#items-components tbody tr').nth(index).locator('select').selectOption({ label });
+    await fill(page.locator('#items-components tbody tr').nth(index).locator('[data-field="component"]'), formula);
+  }
+  stap = 'Dutch: measure the wall';
+  await page.click('.items-dialog .modal-close-btn');
+  await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    getActiveDocument().measureScale = { pixelsPerUnit: 40, unit: 'm' };
+  });
+  // 168 points = 4.2 m, 2.6 m high.
+  await measure('measureDistance', {
+    startX: 120, startY: 450, endX: 288, endY: 450, measureValue: 4.2, measureUnit: 'm', measureDepth: 2.6, measureText: '4,20 m',
+  });
+  await page.selectOption('#prop-item', { label: 'WAND · Metal-stud wand' });
+  await page.click('#schedules-items');
+  // 21.84 m2 x 3.25 = 70.98 and 8 studs x 2.10 = 16.80
+  await page.waitForFunction(() => /87,78 EUR/.test(document.querySelector('#items-total')?.textContent || ''));
+  await page.locator('#items-table tbody tr').nth(0).locator('[data-field="description"]').click();
+  assert.equal(await page.locator('#items-components [data-field="component"]').nth(1).inputValue(), 'ceil(length / 0,6) + 1');
+  if (shots) await page.screenshot({ path: path.join(shots, 'posten-3.png') });
+  stap = 'Dutch: estimate';
+  await page.click('#items-estimate');
+  await page.waitForFunction(async () => (await import('/js/solid/stores/schedulesStore.js')).schedules().length === 1);
+  await closeMessages();
+  await page.click('.items-dialog .modal-close-btn');
+  await page.locator('.schedules-expand').last().click();
+  assert.match(await total(), /Eindtotaal.*87,78 EUR/);
+  assert.equal((await page.locator('.schedules-preview .sp-total').count()), 1, 'no subtotal that repeats the total');
+  const wallBytes = await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { schedules } = await import('/js/solid/stores/schedulesStore.js');
+    const { placeScheduleAt } = await import('/js/quantities/schedule-drop.js');
+    const { bouwMomentopname } = await import('/js/pdf/saver.js');
+    const table = placeScheduleAt(schedules()[0].id, 60, 40, 1);
+    getActiveDocument().annotations.find((a) => a.id === table.id).width = 720;
+    return Array.from(await bouwMomentopname(getActiveDocument()));
+  });
+  await open(wallBytes, 'wand-terug.pdf');
+  await page.waitForTimeout(2000);
+  assert.ok((await table())?.rows.some((r) => r.cells.join('|').includes('87,78')), 'the placed estimate came back');
+  // The page raster must not draw the table a second time under the app's own.
+  if (shots) {
+    await page.evaluate(async () => {
+      const { getActiveDocument } = await import('/js/core/state.ts');
+      const doc = getActiveDocument();
+      doc.annotations.splice(doc.annotations.findIndex((x) => x.type === 'scheduleTable'), 1);
+      (await import('/js/annotations/rendering.js')).redrawAnnotations();
+    });
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: path.join(shots, 'posten-zonder-tabel.png') });
+    await undo();
+    await open(wallBytes, 'wand-terug2.pdf');
+    await page.waitForTimeout(2000);
+  }
+  if (shots) {
+    await page.screenshot({ path: path.join(shots, 'posten-4.png') });
+    await writeFile(path.join(shots, 'posten-wand.pdf'), Buffer.from(wallBytes));
+  }
+
+  stap = 'the placed table in an image export, in print and flattened';
+  const header = await page.evaluate(async () => {
+    const { renderMarkeringenOffscreen } = await import('/js/pdf/exporter.js');
+    const canvas = await renderMarkeringenOffscreen(1, 1, { width: 842, height: 595 });
+    return Array.from(canvas.getContext('2d').getImageData(70, 45, 1, 1).data);
+  });
+  assert.deepEqual(header, [240, 240, 240, 255], 'the image export draws the table');
+  const textOf = (bytes) => {
+    const raw = Buffer.from(bytes).toString('latin1');
+    const parts = [raw];
+    for (const m of raw.matchAll(/stream\r?\n([\s\S]*?)endstream/g)) {
+      try { parts.push(zlib.inflateSync(Buffer.from(m[1], 'latin1')).toString('latin1')); } catch { /* not deflated */ }
+    }
+    return parts.join('\n');
+  };
+  const printed = await download(() => page.evaluate(async () => {
+    const { slaPrintOpAlsPdf } = await import('/js/pdf/print-job.js');
+    await slaPrintOpAlsPdf({ pages: [1], pad: 'print.pdf' });
+  }));
+  // A whole-page print lays the markups on the page as the screen draws them.
+  assert.ok(Buffer.from(printed).toString('latin1').length > 10000, 'the print has the markup layer');
+  if (shots) await writeFile(path.join(shots, 'posten-print.pdf'), printed);
+  const flattened = await page.evaluate(async () => {
+    const { flattenAllMarkups } = await import('/js/pdf/flatten-all.js');
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { bouwMomentopname } = await import('/js/pdf/saver.js');
+    const r = await flattenAllMarkups({ vragen: false });
+    return { ok: r.ok, bytes: Array.from(await bouwMomentopname(getActiveDocument())) };
+  });
+  assert.equal(flattened.ok, true);
+  assert.ok(textOf(flattened.bytes).includes('(PLAAT) Tj'), 'flattening keeps the table on the page');
+
+  stap = 'app_place_schedule on a first call';
+  await page.reload();
+  await page.waitForSelector('[data-tab="view"]', { timeout: 120000 });
+  await open(wallBytes, 'mcp.pdf');
+  await page.waitForTimeout(1500);
+  const placedByMcp = await page.evaluate(async () => {
+    const { runAppEvent } = await import('/js/mcp-bridge.js');
+    return runAppEvent('mcp:place-schedule', { templateId: 'estimate', name: 'Begroting' });
+  });
+  assert.equal(placedByMcp.ok, true, JSON.stringify(placedByMcp));
+  assert.ok(placedByMcp.columns.some((c) => c.includes('EUR')), JSON.stringify(placedByMcp.columns));
+
   assert.deepEqual(errors, [], 'no page errors');
+  // ── Amounts in the page itself (a flattened schedule) are warned about ──
+  stap = 'amounts in the page';
+  const amountPages = () => page.evaluate(async () => (await import('/js/posten/copy.js')).pagesShowingAmounts());
+  await open(saved, 'plain-page.pdf');
+  await page.waitForTimeout(1200);
+  assert.deepEqual(await amountPages(), [], 'a placed schedule is not page content');
+  const withText = await PDFDocument.load(Uint8Array.from(saved));
+  withText.getPage(0).drawText('Total 818,50', { x: 40, y: 40, size: 9 });
+  await open(Array.from(await withText.save()), 'flattened.pdf');
+  await page.waitForTimeout(1200);
+  assert.deepEqual(await amountPages(), [1]);
+
   console.log('OK: items, estimate, own price with undo, save and reopen, copy without prices, CSV import, paste, copied page, tool set item, delete');
 } catch (e) {
   console.error(`failed at: ${stap}`);

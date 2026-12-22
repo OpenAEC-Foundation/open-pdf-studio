@@ -11,7 +11,8 @@ import { getActiveDocument } from '../../core/state.js';
 import { showConfirm } from '../../ui/chrome/confirm-dialog.js';
 import { saveFileDialog, writeBinaryFile, openFileDialog, readBinaryFile } from '../../core/platform.js';
 import { leesGetalOfNull, decimaalTekenVoor, toonGetal } from '../../core/getal-invoer.js';
-import { huidigeNotatie, formatGetal } from '../../core/maat-notatie.js';
+import { huidigeNotatie } from '../../core/maat-notatie.js';
+import { priceText, moneyText, priceInput } from '../bedrag.js';
 import { naarInvoer, naarOpslag } from '../formule.js';
 import {
   QUANTITY_KINDS, COLUMN_TYPES, newId, putItem, duplicateItem, addColumn, updateColumn, removeColumn,
@@ -48,7 +49,7 @@ export default function ItemsDialog() {
   const own = () => list().columns.filter((c) => c.type !== 'formula');
   const current = () => list().items.find((i) => i.id === selected()) || null;
   const total = createMemo(() => (loaded() ? estimateOf(doc()) : null));
-  const money = (v) => `${formatGetal(v, 2)} ${list().currency}`;
+  const money = (v) => moneyText(v, list().currency);
 
   function change(next) {
     setNote('');
@@ -72,10 +73,10 @@ export default function ItemsDialog() {
   function edit(item, key, raw, input) {
     let value = raw;
     if (key === 'price') {
-      value = raw.trim() === '' ? null : leesGetalOfNull(raw);
+      value = raw.trim() === '' ? null : leesGetalOfNull(priceInput(raw));
       if (raw.trim() !== '' && value === null) {
         setNote(t('badNumber', { value: raw }));
-        input.value = toonGetal(item.price);
+        input.value = priceText(item.price);
         return;
       }
     }
@@ -83,7 +84,9 @@ export default function ItemsDialog() {
     const next = { ...item, [key]: value };
     // A unit that is a measure says where the quantity comes from.
     if (key === 'unit' && item.quantity === 'count' && kindForUnit(value) !== 'count') next.quantity = kindForUnit(value);
-    if (!saveItem(next)) input.value = item[key] ?? '';
+    if (!saveItem(next)) input.value = key === 'price' ? priceText(item.price) : item[key] ?? '';
+    // Also when the number did not change: show it in its usual form.
+    else if (key === 'price') input.value = priceText(value);
   }
 
   function editField(item, column, raw, input) {
@@ -182,7 +185,12 @@ export default function ItemsDialog() {
   async function saveWithoutPrices() {
     setBusy(true);
     try {
-      const { saveCopyWithoutPrices } = await import('../copy.js');
+      const { saveCopyWithoutPrices, pagesShowingAmounts } = await import('../copy.js');
+      // A flattened schedule is page content: its amounts stay in the copy.
+      const pages = await pagesShowingAmounts(doc());
+      if (pages.length && !(await showConfirm({
+        title: t('copyTitle'), message: t('copyPageAmounts', { pages: pages.join(', ') }),
+      }))) return;
       const r = await saveCopyWithoutPrices(doc());
       if (r.ok) showMessage(t('copySaved', { path: r.path }), t('copyTitle'));
       else if (r.error !== 'cancelled') showMessage(t(`copyError.${r.error}`), t('copyTitle'));
@@ -200,7 +208,7 @@ export default function ItemsDialog() {
     showMessage(t('estimateAdded'), t('estimate'));
   }
 
-  const price = (v) => (v == null ? '' : toonGetal(v));
+  const number = (v) => (v == null ? '' : toonGetal(v));
 
   return (
     <Dialog
@@ -237,7 +245,7 @@ export default function ItemsDialog() {
             <For each={plan().added}>{(i) => <div>+ {itemLabel(i)}</div>}</For>
             <For each={plan().changed}>{(c) => (
               <div>{c.code}: {c.fields.map((f) => t(`fieldName.${f}`)).join(', ')}
-                <Show when={c.fields.includes('price')}> ({price(c.oldPrice)} → {price(c.newPrice)})</Show>
+                <Show when={c.fields.includes('price')}> ({money(c.oldPrice) || '-'} → {money(c.newPrice) || '-'})</Show>
               </div>
             )}</For>
             <Show when={plan().newColumns.length}><div>{t('import.newColumns', { names: plan().newColumns.join(', ') })}</div></Show>
@@ -256,7 +264,7 @@ export default function ItemsDialog() {
             <th>{t('field.itemDescription')}</th>
             <th class="col-unit">{t('field.itemUnit')}</th>
             <th class="col-kind">{t('quantityFrom')}</th>
-            <th class="col-price">{t('field.itemPrice')}</th>
+            <th class="col-price">{t('field.itemPrice')} ({list().currency})</th>
             <Index each={own()}>{(c) => <th>{c().name}</th>}</Index>
             <th class="col-actions"></th>
           </tr></thead>
@@ -271,12 +279,12 @@ export default function ItemsDialog() {
                     <For each={QUANTITY_KINDS}>{(k) => <option value={k} selected={item().quantity === k}>{t(`kind.${k}`)}</option>}</For>
                   </select>
                 </td>
-                <td><input type="text" data-field="price" class="items-num" value={price(item().price)} disabled={readOnly()} onChange={(e) => edit(item(), 'price', e.currentTarget.value, e.currentTarget)} /></td>
+                <td><input type="text" data-field="price" class="items-num" value={priceText(item().price)} disabled={readOnly()} onChange={(e) => edit(item(), 'price', e.currentTarget.value, e.currentTarget)} /></td>
                 <Index each={own()}>{(c) => (
                   <td>
                     <Show when={c().type === 'choice'} fallback={
                       <input type="text" data-field={`col_${c().key}`} classList={{ 'items-num': c().type === 'number' }} disabled={readOnly()}
-                        value={c().type === 'number' ? price(item().fields[c().key]) : item().fields[c().key] ?? ''}
+                        value={c().type === 'number' ? number(item().fields[c().key]) : item().fields[c().key] ?? ''}
                         onChange={(e) => editField(item(), c(), e.currentTarget.value, e.currentTarget)} />
                     }>
                       <select data-field={`col_${c().key}`} disabled={readOnly()} onChange={(e) => editField(item(), c(), e.currentTarget.value, e.currentTarget)}>

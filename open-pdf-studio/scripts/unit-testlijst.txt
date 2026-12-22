@@ -1141,3 +1141,5 @@ js/posten/samenvoegen.test.mjs
 js/posten/staat.test.mjs
 js/posten/teksten.test.mjs
 js/pdf/posten-rondgang.test.mjs
+js/posten/bedrag.test.mjs
+js/posten/bedragen-op-pagina.test.mjs

@@ -32,7 +32,9 @@ export function columnValues(list, item, line) {
     if (c.type === 'formula') {
       const r = calculate(c.formula, vars);
       values[c.key] = r.ok ? clean(r.value) : null;
-      if (!r.ok) errors.push({ ...r.error, column: c.key });
+      // A value the formula needs and the line does not have (no price yet)
+      // leaves the cell empty without a complaint.
+      if (!r.ok && r.error.code !== 'missing-value') errors.push({ ...r.error, column: c.key });
     } else {
       const v = item.fields?.[c.key];
       values[c.key] = v === undefined ? (c.type === 'number' ? null : '') : v;

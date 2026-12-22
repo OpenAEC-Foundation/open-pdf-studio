@@ -50,6 +50,7 @@
   "saveWithoutPrices": "Save copy without prices...",
   "copyTitle": "Copy without prices",
   "copySaved": "Saved without prices, amounts and confidential columns:\n{{path}}",
+  "copyPageAmounts": "The page itself shows prices or amounts on page {{pages}}, for example in a flattened schedule. Those stay visible in the copy; remove them with Redact first. Save the copy anyway?",
   "copyError": {
     "same-file": "Choose another file: the open document stays as it is.",
     "newer-version": "The item list was made by a newer version, so its prices cannot be removed reliably.",

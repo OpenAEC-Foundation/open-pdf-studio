@@ -50,6 +50,7 @@
   "saveWithoutPrices": "Kopie zonder prijzen opslaan...",
   "copyTitle": "Kopie zonder prijzen",
   "copySaved": "Opgeslagen zonder prijzen, bedragen en vertrouwelijke kolommen:\n{{path}}",
+  "copyPageAmounts": "Op pagina {{pages}} staan prijzen of bedragen in de pagina zelf, bijvoorbeeld in een platgeslagen staat. Die blijven zichtbaar in de kopie; verwijder ze eerst met Redigeren. De kopie toch opslaan?",
   "copyError": {
     "same-file": "Kies een ander bestand: het geopende document blijft zoals het is.",
     "newer-version": "De postenlijst is met een nieuwere versie gemaakt; de prijzen zijn niet betrouwbaar te verwijderen.",

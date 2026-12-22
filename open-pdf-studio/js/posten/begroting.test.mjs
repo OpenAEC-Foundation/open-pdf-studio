@@ -144,3 +144,10 @@ test('measurements of a markup', () => {
   const l = list([{ id: 'x', code: 'x', unit: 'mm', quantity: 'length' }]);
   near(quantityFor(l, l.items[0], m).value, 4200);
 });
+
+test('an item without price has an empty formula cell and no complaint', () => {
+  const l = list([{ id: 'w', code: 'W' }], [{ key: 'gross', name: 'Gross', type: 'formula', formula: 'quantity * price' }]);
+  const est = buildEstimate(l, [marker('w')]);
+  assert.equal(est.lines[0].fields.gross, null);
+  assert.deepEqual(est.lines[0].errors, []);
+});

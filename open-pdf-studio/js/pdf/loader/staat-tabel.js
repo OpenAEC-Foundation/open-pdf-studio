@@ -2,7 +2,7 @@
 
 /** The model fields of a placed table, or nothing for a missing or unusable value. */
 export function plaatsStaat(text) {
-  if (typeof text !== 'string' || !text || text.length > 4 * 1024 * 1024) return {};
+  if (typeof text !== 'string' || !text || text.length > 32 * 1024 * 1024) return {};
   try {
     const t = JSON.parse(text);
     if (!Array.isArray(t?.columns) || !Array.isArray(t?.rows) || !Array.isArray(t?.columnKeys)) return {};

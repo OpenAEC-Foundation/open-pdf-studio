@@ -9,6 +9,7 @@ import { getActiveDocument } from '../../core/state.js';
 import { redrawAnnotations, redrawContinuous } from '../../annotations/rendering.js';
 import { leesGetalOfNull, toonGetal } from '../../core/getal-invoer.js';
 import { formatGetal } from '../../core/maat-notatie.js';
+import { priceText, moneyText, priceInput } from '../bedrag.js';
 import { effectiveItem, itemLabel } from '../model.js';
 import { problemText } from '../staat.js';
 import { ITEM_TYPES, assignItem, setOverride, estimateOf, ready } from '../app.js';
@@ -38,7 +39,7 @@ export default function ItemSection() {
       { name: 'code', label: t('field.itemCode') },
       { name: 'description', label: t('field.itemDescription') },
       { name: 'unit', label: t('field.itemUnit') },
-      { name: 'price', label: t('field.itemPrice'), number: true },
+      { name: 'price', label: `${t('field.itemPrice')} (${list().currency})`, number: true, price: true },
       ...list().columns.filter((c) => c.type !== 'formula')
         .map((c) => ({ name: `col_${c.key}`, label: c.name, number: c.type === 'number', choices: c.type === 'choice' ? c.choices : null })),
     ];
@@ -51,7 +52,7 @@ export default function ItemSection() {
       const value = common(values);
       const deviates = linked().some((a) => (f.name.startsWith('col_')
         ? a.itemOverrides?.fields?.[f.name.slice(4)] : a.itemOverrides?.[f.name]) !== undefined);
-      return { ...f, deviates, mixed: value === MIXED, value: value === MIXED ? '' : f.number ? toonGetal(value) : value };
+      return { ...f, deviates, mixed: value === MIXED, value: value === MIXED ? '' : f.price ? priceText(value) : f.number ? toonGetal(value) : value };
     });
   });
 
@@ -69,10 +70,11 @@ export default function ItemSection() {
   function set(field, raw, input) {
     let value = raw;
     if (field.number && raw.trim() !== '') {
-      value = leesGetalOfNull(raw);
+      value = leesGetalOfNull(priceInput(raw));
       if (value === null) { input.value = field.value; return; }
     }
     if (setOverride(linked(), field.name, value)) redraw();
+    else input.value = field.value;
   }
 
   return (
@@ -108,7 +110,7 @@ export default function ItemSection() {
             <Show when={result().error} fallback={
               <div class="item-row" id="prop-item-result">
                 <label>{t('field.itemQuantity')}</label>
-                <span>{formatGetal(result().value, 2)} {result().unit}{result().amount != null ? ` = ${formatGetal(result().amount, 2)} ${list().currency}` : ''}</span>
+                <span>{formatGetal(result().value, 2)} {result().unit}{result().amount != null ? ` = ${moneyText(result().amount, list().currency)}` : ''}</span>
               </div>
             }>
               <div class="item-note" id="prop-item-result">{problemText([result().error], (k, o) => t(k, o))}</div>
