@@ -7,10 +7,14 @@
 // Unknown fields are kept, and a list of a newer version is shown but never
 // rewritten: it goes back into the file as it was read.
 //
+// The stored form is described in docs/postenlijst-bestandsformaat.md;
+// postenlijst-formaat.test.mjs keeps the two equal.
+//
 // Pure: no DOM, no app imports.
 
 import { compile, namesOf } from './formule.js';
 
+export const LIST_FORMAT = 'open-pdf-studio/item-list';
 export const LIST_VERSION = 1;
 export const QUANTITY_KINDS = Object.freeze(['count', 'length', 'area', 'volume', 'formula']);
 export const COLUMN_TYPES = Object.freeze(['text', 'number', 'choice', 'formula']);
@@ -40,7 +44,7 @@ export function newId(prefix = 'it') {
 }
 
 export function emptyList(currency = 'EUR') {
-  return { version: LIST_VERSION, currency, columns: [], items: [] };
+  return { format: LIST_FORMAT, version: LIST_VERSION, currency, columns: [], items: [] };
 }
 
 /** Is this list made by a newer version? Then it is read-only. */
@@ -137,21 +141,45 @@ export function normalizeList(raw, source = '') {
     const item = normalizeItem(r);
     if (item && !ids.has(item.id)) { ids.add(item.id); items.push(item); }
   }
-  const list = { ...raw, version, currency: text(raw.currency, 8) || 'EUR', columns, items };
-  if (version > LIST_VERSION) list.newerText = source || JSON.stringify(raw);
+  const list = { ...raw, format: LIST_FORMAT, version, currency: text(raw.currency, 8) || 'EUR', columns, items };
+  if (version > LIST_VERSION) list.newerText = source || JSON.stringify({ ...raw, format: LIST_FORMAT });
   return list;
 }
 
-/** Read the stored text. Returns null for anything unusable. */
+/** Read the stored text. Returns null for anything unusable, also for another format. */
 export function parseList(source) {
   if (typeof source !== 'string' || !source || source.length > MAX_LIST_CHARS) return null;
-  try { return normalizeList(JSON.parse(source), source); } catch { return null; }
+  try {
+    const raw = JSON.parse(source);
+    return raw?.format === LIST_FORMAT ? normalizeList(raw, source) : null;
+  } catch {
+    return null;
+  }
 }
+
+/** The keys of the stored form, in the order they are written. */
+export const LIST_KEYS = Object.freeze(['format', 'version', 'currency', 'columns', 'items']);
+export const COLUMN_KEYS = Object.freeze(['key', 'name', 'type', 'choices', 'decimals', 'total', 'confidential', 'formula']);
+export const ITEM_KEYS = Object.freeze(['id', 'code', 'description', 'unit', 'quantity', 'formula', 'price', 'fields', 'components']);
+export const COMPONENT_KEYS = Object.freeze(['itemId', 'formula']);
+
+// Known keys first and in a fixed order, then the unknown ones as they came.
+const ordered = (o, keys) => ({
+  ...Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])),
+  ...Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k))),
+});
 
 export function serializeList(list) {
   if (isNewerList(list) && typeof list.newerText === 'string') return list.newerText;
   const { newerText: _n, ...rest } = list;
-  return JSON.stringify(rest);
+  return JSON.stringify(ordered({
+    ...rest,
+    format: LIST_FORMAT,
+    columns: (rest.columns || []).map((c) => ordered(c, COLUMN_KEYS)),
+    items: (rest.items || []).map((i) => ordered({
+      ...i, components: (i.components || []).map((c) => ordered(c, COMPONENT_KEYS)),
+    }, ITEM_KEYS)),
+  }, LIST_KEYS));
 }
 
 export function itemById(list, id) {

@@ -23,7 +23,9 @@ Niet nu: online prijzenboeken, belasting, offertes, valutakoersen.
 
 ## Gegevens
 
-Document: `postenlijst = { version: 1, currency, columns: [], items: [] }`.
+Het volledige formaat staat in [postenlijst-bestandsformaat.md](../../postenlijst-bestandsformaat.md).
+
+Document: `postenlijst = { format: "open-pdf-studio/item-list", version: 1, currency, columns: [], items: [] }`.
 
 - **Post:** `id`, `code`, `description`, `unit`, `quantity`, `price`, `fields`
   (waarden van eigen kolommen), `components`.

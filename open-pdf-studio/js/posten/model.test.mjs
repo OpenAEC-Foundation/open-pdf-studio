@@ -7,7 +7,7 @@ import {
 } from './model.js';
 
 test('unknown fields survive a round trip', () => {
-  const text = JSON.stringify({ version: 1, currency: 'USD', later: { a: 1 }, columns: [], items: [{ id: 'x', code: 'A', extra: 'keep' }] });
+  const text = JSON.stringify({ format: 'open-pdf-studio/item-list', version: 1, currency: 'USD', later: { a: 1 }, columns: [], items: [{ id: 'x', code: 'A', extra: 'keep' }] });
   const l = parseList(text);
   const back = JSON.parse(serializeList(l));
   assert.deepEqual(back.later, { a: 1 });
@@ -15,7 +15,7 @@ test('unknown fields survive a round trip', () => {
 });
 
 test('an unknown newer version is read-only and goes back unchanged', () => {
-  const text = JSON.stringify({ version: LIST_VERSION + 1, currency: 'EUR', items: [{ id: 'x', code: 'A', price: 3, shape: 'new' }] });
+  const text = JSON.stringify({ format: 'open-pdf-studio/item-list', version: LIST_VERSION + 1, currency: 'EUR', items: [{ id: 'x', code: 'A', price: 3, shape: 'new' }] });
   const l = parseList(text);
   assert.equal(isNewerList(l), true);
   assert.equal(serializeList(l), text);

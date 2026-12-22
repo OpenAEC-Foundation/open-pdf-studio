@@ -215,6 +215,11 @@ recognize English** (for example Dutch + English).
 - Round trip of tags: a saved schedule exports with an ID column; edit the
   label, IFC category, location or count category in a spreadsheet and import
   the CSV to update the markups (one undo step).
+- **Item list and estimate:** give measurements, count groups and tools an item with a
+  code, unit, price and own columns or formulas; one item can consist of components. The
+  *Estimate* schedule adds up quantity and amount. Exchange the list as CSV, or save a
+  copy without prices. The format is open:
+  [docs/postenlijst-bestandsformaat.md](postenlijst-bestandsformaat.md).
 - **Spreadsheet link:** connect totals of a schedule to cells in an XLSX file and refresh
   them later; formulas and formatting in the workbook stay.
 
