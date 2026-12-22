@@ -13,6 +13,7 @@ import { documentHeeftSchaal } from '../../annotations/schaal-op-punt.js';
 import { handmatigeSchaal } from '../../annotations/eenhedenstelsel.js';
 import { meldMetingZonderSchaal } from '../meting-zonder-schaal.js';
 import { zonderDubbelEindpunt } from './dubbelklik-afronden.js';
+import { herarmeerLengteInvoer } from '../punt-invoer.js';
 import {
   enterTypeLengthMode,
   exitTypeLengthMode,
@@ -323,6 +324,21 @@ export const measureDistanceTool = {
     return _cancelDimensionDrawing(ctx);
   },
 
+  // Ctrl+Z / Ctrl+Y op de geklikte punten (#1599).
+  puntStand() {
+    return { points: state.dimPoints || [] };
+  },
+
+  zetPuntStand(ctx, stand) {
+    state.dimPoints = stand.points;
+    state.isDrawingDimension = stand.points.length > 0;
+    _dimDirLock.x = null; _dimDirLock.y = null;
+    // Met twee punten kiest de derde klik alleen de kant: geen lengte meer.
+    herarmeerLengteInvoer(stand.points.length === 1 ? stand.points : [],
+      () => _commitMeasureDistanceClick2(ctx, {}));
+    ctx.redraw();
+  },
+
   onDeactivate(ctx) {
     const { state } = ctx;
     if (state.isDrawingDimension) {
@@ -510,6 +526,16 @@ export const measureAreaTool = {
     return _rechthoek.actief ? _rechthoekUp(ctx, e) : false;
   },
 
+  // Ctrl+Z / Ctrl+Y op de hoekpunten (#1599). Tijdens een rechthoeksleep niet.
+  puntStand() {
+    return _rechthoek.actief ? null : _meetStand(true);
+  },
+
+  zetPuntStand(ctx, stand) {
+    arcState.active = false;
+    _zetMeetStand(ctx, 'measureArea', stand);
+  },
+
   onKeyDown(ctx, e) {
     // Toggle arc mode with 'A' key during area drawing
     if ((e.key === 'a' || e.key === 'A') && state.measurePoints && state.measurePoints.length > 0) {
@@ -567,6 +593,15 @@ export const measurePerimeterTool = {
 
   onPointerMove(ctx, e) {
     _measureMultiClickMove(ctx, e, 'measurePerimeter');
+  },
+
+  // Ctrl+Z / Ctrl+Y op de punten (#1599).
+  puntStand() {
+    return _meetStand(false);
+  },
+
+  zetPuntStand(ctx, stand) {
+    _zetMeetStand(ctx, 'measurePerimeter', stand);
   },
 
   // Escape (GitHub #273): zelfde afronding als rechtermuisklik — punten
@@ -718,6 +753,29 @@ function _measureMultiClickDown(ctx, e, toolType) {
   ctx.redraw();
 
   // Draw in-progress measurement
+  _drawMeasureInProgress(ctx, toolType);
+}
+
+function _meetStand(isArea) {
+  const gaten = isArea && state.measurePhase === 'holes';
+  return {
+    points: state.measurePoints || [],
+    phase: gaten ? 'holes' : 'outer',
+    outer: gaten ? state.measureOuterPoints : null,
+    holes: gaten ? state.measureHoles : [],
+  };
+}
+
+function _zetMeetStand(ctx, toolType, stand) {
+  const gaten = stand.phase === 'holes';
+  state.measurePoints = stand.points.length > 0 || gaten ? stand.points : null;
+  state.measurePhase = gaten ? 'holes' : 'outer';
+  state.measureOuterPoints = gaten ? stand.outer : null;
+  state.measureHoles = gaten ? stand.holes : [];
+  _macDirLock.x = null; _macDirLock.y = null;
+  _zetPoolAnker(ctx, stand.points);
+  herarmeerLengteInvoer(stand.points, () => _commitMeasureSegmentByLength(ctx, toolType));
+  ctx.redraw();
   _drawMeasureInProgress(ctx, toolType);
 }
 
@@ -1203,6 +1261,19 @@ export const addHoleTool = {
         ctx.redraw();
       }
     }
+  },
+
+  // Ctrl+Z / Ctrl+Y op de punten van het gat in aanbouw (#1599).
+  puntStand() {
+    return state.addHoleTargetId ? { points: state.addHolePoints || [] } : null;
+  },
+
+  zetPuntStand(ctx, stand) {
+    addHoleArcState.active = false;
+    state.addHolePoints = stand.points;
+    _zetPoolAnker(ctx, stand.points);
+    ctx.redraw();
+    _drawAddHoleInProgress(ctx);
   },
 
   onPointerDown(ctx, e) {

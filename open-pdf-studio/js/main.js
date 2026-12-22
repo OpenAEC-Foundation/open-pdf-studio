@@ -68,6 +68,8 @@ import { initCursor } from './ui/cursor.js';
 // PDF operations (for handling file drops from command line args)
 import { loadPDF, loadPDFIfNeeded } from './pdf/loader.js';
 import { createFileOpenQueue } from './pdf/queued-load.js';
+import { openOmzetten } from './pdf/open-omzetten.js';
+import { documentSoort } from './pdf/document-extensies.js';
 
 // Text selection
 import { initTextSelection } from './text/text-selection.js';
@@ -135,6 +137,7 @@ const openFiles = createFileOpenQueue({
   createTab,
   switchToTab,
   loadPDF,
+  openConverted: openOmzetten,
   // Only a file that really opened: not one whose password dialog was
   // cancelled (its tab is closed again) or that failed to load.
   onLoaded: (filePath) => {
@@ -431,7 +434,7 @@ async function init() {
               filePath = decodeURIComponent(filePath.replace('file://', ''));
             }
             // Accept content:// URIs directly (Android picker uses opaque IDs that don't end in .pdf)
-            if (filePath.startsWith('content://') || filePath.toLowerCase().endsWith('.pdf')) {
+            if (filePath.startsWith('content://') || ['pdf', 'epub'].includes(documentSoort(filePath))) {
               const { index } = createTab(filePath);
               await new Promise(r => setTimeout(r, 0));
               initDomElements();

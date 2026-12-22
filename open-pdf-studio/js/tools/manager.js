@@ -16,6 +16,7 @@ import { syncSymbolInsertSession } from '../symbols/symbol-insert-format-store.j
 import { applyOverlayPointerEvents } from '../pdf/link-layer.js';
 import { pasCanvasLagenToe, pasTekstlagenToe } from './gereedschap-lagen.js';
 import { endToolSetSession } from './tool-set-session.js';
+import { puntHerstel } from './punt-stappen.js';
 import {
   doorvalVoorSelectie, staatBovenTekst, klikDoelSoort, heftKlikSelectieOp,
 } from './select-doorval.js';
@@ -249,6 +250,7 @@ export function setTool(tool) {
   // Any tool choice ends an active tool set item (#311); the Tool Sets panel
   // makes its item active again right after choosing the item's tool.
   endToolSetSession();
+  puntHerstel.wis();
 
   // Markeren in tekstmodus is het selectiegereedschap met automatisch
   // markeren (highlight-mode.js, #927); elke keuze van een gereedschap, ook

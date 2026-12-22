@@ -19,6 +19,7 @@
 import { state, getActiveDocument } from '../../core/state.js';
 import { applyToolTransform } from '../tool-context.js';
 import { computeUndoLastPoint } from './filled-area-undo.js';
+import { herarmeerLengteInvoer } from '../punt-invoer.js';
 import { createAnnotation } from '../../annotations/factory.js';
 import { recordAdd } from '../../core/undo-manager.js';
 import i18next from '../../i18n/config.js';
@@ -418,6 +419,31 @@ export const filledAreaTool = {
     canvasCtx.globalAlpha = 1;
     canvasCtx.restore();
     if (snap.snapped && !nearFirst) ctx.drawSnapIndicator(snap);
+  },
+
+  // Ctrl+Z / Ctrl+Y op de hoekpunten (#1599), ook terug uit de gatenfase.
+  puntStand() {
+    const gaten = state.filledAreaPhase === 'holes';
+    return {
+      points: state.filledAreaPoints || [],
+      phase: gaten ? 'holes' : 'outer',
+      outer: gaten ? state.filledAreaOuterPoints : null,
+      holes: gaten ? state.filledAreaHoles : [],
+    };
+  },
+
+  zetPuntStand(ctx, stand) {
+    const gaten = stand.phase === 'holes';
+    arcState.active = false;
+    state.filledAreaPoints = stand.points.length > 0 || gaten ? stand.points : null;
+    state.filledAreaPhase = gaten ? 'holes' : 'outer';
+    state.filledAreaOuterPoints = gaten ? stand.outer : null;
+    state.filledAreaHoles = gaten ? stand.holes : [];
+    _faDirLock.x = null; _faDirLock.y = null;
+    herarmeerLengteInvoer(stand.points, () => _commitFilledAreaSegmentByLength(ctx));
+    if (stand.points.length === 0 && !gaten) _autopanStop();
+    ctx.redraw();
+    _drawInProgress(ctx);
   },
 
   onKeyDown(ctx, e) {

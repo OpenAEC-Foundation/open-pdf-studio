@@ -1129,3 +1129,5 @@ js/annotations/callout-leider-aangepast.test.mjs
 js/pdf/loader/wolk-ap.test.mjs
 js/pdf/loader/meettekst-verouderd.test.mjs
 js/pdf/saver/meet-label.test.mjs
+js/tools/punt-stappen.test.mjs
+js/pdf/document-extensies.test.mjs

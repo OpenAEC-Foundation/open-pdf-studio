@@ -11,6 +11,7 @@ import {
   typeLengthHasBuffer,
 } from '../type-length-input.js';
 import { hoekSnapVanaf } from '../../annotations/knoop-hoeksnap.js';
+import { herarmeerLengteInvoer } from '../punt-invoer.js';
 
 // Shift while drawing (#1314): the new segment snaps to the angle steps from
 // the settings, as in the line and polygon tools. Not when the point is
@@ -216,6 +217,19 @@ export const polylineTool = {
     return true;
   },
 
+  // Ctrl+Z / Ctrl+Y op de punten (#1599).
+  puntStand() {
+    return { points: appState.polylinePoints || [] };
+  },
+
+  zetPuntStand(ctx, stand) {
+    appState.polylinePoints = stand.points;
+    appState.isDrawingPolyline = stand.points.length > 0;
+    appState._closeContourPending = false;
+    herarmeerLengteInvoer(stand.points, () => _commitPolySegmentByLength(ctx));
+    ctx.redraw();
+  },
+
   onDeactivate(ctx) {
     const { state } = ctx;
     if (state.isDrawingPolyline) {
@@ -362,6 +376,17 @@ export const cloudPolylineTool = {
     }
     _finishCloudPolyline(ctx, false);
     return true;
+  },
+
+  // Ctrl+Z / Ctrl+Y op de punten (#1599).
+  puntStand() {
+    return { points: appState.cloudPolylinePoints || [] };
+  },
+
+  zetPuntStand(ctx, stand) {
+    appState.cloudPolylinePoints = stand.points;
+    appState.isDrawingCloudPolyline = stand.points.length > 0;
+    ctx.redraw();
   },
 
   onDeactivate(ctx) {
