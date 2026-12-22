@@ -472,6 +472,7 @@
     "scale": "Tỷ lệ",
     "scaleAuto": "Tỷ lệ tài liệu",
     "scaleTooltip": "Ghi đè tỷ lệ cho chú thích này (đơn vị trên mỗi điểm). Để trống để dùng tỷ lệ của tài liệu/vùng.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Đơn vị",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

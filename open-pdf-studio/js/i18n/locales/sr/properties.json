@@ -472,6 +472,7 @@
     "scale": "Размера",
     "scaleAuto": "Размера документа",
     "scaleTooltip": "Замени размеру за ову анотацију (јединице по тачки). Оставите празно за размеру документа/области.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Јединица",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

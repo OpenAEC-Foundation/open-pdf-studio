@@ -472,6 +472,7 @@
     "scale": "Mierka",
     "scaleAuto": "Mierka dokumentu",
     "scaleTooltip": "Prepísať mierku pre túto anotáciu (jednotky na bod). Ak chcete použiť mierku dokumentu/oblasti, nechajte prázdne.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Jednotka",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

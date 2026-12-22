@@ -9,6 +9,8 @@ import { leesGetal } from '../../../core/getal-invoer.js';
 import { OPPERVLAKTE_KEUZES } from '../../../annotations/oppervlakte-eenheid.js';
 import { state, getActiveDocument } from '../../../core/state.js';
 import { openDialog } from '../../stores/dialogStore.js';
+import { schaalAlsVerhouding } from '../../../annotations/measure-scale-input.js';
+import { userUnitVanPagina } from '../../../annotations/scale-region-scale.js';
 import { documentHeeftSchaal } from '../../../annotations/schaal-op-punt.js';
 import { meetZonderSchaal } from '../../../annotations/eenhedenstelsel.js';
 import { ZIJDE_TEKST_MIN, ZIJDE_TEKST_MAX } from '../../../annotations/vlak-zijden.js';
@@ -63,6 +65,23 @@ export default function MeasurementSection() {
     return depthQuantity(ann);
   };
   const depthUnit = () => String(mixed('measureUnit') ? '' : (annotProps.measureUnit || '')).replace(/²$/, '');
+
+  // De schaal als tekenverhouding (#1583); een eenheid zonder vaste lengte
+  // toont het getal. Bij een meervoudige selectie staat de tekst al klaar, of
+  // 'mixed'.
+  const schaalVeld = () => {
+    const waarde = annotProps.measureScale;
+    if (waarde === 'mixed') return { tekst: '', exact: true, gemengd: true };
+    if (typeof waarde === 'string' && waarde.includes(':')) return { tekst: waarde, exact: true };
+    if (!(Number(waarde) > 0)) return { tekst: '', exact: true };
+    const pagina = getCurrentAnnotation()?.page || getActiveDocument()?.currentPage || 1;
+    const v = schaalAlsVerhouding(waarde, annotProps.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), pagina));
+    return v || { tekst: String(waarde), exact: true };
+  };
+  const schaalTitel = () => {
+    const uit = t('measurement.scaleTooltip');
+    return schaalVeld().exact ? uit : `${uit} (${t('measurement.scaleExact', { value: annotProps.measureScale })})`;
+  };
 
   // Precisie: bij een maat drie standen (automatisch, breuk, decimalen); bij
   // een meetvlak of omtrek alleen decimalen, zoals voorheen.
@@ -210,13 +229,13 @@ export default function MeasurementSection() {
         <div class="property-group">
           <label>{t('measurement.scale')}</label>
           <input type="text" inputmode="text"
-            value={inputValue('measureScale') || ''}
-            placeholder={mixed('measureScale') ? tCommon('mixed') : `${t('measurement.scaleAuto')} / 1:500`}
-            title={t('measurement.scaleTooltip')}
+            value={schaalVeld().tekst}
+            placeholder={schaalVeld().gemengd ? tCommon('mixed') : `${t('measurement.scaleAuto')} / 1:500`}
+            title={schaalTitel()}
             disabled={isLocked()}
             onChange={(e) => {
               updateAnnotProp('measureScale', e.target.value);
-              e.target.value = inputValue('measureScale') || '';
+              e.target.value = schaalVeld().tekst;
             }}
           />
         </div>

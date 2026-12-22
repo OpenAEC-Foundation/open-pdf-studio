@@ -472,6 +472,7 @@
     "scale": "Масштаб",
     "scaleAuto": "Масштаб документа",
     "scaleTooltip": "Перевизначити масштаб для цієї анотації (одиниць на пункт). Залиште порожнім, щоб використати масштаб документа/області.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Одиниця",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

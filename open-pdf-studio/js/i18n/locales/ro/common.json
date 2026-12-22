@@ -156,6 +156,9 @@
     "errorUnsupported": "Acest site nu poate salva fișiere noi. Descărcați fișierul în schimb.",
     "errorFailed": "Site-ul nu a salvat fișierul: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Textul nu a fost modificat: niciun font disponibil nu conține aceste caractere, deci nu pot fi salvate: {{chars}}",
   "textEditMissingGlyphsLater": "Niciun font disponibil nu conține aceste caractere, deci nu pot fi salvate: {{chars}}. Modificați acest text; până atunci PDF-ul nu poate fi salvat.",
   "textEditMissingGlyphsSave": "PDF-ul nu a fost salvat: un text editat conține caractere pe care nu le are niciun font disponibil: {{chars}}. Modificați acel text și salvați din nou.",

@@ -19,16 +19,16 @@ const ELEMENT_NODE = 1;
 
 export function parseEditorDom(root) {
   const lines = [[]];
-  const pushRun = (text, bold, italic, color, underline, strikethrough, script) => {
+  const pushRun = (text, bold, italic, color, underline, strikethrough, script, extra) => {
     if (text) lines[lines.length - 1].push({
-      text, bold, italic, ...(color ? { color } : {}),
+      text, bold, italic, ...(color ? { color } : {}), ...extra,
       ...(underline ? { underline: true } : {}),
       ...(strikethrough ? { strikethrough: true } : {}),
       ...(script ? { script } : {}),
     });
   };
   const isBlockTag = (t) => t === 'DIV' || t === 'P';
-  const walk = (node, bold, italic, color, underline, strikethrough, script) => {
+  const walk = (node, bold, italic, color, underline, strikethrough, script, extra) => {
     if (node.nodeType === TEXT_NODE) {
       // \r-varianten normaliseren: ook een letterlijke CR (of CRLF) — uit
       // synthetische invoer of geplakte tekst — telt als regeleinde; anders
@@ -37,13 +37,13 @@ export function parseEditorDom(root) {
       const parts = String(node.data ?? '').split(/\r\n?|\n/);
       for (let i = 0; i < parts.length; i++) {
         if (i > 0) lines.push([]);
-        pushRun(parts[i], bold, italic, color, underline, strikethrough, script);
+        pushRun(parts[i], bold, italic, color, underline, strikethrough, script, extra);
       }
       return;
     }
     if (node.nodeType !== ELEMENT_NODE) return;
     if (node.classList && node.classList.contains('pdf-tab-spacer')) {
-      pushRun('\t', bold, italic, color, underline, strikethrough, script);
+      pushRun('\t', bold, italic, color, underline, strikethrough, script, extra);
       return;
     }
     const tag = node.tagName;
@@ -87,6 +87,11 @@ export function parseEditorDom(root) {
       if (deco === 'none') { u = false; s = false; }
     }
     const isBlock = isBlockTag(tag);
+    // Grootte en lettertype van een deel van de tekst (#1621).
+    let ex = extra;
+    const maat = Number(node.getAttribute?.('data-run-size'));
+    const font = node.getAttribute?.('data-run-font');
+    if (maat > 0 || font) ex = { ...extra, ...(maat > 0 ? { size: maat } : {}), ...(font ? { font } : {}) };
     // Kleur op de regel-div is de per-regel basisstijl (geen run-kleur);
     // kleur op inline elementen (span/font/b/i) is wel een run-kleur.
     if (tag === 'FONT' && typeof node.getAttribute === 'function' && node.getAttribute('color')) {
@@ -96,7 +101,7 @@ export function parseEditorDom(root) {
     if (isBlock && !(lines.length === 1 && lines[0].length === 0)) {
       lines.push([]);
     }
-    for (const child of node.childNodes) walk(child, b, i, c, u, s, sc);
+    for (const child of node.childNodes) walk(child, b, i, c, u, s, sc, ex);
   };
   for (const child of root.childNodes) walk(child, false, false, null, false, false);
   return lines.map(normalizeRuns);

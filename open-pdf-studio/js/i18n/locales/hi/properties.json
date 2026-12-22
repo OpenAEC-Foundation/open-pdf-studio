@@ -472,6 +472,7 @@
     "scale": "स्केल",
     "scaleAuto": "दस्तावेज़ स्केल",
     "scaleTooltip": "इस एनोटेशन के लिए स्केल ओवरराइड करें (इकाई प्रति पॉइंट)। दस्तावेज़/क्षेत्र स्केल का उपयोग करने के लिए खाली छोड़ें।",
+    "scaleExact": "{{value}} units per point",
     "unit": "इकाई",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

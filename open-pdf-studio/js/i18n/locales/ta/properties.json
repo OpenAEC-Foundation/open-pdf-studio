@@ -472,6 +472,7 @@
     "scale": "அளவுகோல்",
     "scaleAuto": "ஆவண அளவுகோல்",
     "scaleTooltip": "இந்தக் குறிப்புரைக்கான அளவுகோலை மேலெழுது (ஒரு புள்ளிக்கு அலகுகள்). ஆவண/பகுதி அளவுகோலைப் பயன்படுத்தக் காலியாக விடவும்.",
+    "scaleExact": "{{value}} units per point",
     "unit": "அலகு",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

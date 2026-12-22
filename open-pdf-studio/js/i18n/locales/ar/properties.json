@@ -472,6 +472,7 @@
     "scale": "المقياس",
     "scaleAuto": "مقياس المستند",
     "scaleTooltip": "تجاوز المقياس لهذا التعليق (وحدات لكل نقطة). اتركه فارغًا لاستخدام مقياس المستند/المنطقة.",
+    "scaleExact": "{{value}} units per point",
     "unit": "الوحدة",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

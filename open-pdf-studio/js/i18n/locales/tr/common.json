@@ -156,6 +156,9 @@
     "errorUnsupported": "Bu site yeni dosya kaydedemiyor. Bunun yerine dosyayı indirin.",
     "errorFailed": "Site dosyayı kaydetmedi: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Metin değiştirilmedi: kullanılabilir hiçbir yazı tipinde bu karakterler yok, bu yüzden kaydedilemezler: {{chars}}",
   "textEditMissingGlyphsLater": "Kullanılabilir hiçbir yazı tipinde bu karakterler yok, bu yüzden kaydedilemezler: {{chars}}. Bu metni değiştirin; o zamana kadar PDF kaydedilemez.",
   "textEditMissingGlyphsSave": "PDF kaydedilmedi: düzenlenen metin, kullanılabilir hiçbir yazı tipinde olmayan karakterler içeriyor: {{chars}}. Bu metni değiştirip yeniden kaydedin.",

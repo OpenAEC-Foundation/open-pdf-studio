@@ -156,6 +156,9 @@
     "errorUnsupported": "Этот сайт не может сохранять новые файлы. Скачайте файл вместо этого.",
     "errorFailed": "Сайт не сохранил файл: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Текст не изменён: ни в одном доступном шрифте нет этих символов, поэтому их нельзя сохранить: {{chars}}",
   "textEditMissingGlyphsLater": "Ни в одном доступном шрифте нет этих символов, поэтому их нельзя сохранить: {{chars}}. Измените этот текст; до тех пор PDF нельзя сохранить.",
   "textEditMissingGlyphsSave": "PDF не сохранён: изменённый текст содержит символы, которых нет ни в одном доступном шрифте: {{chars}}. Измените этот текст и сохраните снова.",

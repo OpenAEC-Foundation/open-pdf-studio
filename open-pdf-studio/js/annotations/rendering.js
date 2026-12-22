@@ -93,7 +93,9 @@ import {
   textEditCoverRects,
   textEditLineCharSpacing,
   coverRectsFrameBounds,
+  cssFamilyForFontName,
 } from '../text/text-edit-appearance.js';
+import { heeftRtl, basisRichting, visueleStukken, rtlRechterkant } from '../text/rtl-tekst.js';
 import {
   afdekUitsnede, afdekSleutel, houdAfdekkingen, zetAfdekkingHerteken,
 } from '../text/text-edit-afdekking.js';
@@ -2893,10 +2895,12 @@ function drawTextEdits(ctx, pageNum) {
       // Canvas-fontstring voor een bold/italic-variant binnen de familie-
       // klasse van de regelstijl (embedded loadedFontName blijft de basis;
       // de browser synthetiseert weight/style erbovenop).
-      const fontStringFor = (runBold, runItalic) => {
+      // Een deel van de tekst kan een eigen grootte en familie hebben (#1621).
+      const fontStringFor = (runBold, runItalic, run = null) => {
         const w = runBold ? 'bold ' : '';
         const st = runItalic ? 'italic ' : '';
-        return `${st}${w}${lineFontSize}px ${fontFamily}`;
+        const familie = run?.font ? cssFamilyForFontName(run.font) : fontFamily;
+        return `${st}${w}${run?.size || lineFontSize}px ${familie}`;
       };
       const baseBold = ff.includes('bold');
       const baseItalic = ff.includes('italic') || ff.includes('oblique');
@@ -2916,19 +2920,22 @@ function drawTextEdits(ctx, pageNum) {
       const tc = textEditLineCharSpacing(edit, i);
       if (tc > 0 && 'letterSpacing' in ctx) ctx.letterSpacing = `${tc}px`;
 
-      const decorate = (fromX, toX) => {
-        if (!(edit.fontUnderline || edit.fontStrikethrough) || toX <= fromX) return;
-        ctx.strokeStyle = lineStyle.color || '#000000';
-        ctx.lineWidth = Math.max(0.5, lineFontSize * 0.06);
+      const decorate = (fromX, toX, run = null) => {
+        const onder = run ? !!run.underline && !edit.fontUnderline : !!edit.fontUnderline;
+        const door = run ? !!run.strikethrough && !edit.fontStrikethrough : !!edit.fontStrikethrough;
+        if (!(onder || door) || toX <= fromX) return;
+        const size = run?.size || lineFontSize;
+        ctx.strokeStyle = run?.color || lineStyle.color || '#000000';
+        ctx.lineWidth = Math.max(0.5, size * 0.06);
         ctx.lineCap = 'butt';
         ctx.beginPath();
-        if (edit.fontUnderline) {
-          const underlineY = lineFontSize * 0.1;
+        if (onder) {
+          const underlineY = size * 0.1;
           ctx.moveTo(fromX, underlineY);
           ctx.lineTo(toX, underlineY);
         }
-        if (edit.fontStrikethrough) {
-          const strikeY = -lineFontSize * 0.3;
+        if (door) {
+          const strikeY = -size * 0.3;
           ctx.moveTo(fromX, strikeY);
           ctx.lineTo(toX, strikeY);
         }
@@ -2936,7 +2943,33 @@ function drawTextEdits(ctx, pageNum) {
       };
 
       const segs = Array.isArray(edit.lineSegments) ? edit.lineSegments[i] : null;
-      if (segs && segs.length) {
+      if (heeftRtl(line)) {
+        // Rechts-naar-links (#1607): dezelfde stukken en rechterkant als de saver.
+        const runs = (segs || []).flatMap((sg, s) => [
+          ...(s ? [{ text: ' ', bold: baseBold, italic: baseItalic }] : []),
+          ...(sg.runs?.length ? sg.runs : [{ text: sg.text, bold: baseBold, italic: baseItalic }]),
+        ]);
+        if (!runs.length) runs.push({ text: line, bold: baseBold, italic: baseItalic });
+        const basis = basisRichting(line);
+        const stukken = visueleStukken(runs, basis).map((stuk) => {
+          ctx.font = fontStringFor(!!stuk.bold, !!stuk.italic, stuk);
+          ctx.direction = stuk.rtl ? 'rtl' : 'ltr';
+          return { stuk, breedte: ctx.measureText(stuk.text.replace(/\t/g, ' ')).width };
+        });
+        const rechts = basis === 'rtl' ? rtlRechterkant(edit, i) : null;
+        const begin = rechts === null ? 0 : rechts - stukken.reduce((som, s) => som + s.breedte, 0);
+        let penX = begin;
+        ctx.textAlign = 'left';
+        for (const { stuk, breedte } of stukken) {
+          ctx.font = fontStringFor(!!stuk.bold, !!stuk.italic, stuk);
+          ctx.direction = stuk.rtl ? 'rtl' : 'ltr';
+          ctx.fillStyle = stuk.color || lineStyle.color || '#000000';
+          ctx.fillText(stuk.text.replace(/\t/g, ' '), penX, 0);
+          decorate(penX, penX + breedte, stuk);
+          penX += breedte;
+        }
+        decorate(begin, penX);
+      } else if (segs && segs.length) {
         // Kolom-segmenten: elk segment op zijn eigen x langs de baseline;
         // binnen een segment optioneel runs met eigen vet/cursief.
         for (const sg of segs) {
@@ -2948,10 +2981,12 @@ function drawTextEdits(ctx, pageNum) {
           for (const run of chunks) {
             const t = String(run.text ?? '').replace(/\t/g, ' ');
             if (!t) continue;
-            ctx.font = fontStringFor(!!run.bold, !!run.italic);
+            ctx.font = fontStringFor(!!run.bold, !!run.italic, run);
             ctx.fillStyle = run.color || lineStyle.color || '#000000';
             ctx.fillText(t, penX, 0);
-            penX += ctx.measureText(t).width;
+            const breedte = ctx.measureText(t).width;
+            decorate(penX, penX + breedte, run);
+            penX += breedte;
           }
           decorate(segStart, penX);
         }

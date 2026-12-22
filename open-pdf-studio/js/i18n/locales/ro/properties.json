@@ -472,6 +472,7 @@
     "scale": "Scară",
     "scaleAuto": "Scara documentului",
     "scaleTooltip": "Suprascrie scara pentru această adnotare (unități pe punct). Lăsați gol pentru a folosi scara documentului/regiunii.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Unitate",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

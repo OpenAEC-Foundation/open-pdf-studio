@@ -185,6 +185,7 @@
     "scale": "ມາດຕາສ່ວນ",
     "scaleAuto": "ມາດຕາສ່ວນເອກະສານ",
     "scaleTooltip": "ກຳນົດມາດຕາສ່ວນສະເພາະສຳລັບຄຳອະທິບາຍນີ້ (ຫົວໜ່ວຍຕໍ່ຈຸດ). ປະຫວ່າງໄວ້ເພື່ອໃຊ້ມາດຕາສ່ວນຂອງເອກະສານ/ຂອບເຂດ.",
+    "scaleExact": "{{value}} units per point",
     "unit": "ຫົວໜ່ວຍ",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

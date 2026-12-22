@@ -472,6 +472,7 @@
     "scale": "縮尺",
     "scaleAuto": "文書の縮尺",
     "scaleTooltip": "この注釈の縮尺を上書きします（ポイントあたりの単位）。空欄にすると文書/領域の縮尺を使用します。",
+    "scaleExact": "{{value}} units per point",
     "unit": "単位",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

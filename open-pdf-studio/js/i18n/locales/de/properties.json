@@ -472,6 +472,7 @@
     "scale": "Maßstab",
     "scaleAuto": "Dokumentmaßstab",
     "scaleTooltip": "Maßstab für diese Anmerkung überschreiben (Einheiten pro Punkt). Leer lassen, um den Dokument-/Bereichsmaßstab zu verwenden.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Einheit",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

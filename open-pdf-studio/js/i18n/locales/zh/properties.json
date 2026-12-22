@@ -472,6 +472,7 @@
     "scale": "比例",
     "scaleAuto": "文档比例",
     "scaleTooltip": "覆盖此批注的比例（单位/点）。留空则使用文档/区域比例。",
+    "scaleExact": "{{value}} units per point",
     "unit": "单位",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

@@ -472,6 +472,7 @@
     "scale": "มาตราส่วน",
     "scaleAuto": "มาตราส่วนของเอกสาร",
     "scaleTooltip": "แทนที่มาตราส่วนสำหรับคำอธิบายประกอบนี้ (หน่วยต่อพอยต์) เว้นว่างไว้เพื่อใช้มาตราส่วนของเอกสาร/พื้นที่",
+    "scaleExact": "{{value}} units per point",
     "unit": "หน่วย",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

@@ -18,6 +18,8 @@ import {
 import { applyInPlaceTextEdits } from './text-edit-inplace.js';
 import { embedMcpTextFont, gebundeldeFontKeten } from '../../text/mcp-text-font.js';
 import { OntbrekendeGlyfenFout, isOntbrekendeGlyfenFout } from '../../text/glyf-dekking.js';
+import { heeftRtl, basisRichting, visueleStukken, voorFontkit, rtlRechterkant } from '../../text/rtl-tekst.js';
+import { embedRtlFont } from '../../text/rtl-font.js';
 
 // Save text edits into PDF pages.
 //
@@ -36,7 +38,8 @@ import { OntbrekendeGlyfenFout, isOntbrekendeGlyfenFout } from '../../text/glyf-
 // OntbrekendeGlyfenFout, voordat er iets in het bestand komt. Eerder werden
 // ze stil een '?'.
 export async function saveTextEditsToPages(pdfDocLib, pages, doc = getActiveDocument(),
-  { kiesUnicodeFont = embedMcpTextFont, fontKeten = gebundeldeFontKeten, annulering = null } = {}) {
+  { kiesUnicodeFont = embedMcpTextFont, fontKeten = gebundeldeFontKeten, kiesRtlFont = embedRtlFont,
+    annulering = null } = {}) {
   if (!doc || !doc.textEdits || doc.textEdits.length === 0) return;
 
   const getEditFont = maakEditFontLader(pdfDocLib);
@@ -60,7 +63,7 @@ export async function saveTextEditsToPages(pdfDocLib, pages, doc = getActiveDocu
     // alle andere wijzigingen (annotaties, andere edits) moeten doorgaan.
     try {
       await saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplaceResults.get(edit) || null,
-        { kiesUnicodeFont, fontKeten });
+        { kiesUnicodeFont, fontKeten, kiesRtlFont });
     } catch (editErr) {
       if (edit.mcpStrict || isOntbrekendeGlyfenFout(editErr)) throw editErr;
       console.warn(
@@ -79,9 +82,9 @@ export async function saveTextEditsToPages(pdfDocLib, pages, doc = getActiveDocu
  * Fouten (bv. OntbrekendeGlyfenFout) gaan naar de aanroeper.
  */
 export async function tekenTextEdit(pdfDocLib, pages, edit, inplace,
-  { kiesUnicodeFont = embedMcpTextFont, fontKeten = gebundeldeFontKeten } = {}) {
+  { kiesUnicodeFont = embedMcpTextFont, fontKeten = gebundeldeFontKeten, kiesRtlFont = embedRtlFont } = {}) {
   await saveOneTextEdit(pdfDocLib, pages, edit, maakEditFontLader(pdfDocLib), inplace || null,
-    { kiesUnicodeFont, fontKeten });
+    { kiesUnicodeFont, fontKeten, kiesRtlFont });
 }
 
 // Standard-14-fonts per familievariant, één keer ingebed per document.
@@ -137,7 +140,8 @@ function drawOriginalFontRun(page, enc, sizePt, colorRgb, angleDeg, x, y) {
   page.pushOperators(...opsList);
 }
 
-async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { kiesUnicodeFont, fontKeten }) {
+async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
+  { kiesUnicodeFont, fontKeten, kiesRtlFont }) {
   const pageIndex = edit.page - 1;
   if (pageIndex < 0 || pageIndex >= pages.length) return;
 
@@ -283,6 +287,10 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
     if (!newLines[i]) continue;
     const [r, g, b] = hexToRgb(lineStyle.color || '#000000');
     const lineColor = rgb(r, g, b);
+    // Grootte en familie van de run die nu getekend wordt (#1621): meestal die
+    // van de regel.
+    let maat = lineFontSize;
+    let familie = lineStyle.fontFamily;
     const baseBold = /bold/i.test(lineStyle.fontFamily || '');
     const baseItalic = /oblique|italic/i.test(lineStyle.fontFamily || '');
 
@@ -294,9 +302,13 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
 
     // Onder-/doorstreping over een bereik langs de baseline (in punten
     // vanaf het regel-anker).
-    const decorate = (fromX, toX) => {
-      if (!(edit.fontUnderline || edit.fontStrikethrough) || toX <= fromX) return;
-      const thickness = Math.max(0.5, lineFontSize * 0.06);
+    const decorate = (fromX, toX, run = null) => {
+      const onder = run ? !!run.underline && !edit.fontUnderline : !!edit.fontUnderline;
+      const door = run ? !!run.strikethrough && !edit.fontStrikethrough : !!edit.fontStrikethrough;
+      if (!(onder || door) || toX <= fromX) return;
+      const size = run?.size || lineFontSize;
+      const color = run?.color ? rgb(...hexToRgb(run.color)) : lineColor;
+      const thickness = Math.max(0.5, size * 0.06);
       const lineAt = (v) => ({
         start: {
           x: anchor.x + ascDir.x * v + readDir.x * fromX,
@@ -307,13 +319,13 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
           y: anchor.y + ascDir.y * v + readDir.y * toX,
         },
       });
-      if (edit.fontUnderline) {
-        const { start, end } = lineAt(-lineFontSize * 0.1);
-        page.drawLine({ start, end, thickness, color: lineColor });
+      if (onder) {
+        const { start, end } = lineAt(-size * 0.1);
+        page.drawLine({ start, end, thickness, color });
       }
-      if (edit.fontStrikethrough) {
-        const { start, end } = lineAt(lineFontSize * 0.3);
-        page.drawLine({ start, end, thickness, color: lineColor });
+      if (door) {
+        const { start, end } = lineAt(size * 0.3);
+        page.drawLine({ start, end, thickness, color });
       }
     };
 
@@ -332,7 +344,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
     // Codeert tekst in het originele font van de regel (in-place-route), of
     // null als dat font een teken niet heeft.
     const encodeOrigineel = (text, bold, italic) => (lineMayUseOriginalFont && text
-      ? inplace.encodeRun(text, i, lineFontSize, { bold, italic, baseBold, baseItalic })
+      ? inplace.encodeRun(text, i, maat, { bold, italic, baseBold, baseItalic })
       : null);
 
     // Tekst die geen enkel font in zijn geheel heeft (#717): per teken het
@@ -362,20 +374,20 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
         const y = anchor.y + readDir.y * penX;
         const enc = bron === 'origineel' ? encodeOrigineel(tekst, bold, italic) : null;
         if (enc) {
-          drawOriginalFontRun(page, enc, lineFontSize, color, angle, x, y);
+          drawOriginalFontRun(page, enc, maat, color, angle, x, y);
           penX += enc.width;
         } else if (bron === 'standaard') {
-          const font = await getEditFont(standardFontVariant(lineStyle.fontFamily, bold, italic));
-          penX += tekenTekst(tekst, { x, y, size: lineFontSize, font, rotate: degrees(angle), color });
-          penX += font.widthOfTextAtSize(tekst, lineFontSize);
+          const font = await getEditFont(standardFontVariant(familie, bold, italic));
+          penX += tekenTekst(tekst, { x, y, size: maat, font, rotate: degrees(angle), color });
+          penX += font.widthOfTextAtSize(tekst, maat);
         } else {
           // Een reeks tekens die elk wel, maar samen niet te coderen is
           // (komt niet voor bij één font): dan het eerste gebundelde font.
           const index = bron === 'origineel' ? keten.index(tekst.codePointAt(0)) : bron;
           if (index < 0) throw new OntbrekendeGlyfenFout([...tekst]);
           const { font } = await keten.embed(index);
-          penX += tekenTekst(tekst, { x, y, size: lineFontSize, font, rotate: degrees(angle), color });
-          penX += font.widthOfTextAtSize(tekst, lineFontSize);
+          penX += tekenTekst(tekst, { x, y, size: maat, font, rotate: degrees(angle), color });
+          penX += font.widthOfTextAtSize(tekst, maat);
         }
         bakeLine.text += tekst;
       }
@@ -391,11 +403,11 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
         const [rr, rg, rb] = hexToRgb(runColor || lineStyle.color || '#000000');
         page.drawText(cleaned, {
           x: anchor.x + readDir.x * penX, y: anchor.y + readDir.y * penX,
-          size: lineFontSize, font, rotate: degrees(angle), color: rgb(rr, rg, rb),
+          size: maat, font, rotate: degrees(angle), color: rgb(rr, rg, rb),
         });
         bakeLine.text += cleaned;
         edit._pendingMcpFontUsed = name;
-        return penX + font.widthOfTextAtSize(cleaned, lineFontSize);
+        return penX + font.widthOfTextAtSize(cleaned, maat);
       }
       const { text: safe, replaced } = sanitizeWinAnsiText(cleaned);
       let color = lineColor;
@@ -412,31 +424,31 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
           const extra = tekenTekst(cleaned, {
             x: anchor.x + readDir.x * penX,
             y: anchor.y + readDir.y * penX,
-            size: lineFontSize,
+            size: maat,
             font: uniFont,
             rotate: degrees(angle),
             color,
           });
           bakeLine.text += cleaned;
-          return penX + extra + uniFont.widthOfTextAtSize(cleaned, lineFontSize);
+          return penX + extra + uniFont.widthOfTextAtSize(cleaned, maat);
         } catch (fontErr) {
           // Geen enkel font heeft alle tekens: per teken (of weigeren).
           return drawGemengd(cleaned, bold, italic, penX, color);
         }
       }
       if (!safe) return penX;
-      const variant = standardFontVariant(lineStyle.fontFamily, bold, italic);
+      const variant = standardFontVariant(familie, bold, italic);
       const font = await getEditFont(variant);
       const extra = tekenTekst(safe, {
         x: anchor.x + readDir.x * penX,
         y: anchor.y + readDir.y * penX,
-        size: lineFontSize,
+        size: maat,
         font,
         rotate: degrees(angle),
         color
       });
       bakeLine.text += safe;
-      return penX + extra + font.widthOfTextAtSize(safe, lineFontSize);
+      return penX + extra + font.widthOfTextAtSize(safe, maat);
     };
 
     // Uniforme run-lus: kolom-segmenten op hun eigen dx langs de baseline;
@@ -446,6 +458,49 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
     // met de ECHTE glyfbreedtes uit het bestand (incl. Tc/Tw/Tz) zodat
     // decoraties en vervolg-runs op de juiste plek landen.
     const segs = Array.isArray(edit.lineSegments) ? edit.lineSegments[i] : null;
+
+    // Rechts-naar-links (#1607): het originele subsetfont kan niet opnieuw
+    // gevormd worden, dus een lettertype dat de letters heeft; stukken in
+    // weergavevolgorde, en de regel op zijn oude rechterkant.
+    if (heeftRtl(newLines[i])) {
+      const runs = (segs || []).flatMap((sg, s) => [
+        ...(s ? [{ text: ' ', bold: baseBold, italic: baseItalic }] : []),
+        ...(sg.runs?.length ? sg.runs : [{ text: sg.text, bold: baseBold, italic: baseItalic }]),
+      ]);
+      if (!runs.length) runs.push({ text: newLines[i], bold: baseBold, italic: baseItalic });
+      const basis = basisRichting(newLines[i]);
+      const stukken = [];
+      for (const stuk of visueleStukken(runs, basis)) {
+        const tekst = voorFontkit(stuk).replace(/\t/g, ' ');
+        const size = stuk.size || lineFontSize;
+        const font = await kiesRtlFont(pdfDocLib, tekst, {
+          familie: stuk.font || lineStyle.fontFamily, vet: !!stuk.bold, cursief: !!stuk.italic,
+        });
+        stukken.push({ stuk, tekst, size, font, breedte: font.widthOfTextAtSize(tekst, size) });
+      }
+      const rechts = basis === 'rtl' ? rtlRechterkant(edit, i) : null;
+      const totaal = stukken.reduce((som, s) => som + s.breedte, 0);
+      const begin = rechts === null ? 0 : rechts - totaal;
+      let penX = begin;
+      for (const { stuk, tekst, size, font, breedte } of stukken) {
+        page.drawText(tekst, {
+          x: anchor.x + readDir.x * penX,
+          y: anchor.y + readDir.y * penX,
+          size,
+          font,
+          rotate: degrees(angle),
+          color: stuk.color ? rgb(...hexToRgb(stuk.color)) : lineColor,
+        });
+        decorate(penX, penX + breedte, stuk);
+        penX += breedte;
+      }
+      decorate(begin, penX);
+      bakeLine.x = anchor.x + readDir.x * begin;
+      bakeLine.y = anchor.y + readDir.y * begin;
+      bakeLine.text = newLines[i];
+      continue;
+    }
+
     const effSegs = (segs && segs.length) ? segs : [{ text: newLines[i], dx: 0 }];
     for (let s = 0; s < effSegs.length; s++) {
       const sg = effSegs[s];
@@ -456,9 +511,12 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
         : [{ text: sg.text, bold: baseBold, italic: baseItalic }];
       for (const run of chunks) {
         const cleanedRun = String(run.text ?? '').replace(/\t/g, ' ').replace(/\r/g, '');
+        maat = run.size || lineFontSize;
+        familie = run.font || lineStyle.fontFamily;
+        const runStart = penX;
         let enc = null;
-        if (lineMayUseOriginalFont && cleanedRun) {
-          enc = inplace.encodeRun(cleanedRun, i, lineFontSize, {
+        if (lineMayUseOriginalFont && cleanedRun && !run.font) {
+          enc = inplace.encodeRun(cleanedRun, i, maat, {
             bold: !!run.bold,
             italic: !!run.italic,
             baseBold,
@@ -483,13 +541,13 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
             && cleanedRun.includes(' ')) {
           // Uitvulling op het Standard-14-pad: woord voor woord tekenen en de
           // ontbrekende breedte gelijkmatig over de woordspaties verdelen.
-          const variant = standardFontVariant(lineStyle.fontFamily, !!run.bold, !!run.italic);
+          const variant = standardFontVariant(familie, !!run.bold, !!run.italic);
           const jFont = await getEditFont(variant);
           const { text: safeLine } = sanitizeWinAnsiText(cleanedRun);
-          const natural = jFont.widthOfTextAtSize(safeLine, lineFontSize);
+          const natural = jFont.widthOfTextAtSize(safeLine, maat);
           const words = cleanedRun.split(' ').filter(w => w !== '');
           const spaces = Math.max(1, words.length - 1);
-          const spaceW = jFont.widthOfTextAtSize(' ', lineFontSize);
+          const spaceW = jFont.widthOfTextAtSize(' ', maat);
           const extra = (Number(edit.justifyWidth) - natural) / spaces;
           if (extra > 0 && extra < lineFontSize * 2) {
             for (const w of words) {
@@ -497,6 +555,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
               penX += spaceW + extra;
             }
             penX -= spaceW + extra; // laatste woord heeft geen spatie erna
+            decorate(runStart, penX, run);
             continue;
           }
         }
@@ -507,7 +566,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
             color = rgb(rr, rg, rb);
           }
           drawOriginalFontRun(
-            page, enc, lineFontSize, color, angle,
+            page, enc, maat, color, angle,
             anchor.x + readDir.x * penX, anchor.y + readDir.y * penX,
           );
           bakeLine.text += cleanedRun;
@@ -515,6 +574,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace, { k
         } else {
           penX = await drawRun(run.text, !!run.bold, !!run.italic, penX, run.color || null);
         }
+        decorate(runStart, penX, run);
       }
       decorate(segStart, penX);
       // Kolom-bewaking: een te breed geworden segment mag de volgende kolom

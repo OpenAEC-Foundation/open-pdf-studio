@@ -472,6 +472,7 @@
     "scale": "Ölçek",
     "scaleAuto": "Belge ölçeği",
     "scaleTooltip": "Bu açıklama için ölçeği geçersiz kıl (punto başına birim). Belge/bölge ölçeğini kullanmak için boş bırakın.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Birim",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",

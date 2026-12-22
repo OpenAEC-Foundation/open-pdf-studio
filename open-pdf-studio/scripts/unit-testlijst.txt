@@ -1154,3 +1154,8 @@ js/solid/stores/gereedschapVelden.test.mjs
 js/pdf/ifcx-schema.test.mjs
 js/pdf/ifcx-extensie.test.mjs
 js/pdf/ifcx-prijzen.test.mjs
+js/text/rtl-tekst.test.mjs
+js/text/run-opmaak.test.mjs
+js/annotations/boog-grepen.test.mjs
+js/annotations/measure-scale-weergave.test.mjs
+js/tools/vierkant-slepen.test.mjs
