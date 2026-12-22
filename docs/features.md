@@ -215,6 +215,13 @@ recognize English** (for example Dutch + English).
 - Round trip of tags: a saved schedule exports with an ID column; edit the
   label, IFC category, location or count category in a spreadsheet and import
   the CSV to update the markups (one undo step).
+- **Item list and estimate:** give measurements, count groups and tools an item with a
+  code, unit, price and own columns or formulas; one item can consist of components. The
+  *Estimate* schedule adds up quantity and amount. Exchange the list as CSV, or save a
+  copy without prices. The format is open:
+  [docs/postenlijst-bestandsformaat.md](postenlijst-bestandsformaat.md).
+- **Spreadsheet link:** connect totals of a schedule to cells in an XLSX file and refresh
+  them later; formulas and formatting in the workbook stay.
 
 ## Screenshot and cropping
 
@@ -243,6 +250,39 @@ recognize English** (for example Dutch + English).
   thumbnails to insert it.
 - Page rotation (90, 180, 270 degrees).
 
+## Drawing sets and large packages
+
+- **Drawing sets** (File menu): a register of separate PDF sheets with number, title,
+  discipline and revision history. Add an incoming package, review every match and
+  replacement before it counts, and carry markups over from an old revision to the new
+  one. The source files are never merged or rewritten.
+- **Page names from the title block:** in the thumbnails panel, *Page labels* reads text
+  from the same place on every page, for example the sheet number and the title, and
+  joins them to a name. Bookmarks can be made from those labels.
+- **Batch links:** search many pages for sheet numbers or other terms and turn every hit
+  into a link to the page it stands for.
+- **Cross-sheet links** (File menu): the same across several PDF files, exported as a
+  ZIP with relative links.
+- **Document workflows** (File menu): save a series of steps, run it over many PDFs, or
+  watch a folder and process what arrives. The steps are rotate, crop and document
+  properties. Results are new files; the originals stay as they are.
+- **PDF collections (portfolios):** view and edit the files, folders and their data.
+- **Search in several documents** at once, open or in a folder.
+
+## Checks before sending
+
+- **Hidden information:** see which comments, metadata, attachments, actions and layers
+  a file carries, and save a copy without the parts you choose.
+- **Print preflight:** fonts, image resolution, colours, transparency and page boxes
+  against a print profile.
+- **Accessibility:** a check with a report, editing of the tags, and *Read Aloud*.
+
+## Books (EPUB)
+
+- Open an `.epub` in a tab of its own, with contents, search, themes and a full-screen
+  reading mode. Highlight, underline and add notes; they are saved inside the book.
+- Print a book, save a book as PDF, and save a PDF as EPUB.
+
 ## Watermarks, headers and footers
 
 - Text and image watermarks with opacity, rotation and position.
@@ -252,7 +292,8 @@ recognize English** (for example Dutch + English).
 ## Forms
 
 - Fill interactive PDF forms (AcroForm and XFA).
-- Create text fields, check boxes and radio buttons.
+- Recognise form fields on a page without them: review the proposals and save a copy with
+  text fields, check boxes and radio buttons.
 - JavaScript validation.
 
 ## Printing — *desktop*

@@ -15,6 +15,7 @@ mod systeem_lettertypen;
 mod pdf_beveiliging;
 mod atomic_file;
 pub mod bestand_openen;
+mod document_extensies;
 pub mod batch_ocr;
 pub mod batch_ocr_walk;
 pub mod beveiligde_pdf;
@@ -180,9 +181,10 @@ fn take_handed_over_files(state: tauri::State<HandedOverFiles>) -> Vec<String> {
     std::mem::take(&mut *state.0.lock().unwrap())
 }
 
-/// Welk document opent een `RunEvent::Opened`-URL, als het een PDF is?
+/// Welk document opent een `RunEvent::Opened`-URL, als de app het kan openen?
 ///
-/// - `file://` (macOS Finder, iOS): het bestandspad, alleen voor een `.pdf`.
+/// - `file://` (macOS Finder, iOS): het bestandspad, alleen voor een
+///   documenttype van de app (document_extensies.rs).
 /// - `content://` (Android, #593): de URI zelf. "Openen met" vanuit een
 ///   bestandsbeheerder of mailapp levert geen pad maar een content-URI, vaak
 ///   zonder `.pdf` aan het eind (`.../document/msf%3A1234`). Het intent-filter
@@ -197,13 +199,14 @@ fn geopend_pdf_document(url: &url::Url, android: bool) -> Option<String> {
             .to_file_path()
             .ok()
             .map(|p| p.to_string_lossy().to_string())
-            .filter(|p| p.to_lowercase().ends_with(".pdf")),
+            .filter(|p| document_extensies::is_document_pad(p)),
         "content" if android => Some(url.as_str().to_string()),
         _ => None,
     }
 }
 
-/// Welk PDF-bestand opent een opdrachtregelargument?
+/// Welk document opent een opdrachtregelargument (ook DWG, DXF, DWF, DWFx en
+/// EPUB, #1602)?
 ///
 /// Windows en de meeste starters geven een pad door. Een Linux-starter met
 /// `Exec=open-pdf-studio %U` (GNOME/Cinnamon "Openen met", #748) geeft een
@@ -222,7 +225,7 @@ fn pdf_uit_argument(arg: &str) -> Option<String> {
     if arg.contains("://") {
         return None;
     }
-    arg.to_lowercase().ends_with(".pdf").then(|| arg.to_string())
+    document_extensies::is_document_pad(arg).then(|| arg.to_string())
 }
 
 #[tauri::command]
@@ -3317,7 +3320,7 @@ pub fn run(opts: StartupOpts) {
                 println!("  --convert-to-pdf FILE...  Convert each image to a PDF next to it (alias --convert)");
                 println!();
                 println!("Files:");
-                println!("  One or more .pdf files to open.");
+                println!("  One or more documents to open (PDF, EPUB, DWG, DXF, DWF, DWFx).");
                 std::process::exit(0);
             }
             _ => {}
@@ -3339,7 +3342,7 @@ pub fn run(opts: StartupOpts) {
         None
     };
 
-    // Collect any PDF file paths passed on the command line (for file associations).
+    // Collect the document paths passed on the command line (for file associations).
     // A relative path from `AppRun <path>` is resolved against the directory
     // the user started from: AppRun itself changes to $APPDIR/usr (#863).
     let startmap = openaec_omgeving::startmap_voor_argumenten(
@@ -4224,6 +4227,14 @@ mod geopend_document_tests {
         for a in ["--version", "-psn_0_123.pdf", "notities.txt", "file:///tmp/notities.txt",
                   "openpdfstudio://open/x.pdf", "https://example.com/a.pdf", "file://"] {
             assert_eq!(pdf_uit_argument(a), None, "{a}");
+        }
+    }
+
+    #[test]
+    fn tekeningen_en_boeken_tellen_ook() {
+        // "Openen met" uit Verkenner op een DWG deed niets (#1602).
+        for a in ["C:\\werk\\plan.dwg", "C:\\werk\\plan.DXF", "/tmp/blad.dwfx", "/tmp/boek.epub"] {
+            assert_eq!(pdf_uit_argument(a).as_deref(), Some(a), "{a}");
         }
     }
 

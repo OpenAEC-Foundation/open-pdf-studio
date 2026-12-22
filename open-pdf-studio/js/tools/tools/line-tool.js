@@ -10,7 +10,8 @@ import {
   applyToEndpoint,
   typeLengthHasBuffer,
 } from '../type-length-input.js';
-import { recordBulkModify, beginUndoTransaction, endUndoTransaction } from '../../core/undo-manager.js';
+import { recordBulkModify, beginUndoTransaction, endUndoTransaction, undo, redo } from '../../core/undo-manager.js';
+import { herarmeerLengteInvoer } from '../punt-invoer.js';
 import { sluitVlakHoeken } from '../../plattegrond/wand-tekenen.js';
 import { meldWandPunt } from '../../solid/stores/wandOptiesStore.js';
 
@@ -26,6 +27,31 @@ const _lineState = {
   lockDirX: null, lockDirY: null,
 };
 
+// De segmenten van de lopende reeks (wand, betonbalk, doorgaande lijn), voor
+// Ctrl+Z en Ctrl+Y (#1599): het vastgelegde commando en het begin- en
+// eindpunt. Een segment is al een annotatie, dus weghalen is gewoon ongedaan
+// maken; alleen het beginpunt van het volgende segment moet mee terug.
+const _keten = { terug: [], vooruit: [] };
+
+function _wisKeten() {
+  _keten.terug.length = 0;
+  _keten.vooruit.length = 0;
+}
+
+// De reeks verder vanaf `punt`.
+function _verderVanaf(ctx, punt) {
+  _lineState.startX = punt.x;
+  _lineState.startY = punt.y;
+  _lineState.lastCursorX = punt.x;
+  _lineState.lastCursorY = punt.y;
+  _lineState.lockDirX = null;
+  _lineState.lockDirY = null;
+  _lineState.drawing = true;
+  state.isDrawing = true;
+  herarmeerLengteInvoer([punt], () => _commitLine(ctx, {}));
+  if (ctx.setPolarAnchor) ctx.setPolarAnchor(punt.x, punt.y, ctx.pageNum);
+}
+
 export const lineTool = {
   name: 'line',
   cursor: 'crosshair',
@@ -39,6 +65,7 @@ export const lineTool = {
 
     if (!_lineState.drawing) {
       // First click: record start point
+      _wisKeten();
       _lineState.startX = state.startX;
       _lineState.startY = state.startY;
       _lineState.lastCursorX = state.startX;
@@ -143,6 +170,37 @@ export const lineTool = {
     return false;
   },
 
+  // Ctrl+Z / Ctrl+Y op het beginpunt (#1599).
+  puntStand() {
+    return { points: _lineState.drawing ? [{ x: _lineState.startX, y: _lineState.startY }] : [] };
+  },
+
+  zetPuntStand(ctx, stand) {
+    if (stand.points.length === 0) { _cancelLineDrawing(ctx); return; }
+    _verderVanaf(ctx, stand.points[0]);
+    ctx.redraw();
+  },
+
+  // Midden in een reeks haalt Ctrl+Z het laatste segment weg (richting -1) en
+  // zet Ctrl+Y het terug (+1). Null als dat hier niet speelt, dan doet de
+  // toets wat hij altijd deed. Anders de belofte van de ongedaan-stap.
+  ketenStap(ctx, richting) {
+    if (!_lineState.drawing) return null;
+    const van = richting < 0 ? _keten.terug : _keten.vooruit;
+    const naar = richting < 0 ? _keten.vooruit : _keten.terug;
+    const stap = van[van.length - 1];
+    const doc = getActiveDocument();
+    const stapel = richting < 0 ? doc?.undoStack : doc?.redoStack;
+    if (!stap || !stapel || stapel[stapel.length - 1] !== stap.cmd) return null;
+    const punt = richting < 0 ? stap.van : stap.tot;
+    const verwacht = richting < 0 ? stap.tot : stap.van;
+    if (_lineState.startX !== verwacht.x || _lineState.startY !== verwacht.y) return null;
+    naar.push(van.pop());
+    const klaar = richting < 0 ? undo() : redo();
+    _verderVanaf(ctx, punt);
+    return klaar;
+  },
+
   // Escape (GitHub #273): zelfde annulering als rechtermuisklik — het
   // lopende segment (en een eventuele doorloop-ketting) stopt; al
   // gecommitte segmenten blijven staan. De keyboard-handler schakelt
@@ -162,6 +220,7 @@ export const lineTool = {
     exitTypeLengthMode();
     state._typeLengthCommit = null;
     if (ctx.clearPolarAnchor) ctx.clearPolarAnchor();
+    _wisKeten();
   },
 };
 
@@ -201,6 +260,7 @@ function _commitLineAt(ctx, e, endX, endY) {
   if (ctx.clearPolarAnchor) ctx.clearPolarAnchor();
 
   const tool = state.currentTool;
+  const van = { x: _lineState.startX, y: _lineState.startY };
   const ann = ctx.createAnnotationFromTool(tool, _lineState.startX, _lineState.startY, endX, endY, e);
   if (ann) {
     const doc = state.documents[state.activeDocumentIndex];
@@ -238,6 +298,11 @@ function _commitLineAt(ctx, e, endX, endY) {
     tool === 'betonbalk' ||
     (tool === 'line' && state.preferences?.lineContinue === true);
   if (chainThisSegment && ann) {
+    const stapel = getActiveDocument()?.undoStack;
+    if (stapel?.length) {
+      _keten.terug.push({ cmd: stapel[stapel.length - 1], van, tot: { x: endX, y: endY } });
+      _keten.vooruit.length = 0;
+    }
     _lineState.startX = endX;
     _lineState.startY = endY;
     _lineState.lastCursorX = endX;

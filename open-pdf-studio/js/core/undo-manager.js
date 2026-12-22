@@ -150,6 +150,7 @@ function pagesForCommand(cmd) {
     // handled by restorePageState → clearThumbnailCache + generateThumbnails,
     // which regenerates every thumbnail. A per-page hook here would be wrong.
     'pageStructure',
+    'modifyItemList',
   ]);
   if (pages.size === 0 && !skipTypes.has(cmd.type)) {
     const doc = getActiveDocument();
@@ -184,7 +185,7 @@ function commandPreservesSelection(cmd) {
   if (!cmd) return false;
   if (cmd.type === 'modifyAnnotation' || cmd.type === 'bulkModify' ||
       cmd.type === 'reorderAnnotations' || cmd.type === 'modifyMeasureScale' || cmd.type === 'modifyPageScales' ||
-      cmd.type === 'modifyScaleChecks' || cmd.type === 'modifyCoordOrigins') {
+      cmd.type === 'modifyScaleChecks' || cmd.type === 'modifyCoordOrigins' || cmd.type === 'modifyItemList') {
     return true;
   }
   if (cmd.type !== 'compound') return false;
@@ -296,6 +297,7 @@ export async function undo() {
   if (cmd.type === 'pageStructure') {
     const { restorePageState } = await import('../pdf/page-manager.js');
     zetPaginaSchalenVanStructuur(getActiveDocument(), cmd, 'old');
+    if (cmd.itemList && getActiveDocument()) getActiveDocument().postenlijst = clonePlainValue(cmd.itemList.old);
     await restorePageState(cmd.oldBytes, cmd.oldAnnotations, cmd.oldRotations, cmd.oldPage, { bookmarks: cmd.bookmarks?.old });
     vergeetPaginaSchalenVoorHerladen(getActiveDocument());
     applyOcrShift(getActiveDocument()?.ocrResults, cmd.ocrShift, -1);
@@ -353,6 +355,7 @@ export async function redo() {
   if (cmd.type === 'pageStructure') {
     const { restorePageState } = await import('../pdf/page-manager.js');
     zetPaginaSchalenVanStructuur(getActiveDocument(), cmd, 'new');
+    if (cmd.itemList && getActiveDocument()) getActiveDocument().postenlijst = clonePlainValue(cmd.itemList.new);
     await restorePageState(cmd.newBytes, cmd.newAnnotations, cmd.newRotations, cmd.newPage, { bookmarks: cmd.bookmarks?.new });
     vergeetPaginaSchalenVoorHerladen(getActiveDocument());
     applyOcrShift(getActiveDocument()?.ocrResults, cmd.ocrShift, 1);
@@ -581,6 +584,11 @@ function applyUndo(cmd, lookup) {
       doc.coordOrigins = clonePlainValue(cmd.oldState);
       break;
     }
+    // The item list of a document (issues 1401/1589).
+    case 'modifyItemList': {
+      doc.postenlijst = clonePlainValue(cmd.oldState);
+      break;
+    }
     case 'bulkModify': {
       for (const item of cmd.items) restoreById(lookup, item.id, item.oldState);
       break;
@@ -756,6 +764,10 @@ function applyRedo(cmd, lookup) {
       doc.coordOrigins = clonePlainValue(cmd.newState);
       break;
     }
+    case 'modifyItemList': {
+      doc.postenlijst = clonePlainValue(cmd.newState);
+      break;
+    }
     case 'bulkModify': {
       for (const item of cmd.items) restoreById(lookup, item.id, item.newState);
       break;
@@ -901,13 +913,19 @@ export function setAddAnnotationHook(fn) {
  * tool does not restyle the pasted annotation as if it were drawn with it.
  */
 export function recordAdd(annotation, options) {
+  // The hook may return a change that belongs to the same step (a tool set
+  // item adding its item to the item list, issues 1401/1589).
+  let extra = null;
   if (_addAnnotationHook && annotation && !options?.copy) {
-    try { _addAnnotationHook(annotation); } catch (e) { console.warn('Add-annotation hook failed:', e); }
+    try { extra = _addAnnotationHook(annotation); } catch (e) { console.warn('Add-annotation hook failed:', e); }
   }
+  if (extra?.type) beginUndoTransaction();
+  if (extra?.type) execute(extra);
   execute({
     type: 'addAnnotation',
     annotation: cloneAnnotation(annotation)
   });
+  if (extra?.type) endUndoTransaction();
 }
 
 export function recordDelete(annotation, index) {
@@ -1336,12 +1354,16 @@ export function recordPageStructure(oldBytes, oldAnnotations, oldRotations, oldP
     newPage: newPage,
     pageScales: { old: clonePlainValue(voorSchalen) ?? null, new: clonePlainValue(naSchalen) ?? null },
     ...(extra.ocrShift ? { ocrShift: { ...extra.ocrShift, pages: [...extra.ocrShift.pages] } } : {}),
+    // Items that came along with the copied pages (issues 1401/1589).
+    ...(doc?._postenVoorPaginas
+      ? { itemList: { old: doc._postenVoorPaginas, new: clonePlainValue(doc.postenlijst) } } : {}),
     // Bladwijzers vóór en na (samenvoegen): de bewerking verandert ze.
     ...(extra.bookmarks ? { bookmarks: {
       old: extra.bookmarks.old.map((b) => ({ ...b })),
       new: extra.bookmarks.new.map((b) => ({ ...b })),
     } } : {}),
   };
+  if (doc) delete doc._postenVoorPaginas;
   if (doc === getActiveDocument()) execute(cmd);
   else if (doc) {
     doc.undoStack.push(cmd);

@@ -19,6 +19,7 @@ import PrintProgressToast from './PrintProgressToast.jsx';
 // wat bij het opstarten of het openen van een PDF kan verschijnen (melding,
 // bevestiging, wachtwoord, herstel) en wat altijd gemonteerd is (overlays,
 // toast), blijft hierboven statisch.
+const ItemsDialog = lazy(() => import('../../posten/ui/ItemsDialog.jsx'));
 const DocPropertiesDialog = lazy(() => import('./DocPropertiesDialog.jsx'));
 const PreferencesDialog = lazy(() => import('./preferences/PreferencesDialog.jsx'));
 const NewDocDialog = lazy(() => import('./dialogs/NewDocDialog.jsx'));
@@ -121,6 +122,7 @@ const DIALOG_MAP = {
   'accessibility-report': AccessibilityReportDialog,
   'form-recognition': FormRecognitionDialog,
   'symbol-search': SymbolSearchDialog,
+  'items': ItemsDialog,
   'workbook-bindings': WorkbookBindingsDialog,
   'document-workflows': DocumentWorkflowsDialog,
   'drawing-sets': DrawingSetsDialog,

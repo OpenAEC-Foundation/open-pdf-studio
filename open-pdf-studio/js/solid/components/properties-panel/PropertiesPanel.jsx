@@ -1,4 +1,5 @@
-import { Show, For, onMount } from 'solid-js';
+import { Show, For, onMount, lazy, Suspense } from 'solid-js';
+import { getActiveDocument } from '../../../core/state.js';
 import { panelVisible, panelCollapsed, setPanelCollapsed, annotProps, sectionVis, updateAnnotProp, cycleSelectNext, nativePanelHidden, hydrateCollapsedSections, getCurrentAnnotation, SCHAALBALK_MIN_HOOGTE_PT } from '../../stores/propertiesStore.js';
 import { openDialog } from '../../stores/dialogStore.js';
 import { startScaleMeasureFlow } from '../../../tools/tools/scale-measure-tool.js';
@@ -28,6 +29,8 @@ import { scaleSelectOptions, isImperialScalePreset, scaleDisplayLabel } from '..
 import { beginUndoTransaction, endUndoTransaction } from '../../../core/undo-manager.js';
 import { papierEenheid } from '../../stores/papierEenheidStore.js';
 import ActionsSection from './ActionsSection.jsx';
+// Loads only for a document with an item list (issues 1401/1589).
+const ItemSection = lazy(() => import('../../../posten/ui/ItemSection.jsx'));
 import CustomFieldsSection from './CustomFieldsSection.jsx';
 import CustomPluginPanel from './CustomPluginPanel.jsx';
 import ScopedInstancePanels from './ScopedInstancePanels.jsx';
@@ -330,6 +333,9 @@ export default function PropertiesPanel() {
             {/* Dimension type selector pinned at the very top for maatlijnen */}
             <DimensionTypeSection />
             <VerplaatsbareSecties />
+            <Show when={getActiveDocument()?.postenlijst?.items?.length}>
+              <Suspense><ItemSection /></Suspense>
+            </Show>
             <CustomFieldsSection />
             <CustomPluginPanel />
             <ScopedInstancePanels />

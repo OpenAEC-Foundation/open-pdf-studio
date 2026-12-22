@@ -152,6 +152,16 @@ const _baseTool = {
     if (snap.snapped && !nearFirst) ctx.drawSnapIndicator(snap);
   },
 
+  // Ctrl+Z / Ctrl+Y op de hoekpunten (#1599).
+  puntStand() {
+    return { points: _pts || [] };
+  },
+
+  zetPuntStand(ctx, stand) {
+    _pts = stand.points.length > 0 ? stand.points : null;
+    ctx.redraw();
+  },
+
   onKeyDown(ctx, e) {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -245,6 +255,8 @@ function _makeVariantTool(name, variant) {
     onPointerDown: wrap(_baseTool.onPointerDown),
     onPointerMove: wrap(_baseTool.onPointerMove),
     onKeyDown: wrap(_baseTool.onKeyDown),
+    puntStand: wrap(_baseTool.puntStand),
+    zetPuntStand: wrap(_baseTool.zetPuntStand),
     onEscape: wrap(_baseTool.onEscape),
     onDeactivate: wrap(_baseTool.onDeactivate),
   };

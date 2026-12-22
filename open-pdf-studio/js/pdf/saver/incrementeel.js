@@ -476,8 +476,9 @@ export function bereidIncrementeelVoor(bytes, pdfDocLib, { vereistVolledig = nul
 
 // 'metadata': het XMP-pakket van de catalogus (/Metadata), dat de saver bij
 // een gewijzigde titel, auteur enz. gelijk houdt met /Info (#1017).
-const ZONE_TOEGESTAAN = new Set(['annotatie', 'formulier', 'lagen', 'info', 'metadata']);
-const CATALOGUS_SLEUTELS = new Set(['AcroForm', 'OCProperties', 'Metadata']);
+// 'posten': the item list stream (/OPS_Items), private data of this app.
+const ZONE_TOEGESTAAN = new Set(['annotatie', 'formulier', 'lagen', 'info', 'metadata', 'posten']);
+const CATALOGUS_SLEUTELS = new Set(['AcroForm', 'OCProperties', 'Metadata', 'OPS_Items']);
 const PAGINA_SLEUTELS = new Set(['Annots']);
 const ANNOT_SUBTYPES = new Set([
   'Text', 'Link', 'FreeText', 'Line', 'Square', 'Circle', 'Polygon', 'PolyLine', 'Highlight', 'Underline',
@@ -511,7 +512,7 @@ function isHandtekening(d) {
  * elders (/Dest, /P van een annotatie) loopt de pagina niet opnieuw in.
  * @returns {Map<string, Set<string>>} tag -> zones
  */
-const ZONES = ['catalogus', 'info', 'paginaboom', 'inhoud', 'annotatie', 'formulier', 'lagen', 'overig', 'metadata'];
+const ZONES = ['catalogus', 'info', 'paginaboom', 'inhoud', 'annotatie', 'formulier', 'lagen', 'overig', 'metadata', 'posten'];
 const Z = Object.fromEntries(ZONES.map((z, i) => [z, 1 << i]));
 
 function zones(context) {
@@ -549,7 +550,8 @@ function zones(context) {
         let z = zone;
         if (zone === Z.catalogus) {
           z = sleutel === 'Pages' ? Z.paginaboom : sleutel === 'AcroForm' ? Z.formulier
-            : sleutel === 'OCProperties' ? Z.lagen : sleutel === 'Metadata' ? Z.metadata : Z.overig;
+            : sleutel === 'OCProperties' ? Z.lagen : sleutel === 'Metadata' ? Z.metadata
+            : sleutel === 'OPS_Items' ? Z.posten : Z.overig;
         } else if (zone === Z.paginaboom) {
           if (sleutel === 'Parent') z = 0;
           else if (soort === 'Page') z = sleutel === 'Annots' ? Z.annotatie : Z.inhoud;
@@ -701,6 +703,8 @@ export function kiesObjecten(plan, pdfDocLib) {
       } else if (typeVan(d) === 'Pages') {
         weiger('paginaboom-gewijzigd', tag);
       } else {
+        // A certified file allows only what DocMDP names; the item list is not that.
+        if (zs.has('posten') && ondertekening?.docMdp) weiger('docmdp-alleen-formulier', `items ${tag}`);
         const fout = [...zs].filter((z) => !ZONE_TOEGESTAAN.has(z));
         if (fout.length) weiger('inhoud-gewijzigd', `${tag} (${fout.join(',')})`);
         if (naamVan(d?.get(N('Type'))) === 'Font') weiger('inhoud-gewijzigd', `${tag} (lettertype)`);

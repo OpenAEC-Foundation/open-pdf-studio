@@ -60,6 +60,7 @@ dan wordt het hele bestand geweigerd.
 | `type` | de soort markering, zie hieronder |
 | `props` | de eigenschappen, zie hieronder; ontbrekend is `{}` |
 | `layer` | `null` voor de standaardlaag, of `{ "name": …, "color": "#rrggbb" }`; bij gebruik wordt de laag op naam gezocht en zo nodig aangemaakt |
+| `post` | optioneel: de post van de postenlijst, als code plus definitie: `{ "code": …, "description": …, "unit": …, "quantity": …, "formula": …, "price": …, "fields": {…}, "components": [{ "code": …, "formula": … }], "columns": […], "parts": […] }`. Heeft het document de code al, dan wint de post van het document |
 | `createdAt` | moment van bewaren (ISO 8601) |
 
 Een item van een soort die de app niet kent, wordt bij importeren
