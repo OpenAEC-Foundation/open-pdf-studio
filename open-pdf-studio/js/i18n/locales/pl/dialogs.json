@@ -788,6 +788,7 @@
     "failed": "Nie udało się zapisać raportu IFC: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Wersja schematu IFCX: {{version}}",
     "title": "Eksportuj do IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) jest wciąż rozwijany. Sprawdź wynik, zanim na nim polegasz.",
     "pages": "Strony:",

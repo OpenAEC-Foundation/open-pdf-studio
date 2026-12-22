@@ -788,6 +788,7 @@
     "failed": "Uložení zprávy IFC se nezdařilo: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Verze schématu IFCX: {{version}}",
     "title": "Exportovat do IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) je stále ve vývoji. Než se na výsledek spolehnete, zkontrolujte ho.",
     "pages": "Stránky:",

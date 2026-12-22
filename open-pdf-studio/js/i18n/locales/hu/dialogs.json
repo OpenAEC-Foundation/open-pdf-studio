@@ -788,6 +788,7 @@
     "failed": "Az IFC-jelentés mentése sikertelen: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "IFCX-séma verziója: {{version}}",
     "title": "Exportálás IFCX formátumba (béta)",
     "betaNote": "Béta: az IFCX (IFC5) még fejlesztés alatt áll. Ellenőrizze az eredményt, mielőtt támaszkodna rá.",
     "pages": "Oldalak:",

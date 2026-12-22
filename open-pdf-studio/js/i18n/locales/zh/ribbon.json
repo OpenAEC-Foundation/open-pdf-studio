@@ -104,7 +104,7 @@
     "findCtrlF": "查找 (Ctrl+F)",
     "resizePages": "调整页面大小",
     "resize": "调整大小",
-    "ifcExport": "另存为 IFC 报告 (.ifcreport)",
+    "ifcExport": "另存为 IFC 报告 (.ifcx)",
     "emailPdf": "通过电子邮件发送（PDF 作为附件）",
     "cadExport": "导出 CAD",
     "cadExportTitle": "将矢量图纸导出为 DXF 或 DWG"

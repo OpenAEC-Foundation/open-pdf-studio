@@ -788,6 +788,7 @@
     "failed": "Det gick inte att spara IFC-rapporten: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "IFCX-schemaversion: {{version}}",
     "title": "Exportera till IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) är fortfarande under utveckling. Kontrollera resultatet innan du förlitar dig på det.",
     "pages": "Sidor:",

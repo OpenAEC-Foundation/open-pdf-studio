@@ -788,6 +788,7 @@
     "failed": "IFC raporu kaydedilemedi: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "IFCX şema sürümü: {{version}}",
     "title": "IFCX olarak dışa aktar (beta)",
     "betaNote": "Beta: IFCX (IFC5) hâlâ geliştirme aşamasında. Sonuca güvenmeden önce kontrol edin.",
     "pages": "Sayfalar:",

@@ -104,7 +104,7 @@
     "findCtrlF": "Finn (Ctrl+F)",
     "resizePages": "Endre sidestørrelse",
     "resize": "Endre størrelse",
-    "ifcExport": "Lagre som IFC-rapport (.ifcreport)",
+    "ifcExport": "Lagre som IFC-rapport (.ifcx)",
     "emailPdf": "Send med e-post (PDF som vedlegg)",
     "cadExport": "Til CAD",
     "cadExportTitle": "Eksporter vektortegningen til DXF eller DWG"

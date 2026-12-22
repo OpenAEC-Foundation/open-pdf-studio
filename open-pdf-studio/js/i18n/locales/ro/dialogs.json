@@ -788,6 +788,7 @@
     "failed": "Salvarea raportului IFC a eșuat: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Versiunea schemei IFCX: {{version}}",
     "title": "Exportă în IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) este încă în dezvoltare. Verificați rezultatul înainte de a vă baza pe el.",
     "pages": "Pagini:",

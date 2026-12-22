@@ -788,6 +788,7 @@
     "failed": "Spremanje IFC izvješća nije uspjelo: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Verzija sheme IFCX: {{version}}",
     "title": "Izvezi u IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) još je u razvoju. Provjerite rezultat prije nego što se na njega oslonite.",
     "pages": "Stranice:",

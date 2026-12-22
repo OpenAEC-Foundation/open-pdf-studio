@@ -788,6 +788,7 @@
     "failed": "Kuhifadhi ripoti ya IFC kumeshindwa: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Toleo la schema ya IFCX: {{version}}",
     "title": "Hamisha kwenda IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) bado inaendelezwa. Kagua matokeo kabla ya kuyategemea.",
     "pages": "Kurasa:",

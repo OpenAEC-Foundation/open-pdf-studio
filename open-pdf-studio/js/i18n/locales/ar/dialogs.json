@@ -788,6 +788,7 @@
     "failed": "فشل حفظ تقرير IFC: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "إصدار مخطط IFCX: {{version}}",
     "title": "تصدير إلى IFCX (تجريبي)",
     "betaNote": "تجريبي: لا يزال تنسيق IFCX (IFC5) قيد التطوير. تحقق من النتيجة قبل الاعتماد عليها.",
     "pages": "الصفحات:",

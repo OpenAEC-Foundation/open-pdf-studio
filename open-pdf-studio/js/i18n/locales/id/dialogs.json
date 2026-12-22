@@ -788,6 +788,7 @@
     "failed": "Gagal menyimpan laporan IFC: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Versi skema IFCX: {{version}}",
     "title": "Ekspor ke IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) masih dalam pengembangan. Periksa hasilnya sebelum Anda mengandalkannya.",
     "pages": "Halaman:",

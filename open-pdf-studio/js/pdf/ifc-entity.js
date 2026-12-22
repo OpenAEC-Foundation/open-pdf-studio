@@ -1,5 +1,5 @@
-// One `.ifcreport` entity per annotation (see ifc-export.js). Kept apart
-// from the export itself (no app-state, dialog or i18n imports) so it can be
+// The IFC view of one annotation: class, name and properties. Kept apart
+// from the writers (no app-state, dialog or i18n imports) so it can be
 // tested under node --test.
 
 import { getTemplate } from '../symbols/registry.js';
@@ -27,7 +27,7 @@ function _isSteelProfile(symbolId) {
   return typeof symbolId === 'string' && /^(staal|steel)-/.test(symbolId);
 }
 
-/** One report entity for an annotation. */
+/** The IFC entity of an annotation. */
 export function ifcEntityFor(ann) {
   const cls = _ifcClassFor(ann);
   const props = {};

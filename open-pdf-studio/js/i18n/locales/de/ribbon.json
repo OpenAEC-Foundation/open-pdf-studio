@@ -104,7 +104,7 @@
     "findCtrlF": "Suchen (Ctrl+F)",
     "resizePages": "Seitengröße ändern",
     "resize": "Größe ändern",
-    "ifcExport": "Als IFC-Bericht speichern (.ifcreport)",
+    "ifcExport": "Als IFC-Bericht speichern (.ifcx)",
     "emailPdf": "Per E-Mail senden (PDF als Anhang)",
     "cadExport": "Nach CAD",
     "cadExportTitle": "Vektorzeichnung als DXF oder DWG exportieren"

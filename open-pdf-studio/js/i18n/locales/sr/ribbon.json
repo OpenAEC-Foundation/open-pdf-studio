@@ -104,7 +104,7 @@
     "findCtrlF": "Пронађи (Ctrl+F)",
     "resizePages": "Промени величину страница",
     "resize": "Величина",
-    "ifcExport": "Сачувај као IFC извештај (.ifcreport)",
+    "ifcExport": "Сачувај као IFC извештај (.ifcx)",
     "emailPdf": "Пошаљи е-поштом (PDF као прилог)",
     "cadExport": "У CAD",
     "cadExportTitle": "Извези векторски цртеж у DXF или DWG"

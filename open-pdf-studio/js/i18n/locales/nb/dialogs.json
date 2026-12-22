@@ -788,6 +788,7 @@
     "failed": "Lagring av IFC-rapporten mislyktes: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "IFCX-skjemaversjon: {{version}}",
     "title": "Eksporter til IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) er fortsatt under utvikling. Kontroller resultatet før du stoler på det.",
     "pages": "Sider:",

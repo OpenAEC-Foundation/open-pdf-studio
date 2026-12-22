@@ -910,6 +910,7 @@
     "failed": "Saving the IFC report failed: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "IFCX schema version: {{version}}",
     "title": "Export to IFCX (Beta)",
     "betaNote": "Beta: IFCX (IFC5) is still being developed. Check the result before you rely on it.",
     "pages": "Pages:",

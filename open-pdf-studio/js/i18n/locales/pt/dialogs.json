@@ -788,6 +788,7 @@
     "failed": "Falha ao salvar o relatório IFC: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Versão do esquema IFCX: {{version}}",
     "title": "Exportar para IFCX (beta)",
     "betaNote": "Beta: o IFCX (IFC5) ainda está em desenvolvimento. Verifique o resultado antes de confiar nele.",
     "pages": "Páginas:",

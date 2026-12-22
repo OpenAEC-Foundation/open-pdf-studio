@@ -788,6 +788,7 @@
     "failed": "Lưu báo cáo IFC thất bại: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Phiên bản lược đồ IFCX: {{version}}",
     "title": "Xuất sang IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) vẫn đang được phát triển. Hãy kiểm tra kết quả trước khi dựa vào nó.",
     "pages": "Trang:",

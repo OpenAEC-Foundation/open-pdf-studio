@@ -788,6 +788,7 @@
     "failed": "บันทึกรายงาน IFC ไม่สำเร็จ: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "เวอร์ชันสคีมา IFCX: {{version}}",
     "title": "ส่งออกเป็น IFCX (เบตา)",
     "betaNote": "เบตา: IFCX (IFC5) ยังอยู่ระหว่างการพัฒนา โปรดตรวจสอบผลลัพธ์ก่อนนำไปใช้",
     "pages": "หน้า:",

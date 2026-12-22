@@ -104,7 +104,7 @@
     "findCtrlF": "Cerca (Ctrl+F)",
     "resizePages": "Redimensiona les pàgines",
     "resize": "Redimensiona",
-    "ifcExport": "Desa com a informe IFC (.ifcreport)",
+    "ifcExport": "Desa com a informe IFC (.ifcx)",
     "emailPdf": "Envia per correu electrònic (PDF adjunt)",
     "cadExport": "A CAD",
     "cadExportTitle": "Exporta el dibuix vectorial a DXF o DWG"

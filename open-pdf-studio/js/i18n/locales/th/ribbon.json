@@ -104,7 +104,7 @@
     "findCtrlF": "ค้นหา (Ctrl+F)",
     "resizePages": "ปรับขนาดหน้า",
     "resize": "ปรับขนาด",
-    "ifcExport": "บันทึกเป็นรายงาน IFC (.ifcreport)",
+    "ifcExport": "บันทึกเป็นรายงาน IFC (.ifcx)",
     "emailPdf": "ส่งทางอีเมล (แนบ PDF)",
     "cadExport": "ไปยัง CAD",
     "cadExportTitle": "ส่งออกแบบเวกเตอร์เป็น DXF หรือ DWG"

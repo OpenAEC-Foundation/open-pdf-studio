@@ -788,6 +788,7 @@
     "failed": "No s'ha pogut desar l'informe IFC: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Versió de l’esquema IFCX: {{version}}",
     "title": "Exporta a IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) encara està en desenvolupament. Comproveu el resultat abans de confiar-hi.",
     "pages": "Pàgines:",

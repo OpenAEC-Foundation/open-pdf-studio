@@ -104,7 +104,7 @@
     "findCtrlF": "Localizar (Ctrl+F)",
     "resizePages": "Redimensionar páginas",
     "resize": "Redimensionar",
-    "ifcExport": "Salvar como relatório IFC (.ifcreport)",
+    "ifcExport": "Salvar como relatório IFC (.ifcx)",
     "emailPdf": "Enviar por e-mail (PDF como anexo)",
     "cadExport": "Para CAD",
     "cadExportTitle": "Exportar o desenho vetorial para DXF ou DWG"

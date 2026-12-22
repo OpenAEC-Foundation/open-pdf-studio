@@ -4,6 +4,7 @@ import { closeDialog } from '../../stores/dialogStore.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { getActiveDocument } from '../../../core/state.js';
 import { parsePageRange } from '../../../pdf/exporter.js';
+import { SCHEMA_VERSION } from '../../../pdf/ifcx-schema.js';
 
 // Export to IFCX (Beta, #876): pages, what to include, then the save dialog.
 export default function IfcxExportDialog() {
@@ -98,6 +99,7 @@ export default function IfcxExportDialog() {
     >
       <div class="extract-pages-form">
         <div class="ifcx-export-beta">{t('ifcxExport.betaNote')}</div>
+        <div class="ifcx-export-note">{t('ifcxExport.schemaVersion', { version: SCHEMA_VERSION })}</div>
         <div class="extract-pages-row">
           <label class="extract-pages-label">{t('ifcxExport.pages')}</label>
           <select class="crop-margins-select" value={range()} disabled={busy()} onChange={(e) => setRange(e.target.value)}>

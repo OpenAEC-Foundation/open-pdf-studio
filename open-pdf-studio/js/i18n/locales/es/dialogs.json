@@ -800,6 +800,7 @@
     "failed": "Error al guardar el informe IFC: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Versión del esquema IFCX: {{version}}",
     "title": "Exportar a IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) aún está en desarrollo. Compruebe el resultado antes de confiar en él.",
     "pages": "Páginas:",

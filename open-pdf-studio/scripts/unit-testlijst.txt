@@ -1144,3 +1144,5 @@ js/pdf/posten-rondgang.test.mjs
 js/posten/bedrag.test.mjs
 js/posten/bedragen-op-pagina.test.mjs
 js/posten/postenlijst-formaat.test.mjs
+js/pdf/ifcx-schema.test.mjs
+js/pdf/ifcx-extensie.test.mjs

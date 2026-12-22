@@ -788,6 +788,7 @@
     "failed": "IFC レポートの保存に失敗しました：{{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "IFCX スキーマのバージョン: {{version}}",
     "title": "IFCX にエクスポート（ベータ）",
     "betaNote": "ベータ版: IFCX（IFC5）はまだ開発中です。結果を利用する前に確認してください。",
     "pages": "ページ:",

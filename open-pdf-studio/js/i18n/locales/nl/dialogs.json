@@ -911,6 +911,7 @@
     "failed": "IFC-report opslaan mislukt: {{error}}"
   },
   "ifcxExport": {
+    "schemaVersion": "Versie van het IFCX-schema: {{version}}",
     "title": "Exporteren naar IFCX (bèta)",
     "betaNote": "Bèta: IFCX (IFC5) is nog in ontwikkeling. Controleer het resultaat voordat u erop vertrouwt.",
     "pages": "Pagina's:",

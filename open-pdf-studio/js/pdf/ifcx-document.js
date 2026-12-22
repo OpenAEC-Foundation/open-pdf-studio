@@ -1,6 +1,7 @@
 // PDF to IFCX (#876, beta): builds an IFCX document (IFC5 alpha, JSON) from a
 // PDF — one sheet node per page with drawing, text and raster layers, and the
-// annotations of the app on a layer of their own. The design, the mapping and
+// annotations of the app on a layer of their own. It uses the names of the
+// shared OpenAEC IFCX schema (ifcx-schema.js). The design, the mapping and
 // what is lossy are in docs/ifcx-export.md.
 //
 // Pure (pdf-lib, no app state), so it runs under node --test. The app glue
@@ -10,18 +11,20 @@
 // to JSON as soon as the page is done, so only the text of the output and one
 // page of geometry are in memory together.
 
-import { leesPaginaInhoud, ocgStand, STANDAARD_LIMIETEN } from './ifcx-inhoud.js';
+import { leesPaginaInhoud, bladKader, ocgStand, STANDAARD_LIMIETEN } from './ifcx-inhoud.js';
 import { zetAfbeeldingOm } from './ifcx-afbeelding.js';
-import { ifcEntityFor } from './ifc-entity.js';
+import { SCHEMA_URI, SHARED_SCHEMAS, fileSchemas } from './ifcx-schema.js';
+import {
+  ifcEntityFor, zonderLeeg, annotatieInfo, leiders, statusGeschiedenis, isOpmerking, opmerking,
+  meting, schaalMarkering, telGroepInfo, kolomWaarden, afwijkingen,
+} from './ifcx-markeringen.js';
 import { schaalTekst } from './cad-export-logica.js';
 
 export const IFCX_VERSIE = 'ifcx_alpha';
 export const DATA_VERSIE = '0.1.0';
-export const IMPORTS = Object.freeze([
-  'https://ifcx.dev/@standards.buildingsmart.org/ifc/core/ifc@v5a.ifcx',
-  'https://ifcx.dev/@openusd.org/usd@v1.ifcx',
-]);
-/** Attribute namespaces that come from the imported schemas. */
+/** The one import: the release of the shared schema, with IFC and USD in it. */
+export const IMPORTS = Object.freeze([SCHEMA_URI]);
+/** Attribute namespaces that come from upstream, through the imported release. */
 export const GEIMPORTEERDE_NAMESPACES = Object.freeze(['bsi::ifc::', 'usd::']);
 
 /** One point (1/72 inch) in metres. */
@@ -36,6 +39,9 @@ export const STANDAARD_OPTIES = Object.freeze({
   limieten: STANDAARD_LIMIETEN,
   maxBeeldBytes: 16 * 1024 * 1024,   // one image, encoded
   maxRasterBytes: 96 * 1024 * 1024,  // all images together, encoded
+  // false: only the frame of each page and its markups, not the page content
+  // (the IFC report, which embeds the PDF itself).
+  inhoud: true,
   // The whole file, in characters of JSON. A heavy CAD page gives ~13 MB; the
   // text of the file is one string, and a JS string cannot grow past ~512 M
   // characters (the export then failed with "Invalid string length" after a
@@ -45,58 +51,6 @@ export const STANDAARD_OPTIES = Object.freeze({
 });
 
 const IFC_KLASSE_URI = 'https://identifier.buildingsmart.org/uri/buildingsmart/ifc/4.3/class/';
-const SCHEMA_URI = 'https://github.com/OpenAEC-Foundation/open-pdf-studio/blob/main/docs/ifcx-export.md#';
-
-// ── Schemas of the own attributes ──
-
-const T = (dataType, extra = {}) => ({ dataType, ...extra });
-const OPT = (dataType, extra = {}) => ({ dataType, optional: true, ...extra });
-const OBJ = (values) => ({ dataType: 'Object', objectRestrictions: { values } });
-const ARR = (value) => ({ dataType: 'Array', arrayRestrictions: { value } });
-
-/** The own attributes (namespace opds::pdf::) with their value descriptions. */
-export const SCHEMAS = Object.freeze({
-  'opds::pdf::document': OBJ({
-    fileName: OPT('String'), pageCount: T('Integer'), exportedPages: ARR(T('Integer')),
-    generator: T('String'), created: T('DateTime'), units: T('String'), beta: T('Boolean'),
-  }),
-  'opds::pdf::sheet': OBJ({
-    pageNumber: T('Integer'), label: OPT('String'), widthPt: T('Real'), heightPt: T('Real'),
-    rotation: T('Integer'), cropBox: ARR(T('Real')), scaleDenominator: OPT('Real'), scale: OPT('String'),
-    origin: ARR(T('Real')),
-    counts: OBJ({ paths: T('Integer'), texts: T('Integer'), images: T('Integer'), annotations: T('Integer') }),
-    truncated: OPT('Object', { objectRestrictions: { values: { paths: OPT('Integer'), texts: OPT('Integer'), images: OPT('Integer') } } }),
-    skipped: OBJ({ inlineImages: T('Integer'), shadings: T('Integer'), invisibleText: T('Integer'), undecodableText: T('Integer'), nestedForms: T('Integer') }),
-  }),
-  'opds::pdf::layer': OBJ({ kind: T('String'), name: T('String'), source: T('String') }),
-  'opds::pdf::style': OBJ({
-    stroke: OPT('Array', { arrayRestrictions: { value: T('Real') } }),
-    fill: OPT('Array', { arrayRestrictions: { value: T('Real') } }),
-    lineWidth: T('Real'), dashed: T('Boolean'), fillRule: OPT('String'),
-  }),
-  'opds::pdf::text': OBJ({ value: T('String'), fontSize: T('Real'), font: OPT('String'), rotation: T('Real') }),
-  'opds::pdf::image': OBJ({
-    mimeType: OPT('String'), widthPx: T('Integer'), heightPx: T('Integer'), encoding: OPT('String'),
-    data: OPT('String'), byteLength: T('Integer'), omitted: OPT('String'),
-  }),
-  'opds::pdf::placement': OBJ({ matrix: ARR(T('Real')) }),
-  'opds::pdf::annotation': OBJ({
-    id: T('String'), type: T('String'), name: OPT('String'), subject: OPT('String'), author: OPT('String'),
-    text: OPT('String'), layer: OPT('String'), createdAt: OPT('String'), modifiedAt: OPT('String'),
-    color: OPT('String'), lineWidth: OPT('Real'),
-    measure: OPT('Object', { objectRestrictions: { values: { value: OPT('Real'), unit: OPT('String'), text: OPT('String') } } }),
-    replies: OPT('Array', { arrayRestrictions: { value: OBJ({ author: OPT('String'), text: OPT('String'), createdAt: OPT('String') }) } }),
-    properties: OPT('Object'),
-  }),
-});
-
-function schemaBlok() {
-  const uit = {};
-  for (const [naam, value] of Object.entries(SCHEMAS)) {
-    uit[naam] = { uri: SCHEMA_URI + naam.replace(/::/g, '-'), value };
-  }
-  return uit;
-}
 
 // ── Helpers ──
 
@@ -140,12 +94,17 @@ function naamSleutel(prefix, i, breedte = 6) {
 
 // ── Annotations ──
 
+/** Point of the app (top-left, y down) on the sheet, in metres of paper. */
+const opBlad = (hoogtePt) => (x, y) => [m(x), m(hoogtePt - y), 0];
+
 function annotatieGeometrie(ann, hoogtePt) {
-  const P = (x, y) => [m(x), m(hoogtePt - y), 0];
+  const P = opBlad(hoogtePt);
   const lijst = (pts) => (Array.isArray(pts) ? pts.filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y)) : []);
   const gesloten = ['polygon', 'cloud', 'measureArea', 'filledArea', 'measurePerimeter'].includes(ann.type);
   let punten = null;
-  const pts = lijst(ann.points).length ? lijst(ann.points) : lijst(ann.path);
+  const pts = lijst(ann.points).length ? lijst(ann.points)
+    : lijst(ann.path).length ? lijst(ann.path)
+      : ann.type === 'measureAngle' ? lijst([ann.point1, ann.vertex, ann.point2]) : [];
   if (pts.length >= 2) {
     punten = pts.map((p) => P(p.x, p.y));
     if (gesloten) punten.push(punten[0]);
@@ -176,42 +135,31 @@ function annotatieGeometrie(ann, hoogtePt) {
   return {};
 }
 
-const tekstOf = (v) => (typeof v === 'string' && v.length ? v : undefined);
-
 /**
- * The attributes of one annotation node: the IFC class and properties of the
- * existing `.ifcreport` mapping (ifc-entity.js), plus geometry on the sheet.
+ * The attributes of one markup node: the IFC class (ifc-entity.js), the
+ * markup itself, its leaders, review status and remark, its scale, and the
+ * geometry on the sheet. What needs nodes of its own (quantities, count
+ * groups, items) is added by the writer.
+ * @param {{bladzijde?:number, tijd?:string}} [o]
  */
-export function annotatieAttributen(ann, hoogtePt, laagNaam = null) {
+export function annotatieAttributen(ann, hoogtePt, laagNaam = null, o = {}) {
   const e = ifcEntityFor(ann);
-  const kleur = e.style?.color;
-  const meet = {};
-  if (Number.isFinite(ann.measureValue)) meet.value = ann.measureValue;
-  if (tekstOf(ann.measureUnit)) meet.unit = ann.measureUnit;
-  if (tekstOf(ann.measureText)) meet.text = ann.measureText;
-  const info = {
-    id: String(ann.id ?? ''),
-    type: String(ann.type ?? ''),
-    name: tekstOf(e.name),
-    subject: tekstOf(ann.subject),
-    author: tekstOf(ann.author),
-    text: tekstOf(ann.text) ?? tekstOf(ann.contents),
-    layer: tekstOf(laagNaam),
-    createdAt: tekstOf(ann.createdAt),
-    modifiedAt: tekstOf(ann.modifiedAt),
-    color: typeof kleur === 'string' ? kleur : undefined,
-    lineWidth: Number.isFinite(e.style?.lineWidth) ? e.style.lineWidth : undefined,
-    measure: Object.keys(meet).length ? meet : undefined,
-    replies: Array.isArray(ann.replies) && ann.replies.length
-      ? ann.replies.map((r) => ({ author: tekstOf(r?.author), text: tekstOf(r?.text), createdAt: tekstOf(r?.createdAt) }))
-      : undefined,
-    properties: e.properties && Object.keys(e.properties).length ? e.properties : undefined,
-  };
-  return {
+  const P = opBlad(hoogtePt);
+  const attributen = {
     'bsi::ifc::class': klasse(e.class || 'IfcAnnotation'),
-    'opds::pdf::annotation': JSON.parse(JSON.stringify(info)),
+    'openaec::pdf::annotation': annotatieInfo(ann, e, laagNaam, m, P),
     ...annotatieGeometrie(ann, hoogtePt),
   };
+  const lijnen = leiders(ann, P);
+  if (lijnen) attributen['openaec::pdf::leaders'] = lijnen;
+  const historie = statusGeschiedenis(ann);
+  if (historie) attributen['openaec::pdf::statusHistory'] = historie;
+  if (isOpmerking(ann)) {
+    attributen['openaec::issue'] = opmerking(ann, { bladzijde: o.bladzijde ?? ann.page ?? 1, hoogtePt, tijd: o.tijd || new Date().toISOString() });
+  }
+  const schaal = schaalMarkering(ann);
+  if (schaal) attributen['openaec::pdf::scale'] = schaal;
+  return attributen;
 }
 
 // ── Writer ──
@@ -234,6 +182,13 @@ export class IfcxSchrijver {
     this.offsetX = 0;
     this.waarschuwingen = [];
     this.tellingen = { sheets: 0, paths: 0, texts: 0, images: 0, annotations: 0 };
+    this.klassen = new Map();
+    this.telGroepen = new Map();
+    // The item list of the document and the node path of each item.
+    this.posten = null;
+    this.postPaden = new Map();
+    this.schaalOp = null;
+    this.pdfBestand = null;
     // Characters of JSON written so far (with the separating commas).
     this.tekens = 0;
   }
@@ -265,7 +220,7 @@ export class IfcxSchrijver {
     };
     const attributen = {
       'bsi::ifc::class': klasse('IfcAnnotation'),
-      'opds::pdf::style': JSON.parse(JSON.stringify(stijl)),
+      'openaec::pdf::style': JSON.parse(JSON.stringify(stijl)),
     };
     if (kleur) attributen['bsi::ifc::presentation::diffuseColor'] = kleur;
     return this.stijl(JSON.stringify(attributen), attributen);
@@ -273,7 +228,7 @@ export class IfcxSchrijver {
 
   /** A layer node with its children; returns its path. */
   laag(soort, naam, bron, kinderen, zichtbaar = true) {
-    const attributen = { 'opds::pdf::layer': { kind: soort, name: naam, source: bron } };
+    const attributen = { 'openaec::pdf::layer': { kind: soort, name: naam, source: bron } };
     if (!zichtbaar) attributen['usd::usdgeom::visibility'] = { visibility: 'invisible' };
     return this.knoop({ path: this.nieuwPad(), children: kinderen, attributes: attributen });
   }
@@ -367,7 +322,7 @@ export class IfcxSchrijver {
             path: this.nieuwPad(),
             inherits: { style: stijl },
             attributes: {
-              'opds::pdf::text': { value: t.tekst, fontSize: m(t.grootte), font: t.font || undefined, rotation: r6(t.hoek) },
+              'openaec::pdf::text': zonderLeeg({ value: t.tekst, fontSize: m(t.grootte), font: t.font || undefined, rotation: r6(t.hoek * Math.PI / 180) }),
               'usd::xformop': { transform: transformatie({ hoekGraden: t.hoek, tx: m(t.x), ty: m(t.y) }) },
             },
           }),
@@ -391,7 +346,7 @@ export class IfcxSchrijver {
             path: this.nieuwPad(),
             inherits: { image: this.beeldBron(a.sleutel, beeld) },
             attributes: {
-              'opds::pdf::placement': { matrix: [m(mat[0]), m(mat[1]), m(mat[2]), m(mat[3]), m(mat[4]), m(mat[5])] },
+              'openaec::pdf::placement': { matrix: [m(mat[0]), m(mat[1]), m(mat[2]), m(mat[3]), m(mat[4]), m(mat[5])] },
               'usd::usdgeom::mesh': { points: hoeken, faceVertexIndices: [0, 1, 2, 3], faceVertexCounts: [4] },
             },
           }),
@@ -411,7 +366,7 @@ export class IfcxSchrijver {
       blad.annotaties.forEach((ann, i) => {
         const laag = laagVan(ann);
         const naam = laag ? (laag.name || (laag.id === 'default' ? 'Default' : laag.id)) : (ann.layer || 'Default');
-        const pad = this.knoop({ path: this.nieuwPad(), attributes: annotatieAttributen(ann, kader.hoogte, metLagen ? naam : null) });
+        const pad = this.markering(ann, kader.hoogte, metLagen ? naam : null, blad.nummer);
         const k = metLagen ? (ann.layer || 'default') : '';
         if (!groepen.has(k)) groepen.set(k, { naam, zichtbaar: laag ? laag.visible !== false : true, kids: {} });
         groepen.get(k).kids[naamSleutel('annotation', i + 1, 5)] = pad;
@@ -447,13 +402,13 @@ export class IfcxSchrijver {
       path: this.nieuwPad(),
       children: kinderen,
       attributes: {
-        'opds::pdf::sheet': JSON.parse(JSON.stringify({
+        'openaec::pdf::sheet': zonderLeeg({
           pageNumber: blad.nummer,
           label: blad.label || undefined,
           widthPt: r6(w),
           heightPt: r6(h),
-          rotation: kader.rotatie,
-          cropBox: kader.cropBox.map(r6),
+          rotationDeg: kader.rotatie,
+          cropBoxPt: kader.cropBox.map(r6),
           scaleDenominator: schaal ?? undefined,
           scale: schaal ? schaalTekst(schaal, '.') : undefined,
           origin: [r6(this.offsetX), 0, 0],
@@ -466,7 +421,7 @@ export class IfcxSchrijver {
             undecodableText: inhoud.overgeslagen.onleesbareTekst,
             nestedForms: inhoud.overgeslagen.formDiepte,
           },
-        })),
+        }),
         'usd::xformop': { transform: transformatie({ schaal: factor, tx: this.offsetX }) },
         'usd::usdgeom::basiscurves': { points: [[0, 0, 0], [m(w), 0, 0], [m(w), m(h), 0], [0, m(h), 0], [0, 0, 0]] },
       },
@@ -493,42 +448,182 @@ export class IfcxSchrijver {
       }
     }
     if (omitted) this.waarschuwingen.push({ code: 'image', image: sleutel, reason: omitted });
-    pad = this.knoop({
-      path: this.nieuwPad(),
-      attributes: {
-        'opds::pdf::image': JSON.parse(JSON.stringify({
-          mimeType: beeld.mimeType || undefined,
-          widthPx: beeld.breedte || 0,
-          heightPx: beeld.hoogte || 0,
-          encoding: data ? 'base64' : undefined,
-          data: data || undefined,
-          byteLength: data ? beeld.bytes.length : 0,
-          omitted: omitted || undefined,
-        })),
-      },
-    });
+    const attributen = {
+      'openaec::pdf::image': zonderLeeg({
+        widthPx: beeld.breedte || 0,
+        heightPx: beeld.hoogte || 0,
+        omitted: omitted || undefined,
+      }),
+    };
+    if (data) {
+      attributen['openaec::source::embeddedFile'] = zonderLeeg({
+        encoding: 'base64', data, mediaType: beeld.mimeType || undefined, byteLength: beeld.bytes.length,
+      });
+    }
+    pad = this.knoop({ path: this.nieuwPad(), attributes: attributen });
     this.beelden.set(sleutel, pad);
     return pad;
   }
 
-  /** The whole document as JSON text. */
-  afronden() {
-    this.knoop({
-      path: this.wortel,
-      children: this.bladen,
+  /** The node of one markup, with the quantities and groups it belongs to. */
+  markering(ann, hoogtePt, laagNaam, bladzijde) {
+    const pad = this.nieuwPad();
+    const attributen = annotatieAttributen(ann, hoogtePt, laagNaam, { bladzijde, tijd: this.tijd });
+    const code = attributen['bsi::ifc::class'].code;
+    this.klassen.set(code, (this.klassen.get(code) || 0) + 1);
+    if (attributen['openaec::issue']) attributen['openaec::links'] = [{ relation: 'remarks', target: this.wortel }];
+
+    const kinderen = {};
+    const gemeten = meting(ann, m, this.schaalOp);
+    if (gemeten) {
+      attributen['openaec::pdf::measurement'] = gemeten.info;
+      gemeten.hoeveelheden.forEach((q, i) => {
+        kinderen[naamSleutel('quantity', i + 1, 2)] = this.hoeveelheid(q, pad);
+      });
+    }
+
+    if (ann.type === 'count') {
+      const info = telGroepInfo(ann);
+      let groep = null;
+      if (info) {
+        groep = this.telGroepen.get(info.id);
+        if (!groep) this.telGroepen.set(info.id, groep = { pad: this.nieuwPad(), info, aantal: 0 });
+        groep.aantal++;
+      }
+      attributen['openaec::pdf::countMark'] = zonderLeeg({
+        group: groep?.pad, number: Number.isInteger(ann.number) ? ann.number : undefined,
+      });
+    }
+
+    const post = ann.itemId ? this.postPaden.get(ann.itemId) : null;
+    if (post) {
+      attributen['openaec::pdf::itemAssignment'] = zonderLeeg({ item: post, overrides: afwijkingen(ann.itemOverrides) });
+    }
+
+    const knoop = { path: pad, attributes: attributen };
+    if (Object.keys(kinderen).length) knoop.children = kinderen;
+    return this.knoop(knoop);
+  }
+
+  /** One openaec::quantity node about `element`. */
+  hoeveelheid(q, element) {
+    return this.knoop({ path: this.nieuwPad(), attributes: { 'openaec::quantity': zonderLeeg({ ...q, element }) } });
+  }
+
+  /**
+   * Takes the item list of the document along; call before the sheets, so
+   * the markups can refer to their item.
+   * @param {{lijst:object, regels?:object[]}|null} posten  the list and the
+   *   lines of the estimate (posten/begroting.js)
+   */
+  zetPosten(posten) {
+    if (!posten?.lijst?.items?.length && !posten?.lijst?.columns?.length) return;
+    this.posten = posten;
+    for (const item of posten.lijst.items || []) this.postPaden.set(item.id, this.nieuwPad());
+  }
+
+  /** The item list with its items and estimate lines; returns its path. */
+  postenKnoop() {
+    const { lijst, regels = [] } = this.posten;
+    const kinderen = {};
+    (lijst.items || []).forEach((item, i) => {
+      const velden = kolomWaarden(item.fields);
+      kinderen[naamSleutel('item', i + 1, 4)] = this.knoop({
+        path: this.postPaden.get(item.id),
+        attributes: {
+          'openaec::label': [item.code, item.description].filter(Boolean).join(' ') || item.id,
+          'openaec::pdf::item': zonderLeeg({
+            id: item.id,
+            code: item.code || '',
+            description: item.description || '',
+            unit: item.unit || '',
+            quantityFrom: item.quantity || 'count',
+            formula: item.formula || undefined,
+            price: Number.isFinite(item.price) ? item.price : undefined,
+            fields: velden,
+            components: (item.components || [])
+              .filter((c) => this.postPaden.has(c.itemId))
+              .map((c) => ({ item: this.postPaden.get(c.itemId), formula: c.formula || '' })),
+          }),
+        },
+      });
+    });
+    let n = 0;
+    for (const regel of regels) {
+      const item = this.postPaden.get(regel.itemId);
+      if (!item || !Number.isFinite(regel.quantity)) continue;
+      const pad = this.nieuwPad();
+      const hoeveelheid = this.hoeveelheid({
+        name: regel.description || regel.code || regel.itemId,
+        value: regel.quantity,
+        unit: regel.unit || '',
+        formula: `sum over ${regel.count} markups`,
+        status: 'measured',
+      }, pad);
+      const attributen = {
+        'openaec::label': [regel.code, regel.description].filter(Boolean).join(' ') || regel.itemId,
+        'openaec::links': [{ relation: 'item', target: item }],
+      };
+      if (Number.isFinite(regel.price) && Number.isFinite(regel.amount)) {
+        attributen['openaec::cost::estimateItem'] = {
+          assumption: regel.override ? 'item with deviating values on these markups' : 'item list of the PDF',
+          currency: lijst.currency || 'EUR',
+          quantity: hoeveelheid,
+          rate: regel.price,
+          status: 'calculated',
+          total: regel.amount,
+          unit: regel.unit || '',
+        };
+      }
+      kinderen[naamSleutel('line', ++n, 4)] = this.knoop({ path: pad, children: { quantity: hoeveelheid }, attributes: attributen });
+    }
+    return this.knoop({
+      path: this.nieuwPad(),
+      children: kinderen,
       attributes: {
-        'bsi::ifc::class': klasse('IfcProject'),
-        'opds::pdf::document': JSON.parse(JSON.stringify({
-          fileName: this.bron || undefined,
-          pageCount: this.paginaAantal,
-          exportedPages: this.paginas,
-          generator: 'open-pdf-studio',
-          created: this.tijd,
-          units: 'm',
-          beta: true,
-        })),
+        'openaec::pdf::itemList': {
+          version: Number.isInteger(lijst.version) ? lijst.version : 1,
+          currency: lijst.currency || 'EUR',
+          columns: (lijst.columns || []).map((k) => zonderLeeg({
+            key: k.key, name: k.name, type: k.type, choices: k.choices || [], decimals: k.decimals ?? 2,
+            total: k.total === true, confidential: k.confidential === true, formula: k.formula || undefined,
+          })),
+        },
       },
     });
+  }
+
+  /** The whole document as JSON text. */
+  afronden() {
+    const kinderen = { ...this.bladen };
+    let n = 0;
+    for (const { pad, info, aantal } of this.telGroepen.values()) {
+      const hoeveelheid = this.hoeveelheid({
+        name: info.name, value: aantal, unit: 'st', formula: 'number of count marks', status: 'measured',
+      }, pad);
+      kinderen[naamSleutel('count-group', ++n, 3)] = this.knoop({
+        path: pad,
+        children: { quantity: hoeveelheid },
+        attributes: { 'openaec::label': info.name, 'openaec::pdf::countGroup': info },
+      });
+    }
+    if (this.posten) kinderen['item-list'] = this.postenKnoop();
+
+    const attributen = {
+      'bsi::ifc::class': klasse('IfcProject'),
+      'openaec::document': zonderLeeg({ file: this.bron || undefined, title: this.bron || undefined, kind: 'pdf' }),
+      'openaec::pdf::document': zonderLeeg({
+        generator: 'open-pdf-studio',
+        createdAt: this.tijd,
+        pageCount: this.paginaAantal,
+        exportedPages: this.paginas,
+        beta: true,
+        classCounts: this.klassen.size ? [...this.klassen].map(([c, count]) => ({ class: c, count })) : undefined,
+      }),
+    };
+    if (this.pdfBestand) attributen['openaec::source::embeddedFile'] = this.pdfBestand;
+    this.knoop({ path: this.wortel, children: kinderen, attributes: attributen });
+
     const kop = {
       header: {
         id: `opds-ifcx-${this.wortel}`,
@@ -537,8 +632,9 @@ export class IfcxSchrijver {
         author: 'Open PDF Studio',
         timestamp: this.tijd,
       },
+      // Before `data`: a reader finds the schema version without reading it all.
       imports: IMPORTS.map((uri) => ({ uri })),
-      schemas: schemaBlok(),
+      schemas: fileSchemas(),
     };
     const begin = JSON.stringify(kop).slice(0, -1);
     return `${begin},"data":[${this.stukken.join(',')}]}`;
@@ -552,12 +648,35 @@ function base64(bytes) {
   return btoa(bin);
 }
 
+/** A page without its content: only the frame. */
+function alleenKader(page) {
+  return {
+    kader: bladKader(page), paden: [], teksten: [], afbeeldingen: [],
+    totaal: { paden: 0, teksten: 0, afbeeldingen: 0 },
+    overgeslagen: { inlineAfbeeldingen: 0, verlopen: 0, onzichtbareTekst: 0, onleesbareTekst: 0, formDiepte: 0 },
+  };
+}
+
+/** The PDF itself as openaec::source::embeddedFile. */
+async function ingeslotenPdf(bytes, naam) {
+  const hash = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
+  return zonderLeeg({
+    encoding: 'base64',
+    data: base64(bytes),
+    fileName: naam || undefined,
+    mediaType: 'application/pdf',
+    byteLength: bytes.length,
+    sha256: [...hash].map((b) => b.toString(16).padStart(2, '0')).join(''),
+  });
+}
+
 /**
  * Builds the IFCX text of a PDF, page by page.
  * @param {import('pdf-lib').PDFDocument} pdfDoc  pdf-lib document
  * @param {{paginas?:number[], labels?:(string|null)[], schaalVoor?:(nr:number, kader:object)=>number|null,
  *   annotaties?:object[], annotatieLagen?:object[], opties?:object, bron?:string|null, tijd?:string,
- *   zaad?:string, voortgang?:(klaar:number, totaal:number)=>void, afgebroken?:()=>boolean,
+ *   posten?:{lijst:object, regels?:object[]}|null, schaalOp?:(ann:object)=>number|null,
+ *   pdfBytes?:Uint8Array|null, zaad?:string, voortgang?:(klaar:number, totaal:number)=>void, afgebroken?:()=>boolean,
  *   wacht?:()=>Promise<void>}} [o]
  * @returns {Promise<{tekst:string|null, verslag:{pages:number[], counts:object, warnings:object[], cancelled:boolean}}>}
  */
@@ -569,6 +688,9 @@ export async function bouwIfcx(pdfDoc, o = {}) {
   const { opties } = schrijver;
   const { uit: ocgUit } = ocgStand(pdfDoc);
   const annotaties = Array.isArray(o.annotaties) ? o.annotaties : [];
+  schrijver.schaalOp = o.schaalOp ?? null;
+  if (opties.annotaties) schrijver.zetPosten(o.posten);
+  if (o.pdfBytes?.length) schrijver.pdfBestand = await ingeslotenPdf(o.pdfBytes, o.bron);
 
   for (let i = 0; i < paginas.length; i++) {
     if (o.afgebroken?.()) return { tekst: null, verslag: { pages: schrijver.paginas, counts: schrijver.tellingen, warnings: schrijver.waarschuwingen, cancelled: true } };
@@ -579,9 +701,10 @@ export async function bouwIfcx(pdfDoc, o = {}) {
       break;
     }
     const page = pdfDoc.getPage(nr - 1);
-    const inhoud = leesPaginaInhoud(pdfDoc, page, { tekst: opties.tekst, raster: opties.raster, limieten: opties.limieten });
+    const inhoud = opties.inhoud ? leesPaginaInhoud(pdfDoc, page, { tekst: opties.tekst, raster: opties.raster, limieten: opties.limieten })
+      : alleenKader(page);
     const beelden = new Map();
-    if (opties.raster) {
+    if (opties.inhoud && opties.raster) {
       for (const a of inhoud.afbeeldingen) {
         if (beelden.has(a.sleutel) || schrijver.beelden.has(a.sleutel)) {
           if (!beelden.has(a.sleutel)) beelden.set(a.sleutel, {});
@@ -636,26 +759,33 @@ export function waarschuwingTeksten(t, verslag) {
 
 // ── Validation (used by the tests, and cheap enough for a sanity check) ──
 
-function controleerWaarde(waarde, beschrijving, pad, fouten) {
+function controleerWaarde(waarde, beschrijving, pad, fouten, paden) {
   if (waarde === undefined || waarde === null) {
     if (!beschrijving.optional) fouten.push(`${pad}: missing`);
     return;
   }
   switch (beschrijving.dataType) {
     case 'String': case 'DateTime': if (typeof waarde !== 'string') fouten.push(`${pad}: not a string`); break;
+    case 'Reference': if (!paden.has(waarde)) fouten.push(`${pad}: reference does not resolve`); break;
+    case 'Enum':
+      if (!beschrijving.enumRestrictions.options.includes(waarde)) fouten.push(`${pad}: not one of the options`);
+      break;
     case 'Integer': if (!Number.isInteger(waarde)) fouten.push(`${pad}: not an integer`); break;
     case 'Real': if (typeof waarde !== 'number' || !Number.isFinite(waarde)) fouten.push(`${pad}: not a number`); break;
     case 'Boolean': if (typeof waarde !== 'boolean') fouten.push(`${pad}: not a boolean`); break;
-    case 'Array':
+    case 'Array': {
       if (!Array.isArray(waarde)) { fouten.push(`${pad}: not an array`); break; }
-      if (beschrijving.arrayRestrictions?.value) waarde.forEach((v, i) => controleerWaarde(v, beschrijving.arrayRestrictions.value, `${pad}[${i}]`, fouten));
+      const r = beschrijving.arrayRestrictions;
+      if (r?.min !== undefined && (waarde.length < r.min || waarde.length > (r.max ?? Infinity))) fouten.push(`${pad}: ${waarde.length} values`);
+      if (r?.value) waarde.forEach((v, i) => controleerWaarde(v, r.value, `${pad}[${i}]`, fouten, paden));
       break;
+    }
     case 'Object': {
       if (typeof waarde !== 'object' || Array.isArray(waarde)) { fouten.push(`${pad}: not an object`); break; }
       const velden = beschrijving.objectRestrictions?.values;
       if (!velden) break;
       for (const k of Object.keys(waarde)) if (!velden[k]) fouten.push(`${pad}.${k}: not in the schema`);
-      for (const [k, b] of Object.entries(velden)) controleerWaarde(waarde[k], b, `${pad}.${k}`, fouten);
+      for (const [k, b] of Object.entries(velden)) controleerWaarde(waarde[k], b, `${pad}.${k}`, fouten, paden);
       break;
     }
     default: fouten.push(`${pad}: unknown dataType ${beschrijving.dataType}`);
@@ -665,7 +795,8 @@ function controleerWaarde(waarde, beschrijving, pad, fouten) {
 /**
  * Checks the structure of an IFCX document: header fields, imports, unique
  * paths, children and inherits that resolve, no cycles, every attribute from
- * an imported namespace or a declared schema (and then matching it).
+ * upstream (bsi::, usd::) or defined — declared in the file or a shared name
+ * of the imported release — and then matching its definition.
  * @returns {string[]} problems (empty = valid)
  */
 export function valideerIfcx(doc) {
@@ -677,7 +808,7 @@ export function valideerIfcx(doc) {
   }
   if (!Array.isArray(doc.imports) || doc.imports.some((i) => typeof i?.uri !== 'string')) fouten.push('imports must be [{uri}]');
   if (!Array.isArray(doc.data)) return [...fouten, 'data must be an array'];
-  const schemas = doc.schemas || {};
+  const schemas = { ...SHARED_SCHEMAS, ...doc.schemas };
   const paden = new Map();
   for (const n of doc.data) {
     if (typeof n?.path !== 'string' || !n.path) { fouten.push('node without path'); continue; }
@@ -696,7 +827,7 @@ export function valideerIfcx(doc) {
       if (GEIMPORTEERDE_NAMESPACES.some((ns) => naam.startsWith(ns))) continue;
       const s = schemas[naam];
       if (!s) { fouten.push(`${n.path}: attribute ${naam} has no schema`); continue; }
-      controleerWaarde(waarde, s.value, `${n.path}:${naam}`, fouten);
+      controleerWaarde(waarde, s.value, `${n.path}:${naam}`, fouten, paden);
     }
   }
   // No cycles through children.
