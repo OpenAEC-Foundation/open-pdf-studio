@@ -104,7 +104,7 @@
     "findCtrlF": "கண்டுபிடி (Ctrl+F)",
     "resizePages": "பக்கங்களின் அளவை மாற்று",
     "resize": "அளவை மாற்று",
-    "ifcExport": "IFC அறிக்கையாகச் சேமி (.ifcx)",
+    "ifcExport": "IFC அறிக்கையாகச் சேமி (.ifcreport)",
     "emailPdf": "மின்னஞ்சலில் அனுப்பு (PDF இணைப்பாக)",
     "cadExport": "CAD-க்கு",
     "cadExportTitle": "வெக்டர் வரைபடத்தை DXF அல்லது DWG ஆக ஏற்றுமதி செய்"

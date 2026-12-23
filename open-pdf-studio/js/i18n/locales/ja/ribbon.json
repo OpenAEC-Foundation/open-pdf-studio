@@ -104,7 +104,7 @@
     "findCtrlF": "検索 (Ctrl+F)",
     "resizePages": "ページサイズの変更",
     "resize": "サイズ変更",
-    "ifcExport": "IFC レポートとして保存 (.ifcx)",
+    "ifcExport": "IFC レポートとして保存 (.ifcreport)",
     "emailPdf": "メールで送信（PDF を添付）",
     "cadExport": "CAD へ",
     "cadExportTitle": "ベクター図面を DXF または DWG にエクスポート"

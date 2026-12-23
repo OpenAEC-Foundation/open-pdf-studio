@@ -15,7 +15,7 @@ beslissen voordat de export uit de bèta gaat. De code staat in `open-pdf-studio
 | `ifcx-document.js` | De IFCX-schrijver en een structuurcontrole |
 | `ifcx-markeringen.js` | Wat een markering wordt: eigenschappen, review, meting, telgroep, post |
 | `ifcx-schema.js` | Versie van het gedeelde schema en de definities (`openaec::pdf::*`) |
-| `ifc-export.js` | De knop *IFC-report*: dezelfde schrijver, met de PDF ingesloten |
+| `ifc-export.js` | De knop *IFC-report*: het bestaande .ifcreport met ingesloten PDF |
 | `ifcx-export.js` | Koppeling met de app: bytecache, meetschaal, opslagvenster, wegschrijven |
 | `ifcx-opdracht.js` | Argumenten en antwoord van het MCP-gereedschap |
 | `IfcxExportDialog.jsx` | Het optievenster |
@@ -49,12 +49,10 @@ beslissen voordat de export uit de bèta gaat. De code staat in `open-pdf-studio
 
 ### De IFC-report
 
-De lintknop *IFC-report* schrijft ook `.ifcx` (voorstel `<naam>-report.ifcx`); een eigen
-extensie heeft de app niet (#1620). Het bestand is dezelfde structuur, zonder omzetting van de
-pagina-inhoud: de PDF zit er als `openaec::source::embeddedFile` op de wortel in (met grootte en
-SHA-256), de bladen dragen alleen hun maat en hun markeringen. De app heeft nooit een
-`.ifcreport` kunnen openen en opent ook geen `.ifcx`; oude `.ifcreport`-bestanden blijven zoals
-ze zijn. Een beveiligd document wordt niet uitgevoerd.
+De lintknop *IFC-report* bewaart het bestaande bestand `<naam>.ifcreport`.
+Het rapport bevat de pagina's, de markeringen als IFC-entiteiten, de aantallen per
+klasse en de PDF in base64. Een beveiligd document wordt niet uitgevoerd.
+De afzonderlijke IFCX-export blijft beschikbaar via Bestand > Exporteren.
 
 ## Documentstructuur
 
@@ -155,7 +153,7 @@ papier zijn in meters, hoeken in radialen.
 | Gegeven | Begrip |
 |---------|--------|
 | bronbestand | `openaec::document` (wortel) |
-| de PDF (IFC-report) en de data van een afbeelding | `openaec::source::embeddedFile` |
+| de PDF (optioneel) en de data van een afbeelding | `openaec::source::embeddedFile` |
 | gemeten en getelde hoeveelheden, in m, m2, m3, rad of st | `openaec::quantity` |
 | begrotingsregel van een post met prijs | `openaec::cost::estimateItem` |
 | opmerking, reviewstatus en antwoorden | `openaec::issue` en `openaec::links` (`remarks`) |

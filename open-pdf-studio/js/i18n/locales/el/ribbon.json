@@ -104,7 +104,7 @@
     "findCtrlF": "Εύρεση (Ctrl+F)",
     "resizePages": "Αλλαγή μεγέθους σελίδων",
     "resize": "Αλλαγή μεγέθους",
-    "ifcExport": "Αποθήκευση ως αναφορά IFC (.ifcx)",
+    "ifcExport": "Αποθήκευση ως αναφορά IFC (.ifcreport)",
     "emailPdf": "Αποστολή με email (PDF ως συνημμένο)",
     "cadExport": "Προς CAD",
     "cadExportTitle": "Εξαγωγή του διανυσματικού σχεδίου σε DXF ή DWG"

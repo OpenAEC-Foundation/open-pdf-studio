@@ -104,7 +104,7 @@
     "findCtrlF": "Bul (Ctrl+F)",
     "resizePages": "Sayfaları Yeniden Boyutlandır",
     "resize": "Yeniden boyutlandır",
-    "ifcExport": "IFC raporu olarak kaydet (.ifcx)",
+    "ifcExport": "IFC raporu olarak kaydet (.ifcreport)",
     "emailPdf": "E-postayla gönder (PDF ek olarak)",
     "cadExport": "CAD'e",
     "cadExportTitle": "Vektör çizimi DXF veya DWG olarak dışa aktarın"

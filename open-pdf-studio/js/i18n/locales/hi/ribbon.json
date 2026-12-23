@@ -104,7 +104,7 @@
     "findCtrlF": "ढूंढें (Ctrl+F)",
     "resizePages": "पृष्ठों का आकार बदलें",
     "resize": "आकार बदलें",
-    "ifcExport": "IFC रिपोर्ट के रूप में सहेजें (.ifcx)",
+    "ifcExport": "IFC रिपोर्ट के रूप में सहेजें (.ifcreport)",
     "emailPdf": "ईमेल से भेजें (PDF अनुलग्नक के रूप में)",
     "cadExport": "CAD में",
     "cadExportTitle": "वेक्टर ड्राइंग को DXF या DWG में निर्यात करें"

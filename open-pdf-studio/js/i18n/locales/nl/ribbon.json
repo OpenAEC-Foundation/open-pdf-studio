@@ -106,7 +106,7 @@
     "select": "Selecteren",
     "resizePages": "Paginaformaat",
     "resize": "Formaat",
-    "ifcExport": "Opslaan als IFC-report (.ifcx)",
+    "ifcExport": "Opslaan als IFC-report (.ifcreport)",
     "emailPdf": "Verzenden per e-mail (PDF als bijlage)",
     "cadExport": "Naar CAD",
     "cadExportTitle": "Exporteer de vectortekening naar DXF of DWG"

@@ -1152,7 +1152,6 @@ js/plattegrond/constructie-standaarden.test.mjs
 js/plattegrond/ruimte-gesloten.test.mjs
 js/solid/stores/gereedschapVelden.test.mjs
 js/pdf/ifcx-schema.test.mjs
-js/pdf/ifcx-extensie.test.mjs
 js/pdf/ifcx-prijzen.test.mjs
 js/text/rtl-tekst.test.mjs
 js/text/run-opmaak.test.mjs

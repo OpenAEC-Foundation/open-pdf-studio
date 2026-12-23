@@ -104,7 +104,7 @@
     "findCtrlF": "Tìm (Ctrl+F)",
     "resizePages": "Đổi kích thước trang",
     "resize": "Đổi kích thước",
-    "ifcExport": "Lưu thành báo cáo IFC (.ifcx)",
+    "ifcExport": "Lưu thành báo cáo IFC (.ifcreport)",
     "emailPdf": "Gửi qua email (PDF đính kèm)",
     "cadExport": "Sang CAD",
     "cadExportTitle": "Xuất bản vẽ vectơ sang DXF hoặc DWG"

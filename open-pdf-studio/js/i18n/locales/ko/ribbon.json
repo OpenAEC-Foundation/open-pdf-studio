@@ -104,7 +104,7 @@
     "findCtrlF": "찾기 (Ctrl+F)",
     "resizePages": "페이지 크기 조정",
     "resize": "크기 조정",
-    "ifcExport": "IFC 보고서로 저장(.ifcx)",
+    "ifcExport": "IFC 보고서로 저장(.ifcreport)",
     "emailPdf": "이메일로 보내기(PDF 첨부)",
     "cadExport": "CAD로",
     "cadExportTitle": "벡터 도면을 DXF 또는 DWG로 내보내기"

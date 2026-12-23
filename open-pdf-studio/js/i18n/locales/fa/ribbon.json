@@ -104,7 +104,7 @@
     "findCtrlF": "یافتن (Ctrl+F)",
     "resizePages": "تغییر اندازه صفحات",
     "resize": "تغییر اندازه",
-    "ifcExport": "ذخیره به‌صورت گزارش IFC (.ifcx)",
+    "ifcExport": "ذخیره به‌صورت گزارش IFC (.ifcreport)",
     "emailPdf": "ارسال با ایمیل (PDF به‌عنوان پیوست)",
     "cadExport": "به CAD",
     "cadExportTitle": "برون‌بری نقشه برداری به DXF یا DWG"

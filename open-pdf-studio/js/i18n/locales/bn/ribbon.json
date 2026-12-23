@@ -104,7 +104,7 @@
     "findCtrlF": "খুঁজুন (Ctrl+F)",
     "resizePages": "পৃষ্ঠার আকার পরিবর্তন",
     "resize": "আকার পরিবর্তন",
-    "ifcExport": "IFC প্রতিবেদন হিসেবে সংরক্ষণ করুন (.ifcx)",
+    "ifcExport": "IFC প্রতিবেদন হিসেবে সংরক্ষণ করুন (.ifcreport)",
     "emailPdf": "ইমেলে পাঠান (PDF সংযুক্তি হিসেবে)",
     "cadExport": "CAD-তে",
     "cadExportTitle": "ভেক্টর অঙ্কন DXF বা DWG-তে রপ্তানি করুন"

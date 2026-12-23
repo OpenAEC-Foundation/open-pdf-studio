@@ -85,7 +85,7 @@ export async function paginasMetBedragen(doc) {
 }
 
 /** The document as saving would write it, without prices (posten/copy.js). */
-async function kopieZonderPrijzen(doc) {
+export async function kopieZonderPrijzen(doc) {
   const { bouwMomentopname } = await import('./saver.js');
   const { maakCjkFontKeten } = await import('./saver/cjk-fonts.js');
   return copyWithoutPrices(await bouwMomentopname(doc, { deelKopie: true }), { cjkFor: maakCjkFontKeten });

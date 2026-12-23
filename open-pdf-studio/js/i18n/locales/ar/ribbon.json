@@ -104,7 +104,7 @@
     "findCtrlF": "بحث (Ctrl+F)",
     "resizePages": "تغيير حجم الصفحات",
     "resize": "تغيير الحجم",
-    "ifcExport": "حفظ كتقرير IFC (.ifcx)",
+    "ifcExport": "حفظ كتقرير IFC (.ifcreport)",
     "emailPdf": "إرسال بالبريد الإلكتروني (PDF كمرفق)",
     "cadExport": "إلى CAD",
     "cadExportTitle": "تصدير الرسم المتجه إلى DXF أو DWG"

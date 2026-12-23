@@ -104,7 +104,7 @@
     "findCtrlF": "Cari (Ctrl+F)",
     "resizePages": "Ubah Saiz Halaman",
     "resize": "Ubah saiz",
-    "ifcExport": "Simpan sebagai laporan IFC (.ifcx)",
+    "ifcExport": "Simpan sebagai laporan IFC (.ifcreport)",
     "emailPdf": "Hantar melalui e-mel (PDF sebagai lampiran)",
     "cadExport": "Ke CAD",
     "cadExportTitle": "Eksport lukisan vektor ke DXF atau DWG"

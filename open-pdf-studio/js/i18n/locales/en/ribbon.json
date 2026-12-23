@@ -106,7 +106,7 @@
     "findCtrlF": "Find (Ctrl+F)",
     "resizePages": "Resize Pages",
     "resize": "Resize",
-    "ifcExport": "Save as IFC report (.ifcx)",
+    "ifcExport": "Save as IFC report (.ifcreport)",
     "emailPdf": "Send by email (PDF as attachment)",
     "cadExport": "To CAD",
     "cadExportTitle": "Export the vector drawing to DXF or DWG"

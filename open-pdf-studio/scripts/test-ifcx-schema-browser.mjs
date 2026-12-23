@@ -1,6 +1,4 @@
-// The shared IFCX schema in the real app (#1606, #1620): the export and the IFC
-// report write .ifcx with the shared names, the item list, the scale of the app
-// and the embedded PDF, and the export dialog and About name the schema version.
+// Check the shared IFCX schema (#1606) and the separate .ifcreport download.
 //   node scripts/test-ifcx-schema-browser.mjs
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -104,11 +102,15 @@ try {
   await page.evaluate(async () => { (await import('/js/pdf/ifc-export.js')).exportIfcReport(); });
   await page.getByRole('button', { name: /^(Without prices|Zonder prijzen)$/ }).click({ timeout: 30000 });
   const gevraagd = JSON.parse(await readFile(await (await wacht).path(), 'utf8'));
-  const [inhoud] = van(gevraagd, 'openaec::source::embeddedFile');
+  assert.match((await wacht).suggestedFilename(), /\.ifcreport$/);
+  assert.equal(gevraagd.header.format, 'ifcx-report');
+  assert.equal(gevraagd.header.version, '1.0');
+  assert.ok(Array.isArray(gevraagd.entities));
+  const inhoud = gevraagd.pdf;
   const pdfZonder = await PDFDocument.load(Buffer.from(inhoud.data, 'base64'));
   const { readItemList } = await import('../js/pdf/saver/posten-catalog.js');
   assert.deepEqual(readItemList(pdfZonder).items.map((i) => i.price), [null]);
-  assert.deepEqual(van(gevraagd, 'openaec::cost::estimateItem'), []);
+  assert.ok(!JSON.stringify(gevraagd.entities).includes('7771.13'));
 
   // Right after opening, the list of the file is not in the model yet: the
   // export waits for it, and the price check sees it.

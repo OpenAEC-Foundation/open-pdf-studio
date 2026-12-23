@@ -104,7 +104,7 @@
     "findCtrlF": "חיפוש (Ctrl+F)",
     "resizePages": "שינוי גודל עמודים",
     "resize": "שינוי גודל",
-    "ifcExport": "שמירה כדוח IFC (.ifcx)",
+    "ifcExport": "שמירה כדוח IFC (.ifcreport)",
     "emailPdf": "שליחה בדוא\"ל (PDF כקובץ מצורף)",
     "cadExport": "ל-CAD",
     "cadExportTitle": "ייצוא השרטוט הווקטורי ל-DXF או ל-DWG"

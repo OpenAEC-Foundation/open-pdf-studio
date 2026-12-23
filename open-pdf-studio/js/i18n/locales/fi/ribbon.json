@@ -104,7 +104,7 @@
     "findCtrlF": "Etsi (Ctrl+F)",
     "resizePages": "Muuta sivujen kokoa",
     "resize": "Muuta kokoa",
-    "ifcExport": "Tallenna IFC-raporttina (.ifcx)",
+    "ifcExport": "Tallenna IFC-raporttina (.ifcreport)",
     "emailPdf": "Lähetä sähköpostitse (PDF liitteenä)",
     "cadExport": "CAD:iin",
     "cadExportTitle": "Vie vektoripiirustus DXF- tai DWG-muotoon"

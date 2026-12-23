@@ -104,7 +104,7 @@
     "findCtrlF": "Najít (Ctrl+F)",
     "resizePages": "Změnit velikost stránek",
     "resize": "Změnit velikost",
-    "ifcExport": "Uložit jako zprávu IFC (.ifcx)",
+    "ifcExport": "Uložit jako zprávu IFC (.ifcreport)",
     "emailPdf": "Odeslat e-mailem (PDF jako příloha)",
     "cadExport": "Do CAD",
     "cadExportTitle": "Exportovat vektorový výkres do DXF nebo DWG"

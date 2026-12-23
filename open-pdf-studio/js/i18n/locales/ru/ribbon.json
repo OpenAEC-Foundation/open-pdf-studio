@@ -104,7 +104,7 @@
     "findCtrlF": "Найти (Ctrl+F)",
     "resizePages": "Изменить размер страниц",
     "resize": "Размер",
-    "ifcExport": "Сохранить как отчёт IFC (.ifcx)",
+    "ifcExport": "Сохранить как отчёт IFC (.ifcreport)",
     "emailPdf": "Отправить по эл. почте (PDF во вложении)",
     "cadExport": "В CAD",
     "cadExportTitle": "Экспорт векторного чертежа в DXF или DWG"

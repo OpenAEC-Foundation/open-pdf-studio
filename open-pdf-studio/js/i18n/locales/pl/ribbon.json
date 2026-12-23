@@ -104,7 +104,7 @@
     "findCtrlF": "Znajdź (Ctrl+F)",
     "resizePages": "Zmień rozmiar stron",
     "resize": "Zmień rozmiar",
-    "ifcExport": "Zapisz jako raport IFC (.ifcx)",
+    "ifcExport": "Zapisz jako raport IFC (.ifcreport)",
     "emailPdf": "Wyślij e-mailem (PDF jako załącznik)",
     "cadExport": "Do CAD",
     "cadExportTitle": "Eksportuj rysunek wektorowy do DXF lub DWG"

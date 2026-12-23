@@ -104,7 +104,7 @@
     "findCtrlF": "Gasire (Ctrl+F)",
     "resizePages": "Redimensionare pagini",
     "resize": "Redimensionare",
-    "ifcExport": "Salvare ca raport IFC (.ifcx)",
+    "ifcExport": "Salvare ca raport IFC (.ifcreport)",
     "emailPdf": "Trimitere prin e-mail (PDF ca atașament)",
     "cadExport": "Spre CAD",
     "cadExportTitle": "Exportă desenul vectorial în DXF sau DWG"
