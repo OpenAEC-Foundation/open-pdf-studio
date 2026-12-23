@@ -156,6 +156,9 @@
     "errorUnsupported": "یہ سائٹ نئی فائلیں محفوظ نہیں کر سکتی۔ اس کے بجائے فائل ڈاؤن لوڈ کریں۔",
     "errorFailed": "سائٹ نے فائل محفوظ نہیں کی: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "متن تبدیل نہیں ہوا: کسی دستیاب فونٹ میں یہ حروف نہیں ہیں، اس لیے انہیں محفوظ نہیں کیا جا سکتا: {{chars}}",
   "textEditMissingGlyphsLater": "کسی دستیاب فونٹ میں یہ حروف نہیں ہیں، اس لیے انہیں محفوظ نہیں کیا جا سکتا: {{chars}}۔ یہ متن تبدیل کریں؛ تب تک PDF محفوظ نہیں کی جا سکتی۔",
   "textEditMissingGlyphsSave": "PDF محفوظ نہیں ہوئی: ترمیم شدہ متن میں ایسے حروف ہیں جو کسی دستیاب فونٹ میں نہیں: {{chars}}۔ وہ متن تبدیل کریں اور دوبارہ محفوظ کریں۔",

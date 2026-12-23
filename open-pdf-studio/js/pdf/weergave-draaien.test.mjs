@@ -151,13 +151,16 @@ test('aanwijzer → pagina, voorbeelden en viewport gaan via de weergave-omreken
   assert.match(ctx, /viewportNaarPagina\(vp, screenX, screenY\)/, 'enkele pagina (viewport)');
   assert.equal((ctx.match(/weergaveNaarPagina\(/g) || []).length, 2, 'doorlopend en de oude modus');
   const transform = bron('../tools/tool-transform.js');
-  assert.match(transform, /viewportGeometrie\(vp\)\.matrix/);
+  assert.match(transform, /const vpGeo = viewportGeometrie\(vp\)/);
+  assert.match(transform, /const deviceMatrix = viewportDeviceMatrix\(vpGeo\.matrix, dpr\)/);
+  assert.match(transform, /ctx\.setTransform\(\.\.\.deviceMatrix\)/);
   assert.match(transform, /weergaveTransform\(pagina, doc\)/);
   const viewport = bron('./pdf-viewport.js');
   assert.match(viewport, /const geo = viewportGeometrie\(viewport\)/, '_render tekent via de weergavegeometrie');
   assert.match(viewport, /laagGeometrie\.rotation \+ geo\.rotatie/, 'tekst- en formulierlaag draaien mee');
   const rendering = bron('../annotations/rendering.js');
-  assert.match(rendering, /annotationCtx\.setTransform\(\.\.\.vpGeo\.matrix\)/, 'annotaties enkele pagina');
+  assert.match(rendering, /const deviceMatrix = viewportDeviceMatrix\(vpGeo\.matrix, dpr\)/);
+  assert.match(rendering, /annotationCtx\.setTransform\(\.\.\.deviceMatrix\)/, 'annotaties enkele pagina');
   assert.match(rendering, /if \(weergave\) ctx\.transform\(\.\.\.weergave\)/, 'annotaties doorlopend');
 });
 

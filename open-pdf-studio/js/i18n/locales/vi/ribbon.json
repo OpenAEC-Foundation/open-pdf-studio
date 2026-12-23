@@ -884,7 +884,11 @@
     "room": "Room",
     "roomHint": "Click inside walls to measure the net room area.",
     "roomNoScale": "Set the measurement scale with Calibrate first.",
-    "roomNoEnclosure": "No enclosed room found at this point. Check the walls."
+    "roomNoEnclosure": "No enclosed room found at this point. Check the walls.",
+    "roomNoWalls": "No walls on this page",
+    "roomOnWall": "Click inside the room, not on a wall",
+    "roomGap": "No room: gap of {{gap}} (marked)",
+    "roomOpenEnds": "No room: loose wall ends marked ({{gap}})"
   },
   "proofread": {
     "group": "Hiệu đính",

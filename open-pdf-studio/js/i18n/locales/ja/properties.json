@@ -472,6 +472,7 @@
     "scale": "縮尺",
     "scaleAuto": "文書の縮尺",
     "scaleTooltip": "この注釈の縮尺を上書きします（ポイントあたりの単位）。空欄にすると文書/領域の縮尺を使用します。",
+    "scaleExact": "{{value}} units per point",
     "unit": "単位",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "鉄筋長さ",
       "rebarTotalLength": "総延長",
       "rebarMassPerM": "単位質量",
-      "rebarMass": "質量"
+      "rebarMass": "質量",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "線",

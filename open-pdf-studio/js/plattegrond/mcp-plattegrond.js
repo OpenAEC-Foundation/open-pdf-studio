@@ -792,6 +792,7 @@ async function actieRuimten(params, omgeving, page) {
         const r = await omgeving.maak('measureArea', page, {
           ...RUIMTE_VLAKSTIJL,
           points: g.ruimte.polygoon,
+          ...(g.ruimte.holes ? { holes: g.ruimte.holes } : {}),
           measureName: g.naam || undefined,
           [RUIMTE_ZAAD]: g.zaad,
           [RUIMTE_NAAM]: g.naam,

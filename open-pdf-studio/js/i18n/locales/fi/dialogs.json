@@ -788,6 +788,12 @@
     "failed": "IFC-raportin tallennus epäonnistui: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Sisällytä hinnat ja luottamukselliset sarakkeet",
+    "pricesQuestion": "Asiakirjassa on hintoja tai luottamuksellisia sarakkeita. Raporttiin upotetaan PDF. Upotetaanko kopio ilman niitä?",
+    "withoutPrices": "Ilman hintoja",
+    "withPrices": "Hintojen kanssa",
+    "listLeftOut": "Nimikeluettelo on uudemmasta versiosta ja jätettiin pois.",
+    "schemaVersion": "IFCX-skeeman versio: {{version}}",
     "title": "Vie IFCX-muotoon (beta)",
     "betaNote": "Beta: IFCX (IFC5) on vielä kehitteillä. Tarkista tulos ennen kuin luotat siihen.",
     "pages": "Sivut:",

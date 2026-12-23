@@ -156,6 +156,9 @@
     "errorUnsupported": "이 사이트는 새 파일을 저장할 수 없습니다. 대신 파일을 다운로드하세요.",
     "errorFailed": "사이트에서 파일을 저장하지 않았습니다: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "텍스트가 변경되지 않았습니다. 사용 가능한 글꼴 중 이 문자를 포함한 글꼴이 없어 저장할 수 없습니다: {{chars}}",
   "textEditMissingGlyphsLater": "사용 가능한 글꼴 중 이 문자를 포함한 글꼴이 없어 저장할 수 없습니다: {{chars}}. 이 텍스트를 변경하세요. 변경할 때까지 PDF를 저장할 수 없습니다.",
   "textEditMissingGlyphsSave": "PDF가 저장되지 않았습니다. 편집한 텍스트에 사용 가능한 어떤 글꼴에도 없는 문자가 있습니다: {{chars}}. 해당 텍스트를 변경한 후 다시 저장하세요.",

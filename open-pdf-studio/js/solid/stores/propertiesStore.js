@@ -1,4 +1,4 @@
-import { leesMeetSchaal } from '../../annotations/measure-scale-input.js';
+import { leesMeetSchaal, schaalAlsVerhouding } from '../../annotations/measure-scale-input.js';
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
 import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
@@ -78,6 +78,8 @@ import { inktPaneelWaarden, inktPropWaarde } from '../../annotations/pressure-in
 import { setStatusWithHistory, statusHistory } from '../../review/status-history.js';
 import { annotatieOnderwerp, onderwerpVeld } from '../../annotations/onderwerp.js';
 import { isLabelVeld, zetLabelVooraf, labelVooraf } from '../../annotations/label-vooraf.js';
+import { STANDAARD_VELDEN, metStandaarden, gewijzigdeVelden } from '../../plattegrond/constructie-standaarden.js';
+import { wandBladImperiaal } from './wandOptiesStore.js';
 import { zijdeTekstGrootte } from '../../annotations/vlak-zijden.js';
 
 // Types whose single 'color' control IS their stroke colour and which render
@@ -85,7 +87,7 @@ import { zijdeTekstGrootte } from '../../annotations/vlak-zijden.js';
 // strokeColor or a stale strokeColor would override the change (the reported
 // "polyline colour change does nothing" bug).
 const _STROKE_COLOR_DRIVEN = new Set([
-  'parametricSymbol', 'polyline', 'cloudPolyline', 'spline', 'splineArrow', 'draw',
+  'parametricSymbol', 'polyline', 'cloudPolyline', 'spline', 'splineArrow', 'draw', 'wall',
 ]);
 
 // Panel visibility and collapsed state
@@ -534,7 +536,10 @@ export function storeShowProperties(annotation) {
     boxShape: annotation.boxShape || 'rect',
     cross: annotation.cross === true,
     hatchPattern: annotation.hatchPattern || (annotation.type === 'measureArea' ? 'diagonal-left' : 'none'),
-    hatchColor: annotation.hatchColor || (annotation.type === 'measureArea' ? '#ff0000' : (annotation.strokeColor || annotation.color || '#000000')),
+    // A wall shows its own override; empty follows the wall type (#1608).
+    hatchColor: annotation.type === 'wall' ? (annotation.hatchColor || '')
+      : annotation.hatchColor || (annotation.type === 'measureArea' ? '#ff0000' : (annotation.strokeColor || annotation.color || '#000000')),
+    hatchBg: annotation.hatchBg || '',
     hatchScale: annotation.hatchScale ?? 100,
     hatchAngle: annotation.hatchAngle ?? 45,
     text: annotation.text || '',
@@ -742,6 +747,8 @@ export function storeShowProperties(annotation) {
 // Hide properties (deselect annotation, show doc info)
 export function storeHideProperties() {
   currentAnnotation = null;
+  // The sections of one type (wall, beam, ...) go with it.
+  setAnnotProps('annotationType', '');
   fireSelectionChange(null);
   setPanelMode('none');
   setCustomPanelRender(null);
@@ -809,6 +816,21 @@ function sharedValue(selected, getter, fallback) {
   return first;
 }
 
+// De schaal van een meervoudige selectie: het gedeelde getal als ook de eenheid
+// gelijk is (het paneel toont het als verhouding), 0 als geen annotatie een
+// eigen schaal heeft. Bij verschillende eenheden telt de verhouding "1:N"
+// (#1583); verschilt die, dan 'mixed'.
+function gedeeldeMeetSchaal(selected) {
+  const doc = getActiveDocument();
+  const eenheid = sharedValue(selected, a => `${a.measureUnit || 'mm'}|${userUnitVanPagina(doc, a.page)}`, null);
+  if (eenheid !== null) return sharedValue(selected, a => (Number(a.measureScale) > 0 ? a.measureScale : 0), 'mixed');
+  return sharedValue(selected, (a) => {
+    if (!(Number(a.measureScale) > 0)) return 0;
+    const v = schaalAlsVerhouding(a.measureScale, a.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), a.page));
+    return v ? v.tekst : a.measureScale;
+  }, 'mixed');
+}
+
 // Show multi-selection properties
 export function storeShowMultiSelection(selected) {
   if (!selected || selected.length < 2) return;
@@ -857,6 +879,16 @@ export function storeShowMultiSelection(selected) {
   setAnnotProps({
     type: sharedType,
     measureShowLabel: sharedValue(selected, a => a.measureShowLabel !== false, 'mixed'),
+    // Alleen gedeelde meetvlakvelden (#1566); gebruik dezelfde effectieve
+    // standaarden als bij één vlak, zonder waarden van de vorige selectie.
+    measureShowEdgeLengths: sharedValue(selected, a => a.measureShowEdgeLengths === true, 'mixed'),
+    measureEdgeFontSize: sharedValue(selected, zijdeTekstGrootte, 'mixed'),
+    measureShowPerimeter: sharedValue(selected, a => a.measureShowPerimeter === true, 'mixed'),
+    measureScale: gedeeldeMeetSchaal(selected),
+    measureUnit: sharedValue(selected, a => lengteEenheid(a.measureUnit) || '', 'mixed'),
+    measureAreaUnit: sharedValue(selected, a => a.measureAreaUnit || '', 'mixed'),
+    measureDepth: sharedValue(selected, a => a.measureDepth ?? '', 'mixed'),
+    measurePrecision: sharedValue(selected, a => a.measurePrecision ?? 2, 'mixed'),
     typeDisplay: sharedType
       ? `${getTypeDisplayName(sharedType)} (${selected.length})`
       : i18next.t('multiSelect', { count: selected.length, ns: 'properties' }),
@@ -1093,6 +1125,12 @@ export function storeShowTextEditProperties(info) {
   });
 
   setPanelMode('textEdit');
+}
+
+// Een opmaakknop op alleen de selectie (#1621) verandert het blok niet: het
+// paneel houdt dan de stijl van het blok.
+export function zetPdfTekstPaneelWaarde(sleutel, waarde) {
+  if (annotProps.id === '_pdfTextEdit' && waarde !== undefined) setAnnotProps(sleutel, waarde);
 }
 
 // Populate document info
@@ -1349,6 +1387,8 @@ function applyPropToAnnotation(ann, key, value) {
       ann.color = value;
       // Een notitie tekent met fillColor; zonder dit lijkt de kleur niet te veranderen (#1469).
       if (ann.type === 'comment') ann.fillColor = value;
+      // A wall outline draws strokeColor.
+      if (ann.type === 'wall') ann.strokeColor = value;
       // Een stempel wordt als raster getekend; de kleur moet de SVG in en
       // opnieuw gerasterd worden (#341) — zelfde pad als de lijndikte.
       if (ann.type === 'stamp') applyStampColor(ann);
@@ -1709,6 +1749,39 @@ function zetWolkBoog(ann, waarde) {
   else delete ann.cloudArcSize;
 }
 
+// Store what changed in the tool settings. The wall thickness also goes to the
+// tool override, the channel the ribbon list reads; other fields leave an
+// override of a palette wall behind, so the newest choice wins.
+function bewaarConstructieStandaarden(na, voor) {
+  const wijziging = gewijzigdeVelden(na.type, voor, na);
+  if (!Object.keys(wijziging).length) return;
+  const imperiaal = na.type === 'wall' && wandBladImperiaal();
+  // Another material starts with the colours of its own wall type.
+  if (na.type === 'wall' && ('hatchPattern' in wijziging || 'isolatieType' in wijziging)) {
+    for (const veld of ['hatchColor', 'hatchBg']) {
+      wijziging[veld] = undefined;
+      na[veld] = undefined;
+      setAnnotProps(veld, '');
+    }
+  }
+  state.preferences.constructionDefaults = metStandaarden(state.preferences, na.type, imperiaal, wijziging);
+  if (state.toolOverrides) {
+    const rest = { ...state.toolOverrides };
+    const bijbehorend = {
+      hatchPattern: 'wallPattern', isolatieType: 'wallIsolatieType', hatchColor: 'wallHatchColor',
+      hatchBg: 'wallHatchBg', ifcCategory: 'ifcCategory',
+    };
+    for (const [veld, sleutel] of Object.entries(bijbehorend)) if (veld in wijziging) delete rest[sleutel];
+    state.toolOverrides = rest;
+  }
+  if (na.type === 'wall' && 'dikteMm' in wijziging) {
+    state.toolOverrides = { ...(state.toolOverrides || {}), wallDikteMm: na.dikteMm };
+  }
+  import('../../core/preferences.js')
+    .then((m) => m.savePreferences())
+    .catch(() => { /* the value is in state.preferences already */ });
+}
+
 export function updateAnnotProp(key, value) {
   batch(() => applyAnnotProp(key, value));
 }
@@ -1732,11 +1805,15 @@ function applyAnnotProp(key, value) {
       applyPropToAnnotation(ann, key, value);
     }
     recordBulkModify(selected, originals);
-    setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0 : value);
+    setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0
+      : key === 'measureScale' ? gedeeldeMeetSchaal(selected) : value);
 
     // After toggling lock, refresh the panel to update locked state. Bij
     // schaalgebieden volgt de getoonde vulling de kleur/doorzichtigheid (#611).
     if (key === 'locked'
+        // Eenheid/schaal wijzigen ook afgeleide velden; lees de genormaliseerde
+        // waarden opnieuw uit alle vlakken in plaats van de ruwe invoertekst.
+        || (key.startsWith('measure') && selected.every(a => a.type === 'measureArea'))
         || key === 'profielType'
         || (_SCHAALGEBIED_VULSLEUTELS.has(key) && selected.some(a => a.type === 'scaleRegion'))) {
       storeShowMultiSelection(selected);
@@ -1765,11 +1842,17 @@ function applyAnnotProp(key, value) {
   // AND mirror the value on the synthetic so the panel updates visually.
   if (currentAnnotation.id === '__tool-defaults__') {
     // Apply to synthetic for immediate panel feedback.
+    const voor = { ...currentAnnotation };
     applyPropToAnnotation(currentAnnotation, key, value);
     setAnnotProps(key, value);
     // Onderwerp en meetnaam gelden voor de volgende annotaties van deze sessie.
     if (isLabelVeld(currentAnnotation.type, key)) {
       zetLabelVooraf(currentAnnotation.type, key, value);
+      return;
+    }
+    // Wall, beam and rebar series keep their settings per tool (#1609).
+    if (STANDAARD_VELDEN[currentAnnotation.type]) {
+      bewaarConstructieStandaarden(currentAnnotation, voor);
       return;
     }
     // Persist to state.preferences so annotation-creators picks it up.

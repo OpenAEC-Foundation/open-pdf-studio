@@ -156,6 +156,9 @@
     "errorUnsupported": "Αυτός ο ιστότοπος δεν μπορεί να αποθηκεύσει νέα αρχεία. Κάντε λήψη του αρχείου αντί γι' αυτό.",
     "errorFailed": "Ο ιστότοπος δεν αποθήκευσε το αρχείο: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Το κείμενο δεν άλλαξε: καμία διαθέσιμη γραμματοσειρά δεν έχει αυτούς τους χαρακτήρες, οπότε δεν μπορούν να αποθηκευτούν: {{chars}}",
   "textEditMissingGlyphsLater": "Καμία διαθέσιμη γραμματοσειρά δεν έχει αυτούς τους χαρακτήρες, οπότε δεν μπορούν να αποθηκευτούν: {{chars}}. Αλλάξτε αυτό το κείμενο· μέχρι τότε το PDF δεν μπορεί να αποθηκευτεί.",
   "textEditMissingGlyphsSave": "Το PDF δεν αποθηκεύτηκε: επεξεργασμένο κείμενο περιέχει χαρακτήρες που δεν έχει καμία διαθέσιμη γραμματοσειρά: {{chars}}. Αλλάξτε αυτό το κείμενο και αποθηκεύστε ξανά.",

@@ -472,6 +472,7 @@
     "scale": "Målestokk",
     "scaleAuto": "Dokumentets målestokk",
     "scaleTooltip": "Overstyr målestokken for denne merknaden (enheter per punkt). La feltet stå tomt for å bruke dokumentets/områdets målestokk.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Enhet",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Stanglengde",
       "rebarTotalLength": "Samlet lengde",
       "rebarMassPerM": "Masse per meter",
-      "rebarMass": "Vekt"
+      "rebarMass": "Vekt",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Linje",

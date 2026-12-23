@@ -472,6 +472,7 @@
     "scale": "比例",
     "scaleAuto": "文档比例",
     "scaleTooltip": "覆盖此批注的比例（单位/点）。留空则使用文档/区域比例。",
+    "scaleExact": "{{value}} units per point",
     "unit": "单位",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "钢筋长度",
       "rebarTotalLength": "总长度",
       "rebarMassPerM": "每米质量",
-      "rebarMass": "质量"
+      "rebarMass": "质量",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "线条",

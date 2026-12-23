@@ -46,6 +46,7 @@ try {
   });
   // Kies de keuzelijst op haar unieke precisie-opties, niet de store-API.
   const precision = page.locator('#prop-measurement-section select').filter({ has: page.locator('option[value="9"]') });
+  await precision.first().waitFor(); // the measurement section loads on first use
   assert.equal(await precision.count(), 1);
   for (const [digits, label] of [['0', '6 m²'], ['3', '6.223 m²']]) {
     await page.evaluate(() => { window.__areaLabels = []; });

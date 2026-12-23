@@ -78,6 +78,8 @@ try {
     herberekenVlakMaat(ann);
     doc.selectedAnnotation = ann; doc.selectedAnnotations = [ann];
     showProperties(ann);
+    // The measurement section loads on first use.
+    for (let i = 0; i < 100 && !document.getElementById('prop-measure-edge-font-size'); i++) await new Promise((r) => setTimeout(r, 100));
     await new Promise((r) => setTimeout(r, 300));
 
     // Panel path: the label size field next to "Show edge lengths".

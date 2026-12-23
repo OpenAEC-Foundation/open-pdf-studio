@@ -851,7 +851,11 @@
     "room": "Ruimte",
     "roomHint": "Klik binnen wanden om de netto ruimteoppervlakte te meten.",
     "roomNoScale": "Stel eerst de meetschaal in via Kalibreren.",
-    "roomNoEnclosure": "Geen omsloten ruimte op dit punt gevonden. Controleer de wanden."
+    "roomNoEnclosure": "Geen omsloten ruimte op dit punt gevonden. Controleer de wanden.",
+    "roomNoWalls": "Geen wanden op deze pagina",
+    "roomOnWall": "Klik binnen de ruimte, niet op een wand",
+    "roomGap": "Geen ruimte: opening van {{gap}} (gemarkeerd)",
+    "roomOpenEnds": "Geen ruimte: losse wandeinden gemarkeerd ({{gap}})"
   },
   "theme": {
     "system": "Systeem (Automatisch)",

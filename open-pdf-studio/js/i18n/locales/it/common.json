@@ -156,6 +156,9 @@
     "errorUnsupported": "Questo sito non può salvare nuovi file. Scarica invece il file.",
     "errorFailed": "Il sito non ha salvato il file: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Il testo non è stato modificato: nessun carattere tipografico disponibile contiene questi caratteri, quindi non possono essere salvati: {{chars}}",
   "textEditMissingGlyphsLater": "Nessun carattere tipografico disponibile contiene questi caratteri, quindi non possono essere salvati: {{chars}}. Modifica questo testo; fino ad allora il PDF non può essere salvato.",
   "textEditMissingGlyphsSave": "Il PDF non è stato salvato: un testo modificato contiene caratteri non presenti in nessun carattere tipografico disponibile: {{chars}}. Modifica quel testo e salva di nuovo.",

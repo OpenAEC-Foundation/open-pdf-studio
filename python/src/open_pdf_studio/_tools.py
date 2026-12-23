@@ -634,7 +634,7 @@ TOOLS: Dict[str, Dict[str, Any]] = {
         "title": "Export to IFCX (beta)",
         "read_only": False,
         "destructive": True,
-        "params": {"annotations": "annotations", "max_paths_per_page": "maxPathsPerPage", "pages": "pages", "path": "path", "raster": "raster", "text": "text"},
+        "params": {"annotations": "annotations", "include_prices": "includePrices", "max_paths_per_page": "maxPathsPerPage", "pages": "pages", "path": "path", "raster": "raster", "text": "text"},
         "required": ("path",),
     },
     "app_print_to_pdf": {
@@ -2268,22 +2268,23 @@ class ToolMethods:
                 other. fields: the column keys, in order. Every category has
                 category, type, page, label, location, locationSource, layer, color,
                 ifcCategory, count; area adds area, length (the perimeter), dakhoek,
-                realArea; line-based adds length, barCount, barDiameter, barLength,
-                totalBarLength; count adds countCat; text-annotation adds text,
-                fontSize, fontFamily; text-built-in adds text, fontSize; symbol adds
-                thumbnail, symbolId; image adds thumbnail, imageName, width, height;
-                reinforcement adds rebarMark, rebarDiameter, rebarShape, rebarGrade,
-                rebarCount, rebarLength, rebarTotalLength, rebarMassPerM, rebarMass.
-                filters: [{ field, op, value }] with op one of =, !=, >, >=, <, <=,
-                has, none (has/none take no value); all filters must hold; = and !=
-                compare the text exactly (case-sensitive). sort: [{ field, dir:
-                asc|desc, group, header, footer }]; the first level with group:true
-                groups the rows and gives each group a subtotal. itemize: false
-                leaves out the row per element and keeps the subtotals. format: {
-                <field>: { heading, decimals, align: left|right, total, unit } }.
-                The `layer` field holds the name of the markup layer as
-                app_list_layers reports it. Example - lengths of everything on the
-                layer 'Walls', grouped by type:
+                realArea; line-based adds length, surface (length x height),
+                barCount, barDiameter, barLength, totalBarLength; count adds
+                countCat; text-annotation adds text, fontSize, fontFamily;
+                text-built-in adds text, fontSize; symbol adds thumbnail, symbolId;
+                image adds thumbnail, imageName, width, height; reinforcement adds
+                rebarMark, rebarDiameter, rebarShape, rebarGrade, rebarCount,
+                rebarLength, rebarTotalLength, rebarMassPerM, rebarMass. filters: [{
+                field, op, value }] with op one of =, !=, >, >=, <, <=, has, none
+                (has/none take no value); all filters must hold; = and != compare
+                the text exactly (case-sensitive). sort: [{ field, dir: asc|desc,
+                group, header, footer }]; the first level with group:true groups the
+                rows and gives each group a subtotal. itemize: false leaves out the
+                row per element and keeps the subtotals. format: { <field>: {
+                heading, decimals, align: left|right, total, unit } }. The `layer`
+                field holds the name of the markup layer as app_list_layers reports
+                it. Example - lengths of everything on the layer 'Walls', grouped by
+                type:
                 {"categories":["line-based"],"fields":["type","label","layer","length"],"filters":[{"field":"layer","op":"=","value":"Walls"}],"sort":[{"field":"type","dir":"asc","group":true}]}.
             name (string): Display name for the schedule.
             page (number): Page to place the table on (default: current page).
@@ -2639,7 +2640,7 @@ class ToolMethods:
         """
         return self._call_tool("app_export_cad", _pack({"allowLarge": allow_large, "annotations": annotations, "area": area, "format": format, "layers": layers, "layersOff": layers_off, "origin": origin, "pages": pages, "path": path, "scale": scale, "scaleMode": scale_mode, "units": units}))
 
-    def export_ifcx(self, path: str, *, annotations: Optional[bool] = None, max_paths_per_page: Optional[int] = None, pages: Optional[str] = None, raster: Optional[bool] = None, text: Optional[bool] = None) -> Any:
+    def export_ifcx(self, path: str, *, annotations: Optional[bool] = None, include_prices: Optional[bool] = None, max_paths_per_page: Optional[int] = None, pages: Optional[str] = None, raster: Optional[bool] = None, text: Optional[bool] = None) -> Any:
         """Export to IFCX (beta).
 
         Convert pages of the current document to an IFCX file (beta; the
@@ -2651,13 +2652,17 @@ class ToolMethods:
         last saved state of the PDF; annotations are current. A page with more
         paths than the limit keeps the first ones and the answer warns about the
         rest; once the file reaches its size limit (320 M characters) the
-        remaining pages are left out with a warning. Refused for a document
-        opened with a password. Replaces an existing file at `path`.
+        remaining pages are left out with a warning. Prices, amounts and
+        confidential columns of the item list are left out unless includePrices
+        is true. Refused for a document opened with a password. Replaces an
+        existing file at `path`.
 
         Args:
             path (string, required): Absolute path of the target file (.ifcx).
             annotations (boolean): Include the annotations on their own layer
                 (default true).
+            include_prices (boolean) [MCP: includePrices]: Include prices and
+                confidential columns of the item list (default false).
             max_paths_per_page (integer) [MCP: maxPathsPerPage]: Limit of paths
                 per page (default 50000); the rest of a heavier page is left out
                 with a warning.
@@ -2667,7 +2672,7 @@ class ToolMethods:
 
         MCP tool ``app_export_ifcx`` (modifies or discards state).
         """
-        return self._call_tool("app_export_ifcx", _pack({"annotations": annotations, "maxPathsPerPage": max_paths_per_page, "pages": pages, "path": path, "raster": raster, "text": text}))
+        return self._call_tool("app_export_ifcx", _pack({"annotations": annotations, "includePrices": include_prices, "maxPathsPerPage": max_paths_per_page, "pages": pages, "path": path, "raster": raster, "text": text}))
 
     def print_to_pdf(self, path: str, *, auto_rotate: Optional[bool] = None, center: Optional[bool] = None, content: Optional[Literal["document", "document-and-markups"]] = None, orientation: Optional[Literal["auto", "portrait", "landscape"]] = None, pages: Optional[str] = None, paper: Optional[Literal["page", "A0", "A1", "A2", "A3", "A4", "A5", "A0L", "A1L", "A2L", "A3L", "Letter", "Legal", "Tabloid", "ARCH A", "ARCH B", "ARCH C", "ARCH D", "ARCH E", "ARCH E1", "ANSI C", "ANSI D", "ANSI E"]] = None, scaling: Optional[Literal["fit", "shrink", "actual", "custom-scale"]] = None, zoom: Optional[float] = None) -> Any:
         """Print to PDF file.

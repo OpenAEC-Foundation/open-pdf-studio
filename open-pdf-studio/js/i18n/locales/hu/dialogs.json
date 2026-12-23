@@ -788,6 +788,12 @@
     "failed": "Az IFC-jelentés mentése sikertelen: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Árak és bizalmas oszlopok felvétele",
+    "pricesQuestion": "A dokumentum árakat vagy bizalmas oszlopokat tartalmaz. A jelentés beágyazza a PDF-et. Beágyazza ezek nélküli másolatát?",
+    "withoutPrices": "Árak nélkül",
+    "withPrices": "Árakkal",
+    "listLeftOut": "A tétellista újabb verzióból származik, ezért kimaradt.",
+    "schemaVersion": "IFCX-séma verziója: {{version}}",
     "title": "Exportálás IFCX formátumba (béta)",
     "betaNote": "Béta: az IFCX (IFC5) még fejlesztés alatt áll. Ellenőrizze az eredményt, mielőtt támaszkodna rá.",
     "pages": "Oldalak:",

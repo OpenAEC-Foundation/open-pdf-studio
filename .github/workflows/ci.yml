@@ -189,6 +189,10 @@ jobs:
       - name: Test in the browser - item list and estimate (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-item-list-browser.mjs
+
+      - name: Test in the browser - IFCX export with the shared schema (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-ifcx-schema-browser.mjs
       - name: Test quantities configuration files (Linux)
         run: node scripts/test-quantities-config-browser.mjs
       - name: Test user profile export, import, backups and bulk tool sets (Linux)
@@ -429,9 +433,17 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-edge-labels-browser.mjs
 
+      - name: Test in the browser - walls, rooms, L-shape and measured height (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-round47-walls-browser.mjs
+
       - name: Test in the browser - undo while drawing, opening drawings, font size field (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-round46-controls-browser.mjs
+
+      - name: Test in the browser - shared area measurement settings (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-measurement-multiselect-browser.mjs
 
       - name: Test in the browser - measurement scale ratios (Linux)
         if: matrix.platform == 'ubuntu-22.04'
@@ -484,6 +496,11 @@ jobs:
       - name: Test RTL currency consumers (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bidi-currency-browser.mjs
+
+      - name: Test PDF.js shading and mapped-space consumers (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-pdfjs-monitor-browser.mjs
+
       - name: Test crop margins coordinates (Linux)
         run: node scripts/test-crop-margins-browser.mjs
       - name: Crop to selection geometry and interaction
@@ -518,6 +535,10 @@ jobs:
       - name: Test pasting an image and the most recent copy (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-paste-image-browser.mjs
+
+      - name: Test in the browser - text formatting, right-to-left text and arc handles (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-round47-text-browser.mjs
       - name: Test What's New list, paging and monthly statistic (Linux)
         run: node scripts/test-whats-new-browser.mjs
 

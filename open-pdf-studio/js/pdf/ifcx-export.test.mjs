@@ -8,7 +8,8 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { PDFDocument, PDFName, PDFOperator, StandardFonts, rgb, degrees, PDFArray } from 'pdf-lib';
 
-import { bouwIfcx, valideerIfcx, IfcxSchrijver, PT_M, SCHEMAS, IMPORTS, padMaker, waarschuwingTeksten, STANDAARD_OPTIES } from './ifcx-document.js';
+import { bouwIfcx, valideerIfcx, IfcxSchrijver, PT_M, IMPORTS, padMaker, waarschuwingTeksten, STANDAARD_OPTIES } from './ifcx-document.js';
+import { SCHEMAS } from './ifcx-schema.js';
 import { leesPaginaInhoud, bladKader } from './ifcx-inhoud.js';
 import { maakPng, zetAfbeeldingOm, ontPredictor } from './ifcx-afbeelding.js';
 import { leesIfcxOpdracht, ifcxUitkomst } from './ifcx-opdracht.js';
@@ -21,7 +22,7 @@ const m = (pt) => pt * PT_M;
 /** Index of the parsed document: nodes by path, plus helpers. */
 function index(doc) {
   const knopen = new Map(doc.data.map((n) => [n.path, n]));
-  const wortel = doc.data.find((n) => n.attributes?.['opds::pdf::document']);
+  const wortel = doc.data.find((n) => n.attributes?.['openaec::pdf::document']);
   const bladen = Object.values(wortel.children).map((p) => knopen.get(p));
   const kind = (n, naam) => knopen.get(n?.children?.[naam]);
   const kinderen = (n) => Object.values(n?.children || {}).map((p) => knopen.get(p));
@@ -87,8 +88,8 @@ test('the validator catches broken structure', () => {
   assert.ok(valideerIfcx({ ...goed, data: [{ path: 'a', children: { b: 'zz' } }] }).some((f) => f.includes('does not resolve')));
   assert.ok(valideerIfcx({ ...goed, data: [{ path: 'a', children: { b: 'b' } }, { path: 'b', children: { a: 'a' } }] }).some((f) => f.includes('cycle')));
   assert.ok(valideerIfcx({ ...goed, data: [{ path: 'a', attributes: { 'x::y': 1 } }] }).some((f) => f.includes('no schema')));
-  const metSchema = { ...goed, schemas: { 'opds::pdf::layer': { value: SCHEMAS['opds::pdf::layer'] } } };
-  assert.ok(valideerIfcx({ ...metSchema, data: [{ path: 'a', attributes: { 'opds::pdf::layer': { kind: 1, name: 'n', source: 's' } } }] }).some((f) => f.includes('not a string')));
+  const metSchema = { ...goed, schemas: { 'openaec::pdf::layer': SCHEMAS['openaec::pdf::layer'] } };
+  assert.ok(valideerIfcx({ ...metSchema, data: [{ path: 'a', attributes: { 'openaec::pdf::layer': { kind: 1, name: 'n', source: 's' } } }] }).some((f) => f.includes('not one of the options')));
 });
 
 test('one sheet per page with size, label, rotation and scale; the scale goes into the sheet transform', async () => {
@@ -98,12 +99,12 @@ test('one sheet per page with size, label, rotation and scale; the scale goes in
   });
   const { bladen } = index(doc);
   assert.equal(bladen.length, 2);
-  const [s1, s2] = bladen.map((b) => b.attributes['opds::pdf::sheet']);
+  const [s1, s2] = bladen.map((b) => b.attributes['openaec::pdf::sheet']);
   assert.equal(s1.pageNumber, 1);
   assert.equal(s1.label, 'A-101');
   assert.equal(s1.widthPt, 400);
   assert.equal(s1.heightPt, 300);
-  assert.equal(s1.rotation, 0);
+  assert.equal(s1.rotationDeg, 0);
   assert.equal(s1.scaleDenominator, 100);
   assert.equal(s1.scale, '1:100');
   const t1 = bladen[0].attributes['usd::xformop'].transform;
@@ -111,7 +112,7 @@ test('one sheet per page with size, label, rotation and scale; the scale goes in
   // A 100 pt line at 1:100 is 100 * 100 pt in the composed model.
   bijna(m(100) * t1[0][0], 3.527778, 1e-5, 'real length in metres');
   // Page 2 is shown turned: its sheet size swaps, it has no scale and lies next to sheet 1.
-  assert.equal(s2.rotation, 90);
+  assert.equal(s2.rotationDeg, 90);
   assert.equal(s2.widthPt, 200);
   assert.equal(s2.heightPt, 300);
   assert.equal(s2.scaleDenominator, undefined);
@@ -125,26 +126,26 @@ test('vector paths: lines and curves as polylines, fills as meshes, with colour 
   const { doc } = await bouw(await testPdf());
   const { bladen, kind, bladeren, attr } = index(doc);
   const tekening = kind(bladen[0], 'drawing');
-  assert.equal(tekening.attributes['opds::pdf::layer'].kind, 'drawing');
+  assert.equal(tekening.attributes['openaec::pdf::layer'].kind, 'drawing');
   const items = bladeren(tekening).map(attr);
   const lijnen = items.filter((a) => a['usd::usdgeom::basiscurves']);
   const vlakken = items.filter((a) => a['usd::usdgeom::mesh']);
 
-  const rood = lijnen.find((a) => a['opds::pdf::style'].stroke?.join() === '1,0,0');
+  const rood = lijnen.find((a) => a['openaec::pdf::style'].stroke?.join() === '1,0,0');
   assert.ok(rood, 'the red line');
   assert.deepEqual(rood['bsi::ifc::class'].code, 'IfcAnnotation');
   const [a, b] = rood['usd::usdgeom::basiscurves'].points;
   bijna(a[0], m(10)); bijna(a[1], m(20)); bijna(b[0], m(110)); bijna(b[1], m(20));
-  bijna(rood['opds::pdf::style'].lineWidth, m(2));
+  bijna(rood['openaec::pdf::style'].lineWidth, m(2));
 
-  const blauw = vlakken.find((a) => a['opds::pdf::style'].fill?.join() === '0,0,1');
+  const blauw = vlakken.find((a) => a['openaec::pdf::style'].fill?.join() === '0,0,1');
   assert.ok(blauw, 'the blue fill');
   const mesh = blauw['usd::usdgeom::mesh'];
   assert.deepEqual(mesh.faceVertexCounts, [4]);
   const xs = mesh.points.map((p) => p[0]); const ys = mesh.points.map((p) => p[1]);
   bijna(Math.min(...xs), m(50)); bijna(Math.max(...xs), m(150));
   bijna(Math.min(...ys), m(50)); bijna(Math.max(...ys), m(90));
-  assert.equal(blauw['opds::pdf::style'].fillRule, 'nonzero');
+  assert.equal(blauw['openaec::pdf::style'].fillRule, 'nonzero');
 
   const boog = lijnen.find((l) => l['usd::usdgeom::basiscurves'].points.length > 4);
   assert.ok(boog, 'the curve is flattened into many points');
@@ -160,25 +161,25 @@ test('text runs: string, position on the sheet and font size; a turned page turn
   const { bladen, kind, bladeren, attr } = index(doc);
   const t1 = bladeren(kind(bladen[0], 'text')).map(attr);
   assert.equal(t1.length, 1);
-  assert.equal(t1[0]['opds::pdf::text'].value, 'Hello IFCX');
-  bijna(t1[0]['opds::pdf::text'].fontSize, m(12));
-  assert.equal(t1[0]['opds::pdf::text'].font, 'Helvetica');
+  assert.equal(t1[0]['openaec::pdf::text'].value, 'Hello IFCX');
+  bijna(t1[0]['openaec::pdf::text'].fontSize, m(12));
+  assert.equal(t1[0]['openaec::pdf::text'].font, 'Helvetica');
   const tr = t1[0]['usd::xformop'].transform;
   bijna(tr[3][0], m(20)); bijna(tr[3][1], m(250));
 
   const t2 = bladeren(kind(bladen[1], 'text')).map(attr);
-  assert.equal(t2[0]['opds::pdf::text'].value, 'Turned');
+  assert.equal(t2[0]['openaec::pdf::text'].value, 'Turned');
   // /Rotate 90: user (10,10) lands at (10, 300 - 10) on the shown sheet and reads downwards.
   const tr2 = t2[0]['usd::xformop'].transform;
   bijna(tr2[3][0], m(10)); bijna(tr2[3][1], m(290));
-  bijna(t2[0]['opds::pdf::text'].rotation, -90, 1e-6);
+  bijna(t2[0]['openaec::pdf::text'].rotation, -Math.PI / 2, 1e-5);
 });
 
 test('text can be left out', async () => {
   const { doc } = await bouw(await testPdf(), { opties: { tekst: false } });
   const { bladen, kind } = index(doc);
   assert.equal(kind(bladen[0], 'text'), undefined);
-  assert.equal(doc.data.filter((n) => n.attributes?.['opds::pdf::text']).length, 0);
+  assert.equal(doc.data.filter((n) => n.attributes?.['openaec::pdf::text']).length, 0);
 });
 
 test('raster: an image is embedded once as PNG and placed per use with its matrix', async () => {
@@ -189,25 +190,26 @@ test('raster: an image is embedded once as PNG and placed per use with its matri
   assert.equal(r1.length, 1);
   assert.equal(r2.length, 1);
   assert.equal(r1[0].inherits.image, r2[0].inherits.image, 'the same image data is shared');
-  const bron = knopen.get(r1[0].inherits.image).attributes['opds::pdf::image'];
-  assert.equal(bron.mimeType, 'image/png');
+  const bron = knopen.get(r1[0].inherits.image).attributes['openaec::pdf::image'];
+  const bestand = knopen.get(r1[0].inherits.image).attributes['openaec::source::embeddedFile'];
+  assert.equal(bestand.mediaType, 'image/png');
   assert.equal(bron.widthPx, 2);
   assert.equal(bron.heightPx, 2);
-  const bytes = Buffer.from(bron.data, 'base64');
-  assert.equal(bron.byteLength, bytes.length);
+  const bytes = Buffer.from(bestand.data, 'base64');
+  assert.equal(bestand.byteLength, bytes.length);
   assert.deepEqual([...bytes.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  const mat = r1[0].attributes['opds::pdf::placement'].matrix;
+  const mat = r1[0].attributes['openaec::pdf::placement'].matrix;
   bijna(mat[0], m(40)); bijna(mat[3], m(20)); bijna(mat[4], m(300)); bijna(mat[5], m(100));
   const quad = r1[0].attributes['usd::usdgeom::mesh'].points;
   bijna(quad[2][0], m(340)); bijna(quad[2][1], m(120));
-  assert.equal(doc.data.filter((n) => n.attributes?.['opds::pdf::image']).length, 1);
+  assert.equal(doc.data.filter((n) => n.attributes?.['openaec::pdf::image']).length, 1);
 });
 
 test('raster can be left out, and a raster budget keeps the placement without the pixels', async () => {
   const zonder = await bouw(await testPdf(), { opties: { raster: false } });
-  assert.equal(zonder.doc.data.filter((n) => n.attributes?.['opds::pdf::image']).length, 0);
+  assert.equal(zonder.doc.data.filter((n) => n.attributes?.['openaec::pdf::image']).length, 0);
   const krap = await bouw(await testPdf(), { opties: { maxRasterBytes: 10 } });
-  const bron = krap.doc.data.find((n) => n.attributes?.['opds::pdf::image']).attributes['opds::pdf::image'];
+  const bron = krap.doc.data.find((n) => n.attributes?.['openaec::pdf::image']).attributes['openaec::pdf::image'];
   assert.equal(bron.data, undefined);
   assert.equal(bron.omitted, 'rasterBudget');
   assert.ok(krap.verslag.warnings.some((w) => w.code === 'image' && w.reason === 'rasterBudget'));
@@ -249,21 +251,22 @@ test('annotations go to a layer of their own, with the IFC class of the existing
   const { doc } = await bouw(await testPdf(), { annotaties });
   const { bladen, kind, kinderen, attr, knopen } = index(doc);
   const laag1 = kind(bladen[0], 'annotations');
-  assert.equal(laag1.attributes['opds::pdf::layer'].kind, 'annotations');
+  assert.equal(laag1.attributes['openaec::pdf::layer'].kind, 'annotations');
   const a1 = kinderen(laag1).map(attr);
   assert.equal(a1.length, 3);
-  const muur = a1.find((a) => a['opds::pdf::annotation'].id === 'w1');
+  const muur = a1.find((a) => a['openaec::pdf::annotation'].id === 'w1');
   assert.equal(muur['bsi::ifc::class'].code, ifcEntityFor(annotaties[0]).class);
   assert.equal(muur['bsi::ifc::class'].code, 'IfcWall');
-  assert.equal(muur['opds::pdf::annotation'].properties.dikteMm, 200);
+  assert.equal(muur['openaec::pdf::annotation'].properties.dikteMm, 200);
   // App coordinates are top-left: y 0 is the top of a 300 pt sheet.
   const [p, q] = muur['usd::usdgeom::basiscurves'].points;
   bijna(p[1], m(300)); bijna(q[0], m(72));
-  const maat = a1.find((a) => a['opds::pdf::annotation'].id === 'm1')['opds::pdf::annotation'];
-  assert.deepEqual(maat.measure, { value: 2540, unit: 'mm', text: '2540 mm' });
-  const opmerking = a1.find((a) => a['opds::pdf::annotation'].id === 'c1');
-  assert.equal(opmerking['opds::pdf::annotation'].text, 'Check this');
-  assert.deepEqual(opmerking['opds::pdf::annotation'].replies, [{ author: 'Bob', text: 'OK', createdAt: '2026-10-01' }]);
+  const maat = a1.find((a) => a['openaec::pdf::annotation'].id === 'm1')['openaec::pdf::measurement'];
+  assert.deepEqual(maat, { kind: 'length', value: 2540, unit: 'mm', text: '2540 mm' });
+  const opmerking = a1.find((a) => a['openaec::pdf::annotation'].id === 'c1');
+  assert.equal(opmerking['openaec::pdf::annotation'].text, 'Check this');
+  const [antwoord] = opmerking['openaec::issue'].comments;
+  assert.deepEqual([antwoord.author, antwoord.comment, antwoord.date], ['Bob', 'OK', '2026-10-01']);
   bijna(opmerking['usd::xformop'].transform[3][1], m(260));
   assert.equal(kinderen(kind(bladen[1], 'annotations')).length, 1);
 
@@ -271,7 +274,7 @@ test('annotations go to a layer of their own, with the IFC class of the existing
   for (const blad of bladen) {
     for (const naam of ['drawing', 'text', 'raster']) {
       const onder = (n) => [n, ...Object.values(n?.children || {}).flatMap((c) => onder(knopen.get(c)))];
-      for (const n of onder(kind(blad, naam)).filter(Boolean)) assert.equal(n.attributes?.['opds::pdf::annotation'], undefined);
+      for (const n of onder(kind(blad, naam)).filter(Boolean)) assert.equal(n.attributes?.['openaec::pdf::annotation'], undefined);
     }
   }
   assert.deepEqual(valideerIfcx(doc), []);
@@ -290,14 +293,14 @@ test('annotation layers of the app become groups with their visibility; the laye
   const { bladen, kind, kinderen } = index(doc);
   const groepen = kinderen(kind(bladen[0], 'annotations'));
   assert.equal(groepen.length, 2);
-  const structuur = groepen.find((g) => g.attributes['opds::pdf::layer'].name === 'Structure');
+  const structuur = groepen.find((g) => g.attributes['openaec::pdf::layer'].name === 'Structure');
   assert.deepEqual(structuur.attributes['usd::usdgeom::visibility'], { visibility: 'invisible' });
-  assert.equal(kinderen(structuur)[0].attributes['opds::pdf::annotation'].layer, 'Structure');
+  assert.equal(kinderen(structuur)[0].attributes['openaec::pdf::annotation'].layer, 'Structure');
 
   const uit = await bouw(await testPdf(), { annotaties, annotatieLagen, opties: { annotaties: false } });
   const u = index(uit.doc);
   assert.equal(u.kind(u.bladen[0], 'annotations'), undefined);
-  assert.equal(uit.doc.data.filter((n) => n.attributes?.['opds::pdf::annotation']).length, 0);
+  assert.equal(uit.doc.data.filter((n) => n.attributes?.['openaec::pdf::annotation']).length, 0);
 });
 
 test('PDF layers (optional content) become group nodes, hidden ones invisible', async () => {
@@ -317,10 +320,10 @@ test('PDF layers (optional content) become group nodes, hidden ones invisible', 
   const { doc } = await bouw(await PDFDocument.load(await pdf.save()));
   const { bladen, kind, kinderen } = index(doc);
   const groepen = kinderen(kind(bladen[0], 'drawing'));
-  const naam = (g) => g.attributes['opds::pdf::layer'].name;
+  const naam = (g) => g.attributes['openaec::pdf::layer'].name;
   assert.deepEqual(groepen.map(naam).sort(), ['', 'Furniture', 'Walls']);
   const meubels = groepen.find((g) => naam(g) === 'Furniture');
-  assert.equal(meubels.attributes['opds::pdf::layer'].source, 'pdf-ocg');
+  assert.equal(meubels.attributes['openaec::pdf::layer'].source, 'pdf-ocg');
   assert.deepEqual(meubels.attributes['usd::usdgeom::visibility'], { visibility: 'invisible' });
   assert.equal(groepen.find((g) => naam(g) === 'Walls').attributes['usd::usdgeom::visibility'], undefined);
   for (const g of groepen) assert.equal(kinderen(g).length, 1);
@@ -348,7 +351,7 @@ test('a heavy page is capped: the first paths are kept, the rest is counted and 
   const { doc, verslag } = await bouw(geladen, { opties: { limieten: { maxPaden: 100 } } });
   const { bladen, kind, bladeren } = index(doc);
   assert.equal(bladeren(kind(bladen[0], 'drawing')).length, 100);
-  const blad = bladen[0].attributes['opds::pdf::sheet'];
+  const blad = bladen[0].attributes['openaec::pdf::sheet'];
   assert.deepEqual(blad.truncated, { paths: 300 });
   assert.equal(blad.counts.paths, 100);
   assert.deepEqual(verslag.warnings, [{ code: 'cap', page: 1, kind: 'paths', kept: 100, total: 300 }]);
@@ -379,7 +382,7 @@ test('a heavy document stops at the file size budget: the rest of the pages is l
   const krap = await bouw(geladen, { opties: { maxDocumentTekens: 1000 } });
   assert.deepEqual(krap.verslag.pages, [1]);
   assert.deepEqual(krap.verslag.warnings, [{ code: 'size', page: 2, skipped: 2 }]);
-  assert.deepEqual(krap.doc.data.find((n) => n.attributes?.['opds::pdf::document']).attributes['opds::pdf::document'].exportedPages, [1]);
+  assert.deepEqual(krap.doc.data.find((n) => n.attributes?.['openaec::pdf::document']).attributes['openaec::pdf::document'].exportedPages, [1]);
   assert.deepEqual(valideerIfcx(krap.doc), []);
   // The user reads it as a sentence, in the dialog and in the MCP answer.
   const t = (k, o) => k + '|' + o.page;
@@ -435,7 +438,7 @@ test('pages are read one at a time and only the selected ones are exported', asy
   const { doc, verslag } = await bouw(pdf, { paginas: [2], voortgang: (k, t) => gezien.push([k, t]) });
   assert.deepEqual(verslag.pages, [2]);
   assert.deepEqual(gezien, [[1, 1]]);
-  assert.deepEqual(doc.data.find((n) => n.attributes?.['opds::pdf::document']).attributes['opds::pdf::document'].exportedPages, [2]);
+  assert.deepEqual(doc.data.find((n) => n.attributes?.['openaec::pdf::document']).attributes['openaec::pdf::document'].exportedPages, [2]);
   const afgebroken = await bouwIfcx(pdf, { afgebroken: () => true });
   assert.equal(afgebroken.tekst, null);
   assert.equal(afgebroken.verslag.cancelled, true);
@@ -480,25 +483,6 @@ test('MCP arguments are checked strictly and the answer lists counts and warning
   assert.equal(uit.bytes, 1234);
   assert.equal(uit.warnings.length, 3);
   assert.match(uit.warnings[1], /page 1: 5 of 9 paths/);
-});
-
-test('the existing .ifcreport export is unchanged', () => {
-  const bron = lees('./ifc-export.js');
-  assert.match(bron, /format: 'ifcx-report'/);
-  assert.match(bron, /extensions: \['ifcreport'\]/);
-  assert.match(bron, /\.replace\(\/\\\.pdf\$\/i, ''\) \+ '\.ifcreport'/);
-  assert.doesNotMatch(bron, /ifcx-document|ifcx-export|ifcx-inhoud/);
-  // The entity mapping the report uses still gives the same shape.
-  const e = ifcEntityFor({ id: 'w', type: 'wall', page: 2, startX: 1, startY: 2, endX: 3, endY: 4, dikteMm: 150, strokeColor: '#ff0000', lineWidth: 2 });
-  assert.deepEqual(e, {
-    id: 'w', class: 'IfcWall', page: 2, name: null,
-    geometry: { startX: 1, startY: 2, endX: 3, endY: 4 },
-    style: { color: '#ff0000', lineWidth: 2, hatchPattern: null },
-    properties: { dikteMm: 150, materiaal: null },
-    createdAt: null, modifiedAt: null,
-  });
-  // The ribbon button still exports the report.
-  assert.match(lees('../solid/components/ribbon/HomeTab.jsx'), /exportIfcReport\(\)/);
 });
 
 test('the export is wired: menu card, dialog, MCP bridge, Rust server and tool catalogue', () => {

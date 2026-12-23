@@ -76,7 +76,7 @@ export function ruimteVolgPlan(annotaties, page, pxPerMmAt, imperiaal = () => fa
 }
 
 export function ruimteVolgPatch(a, r, eigenRuimte, unit) {
-  if (a.type === 'measureArea') return { points: r.polygoon };
+  if (a.type === 'measureArea') return { points: r.polygoon, holes: r.holes };
   if (isRuimteTag(a)) {
     const { oppervlakteEenheid: _oud, ...params } = a.params || {};
     return {

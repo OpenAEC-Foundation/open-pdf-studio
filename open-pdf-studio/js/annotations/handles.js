@@ -1,3 +1,4 @@
+import { boogPunten } from './boog-grepen.js';
 import { HANDLE_SIZE, HANDLE_TYPES } from '../core/constants.js';
 import { calloutVerticaal } from './callout-draaien.js';
 import { kanDraaipunt, heeftEigenDraaipunt, draaipuntLokaal } from './draaipunt.js';
@@ -347,6 +348,17 @@ export function getAnnotationHandles(annotation, scale = 1) {
         }
       }
       break;
+
+    case 'arc':
+    case 'spline': {
+      // Vormgrepen (#1622): begin, midden en eind van een boog, de
+      // stuurpunten van een spline. Verplaatsen gaat via de lijn zelf.
+      const punten = annotation.type === 'arc' ? boogPunten(annotation) : (annotation.controlPoints || []);
+      punten.forEach((p, i) => {
+        handles.push({ type: HANDLE_TYPES.POLYLINE_NODE, x: p.x - hs/2, y: p.y - hs/2, nodeIndex: i });
+      });
+      break;
+    }
 
     case 'arrow':
       // Arrow uses same endpoint handles as line + midpoint grip

@@ -788,6 +788,12 @@
     "failed": "Kuhifadhi ripoti ya IFC kumeshindwa: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Jumuisha bei na safu za siri",
+    "pricesQuestion": "Hati hii ina bei au safu za siri. Ripoti hupachika PDF. Pachika nakala isiyo nazo?",
+    "withoutPrices": "Bila bei",
+    "withPrices": "Pamoja na bei",
+    "listLeftOut": "Orodha ya vipengee imetoka toleo jipya zaidi na imeachwa.",
+    "schemaVersion": "Toleo la schema ya IFCX: {{version}}",
     "title": "Hamisha kwenda IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) bado inaendelezwa. Kagua matokeo kabla ya kuyategemea.",
     "pages": "Kurasa:",

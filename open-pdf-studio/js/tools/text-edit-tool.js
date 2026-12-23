@@ -43,6 +43,13 @@ import {
   textEditLineCharSpacing,
   textEditScreenRotation,
 } from '../text/text-edit-appearance.js';
+import { parseEditorDom } from '../text/editor-dom-parse.js';
+import {
+  runVeld, isSchakelVeld, isAfwijkendeRun, omvatAlles, heeftOveral, zetOpmaak,
+  runsNaarHtml, bereikUitRange, rangeUitBereik,
+} from '../text/run-opmaak.js';
+import { heeftRtl, basisRichting, leesRtlRegel } from '../text/rtl-tekst.js';
+import { zetPdfTekstPaneelWaarde } from '../solid/stores/propertiesStore.js';
 import { weergaveRotatie, paginaNaarClient, clientNaarPagina } from '../pdf/weergave-ruimte.js';
 import { groepeerTekstBlokken, blokRegelafstand } from '../text/tekst-blokken.js';
 import { normaliseerRotatie, naarWeergave, rectNaarPagina, weergaveMaat } from '../pdf/weergave-rotatie.js';
@@ -95,6 +102,7 @@ function originalLineInfoFor(lineData, spanTexts) {
       angle: ld.angle || 0,
       text: teksten.join(''),
       runs: originalLineRuns(items, { x: ld.pdfX, y: ld.pdfY }, ld.angle || 0),
+      ...(ld.rtl ? { varianten: ld.rtl.varianten, rechtsX: ld.rtl.rechtsX } : {}),
     };
   });
 }
@@ -145,7 +153,9 @@ function cssFallbackFor(actualNameLower, fallbackLower) {
 // Font-family-keten voor een tekstlaag-regel: het door PDF.js geladen
 // (embedded) font eerst, met de standaardfamilie als nette terugval.
 function lineEditorFontFamily(ld) {
-  const loaded = ld?.loadedFontName || '';
+  // Rechts-naar-links (#1607): niet het subsetfont van de pagina; nieuwe
+  // letters zouden uit een ander lettertype komen en niet aaneensluiten.
+  const loaded = ld?.rtl ? '' : (ld?.loadedFontName || '');
   const fb = cssFallbackFor(
     String(ld?.actualFontName || '').toLowerCase(),
     String(ld?.fontFamily || 'sans-serif').toLowerCase(),
@@ -275,7 +285,30 @@ function cssBaselineOffset(fontFamily, fontSize, lineHeight, isBold = false, isI
 // het originele font, niet de gebundelde fonts; bv. Hangul) wordt niet
 // bevestigd: het bestand zou anders '?' krijgen. De dekking van de gebundelde
 // fonts laadt op de achtergrond zodra er zulke tekens in de editor staan.
+// Is er een lettertype voor rechts-naar-links tekst? null = nog niet gekeken.
+let rtlFontAanwezig = null;
+
+/**
+ * Mag dit blok bewerkt worden? Een rechts-naar-links blok dat niet veilig
+ * terug te schrijven is, blijft ongemoeid, met de reden.
+ */
+async function magRtlBewerken(block) {
+  const { zoekRtlFont } = await import('../text/rtl-font.js');
+  const regels = block?.lineData?.filter(l => l.rtl) || [];
+  if (!regels.length) return true;
+  const reden = regels.some(l => l.rtl.onleesbaar) ? 'textEditRtlUnreadable'
+    : regels.some(l => l.rtl.kolommen) ? 'textEditRtlColumns'
+      : (await zoekRtlFont(block.lineData.map(l => l.text).join(' '))) ? null : 'textEditRtlNoFont';
+  if (!reden) return true;
+  showMessage(i18next.t(reden));
+  return false;
+}
+
 function warmGlyfDekking(tekst, bekend = '') {
+  if (heeftRtl(tekst)) {
+    import('../text/rtl-font.js').then(({ zoekRtlFont }) => zoekRtlFont([...tekst].filter(c => c.trim()).join('')))
+      .then((f) => { rtlFontAanwezig = !!f; }).catch(() => {});
+  }
   if (heeftKandidaten(tekst, bekend)) laadBundelDekking().catch(() => {});
 }
 
@@ -303,7 +336,14 @@ function bekendeTekensVan(block) {
  * true. Is de dekking nog niet geladen, dan gaat de bewerking door; volgt
  * er daarna toch zo'n teken uit, dan waarschuwt de app (opslaan weigert dan).
  */
-function weigerTekensZonderFont(nieuw, bekend) {
+function weigerTekensZonderFont(tekst, bekend) {
+  // Rechts-naar-links (#1607): die letters komen uit een geïnstalleerd
+  // lettertype, niet uit de meegeleverde.
+  if (heeftRtl(tekst) && rtlFontAanwezig === false) {
+    showMessage(i18next.t('textEditRtlNoFont'));
+    return true;
+  }
+  const nieuw = [...String(tekst ?? '')].filter(c => !heeftRtl(c)).join('');
   if (!heeftKandidaten(nieuw, bekend)) return false;
   const zonder = ontbrekendeTekensNu(nieuw, bekend);
   if (zonder === null) {
@@ -666,7 +706,13 @@ function getBlockGroups(layer, mode = 'strict') {
       // segment-startposities blijven bewaard voor painter en saver.
       // Gespatieerde tekst (Tc > 0, #718): zonder de spaties die PDF.js
       // tussen de letters zette ("G e s p a t" -> "Gespat").
-      const lineSeg = buildLineSegments(
+      // Rechts-naar-links (#1607): de spans staan op de pagina in weergave-
+      // volgorde, vaak per glyf; de editor wil de leesvolgorde, als één regel.
+      const rtl = lineItems.some(it => heeftRtl(it.span.textContent)) ? leesRtlRegel(lineItems.map(it => ({
+        text: it.span.textContent, dir: it.span.getAttribute('dir'),
+        pdfX: it.pdfX, pdfWidth: it.pdfWidth, fontSize: it.fontSize,
+      }))) : null;
+      const lineSeg = rtl ? { text: rtl.text, segments: null, pieces: rtl.pieces } : buildLineSegments(
         lineItems.map(it => ({
           text: Number(it.span.dataset.pdfTc) > 0
             ? zonderSpatieringsSpaties(normalizeBulletText(it.span.textContent))
@@ -689,9 +735,10 @@ function getBlockGroups(layer, mode = 'strict') {
         })),
         domTop: Math.min(...lineItems.map(it => it.domTop)),
         domBottom: Math.max(...lineItems.map(it => it.domBottom)),
-        pdfX: lineItems[0].pdfX,
+        pdfX: rtl ? rtl.left : lineItems[0].pdfX,
         pdfY: lineItems[0].pdfY,
-        pdfWidth: lineItems.reduce((s, it) => s + it.pdfWidth, 0),
+        pdfWidth: rtl ? rtl.right - rtl.left : lineItems.reduce((s, it) => s + it.pdfWidth, 0),
+        ...(rtl ? { rtl: { ...rtl, rechtsX: Math.max(...lineItems.filter(it => it.span.textContent.trim()).map(it => it.pdfX)) } } : {}),
         fontSize: lineItems[0].fontSize,
         angle: lineItems[0].angle || 0,
         spans: lineItems.map(it => it.span),
@@ -791,6 +838,7 @@ function enableTextLayerHover() {
         const groupMode = (e.ctrlKey || e.metaKey) ? 'loose' : 'strict';
         blockGroupsCache.delete(layer);
         getBlockGroups(layer, groupMode);
+        if (!span.dataset.editId && !(await magRtlBewerken(spanToBlockByMode[groupMode].get(span)))) return;
         startPdfTextEditing(span, pageNum, groupMode);
       };
       span.addEventListener('mouseenter', enterHandler);
@@ -907,7 +955,7 @@ function startPdfTextEditing(span, pageNum, groupMode = 'strict') {
   } else {
     cssFallbackFont = 'Helvetica, Arial, sans-serif';
   }
-  const editorFont = loadedFont ? `"${loadedFont}", ${cssFallbackFont}` : cssFallbackFont;
+  const editorFont = loadedFont && !lineData[0].rtl ? `"${loadedFont}", ${cssFallbackFont}` : cssFallbackFont;
   const displayFontName = editableFontName(lineData[0], cssFallbackFont);
   const editorBold = lineData[0].isBold || false;
   const editorItalic = lineData[0].isItalic || false;
@@ -1000,7 +1048,8 @@ function startPdfTextEditing(span, pageNum, groupMode = 'strict') {
       let italic = basisItalic;
       let kleur = null;
       const sp = stuk.span;
-      if (sp && stuk.text.trim()) {
+      // Een RTL-regel komt vaak per glyf: geen kleurmeting per stukje.
+      if (sp && stuk.text.trim() && !l.rtl) {
         bold = sp.dataset.pdfBold === 'true';
         italic = sp.dataset.pdfItalic === 'true';
         const c = sampleTextColor(kleurCanvas, sp.getBoundingClientRect());
@@ -1030,6 +1079,7 @@ function startPdfTextEditing(span, pageNum, groupMode = 'strict') {
   const editorPxPerPt = editorFontSize / fontSize;
   const editorInitialLines = lineData.map((l, li) => ({
     runs: initialLineRuns[li],
+    ...(l.rtl ? { dir: l.rtl.basis } : {}),
     ...(Array.isArray(l.segments) && l.segments.length > 1 ? {
       tabStops: l.segments.slice(1).map(sg =>
         ((l.pdfX - blockMinPdfX) + sg.start) * editorPxPerPt),
@@ -1038,6 +1088,7 @@ function startPdfTextEditing(span, pageNum, groupMode = 'strict') {
       fontFamily: lineEditorFontFamily(l),
       fontSizePx: l.fontSize * (editorFontSize / fontSize),
       color: l.color || '#000000',
+      pxPerPt: editorPxPerPt,
     },
   }));
 
@@ -1317,7 +1368,11 @@ function finishPdfTextEditing() {
     let justifyWidth = 0;
     let alignSegsOverride = null;
     const origLinesArr = originalText.split('\n');
-    const isPlainParagraph = !newText.includes('\t')
+    // Rechts-naar-links (#1607): elke regel houdt zijn rechterkant; de tekst
+    // komt in een ander lettertype, en er wordt niet herverdeeld.
+    const lineRtl = lineData.some(l => l.rtl) || heeftRtl(newText)
+      ? lineData.map(l => ({ right: l.pdfX + (l.pdfWidth || 0) - pdfX })) : null;
+    const isPlainParagraph = !lineRtl && !newText.includes('\t')
       && !inlineFormattingChanged
       && numOriginalLines >= 2
       && lineData.every(l => !l.segments)
@@ -1390,8 +1445,8 @@ function finishPdfTextEditing() {
       const rawRuns = Array.isArray(editorRuns?.[i]) ? editorRuns[i] : null;
       const interestingRuns = rawRuns && (
         rawRuns.length > 1
-        || (rawRuns[0] && (rawRuns[0].bold !== baseBold || rawRuns[0].italic !== baseItalic))
-        || rawRuns.some(r => r && r.color)
+        || rawRuns.some(r => isAfwijkendeRun(
+          r, styleChanged ? finalBold : baseBold, styleChanged ? finalItalic : baseItalic))
       );
 
       const parts = ln.split('\t');
@@ -1442,13 +1497,14 @@ function finishPdfTextEditing() {
       lineSpacing: finalLineSpacing,
       numOriginalLines,
       fontFamily,
-      loadedFontName,
+      loadedFontName: lineRtl ? '' : loadedFontName,
       pdfFontName,
       color: finalColor,
+      ...(lineRtl ? { lineRtl } : {}),
       fontUnderline: finalUnderline,
       fontStrikethrough: finalStrikethrough,
       textAngle: lineData[0].angle || 0,
-      ...(lineStyles ? { lineStyles } : {}),
+      ...(lineStyles ? { lineStyles: lineRtl ? lineStyles.map(s => ({ ...s, loadedFontName: '' })) : lineStyles } : {}),
       // Tekenafstand per regel (#718): de vervanging houdt de Tc van het
       // origineel, ook op de terugvalroute en live.
       ...(lineData.some(l => l.charSpacing > 0)
@@ -1775,8 +1831,7 @@ export function startTextEditEditing(textEdit, pageNum, canvasEl) {
         const baseItalic = /oblique|italic/i.test(st.fontFamily || '');
         const interesting = runs && (
           runs.length > 1
-          || (runs[0] && (runs[0].bold !== baseBold || runs[0].italic !== baseItalic))
-          || runs.some(r => r && r.color)
+          || runs.some(r => isAfwijkendeRun(r, baseBold, baseItalic))
         );
         const parts = ln.split('\t');
         const segRuns = runs ? splitRunsIntoSegments(runs, parts.length) : null;
@@ -1972,18 +2027,14 @@ export function startTextEditEditing(textEdit, pageNum, canvasEl) {
       fontFamily: cssFamilyFor(st.fontFamily),
       fontSizePx: (st.fontSize || textEdit.fontSize || 12) * editScale,
       color: st.color || textEdit.color || '#000000',
+      pxPerPt: editScale,
     };
     if (segs && segs.length) {
       const runs = [];
       segs.forEach((sg, j) => {
         if (j > 0) runs.push({ text: '\t', bold, italic });
         if (Array.isArray(sg.runs) && sg.runs.length) {
-          runs.push(...sg.runs.map(r => ({
-            text: r.text,
-            bold: !!r.bold,
-            italic: !!r.italic,
-            ...(r.color ? { color: r.color } : {}),
-          })));
+          runs.push(...sg.runs.map(r => ({ ...r, bold: !!r.bold, italic: !!r.italic })));
         } else if (sg.text) {
           runs.push({ text: sg.text, bold, italic });
         }
@@ -1999,6 +2050,9 @@ export function startTextEditEditing(textEdit, pageNum, canvasEl) {
       }
     }
     return { runs: [{ text: ln, bold, italic }], style: rowStyle };
+  }).map((rij, i) => {
+    const ln = textEdit.newText.split('\n')[i];
+    return heeftRtl(ln) ? { ...rij, dir: basisRichting(ln) } : rij;
   });
 
   showPdfTextEditor(styleObj, textEdit.newText, {
@@ -2017,59 +2071,100 @@ export function startTextEditEditing(textEdit, pageNum, canvasEl) {
 // Apply a formatting change from the properties panel to the text edit that is
 // currently open in the inline editor. Works for both inserted text (a live
 // textEdit record) and existing PDF text (persisted on commit).
-// Pas een kleur uit het eigenschappenpaneel toe op de actieve selectie in de
-// tekst-editor (per-run, zoals Ctrl+B/I). Retourneert false wanneer er geen
-// niet-lege selectie in de editor staat; de aanroeper valt dan terug op de
-// record-brede kleur.
-function applyColorToEditorSelection(color) {
-  const ed = document.querySelector('.pdf-text-editor');
-  if (!ed || !ed.isContentEditable) return false;
+// Het geselecteerde stuk in de editor: de live selectie, anders de bewaarde
+// (een klik op het paneel liet hem collapsen) zolang er sindsdien geen nieuwere
+// cursor is gezet. null = geen selectie.
+function editorSelectie(ed) {
   const sel = window.getSelection();
-  // 1) live selectie; 2) bewaarde selectie (paneel-klik liet hem collapsen);
-  // 3) alleen een cursor: kleur de hele regel waar hij staat; 4) geen
-  // caret-informatie: alle regels (via runs, nooit record-breed).
-  let range = null;
   if (sel && sel.rangeCount > 0) {
     const live = sel.getRangeAt(0);
-    if (!live.collapsed && ed.contains(live.commonAncestorContainer)) range = live.cloneRange();
+    if (!live.collapsed && ed.contains(live.commonAncestorContainer)) return live.cloneRange();
   }
-  // De bewaarde selectie geldt alleen als er sindsdien geen NIEUWERE caret
-  // is gezet: wie het laatst klikte bepaalt het doel (woorden vs regel).
-  if (!range && lastEditorSelectionRange
-      && lastEditorSelectionAt >= lastEditorCaretAt
+  if (lastEditorSelectionRange && lastEditorSelectionAt >= lastEditorCaretAt
+      && !lastEditorSelectionRange.collapsed
       && ed.contains(lastEditorSelectionRange.commonAncestorContainer)) {
-    range = lastEditorSelectionRange.cloneRange();
+    return lastEditorSelectionRange.cloneRange();
   }
-  if (!range) {
-    let regel = null;
-    const caret = (sel && sel.rangeCount > 0 && ed.contains(sel.getRangeAt(0).commonAncestorContainer))
-      ? sel.getRangeAt(0)
-      : (lastEditorCaretRange && ed.contains(lastEditorCaretRange.commonAncestorContainer)
-        ? lastEditorCaretRange : null);
-    if (caret) {
-      let el = caret.commonAncestorContainer;
-      if (el.nodeType !== Node.ELEMENT_NODE) el = el.parentElement;
-      regel = el ? el.closest('div') : null;
+  return null;
+}
+
+// Herbouw de editor uit zijn regels; elke regel houdt zijn eigen stijl.
+function schrijfEditorRegels(ed, lijnen) {
+  const oud = Array.from(ed.children).filter(k => k.tagName === 'DIV');
+  const stops = oud.map(d => Array.from(d.querySelectorAll('.pdf-tab-spacer'), sp => Number(sp.dataset.stop)));
+  const pxPerPt = activeEditor.visualScale || activeEditor.scale || 1;
+  ed.replaceChildren(...lijnen.map((runs, i) => {
+    const div = document.createElement('div');
+    const bron = oud[Math.min(i, oud.length - 1)];
+    for (const naam of ['style', 'dir']) {
+      if (bron?.hasAttribute(naam)) div.setAttribute(naam, bron.getAttribute(naam));
     }
-    range = document.createRange();
-    if (regel && ed.contains(regel)) range.selectNodeContents(regel);
-    else range.selectNodeContents(ed);
+    div.innerHTML = runsNaarHtml(runs, { stops: stops[i]?.length ? stops[i] : null, pxPerPt }) || '<br>';
+    return div;
+  }));
+}
+
+/**
+ * Past opmaak toe op de tekst in de open editor (#1621): op de selectie, en
+ * zonder selectie (of met alles geselecteerd) op het hele blok.
+ * @returns {boolean} of het een deel van de tekst was; dan verandert de stijl
+ *   van het blok niet
+ */
+function opmaakOpEditor(sleutel, waarde) {
+  const ed = document.querySelector('.pdf-text-editor');
+  const veld = runVeld(sleutel);
+  const st = activeEditor.styleState;
+  if (!ed || !ed.isContentEditable || !veld) return false;
+  const lijnen = parseEditorDom(ed);
+  const range = editorSelectie(ed);
+  let bereik = range ? bereikUitRange(ed, range, parseEditorDom) : null;
+  const alles = !!bereik && omvatAlles(lijnen, bereik);
+  const gekozen = bereik;
+  if (alles) bereik = null;
+
+  let nieuweWaarde = waarde;
+  if (veld === 'size') {
+    nieuweWaarde = parseInt(waarde, 10);
+    if (!(nieuweWaarde > 0)) return !!bereik;
+  } else if (veld === 'font') {
+    nieuweWaarde = toStandardFontName(waarde, false, false);
   }
-  if (range.collapsed) return false;
-  // Focus- en selectieherstel: de paneel-klik nam de focus; zet de cursor
-  // terug waar hij stond en kleur de selectie.
-  ed.focus();
-  sel.removeAllRanges();
-  sel.addRange(range);
-  try { document.execCommand('styleWithCSS', false, true); } catch (_) { /* best effort */ }
-  document.execCommand('foreColor', false, color);
-  try { document.execCommand('styleWithCSS', false, false); } catch (_) { /* best effort */ }
-  ed.dispatchEvent(new Event('input', { bubbles: true }));
-  try {
-    lastEditorSelectionRange = window.getSelection().getRangeAt(0).cloneRange();
+
+  let uit;
+  if (bereik) {
+    let basis = lijnen;
+    // Staat het hele blok onderstreept (of doorgehaald), dan gaat die vlag
+    // eerst naar de runs, zodat een deel ervan uit kan.
+    if ((veld === 'underline' || veld === 'strikethrough') && st[veld]) {
+      basis = zetOpmaak(lijnen, null, veld, true);
+      st[veld] = false;
+      applyStyleStateToEditor(st);
+    }
+    if (isSchakelVeld(veld)) nieuweWaarde = !heeftOveral(basis, bereik, veld);
+    uit = zetOpmaak(basis, bereik, veld, nieuweWaarde);
+  } else if (veld === 'bold' || veld === 'italic' || veld === 'color') {
+    uit = zetOpmaak(lijnen, null, veld, nieuweWaarde);
+  } else {
+    // Voor het hele blok geldt de stijl van het record; runs dragen niets eigens.
+    uit = zetOpmaak(lijnen, null, veld, null);
+  }
+  schrijfEditorRegels(ed, uit);
+
+  // Selectie terugzetten; een veld in het paneel houdt de focus.
+  if (gekozen) {
+    const nieuw = rangeUitBereik(ed, gekozen);
+    lastEditorSelectionRange = nieuw.cloneRange();
     lastEditorSelectionAt = Date.now();
-  } catch (_) { /* selectie optioneel */ }
-  return true;
+    const actief = document.activeElement;
+    if (!actief || !['INPUT', 'SELECT', 'TEXTAREA'].includes(actief.tagName)) {
+      ed.focus();
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(nieuw);
+    }
+  }
+  ed.dispatchEvent(new Event('input', { bubbles: true }));
+  return !!bereik;
 }
 
 export function applyActiveTextEditStyle(key, value) {
@@ -2090,6 +2185,15 @@ export function applyActiveTextEditStyle(key, value) {
     reRenderAddedText(record.page);
     return;
   }
+  // Op de selectie? Dan blijft de stijl van het blok (en het paneel) staan.
+  if (runVeld(key) && opmaakOpEditor(key, value)) {
+    const blok = {
+      fontFamily: st.family, textFontSize: st.size, fontSize: st.size, textColor: st.color, color: st.color,
+      fontBold: st.bold, fontItalic: st.italic, fontUnderline: st.underline, fontStrikethrough: st.strikethrough,
+    };
+    zetPdfTekstPaneelWaarde(key, blok[key]);
+    return;
+  }
   switch (key) {
     case 'fontFamily':
       if (st.family !== value) st.fontFaceChanged = true;
@@ -2106,13 +2210,9 @@ export function applyActiveTextEditStyle(key, value) {
     }
     case 'textColor':
     case 'color': {
-      // Editor open: kleur ALTIJD via het run-/regelmechanisme (selectie,
-      // anders de cursorregel) — nooit record-breed, dat zou lineStyles en
-      // runs wissen en het hele blok kleuren.
-      if (document.querySelector('.pdf-text-editor')) {
-        applyColorToEditorSelection(value);
-        return;
-      }
+      // Editor open: de kleur zit al op de runs (opmaakOpEditor) — nooit
+      // record-breed, dat zou lineStyles en runs wissen.
+      if (document.querySelector('.pdf-text-editor')) return;
       st.color = value;
       break;
     }

@@ -788,6 +788,12 @@
     "failed": "Uloženie správy IFC zlyhalo: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Zahrnúť ceny a dôverné stĺpce",
+    "pricesQuestion": "Dokument obsahuje ceny alebo dôverné stĺpce. Zostava vkladá súbor PDF. Vložiť kópiu bez nich?",
+    "withoutPrices": "Bez cien",
+    "withPrices": "S cenami",
+    "listLeftOut": "Zoznam položiek pochádza z novšej verzie a bol vynechaný.",
+    "schemaVersion": "Verzia schémy IFCX: {{version}}",
     "title": "Exportovať do IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) je stále vo vývoji. Pred tým, ako sa na výsledok spoľahnete, ho skontrolujte.",
     "pages": "Strany:",
