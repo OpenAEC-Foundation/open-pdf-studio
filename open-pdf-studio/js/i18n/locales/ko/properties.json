@@ -472,6 +472,7 @@
     "scale": "축척",
     "scaleAuto": "문서 축척",
     "scaleTooltip": "이 주석의 축척을 재정의합니다(포인트당 단위). 비워 두면 문서/영역 축척을 사용합니다.",
+    "scaleExact": "{{value}} units per point",
     "unit": "단위",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "철근 길이",
       "rebarTotalLength": "총길이",
       "rebarMassPerM": "단위 질량",
-      "rebarMass": "질량"
+      "rebarMass": "질량",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "선",

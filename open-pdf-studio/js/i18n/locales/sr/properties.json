@@ -472,6 +472,7 @@
     "scale": "Размера",
     "scaleAuto": "Размера документа",
     "scaleTooltip": "Замени размеру за ову анотацију (јединице по тачки). Оставите празно за размеру документа/области.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Јединица",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Дужина шипке",
       "rebarTotalLength": "Укупна дужина",
       "rebarMassPerM": "Маса по метру",
-      "rebarMass": "Маса"
+      "rebarMass": "Маса",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Линија",

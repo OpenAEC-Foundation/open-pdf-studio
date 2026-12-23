@@ -2,6 +2,7 @@
 // Elk element (annotatie of native pseudo-element) krijgt een categorie en een
 // set uitleesbare velden. Eén register, géén per-type code elders.
 
+import { depthQuantity } from '../annotations/measure-depth.js';
 import { totalBarLengthM } from '../annotations/stavenreeks.js';
 import { nettoVlakOppervlak } from '../annotations/vlak-ringen.js';
 import { veelhoekPunten, veelhoekKrommen } from '../annotations/veelhoek-punten.js';
@@ -356,6 +357,14 @@ function imageName(el) {
   const base = String(p).split(/[\\/]/).pop();
   return base || el.label || el.subject || '';
 }
+// Surface of a length measurement with a height (measure-depth.js).
+const depthSurface = (el) => {
+  const q = depthQuantity(el);
+  return q?.kind === 'surface' ? q : null;
+};
+const depthArea = (el) => depthSurface(el)?.value ?? null;
+const depthAreaUnit = (el) => depthSurface(el)?.unit ?? null;
+
 function realArea(el) {
   const a = areaValue(el);
   if (a == null) return null;
@@ -408,6 +417,8 @@ export const FIELD_REGISTRY = {
   ],
   'line-based': [...COMMON,
     F('length', 'Length', 'number', lengthValue, 'm', undefined, lengthUnit),
+    // A measurement with a height is also a surface (#1619).
+    F('surface', 'Surface', 'number', depthArea, 'm²', undefined, depthAreaUnit),
     // Wapening (stavenreeks): stuks + strekkende meter. Deze getters geven
     // null voor gewone lijnvormige elementen, zodat die cellen leeg blijven.
     F('barCount', 'Bar count', 'number', srField(el => el.count || 0), '', 0),

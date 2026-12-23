@@ -156,6 +156,9 @@
     "errorUnsupported": "Este site não consegue guardar ficheiros novos. Transfira o ficheiro em vez disso.",
     "errorFailed": "O site não guardou o ficheiro: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "O texto não foi alterado: nenhum tipo de letra disponível tem estes caracteres, por isso não podem ser guardados: {{chars}}",
   "textEditMissingGlyphsLater": "Nenhum tipo de letra disponível tem estes caracteres, por isso não podem ser guardados: {{chars}}. Altere este texto; até lá, o PDF não pode ser guardado.",
   "textEditMissingGlyphsSave": "O PDF não foi guardado: um texto editado contém caracteres que nenhum tipo de letra disponível tem: {{chars}}. Altere esse texto e guarde novamente.",

@@ -413,11 +413,19 @@ export function omhullende(figuren) {
 
 // ── PDF-padoperatoren ────────────────────────────────────────────────────────
 
-/** Een getal compact voor een inhoudsstroom. */
+/**
+ * Een getal compact voor een inhoudsstroom, zonder exponentnotatie (die kent
+ * PDF niet). Kleine getallen houden genoeg significante cijfers: bladen die in
+ * grote eenheden tekenen schalen met factoren rond 1e-6, en afronden op drie
+ * decimalen maakte die factor 0, waardoor het hele blad wegviel.
+ */
 export function g(v) {
-  if (!Number.isFinite(v)) return '0';
-  const r = Math.round(v * 1000) / 1000;
-  return Object.is(r, -0) ? '0' : String(r);
+  if (!Number.isFinite(v) || v === 0) return '0';
+  const a = Math.abs(v);
+  const decimalen = a >= 1 ? 3 : Math.min(12, Math.max(3, Math.ceil(-Math.log10(a)) + 6));
+  let s = v.toFixed(decimalen);
+  if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  return s === '-0' || s === '0' ? '0' : s;
 }
 
 /**

@@ -472,6 +472,7 @@
     "scale": "Scară",
     "scaleAuto": "Scara documentului",
     "scaleTooltip": "Suprascrie scara pentru această adnotare (unități pe punct). Lăsați gol pentru a folosi scara documentului/regiunii.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Unitate",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Lungime bară",
       "rebarTotalLength": "Lungime totală",
       "rebarMassPerM": "Masă pe metru",
-      "rebarMass": "Masă"
+      "rebarMass": "Masă",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Linie",

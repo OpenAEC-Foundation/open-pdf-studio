@@ -472,6 +472,7 @@
     "scale": "มาตราส่วน",
     "scaleAuto": "มาตราส่วนของเอกสาร",
     "scaleTooltip": "แทนที่มาตราส่วนสำหรับคำอธิบายประกอบนี้ (หน่วยต่อพอยต์) เว้นว่างไว้เพื่อใช้มาตราส่วนของเอกสาร/พื้นที่",
+    "scaleExact": "{{value}} units per point",
     "unit": "หน่วย",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "ความยาวเหล็กเสริม",
       "rebarTotalLength": "ความยาวรวม",
       "rebarMassPerM": "น้ำหนักต่อเมตร",
-      "rebarMass": "น้ำหนัก"
+      "rebarMass": "น้ำหนัก",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "เส้น",

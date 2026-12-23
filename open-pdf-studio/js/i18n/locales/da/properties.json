@@ -472,6 +472,7 @@
     "scale": "Skala",
     "scaleAuto": "Dokumentskala",
     "scaleTooltip": "Tilsidesæt skalaen for denne annotation (enheder pr. punkt). Lad feltet være tomt for at bruge dokumentets/områdets skala.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Enhed",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Stanglængde",
       "rebarTotalLength": "Samlet længde",
       "rebarMassPerM": "Masse pr. meter",
-      "rebarMass": "Vægt"
+      "rebarMass": "Vægt",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Linje",

@@ -349,3 +349,18 @@ export function ruimTekenPuntenOp(punten, tol = 0) {
   }
   return uit;
 }
+
+/**
+ * The six corners of an L in the box `vak`, for a drag from (sx, sy) to
+ * (ex, ey): arms of 45 %, the notch top right for a drag down and to the
+ * right; a drag to the left or upwards mirrors that (#1382).
+ */
+export function lVormPunten(sx, sy, ex, ey, vak) {
+  const links = ex < sx, omhoog = ey < sy;
+  const punten = [[0, 0], [0.45, 0], [0.45, 0.55], [1, 0.55], [1, 1], [0, 1]].map(([u, v]) => ({
+    x: vak.x + (links ? 1 - u : u) * vak.width,
+    y: vak.y + (omhoog ? 1 - v : v) * vak.height,
+  }));
+  // One mirror turns the outline round; keep the winding the same.
+  return links !== omhoog ? punten.reverse() : punten;
+}

@@ -156,6 +156,9 @@
     "errorUnsupported": "இந்தத் தளத்தால் புதிய கோப்புகளைச் சேமிக்க முடியாது. அதற்குப் பதிலாகக் கோப்பைப் பதிவிறக்கவும்.",
     "errorFailed": "தளம் கோப்பைச் சேமிக்கவில்லை: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "உரை மாற்றப்படவில்லை: கிடைக்கும் எந்த எழுத்துருவிலும் இந்த எழுத்துகள் இல்லை, எனவே அவற்றைச் சேமிக்க முடியாது: {{chars}}",
   "textEditMissingGlyphsLater": "கிடைக்கும் எந்த எழுத்துருவிலும் இந்த எழுத்துகள் இல்லை, எனவே அவற்றைச் சேமிக்க முடியாது: {{chars}}. இந்த உரையை மாற்றவும்; அதுவரை PDF-ஐச் சேமிக்க முடியாது.",
   "textEditMissingGlyphsSave": "PDF சேமிக்கப்படவில்லை: திருத்தப்பட்ட உரையில் கிடைக்கும் எந்த எழுத்துருவிலும் இல்லாத எழுத்துகள் உள்ளன: {{chars}}. அந்த உரையை மாற்றி மீண்டும் சேமிக்கவும்.",

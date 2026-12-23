@@ -156,6 +156,9 @@
     "errorUnsupported": "Овај сајт не може да чува нове датотеке. Боље преузмите датотеку.",
     "errorFailed": "Сајт није сачувао датотеку: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Текст није промењен: ниједан доступан фонт нема ове знакове, па не могу да се сачувају: {{chars}}",
   "textEditMissingGlyphsLater": "Ниједан доступан фонт нема ове знакове, па не могу да се сачувају: {{chars}}. Промените овај текст; до тада PDF не може да се сачува.",
   "textEditMissingGlyphsSave": "PDF није сачуван: измењени текст садржи знакове које нема ниједан доступан фонт: {{chars}}. Промените тај текст и сачувајте поново.",

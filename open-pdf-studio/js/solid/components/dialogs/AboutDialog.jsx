@@ -3,12 +3,14 @@ import Dialog from '../Dialog.jsx';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { getAppVersion } from '../../../core/platform.js';
 import { openExtern } from '../../../core/extern-openen.js';
+import { SCHEMA_VERSION } from '../../../pdf/ifcx-schema.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 // Als asset geïmporteerd: Vite zet de bouwbasis ervoor (#545).
 import appIcoon from '/icon.png';
 
 export default function AboutDialog() {
   const { t } = useTranslation('appMenu');
+  const { t: tDialogs } = useTranslation('dialogs');
   const [version, setVersion] = createSignal(t('aboutPanel.version'));
 
   onMount(async () => {
@@ -32,6 +34,7 @@ export default function AboutDialog() {
           <div class="bs-about-app-info">
             <h1 class="bs-about-app-name">{t('aboutPanel.appName')}</h1>
             <p class="bs-about-version">{version()}</p>
+            <p class="bs-about-version">{tDialogs('ifcxExport.schemaVersion', { version: SCHEMA_VERSION })}</p>
             <p class="bs-about-tagline">{t('aboutPanel.tagline')}</p>
           </div>
         </div>

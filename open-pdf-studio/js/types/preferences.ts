@@ -61,6 +61,7 @@ export interface Preferences {
   lineContinue: boolean;
   wallLocationLine: 'center' | 'left' | 'right';
   wallTypes: Record<string, { bg?: string; fg?: string; thicknesses?: number[] }>;
+  constructionDefaults: Record<string, Record<string, unknown>>;
   ribbonCollapsed: boolean;
   ribbonSingleRow: boolean;
 

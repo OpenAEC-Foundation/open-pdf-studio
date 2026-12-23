@@ -9,6 +9,8 @@ import { leesGetal } from '../../../core/getal-invoer.js';
 import { OPPERVLAKTE_KEUZES } from '../../../annotations/oppervlakte-eenheid.js';
 import { state, getActiveDocument } from '../../../core/state.js';
 import { openDialog } from '../../stores/dialogStore.js';
+import { schaalAlsVerhouding } from '../../../annotations/measure-scale-input.js';
+import { userUnitVanPagina } from '../../../annotations/scale-region-scale.js';
 import { documentHeeftSchaal } from '../../../annotations/schaal-op-punt.js';
 import { meetZonderSchaal } from '../../../annotations/eenhedenstelsel.js';
 import { ZIJDE_TEKST_MIN, ZIJDE_TEKST_MAX } from '../../../annotations/vlak-zijden.js';
@@ -32,12 +34,16 @@ function papierMm(waarde) {
 
 export default function MeasurementSection() {
   const { t } = useTranslation('properties');
+  const { t: tCommon } = useTranslation('common');
+  const mixed = (key) => annotProps[key] === 'mixed';
+  const inputValue = (key) => mixed(key) ? '' : (annotProps[key] ?? '');
   const isLocked = () => annotProps.locked === true || annotProps.locked === 'mixed';
 
   // Geen schaal op het document (#1158): de maat is dan de maat op papier.
   // Het paneel zegt dat en biedt Kalibreren aan. Een maat met een eigen
   // schaal heeft de documentschaal niet nodig.
   const zonderSchaal = () => {
+    if (annotProps.multiCount > 0) return false;
     void annotProps.measureText; void annotProps.measureUnit; void annotProps.measureScale;
     const ann = getCurrentAnnotation();
     const standaarden = !ann || ann.id === '__tool-defaults__';
@@ -58,7 +64,24 @@ export default function MeasurementSection() {
     if (!ann || ann.id === '__tool-defaults__') return null;
     return depthQuantity(ann);
   };
-  const depthUnit = () => String(annotProps.measureUnit || '').replace(/²$/, '');
+  const depthUnit = () => String(mixed('measureUnit') ? '' : (annotProps.measureUnit || '')).replace(/²$/, '');
+
+  // De schaal als tekenverhouding (#1583); een eenheid zonder vaste lengte
+  // toont het getal. Bij een meervoudige selectie staat de tekst al klaar, of
+  // 'mixed'.
+  const schaalVeld = () => {
+    const waarde = annotProps.measureScale;
+    if (waarde === 'mixed') return { tekst: '', exact: true, gemengd: true };
+    if (typeof waarde === 'string' && waarde.includes(':')) return { tekst: waarde, exact: true };
+    if (!(Number(waarde) > 0)) return { tekst: '', exact: true };
+    const pagina = getCurrentAnnotation()?.page || getActiveDocument()?.currentPage || 1;
+    const v = schaalAlsVerhouding(waarde, annotProps.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), pagina));
+    return v || { tekst: String(waarde), exact: true };
+  };
+  const schaalTitel = () => {
+    const uit = t('measurement.scaleTooltip');
+    return schaalVeld().exact ? uit : `${uit} (${t('measurement.scaleExact', { value: annotProps.measureScale })})`;
+  };
 
   // Precisie: bij een maat drie standen (automatisch, breuk, decimalen); bij
   // een meetvlak of omtrek alleen decimalen, zoals voorheen.
@@ -77,7 +100,7 @@ export default function MeasurementSection() {
   // (via MCP of een bestand gezet, zoals yd²) blijft kiesbaar.
   const vlakEenheden = () => {
     const huidig = annotProps.measureAreaUnit;
-    return huidig && !OPPERVLAKTE_KEUZES.includes(huidig) ? [...OPPERVLAKTE_KEUZES, huidig] : OPPERVLAKTE_KEUZES;
+    return huidig && huidig !== 'mixed' && !OPPERVLAKTE_KEUZES.includes(huidig) ? [...OPPERVLAKTE_KEUZES, huidig] : OPPERVLAKTE_KEUZES;
   };
 
   return (
@@ -92,8 +115,9 @@ export default function MeasurementSection() {
             onChange={(e) => updateAnnotProp('measureShowLabel', e.target.checked)}
           />
         </div>
-        <Show when={annotProps.multiCount === 0}>
+        <Show when={annotProps.multiCount === 0 || annotProps.type === 'measureArea'}>
         <Show when={annotProps.type === 'measureArea'}>
+          <Show when={annotProps.multiCount === 0}>
           <div class="property-group">
             <label>{t('measurement.name')}</label>
             <input type="text" value={annotProps.measureName}
@@ -117,12 +141,14 @@ export default function MeasurementSection() {
               <input type="text" readonly value={annotProps.ruimteOppervlakte || ''} />
             </div>
           </Show>
+          </Show>
           {/* Lengte van elke rechte zijde (#536), standaard uit. Bij de
               gereedschapsstandaarden wordt dit de standaard voor nieuwe vlakken. */}
           <div class="property-group">
             <label>{t('measurement.showEdgeLengths')}</label>
             <input type="checkbox"
               checked={annotProps.measureShowEdgeLengths === true}
+              indeterminate={mixed('measureShowEdgeLengths')}
               disabled={isLocked()}
               onChange={(e) => updateAnnotProp('measureShowEdgeLengths', e.target.checked)}
             />
@@ -133,15 +159,17 @@ export default function MeasurementSection() {
             <label>{t('measurement.edgeFontSize')}</label>
             <input type="text" inputmode="decimal" data-getal
               id="prop-measure-edge-font-size"
-              value={annotProps.measureEdgeFontSize}
-              disabled={isLocked() || annotProps.measureShowEdgeLengths !== true}
+              value={inputValue('measureEdgeFontSize')}
+              placeholder={mixed('measureEdgeFontSize') ? tCommon('mixed') : ''}
+              disabled={isLocked() || annotProps.measureShowEdgeLengths === false}
               onChange={(e) => {
                 const n = leesGetal(e.target.value);
                 if (Number.isFinite(n) && n > 0) updateAnnotProp('measureEdgeFontSize', Math.min(ZIJDE_TEKST_MAX, Math.max(ZIJDE_TEKST_MIN, n)));
-                else e.target.value = annotProps.measureEdgeFontSize;
+                else e.target.value = inputValue('measureEdgeFontSize');
               }}
             />
           </div>
+          <Show when={annotProps.multiCount === 0}>
           <div class="property-group">
             <button type="button" id="prop-measure-edge-reset"
               disabled={isLocked() || annotProps.measureShowEdgeLengths !== true}
@@ -154,10 +182,12 @@ export default function MeasurementSection() {
             <label>{t('measurement.perimeter')}</label>
             <input type="text" readonly value={annotProps.measurePerimeterText || ''} />
           </div>
+          </Show>
           <div class="property-group">
             <label class="measure-perimeter-option">
               <input id="prop-measure-show-perimeter" type="checkbox"
                 checked={annotProps.measureShowPerimeter === true}
+                indeterminate={mixed('measureShowPerimeter')}
                 disabled={isLocked()}
                 onChange={(e) => updateAnnotProp('measureShowPerimeter', e.target.checked)}
               />
@@ -199,13 +229,13 @@ export default function MeasurementSection() {
         <div class="property-group">
           <label>{t('measurement.scale')}</label>
           <input type="text" inputmode="text"
-            value={annotProps.measureScale || ''}
-            placeholder={`${t('measurement.scaleAuto')} / 1:500`}
-            title={t('measurement.scaleTooltip')}
+            value={schaalVeld().tekst}
+            placeholder={schaalVeld().gemengd ? tCommon('mixed') : `${t('measurement.scaleAuto')} / 1:500`}
+            title={schaalTitel()}
             disabled={isLocked()}
             onChange={(e) => {
               updateAnnotProp('measureScale', e.target.value);
-              e.target.value = annotProps.measureScale || '';
+              e.target.value = schaalVeld().tekst;
             }}
           />
         </div>
@@ -215,6 +245,9 @@ export default function MeasurementSection() {
           <select value={annotProps.measureUnit} disabled={isLocked()}
             onDblClick={cycleSelectNext}
             onChange={(e) => updateAnnotProp('measureUnit', e.target.value)}>
+            <Show when={mixed('measureUnit')}>
+              <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
+            </Show>
             <option value="mm">mm</option>
             <option value="cm">cm</option>
             <option value="m">m</option>
@@ -246,6 +279,9 @@ export default function MeasurementSection() {
               title={t('measurement.areaUnitTooltip')}
               onDblClick={cycleSelectNext}
               onChange={(e) => updateAnnotProp('measureAreaUnit', e.target.value)}>
+              <Show when={mixed('measureAreaUnit')}>
+                <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
+              </Show>
               <option value="">{t('measurement.areaUnitAuto')}</option>
               <For each={vlakEenheden()}>{(u) => <option value={u}>{u}</option>}</For>
             </select>
@@ -258,8 +294,8 @@ export default function MeasurementSection() {
         <div class="property-group">
           <label>{depthUnit() ? t('measurement.depthUnit', { unit: depthUnit() }) : t('measurement.depth')}</label>
           <input type="text" inputmode="decimal" data-getal step="1" min="0"
-            value={annotProps.measureDepth ?? ''}
-            placeholder={t('measurement.depthNone')}
+            value={inputValue('measureDepth')}
+            placeholder={mixed('measureDepth') ? tCommon('mixed') : t('measurement.depthNone')}
             title={t('measurement.depthTooltip')}
             disabled={isLocked()}
             onChange={(e) => updateAnnotProp('measureDepth', e.target.value)}
@@ -286,6 +322,9 @@ export default function MeasurementSection() {
               else if (v.startsWith('f') || v.startsWith('i')) updateAnnotProp('measureFraction', v);
               else updateAnnotProp('measurePrecision', v);
             }}>
+            <Show when={mixed('measurePrecision')}>
+              <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
+            </Show>
             <Show when={isMaat()}>
               <option value="auto">{t('measurement.auto')}</option>
             </Show>

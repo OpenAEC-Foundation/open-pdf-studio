@@ -34,3 +34,10 @@ test('no depth, no value or another type: nothing to show', () => {
   assert.equal(supportsDepth('line'), false);
   assert.equal(formatDepthQuantity(null), '');
 });
+
+test('the label of a perimeter measurement with a height shows the surface (#1619)', async () => {
+  const { omtrekLabel } = await import('./measure-depth.js');
+  const m = { type: 'measurePerimeter', measureValue: 12000, measureUnit: 'mm', measureText: '12000 mm' };
+  assert.equal(omtrekLabel(m), '12000 mm');
+  assert.equal(omtrekLabel({ ...m, measureDepth: 2600 }), '12000 mm · 31.20 m²');
+});

@@ -472,6 +472,7 @@
     "scale": "پیمانہ",
     "scaleAuto": "دستاویز کا پیمانہ",
     "scaleTooltip": "اس تشریح کے لیے پیمانہ تبدیل کریں (اکائیاں فی پوائنٹ)۔ دستاویز/علاقے کا پیمانہ استعمال کرنے کے لیے خالی چھوڑیں۔",
+    "scaleExact": "{{value}} units per point",
     "unit": "اکائی",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "سریے کی لمبائی",
       "rebarTotalLength": "کل لمبائی",
       "rebarMassPerM": "فی میٹر وزن",
-      "rebarMass": "وزن"
+      "rebarMass": "وزن",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "لکیر",

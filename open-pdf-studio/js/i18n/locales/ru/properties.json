@@ -472,6 +472,7 @@
     "scale": "Масштаб",
     "scaleAuto": "Масштаб документа",
     "scaleTooltip": "Переопределить масштаб для этой аннотации (единиц на пункт). Оставьте пустым, чтобы использовать масштаб документа/области.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Единица",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Длина стержня",
       "rebarTotalLength": "Общая длина",
       "rebarMassPerM": "Масса на метр",
-      "rebarMass": "Масса"
+      "rebarMass": "Масса",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Линия",

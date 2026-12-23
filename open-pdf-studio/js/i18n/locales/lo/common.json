@@ -157,6 +157,9 @@
     "errorUnsupported": "ເວັບໄຊນີ້ບໍ່ສາມາດບັນທຶກໄຟລ໌ໃໝ່ໄດ້. ດາວໂຫຼດໄຟລ໌ແທນ.",
     "errorFailed": "ເວັບໄຊບໍ່ໄດ້ບັນທຶກໄຟລ໌: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "ບໍ່ໄດ້ປ່ຽນຂໍ້ຄວາມ: ບໍ່ມີຟອນທີ່ໃຊ້ໄດ້ໃດມີຕົວອັກສອນເຫຼົ່ານີ້, ສະນັ້ນບໍ່ສາມາດບັນທຶກໄດ້: {{chars}}",
   "textEditMissingGlyphsLater": "ບໍ່ມີຟອນທີ່ໃຊ້ໄດ້ໃດມີຕົວອັກສອນເຫຼົ່ານີ້, ສະນັ້ນບໍ່ສາມາດບັນທຶກໄດ້: {{chars}}. ກະລຸນາປ່ຽນຂໍ້ຄວາມນີ້; ຈົນກວ່າຈະປ່ຽນ PDF ຈະບັນທຶກບໍ່ໄດ້.",
   "textEditMissingGlyphsSave": "ບໍ່ໄດ້ບັນທຶກ PDF: ຂໍ້ຄວາມທີ່ແກ້ໄຂມີຕົວອັກສອນທີ່ບໍ່ມີໃນຟອນທີ່ໃຊ້ໄດ້ໃດເລີຍ: {{chars}}. ກະລຸນາປ່ຽນຂໍ້ຄວາມນັ້ນແລ້ວບັນທຶກອີກຄັ້ງ.",

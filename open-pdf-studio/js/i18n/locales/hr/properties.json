@@ -472,6 +472,7 @@
     "scale": "Mjerilo",
     "scaleAuto": "Mjerilo dokumenta",
     "scaleTooltip": "Zamijeni mjerilo za ovu oznaku (jedinice po točki). Ostavite prazno za mjerilo dokumenta/područja.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Jedinica",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Duljina šipke",
       "rebarTotalLength": "Ukupna duljina",
       "rebarMassPerM": "Masa po metru",
-      "rebarMass": "Masa"
+      "rebarMass": "Masa",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Linija",

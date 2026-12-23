@@ -472,6 +472,7 @@
     "scale": "Kipimo",
     "scaleAuto": "Kipimo cha hati",
     "scaleTooltip": "Badilisha kipimo cha maelezo haya (vizio kwa kila pointi). Acha tupu kutumia kipimo cha hati/eneo.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Kizio",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Urefu wa nondo",
       "rebarTotalLength": "Jumla ya urefu",
       "rebarMassPerM": "Uzito kwa mita",
-      "rebarMass": "Uzito"
+      "rebarMass": "Uzito",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Mstari",

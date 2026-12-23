@@ -44,7 +44,9 @@ export default defineConfig(({ mode }) => ({
   },
   server: {
     port: 3041,
-    strictPort: true,
+    // OPDS_TEST_FREE_PORT=1: browser scenarios that run side by side each take a
+    // free port. The app itself needs exactly this one.
+    strictPort: process.env.OPDS_TEST_FREE_PORT !== '1',
     host: '0.0.0.0',
     fs: {
       // Sta /@fs/-requests binnen de hele repo toe (dev-project + workspace-

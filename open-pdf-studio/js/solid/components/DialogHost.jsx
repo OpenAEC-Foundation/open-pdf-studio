@@ -81,6 +81,7 @@ const TitleBlockDialog = lazy(() => import('./dialogs/TitleBlockDialog.jsx'));
 const CompareDialog = lazy(() => import('./compare/CompareDialog.jsx'));
 const CadExportDialog = lazy(() => import('./dialogs/CadExportDialog.jsx'));
 const CadImportDialog = lazy(() => import('./dialogs/CadImportDialog.jsx'));
+const IfcReportPricesDialog = lazy(() => import('./dialogs/IfcReportPricesDialog.jsx'));
 const IfcxExportDialog = lazy(() => import('./dialogs/IfcxExportDialog.jsx'));
 const AnnotationLayerDeleteDialog = lazy(() => import('./dialogs/AnnotationLayerDeleteDialog.jsx'));
 const FlattenAllDialog = lazy(() => import('./dialogs/FlattenAllDialog.jsx'));
@@ -192,6 +193,7 @@ const DIALOG_MAP = {
   'shortcuts': ShortcutsDialog,
   'extensions': ExtensionsDialog,
   'confirm': ConfirmDialog,
+  'ifc-report-prices': IfcReportPricesDialog,
   'export-verlies': ExportVerliesDialog,
   'host-save-as': HostSaveAsDialog,
   'host-keuze': HostKeuzeDialog,

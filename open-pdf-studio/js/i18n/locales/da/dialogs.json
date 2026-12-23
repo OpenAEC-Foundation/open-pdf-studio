@@ -788,6 +788,12 @@
     "failed": "Gemning af IFC-rapporten mislykkedes: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Medtag priser og fortrolige kolonner",
+    "pricesQuestion": "Dokumentet indeholder priser eller fortrolige kolonner. Rapporten indlejrer PDF-filen. Vil du indlejre en kopi uden dem?",
+    "withoutPrices": "Uden priser",
+    "withPrices": "Med priser",
+    "listLeftOut": "Postlisten er fra en nyere version og er udeladt.",
+    "schemaVersion": "IFCX-skemaversion: {{version}}",
     "title": "Eksportér til IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) er stadig under udvikling. Kontrollér resultatet, før du stoler på det.",
     "pages": "Sider:",

@@ -238,6 +238,9 @@
     "errorUnsupported": "Deze site kan geen nieuwe bestanden opslaan. Download het bestand in plaats daarvan.",
     "errorFailed": "De site heeft het bestand niet opgeslagen: {{error}}"
   },
+  "textEditRtlNoFont": "De tekst is niet gewijzigd: geen geïnstalleerd lettertype kan deze rechts-naar-links tekst schrijven. De webversie kan geen geïnstalleerde lettertypen lezen; gebruik de desktop-app.",
+  "textEditRtlColumns": "De tekst kan niet veilig bewerkt worden: deze rechts-naar-links regel heeft kolommen of grote tussenruimtes, en opnieuw schrijven zou die verschuiven.",
+  "textEditRtlUnreadable": "De tekst kan niet veilig bewerkt worden: het lettertype van deze rechts-naar-links regel zegt niet welke letters zijn glyfen zijn.",
   "textEditMissingGlyphs": "De tekst is niet gewijzigd: geen beschikbaar lettertype heeft deze tekens, dus ze kunnen niet worden opgeslagen: {{chars}}",
   "textEditMissingGlyphsLater": "Geen beschikbaar lettertype heeft deze tekens, dus ze kunnen niet worden opgeslagen: {{chars}}. Pas deze tekst aan; tot dan kan de PDF niet worden opgeslagen.",
   "textEditMissingGlyphsSave": "De PDF is niet opgeslagen: bewerkte tekst bevat tekens die geen beschikbaar lettertype heeft: {{chars}}. Pas die tekst aan en sla opnieuw op.",

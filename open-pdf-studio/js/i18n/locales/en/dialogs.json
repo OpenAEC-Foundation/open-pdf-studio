@@ -910,6 +910,12 @@
     "failed": "Saving the IFC report failed: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Include prices and confidential columns",
+    "pricesQuestion": "This document has prices or confidential columns. The report embeds the PDF. Embed a copy without them?",
+    "withoutPrices": "Without prices",
+    "withPrices": "With prices",
+    "listLeftOut": "The item list was made by a newer version and is left out.",
+    "schemaVersion": "IFCX schema version: {{version}}",
     "title": "Export to IFCX (Beta)",
     "betaNote": "Beta: IFCX (IFC5) is still being developed. Check the result before you rely on it.",
     "pages": "Pages:",

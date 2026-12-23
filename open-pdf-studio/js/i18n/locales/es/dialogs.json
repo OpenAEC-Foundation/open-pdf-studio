@@ -800,6 +800,12 @@
     "failed": "Error al guardar el informe IFC: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Incluir precios y columnas confidenciales",
+    "pricesQuestion": "Este documento contiene precios o columnas confidenciales. El informe incrusta el PDF. ¿Incrustar una copia sin ellos?",
+    "withoutPrices": "Sin precios",
+    "withPrices": "Con precios",
+    "listLeftOut": "La lista de partidas es de una versión más reciente y se ha omitido.",
+    "schemaVersion": "Versión del esquema IFCX: {{version}}",
     "title": "Exportar a IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) aún está en desarrollo. Compruebe el resultado antes de confiar en él.",
     "pages": "Páginas:",

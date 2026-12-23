@@ -25,6 +25,23 @@ function radioWidget(field, annotId) {
   return widgets[index];
 }
 
+// De waarde die de groep toont. /V (ook geerfd) beslist. Ontbreekt /V, dan
+// geldt de weergavestand van de widgets (/AS), zoals andere lezers tonen
+// (#1584): alleen als alle widgets die aan staan dezelfde aan-waarde hebben.
+// Bij verschillende aan-standen wordt er niets gekozen. Het bestand verandert
+// hier niet.
+function groepWaarde(field) {
+  if (field.acroField.getInheritableAttribute(PDFName.of('V')) !== undefined) {
+    return field.acroField.getValue().decodeText();
+  }
+  const aan = new Set();
+  for (const widget of field.acroField.getWidgets()) {
+    const stand = widget.getAppearanceState();
+    if (stand && stand === widget.getOnValue()) aan.add(stand);
+  }
+  return aan.size === 1 ? [...aan][0].decodeText() : 'Off';
+}
+
 // PDF.js 6 vertaalt /V en de aan-waarde naar /Opt-exporttekst. Bij dubbele
 // exporttekst worden zo twee verschillende knoppen gelijk. Alleen de kopie
 // voor de HTML-laag gebruikt de ruwe namen; formulieracties houden hun exporttekst.
@@ -39,7 +56,7 @@ export function radioWeergaveData(pdf, ann) {
     return {
       ...ann,
       buttonValue: on.decodeText(),
-      fieldValue: field.acroField.getValue().decodeText(),
+      fieldValue: groepWaarde(field),
       defaultFieldValue: defaultValue instanceof PDFName ? defaultValue.decodeText() : 'Off',
     };
   } catch {

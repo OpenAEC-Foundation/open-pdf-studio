@@ -472,6 +472,7 @@
     "scale": "Mierka",
     "scaleAuto": "Mierka dokumentu",
     "scaleTooltip": "Prepísať mierku pre túto anotáciu (jednotky na bod). Ak chcete použiť mierku dokumentu/oblasti, nechajte prázdne.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Jednotka",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Dĺžka prúta",
       "rebarTotalLength": "Celková dĺžka",
       "rebarMassPerM": "Hmotnosť na meter",
-      "rebarMass": "Hmotnosť"
+      "rebarMass": "Hmotnosť",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Čiara",

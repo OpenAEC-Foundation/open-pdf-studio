@@ -156,6 +156,9 @@
     "errorUnsupported": "Ovo web-mjesto ne može spremati nove datoteke. Radije preuzmite datoteku.",
     "errorFailed": "Web-mjesto nije spremilo datoteku: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Tekst nije promijenjen: nijedan dostupan font nema ove znakove, pa se ne mogu spremiti: {{chars}}",
   "textEditMissingGlyphsLater": "Nijedan dostupan font nema ove znakove, pa se ne mogu spremiti: {{chars}}. Promijenite ovaj tekst; do tada se PDF ne može spremiti.",
   "textEditMissingGlyphsSave": "PDF nije spremljen: uređeni tekst sadrži znakove koje nema nijedan dostupan font: {{chars}}. Promijenite taj tekst i ponovno spremite.",

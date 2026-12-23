@@ -174,6 +174,11 @@ export function viewportGeometrie(vp) {
   };
 }
 
+/** Schaal de viewportmatrix van CSS-pixels naar apparaatpixels, inclusief de verschuiving. */
+export function viewportDeviceMatrix(cssMatrix, dpr) {
+  return cssMatrix.map(value => value * dpr);
+}
+
 /** CSS-pixel binnen het viewport-canvas → punt in paginaruimte. */
 export function viewportNaarPagina(vp, sx, sy) {
   const g = viewportGeometrie(vp);

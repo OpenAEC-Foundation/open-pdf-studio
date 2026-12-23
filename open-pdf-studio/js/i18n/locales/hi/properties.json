@@ -472,6 +472,7 @@
     "scale": "स्केल",
     "scaleAuto": "दस्तावेज़ स्केल",
     "scaleTooltip": "इस एनोटेशन के लिए स्केल ओवरराइड करें (इकाई प्रति पॉइंट)। दस्तावेज़/क्षेत्र स्केल का उपयोग करने के लिए खाली छोड़ें।",
+    "scaleExact": "{{value}} units per point",
     "unit": "इकाई",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "सरिये की लंबाई",
       "rebarTotalLength": "कुल लंबाई",
       "rebarMassPerM": "प्रति मीटर द्रव्यमान",
-      "rebarMass": "द्रव्यमान"
+      "rebarMass": "द्रव्यमान",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "रेखा",

@@ -1,0 +1,867 @@
+{
+  "header": {
+    "id": "urn:openaec:schema:open-pdf-studio",
+    "ifcxVersion": "ifcx_alpha",
+    "dataVersion": "0.1.0",
+    "author": "OpenAEC Foundation",
+    "timestamp": "2026-12-22T00:00:00Z"
+  },
+  "imports": [],
+  "schemas": {
+    "openaec::pdf::document": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "generator": {
+              "dataType": "String"
+            },
+            "createdAt": {
+              "dataType": "DateTime"
+            },
+            "pageCount": {
+              "dataType": "Integer"
+            },
+            "exportedPages": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Integer"
+                }
+              }
+            },
+            "beta": {
+              "dataType": "Boolean"
+            },
+            "classCounts": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "class": {
+                        "dataType": "String"
+                      },
+                      "count": {
+                        "dataType": "Integer"
+                      }
+                    }
+                  }
+                }
+              },
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::sheet": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "pageNumber": {
+              "dataType": "Integer"
+            },
+            "label": {
+              "dataType": "String",
+              "optional": true
+            },
+            "widthPt": {
+              "dataType": "Real"
+            },
+            "heightPt": {
+              "dataType": "Real"
+            },
+            "rotationDeg": {
+              "dataType": "Integer"
+            },
+            "cropBoxPt": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 4,
+                "max": 4,
+                "value": {
+                  "dataType": "Real"
+                }
+              }
+            },
+            "scaleDenominator": {
+              "dataType": "Real",
+              "optional": true
+            },
+            "scale": {
+              "dataType": "String",
+              "optional": true
+            },
+            "origin": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 3,
+                "max": 3,
+                "value": {
+                  "dataType": "Real",
+                  "quantityKind": "Length"
+                }
+              }
+            },
+            "counts": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "paths": {
+                    "dataType": "Integer"
+                  },
+                  "texts": {
+                    "dataType": "Integer"
+                  },
+                  "images": {
+                    "dataType": "Integer"
+                  },
+                  "annotations": {
+                    "dataType": "Integer"
+                  }
+                }
+              }
+            },
+            "truncated": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "paths": {
+                    "dataType": "Integer",
+                    "optional": true
+                  },
+                  "texts": {
+                    "dataType": "Integer",
+                    "optional": true
+                  },
+                  "images": {
+                    "dataType": "Integer",
+                    "optional": true
+                  }
+                }
+              },
+              "optional": true
+            },
+            "skipped": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "inlineImages": {
+                    "dataType": "Integer"
+                  },
+                  "shadings": {
+                    "dataType": "Integer"
+                  },
+                  "invisibleText": {
+                    "dataType": "Integer"
+                  },
+                  "undecodableText": {
+                    "dataType": "Integer"
+                  },
+                  "nestedForms": {
+                    "dataType": "Integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::layer": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "kind": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "drawing",
+                  "text",
+                  "raster",
+                  "annotations"
+                ]
+              }
+            },
+            "name": {
+              "dataType": "String"
+            },
+            "source": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "pdf-content",
+                  "pdf-ocg",
+                  "app-annotations",
+                  "annotation-layer"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::style": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "stroke": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 3,
+                "max": 3,
+                "value": {
+                  "dataType": "Real"
+                }
+              },
+              "optional": true
+            },
+            "fill": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 3,
+                "max": 3,
+                "value": {
+                  "dataType": "Real"
+                }
+              },
+              "optional": true
+            },
+            "lineWidth": {
+              "dataType": "Real",
+              "quantityKind": "Length"
+            },
+            "dashed": {
+              "dataType": "Boolean"
+            },
+            "fillRule": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "evenodd",
+                  "nonzero"
+                ]
+              },
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::text": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "value": {
+              "dataType": "String"
+            },
+            "fontSize": {
+              "dataType": "Real",
+              "quantityKind": "Length"
+            },
+            "font": {
+              "dataType": "String",
+              "optional": true
+            },
+            "rotation": {
+              "dataType": "Real",
+              "quantityKind": "Plane angle"
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::image": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "widthPx": {
+              "dataType": "Integer"
+            },
+            "heightPx": {
+              "dataType": "Integer"
+            },
+            "omitted": {
+              "dataType": "String",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::placement": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "matrix": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "min": 6,
+                "max": 6,
+                "value": {
+                  "dataType": "Real",
+                  "quantityKind": "Length"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::annotation": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "id": {
+              "dataType": "String"
+            },
+            "type": {
+              "dataType": "String"
+            },
+            "name": {
+              "dataType": "String",
+              "optional": true
+            },
+            "subject": {
+              "dataType": "String",
+              "optional": true
+            },
+            "author": {
+              "dataType": "String",
+              "optional": true
+            },
+            "text": {
+              "dataType": "String",
+              "optional": true
+            },
+            "layer": {
+              "dataType": "String",
+              "optional": true
+            },
+            "createdAt": {
+              "dataType": "String",
+              "optional": true
+            },
+            "modifiedAt": {
+              "dataType": "String",
+              "optional": true
+            },
+            "color": {
+              "dataType": "String",
+              "optional": true
+            },
+            "fillColor": {
+              "dataType": "String",
+              "optional": true
+            },
+            "opacity": {
+              "dataType": "Real",
+              "optional": true
+            },
+            "lineWidth": {
+              "dataType": "Real",
+              "quantityKind": "Length",
+              "optional": true
+            },
+            "lineStyle": {
+              "dataType": "String",
+              "optional": true
+            },
+            "fontFamily": {
+              "dataType": "String",
+              "optional": true
+            },
+            "fontSize": {
+              "dataType": "Real",
+              "quantityKind": "Length",
+              "optional": true
+            },
+            "rotation": {
+              "dataType": "Real",
+              "quantityKind": "Plane angle",
+              "optional": true
+            },
+            "holes": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Array",
+                  "arrayRestrictions": {
+                    "value": {
+                      "dataType": "Array",
+                      "arrayRestrictions": {
+                        "min": 2,
+                        "max": 2,
+                        "value": {
+                          "dataType": "Real",
+                          "quantityKind": "Length"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "optional": true
+            },
+            "areas": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Array",
+                  "arrayRestrictions": {
+                    "value": {
+                      "dataType": "Array",
+                      "arrayRestrictions": {
+                        "min": 2,
+                        "max": 2,
+                        "value": {
+                          "dataType": "Real",
+                          "quantityKind": "Length"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "optional": true
+            },
+            "hatchPattern": {
+              "dataType": "String",
+              "optional": true
+            },
+            "systemType": {
+              "dataType": "String",
+              "optional": true
+            },
+            "dimensionType": {
+              "dataType": "String",
+              "optional": true
+            },
+            "properties": {
+              "dataType": "Object",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::leaders": {
+      "value": {
+        "dataType": "Array",
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "Object",
+            "objectRestrictions": {
+              "values": {
+                "knee": {
+                  "dataType": "Array",
+                  "arrayRestrictions": {
+                    "min": 2,
+                    "max": 2,
+                    "value": {
+                      "dataType": "Real",
+                      "quantityKind": "Length"
+                    }
+                  },
+                  "optional": true
+                },
+                "tip": {
+                  "dataType": "Array",
+                  "arrayRestrictions": {
+                    "min": 2,
+                    "max": 2,
+                    "value": {
+                      "dataType": "Real",
+                      "quantityKind": "Length"
+                    }
+                  }
+                },
+                "endStyle": {
+                  "dataType": "String",
+                  "optional": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::statusHistory": {
+      "value": {
+        "dataType": "Array",
+        "arrayRestrictions": {
+          "value": {
+            "dataType": "Object",
+            "objectRestrictions": {
+              "values": {
+                "status": {
+                  "dataType": "String"
+                },
+                "by": {
+                  "dataType": "String",
+                  "optional": true
+                },
+                "at": {
+                  "dataType": "String",
+                  "optional": true
+                },
+                "model": {
+                  "dataType": "String",
+                  "optional": true
+                },
+                "label": {
+                  "dataType": "String",
+                  "optional": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::measurement": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "kind": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "length",
+                  "perimeter",
+                  "area",
+                  "angle"
+                ]
+              }
+            },
+            "value": {
+              "dataType": "Real",
+              "optional": true
+            },
+            "unit": {
+              "dataType": "String",
+              "optional": true
+            },
+            "text": {
+              "dataType": "String",
+              "optional": true
+            },
+            "precision": {
+              "dataType": "Integer",
+              "optional": true
+            },
+            "depth": {
+              "dataType": "Real",
+              "quantityKind": "Length",
+              "optional": true
+            },
+            "scaleDenominator": {
+              "dataType": "Real",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::scale": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "kind": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "region",
+                  "bar"
+                ]
+              }
+            },
+            "denominator": {
+              "dataType": "Real",
+              "optional": true
+            },
+            "text": {
+              "dataType": "String",
+              "optional": true
+            },
+            "unit": {
+              "dataType": "String",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::countGroup": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "id": {
+              "dataType": "String"
+            },
+            "name": {
+              "dataType": "String"
+            },
+            "color": {
+              "dataType": "String",
+              "optional": true
+            },
+            "markerStyle": {
+              "dataType": "String",
+              "optional": true
+            },
+            "symbol": {
+              "dataType": "String",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::countMark": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "group": {
+              "dataType": "Reference",
+              "optional": true
+            },
+            "number": {
+              "dataType": "Integer",
+              "optional": true
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::itemList": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "version": {
+              "dataType": "Integer"
+            },
+            "currency": {
+              "dataType": "String"
+            },
+            "columns": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "key": {
+                        "dataType": "String"
+                      },
+                      "name": {
+                        "dataType": "String"
+                      },
+                      "type": {
+                        "dataType": "Enum",
+                        "enumRestrictions": {
+                          "options": [
+                            "text",
+                            "number",
+                            "choice",
+                            "formula"
+                          ]
+                        }
+                      },
+                      "choices": {
+                        "dataType": "Array",
+                        "arrayRestrictions": {
+                          "value": {
+                            "dataType": "String"
+                          }
+                        }
+                      },
+                      "decimals": {
+                        "dataType": "Integer"
+                      },
+                      "total": {
+                        "dataType": "Boolean"
+                      },
+                      "confidential": {
+                        "dataType": "Boolean"
+                      },
+                      "formula": {
+                        "dataType": "String",
+                        "optional": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::item": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "id": {
+              "dataType": "String"
+            },
+            "code": {
+              "dataType": "String"
+            },
+            "description": {
+              "dataType": "String"
+            },
+            "unit": {
+              "dataType": "String"
+            },
+            "quantityFrom": {
+              "dataType": "Enum",
+              "enumRestrictions": {
+                "options": [
+                  "count",
+                  "length",
+                  "area",
+                  "volume",
+                  "formula"
+                ]
+              }
+            },
+            "formula": {
+              "dataType": "String",
+              "optional": true
+            },
+            "price": {
+              "dataType": "Real",
+              "optional": true
+            },
+            "fields": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "key": {
+                        "dataType": "String"
+                      },
+                      "text": {
+                        "dataType": "String",
+                        "optional": true
+                      },
+                      "number": {
+                        "dataType": "Real",
+                        "optional": true
+                      },
+                      "boolean": {
+                        "dataType": "Boolean",
+                        "optional": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "components": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object",
+                  "objectRestrictions": {
+                    "values": {
+                      "item": {
+                        "dataType": "Reference"
+                      },
+                      "formula": {
+                        "dataType": "String"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "openaec::pdf::itemAssignment": {
+      "value": {
+        "dataType": "Object",
+        "objectRestrictions": {
+          "values": {
+            "item": {
+              "dataType": "Reference"
+            },
+            "overrides": {
+              "dataType": "Object",
+              "objectRestrictions": {
+                "values": {
+                  "code": {
+                    "dataType": "String",
+                    "optional": true
+                  },
+                  "description": {
+                    "dataType": "String",
+                    "optional": true
+                  },
+                  "unit": {
+                    "dataType": "String",
+                    "optional": true
+                  },
+                  "price": {
+                    "dataType": "Real",
+                    "optional": true
+                  },
+                  "fields": {
+                    "dataType": "Array",
+                    "arrayRestrictions": {
+                      "value": {
+                        "dataType": "Object",
+                        "objectRestrictions": {
+                          "values": {
+                            "key": {
+                              "dataType": "String"
+                            },
+                            "text": {
+                              "dataType": "String",
+                              "optional": true
+                            },
+                            "number": {
+                              "dataType": "Real",
+                              "optional": true
+                            },
+                            "boolean": {
+                              "dataType": "Boolean",
+                              "optional": true
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "optional": true
+                  }
+                }
+              },
+              "optional": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "data": []
+}

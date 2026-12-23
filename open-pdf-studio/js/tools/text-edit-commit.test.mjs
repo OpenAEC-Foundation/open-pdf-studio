@@ -41,7 +41,7 @@ test('bevestigen met een lege editor verwijdert de oude tekst, in beide sessies'
   const i = finish.indexOf('if (tekstGewist(newText, originalText))');
   assert.ok(i > 0, 'finishPdfTextEditing kijkt niet of de tekst gewist is');
   assert.match(finish.slice(i, i + 200), /coverExistingText\(activeEditor\)/);
-  const record = bron.slice(bron.indexOf('export function startTextEditEditing('), bron.indexOf('function applyColorToEditorSelection('));
+  const record = bron.slice(bron.indexOf('export function startTextEditEditing('), bron.indexOf('function editorSelectie('));
   assert.match(record, /tekstGewist\(newText, textEdit\.originalText\)[\s\S]{0,200}textEdit\.newText = ''/);
 });
 
