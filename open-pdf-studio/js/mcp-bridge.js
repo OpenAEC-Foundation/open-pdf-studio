@@ -3749,7 +3749,11 @@ async function handleExportIfcx(params) {
   let verstreken = false;
   const wekker = setTimeout(() => { verstreken = true; }, TIJDGRENS_MS);
   try {
-    const { exporteerIfcx } = await import('./pdf/ifcx-export.js');
+    const { exporteerIfcx, paginasMetBedragen } = await import('./pdf/ifcx-export.js');
+    if (!opdracht.opties.prijzen) {
+      const bedragen = await paginasMetBedragen(doc);
+      if (bedragen.length) waarschuwingen.push(`page(s) ${bedragen.join(', ')} show prices or amounts in the page content itself (for example a flattened schedule); those stay in the file`);
+    }
     const r = await exporteerIfcx(doc, { pad, paginas: lijst, opties: opdracht.opties, afgebroken: () => verstreken });
     if (!r.ok) {
       if (r.code === 'cancelled' && verstreken) return { ...tijdgrensFout(pad, 'the export was cancelled and nothing was written'), code: 'timeout' };

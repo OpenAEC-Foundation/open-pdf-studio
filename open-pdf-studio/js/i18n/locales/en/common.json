@@ -157,6 +157,9 @@
     "errorUnsupported": "This site cannot save new files. Download the file instead.",
     "errorFailed": "The site did not save the file: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "The text was not changed: no available font has these characters, so they cannot be saved: {{chars}}",
   "textEditMissingGlyphsLater": "No available font has these characters, so they cannot be saved: {{chars}}. Change this text; until then the PDF cannot be saved.",
   "textEditMissingGlyphsSave": "The PDF was not saved: edited text contains characters that no available font has: {{chars}}. Change that text and save again.",

@@ -455,9 +455,12 @@ export function normalizeRuns(runs) {
     const underline = !!run?.underline;
     const strikethrough = !!run?.strikethrough;
     const script = validScript(run?.script);
+    const size = Number(run?.size) > 0 ? Number(run.size) : 0;
+    const font = run?.font || null;
     const prev = out[out.length - 1];
     if (prev && prev.bold === bold && prev.italic === italic && (prev.color || null) === color
-      && !!prev.underline === underline && !!prev.strikethrough === strikethrough && (prev.script || null) === script) {
+      && !!prev.underline === underline && !!prev.strikethrough === strikethrough && (prev.script || null) === script
+      && (prev.size || 0) === size && (prev.font || null) === font) {
       prev.text += text;
     } else {
       out.push({
@@ -465,6 +468,8 @@ export function normalizeRuns(runs) {
         ...(underline ? { underline: true } : {}),
         ...(strikethrough ? { strikethrough: true } : {}),
         ...(script ? { script } : {}),
+        ...(size ? { size } : {}),
+        ...(font ? { font } : {}),
       });
     }
   }
@@ -486,7 +491,9 @@ export function opmaakGewijzigd(runs, beginRuns) {
     || (r.color || null) !== (b[k].color || null)
     || !!r.underline !== !!b[k].underline
     || !!r.strikethrough !== !!b[k].strikethrough
-    || (r.script || null) !== (b[k].script || null));
+    || (r.script || null) !== (b[k].script || null)
+    || (r.size || 0) !== (b[k].size || 0)
+    || (r.font || null) !== (b[k].font || null));
 }
 
 // Wist de gebruiker alle tekst van een bestaande run (en niet van een nieuw
@@ -545,6 +552,10 @@ export function splitRunsIntoSegments(runs, expectedCount) {
           bold: !!run?.bold,
           italic: !!run?.italic,
           ...(run?.color ? { color: run.color } : {}),
+          ...(run?.underline ? { underline: true } : {}),
+          ...(run?.strikethrough ? { strikethrough: true } : {}),
+          ...(run?.size ? { size: run.size } : {}),
+          ...(run?.font ? { font: run.font } : {}),
         });
       }
     }

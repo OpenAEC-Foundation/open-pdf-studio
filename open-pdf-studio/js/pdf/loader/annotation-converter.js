@@ -705,6 +705,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
             dikteMm: extraColors.opsDikteMm ?? 100,
             hatchPattern: extraColors.opsHatchPattern || 'none',
             hatchColor: extraColors.opsHatchColor || undefined,
+            ...(extraColors.opsHatchBg ? { hatchBg: extraColors.opsHatchBg } : {}),
             // undefined → the material's own density (WALL_MATERIALS.dens)
             hatchScale: extraColors.opsHatchScale ?? undefined,
             hatchAngle: extraColors.opsHatchAngle ?? 0,

@@ -69,6 +69,8 @@ import { bitmapVoor, tekenSchermPreview, bijNieuweTegel, KNIPSEL_UITVOER_FOUT, g
 import { invalidateScaleRegionCache, pixelsPerUnitFor, userUnitVanPagina, getRegionScaleFactor } from './scale-region.js';
 import { metSchaalBronnen } from './schaal-bronnen.js';
 import { drawSnapIndicator } from '../tools/snap-engine.js';
+import { tekenRuimteGaten } from '../tools/tools/ruimte-gat-overlay.js';
+import { omtrekLabel } from './measure-depth.js';
 import { drawMoveInferenceOverlay } from '../tools/inference-overlay.js';
 import { drawImageAlignGuides } from '../tools/image-align-snap.js';
 import { getTemplate, bijTemplateDataGeladen } from '../symbols/registry.js';
@@ -91,14 +93,17 @@ import {
   textEditCoverRects,
   textEditLineCharSpacing,
   coverRectsFrameBounds,
+  cssFamilyForFontName,
 } from '../text/text-edit-appearance.js';
+import { heeftRtl, basisRichting, visueleStukken, rtlRechterkant } from '../text/rtl-tekst.js';
 import {
   afdekUitsnede, afdekSleutel, houdAfdekkingen, zetAfdekkingHerteken,
 } from '../text/text-edit-afdekking.js';
 import {
   type3Voorbeeld, type3Sleutel, houdType3Voorbeelden, zetType3Herteken,
 } from '../text/type3-voorbeeld.js';
-import { viewportGeometrie, rectNaarPagina } from '../pdf/weergave-rotatie.js';
+import { begrensdeBacking } from '../pdf/canvas-budget.js';
+import { viewportGeometrie, viewportDeviceMatrix, rectNaarPagina } from '../pdf/weergave-rotatie.js';
 import { paginaMaat, paginaNaarWeergave, weergaveTransform, weergaveRectNaarPagina, zetRechtopRond } from '../pdf/weergave-ruimte.js';
 import { schaalgebiedStijl } from './scale-region-style.js';
 import { scaleDisplayLabel } from './scale-presets.js';
@@ -506,7 +511,7 @@ function tekenObject(annotations, kandidaat, index) {
   return KAAL_TEKENBAAR.has(kandidaat.type) ? kandidaat : annotations[index];
 }
 
-export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
+export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx = ctx) {
   // ── Weergavefilters ────────────────────────────────────────────────────
   // Eén centraal predicaat (annotations/view-filters.js) bundelt de
   // per-annotatie `hidden`-vlag, het "Zichtbaarheid Elementen"-paneel
@@ -653,7 +658,13 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
 
       // Create offscreen canvas at scaled resolution to avoid pixelation when zoomed
       const arrowDoc = getActiveDocument();
-      const arrowScale = (arrowDoc ? schermSchaal(arrowDoc) : 1) || 1;
+      let arrowScale = (arrowDoc ? schermSchaal(arrowDoc) : 1) || 1;
+      // The viewport composites this bitmap onto a device-pixel overlay.
+      // Bound the intermediate bitmap for long arrows at high zoom.
+      if (targetCtx === annotationCtx && window.__pdfViewport?.active && arrowDoc?.filePath) {
+        const m = ctx.getTransform();
+        arrowScale = begrensdeBacking(offW, offH, Math.hypot(m.a, m.b)).scale;
+      }
       const offCanvas = document.createElement('canvas');
       offCanvas.width = offW * arrowScale;
       offCanvas.height = offH * arrowScale;
@@ -2320,7 +2331,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null) {
         const lastPt = mpPts[mpPts.length - 1];
         ctx.font = '11px Arial';
         ctx.fillStyle = strokeColor;
-        ctx.fillText(annotation.measureText, lastPt.x + 8, lastPt.y - 4);
+        ctx.fillText(omtrekLabel(annotation), lastPt.x + 8, lastPt.y - 4);
       }
       break;
     }
@@ -2884,10 +2895,12 @@ function drawTextEdits(ctx, pageNum) {
       // Canvas-fontstring voor een bold/italic-variant binnen de familie-
       // klasse van de regelstijl (embedded loadedFontName blijft de basis;
       // de browser synthetiseert weight/style erbovenop).
-      const fontStringFor = (runBold, runItalic) => {
+      // Een deel van de tekst kan een eigen grootte en familie hebben (#1621).
+      const fontStringFor = (runBold, runItalic, run = null) => {
         const w = runBold ? 'bold ' : '';
         const st = runItalic ? 'italic ' : '';
-        return `${st}${w}${lineFontSize}px ${fontFamily}`;
+        const familie = run?.font ? cssFamilyForFontName(run.font) : fontFamily;
+        return `${st}${w}${run?.size || lineFontSize}px ${familie}`;
       };
       const baseBold = ff.includes('bold');
       const baseItalic = ff.includes('italic') || ff.includes('oblique');
@@ -2907,19 +2920,22 @@ function drawTextEdits(ctx, pageNum) {
       const tc = textEditLineCharSpacing(edit, i);
       if (tc > 0 && 'letterSpacing' in ctx) ctx.letterSpacing = `${tc}px`;
 
-      const decorate = (fromX, toX) => {
-        if (!(edit.fontUnderline || edit.fontStrikethrough) || toX <= fromX) return;
-        ctx.strokeStyle = lineStyle.color || '#000000';
-        ctx.lineWidth = Math.max(0.5, lineFontSize * 0.06);
+      const decorate = (fromX, toX, run = null) => {
+        const onder = run ? !!run.underline && !edit.fontUnderline : !!edit.fontUnderline;
+        const door = run ? !!run.strikethrough && !edit.fontStrikethrough : !!edit.fontStrikethrough;
+        if (!(onder || door) || toX <= fromX) return;
+        const size = run?.size || lineFontSize;
+        ctx.strokeStyle = run?.color || lineStyle.color || '#000000';
+        ctx.lineWidth = Math.max(0.5, size * 0.06);
         ctx.lineCap = 'butt';
         ctx.beginPath();
-        if (edit.fontUnderline) {
-          const underlineY = lineFontSize * 0.1;
+        if (onder) {
+          const underlineY = size * 0.1;
           ctx.moveTo(fromX, underlineY);
           ctx.lineTo(toX, underlineY);
         }
-        if (edit.fontStrikethrough) {
-          const strikeY = -lineFontSize * 0.3;
+        if (door) {
+          const strikeY = -size * 0.3;
           ctx.moveTo(fromX, strikeY);
           ctx.lineTo(toX, strikeY);
         }
@@ -2927,7 +2943,33 @@ function drawTextEdits(ctx, pageNum) {
       };
 
       const segs = Array.isArray(edit.lineSegments) ? edit.lineSegments[i] : null;
-      if (segs && segs.length) {
+      if (heeftRtl(line)) {
+        // Rechts-naar-links (#1607): dezelfde stukken en rechterkant als de saver.
+        const runs = (segs || []).flatMap((sg, s) => [
+          ...(s ? [{ text: ' ', bold: baseBold, italic: baseItalic }] : []),
+          ...(sg.runs?.length ? sg.runs : [{ text: sg.text, bold: baseBold, italic: baseItalic }]),
+        ]);
+        if (!runs.length) runs.push({ text: line, bold: baseBold, italic: baseItalic });
+        const basis = basisRichting(line);
+        const stukken = visueleStukken(runs, basis).map((stuk) => {
+          ctx.font = fontStringFor(!!stuk.bold, !!stuk.italic, stuk);
+          ctx.direction = stuk.rtl ? 'rtl' : 'ltr';
+          return { stuk, breedte: ctx.measureText(stuk.text.replace(/\t/g, ' ')).width };
+        });
+        const rechts = basis === 'rtl' ? rtlRechterkant(edit, i) : null;
+        const begin = rechts === null ? 0 : rechts - stukken.reduce((som, s) => som + s.breedte, 0);
+        let penX = begin;
+        ctx.textAlign = 'left';
+        for (const { stuk, breedte } of stukken) {
+          ctx.font = fontStringFor(!!stuk.bold, !!stuk.italic, stuk);
+          ctx.direction = stuk.rtl ? 'rtl' : 'ltr';
+          ctx.fillStyle = stuk.color || lineStyle.color || '#000000';
+          ctx.fillText(stuk.text.replace(/\t/g, ' '), penX, 0);
+          decorate(penX, penX + breedte, stuk);
+          penX += breedte;
+        }
+        decorate(begin, penX);
+      } else if (segs && segs.length) {
         // Kolom-segmenten: elk segment op zijn eigen x langs de baseline;
         // binnen een segment optioneel runs met eigen vet/cursief.
         for (const sg of segs) {
@@ -2939,10 +2981,12 @@ function drawTextEdits(ctx, pageNum) {
           for (const run of chunks) {
             const t = String(run.text ?? '').replace(/\t/g, ' ');
             if (!t) continue;
-            ctx.font = fontStringFor(!!run.bold, !!run.italic);
+            ctx.font = fontStringFor(!!run.bold, !!run.italic, run);
             ctx.fillStyle = run.color || lineStyle.color || '#000000';
             ctx.fillText(t, penX, 0);
-            penX += ctx.measureText(t).width;
+            const breedte = ctx.measureText(t).width;
+            decorate(penX, penX + breedte, run);
+            penX += breedte;
           }
           decorate(segStart, penX);
         }
@@ -3096,12 +3140,12 @@ function _paginaOnder(canvas) {
 // Een annotatie met mengmodus (#614): op de doorzichtige overlay mengt
 // globalCompositeOperation met niets, dus mengen we met de pagina eronder
 // (rendering/mengen-tegen-pagina.js). Valt dat terug, dan gewoon tekenen.
-function _tekenGemengd(ctx, annotation, snippetBitmaps, tussenlagen) {
+function _tekenGemengd(ctx, annotation, snippetBitmaps, tussenlagen, viewportDpr = 1) {
   const teken = (c, normaal) => {
     c.save();
     _zonderMengmodus = normaal;
     try {
-      drawAnnotation(c, annotation, snippetBitmaps);
+      drawAnnotation(c, annotation, snippetBitmaps, ctx);
     } finally {
       _zonderMengmodus = false;
       c.restore();
@@ -3109,7 +3153,7 @@ function _tekenGemengd(ctx, annotation, snippetBitmaps, tussenlagen) {
   };
   const gelukt = tekenGemengdTegenPagina(ctx, _paginaOnder(ctx.canvas), teken,
     annotationBounds(annotation, { goedkoop: true }),
-    { marge: Math.max(4, (annotation.lineWidth || 1) * 2), tussenlagen });
+    { marge: Math.max(4, (annotation.lineWidth || 1) * 2), tussenlagen, viewportDpr });
   if (!gelukt) teken(ctx, false);
 }
 
@@ -3227,8 +3271,9 @@ export function redrawAnnotations(lightweight = false) {
     // Page top-left on screen = (offsetX, offsetY) without view rotation.
     // App coord → screen = offset + zoom · (view rotation of the app coord).
     // No Y-flip needed for annotations.
-    annotationCtx.setTransform(...vpGeo.matrix);
-    if (textHighlightCtx) textHighlightCtx.setTransform(...vpGeo.matrix);
+    const deviceMatrix = viewportDeviceMatrix(vpGeo.matrix, dpr);
+    annotationCtx.setTransform(...deviceMatrix);
+    if (textHighlightCtx) textHighlightCtx.setTransform(...deviceMatrix);
   } else {
     // Legacy mode: simple scale from origin
     annotationCtx.scale(effectiveScale, effectiveScale);
@@ -3241,10 +3286,14 @@ export function redrawAnnotations(lightweight = false) {
 
   // Het canvas in paginaruimte: bij een gedraaide weergave liggen breedte en
   // hoogte anders dan op het scherm (raster en watermerken rekenen erin).
-  let canvasInPagina = { x: 0, y: 0, width: annotationCanvas.width / effectiveScale, height: annotationCanvas.height / effectiveScale };
+  // Screen-sized guides use logical zoom. Only backing dimensions need DPR.
+  const pixelsPerPoint = useViewport ? vp.zoom * dpr : effectiveScale;
+  const canvasW = annotationCanvas.width / pixelsPerPoint;
+  const canvasH = annotationCanvas.height / pixelsPerPoint;
+  let canvasInPagina = { x: 0, y: 0, width: canvasW, height: canvasH };
   if (vpGeo && vpGeo.rotatie) {
     canvasInPagina = rectNaarPagina(
-      { x: -vp.offsetX / vp.zoom, y: -vp.offsetY / vp.zoom, width: annotationCanvas.width / vp.zoom, height: annotationCanvas.height / vp.zoom },
+      { x: -vp.offsetX / vp.zoom, y: -vp.offsetY / vp.zoom, width: canvasW, height: canvasH },
       vpGeo.paginaBreedte, vpGeo.paginaHoogte, vpGeo.rotatie,
     );
   } else if (legacyWeergave) {
@@ -3266,18 +3315,13 @@ export function redrawAnnotations(lightweight = false) {
   // Draw watermarks behind content
   renderWatermarksBehind(annotationCtx, curPage, wmMaat.w, wmMaat.h);
 
-  // Tekstbewerkingen (cover-and-replace), vóór de annotaties. In de
-  // viewport-weergave heeft deze overlay de viewportmaat in CSS-pixels
-  // (overlay-canvas-size.js): bij een devicePixelRatio boven 1 rekt de
-  // browser hem op en werd de nieuwe tekst wazig (#669). Daar tekent de
-  // viewport ze op het paginacanvas, op devicepixels
-  // (tekenTekstBewerkingenOpPagina); hier alleen een nieuwe frame vragen
-  // als ze sinds de laatste keer veranderd zijn.
+  // In de viewport tekent de paginaschilder tekstbewerkingen op het
+  // paginacanvas (#669). Vraag alleen bij wijzigingen een nieuw frame.
   if (useViewport) vraagTekstBewerkingenOpPagina(vp, curPage);
   else drawTextEdits(annotationCtx, curPage);
 
   // Viewport culling: skip annotations outside the visible area for performance
-  let vpX = 0, vpY = 0, vpW, vpH;
+  let vpX = 0, vpY = 0, vpW = canvasW, vpH = canvasH;
   if (useViewport) {
     // Vector mode: visible area in app-coords = screen area mapped through inverse transform
     // Screen (0,0) → app (-offsetX/zoom, -offsetY/zoom)
@@ -3285,8 +3329,6 @@ export function redrawAnnotations(lightweight = false) {
     // (in de weergaveruimte; bij een weergaverotatie daarna terug naar de pagina).
     vpX = -vp.offsetX / vp.zoom;
     vpY = -vp.offsetY / vp.zoom;
-    vpW = annotationCanvas.width / vp.zoom;
-    vpH = annotationCanvas.height / vp.zoom;
     // Generous margin
     const margin = 200 / vp.zoom;
     vpX -= margin; vpY -= margin; vpW += margin * 2; vpH += margin * 2;
@@ -3295,9 +3337,6 @@ export function redrawAnnotations(lightweight = false) {
       vpX = r.x; vpY = r.y; vpW = r.width; vpH = r.height;
     }
   } else {
-    const canvasW = annotationCanvas.width / effectiveScale;
-    const canvasH = annotationCanvas.height / effectiveScale;
-    vpW = canvasW; vpH = canvasH;
     const scrollContainer = document.getElementById('pdf-container');
     if (scrollContainer) {
       const scale = doc ? doc.scale : 1;
@@ -3333,7 +3372,7 @@ export function redrawAnnotations(lightweight = false) {
     const gemengd = isGemengd(blendMode);
     if (gemengd && !(kandidaat.type === 'textHighlight' && textHighlightCtx && blendMode === 'multiply')) {
       _tekenGemengd(annotationCtx, annotations[index], null,
-        textHighlightCanvas ? [{ canvas: textHighlightCanvas, op: 'multiply' }] : []);
+        textHighlightCanvas ? [{ canvas: textHighlightCanvas, op: 'multiply' }] : [], useViewport ? dpr : 1);
       return;
     }
     const targetCtx = (kandidaat.type === 'textHighlight' && blendMode === 'multiply' && textHighlightCtx)
@@ -3401,6 +3440,7 @@ export function redrawAnnotations(lightweight = false) {
   // Embedded image-removal tool highlights (issue #184).
   drawEmbeddedImageOverlay(annotationCtx, curPage);
   drawScanTextOverlay(annotationCtx, curPage);
+  tekenRuimteGaten(annotationCtx, _renderDoc, curPage, effectiveScale);
   // Text cursor and selection of the proofreading mode (#508).
   drawProofreadingOverlay(annotationCtx, curPage, _renderDoc?.id, effectiveScale);
 
@@ -3606,6 +3646,8 @@ function tekenPaginaLagen(ctx, pageNum, width, height, overrideDpr, renderOffset
   }
 
   if (lagen.bewerkhulp) {
+    // Where the Room tool found the walls open (#1610).
+    tekenRuimteGaten(ctx, doc, pageNum, effectiveScale);
     // Interactive image-crop overlay for the page being cropped (continuous).
     drawImageCropOverlay(ctx, pageNum);
 

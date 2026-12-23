@@ -485,6 +485,7 @@
     "scale": "Escala",
     "scaleAuto": "Escala del documento",
     "scaleTooltip": "Anula la escala para esta anotación (unidades por punto). Déjelo vacío para usar la escala del documento o de la región.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Unidad",
     "areaUnit": "Unidad de área",
     "areaUnitAuto": "Según la escala",
@@ -645,7 +646,11 @@
     "insulation": {
       "steenwol": "Lana de roca",
       "glaswol": "Lana de vidrio"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Viga de concreto",
@@ -847,7 +852,8 @@
       "rebarLength": "Longitud de barra",
       "rebarTotalLength": "Longitud total",
       "rebarMassPerM": "Masa por metro",
-      "rebarMass": "Masa"
+      "rebarMass": "Masa",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Línea",

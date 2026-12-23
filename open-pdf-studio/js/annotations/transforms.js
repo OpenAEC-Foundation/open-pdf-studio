@@ -1,3 +1,4 @@
+import { versleepKromPunt } from './boog-grepen.js';
 import { zetCalloutLeider, zetCalloutRotatie, calloutVerticaal, leiderAangepast } from './callout-draaien.js';
 import { HANDLE_TYPES } from '../core/constants.js';
 import { state } from '../core/state.js';
@@ -190,6 +191,16 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
         pasPadToe(annotation, nieuw);
         annotation.modifiedAt = new Date().toISOString();
       }
+    }
+    return;
+  }
+  // Een boog of spline van vorm veranderen (#1622).
+  if ((originalAnn?.type === 'arc' || originalAnn?.type === 'spline')
+      && typeof handleType === 'string' && handleType.startsWith(HANDLE_TYPES.POLYLINE_NODE + '_')) {
+    const vorm = versleepKromPunt(originalAnn, parseInt(handleType.slice(HANDLE_TYPES.POLYLINE_NODE.length + 1), 10), deltaX, deltaY);
+    if (vorm) {
+      Object.assign(annotation, vorm);
+      annotation.modifiedAt = new Date().toISOString();
     }
     return;
   }

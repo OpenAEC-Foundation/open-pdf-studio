@@ -113,6 +113,7 @@ js/annotations/editable-numbers.test.mjs
 js/core/preferences-mirror.test.mjs
 js/core/mcp-standaard.test.mjs
 js/core/openaec-omgeving.test.mjs
+js/core/stores/selection-helpers.test.mjs
 js/annotations/svg-real-size.test.mjs
 js/annotations/svg-stroke-color.test.mjs
 js/annotations/svg-stroke-width.test.mjs
@@ -1101,6 +1102,7 @@ scripts/pdfjs-even-odd-fill.test.mjs
 js/pdf/viewport-guides.test.mjs
 js/annotations/measurement-rounding.test.mjs
 js/core/measurement-label-visibility.test.mjs
+js/core/measurement-multiselect.test.mjs
 js/pdf/measurement-label-visibility.test.mjs
 js/annotations/tool-set-collection.test.mjs
 js/pdf/crop-selection-geometry.test.mjs
@@ -1145,3 +1147,15 @@ js/pdf/posten-rondgang.test.mjs
 js/posten/bedrag.test.mjs
 js/posten/bedragen-op-pagina.test.mjs
 js/posten/postenlijst-formaat.test.mjs
+scripts/pdfjs-monitor-fixes.test.mjs
+js/annotations/l-vorm.test.mjs
+js/plattegrond/constructie-standaarden.test.mjs
+js/plattegrond/ruimte-gesloten.test.mjs
+js/solid/stores/gereedschapVelden.test.mjs
+js/pdf/ifcx-schema.test.mjs
+js/pdf/ifcx-prijzen.test.mjs
+js/text/rtl-tekst.test.mjs
+js/text/run-opmaak.test.mjs
+js/annotations/boog-grepen.test.mjs
+js/annotations/measure-scale-weergave.test.mjs
+js/tools/vierkant-slepen.test.mjs

@@ -156,6 +156,9 @@
     "errorUnsupported": "Този сайт не може да запазва нови файлове. Изтеглете файла вместо това.",
     "errorFailed": "Сайтът не запази файла: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "Текстът не е променен: никой наличен шрифт няма тези знаци, така че те не могат да бъдат записани: {{chars}}",
   "textEditMissingGlyphsLater": "Никой наличен шрифт няма тези знаци, така че те не могат да бъдат записани: {{chars}}. Променете този текст; дотогава PDF файлът не може да бъде записан.",
   "textEditMissingGlyphsSave": "PDF файлът не е записан: редактиран текст съдържа знаци, които никой наличен шрифт няма: {{chars}}. Променете този текст и запишете отново.",

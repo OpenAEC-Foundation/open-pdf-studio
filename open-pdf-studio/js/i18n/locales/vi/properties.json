@@ -472,6 +472,7 @@
     "scale": "Tỷ lệ",
     "scaleAuto": "Tỷ lệ tài liệu",
     "scaleTooltip": "Ghi đè tỷ lệ cho chú thích này (đơn vị trên mỗi điểm). Để trống để dùng tỷ lệ của tài liệu/vùng.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Đơn vị",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Chiều dài thanh",
       "rebarTotalLength": "Tổng chiều dài",
       "rebarMassPerM": "Khối lượng trên mét",
-      "rebarMass": "Khối lượng"
+      "rebarMass": "Khối lượng",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Đường thẳng",

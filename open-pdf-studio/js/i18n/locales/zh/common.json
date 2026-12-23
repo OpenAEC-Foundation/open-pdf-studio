@@ -156,6 +156,9 @@
     "errorUnsupported": "此网站无法保存新文件。请改为下载文件。",
     "errorFailed": "网站未保存文件:{{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "文本未更改：没有可用字体包含这些字符，因此无法保存：{{chars}}",
   "textEditMissingGlyphsLater": "没有可用字体包含这些字符，因此无法保存：{{chars}}。请修改此文本；在此之前无法保存 PDF。",
   "textEditMissingGlyphsSave": "PDF 未保存：编辑后的文本包含没有任何可用字体支持的字符：{{chars}}。请修改该文本后重新保存。",

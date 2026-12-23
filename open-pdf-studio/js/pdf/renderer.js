@@ -644,7 +644,7 @@ async function _renderPageImpl(pageNum, onPageResize) {
   if (_isStaleDoc(doc)) return;
 
   // Overlay-canvassen op de maat van de ruimte waarin redrawAnnotations()
-  // tekent: viewportmaat in CSS-px als de viewport de pagina bezit, anders
+  // tekent: viewportmaat × dpr als de viewport de pagina bezit, anders
   // paginamaat × dpr (zelfde beslisregel als _render() in pdf-viewport.js,
   // zie overlay-canvas-size.js). Voorheen altijd de paginamaat; na p2 → p3
   // met gelijke paginamaat kwam er geen _render()-frame meer die dat
@@ -655,9 +655,9 @@ async function _renderPageImpl(pageNum, onPageResize) {
   const overlayMaat = bepaalOverlayMaat({
     viewportActief: vpBezitPagina,
     heeftBestandspad: !!doc.filePath,
-    // De viewport tekent op #pdf-canvas zelf: backing / dpr = CSS-maat.
-    viewportCssW: pdfCanvas.width / dprOverlay,
-    viewportCssH: pdfCanvas.height / dprOverlay,
+    // Volg de expliciete CSS-maat, ook bij een dpr onder 1.
+    viewportCssW: parseFloat(pdfCanvas.style.width) || pdfCanvas.width / dprOverlay,
+    viewportCssH: parseFloat(pdfCanvas.style.height) || pdfCanvas.height / dprOverlay,
     paginaCssW: beeldViewport.width,
     paginaCssH: beeldViewport.height,
     dpr: dprOverlay,

@@ -10,11 +10,21 @@ Een wandbewerking werkt het vlak, de tag en de meetwaarde bij zodra de bewerking
 wordt vastgelegd. De wandwijziging en de gevolgde ruimte vormen één undo-stap.
 Naam, nummer en een handmatig verschoven tag blijven behouden.
 
-De bestaande ruimteherkenning blijft bepalend: openingen tot 3 m kunnen worden
-overbrugd. Wanneer het oorspronkelijke klikpunt na een wandbewerking buiten elke
-herkende ruimte valt, houdt het vlak zijn laatst bekende vorm. De berekening
-gebruikt één geometrieschaal per pagina (op het midden van de wanden); plattegronden
-met verschillende schalen op één pagina zijn hiervoor nog niet gekwalificeerd.
+Een ruimte is wat op het blad gesloten is: elk gat in de samengevoegde wandbanden.
+De locatielijn, tekenrichting en wanddikte maken niet uit; wanden mogen elkaar
+kruisen of op het vlak van een andere wand eindigen, en een los wandstuk of eiland
+in de ruimte gaat van de oppervlakte af. Twee in elkaars verlengde getekende
+wandstukken met een opening van 100 mm tot 3 m worden overbrugd; een kleiner gat
+is een tekenfout.
+
+Sluit niets om het klikpunt, dan noemt de statusbalk de reden en markeert de app
+de opening (met de maat in mm) of de losse wandeinden. De markering verdwijnt
+zodra de wanden veranderen. Gebogen wanden bestaan niet.
+
+Wanneer het oorspronkelijke klikpunt na een wandbewerking buiten elke herkende
+ruimte valt, houdt het vlak zijn laatst bekende vorm. De berekening gebruikt één
+geometrieschaal per pagina (op het midden van de wanden); plattegronden met
+verschillende schalen op één pagina zijn hiervoor nog niet gekwalificeerd.
 Dit is netto vloeroppervlakte; bruto-oppervlakte en NEN 2580 worden niet berekend.
 
 ## Controle

@@ -330,6 +330,8 @@ function createSimilarFromSelection() {
       wallPattern: sel.hatchPattern || 'nen47-metselwerk-baksteen',
       wallDikteMm: sel.dikteMm || 100,
       wallIsolatieType: sel.isolatieType,
+      wallHatchColor: sel.hatchColor,
+      wallHatchBg: sel.hatchBg,
     };
   }
 

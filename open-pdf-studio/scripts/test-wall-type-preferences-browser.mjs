@@ -37,6 +37,7 @@ try {
     const a=window.fixture.getActiveDocument().annotations[0];addToSelection(a);showProperties(a);
   });
   const buttons=page.locator('#prop-wall-thickness-preset button');
+  await buttons.first().waitFor();
   assert.deepEqual(await buttons.allTextContents(),['120 mm','250 mm','400 mm']);
   await buttons.filter({hasText:'250 mm'}).click();
   assert.equal(await page.evaluate(()=>window.fixture.getActiveDocument().annotations[0].dikteMm),250);

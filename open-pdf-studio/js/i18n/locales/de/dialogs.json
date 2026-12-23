@@ -788,6 +788,12 @@
     "failed": "Speichern des IFC-Berichts fehlgeschlagen: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Preise und vertrauliche Spalten mitnehmen",
+    "pricesQuestion": "Dieses Dokument enthält Preise oder vertrauliche Spalten. Der Bericht bettet die PDF ein. Eine Kopie ohne diese Angaben einbetten?",
+    "withoutPrices": "Ohne Preise",
+    "withPrices": "Mit Preisen",
+    "listLeftOut": "Die Positionsliste stammt aus einer neueren Version und wurde weggelassen.",
+    "schemaVersion": "IFCX-Schemaversion: {{version}}",
     "title": "Nach IFCX exportieren (Beta)",
     "betaNote": "Beta: IFCX (IFC5) befindet sich noch in Entwicklung. Prüfen Sie das Ergebnis, bevor Sie sich darauf verlassen.",
     "pages": "Seiten:",

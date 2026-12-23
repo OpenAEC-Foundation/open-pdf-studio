@@ -472,6 +472,7 @@
     "scale": "Ölçek",
     "scaleAuto": "Belge ölçeği",
     "scaleTooltip": "Bu açıklama için ölçeği geçersiz kıl (punto başına birim). Belge/bölge ölçeğini kullanmak için boş bırakın.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Birim",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "Çubuk uzunluğu",
       "rebarTotalLength": "Toplam uzunluk",
       "rebarMassPerM": "Metre ağırlığı",
-      "rebarMass": "Ağırlık"
+      "rebarMass": "Ağırlık",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Çizgi",
