@@ -472,6 +472,7 @@
     "scale": "স্কেল",
     "scaleAuto": "নথির স্কেল",
     "scaleTooltip": "এই টীকার জন্য স্কেল ওভাররাইড করুন (প্রতি পয়েন্টে একক)। নথি/অঞ্চলের স্কেল ব্যবহার করতে খালি রাখুন।",
+    "scaleExact": "{{value}} units per point",
     "unit": "একক",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "রডের দৈর্ঘ্য",
       "rebarTotalLength": "মোট দৈর্ঘ্য",
       "rebarMassPerM": "প্রতি মিটার ভর",
-      "rebarMass": "ভর"
+      "rebarMass": "ভর",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "রেখা",

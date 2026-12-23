@@ -63,8 +63,8 @@ test('onderwerp uit de eigenschappen van een tekengereedschap gaat mee naar nieu
   state.documents = [{ id: 'blad', scale: 1, currentPage: 1, annotations: [] }];
   state.activeDocumentIndex = 0;
   wisLabelVooraf();
-  const maken = type => createAnnotationFromTool(type === 'polyline' ? 'lshape' : type, 10, 10, 50, 30, null);
-  for (const type of ['line', 'arrow', 'polyline', 'box']) {
+  const maken = type => createAnnotationFromTool(type === 'polygon' ? 'lshape' : type, 10, 10, 50, 30, null);
+  for (const type of ['line', 'arrow', 'polygon', 'box']) {
     await showToolDefaults(type);
     assert.equal(annotProps.subject, '');
     updateAnnotProp('subject', 'Wand ' + type);

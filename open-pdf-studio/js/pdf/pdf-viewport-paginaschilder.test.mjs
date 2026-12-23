@@ -2,13 +2,10 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import test from 'node:test';
 
-// Tekstbewerkingen in de enkelpagina-viewport (#669). De annotatie-overlay
-// heeft daar de viewportmaat in CSS-pixels (overlay-canvas-size.js); op een
-// scherm met devicePixelRatio > 1 rekt de browser hem op. Nieuwe tekst die
-// daarop getekend werd, was wazig naast de scherpe paginatekst. De viewport
-// geeft de tekstbewerkingen nu aan een paginaschilder die op het paginacanvas
-// tekent, met dezelfde devicepixel-transform als de pagina: op elke zoom
-// zoom × dpr pixels per punt, met de oorsprong op een hele pixel.
+// Tekstbewerkingen in de enkelpagina-viewport (#669). De paginaschilder
+// tekent met dezelfde transform als de pagina: zoom × dpr pixels per punt,
+// met de oorsprong op een hele pixel. Ook de overlays volgen het pixelraster
+// van het paginacanvas.
 //
 // De echte pdf-viewport.js draait hier onder node met een nep-
 // requestAnimationFrame, een nep-canvas en vervangen app-modules (zie
@@ -104,4 +101,66 @@ test('zonder paginaschilder tekent de viewport gewoon de pagina', () => {
   vp.initViewport(canvas, () => {});
   vp.setPage('b.pdf', 1, 600, 800, 0, 0, 0, 0);
   assert.doesNotThrow(() => draaiFrames());
+});
+
+test('beide overlays volgen het paginacanvas bij resize en in de renderlus', (t) => {
+  const canvas = { width: 0, height: 0, style: {}, getContext: maakCtx };
+  const ann = { width: 0, height: 0, style: {}, dataset: {} };
+  const hl = { width: 0, height: 0, style: {}, dataset: {} };
+  const venster = {
+    ...container,
+    querySelector(selector) {
+      if (selector.includes('annotation-canvas')) return ann;
+      return selector === '#text-highlight-canvas' ? hl : null;
+    },
+  };
+  const elementen = { 'pdf-container': venster, 'annotation-canvas': ann, 'text-highlight-canvas': hl };
+  t.mock.method(document, 'getElementById', (id) => elementen[id] ?? null);
+  let resize;
+  t.mock.method(window, 'addEventListener', (type, fn) => { if (type === 'resize') resize = fn; });
+  t.after(() => { window.devicePixelRatio = DPR; vp.destroyViewport(); });
+
+  vp.initViewport(canvas, () => {});
+  vp.setPage('c.pdf', 1, 600, 800, 0, 0, 0, 0);
+  draaiFrames();
+  venster.clientWidth = 855;
+  venster.clientHeight = 697;
+  resize();
+  const verwacht = { width: canvas.width, height: canvas.height, style: { ...canvas.style }, dataset: {} };
+  const naResize = structuredClone([ann, hl]);
+  // Ook de renderlus zelf moet een achtergebleven paginamaat herstellen.
+  for (const c of [ann, hl]) {
+    c.height = 593;
+    c.style.height = '395px';
+    c.dataset.backingScale = '0.5';
+  }
+  draaiFrames();
+  assert.deepEqual(naResize, [verwacht, verwacht], 'direct na resize');
+  assert.deepEqual([ann, hl], [verwacht, verwacht], 'na het volgende frame');
+
+  // Een ander scherm, dezelfde CSS-maat en hetzelfde punt in het midden.
+  viewport.zoom = 3;
+  vp.startPan(0, 0);
+  vp.updatePan(-80, -100);
+  vp.endPan();
+  draaiFrames();
+  const midden = () => vp.screenToWorld(venster.clientWidth / 2, venster.clientHeight / 2);
+  const voor = midden();
+  window.devicePixelRatio = 2;
+  resize();
+  draaiFrames();
+  assert.deepEqual(midden(), voor);
+  for (const c of [canvas, ann, hl]) {
+    assert.deepEqual([c.width, c.height], [1710, 1394]);
+    assert.deepEqual(c.style, verwacht.style);
+  }
+
+  // Bij dpr < 1 is de CSS-maat niet uit de afgeronde backing te herleiden.
+  venster.clientWidth = 858;
+  window.devicePixelRatio = 0.75;
+  resize();
+  draaiFrames();
+  assert.equal(ann.width, 644);
+  assert.equal(ann.style.width, '858px');
+  assert.equal(hl.style.width, '858px');
 });

@@ -1108,6 +1108,13 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
         if (typeof hc.decodeText === 'function') colors.opsHatchColor = hc.decodeText();
         else if (typeof hc.value === 'string') colors.opsHatchColor = hc.value;
       }
+      // Own hatch background of one wall (#1608).
+      const hbRaw = annotDict.get(PDFName.of('OPS_HatchBg'));
+      if (hbRaw) {
+        const hb = context.lookup(hbRaw) || hbRaw;
+        if (typeof hb.decodeText === 'function') colors.opsHatchBg = hb.decodeText();
+        else if (typeof hb.value === 'string') colors.opsHatchBg = hb.value;
+      }
       const hsRaw = annotDict.get(PDFName.of('OPS_HatchScale'));
       if (hsRaw) {
         const hs = pdfNum(context.lookup(hsRaw) || hsRaw);

@@ -272,7 +272,22 @@ function buildLineCandidateSets(edit) {
       angle: Number(l.angle) || 0,
     })));
   }
-  if (Array.isArray(edit.originalLineInfo) && edit.originalLineInfo.length) {
+  // Rechts-naar-links (#1607): de stream kan de glyfen in weergave- of in
+  // leesvolgorde bevatten, en begint dan links of rechts.
+  const info = Array.isArray(edit.originalLineInfo) ? edit.originalLineInfo : [];
+  const aantal = Math.max(0, ...info.map(l => l.varianten?.length || 0));
+  for (let k = 0; k < aantal; k++) {
+    for (const kant of ['x', 'rechtsX']) {
+      sets.push(info.map(l => ({
+        x: Number(l[kant] ?? l.x) || 0,
+        y: Number(l.y) || 0,
+        text: String(l.varianten?.[k] ?? l.text ?? ''),
+        fontSize: Number(l.fontSize) > 0 ? Number(l.fontSize) : edit.fontSize,
+        angle: Number(l.angle) || 0,
+      })));
+    }
+  }
+  if (info.length) {
     sets.push(edit.originalLineInfo.map(l => ({
       x: Number(l.x) || 0,
       y: Number(l.y) || 0,

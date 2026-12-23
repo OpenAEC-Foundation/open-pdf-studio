@@ -45,7 +45,8 @@ app and are not available in the [browser version](https://open-pdf-studio.open-
 
 ## Measurement
 
-- Distance, area, perimeter and angle measurement.
+- Distance, area, perimeter and angle measurement. A perimeter with a height also
+  gives the surface.
 - Scale calibration with mm, cm, m, inches, feet and points, by typing a scale or
   by drawing a line along a dimension you know (Shift keeps it straight).
 - **Imperial units:** lengths in feet, inches and fractions in every length
@@ -65,7 +66,10 @@ app and are not available in the [browser version](https://open-pdf-studio.open-
 ## Floor plans and construction drawings
 
 - **Walls** with a thickness and location line; corners and T-junctions
-  join, and dimensions resolve at the measured points.
+  join, and dimensions resolve at the measured points. Thickness, material and
+  colours are set before drawing or per wall.
+- **Rooms:** click inside walls to get the room with its area. When the walls are
+  not closed, a mark shows the gap.
 - **Doors and windows hosted in their wall:** they move with the wall, and the
   wall opening follows when you slide them along it. On sheets in feet and
   inches you get US plan symbols with typed opening widths, a US wall thickness
@@ -230,6 +234,8 @@ recognize English** (for example Dutch + English).
 
 ## Text editing
 
+- Bold, italic, size and font for the selected words, and Arabic and Hebrew lines
+  in reading order (desktop).
 - Edit existing PDF text inline.
 - Add new text with font, size and colour.
 
@@ -320,7 +326,8 @@ recognize English** (for example Dutch + English).
 - Annotations as XFDF (import and export) and as BCF 2.1 issues (import and export).
 - PDF/A validation and saving as PDF/A ([docs/pdfa.md](pdfa.md)), PDF/X export.
 - Text and tables to DOCX, ODT and XLSX.
-- IFCX export, beta ([docs/ifcx-export.md](ifcx-export.md)).
+- IFCX export, beta, with the shared OpenAEC schema; prices of the item list stay
+  out unless you include them ([docs/ifcx-export.md](ifcx-export.md)).
 
 ## Find and search
 

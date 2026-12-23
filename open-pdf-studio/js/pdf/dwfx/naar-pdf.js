@@ -8,7 +8,7 @@
 //
 // Wat (nog) niet wordt nagebootst, met een benadering:
 //  - verloopkleuren (Linear/RadialGradientBrush): de gemiddelde kleur;
-//  - herhalende ImageBrush-tegels: de tegel een keer;
+//  - herhalende ImageBrush-tegels boven de 2500 per pad: de tegel een keer;
 //  - VisualBrush en OpacityMask: weggelaten;
 //  - afbeeldingen anders dan PNG en JPEG (TIFF, HD Photo): weggelaten;
 //  - Canvas-doorzichtigheid werkt per element in plaats van als groep.
@@ -17,7 +17,7 @@
 // Alleen pdf-lib en @pdf-lib/fontkit (beide MIT), zodat dit ook in de
 // webversie mag meedraaien.
 
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument, PDFRawStream, StandardFonts } from 'pdf-lib';
 import { openPakket, zoekBladen, losVerwijzingOp, kinderenMet, sleutelVan, ontsleutelFont } from './pakket.js';
 import {
   getallen, leesMatrix, isEenheid, leesKleur, leesPadData, leesPathGeometry,
@@ -190,6 +190,59 @@ export function beeldDpi(bytes) {
   return [96, 96];
 }
 
+/**
+ * De opbouw van een PNG die ongewijzigd in een PDF kan: 8 bits grijs of RGB,
+ * niet geïnterlinieerd, zonder doorzichtigheid. De IDAT-gegevens zijn dan al een
+ * Flate-stroom met PNG-voorspellers, die een PDF-lezer zelf kan uitpakken.
+ * Anders null (dan pakt pdf-lib de afbeelding uit en opnieuw in).
+ */
+export function pngDoorgeefbaar(b) {
+  if (!(b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47)) return null;
+  const lees32 = (p) => ((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]) >>> 0;
+  let p = 8;
+  let kop = null;
+  const idat = [];
+  let totaal = 0;
+  while (p + 12 <= b.length) {
+    const len = lees32(p);
+    const type = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]);
+    const d = p + 8;
+    if (d + len > b.length) return null;
+    if (type === 'IHDR') {
+      kop = { breedte: lees32(d), hoogte: lees32(d + 4), diepte: b[d + 8], soort: b[d + 9], interlace: b[d + 12] };
+    } else if (type === 'tRNS' || type === 'PLTE') {
+      return null;
+    } else if (type === 'IDAT') {
+      idat.push(b.subarray(d, d + len));
+      totaal += len;
+    } else if (type === 'IEND') {
+      break;
+    }
+    p += 12 + len;
+  }
+  if (!kop || !idat.length || kop.diepte !== 8 || kop.interlace !== 0 || (kop.soort !== 0 && kop.soort !== 2)) return null;
+  const data = new Uint8Array(totaal);
+  let o = 0;
+  for (const deelData of idat) { data.set(deelData, o); o += deelData.length; }
+  return { ...kop, kleuren: kop.soort === 2 ? 3 : 1, data };
+}
+
+function bedPngIn(pdf, png) {
+  const dict = pdf.context.obj({
+    Type: 'XObject',
+    Subtype: 'Image',
+    Width: png.breedte,
+    Height: png.hoogte,
+    ColorSpace: png.kleuren === 3 ? 'DeviceRGB' : 'DeviceGray',
+    BitsPerComponent: 8,
+    Filter: 'FlateDecode',
+    DecodeParms: { Predictor: 15, Colors: png.kleuren, BitsPerComponent: 8, Columns: png.breedte },
+    Length: png.data.length,
+  });
+  const ref = pdf.context.register(PDFRawStream.of(dict, png.data));
+  return { ref, width: png.breedte, height: png.hoogte };
+}
+
 async function laadBeeld(staat, deel) {
   if (staat.beelden.has(deel)) return staat.beelden.get(deel);
   const belofte = (async () => {
@@ -197,7 +250,10 @@ async function laadBeeld(staat, deel) {
     if (!bytes) return null;
     try {
       let beeld = null;
-      if (bytes[0] === 0x89 && bytes[1] === 0x50) beeld = await staat.pdf.embedPng(bytes);
+      const doorgeefbaar = pngDoorgeefbaar(bytes);
+      // Ongewijzigd doorgeven scheelt bij grote tekeningen (honderden tegels) minuten.
+      if (doorgeefbaar) beeld = bedPngIn(staat.pdf, doorgeefbaar);
+      else if (bytes[0] === 0x89 && bytes[1] === 0x50) beeld = await staat.pdf.embedPng(bytes);
       else if (bytes[0] === 0xff && bytes[1] === 0xd8) beeld = await staat.pdf.embedJpg(bytes);
       if (!beeld) {
         staat.waarschuwingen.add('beeldformaat');
@@ -433,24 +489,81 @@ async function vulMetBeeld(kwast, geo, ctx, pagina) {
     vp = [x0 + r[0] * (x1 - x0), y0 + r[1] * (y1 - y0), r[2] * (x1 - x0), r[3] * (y1 - y0)];
   }
   if (!vb[2] || !vb[3] || !vp[2] || !vp[3]) return;
-  if (k.attrs.TileMode && k.attrs.TileMode !== 'None') ctx.waarschuw('tegels');
   const sx = vp[2] / vb[2];
   const sy = vp[3] / vb[3];
   const x = vp[0] - vb[0] * sx;
   const y = vp[1] - vb[1] * sy;
   const b = natB * sx;
   const h = natH * sy;
+  const t = matrixVan(k, 'Transform', ctx);
+  const tegels = tegelPosities(k.attrs.TileMode, vp, geo.figuren, t);
+  if (tegels.ingekort) ctx.waarschuw('tegels');
   const ops = pagina.ops;
   ops.push('q');
   const pad = padOperatoren(geo.figuren, { alleenGevuld: true });
   if (pad.length) voegToe(ops, pad, geo.evenOdd ? 'W* n' : 'W n');
-  const t = matrixVan(k, 'Transform', ctx);
   if (t && !isEenheid(t)) ops.push(cm(t));
   const alpha = ctx.alpha * kwast.alpha;
   if (alpha < 1) ops.push(pagina.gs(alpha, alpha));
-  // De pagina staat met y omlaag: het beeld moet dus gespiegeld geplaatst.
-  ops.push(cm([b, 0, 0, -h, x, y + h]), `${pagina.beeldNaam(beeld)} Do`);
+  const naam = pagina.beeldNaam(beeld);
+  for (const [i, j, spiegel] of tegels.lijst) {
+    // Elke tegel tekent alleen binnen zijn eigen Viewport-vak (ook bij TileMode None).
+    const tx = vp[0] + i * vp[2];
+    const ty = vp[1] + j * vp[3];
+    ops.push('q', `${g(tx)} ${g(ty)} ${g(vp[2])} ${g(vp[3])} re W n`);
+    if (spiegel) ops.push(cm(spiegel(tx, ty)));
+    // De pagina staat met y omlaag: het beeld moet dus gespiegeld geplaatst.
+    ops.push(cm([b, 0, 0, -h, x + i * vp[2], y + j * vp[3] + h]), `${naam} Do`, 'Q');
+  }
   ops.push('Q');
+}
+
+// Meer tegels dan dit wordt niet herhaald (de tegel komt dan een keer).
+const MAX_TEGELS = 2500;
+
+/**
+ * Welke tegels van een ImageBrush het pad bedekken, als [i, j, spiegel] met de
+ * tegel op Viewport + (i, j) maal de Viewport-maat in de ruimte van de kwast.
+ * TileMode FlipX/FlipY/FlipXY spiegelt de oneven tegels; `spiegel(tx, ty)` geeft
+ * dan de matrix die de tegel om zijn eigen midden spiegelt. Het pad (in de
+ * ruimte van het element) gaat met de inverse van de kwast-Transform naar de
+ * ruimte van de kwast.
+ */
+export function tegelPosities(modus, vp, figuren, t) {
+  const een = { lijst: [[0, 0, null]], ingekort: false };
+  if (!modus || modus === 'None') return een;
+  const box = omhullende(figuren);
+  if (!box) return een;
+  const m = t || [1, 0, 0, 1, 0, 0];
+  const det = m[0] * m[3] - m[1] * m[2];
+  if (!det) return een;
+  const inv = [m[3] / det, -m[1] / det, -m[2] / det, m[0] / det, (m[2] * m[5] - m[3] * m[4]) / det, (m[1] * m[4] - m[0] * m[5]) / det];
+  const hoeken = [[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]]
+    .map(([px, py]) => [inv[0] * px + inv[2] * py + inv[4], inv[1] * px + inv[3] * py + inv[5]]);
+  const xs = hoeken.map((p) => p[0]);
+  const ys = hoeken.map((p) => p[1]);
+  // Een kleine marge tegen afrondingsfouten op de randen van tegels.
+  const eps = 1e-9;
+  const i0 = Math.floor((Math.min(...xs) - vp[0]) / vp[2] + eps);
+  const i1 = Math.ceil((Math.max(...xs) - vp[0]) / vp[2] - eps) - 1;
+  const j0 = Math.floor((Math.min(...ys) - vp[1]) / vp[3] + eps);
+  const j1 = Math.ceil((Math.max(...ys) - vp[1]) / vp[3] - eps) - 1;
+  if (!Number.isFinite(i0 + i1 + j0 + j1) || i1 < i0 || j1 < j0) return een;
+  if ((i1 - i0 + 1) * (j1 - j0 + 1) > MAX_TEGELS) return { lijst: [[0, 0, null]], ingekort: true };
+  const flipX = modus === 'FlipX' || modus === 'FlipXY';
+  const flipY = modus === 'FlipY' || modus === 'FlipXY';
+  const lijst = [];
+  for (let j = j0; j <= j1; j++) {
+    for (let i = i0; i <= i1; i++) {
+      const sxi = flipX && Math.abs(i) % 2 === 1;
+      const syj = flipY && Math.abs(j) % 2 === 1;
+      const spiegel = sxi || syj
+        ? (tx, ty) => [sxi ? -1 : 1, 0, 0, syj ? -1 : 1, sxi ? 2 * tx + vp[2] : 0, syj ? 2 * ty + vp[3] : 0]
+        : null;
+      lijst.push([i, j, spiegel]);
+    }
+  }
+  return { lijst, ingekort: false };
 }
 
 // ── Tekst ────────────────────────────────────────────────────────────────────
@@ -538,6 +651,25 @@ function glyphPad(glyph, schaal, x, y, schuin, ops) {
   return true;
 }
 
+/**
+ * True als een ingebed font geen enkel teken van de tekst bevat en het blad
+ * ook geen glyph-nummers geeft. Sommige bladen bevatten uitgeklede fonts met
+ * alleen het blokje voor een ontbrekend teken; dan is zichtbare tekst in een
+ * standaardfont leesbaarder dan een rij blokjes.
+ */
+export function fontMistTekens(font, glyphs) {
+  let tekens = 0;
+  for (const gl of glyphs) {
+    if (gl.index != null) return false;
+    if (gl.teken == null || /\s/.test(String.fromCodePoint(gl.teken))) continue;
+    tekens++;
+    let heeft = false;
+    try { heeft = font.hasGlyphForCodePoint(gl.teken); } catch { heeft = false; }
+    if (heeft) return false;
+  }
+  return tekens > 0;
+}
+
 async function tekenGlyphs(el, ctx, pagina) {
   const grootte = Number(el.attrs.FontRenderingEmSize);
   if (!Number.isFinite(grootte) || grootte <= 0) return;
@@ -566,7 +698,7 @@ async function tekenGlyphs(el, ctx, pagina) {
     ops.push(`${kleur} rg`);
     const tekst = glyphs.map((gl) => gl.tekst).join('');
 
-    if (!font) {
+    if (!font || fontMistTekens(font, glyphs)) {
       // Geen bruikbaar font: zichtbare tekst in een standaardfont.
       if (!tekst.trim()) return;
       ctx.waarschuw('font');
@@ -641,6 +773,9 @@ export async function dwfxNaarPdf(bytes, { titel } = {}) {
   };
   const paginas = [];
   for (const blad of bladen) {
+    // Tussen de bladen de app even laten tekenen, zodat het venster bij grote
+    // sets niet vastloopt.
+    await new Promise((klaar) => setTimeout(klaar, 0));
     const xml = await pakket.leesXml(blad.deel);
     if (!xml || xml.naam !== 'FixedPage') continue;
     const breedte = Number(xml.attrs.Width) || blad.breedte || STANDAARD_BREEDTE;

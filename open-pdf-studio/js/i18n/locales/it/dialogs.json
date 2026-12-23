@@ -788,6 +788,12 @@
     "failed": "Salvataggio del report IFC non riuscito: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Includi prezzi e colonne riservate",
+    "pricesQuestion": "Questo documento contiene prezzi o colonne riservate. Il report incorpora il PDF. Incorporare una copia senza questi dati?",
+    "withoutPrices": "Senza prezzi",
+    "withPrices": "Con prezzi",
+    "listLeftOut": "L’elenco delle voci proviene da una versione più recente ed è stato omesso.",
+    "schemaVersion": "Versione dello schema IFCX: {{version}}",
     "title": "Esporta in IFCX (beta)",
     "betaNote": "Beta: IFCX (IFC5) è ancora in fase di sviluppo. Verifica il risultato prima di farvi affidamento.",
     "pages": "Pagine:",

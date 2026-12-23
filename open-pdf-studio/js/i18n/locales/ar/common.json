@@ -156,6 +156,9 @@
     "errorUnsupported": "لا يستطيع هذا الموقع حفظ ملفات جديدة. نزّل الملف بدلاً من ذلك.",
     "errorFailed": "لم يحفظ الموقع الملف: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "لم يتغير النص: لا يحتوي أي خط متاح على هذه الأحرف، لذا لا يمكن حفظها: {{chars}}",
   "textEditMissingGlyphsLater": "لا يحتوي أي خط متاح على هذه الأحرف، لذا لا يمكن حفظها: {{chars}}. غيّر هذا النص؛ وحتى ذلك الحين لا يمكن حفظ ملف PDF.",
   "textEditMissingGlyphsSave": "لم يُحفظ ملف PDF: يحتوي نص معدَّل على أحرف لا يحتويها أي خط متاح: {{chars}}. غيّر هذا النص واحفظ مرة أخرى.",

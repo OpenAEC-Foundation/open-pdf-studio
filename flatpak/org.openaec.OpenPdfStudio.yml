@@ -80,13 +80,18 @@ modules:
       - cd open-pdf-studio && npm ci --offline --ignore-scripts --no-audit --no-fund
       # Frontend. --ignore-scripts skips the prebuild hook, which fetches the
       # OCR assets (declared as sources below). Build the Linux sidecar
-      # explicitly and offline below, before Tauri validates externalBin.
+      # explicitly and offline below.
       - cd open-pdf-studio && npm run build --ignore-scripts
       - cargo build --release --offline --locked -p pdfium-worker
       # Tauri/Rust backend from the workspace root (one Cargo.lock, one
       # target/). custom-protocol makes it serve the embedded frontend instead
       # of the dev server, like `tauri build` does.
-      - cargo build --release --offline --locked -p open-pdf-studio --features tauri/custom-protocol
+      # Flatpak installs the worker beside the app below. Avoid a second
+      # copy by tauri-build 2.6.2 into Cargo's build/pdfium-worker directory.
+      - |
+        set -e
+        test -x target/release/pdfium-worker
+        TAURI_CONFIG='{"bundle":{"externalBin":[]}}' cargo build --release --offline --locked -p open-pdf-studio --features tauri/custom-protocol
       - install -Dm755 target/release/open-pdf-studio ${FLATPAK_DEST}/bin/open-pdf-studio
       - install -Dm755 target/release/pdfium-worker ${FLATPAK_DEST}/bin/pdfium-worker
       # Bundle resources where Tauri's resource_dir() looks on Linux:

@@ -1,3 +1,4 @@
+import { omtrekLabel } from '../annotations/measure-depth.js';
 import { scriptScale, scriptRise } from '../text/script-format.js';
 import { syncCloudNote } from '../annotations/cloud-note.js';
 import { runBeforeSaveHooks } from '../plugins/save-hooks.js';
@@ -3279,7 +3280,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             attachVectorAP(context, annotDict, buildPolylineMeasureAP({
               points: ann.points, X: convertX, Y: convertY,
               strokeColorHex: ann.strokeColor || '#ff0000', lineWidth: borderWidth,
-              borderStyle: ann.borderStyle, text: ann.measureShowLabel === false ? '' : ann.measureText,
+              borderStyle: ann.borderStyle, text: ann.measureShowLabel === false ? '' : omtrekLabel(ann),
               labelX: ann.labelX, labelY: ann.labelY,
             }), mpDict.Rect);
             break;
@@ -3316,6 +3317,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             annotDict = context.obj(wDict);
             annotDict.set(PDFName.of('BS'), buildBorderStyle(context, borderWidth, 'solid'));
             schrijfHatchMeta(annotDict, ann, context);
+            // Own hatch background of this wall (#1608); private key.
+            if (ann.hatchBg) annotDict.set(PDFName.of('OPS_HatchBg'), pdfTextString(ann.hatchBg));
             if (ann.isolatieType) {
               annotDict.set(PDFName.of('OPS_IsolatieType'), pdfTextString(ann.isolatieType));
             }
@@ -3338,13 +3341,13 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                   const wallAngleDeg = Math.atan2(ann.endY - ann.startY, ann.endX - ann.startX) * 180 / Math.PI;
                   if (mat.kind === 'iso') {
                     const iso = mat.iso || {};
-                    fillBg = iso.bg || mat.bg || '#eeeeee';
+                    fillBg = ann.hatchBg || iso.bg || mat.bg || '#eeeeee';
                     wHatch = 'nen47-isolatie';
-                    wHatchColor = iso.fg || '#7a7a7a';
+                    wHatchColor = ann.hatchColor || iso.fg || '#7a7a7a';
                     wHatchScale = 100;
                     wHatchAngle = wallAngleDeg;
                   } else if (mat.kind !== 'none') {
-                    fillBg = mat.bg || null;
+                    fillBg = ann.hatchBg || mat.bg || null;
                     wHatch = mat.pattern || mat.id;
                     wHatchColor = ann.hatchColor || mat.fg || ann.strokeColor || ann.color || '#000000';
                     wHatchScale = (ann.hatchScale != null && ann.hatchScale !== 100) ? ann.hatchScale : (mat.dens ?? 100);

@@ -156,6 +156,9 @@
     "errorUnsupported": "האתר הזה אינו יכול לשמור קבצים חדשים. אפשר להוריד את הקובץ במקום זאת.",
     "errorFailed": "האתר לא שמר את הקובץ: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "הטקסט לא שונה: אין גופן זמין שמכיל את התווים האלה, ולכן אי אפשר לשמור אותם: {{chars}}",
   "textEditMissingGlyphsLater": "אין גופן זמין שמכיל את התווים האלה, ולכן אי אפשר לשמור אותם: {{chars}}. שנה את הטקסט הזה; עד אז אי אפשר לשמור את ה-PDF.",
   "textEditMissingGlyphsSave": "ה-PDF לא נשמר: טקסט ערוך מכיל תווים שאין באף גופן זמין: {{chars}}. שנה את הטקסט ושמור שוב.",

@@ -145,6 +145,9 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // 'right'. The stored wall is always its centerline.
   wallLocationLine: 'center',
   wallTypes: {},
+  // Settings of the wall, beam and rebar series tools (#1609), per tool
+  // (plattegrond/constructie-standaarden.js).
+  constructionDefaults: {},
 
   // Ribbon collapsed state: when true the ribbon body is hidden and only the
   // tab strip is shown (toggled by the chevron at the end of the tab strip).

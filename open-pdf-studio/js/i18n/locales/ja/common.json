@@ -156,6 +156,9 @@
     "errorUnsupported": "このサイトでは新しいファイルを保存できません。代わりにファイルをダウンロードしてください。",
     "errorFailed": "サイトはファイルを保存しませんでした: {{error}}"
   },
+  "textEditRtlNoFont": "The text was not changed: there is no installed font that can write this right-to-left text. In the web version installed fonts cannot be read; use the desktop app.",
+  "textEditRtlColumns": "The text cannot be edited safely: this right-to-left line has columns or wide gaps, and rewriting it would move them.",
+  "textEditRtlUnreadable": "The text cannot be edited safely: the font of this right-to-left line does not say which letters its glyphs are.",
   "textEditMissingGlyphs": "テキストは変更されませんでした。これらの文字を含むフォントがないため、保存できません: {{chars}}",
   "textEditMissingGlyphsLater": "これらの文字を含むフォントがないため、保存できません: {{chars}}。このテキストを変更してください。変更するまで PDF を保存できません。",
   "textEditMissingGlyphsSave": "PDF は保存されませんでした。編集したテキストに、どのフォントにもない文字が含まれています: {{chars}}。そのテキストを変更してから、もう一度保存してください。",

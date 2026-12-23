@@ -472,6 +472,7 @@
     "scale": "קנה מידה",
     "scaleAuto": "קנה המידה של המסמך",
     "scaleTooltip": "עקיפת קנה המידה עבור הערה זו (יחידות לנקודה). השאר ריק כדי להשתמש בקנה המידה של המסמך/האזור.",
+    "scaleExact": "{{value}} units per point",
     "unit": "יחידה",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -632,7 +633,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -834,7 +839,8 @@
       "rebarLength": "אורך מוט",
       "rebarTotalLength": "אורך כולל",
       "rebarMassPerM": "מסה למטר",
-      "rebarMass": "מסה"
+      "rebarMass": "מסה",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "קו",

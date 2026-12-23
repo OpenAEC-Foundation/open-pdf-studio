@@ -18,7 +18,7 @@
 // overlay gekopieerd en een latere paginarender kan niet "achterlopen" buiten
 // de annotatie.
 
-/** Grens op het aantal pixels per gemengde annotatie (ruim een 4K-scherm). */
+/** Grens op het aantal pixels per uitlezing (ruim een 4K-scherm). */
 const MAX_PIXELS = 3840 * 2400;
 
 /**
@@ -96,12 +96,13 @@ function deviceOmhullende(m, r, marge) {
  * @param {{x:number,y:number,width:number,height:number}|null} omhullende in
  *   de gebruikersruimte van ctx (de paginaruimte), of null voor het hele canvas
  * @param {object} [opties]
+ * @param {number} [opties.viewportDpr] schermschaal van de enkelpagina-overlay
  * @param {number} [opties.marge] extra rand (gebruikersruimte) rond de omhullende
  * @param {Array<{canvas: HTMLCanvasElement, op: string}>} [opties.tussenlagen]
  *   lagen tussen pagina en overlay met dezelfde maat en plek als de overlay
  *   (de tekstmarkeerlaag, CSS-multiply)
  */
-export function tekenGemengdTegenPagina(ctx, paginaCanvas, teken, omhullende, { marge = 0, tussenlagen = [] } = {}) {
+export function tekenGemengdTegenPagina(ctx, paginaCanvas, teken, omhullende, { marge = 0, tussenlagen = [], viewportDpr = 1 } = {}) {
   const doel = ctx?.canvas;
   if (!doel || !paginaCanvas || typeof doel.getBoundingClientRect !== 'function') return false;
   const W = doel.width;
@@ -122,17 +123,22 @@ export function tekenGemengdTegenPagina(ctx, paginaCanvas, teken, omhullende, { 
     by1 = Math.min(H, Math.ceil(d.y1) + 2);
   }
   const bw = bx1 - bx0;
-  const bh = by1 - by0;
+  const hoogte = by1 - by0;
   const heelCanvas = bx0 === 0 && by0 === 0 && bx1 === W && by1 === H;
 
-  if (bw > 0 && bh > 0) {
-    if (bw * bh > MAX_PIXELS) return false;
+  // Houd de bestaande grens in CSS-pixels voor de viewport. Verwerk de
+  // extra apparaatpixels in stroken, zonder een grotere uitleesbuffer.
+  if (bw * hoogte > MAX_PIXELS * viewportDpr * viewportDpr) return false;
+  const stap = Math.max(1, Math.floor(MAX_PIXELS / bw));
+  let verwerktTot = by0;
+  for (let y = by0; bw > 0 && y < by1; y += stap) {
+    const bh = Math.min(stap, by1 - y);
     try {
       // 1. Achter: pagina (via schermpositie, de resoluties verschillen),
       //    tussenlagen en wat de overlay al heeft.
       const t = kladCtx(0, bw, bh);
       const s = kladCtx(1, bw, bh);
-      if (!t || !s) return false;
+      if (!t || !s) break;
       t.fillStyle = '#ffffff';
       t.fillRect(0, 0, bw, bh);
       const kx = or.width / W;
@@ -140,24 +146,24 @@ export function tekenGemengdTegenPagina(ctx, paginaCanvas, teken, omhullende, { 
       const px = paginaCanvas.width / pr.width;
       const py = paginaCanvas.height / pr.height;
       t.drawImage(paginaCanvas,
-        (or.left + bx0 * kx - pr.left) * px, (or.top + by0 * ky - pr.top) * py,
+        (or.left + bx0 * kx - pr.left) * px, (or.top + y * ky - pr.top) * py,
         bw * kx * px, bh * ky * py, 0, 0, bw, bh);
       for (const laag of tussenlagen) {
         if (!laag?.canvas || laag.canvas.width !== W || laag.canvas.height !== H) continue;
         t.globalCompositeOperation = laag.op || 'source-over';
-        t.drawImage(laag.canvas, bx0, by0, bw, bh, 0, 0, bw, bh);
+        t.drawImage(laag.canvas, bx0, y, bw, bh, 0, 0, bw, bh);
       }
       t.globalCompositeOperation = 'source-over';
-      t.drawImage(doel, bx0, by0, bw, bh, 0, 0, bw, bh);
+      t.drawImage(doel, bx0, y, bw, bh, 0, 0, bw, bh);
       const achter = t.getImageData(0, 0, bw, bh).data;
 
       // 2. Gemengd: de annotatie met haar mengmodus over `achter`.
-      t.setTransform(m.a, m.b, m.c, m.d, m.e - bx0, m.f - by0);
+      t.setTransform(m.a, m.b, m.c, m.d, m.e - bx0, m.f - y);
       teken(t, false);
       const gemengd = t.getImageData(0, 0, bw, bh).data;
 
       // 3. Vorm: de dekking van de annotatie.
-      s.setTransform(m.a, m.b, m.c, m.d, m.e - bx0, m.f - by0);
+      s.setTransform(m.a, m.b, m.c, m.d, m.e - bx0, m.f - y);
       teken(s, true);
       const vorm = s.getImageData(0, 0, bw, bh);
 
@@ -170,25 +176,27 @@ export function tekenGemengdTegenPagina(ctx, paginaCanvas, teken, omhullende, { 
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
-        ctx.drawImage(s.canvas, 0, 0, bw, bh, bx0, by0, bw, bh);
+        ctx.drawImage(s.canvas, 0, 0, bw, bh, bx0, y, bw, bh);
       } finally {
         ctx.restore();
       }
+      verwerktTot = y + bh;
     } catch (_) {
       // Bv. een canvas dat niet uitgelezen mag worden: gewoon tekenen.
-      return false;
+      break;
     }
   }
+  if (bw > 0 && hoogte > 0 && verwerktTot === by0) return false;
 
   // Wat buiten de (geschatte) omhullende valt — een label, een pijlpunt —
   // gewoon tekenen in plaats van het weg te laten.
-  if (!heelCanvas) {
+  if (!heelCanvas || verwerktTot < by1) {
     ctx.save();
     try {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.beginPath();
       ctx.rect(0, 0, W, H);
-      if (bw > 0 && bh > 0) ctx.rect(bx0, by0, bw, bh);
+      if (bw > 0 && verwerktTot > by0) ctx.rect(bx0, by0, bw, verwerktTot - by0);
       ctx.clip('evenodd');
       ctx.setTransform(m);
       teken(ctx, false);

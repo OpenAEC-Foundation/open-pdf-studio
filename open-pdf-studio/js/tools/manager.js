@@ -1,3 +1,4 @@
+import { STANDAARD_VELDEN } from '../plattegrond/constructie-standaarden.js';
 import { normalizeStartupTool } from '../core/startup-tool.js';
 import { state, getActiveDocument, clearSelection } from '../core/state.js';
 import { pasTekstlaagDoorvalToe, vergeetTekstlaagDoorval } from './tekstlaag-doorval.js';
@@ -368,6 +369,17 @@ export function setTool(tool) {
             symbolId: symbolStore.pendingSymbolId(),
             params: symbolStore.pendingParams(),
           }, isCurrentDefaultsRequest);
+          return;
+        }
+        // Wall, beam and rebar series: their settings, not a style (#1609).
+        if (STANDAARD_VELDEN[tool]) {
+          if (tool === 'wall') {
+            const { meldWandPagina } = await import('../solid/stores/wandOptiesStore.js');
+            meldWandPagina(getActiveDocument()?.currentPage || 1);
+          }
+          const { toonGereedschapVelden } = await import('../solid/stores/gereedschapVelden.js');
+          if (!isCurrentDefaultsRequest()) return;
+          await toonGereedschapVelden(tool, isCurrentDefaultsRequest);
           return;
         }
         const prefMod = await import('../core/preferences.js');

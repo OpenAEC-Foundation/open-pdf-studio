@@ -28,6 +28,7 @@ import {
   normaliseerRotatie,
   vermenigvuldig,
   viewportGeometrie,
+  viewportDeviceMatrix,
   viewportNaarPagina,
   viewportNaarScherm,
   viewportZichtbaar,
@@ -221,11 +222,13 @@ function _resizeCanvas() {
   const dpr = _getDpr();
   const bw = Math.round(w * dpr);
   const bh = Math.round(h * dpr);
-  if (_canvas.width !== bw || _canvas.height !== bh) {
+  if (_canvas.width !== bw || _canvas.height !== bh ||
+      _canvas.style.width !== w + 'px' || _canvas.style.height !== h + 'px') {
     // Re-anchor: capture the world (PDF-space) point currently at the canvas
     // center BEFORE resizing, then restore it AFTER.
-    const oldVpW = _canvas.width / dpr;
-    const oldVpH = _canvas.height / dpr;
+    // The previous backing may belong to a monitor with a different DPR.
+    const oldVpW = parseFloat(_canvas.style.width) || _canvas.width / dpr;
+    const oldVpH = parseFloat(_canvas.style.height) || _canvas.height / dpr;
     let worldCenterX = null;
     let worldCenterY = null;
     if (oldVpW > 0 && oldVpH > 0 && viewport.zoom > 0 && viewport.pageW > 0) {
@@ -239,19 +242,12 @@ function _resizeCanvas() {
     _canvas.style.width = w + 'px';
     _canvas.style.height = h + 'px';
 
-    // Annotation + highlight canvases stay in CSS-pixel backing for now (existing
-    // coordinate math uses canvas.width as CSS pixels). The PDF canvas is the only
-    // one that needs HiDPI backing for crisp rendering.
-    const ann = container.querySelector('.annotation-canvas, #annotation-canvas');
-    if (ann && (ann.width !== w || ann.height !== h)) {
-      ann.width = w;
-      ann.height = h;
-    }
-    const hl = container.querySelector('#text-highlight-canvas');
-    if (hl && (hl.width !== w || hl.height !== h)) {
-      hl.width = w;
-      hl.height = h;
-    }
+    const overlayMaat = bepaalOverlayMaat({
+      viewportActief: true, heeftBestandspad: true,
+      viewportCssW: w, viewportCssH: h, dpr,
+    });
+    pasOverlayMaatToe(container.querySelector('#annotation-canvas'), overlayMaat);
+    pasOverlayMaatToe(container.querySelector('#text-highlight-canvas'), overlayMaat);
 
     // When the user hasn't manually zoomed/panned (_anchorActive=false) the
     // viewport is still in "fit" mode — re-fit so a page that was first laid
@@ -877,7 +873,7 @@ function _tekenViewport() {
   const displayPageH = geo.paginaHoogte;
   // Paginaruimte (punten) → CSS-px, en → device-px voor het pdf-canvas.
   const paginaNaarCss = geo.matrix;
-  const paginaNaarDevice = vermenigvuldig([dpr, 0, 0, dpr, 0, 0], paginaNaarCss);
+  const paginaNaarDevice = viewportDeviceMatrix(paginaNaarCss, dpr);
 
   // Dekt de (laatst gerenderde) tegel het volledige ZICHTBARE deel van de
   // pagina? Dan is de opgeschaalde volle-pagina-bitmap eronder onzichtbaar
@@ -1100,17 +1096,14 @@ function _tekenViewport() {
     formLayer.style.transform = `matrix(${laagMatrix.join(', ')})`;
   }
 
-  // Annotation overlay — sync with viewport transform.
-  // Overlay = viewportmaat in CSS-pixels (no DPR scaling), zonder inline
-  // CSS-maat (die kan nog van het paginamaat-pad komen). Zelfde beslisregel
-  // als aan het eind van renderPage(), zie overlay-canvas-size.js. De maat is
-  // geheel: een fractionele vpW (dpr 1,25 / 1,5) wiste voorheen elke frame
-  // het canvas omdat canvas.width !== vpW altijd waar was.
+  // Repair stale page-mode overlays before redrawing, even without a resize.
   const overlayMaat = bepaalOverlayMaat({
     viewportActief: true,
     heeftBestandspad: true,
-    viewportCssW: vpW,
-    viewportCssH: vpH,
+    // Below DPR 1 the rounded backing alone cannot recover the CSS size.
+    viewportCssW: parseFloat(_canvas.style.width) || vpW,
+    viewportCssH: parseFloat(_canvas.style.height) || vpH,
+    dpr,
   });
   const annCanvas = document.getElementById('annotation-canvas');
   if (annCanvas) {

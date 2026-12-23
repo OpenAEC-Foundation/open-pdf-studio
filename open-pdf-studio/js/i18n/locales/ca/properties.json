@@ -478,6 +478,7 @@
     "scale": "Escala",
     "scaleAuto": "Escala del document",
     "scaleTooltip": "Substitueix l'escala d'aquesta anotació (unitats per punt). Deixeu-ho buit per fer servir l'escala del document o de la regió.",
+    "scaleExact": "{{value}} units per point",
     "unit": "Unitat",
     "areaUnit": "Area unit",
     "areaUnitAuto": "Follows scale",
@@ -638,7 +639,11 @@
     "insulation": {
       "steenwol": "Stone wool",
       "glaswol": "Glass wool"
-    }
+    },
+    "hatchBackground": "Hatch background",
+    "hatchLines": "Hatch lines",
+    "wallTypeColors": "Wall type colours",
+    "wallTypeColorsHint": "Follow the colours of the wall type again (Preferences → Wall types)"
   },
   "betonbalk": {
     "title": "Concrete beam",
@@ -840,7 +845,8 @@
       "rebarLength": "Longitud de barra",
       "rebarTotalLength": "Longitud total",
       "rebarMassPerM": "Massa per metre",
-      "rebarMass": "Massa"
+      "rebarMass": "Massa",
+      "surface": "Surface (length × height)"
     },
     "type": {
       "line": "Línia",

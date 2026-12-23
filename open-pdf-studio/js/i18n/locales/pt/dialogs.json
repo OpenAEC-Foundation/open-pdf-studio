@@ -788,6 +788,12 @@
     "failed": "Falha ao salvar o relatório IFC: {{error}}"
   },
   "ifcxExport": {
+    "includePrices": "Incluir preços e colunas confidenciais",
+    "pricesQuestion": "Este documento tem preços ou colunas confidenciais. O relatório incorpora o PDF. Incorporar uma cópia sem eles?",
+    "withoutPrices": "Sem preços",
+    "withPrices": "Com preços",
+    "listLeftOut": "A lista de itens é de uma versão mais recente e foi omitida.",
+    "schemaVersion": "Versão do esquema IFCX: {{version}}",
     "title": "Exportar para IFCX (beta)",
     "betaNote": "Beta: o IFCX (IFC5) ainda está em desenvolvimento. Verifique o resultado antes de confiar nele.",
     "pages": "Páginas:",
