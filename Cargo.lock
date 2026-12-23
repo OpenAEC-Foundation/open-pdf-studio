@@ -3970,6 +3970,7 @@ name = "open-pdf-thumbnails"
 version = "2026.52.3"
 dependencies = [
  "libloading 0.9.0",
+ "tauri-winres",
  "windows 0.61.3",
  "windows-core 0.61.2",
 ]
@@ -4213,6 +4214,7 @@ dependencies = [
  "pdfium-render",
  "serde",
  "serde_json",
+ "tauri-winres",
  "unicode-normalization",
  "unicode-properties",
 ]

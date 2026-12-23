@@ -196,17 +196,6 @@ jobs:
           Copy-Item target/release/pdfium-worker.exe open-pdf-studio/src-tauri/binaries/pdfium-worker-x86_64-pc-windows-msvc.exe -Force
           Copy-Item target/release/open_pdf_thumbnails.dll open-pdf-studio/src-tauri/binaries/open-pdf-thumbnails.dll -Force
 
-      # open-pdf-studio.exe imports MSVCP140.dll: the OCR library compiles
-      # Tesseract/Leptonica with /MD. Windows 11 IoT Enterprise LTSC and clean
-      # installs have no Visual C++ redistributable, so the app would not start
-      # (#1486). The runner has it, so a plain smoke start cannot see this. Ship
-      # the DLLs next to the exe (app-local deployment) from this runner's
-      # Visual Studio redist, as an extra Tauri config merged into the build.
-      - name: Collect Visual C++ runtime DLLs (Windows)
-        if: contains(matrix.target, 'windows')
-        shell: pwsh
-        run: node scripts/verzamel-vc-runtime.mjs
-
       # Installs signtool and the Azure Trusted Signing dlib on the runner (and
       # signs the freshly built sidecar and thumbnail handler DLL). The build
       # below re-copies the sidecar, so the sidecar signature that ends up in
@@ -229,6 +218,21 @@ jobs:
           file-digest: SHA256
           timestamp-rfc3161: http://timestamp.acs.microsoft.com
           timestamp-digest: SHA256
+
+      # open-pdf-studio.exe imports MSVCP140.dll: the OCR library compiles
+      # Tesseract/Leptonica with /MD. Windows 11 IoT Enterprise LTSC and clean
+      # installs have no Visual C++ redistributable, so the app would not start
+      # (#1486). The runner has it, so a plain smoke start cannot see this. Ship
+      # the DLLs next to the exe (app-local deployment) from this runner's
+      # Visual Studio redist, as an extra Tauri config merged into the build.
+      # After the signing step above, which signs every DLL in binaries/: these
+      # files must keep the signature of Microsoft. A Microsoft DLL signed by
+      # somebody else looks tampered with to virus scanners (#1418). Tauri
+      # leaves files that already have a valid signature alone.
+      - name: Collect Visual C++ runtime DLLs (Windows)
+        if: contains(matrix.target, 'windows')
+        shell: pwsh
+        run: node scripts/verzamel-vc-runtime.mjs
 
       # Tauri signs every Windows binary itself once bundle.windows.signCommand
       # is set: sidecars, the main binary AFTER the bundler has patched the
@@ -611,6 +615,19 @@ jobs:
             if ($sig.Status -ne 'Valid') { $unsigned = $true }
           }
           if ($unsigned) { Write-Error 'Installed binaries are not signed'; exit 1 }
+          # The Visual C++ runtime and the WebView2 loader keep Microsoft's own
+          # signature; our programs carry a name and version (#1418).
+          foreach ($dll in Get-ChildItem $dir -File | Where-Object { $_.Name -match '^(msvcp|vcruntime|WebView2Loader).*\.dll$' }) {
+            $sig = Get-AuthenticodeSignature $dll.FullName
+            Write-Output ("{0}: {1} ({2})" -f $dll.Name, $sig.Status, $sig.SignerCertificate.Subject)
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+              Write-Error "$($dll.Name) lost the signature of Microsoft"; exit 1
+            }
+          }
+          foreach ($exe in 'pdfium-worker.exe', 'open-pdf-thumbnails.dll') {
+            $info = (Get-Item -LiteralPath (Join-Path $dir $exe)).VersionInfo
+            if ($info.ProductName -ne 'Open PDF Studio' -or -not $info.FileVersion) { Write-Error "$exe has no version information"; exit 1 }
+          }
           $uninstaller = (Get-Item -LiteralPath (Join-Path $dir 'uninstall.exe')).FullName
           Test-ReleaseFile $uninstaller
           Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait

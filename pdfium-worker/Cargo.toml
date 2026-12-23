@@ -8,6 +8,10 @@ license = "LGPL-3.0-or-later"
 name = "pdfium-worker"
 path = "src/main.rs"
 
+[build-dependencies]
+# Version information in the file properties; already in Cargo.lock through tauri-build.
+tauri-winres = "0.3"
+
 [dependencies]
 # Bindings voor PDFium 7881: de nieuwste binding die niet nieuwer is dan de
 # meegeleverde PDFium (chromium/8076, zie

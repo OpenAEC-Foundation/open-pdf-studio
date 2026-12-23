@@ -13,6 +13,10 @@ publish = false
 name = "open_pdf_thumbnails"
 crate-type = ["cdylib", "rlib"]
 
+[build-dependencies]
+# Version information in the file properties; already in Cargo.lock through tauri-build.
+tauri-winres = "0.3"
+
 [target.'cfg(windows)'.dependencies]
 # Zelfde versies die de app-crate al gebruikt; ze staan in Cargo.lock.
 libloading = "0.9"
