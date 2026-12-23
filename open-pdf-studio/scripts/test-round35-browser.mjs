@@ -116,19 +116,6 @@ try {
     assert.deepEqual(een, { stroke: true, color: false, kleur: '#00aa00' }, `one selected ${type} shows and changes its line colour`);
   }
 
-  // ── Snapshot Tool in the page menu starts the area capture (#1627) ──
-  await page.evaluate(async () => (await import('/js/tools/manager.js')).setTool('select'));
-  const vel = await page.locator('#annotation-canvas').boundingBox();
-  await page.mouse.click(vel.x + vel.width * 0.5, vel.y + vel.height * 0.5, { button: 'right' });
-  await page.locator('.context-menu-item', { hasText: /Snapshot Tool|Momentopname/ }).click();
-  await page.waitForSelector('#screenshot-overlay-root');
-  await page.mouse.move(vel.x + vel.width / 2 - 60, vel.y + vel.height / 2 - 40);
-  await page.mouse.down();
-  await page.mouse.move(vel.x + vel.width / 2 + 60, vel.y + vel.height / 2 + 40, { steps: 5 });
-  await page.mouse.up();
-  await page.waitForFunction(async () => (await import('/js/solid/stores/dialogStore.js')).getDialogs().some((d) => d.name === 'screenshot'), null, { timeout: 15000 });
-  await page.keyboard.press('Escape');
-
   // ── Order and mirror buttons are ribbon commands (#1398) ──
   await page.click('.ribbon-tab[data-tab="arrange"]');
   await page.waitForSelector('#arr-bring-front');
@@ -174,6 +161,19 @@ try {
     return Object.entries(state.preferences).filter(([k, v]) => /BlendMode$/.test(k) && v === 'multiply').map(([k]) => k);
   });
   assert.ok(mengmodus.length >= 1, 'the blend mode is kept with the default style');
+
+  // ── Snapshot Tool in the page menu starts the area capture (#1627) ──
+  await page.evaluate(async () => (await import('/js/tools/manager.js')).setTool('select'));
+  const vel = await page.locator('#annotation-canvas').boundingBox();
+  await page.mouse.click(vel.x + vel.width * 0.5, vel.y + vel.height * 0.5, { button: 'right' });
+  await page.locator('.context-menu-item', { hasText: /Snapshot Tool|Momentopname/ }).click();
+  await page.waitForSelector('#screenshot-overlay-root');
+  await page.mouse.move(vel.x + vel.width / 2 - 60, vel.y + vel.height / 2 - 40);
+  await page.mouse.down();
+  await page.mouse.move(vel.x + vel.width / 2 + 60, vel.y + vel.height / 2 + 40, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForFunction(async () => (await import('/js/solid/stores/dialogStore.js')).getDialogs().some((d) => d.name === 'screenshot'), null, { timeout: 15000 });
+  await page.keyboard.press('Escape');
 
   assert.deepEqual(errors, [], 'no page errors');
   console.log('PASS: account button on one line; Polygon in the Drawing ribbon; order and mirror buttons are ribbon commands; fill and line colour for a filled area with a rectangle; hatch pattern field and list; blend mode in the default style');
