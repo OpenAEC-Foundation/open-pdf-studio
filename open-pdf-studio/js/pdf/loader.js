@@ -360,6 +360,16 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
         _skipPre = !!(state.preferences && state.preferences.progressiveRender)
           && await prog.isHeavyPage(filePath, 1);
         if (_skipPre) console.log('[prog-guard] zware pagina → cold-open pre-render overgeslagen');
+        // Ook onder de prog-drempel kan een whole-page render op 1.0 lang duren
+        // (veel clip-paden), en hij staat dan vóór de snelle eerste-weergave
+        // van de viewport op dezelfde worker (first-view-preview.js).
+        if (!_skipPre) {
+          const fv = await import('./first-view-preview.js');
+          if (fv.skipsColdOpenPreRender(await prog.pageContentBytes(filePath, 1))) {
+            _skipPre = true;
+            console.log('[prog-guard] grote content → cold-open pre-render overgeslagen');
+          }
+        }
       } catch {}
     }
     // The pre-render is an optimisation, not a requirement: when the PDFium

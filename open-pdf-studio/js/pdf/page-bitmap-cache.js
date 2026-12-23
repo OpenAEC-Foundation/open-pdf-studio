@@ -265,6 +265,17 @@ export function prefetchFallbackBitmap(filePath, pageNum, rotation, prefetchScal
   return _ensureBitmapAtScale(filePath, pageNum, rotation, 1, prefetchScale, RENDER_PRIORITY.PREFETCH);
 }
 
+/**
+ * First-view preview (first-view-preview.js): a small whole-page render for a
+ * page that has nothing in the cache yet, shown until the sharp render lands.
+ * Cached under its own scale, so getBestAvailableBitmap also finds it as a
+ * fallback for later zoom levels. Page priority, and requested before the
+ * sharp render or its tiles, so the queue runs it first.
+ */
+export function ensurePreviewBitmap(filePath, pageNum, rotation, previewScale) {
+  return _ensureBitmapAtScale(filePath, pageNum, rotation, previewScale, previewScale, RENDER_PRIORITY.PAGE);
+}
+
 function _ensureBitmapAtScale(filePath, pageNum, rotation, cacheBucket, renderScale, priority) {
   // Line mode captured once: the render and the cache key must agree even if
   // the user switches Thin Lines while this render is in flight.
