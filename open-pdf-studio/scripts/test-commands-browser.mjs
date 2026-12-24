@@ -24,6 +24,15 @@ try {
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { timeout: 120000 });
   await page.waitForSelector('[data-tab="view"]', { timeout: 120000 });
 
+  // A tool set stored by an earlier session.
+  await page.evaluate(async () => {
+    const { schrijfOpslag } = await import('/js/core/opslag.js');
+    schrijfOpslag('toolSets', JSON.stringify({ version: 1, sets: [{ id: 's1', name: 'Walls', items: [
+      { id: 'i1', name: 'Red line', type: 'line', props: { strokeColor: '#ff0000' } }] }] }));
+  });
+  await page.reload();
+  await page.waitForSelector('[data-tab="view"]', { timeout: 120000 });
+
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   for (let i = 1; i <= 6; i++) {
@@ -133,6 +142,46 @@ try {
   assert.match(await page.locator('.context-menu [data-cmd="menu:annotation.addLeader"]').textContent(), /Ctrl\+Alt\+L/);
   await page.keyboard.press('Escape');
 
+  // ── Tool set items (#1592) ──
+  await sneltoetsen({ 'toolset:i1': ['Ctrl+Alt+1'] });
+  await page.waitForTimeout(1500);
+  await druk('Control+Alt+1');
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(async () => (await import('/js/solid/stores/toolSetsStore.js')).activeItemId()), 'i1');
+  assert.equal(await page.evaluate(async () => (await import('/js/core/state.ts')).state.currentTool), 'line');
+  await page.evaluate(async () => (await import('/js/tools/manager.js')).setTool('select'));
+
+  // ── Highlight and comment in the proofreading mode (#1416) ──
+  await kies([]);
+  await page.evaluate(async () => { (await import('/js/core/state.ts')).getActiveDocument().annotations = []; });
+  await druk('F2');
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Control+Home');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+ArrowRight');
+  await druk('Control+h');
+  assert.equal(await page.locator('.proofread-input.note').count(), 1, 'the comment can be typed at once');
+  await page.keyboard.type('Sheet 2026');
+  await druk('Enter');
+  let n = await annotaties();
+  assert.equal(n.length, 1);
+  assert.equal(n[0].type, 'textHighlight');
+  assert.equal(n[0].subject || n[0].text, 'Sheet 2026');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await druk('Control+m');
+  await page.keyboard.type('Note 1');
+  await druk('Enter');
+  n = await annotaties();
+  assert.equal(n[1].type, 'comment');
+  assert.equal(n[1].text, 'Note 1');
+  await druk('1'); // digits are typed, not a tool
+  await druk('Enter');
+  n = await annotaties();
+  assert.equal(n[2].type, 'caret');
+  assert.equal(n[2].text, '1');
+  await ongedaan(); await ongedaan(); await ongedaan();
+  assert.equal((await annotaties()).length, 0, 'each one undo step');
+  await druk('F2');
+
   // MCP: the same commands.
   const lijst = await page.evaluate(async () => {
     const { sneltoetsen } = await import('/js/core/keybindings/app-shortcuts.js');
@@ -141,7 +190,7 @@ try {
   assert.ok(lijst > 120, `${lijst} menu commands`);
 
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('OK: shortcuts for menu items');
+  console.log('OK: shortcuts for menu items and tool set items; highlight and comment in the proofreading mode');
 } finally {
   if (browser) await browser.close();
   await server.close();

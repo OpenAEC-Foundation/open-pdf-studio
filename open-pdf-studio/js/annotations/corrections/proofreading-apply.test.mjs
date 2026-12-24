@@ -16,7 +16,7 @@ installeerBrowserStubs();
 const { state } = await import('../../core/state.ts');
 const undo = await import('../../core/undo-manager.js');
 const { buildTextModel } = await import('./text-model.js');
-const { applyInsert, applyReplace, applyStrike } = await import('./proofreading-apply.js');
+const { applyInsert, applyReplace, applyStrike, applyMarkup, applyMarkupComment, applyNote } = await import('./proofreading-apply.js');
 const { correctionKind, linkPlanForSave, CORRECTION_COLORS } = await import('./model.js');
 
 const V0 = [1, 0, 0, -1, 0, 792];
@@ -133,4 +133,32 @@ test('the inserted text is never empty and nothing is added without a model posi
   assert.equal(applyReplace(doc(), model, 1, { start: 9, end: 10 }, 'x'), null, 'only a line break');
   assert.equal(doc().annotations.length, 0);
   assert.equal(doc().undoStack.length, 0);
+});
+
+test('a highlight with the comment typed after it is one undo step (#1416)', async () => {
+  openen();
+  const ann = applyMarkup(doc(), model, 1, { start: 4, end: 15 }, { type: 'textHighlight', color: '#ffff00', opacity: 0.3 });
+  assert.equal(ann.type, 'textHighlight');
+  assert.equal(ann.rects.length, 2, 'one rectangle per line');
+  assert.equal(ann.markedText, undefined, 'not a correction');
+  assert.equal(correctionKind(ann, new Map([[ann.id, ann]])), null);
+  applyMarkupComment(doc(), ann.id, 'Check 2026');
+  const { notitieVan } = await import('../../pdf/loader/annotatie-opmerking.js');
+  assert.equal(notitieVan(doc().annotations[0]), 'Check 2026');
+  assert.equal(doc().undoStack.length, 1);
+  await undo.undo();
+  assert.equal(doc().annotations.length, 0);
+  await undo.redo();
+  assert.equal(notitieVan(doc().annotations[0]), 'Check 2026');
+  assert.equal(applyMarkup(doc(), model, 1, { start: 3, end: 3 }, { type: 'textHighlight' }), null, 'nothing selected');
+});
+
+test('a note at the text cursor is a normal sticky note above the line', async () => {
+  openen();
+  const ann = applyNote(doc(), model, 1, 4, 'Why 3?', { color: '#FFFF00', width: 24, height: 24, icon: 'comment' });
+  assert.equal(ann.type, 'comment');
+  assert.equal(ann.text, 'Why 3?');
+  assert.ok(ann.y + ann.height <= 792 - 700, 'above the text');
+  assert.equal(doc().undoStack.length, 1);
+  assert.equal(applyNote(doc(), model, 1, 4, '', {}), null);
 });

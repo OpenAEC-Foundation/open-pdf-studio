@@ -9,6 +9,7 @@ import {
 import { isPageSelected, selectPage } from '../stores/panels/thumbnailStore.js';
 import { resolvePointerCoords } from '../../tools/tool-context.js';
 import { typeLengthCursor } from '../../tools/type-length-input.js';
+import { isProofreadingActive, voerTekstopdrachtUit } from '../../tools/proofreading-mode.js';
 import { menuDoelBij } from '../../ui/chrome/context-menus.js';
 import { updateStatusMessage } from '../../ui/chrome/status-bar.js';
 import { heeftTekstselectie } from '../../ui/panels/bladwijzer-plek.js';
@@ -48,6 +49,8 @@ async function deelOnderCursor(annotatie) {
 export async function voerContextmenuOpdrachtUit(id, menu, menuEl) {
   // Not while something is being typed or drawn.
   if (state.isEditingText || state.pdfTextEditState || state.isDrawing) return { ok: false };
+  // The proofreading mode (F2) has a text cursor and a selection of its own (#1416).
+  if (menu === 'textSelection' && isProofreadingActive()) return { ok: voerTekstopdrachtUit(id.split('.').pop()) };
   if (menu === 'annotation') {
     const [annotatie] = selectie();
     const deel = await deelOnderCursor(annotatie);
@@ -83,7 +86,7 @@ export function koppelMenuOpdrachten(voer) {
     toestand: () => ({
       document: !!getActiveDocument()?.pdfDoc,
       aantal: selectie().length,
-      tekst: !!state.textSelection?.blok || heeftTekstselectie(),
+      tekst: isProofreadingActive() || !!state.textSelection?.blok || heeftTekstselectie(),
     }),
     meld: ({ command, reden }) => updateStatusMessage(
       reden || t('context:commandUnavailable', { command: opdrachtNaam(command, t, i18next.language), interpolation: { escapeValue: false } })),
