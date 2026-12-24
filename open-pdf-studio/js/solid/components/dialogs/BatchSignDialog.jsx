@@ -13,7 +13,7 @@ import { checkJob, inspect, makeMark, openSource, signJob } from '../../../pdf/h
 export default function BatchSignDialog(props) {
   const { t, language, i18n } = useTranslation('dialogs');
   const { t: common } = useTranslation('common');
-  const b = (key, text) => t('batchSign.' + key, text);
+  const b = key => t('batchSign.' + key);
   const data = props.data;
   const [rows, setRows] = createSignal([]);
   const [index, setIndex] = createSignal(0);
@@ -43,20 +43,19 @@ export default function BatchSignDialog(props) {
   const finished = () => phase() === 'done';
   const count = () => Object.values(status()).filter(s => s === 'signed').length;
   const close = () => running() ? setCancel(true) : closeDialog('batch-sign');
-  const outputLabel = () => b('output', 'Output folder');
+  const outputLabel = () => b('output');
   const messages = {
-    range: b('rangeError', 'Check the page range. Use each page only once.'),
-    outsidePage: b('fitError', 'The signature does not fit every selected page. Adjust its position or size.'),
-    collision: b('collision', 'An output file is open, already exists or has a duplicate name. Choose another folder or remove the duplicate.'),
-    modified: b('modified', 'Save changes in the editor first.'),
-    changed: b('changed', 'The file changed. Remove it and add it again.'),
-    signedFile: b('signedFile', 'This file is already signed. Use an unsigned copy.'),
-    unsupported: b('unsupported', 'Choose an unencrypted PDF without scripts or dynamic forms.'),
-    tooMany: b('tooMany', 'This folder contains too many PDFs. Select files instead.'),
-    noFiles: b('noFiles', 'No saved PDF files found.'),
+    range: b('rangeError'),
+    outsidePage: b('fitError'),
+    collision: b('collision'),
+    modified: b('modified'),
+    changed: b('changed'),
+    signedFile: b('signedFile'),
+    unsupported: b('unsupported'),
+    tooMany: b('tooMany'),
+    noFiles: b('noFiles'),
   };
   function message(e) {
-    if (e?.code === 'afgebroken') return common('cancel');
     if (e?.code) {
       const { sleutel, opties } = foutMelding(e);
       return t(sleutel, opties);
@@ -115,7 +114,7 @@ export default function BatchSignDialog(props) {
     try {
       let paths;
       if (kind === 'folder') {
-        const folder = await openFolderDialog(b('folder', 'Add folder'));
+        const folder = await openFolderDialog(b('folder'));
         if (!folder) return;
         const result = await invoke('batch_ocr_list', { dir: folder, recursive: false, exclude: null });
         if (result.truncated) throw new Error('tooMany');
@@ -173,18 +172,18 @@ export default function BatchSignDialog(props) {
   const footer = <>
     <Show when={phase() === 'setup'}>
       <button class="pref-btn pref-btn-primary" disabled={busy() || !dir() || !ready() || !page() || !mark() || !selected().length}
-        onClick={review}>{b('review', 'Review batch')}</button>
+        onClick={review}>{b('review')}</button>
     </Show>
     <Show when={phase() === 'review'}>
       <button class="pref-btn pref-btn-secondary" onClick={() => setPhase('setup')}>{common('edit')}</button>
-      <button class="pref-btn pref-btn-primary" onClick={sign}>{b('sign', 'Sign PDFs')} ({plan().length})</button>
+      <button class="pref-btn pref-btn-primary" onClick={sign}>{b('sign')} ({plan().length})</button>
     </Show>
     <button class="pref-btn pref-btn-secondary" disabled={running() && cancel()} onClick={close}>
-      {running() ? b('stop', 'Stop after current file') : finished() ? common('close') : common('cancel')}
+      {running() ? b('stop') : finished() ? common('close') : common('cancel')}
     </button>
   </>;
 
-  return <Dialog title={b('title', 'Batch Sign & Seal')} dialogClass="batch-sign" footer={footer} onClose={close}>
+  return <Dialog title={b('title')} dialogClass="batch-sign" footer={footer} onClose={close}>
     <div class="batch-sign-identity">
       <Show when={mark()}><img alt="" src={mark().preview} /></Show>
       <div><strong>{data.certificate.naam}</strong><br />{data.certificate.uitgever}
@@ -193,57 +192,57 @@ export default function BatchSignDialog(props) {
     </div>
     <Show when={phase() === 'setup'} fallback={
       <>
-        <p>{b('summary', 'One signature per PDF. The first selected page contains the signature field. Other selected pages receive the same artwork.')}</p>
+        <p>{b('summary')}</p>
         <p>{outputLabel()} · {dir()}</p>
-        <div role="status">{b('signed', 'Signed')} {count()} / {plan().length}</div>
+        <div role="status">{b('signed')} {count()} / {plan().length}</div>
         <ol class="batch-sign-review">
           <For each={plan()}>{job => <li>
-            <strong>{job.bron}</strong><br />{splitPath(job.doel).base} · {b('pages', 'Pages')} {job.fields.map(f => f.pagina).join(', ')}
-            <span>{({ signing: b('signing', 'Signing…'), signed: b('signed', 'Signed'), stopped: b('stopped', 'Stopped') })[status()[job.bron]]
-              || (finished() ? b('notSigned', 'Not signed') : '')}</span>
+            <strong>{job.bron}</strong><br />{splitPath(job.doel).base} · {b('pages')} {job.fields.map(f => f.pagina).join(', ')}
+            <span>{({ signing: b('signing'), signed: b('signed'), stopped: b('stopped') })[status()[job.bron]]
+              || (finished() ? b('notSigned') : '')}</span>
           </li>}</For>
         </ol>
       </>
     }>
       <fieldset class="batch-sign-edit" disabled={busy()} aria-busy={busy()}>
         <div class="batch-sign-buttons">
-          <button class="pref-btn" onClick={() => add('files')}>{b('files', 'Add files')}</button>
-          <button class="pref-btn" onClick={() => add('folder')}>{b('folder', 'Add folder')}</button>
-          <button class="pref-btn" onClick={() => add('open')}>{b('open', 'Add open PDFs')}</button>
+          <button class="pref-btn" onClick={() => add('files')}>{b('files')}</button>
+          <button class="pref-btn" onClick={() => add('folder')}>{b('folder')}</button>
+          <button class="pref-btn" onClick={() => add('open')}>{b('open')}</button>
           <button class="pref-btn" disabled={!row()} onClick={remove}>{common('delete')}</button>
           <Show when={busy()}>{common('loading')}</Show>
         </div>
         <div class="batch-sign-layout">
           <div class="batch-sign-selection">
-            <select size="8" aria-label={b('filesLabel', 'PDF files')} onChange={e => choose(Number(e.currentTarget.value))}>
+            <select size="8" aria-label={b('filesLabel')} onChange={e => choose(Number(e.currentTarget.value))}>
               <For each={rows()}>{(r, i) => <option value={i()} selected={i() === index()} title={r.path}>{splitPath(r.path).base}</option>}</For>
             </select>
             <Show when={row()}>
               <div>{source()}</div>
-              <label>{b('pages', 'Pages')}
-                <input type="text" placeholder={b('all', 'All pages')} value={row().range}
+              <label>{b('pages')}
+                <input type="text" placeholder={b('all')} value={row().range}
                   onInput={e => edit({ range: e.currentTarget.value })} />
               </label>
-              <small>{selected().length ? b('example', 'Blank for all pages, or enter 1, 3-5.') : messages.range}</small>
+              <small>{selected().length ? b('example') : messages.range}</small>
               <div class="batch-sign-buttons">
-                <button class="pref-btn" aria-label={b('previous', 'Previous page')} disabled={number() <= 1} onClick={() => choose(index(), number() - 1)}>‹</button>
-                <label>{b('page', 'Page')} <input type="text" inputmode="decimal" data-getal min="1" max={row().pages.length}
+                <button class="pref-btn" aria-label={b('previous')} disabled={number() <= 1} onClick={() => choose(index(), number() - 1)}>‹</button>
+                <label>{b('page')} <input type="text" inputmode="decimal" data-getal min="1" max={row().pages.length}
                   value={number()} onChange={e => {
                     const n = Number(e.currentTarget.value);
                     if (Number.isInteger(n) && n >= 1 && n <= row().pages.length) choose(index(), n);
                     else e.currentTarget.value = String(number());
                   }} /> / {row().pages.length}</label>
-                <button class="pref-btn" aria-label={b('next', 'Next page')} disabled={number() >= row().pages.length} onClick={() => choose(index(), number() + 1)}>›</button>
+                <button class="pref-btn" aria-label={b('next')} disabled={number() >= row().pages.length} onClick={() => choose(index(), number() + 1)}>›</button>
               </div>
-              <Show when={active()} fallback={<div>{b('excluded', 'Page excluded')}</div>}>
+              <Show when={active()} fallback={<div>{b('excluded')}</div>}>
                 <label><input type="checkbox" checked={local()} onChange={e => {
                   setLocal(e.currentTarget.checked);
                   const boxes = { ...row().boxes };
                   if (local()) boxes[number()] = box();
                   else delete boxes[number()];
                   edit({ boxes });
-                }} /> {b('override', 'Adjust only this page')}</label>
-                <small>{b('hint', 'Drag the mark or resize its corner. Other pages share the same size and offsets unless adjusted separately.')}</small>
+                }} /> {b('override')}</label>
+                <small>{b('hint')}</small>
               </Show>
             </Show>
           </div>
@@ -255,7 +254,7 @@ export default function BatchSignDialog(props) {
             const folder = await openFolderDialog(outputLabel());
             if (folder) { setDir(folder); setError(''); }
           }}>{outputLabel()}…</button>
-          <span>{dir() || b('newCopies', 'Save new copies. Existing files are never replaced.')}</span>
+          <span>{dir() || b('newCopies')}</span>
         </div>
       </fieldset>
     </Show>

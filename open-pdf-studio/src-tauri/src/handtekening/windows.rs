@@ -302,7 +302,10 @@ impl Sleutel {
             soort: 0,
             vrijgeven: 0,
         };
-        let flags = CRYPT_ACQUIRE_ALLOW_NCRYPT_KEY_FLAG
+        // Eerst CNG, dan pas CryptoAPI. Met ALLOW_NCRYPT is de volgorde andersom
+        // en kan een oude CSP zonder SHA-256 winnen van een moderne KSP. Een
+        // token met alleen een CSP blijft werken via `teken`.
+        let flags = CRYPT_ACQUIRE_PREFER_NCRYPT_KEY_FLAG
             | CRYPT_ACQUIRE_COMPARE_KEY_FLAG
             | CRYPT_ACQUIRE_NO_HEALING
             | CRYPT_ACQUIRE_WINDOW_HANDLE_FLAG;

@@ -178,8 +178,8 @@ export default function DigitaalOndertekenenDialog(props) {
     <>
       <button type="button" class="pref-btn pref-btn-secondary" id="open-batch-sign"
         disabled={bezig() || !keuzes().zichtbaar || keuzes().loadingArt || !certificaat()?.ondersteund}
-        title={t('batchSign.needCert', 'Read a certificate and choose Visible signature to sign multiple PDFs.')}
-        onClick={batchSign}>{t('batchSign.title', 'Batch Sign & Seal')}</button>
+        title={t('batchSign.needCert')}
+        onClick={batchSign}>{t('batchSign.title')}</button>
       <div class="crop-margins-footer-right">
         <button class="pref-btn pref-btn-primary" id="digital-sign-apply"
           disabled={bezig() || (windows() && !certificaat()) || (certificaat() && !certificaat().ondersteund)}

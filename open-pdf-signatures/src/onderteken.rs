@@ -290,7 +290,7 @@ fn schrijf_atomair(doel: &Path, uit: &Ondertekend) -> Result<(), OndertekenFout>
             }
             #[cfg(not(windows))]
             {
-                std::fs::hard_link(&tijdelijk, doel)?;
+                rond_publicatie_af(std::fs::hard_link(&tijdelijk, doel), doel, bytes)?;
                 let _ = std::fs::remove_file(&tijdelijk);
             }
             Ok(())
@@ -301,6 +301,31 @@ fn schrijf_atomair(doel: &Path, uit: &Ondertekend) -> Result<(), OndertekenFout>
         return Err(schrijffout(e));
     }
     Ok(())
+}
+
+/// Vervolg op een harde koppeling van het tijdelijke bestand naar `doel`. Niet
+/// elk bestandssysteem kent harde koppelingen (FAT, sommige netwerkmappen);
+/// dan schrijven we het doel zelf. Bestaat `doel` al, dan blijft dat een fout.
+#[cfg(any(not(windows), test))]
+fn rond_publicatie_af(koppeling: std::io::Result<()>, doel: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    match koppeling {
+        Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => kopieer_exclusief(&mut &bytes[..], doel),
+        uitkomst => uitkomst,
+    }
+}
+
+/// Maakt `doel` nieuw aan en vult het. `create_new` weigert een bestaand
+/// bestand (ook een symbolische koppeling), dus alleen een bestand dat hier
+/// zelf is gemaakt, wordt na een fout weer verwijderd.
+#[cfg(any(not(windows), test))]
+fn kopieer_exclusief(bron: &mut impl std::io::Read, doel: &Path) -> std::io::Result<()> {
+    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(doel)?;
+    let resultaat = std::io::copy(bron, &mut f).and_then(|_| f.sync_all());
+    drop(f);
+    if resultaat.is_err() {
+        let _ = std::fs::remove_file(doel);
+    }
+    resultaat
 }
 
 /// Opent het .p12 en controleert of de sleutel mag en kan ondertekenen.

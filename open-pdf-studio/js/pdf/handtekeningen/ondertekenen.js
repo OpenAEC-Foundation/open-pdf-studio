@@ -52,7 +52,12 @@ export function leesKeuzes() {
 }
 
 export function bewaarKeuzes(keuzes) {
-  schrijfOpslagJson(OPSLAG, normaliseerKeuzes(keuzes));
+  // Onthouden is een gemak: een volle opslag mag het ondertekenen niet tegenhouden.
+  try {
+    schrijfOpslagJson(OPSLAG, normaliseerKeuzes(keuzes));
+  } catch (e) {
+    console.warn('[handtekening] keuzes niet bewaard:', e);
+  }
 }
 
 /**

@@ -83,7 +83,7 @@ export default function BatchSignPreview(props) {
     async function render() {
       const { width, height } = page.getViewport({ scale: 1 });
       if (!(width > 0 && height > 0 && Number.isFinite(width + height))) {
-        throw new Error(t('batchSign.invalidSize', 'Invalid PDF page dimensions.'));
+        throw new Error(t('batchSign.invalidSize'));
       }
       const fit = Math.min(area.width / width, area.height / height);
       const viewport = page.getViewport({ scale: fit * area.dpr });
@@ -204,25 +204,25 @@ export default function BatchSignPreview(props) {
               }}
               onPointerDown={start} onPointerMove={update} onPointerUp={end}
               onPointerCancel={end} onLostPointerCapture={end}>
-              <img ref={image} src={props.image} draggable={false} alt={t('batchSign.signature', 'Signature')} />
-              <span class="batch-sign-handle" title={t('batchSign.resize', 'Resize signature')} />
+              <img ref={image} src={props.image} draggable={false} alt={t('batchSign.signature')} />
+              <span class="batch-sign-handle" title={t('batchSign.resize')} />
             </div>
           </Show>
         </div>
       }</Show>
       <Show when={preview() && props.image && props.box && !fits()}>
         <div role="alert" class="batch-sign-warning">
-          {t('batchSign.outsidePage', 'The signature does not fit on this page.')}
+          {t('batchSign.outsidePage')}
           <button type="button" class="pref-btn pref-btn-secondary" disabled={props.disabled}
-            onClick={fitSignature}>{t('batchSign.fit', 'Fit signature')}</button>
+            onClick={fitSignature}>{t('batchSign.fit')}</button>
         </div>
       </Show>
     </div>
     <div class="batch-sign-fields">
-      {field('right', () => t('batchSign.right', 'Right (pt)'))}
-      {field('bottom', () => t('batchSign.bottom', 'Bottom (pt)'))}
-      {field('width', () => t('batchSign.width', 'Width (pt)'))}
-      {field('height', () => t('batchSign.height', 'Height (pt)'))}
+      {field('right', () => t('batchSign.right'))}
+      {field('bottom', () => t('batchSign.bottom'))}
+      {field('width', () => t('batchSign.width'))}
+      {field('height', () => t('batchSign.height'))}
     </div>
   </div>;
 }

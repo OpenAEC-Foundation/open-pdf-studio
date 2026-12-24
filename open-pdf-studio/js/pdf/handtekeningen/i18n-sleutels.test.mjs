@@ -105,6 +105,48 @@ test('ondertekenen: alle locales met dezelfde sleutels en plaatshouders, en vert
   assert.deepEqual(gevonden, []);
 });
 
+// Reeksen ondertekenen (dialogs:batchSign) en een PDF als weergave (dialogs:pdfAppearance).
+const COMPONENTEN = join(dirname(fileURLToPath(import.meta.url)), '../../solid/components');
+const SCHERMEN = ['dialogs/BatchSignDialog.jsx', 'BatchSignPreview.jsx',
+  'dialogs/DigitaalOndertekenenDialog.jsx', 'SignatureAppearance.jsx'];
+
+for (const deel of ['batchSign', 'pdfAppearance']) {
+  test(`${deel}: elke gebruikte sleutel bestaat, zonder losse Engelse tekst in de code`, () => {
+    const gebruikt = new Set();
+    for (const bestand of SCHERMEN) {
+      const code = readFileSync(join(COMPONENTEN, bestand), 'utf8');
+      const patronen = [new RegExp(`\\bt\\('${deel}\\.(\\w+)'\\s*([,)])`, 'g')];
+      if (deel === 'batchSign') patronen.push(/\bb\('(\w+)'\s*([,)])/g);
+      for (const m of patronen.flatMap((p) => [...code.matchAll(p)])) {
+        gebruikt.add(m[1]);
+        assert.equal(m[2], ')', `${bestand} ${deel}.${m[1]}: zet de tekst in de locales`);
+      }
+    }
+    assert.deepEqual([...gebruikt].sort(), Object.keys(lees('en', deel)).sort());
+  });
+
+  test(`${deel}: alle locales met dezelfde sleutels en plaatshouders, en vertaald`, () => {
+    const en = lees('en', deel);
+    const gevonden = [];
+    for (const taal of readdirSync(MAP)) {
+      const t = lees(taal, deel);
+      assert.deepEqual(Object.keys(t).sort(), Object.keys(en).sort(), taal);
+      for (const [sleutel, tekst] of Object.entries(en)) {
+        assert.ok(t[sleutel].trim().length > 0, `${taal} ${sleutel} leeg`);
+        assert.deepEqual(plaatshouders(t[sleutel]), plaatshouders(tekst), `${taal} ${sleutel}`);
+        if (taal !== 'en' && t[sleutel] === tekst) gevonden.push(`${taal} ${sleutel}: ${tekst}`);
+      }
+    }
+    assert.deepEqual(gevonden, []);
+  });
+}
+
+test('batchSign: de uitleg noemt de keuze zoals die in het ondertekenvenster staat', () => {
+  for (const taal of readdirSync(MAP)) {
+    assert.ok(lees(taal, 'batchSign').needCert.includes(lees(taal, 'digitalSign').visible), taal);
+  }
+});
+
 test('ondertekenen: elke foutcode uit Rust heeft een melding', async () => {
   const { foutMelding } = await import('./ondertekenen-regels.js');
   const en = lees('en', 'digitalSign');
