@@ -110,6 +110,8 @@
     "cadExportTitle": "Exporta el dibuix vectorial a DXF o DWG"
   },
   "comment": {
+    "eraseAreaHint": "Arrossega un requadre al voltant del contingut de la pàgina que vols esborrar. Esc cancel·la.",
+    "eraseArea": "Esborra l'àrea",
     "scaleRegion": "Regió d'escala",
     "scaleRegionFullPage": "Regió d'escala a la pàgina",
     "scaleRegionFullPageTitle": "Col·loca una regió d'escala que cobreixi tota la pàgina",

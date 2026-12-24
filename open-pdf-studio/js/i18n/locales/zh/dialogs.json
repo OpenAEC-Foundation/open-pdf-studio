@@ -1531,6 +1531,8 @@
     "queued": "队列中还有 {{n}} 张图纸"
   },
   "pageLabels": {
+    "bookmarksFromText": "从页面文本创建书签",
+    "useFor": "将名称用于：",
     "title": "页面标签",
     "intro": "在字段中输入页面名称。“{{select}}”从页面上提取文字：以 {OCR1}、{OCR2}… 的形式插入，并在每一页的相同位置读取。示例：{OCR1} - {OCR2}",
     "name": "页面名称：",

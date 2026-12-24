@@ -27,7 +27,7 @@ import {
   rectIcon, ellipseIcon, polygonIcon, cloudIcon, cloudPolylineIcon,
   textAnnotIcon, textboxIcon, noteIcon, fileAttachmentIcon, calloutIcon, linkIcon,
   stampIcon, signatureIcon, digitalSignIcon,
-  redactionIcon, applyRedactionsIcon,
+  redactionIcon, applyRedactionsIcon, eraseAreaIcon,
   clearPageIcon, clearAllIcon, flattenAllIcon, unflattenAllIcon,
   measureDistanceIcon, measureAreaIcon, measurePerimeterIcon, measureAngleIcon, calibrateIcon
 } from '../../data/ribbonIcons.js';
@@ -165,6 +165,12 @@ export function CommentGroups() {
             onClick={async () => {
               const { applyRedactions } = await import('../../../annotations/redaction.js');
               await applyRedactions();
+            }} />
+          <RibbonButton id="btn-erase-area" title={t('comment.eraseAreaHint')} icon={eraseAreaIcon} label={t('comment.eraseArea')}
+            disabled={noPdf() || isPdfAReadOnly()}
+            onClick={async () => {
+              const { startEraseArea } = await import('../../../annotations/redaction.js');
+              await startEraseArea();
             }} />
         </RibbonGroup>
 

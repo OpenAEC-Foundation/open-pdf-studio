@@ -455,6 +455,7 @@
     "fixedGroup": "Touches fixes",
     "applyHint": "Les modifications s’appliquent quand vous cliquez sur Enregistrer.",
     "categories": {
+      "menu": "Menu contextuel : {{menu}}",
       "file": "Fichier",
       "edit": "Édition",
       "view": "Affichage",

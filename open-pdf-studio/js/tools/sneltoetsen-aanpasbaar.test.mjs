@@ -226,6 +226,9 @@ const NIEUWE_STANDAARDEN = [
   // Previous / next view; the handler loads its module on demand (round31 browser scenario).
   ['view.previousView', 'Alt+ArrowLeft', null, null], // #1326
   ['view.nextView', 'Alt+ArrowRight', null, null], // #1326
+  // Items of the text menu (#1593, #1416), see menu-commands.test.mjs.
+  ['menu:textSelection.commentSelection', 'Ctrl+M', null, null],
+  ['menu:textSelection.highlightSelection', 'Ctrl+H', null, null],
 ];
 
 test('the registry has exactly the old default keys (and the later ones), each for its own command', () => {

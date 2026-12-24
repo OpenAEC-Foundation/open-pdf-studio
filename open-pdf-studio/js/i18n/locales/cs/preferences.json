@@ -451,6 +451,7 @@
     "fixedGroup": "Pevné klávesy",
     "applyHint": "Změny se projeví po kliknutí na Uložit.",
     "categories": {
+      "menu": "Místní nabídka: {{menu}}",
       "file": "Soubor",
       "edit": "Úpravy",
       "view": "Zobrazení",

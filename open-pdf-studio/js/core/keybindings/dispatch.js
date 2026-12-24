@@ -63,7 +63,8 @@ export function customShortcutFor(e, registry, { inTextEntry = false, modalOpen 
     const id = registry.ownerOf(combo);
     if (!id) continue;
     // The built-in handling takes its own default keys.
-    if (registry.defaultsOf(id).includes(combo)) return null;
+    // A menu command (#1593) has no built-in handling: its default runs here.
+    if (registry.defaultsOf(id).includes(combo) && !id.startsWith('menu:')) return null;
     const command = registry.get(id);
     // Bound to a command that is not here (an extension that is not installed).
     if (!command) return null;

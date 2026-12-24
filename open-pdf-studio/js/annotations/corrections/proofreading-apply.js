@@ -13,6 +13,8 @@ import { recordAdd, recordBulkAdd, recordModify, amendLastAdd } from '../../core
 import {
   makeInsert, makeReplace, makeDelete, strikeProps, strikeStep, normalizeRange, hasSelection,
 } from './proofreading.js';
+import { caretAt } from './text-model.js';
+import { notitieVeld } from '../../pdf/loader/annotatie-opmerking.js';
 
 const opgeslagen = (doc, id) => (doc?.annotations || []).find((a) => a && a.id === id) || null;
 const nieuwId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 11);
@@ -38,6 +40,49 @@ export function applyReplace(doc, model, page, range, text) {
   doc.annotations.push(strike, caret);
   recordBulkAdd([strike, caret]);
   return { caret: opgeslagen(doc, caret.id) || caret, strike: opgeslagen(doc, strike.id) || strike };
+}
+
+/**
+ * A text markup (highlight, underline) over `range`, one undo step; returns
+ * the stored annotation or null without characters.
+ * @param {{ type: string, color: string, opacity: number }} opmaak
+ */
+export function applyMarkup(doc, model, page, range, opmaak) {
+  const r = doc && range ? normalizeRange(model, range.start, range.end) : null;
+  const props = r ? strikeProps(model, r) : null;
+  if (!props) return null;
+  const { markedText, ...geo } = props; // only for a correction
+  const ann = createAnnotation({ ...opmaak, page, ...geo });
+  doc.annotations.push(ann);
+  recordAdd(ann);
+  return opgeslagen(doc, ann.id) || ann;
+}
+
+/**
+ * The comment of a markup. Typed straight after the markup it belongs to the
+ * same undo step, else it is a step of its own.
+ */
+export function applyMarkupComment(doc, id, text) {
+  const ann = opgeslagen(doc, id);
+  if (!ann || !text) return null;
+  const oud = cloneAnnotation(ann);
+  ann[notitieVeld(ann.type)] = text;
+  ann.modifiedAt = new Date().toISOString();
+  if (!amendLastAdd(ann)) recordModify(ann.id, oud, ann);
+  return ann;
+}
+
+/** A sticky note with `text`, just above the text cursor; one undo step. */
+export function applyNote(doc, model, page, pos, text, opmaak) {
+  const c = doc && text ? caretAt(model, pos) : null;
+  if (!c) return null;
+  const ann = createAnnotation({
+    type: 'comment', ...opmaak, page, text, popupOpen: false,
+    x: c.P.x, y: Math.max(0, c.P.y - c.h - (opmaak?.height || 24)),
+  });
+  doc.annotations.push(ann);
+  recordAdd(ann);
+  return opgeslagen(doc, ann.id) || ann;
 }
 
 /**

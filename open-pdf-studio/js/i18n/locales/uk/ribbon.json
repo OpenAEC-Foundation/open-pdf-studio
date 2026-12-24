@@ -110,6 +110,8 @@
     "cadExportTitle": "Експорт векторного креслення в DXF або DWG"
   },
   "comment": {
+    "eraseAreaHint": "Обведіть рамкою вміст сторінки, який потрібно стерти. Esc скасовує.",
+    "eraseArea": "Стерти область",
     "scaleRegion": "Область масштабу",
     "scaleRegionFullPage": "Область масштабу на сторінці",
     "scaleRegionFullPageTitle": "Розмістити область масштабу на всю сторінку",

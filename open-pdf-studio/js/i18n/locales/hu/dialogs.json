@@ -1531,6 +1531,8 @@
     "queued": "Még {{n}} rajz a várólistán"
   },
   "pageLabels": {
+    "bookmarksFromText": "Könyvjelzők az oldalak szövegéből",
+    "useFor": "Nevek használata ehhez:",
     "title": "Oldalcímkék",
     "intro": "Írja be az oldal nevét a mezőbe. A „{{select}}” szöveget vesz át az oldalról: {OCR1}, {OCR2}… formában kerül be, és minden oldalon ugyanarról a helyről olvassa be. Példa: {OCR1} - {OCR2}",
     "name": "Oldal neve:",

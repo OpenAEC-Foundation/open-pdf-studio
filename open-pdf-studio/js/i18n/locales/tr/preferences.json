@@ -451,6 +451,7 @@
     "fixedGroup": "Sabit tuşlar",
     "applyHint": "Değişiklikler Kaydet'e tıkladığınızda geçerli olur.",
     "categories": {
+      "menu": "Bağlam menüsü: {{menu}}",
       "file": "Dosya",
       "edit": "Düzen",
       "view": "Görünüm",

@@ -17,6 +17,9 @@ export const DIALOOG = 'page-labels';
 const [sjabloon, setSjabloon] = createSignal('');
 const [gebieden, setGebieden] = createSignal([]); // [{ n, rect, page, voorbeeld }]
 const [metOcr, setMetOcr] = createSignal(true);
+// What the names are for (#1425): the page labels, the bookmarks, or both.
+const [alsLabels, setAlsLabels] = createSignal(true);
+const [alsBladwijzers, setAlsBladwijzers] = createSignal(false);
 const [rijen, setRijen] = createSignal([]);       // [{ page, teksten, ocr, label, bewerkt }]
 const [voortgang, setVoortgang] = createSignal(null);
 let docId = null;
@@ -44,13 +47,19 @@ function herbereken() {
   setRijen((rs) => rs.map((r) => (r.bewerkt ? r : { ...r, label: vulSjabloon(sjabloon(), r.teksten) })));
 }
 
-export default function PageLabelsDialog() {
+export default function PageLabelsDialog(props) {
   const { t } = useTranslation('dialogs');
   const { t: tc } = useTranslation('common');
+  const { t: tp } = useTranslation('properties');
   const tx = (key, opts) => t(`pageLabels.${key}`, opts);
   let veld;
 
   begin(actiefDoc());
+  // From the bookmarks panel; not when coming back from picking a box.
+  if (props.data?.voor) {
+    setAlsBladwijzers(props.data.voor === 'bookmarks');
+    setAlsLabels(props.data.voor !== 'bookmarks');
+  }
 
   onMount(() => {
     if (!veld) return;
@@ -110,13 +119,17 @@ export default function PageLabelsDialog() {
     }
   }
 
-  function pasToe() {
+  async function pasToe() {
     const doc = actiefDoc();
     if (!doc?.pdfDoc || (doc.id ?? null) !== docId) return;
     const labels = Array.from({ length: doc.pdfDoc.numPages }, (_, i) => labelVan(doc.pageLabels, i + 1));
     for (const r of rijen()) if (r.page <= labels.length) labels[r.page - 1] = r.label;
-    zetPaginaLabels(doc, labels);
+    if (alsLabels()) zetPaginaLabels(doc, labels);
     sluit();
+    if (alsBladwijzers()) {
+      const { voegBladwijzersVanPaginasToe } = await import('../../../pdf/bladwijzers-van-paginas.js');
+      await voegBladwijzersVanPaginasToe(rijen().map((r) => r.page), { labels });
+    }
   }
 
   function herstel() {
@@ -134,7 +147,7 @@ export default function PageLabelsDialog() {
     <>
       <button class="pref-btn pref-btn-secondary" onClick={herstel}>{tx('reset')}</button>
       <div class="page-labels-footer-right">
-        <button class="pref-btn pref-btn-primary" disabled={!rijen().length || bezig()} onClick={pasToe}>{tc('apply')}</button>
+        <button class="pref-btn pref-btn-primary" disabled={!rijen().length || bezig() || !(alsLabels() || alsBladwijzers())} onClick={pasToe}>{tc('apply')}</button>
         <button class="pref-btn pref-btn-secondary" onClick={sluit}>{tc('cancel')}</button>
       </div>
     </>
@@ -188,6 +201,18 @@ export default function PageLabelsDialog() {
         <input type="checkbox" checked={metOcr()} onChange={(e) => setMetOcr(e.currentTarget.checked)} />
         {tx('useOcr')}
       </label>
+
+      <div class="page-labels-actions">
+        <span>{tx('useFor')}</span>
+        <label class="page-labels-check">
+          <input id="page-labels-as-labels" type="checkbox" checked={alsLabels()} onChange={(e) => setAlsLabels(e.currentTarget.checked)} />
+          {tx('title')}
+        </label>
+        <label class="page-labels-check">
+          <input id="page-labels-as-bookmarks" type="checkbox" checked={alsBladwijzers()} onChange={(e) => setAlsBladwijzers(e.currentTarget.checked)} />
+          {tp('leftPanel.bookmarks')}
+        </label>
+      </div>
 
       <div class="page-labels-actions">
         <button class="pref-btn" disabled={bezig() || !gebieden().length} onClick={leesAlles}>{tx('read')}</button>

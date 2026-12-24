@@ -110,6 +110,8 @@
     "cadExportTitle": "ສົ່ງອອກຮູບແຕ້ມເວັກເຕີເປັນ DXF ຫຼື DWG"
   },
   "comment": {
+    "eraseAreaHint": "ລາກກ່ອງອ້ອມເນື້ອໃນໜ້າທີ່ຕ້ອງການລຶບ. Esc ເພື່ອຍົກເລີກ.",
+    "eraseArea": "ລຶບພື້ນທີ່",
     "scaleRegion": "ພື້ນທີ່ກຳນົດມາດຕາສ່ວນ",
     "scaleRegionFullPage": "ມາດຕາສ່ວນທົ່ວທັງໜ້າ",
     "scaleRegionFullPageTitle": "ວາງພື້ນທີ່ມາດຕາສ່ວນໃຫ້ກວມເອົາທັງໝົດໜ້າ",

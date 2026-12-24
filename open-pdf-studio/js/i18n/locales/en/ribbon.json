@@ -112,6 +112,8 @@
     "cadExportTitle": "Export the vector drawing to DXF or DWG"
   },
   "comment": {
+    "eraseAreaHint": "Drag a box around the page content to erase. Esc cancels.",
+    "eraseArea": "Erase Area",
     "scaleRegion": "Scale Region",
     "scaleRegionFullPage": "Scale region on page",
     "scaleRegionFullPageTitle": "Place a scale region covering the whole page",

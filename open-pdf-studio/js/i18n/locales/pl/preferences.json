@@ -451,6 +451,7 @@
     "fixedGroup": "Stałe klawisze",
     "applyHint": "Zmiany obowiązują po kliknięciu Zapisz.",
     "categories": {
+      "menu": "Menu kontekstowe: {{menu}}",
       "file": "Plik",
       "edit": "Edycja",
       "view": "Widok",

@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" ບໍ່ສາມາດໃຊ້ໄດ້ໃນຕອນນີ້: ກວດສອບການເລືອກ.",
   "contextMenu": {
     "deleteVertex": "ລຶບຈຸດຍອດ",
     "insertVertex": "ແຊກຈຸດຍອດບ່ອນນີ້",
@@ -170,6 +171,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "ໃສ່ຄຳເຫັນໃສ່ສ່ວນທີ່ເລືອກ...",
     "highlightSelection": "ເນັ້ນສີຂໍ້ຄວາມທີ່ເລືອກ",
     "strikethroughSelection": "ຂີດຂ້າຂໍ້ຄວາມທີ່ເລືອກ",
     "underlineSelection": "ຂີດກ້ອງຂໍ້ຄວາມທີ່ເລືອກ",

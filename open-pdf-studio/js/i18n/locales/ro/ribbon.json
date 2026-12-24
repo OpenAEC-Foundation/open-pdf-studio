@@ -110,6 +110,8 @@
     "cadExportTitle": "Exportă desenul vectorial în DXF sau DWG"
   },
   "comment": {
+    "eraseAreaHint": "Trageți un cadru în jurul conținutului paginii de șters. Esc anulează.",
+    "eraseArea": "Șterge zona",
     "scaleRegion": "Regiune de scară",
     "scaleRegionFullPage": "Regiune de scară pe pagină",
     "scaleRegionFullPageTitle": "Plasează o regiune de scară care acoperă întreaga pagină",

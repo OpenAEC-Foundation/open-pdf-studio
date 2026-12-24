@@ -110,6 +110,8 @@
     "cadExportTitle": "Hamisha mchoro wa vekta kwenda DXF au DWG"
   },
   "comment": {
+    "eraseAreaHint": "Buruta kisanduku kuzunguka maudhui ya ukurasa ya kufuta. Esc hughairi.",
+    "eraseArea": "Futa Eneo",
     "scaleRegion": "Eneo la Kipimo",
     "scaleRegionFullPage": "Eneo la kipimo la ukurasa mzima",
     "scaleRegionFullPageTitle": "Weka eneo la kipimo linalofunika ukurasa mzima",

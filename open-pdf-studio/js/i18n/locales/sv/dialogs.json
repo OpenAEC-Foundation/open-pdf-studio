@@ -1531,6 +1531,8 @@
     "queued": "{{n}} ritning(ar) till i kön"
   },
   "pageLabels": {
+    "bookmarksFromText": "Bokmärken från text på sidorna",
+    "useFor": "Använd namnen för:",
     "title": "Sidetiketter",
     "intro": "Skriv sidans namn i fältet. ”{{select}}” hämtar text från sidan: den infogas som {OCR1}, {OCR2}… och läses från samma ställe på varje sida. Exempel: {OCR1} - {OCR2}",
     "name": "Sidnamn:",

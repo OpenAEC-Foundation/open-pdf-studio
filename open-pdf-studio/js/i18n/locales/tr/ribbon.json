@@ -110,6 +110,8 @@
     "cadExportTitle": "Vektör çizimi DXF veya DWG olarak dışa aktarın"
   },
   "comment": {
+    "eraseAreaHint": "Silinecek sayfa içeriğinin çevresine bir kutu çizin. Esc iptal eder.",
+    "eraseArea": "Alanı Sil",
     "scaleRegion": "Ölçek Bölgesi",
     "scaleRegionFullPage": "Sayfada ölçek bölgesi",
     "scaleRegionFullPageTitle": "Tüm sayfayı kaplayan bir ölçek bölgesi yerleştir",

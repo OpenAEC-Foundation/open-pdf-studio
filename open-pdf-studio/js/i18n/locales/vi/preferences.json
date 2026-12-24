@@ -451,6 +451,7 @@
     "fixedGroup": "Phím cố định",
     "applyHint": "Thay đổi có hiệu lực khi bạn nhấp Lưu.",
     "categories": {
+      "menu": "Menu ngữ cảnh: {{menu}}",
       "file": "Tệp",
       "edit": "Chỉnh sửa",
       "view": "Xem",

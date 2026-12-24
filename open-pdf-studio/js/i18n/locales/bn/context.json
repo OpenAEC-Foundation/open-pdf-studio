@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" এখন উপলব্ধ নয়: নির্বাচন পরীক্ষা করুন।",
   "annotation": {
     "openPopUpNote": "পপ-আপ নোট খুলুন",
     "hidePopUpNote": "পপ-আপ নোট লুকান",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "নির্বাচনে মন্তব্য করুন...",
     "highlightSelection": "নির্বাচন হাইলাইট করুন",
     "strikethroughSelection": "নির্বাচন স্ট্রাইকথ্রু করুন",
     "underlineSelection": "নির্বাচন আন্ডারলাইন করুন",

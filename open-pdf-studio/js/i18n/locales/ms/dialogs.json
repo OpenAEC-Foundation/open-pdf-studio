@@ -1531,6 +1531,8 @@
     "queued": "{{n}} lagi lukisan dalam giliran"
   },
   "pageLabels": {
+    "bookmarksFromText": "Penanda halaman daripada teks pada halaman",
+    "useFor": "Gunakan nama untuk yang berikut:",
     "title": "Label halaman",
     "intro": "Taip nama halaman dalam medan. \"{{select}}\" mengambil teks daripada halaman: teks dimasukkan sebagai {OCR1}, {OCR2}… dan dibaca dari tempat yang sama pada setiap halaman. Contoh: {OCR1} - {OCR2}",
     "name": "Nama halaman:",

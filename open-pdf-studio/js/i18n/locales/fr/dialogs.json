@@ -1548,6 +1548,8 @@
     "queued": "{{n}} dessin(s) de plus en attente"
   },
   "pageLabels": {
+    "bookmarksFromText": "Signets à partir du texte des pages",
+    "useFor": "Utiliser les noms pour :",
     "title": "Étiquettes de page",
     "intro": "Saisissez le nom de la page dans le champ. « {{select}} » prend du texte sur la page : il est inséré sous la forme {OCR1}, {OCR2}… et lu au même endroit sur chaque page. Exemple : {OCR1} - {OCR2}",
     "name": "Nom de la page :",

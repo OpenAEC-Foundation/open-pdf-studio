@@ -451,6 +451,7 @@
     "fixedGroup": "Tombol tetap",
     "applyHint": "Perubahan berlaku setelah Anda mengklik Simpan.",
     "categories": {
+      "menu": "Menu konteks: {{menu}}",
       "file": "Berkas",
       "edit": "Sunting",
       "view": "Tampilan",

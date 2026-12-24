@@ -9,6 +9,10 @@
 // - Typing opens an inline input: at a cursor it becomes an insert, over a
 //   selection a replace (Enter or Tab commits, Esc closes it).
 // - Delete/Backspace strike through at once; pressing again extends it.
+// - The shortcuts of the text menu (Highlight Selection, Comment on
+//   Selection, ...) work on the selection of this mode (#1416): a comment can
+//   be typed at once and belongs to the highlight; without a selection
+//   Comment places a note at the cursor.
 // - Tab / Shift+Tab go to the next / previous correction.
 // - Esc steps back one level: close the input, clear the selection, leave.
 // While the mode is on, every key it uses is caught on window in the capture
@@ -31,7 +35,11 @@ import {
   keyCommand, escapeStep, hasSelection, normalizeRange, correctionPosition, isTabStop,
   sortCorrections, nextCorrection,
 } from '../annotations/corrections/proofreading.js';
-import { applyInsert, applyReplace, applyStrike } from '../annotations/corrections/proofreading-apply.js';
+import {
+  applyInsert, applyReplace, applyStrike, applyMarkup, applyMarkupComment, applyNote,
+} from '../annotations/corrections/proofreading-apply.js';
+import { markeerKleur } from '../text/tekst-markeren.js';
+import { notitieOpmaakUitVoorkeur } from '../core/style-prefs.js';
 import { correctionKind } from '../annotations/corrections/model.js';
 import { setProofreadingOverlay, clearProofreadingOverlay } from '../annotations/corrections/proofreading-overlay.js';
 import { sneltoetsActief, isSneltoetsOpname } from '../core/keybindings/app-shortcuts.js';
@@ -46,6 +54,8 @@ const S = {
   docId: null, page: 1, model: null, key: null,
   cursor: 0, anchor: null, goal: null, last: null, currentId: null,
   input: null, inputRange: null, inputPos: 0, dragging: false,
+  // What the input is for: null = a correction, else { markup: id } or { note: true }.
+  inputFor: null,
 };
 
 // Text models per document, page and rotation: promise and, once loaded, the model.
@@ -225,11 +235,11 @@ async function bladeren(dir) {
   toon();
 }
 
-function openInvoer(begin) {
+function openInvoer(begin, voor = null) {
   const m = S.model;
   const doc = getActiveDocument();
   if (!m || !doc || S.input) return;
-  const sel = selectie();
+  const sel = voor ? null : selectie();
   const range = sel ? normalizeRange(m, sel.anchor, sel.focus) : null;
   const pos = range ? range.end : S.cursor;
   const seg = caretSegment(m, pos);
@@ -238,9 +248,10 @@ function openInvoer(begin) {
   const b = paginaNaarClient(S.page, seg.to.x, seg.to.y, doc);
   const input = document.createElement('input');
   input.type = 'text';
-  input.className = `proofread-input ${range ? 'replace' : 'insert'}`;
+  input.className = `proofread-input ${voor ? 'note' : (range ? 'replace' : 'insert')}`;
   input.value = begin;
   input.placeholder = range ? t('replacePlaceholder', 'Replacement text') : t('insertPlaceholder', 'Insert text');
+  if (voor) input.placeholder = i18next.t('dialogs:approvalRouting.comment', { defaultValue: 'Comment' });
   input.setAttribute('aria-label', input.placeholder);
   input.spellcheck = true;
   const links = a && b ? Math.min(a.x, b.x) : 100;
@@ -252,6 +263,7 @@ function openInvoer(begin) {
   input.addEventListener('input', pasBreedte);
   input.addEventListener('blur', () => { if (S.input === input) sluitInvoer(true); });
   S.input = input;
+  S.inputFor = voor;
   S.inputRange = range;
   S.inputPos = pos;
   document.body.appendChild(input);
@@ -268,8 +280,14 @@ function sluitInvoer(vastleggen) {
   const tekst = input.value;
   input.remove();
   const doc = getActiveDocument();
+  const voor = S.inputFor;
+  S.inputFor = null;
   if (vastleggen && tekst && doc && S.model) {
-    if (S.inputRange) {
+    if (voor?.markup) {
+      applyMarkupComment(doc, voor.markup, tekst);
+    } else if (voor?.note) {
+      applyNote(doc, S.model, S.page, S.inputPos, tekst, notitieOpmaakUitVoorkeur(state.preferences));
+    } else if (S.inputRange) {
       const r = applyReplace(doc, S.model, S.page, S.inputRange, tekst);
       if (r) { S.cursor = S.inputRange.end; S.anchor = null; }
     } else {
@@ -300,6 +318,42 @@ function schrap(dir, unit) {
     herteken(false);
   }
   toon();
+}
+
+const TEKSTMARKERING = {
+  highlightSelection: () => ({ type: 'textHighlight', color: markeerKleur(state.preferences), opacity: 0.3 }),
+  underlineSelection: () => ({ type: 'textUnderline', color: '#0000FF', opacity: 1 }),
+};
+
+/**
+ * An item of the text menu on the selection of this mode (#1416), by its
+ * name in menu-commands.js. False when it cannot be done here.
+ */
+export function voerTekstopdrachtUit(naam) {
+  const doc = getActiveDocument();
+  if (!isProofreadingActive() || !doc || S.input || !modelKlopt()) return false;
+  const sel = selectie();
+  if (naam === 'strikethroughSelection' && sel) { schrap('forward', 'char'); return true; }
+  const opmerking = naam === 'commentSelection';
+  if (opmerking && !sel) {
+    if (!caretSegment(S.model, S.cursor)) return false;
+    openInvoer('', { note: true });
+    return true;
+  }
+  const opmaak = TEKSTMARKERING[opmerking ? 'highlightSelection' : naam];
+  if (!sel || !opmaak) return false;
+  const range = normalizeRange(S.model, sel.anchor, sel.focus);
+  const ann = applyMarkup(doc, S.model, S.page, range, opmaak());
+  if (!ann) return false;
+  S.anchor = null;
+  S.cursor = range.end;
+  vergeetPlek();
+  lijstBijwerken();
+  herteken(false);
+  // A comment can be typed straight after a highlight; Escape leaves it without.
+  if (naam !== 'underlineSelection') openInvoer('', { markup: ann.id });
+  else toon({ zichtbaar: false });
+  return true;
 }
 
 async function springNaarCorrectie(dir) {

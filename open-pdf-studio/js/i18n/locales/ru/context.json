@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "Команда «{{command}}» сейчас недоступна: проверьте выделение.",
   "annotation": {
     "openPopUpNote": "Открыть всплывающую заметку",
     "hidePopUpNote": "Скрыть всплывающую заметку",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Комментарий к выделенному...",
     "highlightSelection": "Выделить выделенное",
     "strikethroughSelection": "Зачеркнуть выделенное",
     "underlineSelection": "Подчеркнуть выделенное",

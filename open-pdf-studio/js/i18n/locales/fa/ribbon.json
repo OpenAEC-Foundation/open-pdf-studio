@@ -110,6 +110,8 @@
     "cadExportTitle": "برون‌بری نقشه برداری به DXF یا DWG"
   },
   "comment": {
+    "eraseAreaHint": "کادری دور محتوای صفحه که باید پاک شود بکشید. Esc لغو می‌کند.",
+    "eraseArea": "پاک کردن ناحیه",
     "scaleRegion": "ناحیه مقیاس",
     "scaleRegionFullPage": "ناحیه مقیاس روی صفحه",
     "scaleRegionFullPageTitle": "قرار دادن ناحیه مقیاسی که کل صفحه را می‌پوشاند",

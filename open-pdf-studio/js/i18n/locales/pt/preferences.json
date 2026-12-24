@@ -451,6 +451,7 @@
     "fixedGroup": "Teclas fixas",
     "applyHint": "As alterações entram em vigor quando clicar em Guardar.",
     "categories": {
+      "menu": "Menu de contexto: {{menu}}",
       "file": "Ficheiro",
       "edit": "Editar",
       "view": "Ver",

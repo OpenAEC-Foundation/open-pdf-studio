@@ -158,6 +158,6 @@ test('all 40 locales have every keyboard shortcuts text, translated, with the pl
 
 test('every category used has a name', () => {
   const cats = blok('en').categories;
-  for (const c of CATEGORY_ORDER) if (!c.startsWith('ribbon:')) assert.ok(cats[c], c);
+  for (const c of CATEGORY_ORDER) if (!/^(ribbon|menu):/.test(c)) assert.ok(cats[c], c);
   for (const c of CORE_COMMANDS) assert.ok(cats[c.category], c.category);
 });

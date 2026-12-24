@@ -1531,6 +1531,8 @@
     "queued": "Michoro {{n}} zaidi kwenye foleni"
   },
   "pageLabels": {
+    "bookmarksFromText": "Alamisho kutoka maandishi ya kurasa",
+    "useFor": "Tumia majina kwa:",
     "title": "Lebo za kurasa",
     "intro": "Andika jina la ukurasa kwenye sehemu. \"{{select}}\" huchukua maandishi kutoka kwenye ukurasa: huingizwa kama {OCR1}, {OCR2}… na kusomwa kutoka mahali palepale kwenye kila ukurasa. Mfano: {OCR1} - {OCR2}",
     "name": "Jina la ukurasa:",

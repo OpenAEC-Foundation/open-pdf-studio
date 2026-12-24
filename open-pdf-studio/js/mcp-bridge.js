@@ -3150,6 +3150,9 @@ async function handleUiState(params) {
 //   tool:<naam>           een gereedschap uit het register
 //   ext:<extId>:<item>    een actie van een extensie, ext:<extId>:<item>=<keuze>
 //                         een keuze van haar keuzelijst (#551)
+//   menu:<menu>.<item>    een item van een contextmenu, het Bestand-menu of het
+//                         tabmenu (#1593), op de selectie; toolset:<item> een
+//                         item van de werkkist (#1592)
 
 // Elke lintknop (RibbonButton, ook in een RibbonButtonStack) zit in een
 // RibbonGroup. List en run gebruiken dezelfde selector, zodat een positioneel
@@ -3236,6 +3239,22 @@ async function _extensieOpdrachten() {
   return extensieOpdrachten.lijst(i18n.language);
 }
 
+// Menu-items en werkkistitems staan in het register van de sneltoetsen
+// (core/keybindings). Of een item nu kan, hangt van de selectie af; dat
+// blijkt bij het uitvoeren.
+const _isRegisterOpdracht = (id) => /^(menu|toolset):/.test(id);
+async function _registerOpdrachten() {
+  const { sneltoetsen, sneltoetsTekst } = await import('./core/keybindings/app-shortcuts.js');
+  const { commandLabel } = await import('./core/keybindings/labels.js');
+  await (await import('./solid/stores/keybindingStore.js')).laadToolSetOpdrachten();
+  const i18n = (await import('./i18n/config.js')).default;
+  const t = i18n.t.bind(i18n);
+  return sneltoetsen.commands().filter((c) => _isRegisterOpdracht(c.id)).map((c) => ({
+    command: c.id, tab: null, label: commandLabel(c, t, i18n.language), title: sneltoetsTekst(c.id),
+    disabled: false, active: false, stableId: true, kind: 'menu',
+  }));
+}
+
 async function handleListCommands(params) {
   const filter = typeof params?.filter === 'string' ? params.filter.toLowerCase() : '';
   const tabbladen = await _tabOpdrachten();
@@ -3246,7 +3265,8 @@ async function handleListCommands(params) {
   }));
   // Extensieopdrachten komen uit het register, ook bij een ingeklapt lint (#551).
   const extensie = await _extensieOpdrachten();
-  let alles = [...tabbladen, ...lint, ...gereedschap, ...extensie];
+  const menus = await _registerOpdrachten();
+  let alles = [...tabbladen, ...lint, ...gereedschap, ...extensie, ...menus];
   if (filter) {
     alles = alles.filter((c) =>
       (c.command + ' ' + c.label + ' ' + c.title + ' ' + (c.tab || '')).toLowerCase().includes(filter));
@@ -3258,6 +3278,7 @@ async function handleListCommands(params) {
     ribbonCommands: lint.length,
     toolCommands: gereedschap.length,
     extensionCommands: extensie.length,
+    menuCommands: menus.length,
     withoutStableId: lint.filter((c) => !c.stableId).length,
     activeTab: await _actiefTabblad(),
     commands: alles,
@@ -3277,6 +3298,15 @@ async function handleRunCommand(params) {
 
   if (command.startsWith('tool:')) {
     return handleSetTool({ tool: command.slice(5) });
+  }
+
+  if (_isRegisterOpdracht(command)) {
+    const { sneltoetsen, voerSneltoetsUit } = await import('./core/keybindings/app-shortcuts.js');
+    if (command.startsWith('toolset:')) await (await import('./solid/stores/keybindingStore.js')).laadToolSetOpdrachten();
+    if (!sneltoetsen.has(command)) return { ok: false, error: `unknown command: ${command} — see app_list_commands` };
+    return (await voerSneltoetsUit(command))
+      ? { ok: true, command }
+      : { ok: false, found: true, disabled: true, error: 'not available for the current selection' };
   }
 
   const { leesLintOpdracht, tabSoort } = await _lintRegels();

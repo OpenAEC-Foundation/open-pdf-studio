@@ -448,6 +448,7 @@
     "fixedGroup": "Fixed keys",
     "applyHint": "Changes take effect when you click Save.",
     "categories": {
+      "menu": "Context menu: {{menu}}",
       "file": "File",
       "edit": "Edit",
       "view": "View",

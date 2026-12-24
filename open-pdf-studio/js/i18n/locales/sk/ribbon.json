@@ -110,6 +110,8 @@
     "cadExportTitle": "Exportovať vektorový výkres do DXF alebo DWG"
   },
   "comment": {
+    "eraseAreaHint": "Potiahnutím označte rámčekom obsah stránky, ktorý chcete vymazať. Esc zruší.",
+    "eraseArea": "Vymazať oblasť",
     "scaleRegion": "Oblasť mierky",
     "scaleRegionFullPage": "Oblasť mierky na strane",
     "scaleRegionFullPageTitle": "Umiestniť oblasť mierky cez celú stranu",

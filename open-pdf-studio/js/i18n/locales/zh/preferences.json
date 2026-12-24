@@ -451,6 +451,7 @@
     "fixedGroup": "固定按键",
     "applyHint": "单击“保存”后更改生效。",
     "categories": {
+      "menu": "右键菜单：{{menu}}",
       "file": "文件",
       "edit": "编辑",
       "view": "视图",

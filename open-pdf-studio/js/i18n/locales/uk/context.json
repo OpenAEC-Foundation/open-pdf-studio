@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "Команда «{{command}}» зараз недоступна: перевірте виділення.",
   "annotation": {
     "openPopUpNote": "Відкрити спливаючу примітку",
     "hidePopUpNote": "Приховати спливаючу примітку",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Коментар до виділеного...",
     "highlightSelection": "Виділити виділене",
     "strikethroughSelection": "Закреслити виділене",
     "underlineSelection": "Підкреслити виділене",

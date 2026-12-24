@@ -225,6 +225,10 @@
   box-shadow: none;
 }
 
+.proofread-input.note {
+  border-color: #b08900;
+}
+
 .proofread-input.replace {
   border-color: #9900CC;
 }

@@ -110,6 +110,8 @@
     "cadExportTitle": "Esporta il disegno vettoriale in DXF o DWG"
   },
   "comment": {
+    "eraseAreaHint": "Trascina un riquadro attorno al contenuto della pagina da cancellare. Esc annulla.",
+    "eraseArea": "Cancella area",
     "scaleRegion": "Regione di scala",
     "scaleRegionFullPage": "Regione di scala sulla pagina",
     "scaleRegionFullPageTitle": "Posiziona una regione di scala che copre l'intera pagina",

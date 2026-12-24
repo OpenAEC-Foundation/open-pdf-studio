@@ -1531,6 +1531,8 @@
     "queued": "Sırada {{n}} çizim daha var"
   },
   "pageLabels": {
+    "bookmarksFromText": "Sayfalardaki metinden yer işaretleri",
+    "useFor": "Adların kullanılacağı yer:",
     "title": "Sayfa etiketleri",
     "intro": "Sayfa adını alana yazın. \"{{select}}\" sayfadan metin alır: metin {OCR1}, {OCR2}… olarak eklenir ve her sayfada aynı yerden okunur. Örnek: {OCR1} - {OCR2}",
     "name": "Sayfa adı:",

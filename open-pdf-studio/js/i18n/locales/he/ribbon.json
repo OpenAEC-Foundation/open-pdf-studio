@@ -110,6 +110,8 @@
     "cadExportTitle": "ייצוא השרטוט הווקטורי ל-DXF או ל-DWG"
   },
   "comment": {
+    "eraseAreaHint": "יש לגרור מסגרת סביב תוכן העמוד למחיקה. Esc מבטל.",
+    "eraseArea": "מחיקת אזור",
     "scaleRegion": "אזור קנה מידה",
     "scaleRegionFullPage": "אזור קנה מידה בעמוד",
     "scaleRegionFullPageTitle": "מיקום אזור קנה מידה המכסה את כל העמוד",

@@ -110,6 +110,8 @@
     "cadExportTitle": "A vektoros rajz exportálása DXF vagy DWG formátumba"
   },
   "comment": {
+    "eraseAreaHint": "Húzzon keretet a törlendő oldaltartalom köré. Az Esc megszakítja.",
+    "eraseArea": "Terület törlése",
     "scaleRegion": "Méretarány-terület",
     "scaleRegionFullPage": "Méretarány-terület az oldalon",
     "scaleRegionFullPageTitle": "A teljes oldalt lefedő méretarány-terület elhelyezése",

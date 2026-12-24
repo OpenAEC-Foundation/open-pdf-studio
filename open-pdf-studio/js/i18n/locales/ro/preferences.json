@@ -451,6 +451,7 @@
     "fixedGroup": "Taste fixe",
     "applyHint": "Modificările se aplică după ce faceți clic pe Salvare.",
     "categories": {
+      "menu": "Meniu contextual: {{menu}}",
       "file": "Fișier",
       "edit": "Editare",
       "view": "Vizualizare",

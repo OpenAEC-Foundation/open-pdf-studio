@@ -1548,6 +1548,8 @@
     "queued": "Nog {{n}} tekening(en) in de wachtrij"
   },
   "pageLabels": {
+    "bookmarksFromText": "Bladwijzers uit tekst op de pagina's",
+    "useFor": "Gebruik de namen voor:",
     "title": "Paginalabels",
     "intro": "Typ de paginanaam in het veld. „{{select}}” neemt tekst van de pagina over: die komt erin als {OCR1}, {OCR2}… en wordt op elke pagina op dezelfde plek gelezen. Voorbeeld: {OCR1} - {OCR2}",
     "name": "Paginanaam:",

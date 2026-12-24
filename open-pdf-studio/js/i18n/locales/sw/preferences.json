@@ -451,6 +451,7 @@
     "fixedGroup": "Vitufe visivyobadilika",
     "applyHint": "Mabadiliko yanaanza kutumika unapobofya Hifadhi.",
     "categories": {
+      "menu": "Menyu ya muktadha: {{menu}}",
       "file": "Faili",
       "edit": "Hariri",
       "view": "Mwonekano",

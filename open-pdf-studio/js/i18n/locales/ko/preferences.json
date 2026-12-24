@@ -451,6 +451,7 @@
     "fixedGroup": "고정 키",
     "applyHint": "저장을 클릭하면 변경 사항이 적용됩니다.",
     "categories": {
+      "menu": "상황에 맞는 메뉴: {{menu}}",
       "file": "파일",
       "edit": "편집",
       "view": "보기",

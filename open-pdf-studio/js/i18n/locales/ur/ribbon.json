@@ -110,6 +110,8 @@
     "cadExportTitle": "ویکٹر ڈرائنگ کو DXF یا DWG میں برآمد کریں"
   },
   "comment": {
+    "eraseAreaHint": "صفحے کے جس مواد کو مٹانا ہے اس کے گرد خانہ کھینچیں۔ Esc منسوخ کرتا ہے۔",
+    "eraseArea": "علاقہ مٹائیں",
     "scaleRegion": "پیمانہ علاقہ",
     "scaleRegionFullPage": "صفحے پر پیمانہ علاقہ",
     "scaleRegionFullPageTitle": "پورے صفحے پر محیط پیمانہ علاقہ رکھیں",

@@ -36,9 +36,10 @@ export function bladwijzersVanPaginas(bookmarks, paginas, { labels = null, aanta
 /**
  * Add the bookmarks to the active document, as one undo step.
  * @param {number[]} paginas
+ * @param {{ labels?: string[]|null }} [o]  the names to use; without them the page labels of the document
  * @returns {Promise<number>} how many bookmarks were added
  */
-export async function voegBladwijzersVanPaginasToe(paginas) {
+export async function voegBladwijzersVanPaginasToe(paginas, { labels } = {}) {
   const [{ getActiveDocument }, undo, tabs, paneel, loader, i18n] = await Promise.all([
     import('../core/state.js'),
     import('../core/undo-manager.js'),
@@ -52,7 +53,7 @@ export async function voegBladwijzersVanPaginasToe(paginas) {
   const t = (i18n.default || i18n).t;
   const oud = doc.bookmarks || [];
   const uit = bladwijzersVanPaginas(oud, paginas, {
-    labels: doc.pageLabels || null, aantal: doc.pdfDoc.numPages, woord: t('statusbar:page', 'Page'),
+    labels: labels || doc.pageLabels || null, aantal: doc.pdfDoc.numPages, woord: t('statusbar:page', 'Page'),
   });
   if (!uit.toegevoegd) return 0;
   doc.bookmarks = uit.bookmarks;

@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" אינו זמין כעת: בדקו את הבחירה.",
   "annotation": {
     "openPopUpNote": "פתיחת הערה קופצת",
     "hidePopUpNote": "הסתרת הערה קופצת",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "הערה על הבחירה...",
     "highlightSelection": "הדגשת הבחירה",
     "strikethroughSelection": "קו חוצה על הבחירה",
     "underlineSelection": "קו תחתון לבחירה",

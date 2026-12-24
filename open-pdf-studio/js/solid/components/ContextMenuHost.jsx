@@ -9,6 +9,7 @@ import { visible, menuType, position, hideMenu } from '../stores/contextMenuStor
 import { menuPlaatsing } from './submenu-plaatsing.js';
 import { MENU_MARGE, plaatsSubmenuVan } from './contextmenu-plaatsen.js';
 import { naDeStart } from './ribbon/lint-tab-laden.js';
+import { voerContextmenuOpdrachtUit, koppelMenuOpdrachten } from './contextmenu-opdracht.js';
 
 const ContextMenuInhoud = lazy(() => import('./ContextMenu.jsx'));
 const [inhoudGeladen, setInhoudGeladen] = createSignal(false);
@@ -29,6 +30,8 @@ export default function ContextMenu() {
   const inhoudOpgebouwd = createMemo((eerder) => eerder || visible(), false);
 
   onMount(() => onCleanup(naDeStart(() => { laadInhoud(); })));
+  // A shortcut for an item of these menus (#1593) clicks the item.
+  koppelMenuOpdrachten((id, menu) => laadInhoud().then(() => voerContextmenuOpdrachtUit(id, menu, () => menuRef)));
   createEffect(() => { if (visible()) laadInhoud(); });
 
   // Position the menu when it becomes visible: measured at its natural size,

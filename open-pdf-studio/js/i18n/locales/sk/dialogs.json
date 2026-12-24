@@ -1531,6 +1531,8 @@
     "queued": "V rade čaká ešte {{n}} výkres(ov)"
   },
   "pageLabels": {
+    "bookmarksFromText": "Záložky z textu na stranách",
+    "useFor": "Použiť názvy pre:",
     "title": "Menovky strán",
     "intro": "Do poľa napíšte názov strany. „{{select}}“ prevezme text zo strany: vloží sa ako {OCR1}, {OCR2}… a číta sa z rovnakého miesta na každej strane. Príklad: {OCR1} - {OCR2}",
     "name": "Názov strany:",

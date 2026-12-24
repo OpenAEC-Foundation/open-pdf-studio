@@ -1531,6 +1531,8 @@
     "queued": "{{n}} dibuix(os) més a la cua"
   },
   "pageLabels": {
+    "bookmarksFromText": "Marcadors a partir del text de les pàgines",
+    "useFor": "Fes servir els noms per a:",
     "title": "Etiquetes de pàgina",
     "intro": "Escriviu el nom de la pàgina al camp. «{{select}}» agafa text de la pàgina: s'insereix com a {OCR1}, {OCR2}… i es llegeix del mateix lloc a cada pàgina. Exemple: {OCR1} - {OCR2}",
     "name": "Nom de la pàgina:",

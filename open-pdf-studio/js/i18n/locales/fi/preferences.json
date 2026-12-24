@@ -451,6 +451,7 @@
     "fixedGroup": "Kiinteät näppäimet",
     "applyHint": "Muutokset tulevat voimaan, kun valitset Tallenna.",
     "categories": {
+      "menu": "Pikavalikko: {{menu}}",
       "file": "Tiedosto",
       "edit": "Muokkaa",
       "view": "Näytä",

@@ -1531,6 +1531,8 @@
     "queued": "Ve frontě čeká ještě {{n}} výkres(ů)"
   },
   "pageLabels": {
+    "bookmarksFromText": "Záložky z textu na stránkách",
+    "useFor": "Použít názvy pro:",
     "title": "Popisky stránek",
     "intro": "Do pole napište název stránky. „{{select}}“ převezme text ze stránky: vloží se jako {OCR1}, {OCR2}… a čte se ze stejného místa na každé stránce. Příklad: {OCR1} - {OCR2}",
     "name": "Název stránky:",

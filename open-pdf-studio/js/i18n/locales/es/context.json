@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "«{{command}}» no está disponible ahora: revise la selección.",
   "annotation": {
     "openPopUpNote": "Abrir nota emergente",
     "hidePopUpNote": "Ocultar nota emergente",
@@ -170,6 +171,7 @@
     "scaleInvalid": "No es una escala. Escriba 1:N o N, por ejemplo 1:100."
   },
   "textSelection": {
+    "commentSelection": "Comentar la selección...",
     "copyAsTable": "Copiar como tabla",
     "highlightSelection": "Resaltar selección",
     "strikethroughSelection": "Tachar selección",

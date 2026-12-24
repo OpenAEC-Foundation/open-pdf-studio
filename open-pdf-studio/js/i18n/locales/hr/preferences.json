@@ -451,6 +451,7 @@
     "fixedGroup": "Fiksne tipke",
     "applyHint": "Promjene stupaju na snagu kada kliknete Spremi.",
     "categories": {
+      "menu": "Kontekstni izbornik: {{menu}}",
       "file": "Datoteka",
       "edit": "Uređivanje",
       "view": "Prikaz",

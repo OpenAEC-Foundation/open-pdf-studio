@@ -110,6 +110,8 @@
     "cadExportTitle": "Vie vektoripiirustus DXF- tai DWG-muotoon"
   },
   "comment": {
+    "eraseAreaHint": "Vedä kehys pyyhittävän sivun sisällön ympärille. Esc peruuttaa.",
+    "eraseArea": "Pyyhi alue",
     "scaleRegion": "Mittakaava-alue",
     "scaleRegionFullPage": "Mittakaava-alue sivulle",
     "scaleRegionFullPageTitle": "Sijoita koko sivun kattava mittakaava-alue",

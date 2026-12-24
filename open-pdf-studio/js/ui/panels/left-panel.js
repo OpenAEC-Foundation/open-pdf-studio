@@ -18,7 +18,7 @@ import {
   getThumbnailContainerRef as getContainerRef,
   thumbnailSelectedPages, selectThumbnailPage,
 } from '../../bridge.js';
-import { gekozenKolommen, bijKolomWijziging } from './miniatuur-kolommen.js';
+import { gekozenKolommen, gekozenMaat, bijKolomWijziging } from './miniatuur-kolommen.js';
 import { renderBreedteVoorLijst, halveerStappen, MIN_RENDER } from './miniatuur-maat.js';
 import { scrollVoorItem } from './bladwijzer-zoeken.js';
 import { scrollGedrag } from '../../core/vloeiend-scrollen.js';
@@ -174,7 +174,7 @@ function werkDoelBreedteBij() {
   if (!tc || !tc.clientWidth) return; // verborgen paneel of tabblad: niets te meten
   const cs = getComputedStyle(tc);
   const binnen = tc.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-  const nieuw = renderBreedteVoorLijst(binnen, window.devicePixelRatio || 1, gekozenKolommen());
+  const nieuw = renderBreedteVoorLijst(binnen, window.devicePixelRatio || 1, gekozenKolommen(), gekozenMaat());
   if (nieuw === doelPx) return;
   const groter = nieuw > doelPx;
   doelPx = nieuw;

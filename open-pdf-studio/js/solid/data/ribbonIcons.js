@@ -149,6 +149,8 @@ export const redactionIcon = `<svg fill="none" stroke="currentColor" viewBox="0 
 
 export const applyRedactionsIcon = `<svg fill="currentColor" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="0"/></svg>`;
 
+export const eraseAreaIcon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" stroke-width="2" stroke-dasharray="3 2"/><path stroke-width="2" d="M9 9l6 6M15 9l-6 6"/></svg>`;
+
 // --- Comment tab: Actions ---
 
 export const undoIcon = `<svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>`;

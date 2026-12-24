@@ -110,6 +110,8 @@
     "cadExportTitle": "Exportera vektorritningen till DXF eller DWG"
   },
   "comment": {
+    "eraseAreaHint": "Dra en ram runt sidinnehållet som ska raderas. Esc avbryter.",
+    "eraseArea": "Radera område",
     "scaleRegion": "Skalområde",
     "scaleRegionFullPage": "Skalområde på sidan",
     "scaleRegionFullPageTitle": "Placera ett skalområde som täcker hela sidan",

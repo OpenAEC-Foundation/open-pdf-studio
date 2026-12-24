@@ -110,6 +110,8 @@
     "cadExportTitle": "वेक्टर ड्राइंग को DXF या DWG में निर्यात करें"
   },
   "comment": {
+    "eraseAreaHint": "पृष्ठ की जिस सामग्री को मिटाना है उसके चारों ओर एक बॉक्स खींचें। Esc रद्द करता है।",
+    "eraseArea": "क्षेत्र मिटाएँ",
     "scaleRegion": "स्केल क्षेत्र",
     "scaleRegionFullPage": "पृष्ठ पर स्केल क्षेत्र",
     "scaleRegionFullPageTitle": "पूरे पृष्ठ को कवर करने वाला स्केल क्षेत्र रखें",

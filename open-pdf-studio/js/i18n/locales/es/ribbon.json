@@ -110,6 +110,8 @@
     "cadExportTitle": "Exportar el dibujo vectorial a DXF o DWG"
   },
   "comment": {
+    "eraseAreaHint": "Arrastre un recuadro alrededor del contenido de la página que desea borrar. Esc cancela.",
+    "eraseArea": "Borrar área",
     "scaleRegion": "Región de escala",
     "scaleRegionFullPage": "Región de escala en la página",
     "scaleRegionFullPageTitle": "Colocar una región de escala que cubra toda la página",

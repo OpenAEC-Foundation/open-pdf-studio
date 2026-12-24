@@ -1547,6 +1547,8 @@
     "queued": "{{n}} more drawing(s) queued"
   },
   "pageLabels": {
+    "bookmarksFromText": "Bookmarks from text on the pages",
+    "useFor": "Use the names for:",
     "title": "Page labels",
     "intro": "Type the page name in the field. \"{{select}}\" picks text on the page: it is inserted as {OCR1}, {OCR2}… and read from the same place on every page. Example: {OCR1} - {OCR2}",
     "name": "Page name:",

@@ -1531,6 +1531,8 @@
     "queued": "Jonossa vielä {{n}} piirustus(ta)"
   },
   "pageLabels": {
+    "bookmarksFromText": "Kirjanmerkit sivujen tekstistä",
+    "useFor": "Käytä nimiä kohteisiin:",
     "title": "Sivujen nimiöt",
     "intro": "Kirjoita sivun nimi kenttään. ”{{select}}” poimii tekstiä sivulta: se lisätään muodossa {OCR1}, {OCR2}… ja luetaan samasta kohdasta jokaiselta sivulta. Esimerkki: {OCR1} - {OCR2}",
     "name": "Sivun nimi:",

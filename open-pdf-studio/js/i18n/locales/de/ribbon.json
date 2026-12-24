@@ -110,6 +110,8 @@
     "cadExportTitle": "Vektorzeichnung als DXF oder DWG exportieren"
   },
   "comment": {
+    "eraseAreaHint": "Ziehen Sie einen Rahmen um den Seiteninhalt, der gelöscht werden soll. Esc bricht ab.",
+    "eraseArea": "Bereich löschen",
     "scaleRegion": "Maßstabsbereich",
     "scaleRegionFullPage": "Maßstabsbereich auf Seite",
     "scaleRegionFullPageTitle": "Einen Maßstabsbereich über die ganze Seite platzieren",

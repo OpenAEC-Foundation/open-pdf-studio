@@ -112,6 +112,8 @@
     "cadExportTitle": "Exporteer de vectortekening naar DXF of DWG"
   },
   "comment": {
+    "eraseAreaHint": "Sleep een kader om de pagina-inhoud die weg moet. Esc annuleert.",
+    "eraseArea": "Gebied wissen",
     "scaleRegion": "Schaalgebied",
     "scaleRegionFullPage": "Schaalgebied op pagina",
     "scaleRegionFullPageTitle": "Plaats een schaalgebied over de hele pagina",

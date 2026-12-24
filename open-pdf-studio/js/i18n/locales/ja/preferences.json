@@ -451,6 +451,7 @@
     "fixedGroup": "固定キー",
     "applyHint": "変更は［保存］をクリックすると反映されます。",
     "categories": {
+      "menu": "コンテキストメニュー: {{menu}}",
       "file": "ファイル",
       "edit": "編集",
       "view": "表示",

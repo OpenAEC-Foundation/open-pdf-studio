@@ -110,6 +110,8 @@
     "cadExportTitle": "Exporter le dessin vectoriel en DXF ou DWG"
   },
   "comment": {
+    "eraseAreaHint": "Tracez un cadre autour du contenu de la page à effacer. Échap annule.",
+    "eraseArea": "Effacer la zone",
     "scaleRegion": "Zone d'échelle",
     "scaleRegionFullPage": "Zone d'échelle sur la page",
     "scaleRegionFullPageTitle": "Placer une zone d'échelle couvrant toute la page",

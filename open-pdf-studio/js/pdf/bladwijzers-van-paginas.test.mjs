@@ -45,3 +45,14 @@ test('the thumbnail menu offers it for the selected pages', () => {
   assert.match(menu, /thumbnail\.addBookmarks/);
   assert.match(menu, /voegBladwijzersVanPaginasToe\(/);
 });
+
+test('the names read from a region of the pages become bookmarks in one go (#1425)', () => {
+  const uit = bladwijzersVanPaginas([], [1, 2, 3], { labels: ['S101 - 1st Floor Plan', '', 'S102 - 2nd Floor Plan'], aantal: 3 });
+  assert.deepEqual(uit.bookmarks.map((b) => [b.page, b.title]),
+    [[1, 'S101 - 1st Floor Plan'], [2, 'Page 2'], [3, 'S102 - 2nd Floor Plan']]);
+  const lees = (pad) => fs.readFileSync(new URL(pad, import.meta.url), 'utf8');
+  assert.match(lees('../solid/components/ContextMenu.jsx'), /cmd="menu:bookmark\.fromText"[\s\S]{0,140}openDialog\('page-labels', \{ voor: 'bookmarks' \}\)/);
+  const dialoog = lees('../solid/components/dialogs/PageLabelsDialog.jsx');
+  assert.match(dialoog, /if \(alsLabels\(\)\) zetPaginaLabels\(doc, labels\);/);
+  assert.match(dialoog, /if \(alsBladwijzers\(\)\)[\s\S]{0,200}voegBladwijzersVanPaginasToe\(rijen\(\)\.map\(\(r\) => r\.page\), \{ labels \}\)/);
+});
