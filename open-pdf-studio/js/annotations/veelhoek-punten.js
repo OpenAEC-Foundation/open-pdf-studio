@@ -221,7 +221,9 @@ export function verplaatsVeelhoekHoekpunt(ann, index, dx, dy, opties = {}) {
   }
   let nx = p.x + ddx, ny = p.y + ddy;
   const tol = opties.uitlijnTol;
-  if (tol > 0 && !opties.shift) {
+  // Ook met Shift (#1633): de 45°-richting brengt het hoekpunt ongeveer op zijn
+  // plek, de uitlijning legt het precies op de x of y van een ander hoekpunt.
+  if (tol > 0) {
     for (let i = 0; i < scherm.length; i++) {
       if (i === index) continue;
       if (Math.abs(nx - scherm[i].x) < tol) nx = scherm[i].x;

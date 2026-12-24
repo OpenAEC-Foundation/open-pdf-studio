@@ -360,7 +360,7 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
       // Hoekpunt van een veelhoek (#622): alleen dat hoekpunt verschuift, op
       // het scherm (ook bij een gedraaide veelhoek); het vak volgt de punten.
       // Shift = 45°-stappen, en dicht bij de x of y van een ander hoekpunt
-      // lijnt het uit, zoals bij de polylijn.
+      // lijnt het uit (ook met Shift), zoals bij de polylijn.
       if (annotation.type === 'polygon' && typeof handleType === 'string'
           && handleType.startsWith(HANDLE_TYPES.POLYLINE_NODE + '_') && isBewerkbareVeelhoek(originalAnn)) {
         const hoekIdx = parseInt(handleType.split('_').pop(), 10);

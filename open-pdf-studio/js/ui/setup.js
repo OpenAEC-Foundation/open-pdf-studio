@@ -5,7 +5,9 @@ import { dropDoelBijPunt } from './panels/miniatuur-slepen.js';
 import { installSpacePan } from '../tools/space-pan.js';
 import { state, getActiveDocument } from '../core/state.js';
 import { annotationCanvas } from './dom-elements.js';
-import { handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel, handleDblClick } from '../tools/tool-dispatcher.js';
+import { handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel, handleDblClick, herhaalLaatsteBeweging } from '../tools/tool-dispatcher.js';
+import { installeerSleepVolgen } from '../tools/sleep-volgen.js';
+import { viewport as pdfViewport, volgViewport } from '../pdf/pdf-viewport.js';
 import { registerAllTools } from '../tools/tools/index.js';
 import { initKeyboardHandlers } from '../tools/keyboard-handlers.js';
 import { installeerMiddelmuisPan } from '../tools/middelmuis-pan.js';
@@ -299,6 +301,13 @@ export function setupEventListeners() {
   initKeyboardHandlers();
   setupDragDrop();
   setupWheelZoom();
+  // Scrollen en zoomen tijdens een sleep: het gesleepte object volgt (#1594).
+  installeerSleepVolgen({
+    volgViewport,
+    stand: () => ({ zoom: pdfViewport.zoom, offsetX: pdfViewport.offsetX, offsetY: pdfViewport.offsetY }),
+    container: document.getElementById('pdf-container'),
+    herhaal: (direct) => herhaalLaatsteBeweging({ direct }),
+  });
   setupPanelResize();
 
   // Track the cursor in app-space for the move engine — required for the

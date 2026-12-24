@@ -6,7 +6,9 @@ import { wheelZoomDelta, wheelZoomFactor, wheelZoomStep, WHEEL_ZOOM_STEPS } from
 import { wielZoomtBij } from '../ui/setup/wiel-beleid.js';
 
 // The wheel rule of the app (#1313, #1338), with an A4 portrait page: a text document.
-const WIEL = { wielZoomtBij, volgCtrlToets() {}, paginaMaat: () => ({ breedte: 595, hoogte: 842 }) };
+const WIEL = { wielZoomtBij, volgCtrlToets() {}, paginaMaat: () => ({ breedte: 595, hoogte: 842 }),
+  // No drag is going on (#1594).
+  gebaarBezig: () => false, herhaalLaatsteBeweging() {} };
 
 const source = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 

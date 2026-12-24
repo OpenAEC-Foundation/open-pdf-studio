@@ -37,7 +37,7 @@ import { tryStartGMove, isGMoveModeActive } from './g-move-mode.js';
 import { tryStartGRotate, isGRotateModeActive } from './g-rotate-mode.js';
 import { toggleFullscreen, exitFullscreen, getFullscreenState } from '../ui/chrome/fullscreen.js';
 import { typeLengthActive, consumeKey as typeLengthConsumeKey, typeLengthCursor } from './type-length-input.js';
-import { startGripLengteInvoer, stopGripLengteInvoer, herstelStramienMeeslepen } from './tool-dispatcher.js';
+import { herhaalLaatsteBeweging, startGripLengteInvoer, stopGripLengteInvoer, herstelStramienMeeslepen } from './tool-dispatcher.js';
 import { tabDoorOnderdelen, verwijderOnderdeel } from '../gevelelement/app-bewerking.js';
 import { hostingTijdensSleep } from '../plattegrond/hosting-haak.js';
 import { gevelPreset } from '../gevelelement/herkenning.js';
@@ -1367,6 +1367,13 @@ export function initKeyboardHandlers() {
   installProofreadingKeys();
   window.addEventListener('keydown', handleTabSneltoets, true);
   document.addEventListener('keydown', handleKeydown);
+  // Shift tijdens een sleep werkt meteen, zonder de muis te bewegen (#1634).
+  for (const soort of ['keydown', 'keyup']) {
+    document.addEventListener(soort, (e) => {
+      if (e.key !== 'Shift' || e.repeat || !(state.isDragging || state.isResizing)) return;
+      herhaalLaatsteBeweging({ wijziging: { shiftKey: soort === 'keydown' } });
+    }, true);
+  }
   document.addEventListener('paste', handlePaste);
   // Focusverlies bijhouden voor de plak-voorrangsregel (zie Ctrl+V hierboven).
   window.addEventListener('blur', () => { state._appBlurAt = Date.now(); });

@@ -128,6 +128,21 @@ test('verplaatsVeelhoekHoekpunt lijnt uit op een ander hoekpunt binnen de marge'
   assert.ok(bijna(veelhoekPunten(nieuw)[4].x, 100));
 });
 
+test('verplaatsVeelhoekHoekpunt lijnt ook met Shift uit, x en y apart (#1633)', () => {
+  const vier = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 10, y: 60 }];
+  const v = { type: 'polygon', ...veelhoekUitPunten(vier) };
+  // Onder 45 graden: (10,60) naar (49,99) ligt een punt boven de y van hoekpunt 2.
+  const schuin = { ...v, ...verplaatsVeelhoekHoekpunt(v, 3, 39, 39, { shift: true, uitlijnTol: 3 }) };
+  assert.equal(veelhoekPunten(schuin)[3].y, 100);
+  assert.ok(bijna(veelhoekPunten(schuin)[3].x, 49));
+  // Recht naar links: de x van hoekpunt 0 (x = 0), de y blijft staan.
+  const recht = { ...v, ...verplaatsVeelhoekHoekpunt(v, 3, -8, 0, { shift: true, uitlijnTol: 3 }) };
+  assert.ok(bijna(veelhoekPunten(recht)[3].x, 0) && bijna(veelhoekPunten(recht)[3].y, 60));
+  // Buiten bereik: gewoon de 45 graden-richting.
+  const vrij = { ...v, ...verplaatsVeelhoekHoekpunt(v, 3, 20, 20, { shift: true, uitlijnTol: 3 }) };
+  assert.ok(bijna(veelhoekPunten(vrij)[3].x, 30) && bijna(veelhoekPunten(vrij)[3].y, 80));
+});
+
 test('verwijderVeelhoekHoekpunt: weigert onder de drie hoekpunten', () => {
   const v = { type: 'polygon', ...veelhoekUitPunten(vijfhoek), rotation: 20 };
   const voor = veelhoekPuntenOpScherm(v);

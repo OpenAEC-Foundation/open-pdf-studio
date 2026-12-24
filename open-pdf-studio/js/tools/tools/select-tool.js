@@ -29,6 +29,7 @@ const GEVEL_RAAK_PX = 6;
 import { inSelectieVak } from '../../plattegrond/ruimte-koppeling.js';
 import { verwerkSlotKlik, slotTooltip } from '../../annotations/stramien-slot.js';
 import { zijdeIndexUitGreep } from '../../annotations/vlak-zijden.js';
+import { VERPLAATS_GREPEN } from '../sleep-as.js';
 import {
   isTextAnchored, correctionKind, expandCorrectionGroups, replaceParentOf,
 } from '../../annotations/corrections/model.js';
@@ -86,7 +87,6 @@ export const selectTool = {
       // Het draaipunt (#826) staat standaard op de plek van de verplaatsgreep
       // in het midden; Ctrl+slepen daar blijft dus een kopie maken. Een
       // verplaatst draaipunt kan buiten de vorm liggen: daar blijft het slepen.
-      const VERPLAATS_GREPEN = ['rect_center', 'circle_center', 'line_mid', 'callout_move', 'label_move'];
       const verplaatsGreep = VERPLAATS_GREPEN.includes(handleType)
         || zijdeIndexUitGreep(handleType) !== null
         || (handleType === 'pivot' && !heeftEigenDraaipunt(selAnn));
@@ -293,16 +293,31 @@ export const selectTool = {
         }
         ctx.redraw();
       } else if (e.shiftKey) {
-        // Shift+click: toggles the annotation in the selection (no drag). A
-        // click on a selected one removes it, and with it the rest of its
-        // group (groupId), since a group is selected as one unit.
-        if (ctx.isSelected(clickedAnnotation)) {
+        // Shift+click: toggles the annotation in the selection. A click on a
+        // selected one removes it, and with it the rest of its group
+        // (groupId), since a group is selected as one unit. Shift+DRAG moves
+        // the selection horizontally or vertically (#1634), so taking a
+        // selected annotation out waits for the release (tool-dispatcher
+        // _finishDragResize) and only happens when nothing was dragged.
+        const magSlepen = !pdfaLocked && e.button === 0 && !isTextAnchored(clickedAnnotation)
+          && !isNagebootsteDubbelklik(e);
+        const wasGeselecteerd = ctx.isSelected(clickedAnnotation);
+        if (wasGeselecteerd && magSlepen) {
+          state._shiftKlikOp = clickedAnnotation;
+        } else if (wasGeselecteerd) {
           const uitTeHalen = clickedAnnotation.groupId && doc
             ? doc.annotations.filter(a => a.groupId === clickedAnnotation.groupId)
             : [clickedAnnotation];
           for (const a of uitTeHalen) ctx.removeFromSelection(a);
         } else {
           ctx.addToSelection(clickedAnnotation);
+        }
+        if (magSlepen) {
+          const sleep = doc ? doc.selectedAnnotations : [];
+          state.isDragging = true;
+          state.originalAnnotations = sleep.map(a => ctx.cloneAnnotation(a));
+          state.originalAnnotation = sleep.length === 1 ? ctx.cloneAnnotation(sleep[0]) : null;
+          state.dragCursor = 'move';
         }
         const selAnnsNow = doc ? doc.selectedAnnotations : [];
         if (selAnnsNow.length === 1) {

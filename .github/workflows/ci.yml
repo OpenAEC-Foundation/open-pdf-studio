@@ -263,6 +263,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-bezier-editing-browser.mjs
 
+      - name: Test dragging and editing shapes (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-shape-dragging-browser.mjs
+
       # Doors and windows hosted by their wall (#1229), in the real app: place
       # with the ribbon tool, drag along the wall, move, rotate and shorten the
       # wall, delete either side, undo, save and reopen.
