@@ -9,7 +9,7 @@ import {
 } from './first-view-preview.js';
 
 test('the cold-open pre-render is skipped for a page with a lot of content', () => {
-  assert.equal(skipsColdOpenPreRender(273_220), true); // the Revu sheet: 19 s at 1.0
+  assert.equal(skipsColdOpenPreRender(273_220), true); // the CAD sheet: 19 s at 1.0
   assert.equal(skipsColdOpenPreRender(250_001), true);
   assert.equal(skipsColdOpenPreRender(250_000), false);
   assert.equal(skipsColdOpenPreRender(40_000), false); // an ordinary page keeps it
@@ -50,14 +50,15 @@ test('the long side decides, also for a portrait page', () => {
   assert.equal(firstViewPreviewScale(2160, 3024, 0.828), 0.254);
 });
 
-test('no preview when the real render is less than twice the preview per axis', () => {
-  // 1536 x 1400 px real render (2.15 MP) is exactly twice the preview: worth it.
-  assert.equal(firstViewPreviewScale(768, 700, 2), 1);
-  // Just under twice: not.
-  assert.equal(firstViewPreviewScale(768, 700, 1.99), null);
+test('no preview for a real render of about twice the preview per axis', () => {
+  // 1536 x 1400 px (2.15 MP).
+  assert.equal(firstViewPreviewScale(768, 700, 2), null);
 });
 
-test('no preview for a render under 2 MP: ordinary pages never flash a blurry frame', () => {
+test('ordinary pages never flash a blurry frame', () => {
+  // A4 and Legal above 100%, or at 100% on a scaled screen: bucket 2.
+  assert.equal(firstViewPreviewScale(595.28, 841.89, 2), null);
+  assert.equal(firstViewPreviewScale(612, 1008, 2), null);
   // Letter at 2x: 1224 x 1584 px = 1.9 MP.
   assert.equal(firstViewPreviewScale(612, 792, 2), null);
   // Letter at 1x.

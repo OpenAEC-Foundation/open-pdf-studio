@@ -527,11 +527,14 @@ export async function ensureProgressiveBitmapForCurrentView() {
   // meteen na de swap zodat het geheugen begrensd blijft (elke ImageBitmap is
   // ~fullW*fullH*4 bytes; zonder sluiten stapelt dat op tot een OOM-crash). Veilig:
   // JS is single-threaded, dus geen RAF-frame tekent de oude bitmap na de swap.
+  // A publish that is still busy when the last tile lands must not replace the
+  // finished picture afterwards.
+  let finished = false;
   const publish = async () => {
     const _p0 = performance.now();
     const bmp = await createImageBitmap(acc);
     perfMark(`publish createImageBitmap ${fullW}x${fullH} ${Math.round(performance.now() - _p0)}ms`);
-    if (!actueel()) { try { bmp.close && bmp.close(); } catch {} return; }
+    if (finished || !actueel()) { try { bmp.close && bmp.close(); } catch {} return; }
     viewport.currentBitmap = bmp;
     viewport.dirty = true;
     if (lastIntermediate) { try { lastIntermediate.close && lastIntermediate.close(); } catch {} }
@@ -605,7 +608,7 @@ export async function ensureProgressiveBitmapForCurrentView() {
     previewPromise.then(async (preview) => {
       if (!preview || !preview.bitmap || !acc || !actueel() || failed || cancelled) return;
       if (paintPreviewUnderTiles(actx, preview.bitmap, tiles, tilesLanded, fullW, fullH)) await publish();
-    });
+    }).catch(() => { /* the sharp tiles follow anyway */ });
   }
   let idx = 0;
   const workers = Array.from({ length: CONC }, async () => {
@@ -615,6 +618,7 @@ export async function ensureProgressiveBitmapForCurrentView() {
     }
   });
   await Promise.all(workers);
+  finished = true;
   // De accumulator (tot 4096² px) meteen teruggeven in plaats van op de
   // garbage collector te wachten: WebKit telt hem tot dan mee in zijn
   // canvasbudget (#1247). createImageBitmap() hieronder neemt hem eerst over.

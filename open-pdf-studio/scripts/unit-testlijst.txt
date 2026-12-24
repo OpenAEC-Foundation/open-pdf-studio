@@ -1161,3 +1161,5 @@ js/text/run-opmaak.test.mjs
 js/annotations/boog-grepen.test.mjs
 js/annotations/measure-scale-weergave.test.mjs
 js/tools/vierkant-slepen.test.mjs
+js/pdf/bitmap-orchestrator-first-view.test.mjs
+js/pdf/first-view-preview.test.mjs

@@ -15,6 +15,8 @@ const { ensureBitmapForCurrentView } = await import('./bitmap-orchestrator.js');
 
 const powerOfTwoBucket = (scale) => 2 ** Math.ceil(Math.log2(scale));
 const tick = () => new Promise((r) => setTimeout(r, 0));
+// The preview rule is imported on demand, which takes longer than one tick.
+const until = async (done) => { for (let i = 0; i < 400 && !done(); i++) await new Promise((r) => setTimeout(r, 5)); };
 
 // A 42 x 30 in sheet at fit zoom on a 1.25x screen, nothing cached yet.
 const SHEET = { pageW: 3024, pageH: 2160, zoom: 0.6626 };
@@ -40,6 +42,7 @@ function setup({ fallback = null } = {}) {
 test('first view of a slow sheet: the preview is asked first and shown until the sharp render lands', async () => {
   const { calls, releaseSharp } = setup();
   const run = ensureBitmapForCurrentView();
+  await until(() => calls.some((c) => c.startsWith('whole')));
   await tick();
   assert.equal(calls[0], 'preview@0.254', `calls: ${calls}`);
   assert.equal(viewport.currentBitmap, 'preview@0.254', 'the preview is on screen while the sharp render runs');
