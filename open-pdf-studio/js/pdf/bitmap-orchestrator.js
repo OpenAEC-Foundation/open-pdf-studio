@@ -15,7 +15,7 @@
 // overwrite a newer one (e.g. zoom-in while a previous render is pending).
 
 import { viewport } from './pdf-viewport.js';
-import { computeZoomBucket, ensureBitmap, ensureExactBitmap, getBestAvailableBitmap } from './page-bitmap-cache.js';
+import { computeZoomBucket, ensureBitmap, ensureExactBitmap, ensurePreviewBitmap, getBestAvailableBitmap } from './page-bitmap-cache.js';
 import { tileCacheFindCovering, tileCacheGet, tileCacheSet } from './tile-cache.js';
 import { tileCoversViewport, tileCoversWithMargin, visiblePdfRegion } from './tile-coverage.js';
 import { rectNaarPagina, viewportGeometrie } from './weergave-rotatie.js';
@@ -157,10 +157,32 @@ export async function ensureBitmapForCurrentView() {
         viewport.dirty = true;
     }
 
+    // First view (nothing of this page cached): a quick small render first,
+    // so a page that is slow in PDFium does not sit white until the real one
+    // lands (first-view-preview.js). Requested before the real render, at the
+    // same priority, so the queue runs it first. Never replaces the sharp one.
+    // The rule is loaded on demand (first views only) to keep the entry chunk
+    // within its budget.
+    let sharpShown = false;
+    if (!fallback) {
+        let firstViewPreviewScale = null;
+        try { ({ firstViewPreviewScale } = await import('./first-view-preview.js')); } catch { /* no preview */ }
+        if (!isCurrent()) return;
+        const previewScale = firstViewPreviewScale && firstViewPreviewScale(viewport.pageW, viewport.pageH, useBucket);
+        if (previewScale) {
+            Promise.resolve(ensurePreviewBitmap(filePath, pageNum, rotation, previewScale)).then((preview) => {
+                if (sharpShown || !isCurrent() || !preview || !preview.bitmap) return;
+                viewport.currentBitmap = preview.bitmap;
+                viewport.dirty = true;
+            }, () => {});
+        }
+    }
+
     // Async: fetch the exact bucket. ensureBitmap dedups concurrent calls.
     const entry = await ensureBitmap(viewport.filePath, viewport.pageNum, viewport.rotation, useBucket);
     if (!isCurrent()) return;  // stale (newer zoom/page came in)
     if (entry && entry.bitmap) {
+        sharpShown = true;
         viewport.currentBitmap = entry.bitmap;
         viewport.dirty = true;
     }

@@ -377,8 +377,9 @@ const RESTART_DEBOUNCE_MS = 300;
 export async function ensureProgressiveBitmapForCurrentView() {
   const { viewport } = await import('./pdf-viewport.js');
   const { invoke } = await import('../core/platform.js');
-  const { computeZoomBucket, getBestAvailableBitmap, getCachedBitmap, setCachedBitmapEntry, ensureBitmap } =
+  const { computeZoomBucket, getBestAvailableBitmap, getCachedBitmap, setCachedBitmapEntry, ensureBitmap, ensurePreviewBitmap } =
     await import('./page-bitmap-cache.js');
+  const { firstViewPreviewScale, paintPreviewUnderTiles } = await import('./first-view-preview.js');
   const { thinLinesOn } = await import('./thin-lines.js');
 
   if (!viewport.active || !viewport.filePath || viewport.pageType !== 'raster') return;
@@ -470,6 +471,13 @@ export async function ensureProgressiveBitmapForCurrentView() {
     viewport.currentBitmap = fallback.bitmap;
     viewport.dirty = true;
   }
+  // First view (nothing of this page cached, so the accumulator starts white):
+  // ask for a quick small render now, before the tiles, so the queue runs it
+  // first (first-view-preview.js). It fills the tiles that have not arrived.
+  const previewScale = fallback ? null : firstViewPreviewScale(viewport.pageW, viewport.pageH, renderScale);
+  const previewPromise = previewScale
+    ? ensurePreviewBitmap(filePath, pageNum, rotation, previewScale).catch(() => null)
+    : null;
 
   // Volledige bitmapmaat (≤ 4096 px per as door de cap hierboven).
   const fullW = Math.max(1, Math.round(viewport.pageW * renderScale));
@@ -510,6 +518,7 @@ export async function ensureProgressiveBitmapForCurrentView() {
   let lastIntermediate = null; // vorige tussenstand-bitmap (sluiten na swap)
   const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
   let tilesDone = 0;
+  const tilesLanded = new Set(); // tiles already in the accumulator (the preview stays out of them)
   console.log(`[prog] start ${fullW}x${fullH}px, ${tiles.length} tegels (tile=${tilePx}px) p${pageNum}`);
   perfMark(`run-start ${fullW}x${fullH} ${tiles.length} tegels p${pageNum} scale=${renderScale.toFixed(3)}`);
   perfHeartbeat();
@@ -566,6 +575,7 @@ export async function ensureProgressiveBitmapForCurrentView() {
     const rgba = new Uint8ClampedArray(bytes.buffer, bytes.byteOffset + 8, w * h * 4);
     const _b0 = performance.now();
     actx.putImageData(new ImageData(rgba, w, h), t.px, t.py);
+    tilesLanded.add(t);
     const _bMs = performance.now() - _b0;
     if (_bMs > 5) perfMark(`putImageData ${w}x${h} ${Math.round(_bMs)}ms`);
     tilesDone++;
@@ -589,6 +599,14 @@ export async function ensureProgressiveBitmapForCurrentView() {
   // naar ~1,5 s. Hoger dan het aantal workers heeft geen zin en laat bij een
   // gen-wissel (paginawissel) meer niet-annuleerbare stale tegels achter.
   const CONC = 4;
+  // The first-view preview, once there, goes under every tile that has not
+  // landed yet (a landed tile is sharper), and is published straight away.
+  if (previewPromise) {
+    previewPromise.then(async (preview) => {
+      if (!preview || !preview.bitmap || !acc || !actueel() || failed || cancelled) return;
+      if (paintPreviewUnderTiles(actx, preview.bitmap, tiles, tilesLanded, fullW, fullH)) await publish();
+    });
+  }
   let idx = 0;
   const workers = Array.from({ length: CONC }, async () => {
     while (idx < tiles.length && actueel() && !failed && !cancelled) {
