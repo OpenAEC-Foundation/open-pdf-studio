@@ -1,6 +1,6 @@
 import { preserveDashPattern } from '../../annotations/line-types.js';
 import { lijnkleurUitAp, vulkleurUitAp } from './ap-lijnkleur.js';
-import { apSom, apSomUitBestand, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
+import { apSomKomtOvereen, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 import { isGeometricLineStyle } from '../../annotations/geometric-line-styles.js';
 import { parseEditorDom } from '../../text/editor-dom-parse.js';
 import { PDFName, PDFDict, PDFArray, PDFHexString, PDFString, PDFRef } from 'pdf-lib';
@@ -1996,9 +1996,9 @@ const result = {};
                 // standard keys once the user touches the annotation there.
                 const somRaw = annotDict.get(PDFName.of('OPS_APSum'));
                 if (somRaw !== undefined) {
-                  const som = apSomUitBestand(pdfNum(context.lookup(somRaw) || somRaw));
+                  const som = pdfNum(context.lookup(somRaw) || somRaw);
                   const apBytes = await apStreamBytes(nStream);
-                  colors.apVanApp = som !== null && !!apBytes && apSom(apBytes) === som;
+                  colors.apVanApp = apSomKomtOvereen(apBytes, som);
                   if (!colors.apVanApp) vergeetEigenSleutels(colors);
                 }
 
