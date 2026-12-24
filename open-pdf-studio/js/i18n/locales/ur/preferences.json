@@ -211,6 +211,7 @@
     "objectSnapRadius": "سنیپ ریڈیئس (پکسلز)",
     "creation": "تخلیق",
     "autoSelectAfterCreation": "تخلیق کے بعد تشریح خودکار منتخب کریں",
+    "clickAddsToSelection": "کسی اور تشریح پر کلک کرنے سے وہ انتخاب میں شامل ہو جاتی ہے (Shift+کلک اسے ہٹاتا ہے، Esc انتخاب صاف کرتا ہے)",
     "deletion": "حذف",
     "confirmBeforeDeleting": "تشریحات حذف کرنے سے پہلے تصدیق کریں",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

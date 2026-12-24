@@ -211,6 +211,7 @@
     "objectSnapRadius": "Jejari Rakaman (piksel)",
     "creation": "Penciptaan",
     "autoSelectAfterCreation": "Pilih automatik anotasi selepas penciptaan",
+    "clickAddsToSelection": "Klik pada anotasi lain menambahkannya pada pilihan (Shift+klik membuangnya, Esc mengosongkan pilihan)",
     "deletion": "Pemadaman",
     "confirmBeforeDeleting": "Sahkan sebelum memadam anotasi",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

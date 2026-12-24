@@ -219,6 +219,7 @@
     "moveInferenceHint": "Sitúe el cursor un momento sobre un punto para adquirirlo, mantenga Mayús para bloquear una guía, Tab alterna entre distancia y ángulo. Las guías polares siguen la configuración del rastreo polar.",
     "creation": "Creación",
     "autoSelectAfterCreation": "Seleccionar automáticamente la anotación después de crearla",
+    "clickAddsToSelection": "Al hacer clic en otra anotación se añade a la selección (Mayús+clic la quita, Esc anula la selección)",
     "deletion": "Eliminación",
     "confirmBeforeDeleting": "Confirmar antes de eliminar anotaciones",
     "showReadOnlyNotice": "Avisarme cuando un archivo se abra en modo de solo lectura",

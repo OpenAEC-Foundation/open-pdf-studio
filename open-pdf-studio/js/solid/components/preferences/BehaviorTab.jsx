@@ -177,6 +177,12 @@ export default function BehaviorTab(props) {
         </div>
         <div class="pref-row pref-checkbox-row">
           <label class="pref-checkbox-label">
+            <input type="checkbox" checked={p.clickAddsToSelection[0]()} onChange={e => p.clickAddsToSelection[1](e.target.checked)} />
+            <span>{t('behavior.clickAddsToSelection')}</span>
+          </label>
+        </div>
+        <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
             <input type="checkbox"
               checked={p.dynamicMarkupScaling[0]()}
               onChange={e => p.dynamicMarkupScaling[1](e.target.checked)} />

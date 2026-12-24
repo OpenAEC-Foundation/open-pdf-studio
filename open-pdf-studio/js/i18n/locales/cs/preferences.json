@@ -211,6 +211,7 @@
     "objectSnapRadius": "Poloměr přichycení (pixely)",
     "creation": "Vytváření",
     "autoSelectAfterCreation": "Automaticky vybrat anotaci po vytvoření",
+    "clickAddsToSelection": "Kliknutí na další anotaci ji přidá do výběru (Shift+klik ji odebere, Esc výběr zruší)",
     "deletion": "Mazání",
     "confirmBeforeDeleting": "Potvrdit před smazáním anotací",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

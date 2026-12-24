@@ -9,6 +9,7 @@ import ColorPalettePicker from './ColorPalettePicker.jsx';
 import PrefComboBox from '../preferences/PrefComboBox.jsx';
 import Dialog from '../Dialog.jsx';
 import LineStyleSelect from '../LineStyleSelect.jsx';
+import { VLAKKEN_MET_VULDEKKING } from '../../../annotations/vul-dekking.js';
 import { GEEN_RAND, randstijlKeuze } from '../../../annotations/randstijl.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { state } from '../../../core/state.js';
@@ -34,7 +35,10 @@ export default function AppearanceSection() {
     return !fc || fc === 'none' || fc === 'transparent';
   };
   const geenRand = () => annotProps.strokeColor === 'none' || annotProps.strokeColor === 'transparent';
-  const lijnDekkingUit = () => isLocked() || (sectionVis.aparteDekking && geenRand());
+  // Bij een meetvlak of gevuld vlak werkt de lijndekking ook op label en
+  // arcering (#1603); daar blijft het veld dus bruikbaar zonder rand.
+  const lijnDekkingUit = () => isLocked() || (sectionVis.aparteDekking && geenRand()
+    && !VLAKKEN_MET_VULDEKKING.has(annotProps.type));
   const vulDekkingUit = () => isLocked() || (sectionVis.aparteDekking && geenVulling());
 
   // ── Benoemde lijnstijl-presets (issue #268) ──────────────────────────────

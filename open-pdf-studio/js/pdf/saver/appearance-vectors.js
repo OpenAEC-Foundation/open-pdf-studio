@@ -383,16 +383,29 @@ export function cloudPolyOutlinePts(points, closed = true, boog) {
 // Public builders — each returns { content, needsFont }.
 // ════════════════════════════════════════════════════════════════════════════
 
+// De vul-alfa die een eigen graphics-state nodig heeft. Volledig dekkend (1)
+// alleen als de lijn doorschijnend is: dan staat die dekking al om de hele
+// appearance en moet de vulling er weer uit (#1603).
+function vulAlfaVoorAp(fillAlpha, lijnAlpha) {
+  if (typeof fillAlpha !== 'number' || !(fillAlpha >= 0) || fillAlpha > 1) return undefined;
+  return fillAlpha < 1 || (typeof lijnAlpha === 'number' && lijnAlpha < 1) ? fillAlpha : undefined;
+}
+
 // filledArea: optional solid fill + optional hatch + outline.
 // heeftRand: false = vorm zonder rand (#431), de omtrek vervalt; vulling en
 // arcering blijven. Geldt ook voor het meetvlak en de wolk hieronder.
 export function buildFilledAreaAP({ points, holes, X, Y, fillColorHex, strokeColorHex,
-  lineWidth, borderStyle, hatchPattern, hatchColorHex, hatchScale, hatchAngle, heeftRand = true }) {
+  lineWidth, borderStyle, hatchPattern, hatchColorHex, hatchScale, hatchAngle, heeftRand = true,
+  fillAlpha, lijnAlpha }) {
   if (!points || points.length < 3) return null;
   const stroke = hexToRgb(strokeColorHex || '#000000');
+  const alpha = vulAlfaVoorAp(fillAlpha, lijnAlpha);
+  let filledWithAlpha = false;
   let s = '';
   if (fillColorHex && fillColorHex !== 'none' && fillColorHex !== 'transparent') {
-    s += solidFillOps(points, holes, hexToRgb(fillColorHex), X, Y);
+    const fillOps = solidFillOps(points, holes, hexToRgb(fillColorHex), X, Y);
+    filledWithAlpha = alpha !== undefined;
+    s += filledWithAlpha ? `q\n/GSf gs\n${fillOps}Q\n` : fillOps;
   }
   if (hatchPattern && hatchPattern !== 'none') {
     s += hatchFillOps({ points, holes, hatchPattern,
@@ -400,7 +413,9 @@ export function buildFilledAreaAP({ points, holes, X, Y, fillColorHex, strokeCol
       hatchScale, hatchAngle, X, Y });
   }
   if (heeftRand) s += strokeOutlineOps(points, holes, stroke, lineWidth ?? 1, borderStyle, X, Y);
-  return { content: s, needsFont: false };
+  return filledWithAlpha
+    ? { content: s, needsFont: false, fillAlpha: alpha }
+    : { content: s, needsFont: false };
 }
 
 // Zijdematen van een meetvlak (#536): elke tekst midden op haar zijde, langs
@@ -438,11 +453,11 @@ function zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb, X, Y, fontSiz
 // caller (attachVectorAP) add the /GSf ExtGState to the resources.
 export function buildMeasureAreaAP({ points, holes, X, Y, fillColorHex, strokeColorHex,
   lineWidth, borderStyle, hatchPattern, hatchColorHex, hatchScale, hatchAngle,
-  text, labelX, labelY, fillAlpha, heeftRand = true, zijdeTeksten, draaiing = 0,
+  text, labelX, labelY, fillAlpha, lijnAlpha, heeftRand = true, zijdeTeksten, draaiing = 0,
   zijdeFontSize, zijdeOffsets }) {
   if (!points || points.length < 3) return null;
   const stroke = hexToRgb(strokeColorHex || '#ff0000');
-  const alpha = (typeof fillAlpha === 'number' && fillAlpha >= 0 && fillAlpha < 1) ? fillAlpha : undefined;
+  const alpha = vulAlfaVoorAp(fillAlpha, lijnAlpha);
   let filledWithAlpha = false;
   let s = '';
   if (fillColorHex && fillColorHex !== 'none' && fillColorHex !== 'transparent') {

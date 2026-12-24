@@ -397,6 +397,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
 
   // Behavior
   autoSelectAfterCreate: true,
+  // A plain click on another annotation adds it to the selection (#1603).
+  clickAddsToSelection: false,
   dynamicMarkupScaling: true,
   confirmBeforeDelete: true,
   // Hoekgrepen behouden de verhouding (#1323): Shift vrij, Ctrl vanuit het midden.

@@ -211,6 +211,7 @@
     "objectSnapRadius": "Raza de fixare (pixeli)",
     "creation": "Creare",
     "autoSelectAfterCreation": "Selectare automata a adnotarii dupa creare",
+    "clickAddsToSelection": "Un clic pe altă adnotare o adaugă la selecție (Shift+clic o elimină, Esc golește selecția)",
     "deletion": "Stergere",
     "confirmBeforeDeleting": "Confirmare inainte de stergerea adnotarilor",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

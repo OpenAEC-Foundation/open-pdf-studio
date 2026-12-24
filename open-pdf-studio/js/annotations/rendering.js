@@ -75,7 +75,7 @@ import { drawMoveInferenceOverlay } from '../tools/inference-overlay.js';
 import { drawImageAlignGuides } from '../tools/image-align-snap.js';
 import { getTemplate, bijTemplateDataGeladen } from '../symbols/registry.js';
 import { hasFill, hasStroke } from './fill-utils.js';
-import { eigenVulDekking } from './vul-dekking.js';
+import { eigenVulDekking, vlakVulDekking } from './vul-dekking.js';
 import { EDITABLE_NUMBER_COLOR, shouldHighlightNumbers } from './editable-numbers.js';
 // Side-effect: meldt de providers voor bewerkbare getallen aan
 // (stavenreeks, betonbalk, parametricSymbol).
@@ -577,6 +577,11 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
   const eigenVul = eigenVulDekking(annotation);
   const vormVulAlfa = eigenVul === null ? null
     : eigenVul * (_evHalftone ? (_evHalftone.opacity ?? 0.35) : 1);
+  // Een meetvlak of gevuld vlak (#1603): alleen de vulling, ook dekkender dan
+  // de lijn. Zonder eigen vulkleur blijft de standaardtint zoals hij was.
+  const eigenVlak = annotation.fillColor ? vlakVulDekking(annotation) : undefined;
+  const vlakAlfa = eigenVlak === undefined ? undefined
+    : eigenVlak * (_evHalftone ? (_evHalftone.opacity ?? 0.35) : 1);
   const annFill = vormVulAlfa !== null ? annotation.fillColor
     : withFillAlpha(annotation.fillColor, annotation.fillOpacity, baseOpacity);
   fillColor = vormVulAlfa !== null ? fillColor : withFillAlpha(fillColor, annotation.fillOpacity, baseOpacity);
@@ -2202,7 +2207,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
       // (fillOpacity, bv. /ca 0.3 van een extern meetvlak) al verrekend, net als
       // bij de andere vormen. Met de kale hex kwam zo'n vlak dekkend over de
       // tekening en over het eigen maatlabel heen.
-      drawMeasureAreaShape(ctx, annotation.points, annotation.color || '#ff0000', annotation.lineWidth, annFill, annotation.borderStyle, annotation.holes, maHatch, undefined, annHasStroke);
+      drawMeasureAreaShape(ctx, annotation.points, annotation.color || '#ff0000', annotation.lineWidth, vlakAlfa === undefined ? annFill : annotation.fillColor, annotation.borderStyle, annotation.holes, maHatch, vlakAlfa, annHasStroke);
       // measureShowLabel === false: de oppervlakte staat elders (bijvoorbeeld
       // in de ruimtetag van een plattegrond) en het vlak toont geen eigen label.
       if (annotation.measureText && annotation.measureShowLabel !== false) {
@@ -2251,7 +2256,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
         annotation.borderStyle || 'solid',
         annotation.holes,
         faHatch,
-        undefined,
+        vlakAlfa,
         annHasStroke
       );
       break;

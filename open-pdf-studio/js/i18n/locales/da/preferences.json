@@ -211,6 +211,7 @@
     "objectSnapRadius": "Snapradius (pixels)",
     "creation": "Oprettelse",
     "autoSelectAfterCreation": "Vælg annotation automatisk efter oprettelse",
+    "clickAddsToSelection": "Et klik på en anden annotation føjer den til markeringen (Skift+klik fjerner den, Esc rydder markeringen)",
     "deletion": "Sletning",
     "confirmBeforeDeleting": "Bekræft før sletning af annotationer",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

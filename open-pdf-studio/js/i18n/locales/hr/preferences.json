@@ -211,6 +211,7 @@
     "objectSnapRadius": "Radijus privlačenja (pikseli)",
     "creation": "Stvaranje",
     "autoSelectAfterCreation": "Automatski odaberi oznaku nakon stvaranja",
+    "clickAddsToSelection": "Klik na drugu bilješku dodaje je odabiru (Shift+klik je uklanja, Esc poništava odabir)",
     "deletion": "Brisanje",
     "confirmBeforeDeleting": "Potvrdi prije brisanja oznaka",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

@@ -14,9 +14,27 @@
 /** Soorten met een eigen dekking voor vulling en arcering. */
 export const VORMEN_MET_VULDEKKING = new Set(['box', 'circle', 'polygon', 'cloud']);
 
+/**
+ * Vlakken met een eigen dekking voor alleen de vulling (#1603): arcering, rand
+ * en label houden de dekking van de lijn. Zo blijft de oppervlakte in een
+ * meetvlak leesbaar bij een doorschijnende vulling. Tekenen en opslaan zetten
+ * de dekking rond de vulling zelf, niet op de hele vorm (zie eigenVulDekking).
+ */
+export const VLAKKEN_MET_VULDEKKING = new Set(['measureArea', 'filledArea']);
+
 /** Heeft deze soort aparte dekkingen voor lijn en vulling? */
 export function heeftVulDekking(type) {
-  return VORMEN_MET_VULDEKKING.has(type);
+  return VORMEN_MET_VULDEKKING.has(type) || VLAKKEN_MET_VULDEKKING.has(type);
+}
+
+/**
+ * De dekking van de vulling van een vlak als die afwijkt van de lijn, anders
+ * undefined (de vulling volgt dan de lijn).
+ */
+export function vlakVulDekking(ann) {
+  if (!ann || !VLAKKEN_MET_VULDEKKING.has(ann.type)) return undefined;
+  const vul = alfa(ann.fillOpacity);
+  return vul === null || vul === lijnDekking(ann) ? undefined : vul;
 }
 
 function alfa(v) {
@@ -40,7 +58,7 @@ export function vulDekking(ann) {
  * Alleen dan hoeven tekenen en opslaan iets extra's te doen.
  */
 export function eigenVulDekking(ann) {
-  if (!ann || !heeftVulDekking(ann.type)) return null;
+  if (!ann || !VORMEN_MET_VULDEKKING.has(ann.type)) return null;
   const vul = alfa(ann.fillOpacity);
   if (vul === null) return null;
   return vul === lijnDekking(ann) ? null : vul;

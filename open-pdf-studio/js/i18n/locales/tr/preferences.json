@@ -217,6 +217,7 @@
     "moveInferenceHint": "Bir noktayı yakalamak için imleci kısa süre üzerinde tutun, bir kılavuzu kilitlemek için Shift tuşunu basılı tutun, Tab mesafe ile açı arasında geçiş yapar. Kutupsal kılavuzlar kutupsal izleme ayarlarını izler.",
     "creation": "Oluşturma",
     "autoSelectAfterCreation": "Oluşturduktan sonra açıklamayı otomatik seç",
+    "clickAddsToSelection": "Başka bir ek açıklamaya tıklamak onu seçime ekler (Shift+tıklama çıkarır, Esc seçimi temizler)",
     "deletion": "Silme",
     "confirmBeforeDeleting": "Açıklamaları silmeden önce onayla",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

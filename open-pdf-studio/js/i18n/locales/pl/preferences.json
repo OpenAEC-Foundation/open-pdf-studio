@@ -217,6 +217,7 @@
     "moveInferenceHint": "Przytrzymaj kursor chwilę nad punktem, aby go przechwycić, przytrzymaj Shift, aby zablokować linię pomocniczą, Tab przełącza między odległością a kątem. Linie biegunowe działają według ustawień śledzenia biegunowego.",
     "creation": "Tworzenie",
     "autoSelectAfterCreation": "Automatycznie zaznacz adnotację po utworzeniu",
+    "clickAddsToSelection": "Kliknięcie innej adnotacji dodaje ją do zaznaczenia (Shift+klik ją usuwa, Esc czyści zaznaczenie)",
     "deletion": "Usuwanie",
     "confirmBeforeDeleting": "Potwierdzenie przed usunięciem adnotacji",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

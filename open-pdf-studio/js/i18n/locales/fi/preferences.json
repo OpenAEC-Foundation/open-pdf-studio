@@ -211,6 +211,7 @@
     "objectSnapRadius": "Kiinnityksen säde (pikseleitä)",
     "creation": "Luonti",
     "autoSelectAfterCreation": "Valitse merkintä automaattisesti luonnin jälkeen",
+    "clickAddsToSelection": "Toisen merkinnän napsautus lisää sen valintaan (Vaihto+napsautus poistaa sen, Esc tyhjentää valinnan)",
     "deletion": "Poistaminen",
     "confirmBeforeDeleting": "Vahvista ennen merkintöjen poistamista",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

@@ -211,6 +211,7 @@
     "objectSnapRadius": "Радиус привязки (пиксели)",
     "creation": "Создание",
     "autoSelectAfterCreation": "Автоматически выделять аннотацию после создания",
+    "clickAddsToSelection": "Щелчок по другой аннотации добавляет её к выделению (Shift+щелчок убирает, Esc снимает выделение)",
     "deletion": "Удаление",
     "confirmBeforeDeleting": "Подтверждать перед удалением аннотаций",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

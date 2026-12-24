@@ -217,6 +217,7 @@
     "moveInferenceHint": "点の上にカーソルを少し置くと取得され、Shift を押し続けるとガイドがロックされ、Tab で距離と角度を切り替えます。極ガイドは極トラッキングの設定に従います。",
     "creation": "作成",
     "autoSelectAfterCreation": "作成後に注釈を自動選択する",
+    "clickAddsToSelection": "別の注釈をクリックすると選択に追加します（Shift+クリックで除外、Esc で選択解除）",
     "deletion": "削除",
     "confirmBeforeDeleting": "注釈を削除する前に確認する",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

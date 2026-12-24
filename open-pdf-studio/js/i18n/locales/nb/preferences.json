@@ -211,6 +211,7 @@
     "objectSnapRadius": "Festeradius (piksler)",
     "creation": "Opprettelse",
     "autoSelectAfterCreation": "Velg merknad automatisk etter opprettelse",
+    "clickAddsToSelection": "Et klikk på en annen merknad legger den til i utvalget (Skift+klikk fjerner den, Esc tømmer utvalget)",
     "deletion": "Sletting",
     "confirmBeforeDeleting": "Bekreft før sletting av merknader",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

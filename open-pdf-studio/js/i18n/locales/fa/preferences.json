@@ -217,6 +217,7 @@
     "moveInferenceHint": "برای گرفتن یک نقطه، نشانگر را لحظه‌ای روی آن نگه دارید، برای قفل کردن یک راهنما Shift را نگه دارید، Tab بین فاصله و زاویه جابه‌جا می‌شود. راهنماهای قطبی از تنظیمات ردیابی قطبی پیروی می‌کنند.",
     "creation": "ایجاد",
     "autoSelectAfterCreation": "انتخاب خودکار حاشیه‌نویسی پس از ایجاد",
+    "clickAddsToSelection": "کلیک روی یادداشت دیگر آن را به انتخاب می‌افزاید (Shift+کلیک آن را حذف می‌کند، Esc انتخاب را پاک می‌کند)",
     "deletion": "حذف",
     "confirmBeforeDeleting": "تایید قبل از حذف حاشیه‌نویسی‌ها",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

@@ -211,6 +211,7 @@
     "objectSnapRadius": "Радијус привлачења (пиксели)",
     "creation": "Креирање",
     "autoSelectAfterCreation": "Аутоматски изабери анотацију после креирања",
+    "clickAddsToSelection": "Клик на другу белешку додаје је избору (Shift+клик је уклања, Esc поништава избор)",
     "deletion": "Брисање",
     "confirmBeforeDeleting": "Потврди пре брисања анотација",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

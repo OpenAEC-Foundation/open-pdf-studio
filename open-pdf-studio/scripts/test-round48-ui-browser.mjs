@@ -136,6 +136,69 @@ try {
   await badge.locator('[data-maat-hoek]').click();
   assert.ok((await badge.boundingBox()).x + na.width < voor.x - 60, 'left of the rectangle');
 
+  // ── Multi-select (#1603) ─────────────────────────────────────────────────
+  const vier = ['a', 'b', 'c', 'd'].map((id, i) => ({ id, type: 'box', x: 100 + i * 150, y: 380, width: 80, height: 60, color: '#000000', strokeColor: '#000000', fillColor: '#dddddd' }));
+  vier.push({ id: 'g', type: 'box', x: 100, y: 480, width: 80, height: 60, groupId: 'grp', color: '#000000', strokeColor: '#000000', fillColor: '#dddddd' });
+  vier.push({ id: 'h', type: 'box', x: 250, y: 480, width: 80, height: 60, groupId: 'grp', color: '#000000', strokeColor: '#000000', fillColor: '#dddddd' });
+  await zet(vier, 0);
+  const klik = async (x, y, opties) => {
+    const p = await page.evaluate(async ({ x, y }) => {
+      const view = await import('/js/pdf/pdf-viewport.js');
+      const doc = (await import('/js/core/state.ts')).getActiveDocument();
+      if (doc.viewMode === 'continuous') {
+        const r = document.querySelector('#continuous-container .canvas-container-cont').getBoundingClientRect();
+        return { x: r.left + x * doc.scale, y: r.top + y * doc.scale };
+      }
+      const r = document.getElementById('annotation-canvas').getBoundingClientRect();
+      const s = view.viewport.active ? view.worldToScreen(x, y) : { x: x * doc.scale, y: y * doc.scale };
+      return { x: r.left + s.x, y: r.top + s.y };
+    }, { x, y });
+    if (opties?.shift) await page.keyboard.down('Shift');
+    await page.mouse.click(p.x, p.y);
+    if (opties?.shift) await page.keyboard.up('Shift');
+    await page.waitForTimeout(450);
+  };
+  const gekozen = async () => (await model()).selectie.sort().join('');
+  await klik(140, 410);
+  await klik(290, 410);
+  assert.equal(await gekozen(), 'b', 'off by default: a click replaces the selection');
+  await page.evaluate(async () => { (await import('/js/core/state.ts')).state.preferences.clickAddsToSelection = true; });
+  await klik(440, 410);
+  await klik(140, 510);
+  assert.equal(await gekozen(), 'bcgh', 'clicks add, a group as a whole');
+  await klik(440, 410, { shift: true });
+  assert.equal(await gekozen(), 'bgh', 'Shift+click takes one out');
+  await page.keyboard.press('Escape');
+  assert.equal(await gekozen(), '', 'Esc clears the whole selection');
+  await page.evaluate(async () => {
+    (await import('/js/core/state.ts')).state.preferences.clickAddsToSelection = false;
+    (await import('/js/ui/panels/left-panel.js')).switchLeftPanelTab('annotations');
+    (await import('/js/ui/panels/annotations-list.js')).updateAnnotationsList();
+  });
+  const rijen = page.locator('.annotation-list-item');
+  await rijen.nth(4).waitFor();
+  await rijen.nth(1).click();
+  await page.waitForTimeout(200);
+  await rijen.nth(3).click({ modifiers: ['Shift'] });
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.annotation-list-item.selected').count(), 3, 'Shift+click selects the rows in between');
+  await rijen.nth(2).click({ modifiers: ['Control'] });
+  await page.waitForTimeout(300);
+  assert.equal((await model()).selectie.length, 2, 'Ctrl+click takes a row out');
+  await shot(page, 'annotations-panel-range');
+  await page.keyboard.press('Escape');
+  assert.equal(await gekozen(), '', 'Esc clears the selection made in the panel');
+
+  // Area: the fill has its own opacity, stroke and label keep theirs.
+  await zet([{ id: 'opp', type: 'measureArea', points: [{ x: 100, y: 380 }, { x: 300, y: 380 }, { x: 300, y: 500 }, { x: 100, y: 500 }], x: 100, y: 380, width: 200, height: 120,
+    measureText: '12 m2', color: '#cc0000', strokeColor: '#cc0000', fillColor: '#00aa00', hatchPattern: 'none', opacity: 1, lineWidth: 2 }]);
+  await page.click('[data-tab="format"]');
+  await page.locator('#fmt-fill-opacity').fill('20');
+  await page.waitForTimeout(300);
+  nu = await model();
+  assert.deepEqual([nu.annotaties[0].opacity, nu.annotaties[0].fillOpacity], [1, 0.2]);
+  await shot(page, 'area-fill-opacity');
+
   assert.deepEqual(errors, []);
   console.log('PASS: round 48 interface');
 } finally {

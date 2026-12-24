@@ -96,6 +96,7 @@ js/solid/components/dialogs/SignatureDialog.test.mjs
 js/annotations/signature-pad.test.mjs
 js/tools/aanraak-gebaar.test.mjs
 js/ui/panels/lagen-lijst.test.mjs
+js/ui/panels/lijst-bereik.test.mjs
 js/tools/symbool-snappunten.test.mjs
 js/tools/inference-engine.test.mjs
 js/tools/move-inference.test.mjs

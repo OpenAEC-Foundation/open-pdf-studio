@@ -217,6 +217,7 @@
     "moveInferenceHint": "Soffermati su un punto per acquisirlo, tieni premuto Maiusc per bloccare una guida, Tab passa tra distanza e angolo. Le guide polari seguono le impostazioni del puntamento polare.",
     "creation": "Creazione",
     "autoSelectAfterCreation": "Seleziona automaticamente l'annotazione dopo la creazione",
+    "clickAddsToSelection": "Un clic su un'altra annotazione la aggiunge alla selezione (Maiusc+clic la toglie, Esc annulla la selezione)",
     "deletion": "Eliminazione",
     "confirmBeforeDeleting": "Conferma prima di eliminare le annotazioni",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

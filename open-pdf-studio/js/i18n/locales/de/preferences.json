@@ -217,6 +217,7 @@
     "moveInferenceHint": "Zeigen Sie kurz auf einen Punkt, um ihn zu erfassen, halten Sie Shift gedrückt, um eine Hilfslinie zu sperren, Tab wechselt zwischen Abstand und Winkel. Polare Hilfslinien folgen den Polarfang-Einstellungen.",
     "creation": "Erstellung",
     "autoSelectAfterCreation": "Anmerkung nach Erstellung automatisch auswählen",
+    "clickAddsToSelection": "Ein Klick auf eine weitere Anmerkung nimmt sie in die Auswahl auf (Umschalt+Klick entfernt sie, Esc hebt die Auswahl auf)",
     "deletion": "Löschen",
     "confirmBeforeDeleting": "Vor dem Löschen von Anmerkungen bestätigen",
     "showReadOnlyNotice": "Melden, wenn eine Datei schreibgeschützt geöffnet wird",

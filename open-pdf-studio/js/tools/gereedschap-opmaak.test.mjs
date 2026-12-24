@@ -268,7 +268,8 @@ for (const [tool, pad] of Object.entries(BRONNEN)) {
     for (const k of go.gereedschapOpmaakOpties(tool)) {
       const sleutel = m.prefix + achtervoegsel[k];
       const gelezen = tekst.includes(sleutel)
-        || (k === 'strokeColor' && tekst.includes(`randkleurenUitVoorkeur(prefs, '${m.prefix}'`));
+        || (k === 'strokeColor' && tekst.includes(`randkleurenUitVoorkeur(prefs, '${m.prefix}'`))
+        || (k === 'fillOpacity' && tekst.includes(`vulDekkingUitVoorkeur(prefs, '${m.prefix}'`));
       assert.ok(gelezen, `${pad} leest ${sleutel} niet`);
     }
   });

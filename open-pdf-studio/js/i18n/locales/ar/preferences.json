@@ -217,6 +217,7 @@
     "moveInferenceHint": "مرّر المؤشر لحظة فوق نقطة لالتقاطها، واضغط مع الاستمرار على Shift لتثبيت خط إرشادي، ويبدّل Tab بين المسافة والزاوية. تتبع الخطوط القطبية إعدادات التتبع القطبي.",
     "creation": "الإنشاء",
     "autoSelectAfterCreation": "تحديد التعليق تلقائيًا بعد الإنشاء",
+    "clickAddsToSelection": "النقر على تعليق آخر يضيفه إلى التحديد (Shift+نقر يزيله، Esc يلغي التحديد)",
     "deletion": "الحذف",
     "confirmBeforeDeleting": "التأكيد قبل حذف التعليقات",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

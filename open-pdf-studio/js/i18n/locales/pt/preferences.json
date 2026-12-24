@@ -217,6 +217,7 @@
     "moveInferenceHint": "Passe o cursor brevemente sobre um ponto para o adquirir, mantenha Shift premido para bloquear uma guia, Tab alterna entre distância e ângulo. As guias polares seguem as definições do rastreamento polar.",
     "creation": "Criação",
     "autoSelectAfterCreation": "Selecionar automaticamente a anotação após a criação",
+    "clickAddsToSelection": "Clicar em outra anotação a adiciona à seleção (Shift+clique remove, Esc limpa a seleção)",
     "deletion": "Exclusão",
     "confirmBeforeDeleting": "Confirmar antes de excluir anotações",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

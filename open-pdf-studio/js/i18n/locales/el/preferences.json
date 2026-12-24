@@ -211,6 +211,7 @@
     "objectSnapRadius": "Ακτίνα κουμπώματος (εικονοστοιχεία)",
     "creation": "Δημιουργία",
     "autoSelectAfterCreation": "Αυτόματη επιλογή σχολιασμού μετά τη δημιουργία",
+    "clickAddsToSelection": "Κλικ σε άλλη σημείωση την προσθέτει στην επιλογή (Shift+κλικ την αφαιρεί, Esc ακυρώνει την επιλογή)",
     "deletion": "Διαγραφή",
     "confirmBeforeDeleting": "Επιβεβαίωση πριν τη διαγραφή σχολιασμών",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

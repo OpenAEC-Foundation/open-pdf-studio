@@ -211,6 +211,7 @@
     "objectSnapRadius": "Snappningsradie (pixlar)",
     "creation": "Skapande",
     "autoSelectAfterCreation": "Välj anteckning automatiskt efter skapande",
+    "clickAddsToSelection": "Ett klick på en annan anteckning lägger till den i markeringen (Skift+klick tar bort den, Esc rensar markeringen)",
     "deletion": "Borttagning",
     "confirmBeforeDeleting": "Bekräfta innan anteckningar raderas",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",
