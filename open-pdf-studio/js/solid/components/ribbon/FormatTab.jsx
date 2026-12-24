@@ -1,17 +1,19 @@
 import { LIJNTYPEN, importedDashPattern } from '../../../annotations/line-types.js';
-import { GEOMETRIC_LINE_STYLES, supportsGeometricLineStyle, canApplyLineStyle } from '../../../annotations/geometric-line-styles.js';
+import { GEOMETRIC_LINE_STYLES, supportsGeometricLineStyle } from '../../../annotations/geometric-line-styles.js';
 import { For, Show, createSignal, onMount, onCleanup } from 'solid-js';
 import RibbonGroup from './RibbonGroup.jsx';
 import AdaptiveGroups from './AdaptiveGroups.jsx';
 import ColorPickerButton from './ColorPickerButton.jsx';
 import BewerkGroep from './BewerkGroep.jsx';
 import Dialog from '../Dialog.jsx';
+import LineStyleSelect from '../LineStyleSelect.jsx';
+import { GEEN_RAND, randstijlKeuze } from '../../../annotations/randstijl.js';
 import LayerField from '../properties-panel/LayerField.jsx';
 import { selectieLaagKeuze } from '../../../annotations/laag-keuze.js';
 import { layersVersion } from '../../stores/annotationLayersStore.js';
 import {
   textColor, hasTextColor, setFormatTextColor,
-  fontSize, setFormatFontSize, kanGeenRand, setFormatNoStroke,
+  fontSize, setFormatFontSize, kanGeenRand, setFormatNoStroke, setFormatBorderStyle,
   fillColor, strokeColor, fmtLineWidth, opacity, fillOpacity, aparteVulDekking, hasFill, borderStyle, blendMode,
   arrowStart, arrowEnd, isLocked, isSingleSymbolStamp,
   STYLE_DEFS, applyToSelected, zetLijnkop, zetOpmaak, opmaakVoorNieuw, opmaakOndersteunt,
@@ -343,13 +345,11 @@ export default function FormatTab() {
             </div>
             <div class="ribbon-form-row">
               <label>{t('format.borderLabel')}</label>
-              <select class="ribbon-form-select" id="fmt-border-style" title={t('format.borderStyle')}
-                value={borderStyle()}
+              <LineStyleSelect class="ribbon-form-select" id="fmt-border-style" title={t('format.borderStyle')}
+                value={randstijlKeuze(borderStyle(), strokeColor(), kanGeenRand())}
                 disabled={nietOndersteund('borderStyle')}
-                onChange={(e) => {
-                  const stijl = e.target.value;
-                  zetOpmaak({ borderStyle: stijl }, ann => { if (canApplyLineStyle(ann.type, stijl)) ann.borderStyle = stijl; });
-                }}>
+                onChange={(e) => setFormatBorderStyle(e.target.value)}>
+                <Show when={kanGeenRand()}><option value={GEEN_RAND}>{tc('none')}</option></Show>
                 <Show when={importedDashPattern(borderStyle())}><option value={borderStyle()}>{tc('custom')}</option></Show>
                 <option value="solid">{tc('solid')}</option>
                 <option value="dashed">{tc('dashed')}</option>
@@ -358,7 +358,7 @@ export default function FormatTab() {
                 <Show when={geometricStylesAvailable()}><For each={GEOMETRIC_LINE_STYLES}>{style =>
                   <option value={style}>{tp(`linePatterns.${style}`)}</option>
                 }</For></Show>
-              </select>
+              </LineStyleSelect>
             </div>
             <div class="ribbon-form-row">
               <label title={t('format.blendHint')}>{t('format.blendLabel')}</label>

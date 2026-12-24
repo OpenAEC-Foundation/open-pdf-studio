@@ -179,6 +179,8 @@ export default function AdaptiveGroups(props) {
     if (!open()) return;
     if (flyoutHostRef && flyoutHostRef.contains(e.target)) return;
     if (overflowBtnRef && overflowBtnRef.contains(e.target)) return;
+    // The list of a border style select in the flyout sits in the body.
+    if (e.target.closest?.('.line-style-list')) return;
     setOpen(false);
   };
   const onKey = (e) => {

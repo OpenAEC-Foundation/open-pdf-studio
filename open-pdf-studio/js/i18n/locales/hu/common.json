@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Figyelmeztetés: egy képet nem sikerült beágyazni a mentett fájlba",
   "vectorSnippet": {
     "copied": "Kivágás másolva — illessze be egy másik rajzba",
+    "copiedWithoutAnnotations": "A kivágás másolva, de a megjegyzéseket nem sikerült belefoglalni",
     "failed": "A kivágás nem sikerült",
     "clipboardEmpty": "Nincs kivágás a vágólapon"
   },

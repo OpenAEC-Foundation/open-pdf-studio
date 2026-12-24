@@ -95,6 +95,8 @@
   "boxWidthAbbr": "W",
   "boxHeightAbbr": "H",
   "boxSizeHint": "Type a value + Enter — or click away to apply",
+  "boxSizeDrag": "Drag to move this box",
+  "boxSizeCorner": "Move to the next corner of the shape",
   "ocr": {
     "progress": {
       "starting": "Recognizing text...",

@@ -1,4 +1,4 @@
-import { normalizeCollection, COLLECTION_VERSION } from './tool-set-collection.js';
+import { normalizeCollection, COLLECTION_VERSION, collectionVersion } from './tool-set-collection.js';
 // Tool Sets ("Werkkist", #311): saved, reusable measurement and markup
 // presets, grouped in named tool sets.
 //
@@ -655,7 +655,7 @@ export function serializeToolSet(set, { now = null, app = 'Open PDF Studio' } = 
   if (!clean) throw new Error('invalid tool set');
   return serializeExchange({
     format: TOOL_SET_FORMAT,
-    version: clean.items.some(i => i.type === 'collection') ? COLLECTION_VERSION : TOOL_SET_VERSION,
+    version: clean.items.some(i => i.type === 'collection') ? collectionVersion(clean.items) : TOOL_SET_VERSION,
     exportedAt: now || new Date().toISOString(),
     app,
     toolSet: {
@@ -727,7 +727,7 @@ export function serializeToolSets(sets, { now = null, app = 'Open PDF Studio' } 
   if (clean.length === 0) throw new Error('no tool sets');
   return serializeExchange({
     format: TOOL_SET_FORMAT,
-    version: clean.some(s => s.items.some(i => i.type === 'collection')) ? COLLECTION_VERSION : TOOL_SET_BUNDLE_VERSION,
+    version: clean.some(s => s.items.some(i => i.type === 'collection')) ? collectionVersion(clean.flatMap(s => s.items)) : TOOL_SET_BUNDLE_VERSION,
     exportedAt: now || new Date().toISOString(),
     app,
     toolSets: clean.map((set) => ({

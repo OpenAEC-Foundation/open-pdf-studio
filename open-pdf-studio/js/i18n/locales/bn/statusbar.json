@@ -95,6 +95,8 @@
   "boxWidthAbbr": "প",
   "boxHeightAbbr": "উ",
   "boxSizeHint": "একটি মান টাইপ করুন + Enter — অথবা প্রয়োগ করতে বাইরে ক্লিক করুন",
+  "boxSizeDrag": "বাক্সটি সরাতে টেনে আনুন",
+  "boxSizeCorner": "আকৃতির পরবর্তী কোণে সরান",
   "ocr": {
     "progress": {
       "starting": "টেক্সট শনাক্ত করা হচ্ছে...",

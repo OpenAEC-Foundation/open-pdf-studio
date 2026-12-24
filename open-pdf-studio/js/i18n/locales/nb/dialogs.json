@@ -592,6 +592,7 @@
   "update": {
     "title": "Programvareoppdatering",
     "newVersionAvailable": "En ny versjon av Open PDF Studio er tilgjengelig.",
+    "view": "Vis oppdatering",
     "currentVersion": "Gjeldende versjon:",
     "newVersion": "Ny versjon:",
     "releaseNotes": "Versjonsmerknader:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Felt: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Alle andre navn i krøllparenteser, for eksempel {Godkjent av}, blir spurt om ved plassering; {Navn:verdi} angir en standardverdi.",
     "color": "Farge",
     "font": "Font",
+    "rotation": "Rotasjon (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Bakgrunn",
     "border": "Kantlinje",

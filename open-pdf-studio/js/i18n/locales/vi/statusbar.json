@@ -95,6 +95,8 @@
   "boxWidthAbbr": "R",
   "boxHeightAbbr": "C",
   "boxSizeHint": "Nhập giá trị + Enter — hoặc nhấp ra ngoài để áp dụng",
+  "boxSizeDrag": "Kéo để di chuyển hộp này",
+  "boxSizeCorner": "Chuyển đến góc tiếp theo của hình",
   "ocr": {
     "progress": {
       "starting": "Đang nhận dạng văn bản...",

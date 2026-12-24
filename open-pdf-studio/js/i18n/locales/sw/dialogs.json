@@ -592,6 +592,7 @@
   "update": {
     "title": "Sasisha Programu",
     "newVersionAvailable": "Toleo jipya la Open PDF Studio linapatikana.",
+    "view": "Tazama sasisho",
     "currentVersion": "Toleo la sasa:",
     "newVersion": "Toleo jipya:",
     "releaseNotes": "Maelezo ya Toleo:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Sehemu: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Jina lingine lolote ndani ya mabano, kama {Imeidhinishwa na}, huulizwa wakati wa kuweka; {Jina:thamani} huweka thamani chaguomsingi.",
     "color": "Rangi",
     "font": "Font",
+    "rotation": "Mzunguko (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Mandharinyuma",
     "border": "Mpaka",

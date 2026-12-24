@@ -592,6 +592,7 @@
   "update": {
     "title": "سافٹ ویئر اپ ڈیٹ",
     "newVersionAvailable": "Open PDF Studio کا نیا ورژن دستیاب ہے۔",
+    "view": "اپ ڈیٹ دیکھیں",
     "currentVersion": "موجودہ ورژن:",
     "newVersion": "نیا ورژن:",
     "releaseNotes": "ریلیز نوٹس:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "فیلڈز: {date} {time} {datetime} {user} {page} {pages} {filename} {title}۔ قوسین میں کوئی بھی دوسرا نام، جیسے {منظور کنندہ}، لگاتے وقت پوچھا جاتا ہے؛ {نام:قدر} طے شدہ قدر مقرر کرتا ہے۔",
     "color": "رنگ",
     "font": "Font",
+    "rotation": "گردش (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "پس منظر",
     "border": "کنارہ",

@@ -592,6 +592,7 @@
   "update": {
     "title": "Aktualizacja oprogramowania",
     "newVersionAvailable": "Dostępna jest nowa wersja Open PDF Studio.",
+    "view": "Pokaż aktualizację",
     "currentVersion": "Bieżąca wersja:",
     "newVersion": "Nowa wersja:",
     "releaseNotes": "Informacje o wydaniu:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Pola: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Każda inna nazwa w nawiasach klamrowych, np. {Zatwierdził}, jest pytana przy umieszczaniu; {Nazwa:wartość} ustala wartość domyślną.",
     "color": "Kolor",
     "font": "Font",
+    "rotation": "Obrót (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Tło",
     "border": "Obramowanie",

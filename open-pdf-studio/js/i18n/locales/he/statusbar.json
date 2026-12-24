@@ -95,6 +95,8 @@
   "boxWidthAbbr": "ר",
   "boxHeightAbbr": "ג",
   "boxSizeHint": "הקלד ערך + Enter — או לחץ מחוץ לשדה כדי להחיל",
+  "boxSizeDrag": "גררו כדי להזיז את התיבה",
+  "boxSizeCorner": "העברה לפינה הבאה של הצורה",
   "ocr": {
     "progress": {
       "starting": "מזהה טקסט...",

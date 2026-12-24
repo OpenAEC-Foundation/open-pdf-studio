@@ -592,6 +592,7 @@
   "update": {
     "title": "Pembaruan Perangkat Lunak",
     "newVersionAvailable": "Versi baru Open PDF Studio tersedia.",
+    "view": "Lihat pembaruan",
     "currentVersion": "Versi saat ini:",
     "newVersion": "Versi baru:",
     "releaseNotes": "Catatan Rilis:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Kolom: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Nama lain apa pun dalam kurung kurawal, misalnya {Disetujui oleh}, ditanyakan saat menempatkan; {Nama:nilai} menetapkan nilai bawaan.",
     "color": "Warna",
     "font": "Font",
+    "rotation": "Rotasi (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Latar belakang",
     "border": "Bingkai",

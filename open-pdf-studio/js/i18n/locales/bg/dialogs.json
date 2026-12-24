@@ -592,6 +592,7 @@
   "update": {
     "title": "Обновление на софтуера",
     "newVersionAvailable": "Налична е нова версия на Open PDF Studio.",
+    "view": "Преглед на актуализацията",
     "currentVersion": "Текуща версия:",
     "newVersion": "Нова версия:",
     "releaseNotes": "Бележки за версията:",
@@ -2353,6 +2354,7 @@
     "syntaxHelp": "Полета: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Всяко друго име във фигурни скоби, напр. {Одобрил}, се пита при поставяне; {Име:стойност} задава стойност по подразбиране.",
     "color": "Цвят",
     "font": "Font",
+    "rotation": "Завъртане (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Фон",
     "border": "Рамка",

@@ -592,6 +592,7 @@
   "update": {
     "title": "Actualització de programari",
     "newVersionAvailable": "Hi ha una nova versió d'Open PDF Studio disponible.",
+    "view": "Mostra l'actualització",
     "currentVersion": "Versió actual:",
     "newVersion": "Nova versió:",
     "releaseNotes": "Notes de la versió:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Camps: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Qualsevol altre nom entre claus, com {Aprovat per}, es demana en col·locar; {Nom:valor} defineix un valor per defecte.",
     "color": "Color",
     "font": "Font",
+    "rotation": "Rotació (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Fons",
     "border": "Vora",

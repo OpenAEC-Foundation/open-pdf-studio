@@ -592,6 +592,7 @@
   "update": {
     "title": "อัปเดตซอฟต์แวร์",
     "newVersionAvailable": "มีเวอร์ชันใหม่ของ Open PDF Studio พร้อมใช้งาน",
+    "view": "ดูการอัปเดต",
     "currentVersion": "เวอร์ชันปัจจุบัน:",
     "newVersion": "เวอร์ชันใหม่:",
     "releaseNotes": "บันทึกการเผยแพร่:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "ช่องข้อมูล: {date} {time} {datetime} {user} {page} {pages} {filename} {title} ชื่ออื่นใดในวงเล็บปีกกา เช่น {ผู้อนุมัติ} จะถูกถามเมื่อวาง; {ชื่อ:ค่า} กำหนดค่าเริ่มต้น",
     "color": "สี",
     "font": "Font",
+    "rotation": "การหมุน (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "พื้นหลัง",
     "border": "เส้นขอบ",

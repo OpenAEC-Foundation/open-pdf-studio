@@ -592,6 +592,7 @@
   "update": {
     "title": "Software-Update",
     "newVersionAvailable": "Eine neue Version von Open PDF Studio ist verfügbar.",
+    "view": "Update anzeigen",
     "currentVersion": "Aktuelle Version:",
     "newVersion": "Neue Version:",
     "releaseNotes": "Versionshinweise:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Felder: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Jeder andere Name in geschweiften Klammern, etwa {Genehmigt von}, wird beim Platzieren abgefragt; {Name:Wert} legt einen Standardwert fest.",
     "color": "Farbe",
     "font": "Font",
+    "rotation": "Drehung (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Hintergrund",
     "border": "Rahmen",

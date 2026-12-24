@@ -676,9 +676,12 @@ export default function AnnotationsPanel() {
                 <Show when={!collapsedGroups().has(item.groupKey)}>
                   <div
                     class={`annotation-list-item${item.selected ? ' selected' : ''}`}
+                    on:mousedown={(e) => { if (e.shiftKey) e.preventDefault(); }}
                     on:click={(e) => {
                       const ctrlKey = e.ctrlKey || e.metaKey;
-                      import('../../../../ui/panels/annotations-list.js').then(m => m.selectAnnotationItem(item.id, item.page, ctrlKey));
+                      // Shift+klik: alles van de vorige rij tot en met deze (#1603).
+                      const bereik = e.shiftKey ? { items: items(), collapsed: collapsedGroups() } : null;
+                      import('../../../../ui/panels/annotations-list.js').then(m => m.selectAnnotationItem(item.id, item.page, ctrlKey, bereik));
                     }}
                   >
                     <div class="annotation-list-color" style={{ 'background-color': item.color }}></div>

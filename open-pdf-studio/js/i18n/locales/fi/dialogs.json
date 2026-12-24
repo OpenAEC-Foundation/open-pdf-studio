@@ -592,6 +592,7 @@
   "update": {
     "title": "Ohjelmistopäivitys",
     "newVersionAvailable": "Uusi versio Open PDF Studiosta on saatavilla.",
+    "view": "Näytä päivitys",
     "currentVersion": "Nykyinen versio:",
     "newVersion": "Uusi versio:",
     "releaseNotes": "Julkaisutiedot:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Kentät: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Mikä tahansa muu nimi aaltosulkeissa, kuten {Hyväksyjä}, kysytään sijoitettaessa; {Nimi:arvo} asettaa oletusarvon.",
     "color": "Väri",
     "font": "Font",
+    "rotation": "Kierto (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Tausta",
     "border": "Reunus",

@@ -592,6 +592,7 @@
   "update": {
     "title": "সফটওয়্যার আপডেট",
     "newVersionAvailable": "Open PDF Studio-এর একটি নতুন সংস্করণ উপলব্ধ।",
+    "view": "আপডেট দেখুন",
     "currentVersion": "বর্তমান সংস্করণ:",
     "newVersion": "নতুন সংস্করণ:",
     "releaseNotes": "প্রকাশ নোট:",
@@ -2353,6 +2354,7 @@
     "syntaxHelp": "ফিল্ড: {date} {time} {datetime} {user} {page} {pages} {filename} {title}। বন্ধনীর মধ্যে অন্য যেকোনো নাম, যেমন {অনুমোদনকারী}, বসানোর সময় জিজ্ঞাসা করা হয়; {নাম:মান} ডিফল্ট মান ঠিক করে।",
     "color": "রং",
     "font": "Font",
+    "rotation": "ঘূর্ণন (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "পটভূমি",
     "border": "সীমানা",

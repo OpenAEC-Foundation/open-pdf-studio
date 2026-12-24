@@ -592,6 +592,7 @@
   "update": {
     "title": "ອັບເດດໂປຣແກຣມ",
     "newVersionAvailable": "ມີເວີຊັນໃໝ່ຂອງ Open PDF Studio ພ້ອມໃຫ້ໃຊ້ງານແລ້ວ.",
+    "view": "ເບິ່ງການອັບເດດ",
     "currentVersion": "ເວີຊັນປັດຈຸບັນ:",
     "newVersion": "ເວີຊັນໃໝ່:",
     "releaseNotes": "ລາຍລະອຽດການປັບປຸງ:",
@@ -2347,6 +2348,7 @@
     "syntaxHelp": "ຊ່ອງຂໍ້ມູນ: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. ຊື່ອື່ນໃດໃນວົງເລັບປີກກາ ເຊັ່ນ {ຜູ້ອະນຸມັດ} ຈະຖືກຖາມເມື່ອວາງ; {ຊື່:ຄ່າ} ກຳນົດຄ່າເລີ່ມຕົ້ນ.",
     "color": "ສີ",
     "font": "Font",
+    "rotation": "ການໝຸນ (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "ພື້ນຫຼັງ",
     "border": "ຂອບ",

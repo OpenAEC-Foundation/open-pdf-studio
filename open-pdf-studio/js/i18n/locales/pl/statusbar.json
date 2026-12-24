@@ -95,6 +95,8 @@
   "boxWidthAbbr": "S",
   "boxHeightAbbr": "W",
   "boxSizeHint": "Wpisz wartość + Enter — lub kliknij poza polem, aby zastosować",
+  "boxSizeDrag": "Przeciągnij, aby przesunąć pole",
+  "boxSizeCorner": "Przenieś do następnego rogu kształtu",
   "ocr": {
     "progress": {
       "starting": "Rozpoznawanie tekstu...",

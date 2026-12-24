@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Cảnh báo: không thể nhúng một hình ảnh vào tệp đã lưu",
   "vectorSnippet": {
     "copied": "Đã sao chép đoạn cắt — dán vào bản vẽ khác",
+    "copiedWithoutAnnotations": "Đã sao chép đoạn cắt, nhưng không thể kèm các chú thích",
     "failed": "Cắt không thành công",
     "clipboardEmpty": "Không có đoạn cắt nào trong bảng tạm"
   },

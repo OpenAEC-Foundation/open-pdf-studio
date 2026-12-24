@@ -592,6 +592,7 @@
   "update": {
     "title": "Softwareopdatering",
     "newVersionAvailable": "En ny version af Open PDF Studio er tilgængelig.",
+    "view": "Vis opdatering",
     "currentVersion": "Nuværende version:",
     "newVersion": "Ny version:",
     "releaseNotes": "Udgivelsesnoter:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Felter: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Ethvert andet navn i krøllede parenteser, f.eks. {Godkendt af}, spørges der om ved placering; {Navn:værdi} angiver en standardværdi.",
     "color": "Farve",
     "font": "Font",
+    "rotation": "Drejning (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Baggrund",
     "border": "Kant",

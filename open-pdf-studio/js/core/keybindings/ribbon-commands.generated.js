@@ -87,7 +87,6 @@ export const RIBBON_COMMANDS = Object.freeze([
   {"id":"btn-scale-check","tab":"drawing","labelKey":"ribbon:measure.scaleCheck"},
   {"id":"dr-area","tab":"drawing","labelKey":"ribbon:drawing.area","label":"Oppervlakte"},
   {"id":"dr-area-rect","tab":"drawing","labelKey":"ribbon:measure.areaRectangle"},
-  {"id":"dr-length","tab":"drawing","labelKey":"ribbon:drawing.length","label":"Lengte"},
   {"id":"dr-dimension","tab":"drawing","labelKey":"ribbon:drawing.dimension","label":"Maatlijn"},
   {"id":"dr-angular","tab":"drawing","labelKey":"ribbon:drawing.angular"},
   {"id":"dr-spot-coord","tab":"drawing","labelKey":"ribbon:drawing.spotCoord"},

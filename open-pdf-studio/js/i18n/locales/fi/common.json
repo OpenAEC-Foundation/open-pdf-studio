@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Varoitus: kuvaa ei voitu upottaa tallennettuun tiedostoon",
   "vectorSnippet": {
     "copied": "Leike kopioitu — liitä se toiseen piirustukseen",
+    "copiedWithoutAnnotations": "Leike kopioitu, mutta merkintöjä ei voitu sisällyttää",
     "failed": "Leikkaus epäonnistui",
     "clipboardEmpty": "Leikepöydällä ei ole leikettä"
   },

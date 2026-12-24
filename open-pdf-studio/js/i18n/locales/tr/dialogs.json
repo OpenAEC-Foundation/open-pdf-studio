@@ -592,6 +592,7 @@
   "update": {
     "title": "Yazılım Güncellemesi",
     "newVersionAvailable": "Open PDF Studio'nun yeni bir sürümü mevcut.",
+    "view": "Güncellemeyi göster",
     "currentVersion": "Mevcut sürüm:",
     "newVersion": "Yeni sürüm:",
     "releaseNotes": "Sürüm Notları:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Alanlar: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Süslü parantez içindeki diğer her ad, örneğin {Onaylayan}, yerleştirirken sorulur; {Ad:değer} varsayılan değer belirler.",
     "color": "Renk",
     "font": "Font",
+    "rotation": "Döndürme (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Arka plan",
     "border": "Kenarlık",

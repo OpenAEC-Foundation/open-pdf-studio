@@ -95,6 +95,8 @@
   "boxWidthAbbr": "ກ",
   "boxHeightAbbr": "ສ",
   "boxSizeHint": "ພິມຄ່າ + Enter — ຫຼື ຄລິກບ່ອນອື່ນເພື່ອນຳໃຊ້",
+  "boxSizeDrag": "ລາກເພື່ອຍ້າຍກ່ອງນີ້",
+  "boxSizeCorner": "ຍ້າຍໄປມຸມຕໍ່ໄປຂອງຮູບຮ່າງ",
   "ocr": {
     "progress": {
       "starting": "ກຳລັງກວດຈັບຂໍ້ຄວາມ...",

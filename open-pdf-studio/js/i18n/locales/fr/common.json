@@ -288,6 +288,7 @@
   "saveImageEmbedFailed": "Avertissement : une image n'a pas pu être incorporée dans le fichier enregistré",
   "vectorSnippet": {
     "copied": "Découpe copiée — collez-la dans un autre dessin",
+    "copiedWithoutAnnotations": "Extrait copié, mais les annotations n'ont pas pu être incluses",
     "failed": "Échec de la découpe",
     "clipboardEmpty": "Aucune découpe dans le presse-papiers"
   },

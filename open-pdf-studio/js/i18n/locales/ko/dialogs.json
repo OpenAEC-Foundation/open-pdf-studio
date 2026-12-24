@@ -592,6 +592,7 @@
   "update": {
     "title": "소프트웨어 업데이트",
     "newVersionAvailable": "Open PDF Studio의 새 버전을 사용할 수 있습니다.",
+    "view": "업데이트 보기",
     "currentVersion": "현재 버전:",
     "newVersion": "새 버전:",
     "releaseNotes": "릴리스 정보:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "필드: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. 중괄호 안의 다른 이름(예: {승인자})은 배치할 때 입력을 요청합니다. {이름:값}은 기본값을 지정합니다.",
     "color": "색",
     "font": "Font",
+    "rotation": "회전 (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "배경",
     "border": "테두리",

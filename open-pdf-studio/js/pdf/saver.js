@@ -1583,7 +1583,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               if (pgContent) {
                 attachVectorAP(context, annotDict, {
                   content: pgContent,
-                  fillAlpha: pgFill ? pgFillAlpha : undefined,
+                  fillAlpha: pgFill && pgFillAlpha < 1 ? pgFillAlpha : undefined,
                 }, polygonDict.Rect);
               }
             }
@@ -3121,7 +3121,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               zijdeFontSize: zijdeTekstGrootte(ann), zijdeOffsets: zijdeOffsets(ann),
               // Eigen vul-alfa (bv. een extern meetvlak op 30%) ook in de
               // appearance, anders tonen andere lezers het vlak na opslaan dekkend.
-              fillAlpha: fillOpacity,
+              fillAlpha: fillOpacity, lijnAlpha: opacity,
             }), maDict.Rect);
             break;
           }
@@ -3216,6 +3216,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               lineWidth: borderWidth, borderStyle: ann.borderStyle,
               hatchPattern: ann.hatchPattern, hatchColorHex: ann.hatchColor,
               hatchScale: ann.hatchScale, hatchAngle: (ann.hatchAngle || 0) - pageRot,
+              fillAlpha: fillOpacity, lijnAlpha: opacity,
             }), faDict.Rect);
             break;
           }

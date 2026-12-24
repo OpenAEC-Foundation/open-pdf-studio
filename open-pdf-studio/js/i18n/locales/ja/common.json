@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "警告：保存したファイルに画像を埋め込めませんでした",
   "vectorSnippet": {
     "copied": "切り抜きをコピーしました — 別の図面に貼り付けてください",
+    "copiedWithoutAnnotations": "切り抜きをコピーしましたが、注釈を含められませんでした",
     "failed": "切り抜きに失敗しました",
     "clipboardEmpty": "クリップボードに切り抜きがありません"
   },

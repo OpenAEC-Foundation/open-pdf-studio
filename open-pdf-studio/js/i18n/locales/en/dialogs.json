@@ -609,6 +609,7 @@
   "update": {
     "title": "Software Update",
     "newVersionAvailable": "A new version of Open PDF Studio is available.",
+    "view": "View update",
     "currentVersion": "Current version:",
     "newVersion": "New version:",
     "releaseNotes": "Release Notes:",
@@ -2364,6 +2365,7 @@
     "syntaxHelp": "Fields: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Any other name in braces, such as {Approved by}, is asked when placing; {Name:value} sets a default.",
     "color": "Color",
     "font": "Font",
+    "rotation": "Rotation (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Background",
     "border": "Border",

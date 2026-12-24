@@ -746,6 +746,7 @@ export function createMeasureAreaAnnotation(points, holes) {
     ...randkleurenUitVoorkeur(mPrefs, 'measureArea', 'measureArea'),
     lineWidth: mPrefs.measureAreaLineWidth,
     opacity: (mPrefs.measureAreaOpacity || 100) / 100,
+    ...vulDekkingUitVoorkeur(mPrefs, 'measureArea'),
     fillColor: mPrefs.measureAreaFillNone ? null : (mPrefs.measureAreaFillColor || null),
     borderStyle: mPrefs.measureAreaBorderStyle || 'dashed',
     hatchPattern: mPrefs.measureAreaHatchPattern || 'diagonal-left',

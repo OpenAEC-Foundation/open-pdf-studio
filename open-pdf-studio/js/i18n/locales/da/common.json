@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Advarsel: et billede kunne ikke indlejres i den gemte fil",
   "vectorSnippet": {
     "copied": "Udsnit kopieret — indsæt det i en anden tegning",
+    "copiedWithoutAnnotations": "Udklippet er kopieret, men annotationerne kunne ikke tages med",
     "failed": "Udklip mislykkedes",
     "clipboardEmpty": "Intet udsnit på udklipsholderen"
   },

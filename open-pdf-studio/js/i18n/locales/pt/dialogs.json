@@ -592,6 +592,7 @@
   "update": {
     "title": "Atualização de software",
     "newVersionAvailable": "Uma nova versão do Open PDF Studio está disponível.",
+    "view": "Ver atualização",
     "currentVersion": "Versão atual:",
     "newVersion": "Nova versão:",
     "releaseNotes": "Notas da versão:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Campos: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Qualquer outro nome entre chaves, como {Aprovado por}, é perguntado ao colocar; {Nome:valor} define um valor padrão.",
     "color": "Cor",
     "font": "Font",
+    "rotation": "Rotação (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Fundo",
     "border": "Borda",

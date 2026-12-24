@@ -262,6 +262,9 @@ export interface Preferences {
   measureAreaEdgeFontSize: number;
   measureAreaShowPerimeter: boolean;
   measureAreaRectangle: boolean;
+  boxSizePlace: { hoek: 'tr' | 'br' | 'bl' | 'tl'; dx: number; dy: number };
+  boxSizeUnit: string;
+  boxSizeDecimals: number | null;
   measureAreaDisplayUnit: string;
 
   // Measure Perimeter defaults
@@ -281,6 +284,8 @@ export interface Preferences {
 
   // Behavior
   autoSelectAfterCreate: boolean;
+  clickAddsToSelection: boolean;
+  snippetWithAnnotations: boolean;
   dynamicMarkupScaling: boolean;
   confirmBeforeDelete: boolean;
   cornerHandlesKeepRatio: boolean;
@@ -303,6 +308,8 @@ export interface Preferences {
   // Startup
   startupTool: 'select' | 'hand';
   restoreLastSession: boolean;
+  checkUpdatesOnStartup: boolean;
+  openPrintsDirectly: boolean;
   // Een document heropent met de pagina, zoom en weergave van het sluiten (#1245)
   reopenAtLastView: boolean;
   dontAskDefaultPdf: boolean;

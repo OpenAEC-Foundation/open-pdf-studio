@@ -592,6 +592,7 @@
   "update": {
     "title": "Оновлення програми",
     "newVersionAvailable": "Доступна нова версія Open PDF Studio.",
+    "view": "Показати оновлення",
     "currentVersion": "Поточна версія:",
     "newVersion": "Нова версія:",
     "releaseNotes": "Примітки до випуску:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Поля: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Будь-яка інша назва у фігурних дужках, наприклад {Затвердив}, запитується під час розміщення; {Назва:значення} задає типове значення.",
     "color": "Колір",
     "font": "Font",
+    "rotation": "Обертання (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Тло",
     "border": "Рамка",

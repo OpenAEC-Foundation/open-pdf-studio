@@ -364,7 +364,18 @@ async function init() {
   // printer isn't installed.
   if (taakToegestaan('printwachtrij', rol)) {
     import('./solid/stores/printQueueStore.js')
-      .then(m => m.startPrintQueueWatcher())
+      .then(m => {
+        // "Open a print directly" (#1443): as a tab, in the same queue as other files.
+        m.setDirectPrintOpener({
+          enabled: () => state.preferences.openPrintsDirectly === true,
+          open: async (paden) => {
+            const { toonEnFocus } = await import('./core/headless.js');
+            await toonEnFocus(window.__TAURI__?.webviewWindow?.getCurrentWebviewWindow?.()).catch(() => {});
+            openFiles(paden);
+          },
+        });
+        return m.startPrintQueueWatcher();
+      })
       .catch(() => {});
     // The printer window ("Open printer settings") asks this window to show
     // the Virtual printer tab of the preferences.
@@ -566,9 +577,14 @@ async function init() {
         showMessage(i18next.t('common:portable.notWritable', { dir: s.exeDir || '' }));
       })
       .catch(() => {});
-    // Geen automatische update-check meer bij het opstarten: het update-venster
-    // verscheen ongevraagd. Updaten kan nog handmatig via Help → Controleren op
-    // updates (checkForUpdates(false)).
+    // Zoeken naar updates bij het opstarten alleen als de gebruiker dat aanzet
+    // (#1276), en dan met een balk: het update-venster verscheen vroeger
+    // ongevraagd. Handmatig blijft het Help → Controleren op updates.
+    if (state.preferences.checkUpdatesOnStartup === true && taakToegestaan('update-bij-start', rol)) {
+      setTimeout(() => {
+        import('./ui/chrome/updater.js').then((m) => m.checkForUpdatesAtStartup()).catch(() => {});
+      }, 6000);
+    }
     // What's New dialog — fire-and-forget, never blocks startup.
     setTimeout(() => {
       import('./help/whats-new-trigger.js')

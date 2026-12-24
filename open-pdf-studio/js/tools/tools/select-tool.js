@@ -242,10 +242,18 @@ export const selectTool = {
         return;
       }
 
+      // Opeenvolgend klikken (#1603, voorkeur, standaard uit): met een selectie
+      // komt een gewone klik op een andere annotatie erbij, zoals Shift+klik.
+      // Op een al geselecteerde annotatie blijft een gewone klik slepen;
+      // eruit halen gaat met Shift+klik.
+      const erbijKlikken = state.preferences?.clickAddsToSelection === true
+        && selAnns.length > 0 && !e.ctrlKey && !e.metaKey && !e.altKey
+        && !ctx.isSelected(clickedAnnotation);
+
       // Click on comment: open popup. Mét Ctrl valt de klik door naar de
       // kopieertak — anders is een notitie het enige type dat niet met
       // Ctrl+klik te dupliceren is.
-      if (clickedAnnotation.type === 'comment' && !(e.ctrlKey || e.metaKey)) {
+      if (clickedAnnotation.type === 'comment' && !(e.ctrlKey || e.metaKey) && !erbijKlikken) {
         if (doc) { doc.selectedAnnotations = [clickedAnnotation]; doc.selectedAnnotation = clickedAnnotation; }
         ctx.showProperties(clickedAnnotation);
         ctx.openStickyPopup(clickedAnnotation);
@@ -292,7 +300,7 @@ export const selectTool = {
           ctx.hideProperties();
         }
         ctx.redraw();
-      } else if (e.shiftKey) {
+      } else if (e.shiftKey || erbijKlikken) {
         // Shift+click: toggles the annotation in the selection (no drag). A
         // click on a selected one removes it, and with it the rest of its
         // group (groupId), since a group is selected as one unit.
@@ -302,6 +310,14 @@ export const selectTool = {
             : [clickedAnnotation];
           for (const a of uitTeHalen) ctx.removeFromSelection(a);
         } else {
+          // Een groep of vervanging komt er als geheel bij, zoals ze er bij
+          // een gewone klik en bij het uitnemen als geheel uitkomt.
+          let erbij = [clickedAnnotation];
+          if (doc) {
+            if (clickedAnnotation.groupId) erbij = doc.annotations.filter(a => a.groupId === clickedAnnotation.groupId);
+            erbij = expandCorrectionGroups(doc.annotations, erbij);
+          }
+          for (const a of erbij) if (a !== clickedAnnotation) ctx.addToSelection(a);
           ctx.addToSelection(clickedAnnotation);
         }
         const selAnnsNow = doc ? doc.selectedAnnotations : [];

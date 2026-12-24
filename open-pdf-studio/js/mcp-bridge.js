@@ -3421,7 +3421,7 @@ async function handleSnippetCut(params) {
   klembord.zetKnipselOpKlembord(r);
   return {
     ok: true, snippetKey: r.snippetKey, srcBox: r.srcBox, srcLabel: r.srcLabel,
-    width: r.breedte, height: r.hoogte,
+    width: r.breedte, height: r.hoogte, annotations: r.annotaties,
   };
 }
 

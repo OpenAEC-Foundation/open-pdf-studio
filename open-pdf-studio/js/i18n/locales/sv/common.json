@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Varning: en bild kunde inte bäddas in i den sparade filen",
   "vectorSnippet": {
     "copied": "Utsnitt kopierat — klistra in det i en annan ritning",
+    "copiedWithoutAnnotations": "Urklippet har kopierats, men anteckningarna kunde inte tas med",
     "failed": "Utklippet misslyckades",
     "clipboardEmpty": "Inget utsnitt i Urklipp"
   },

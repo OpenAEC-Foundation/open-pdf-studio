@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Upozorenje: sliku nije bilo moguće ugraditi u spremljenu datoteku",
   "vectorSnippet": {
     "copied": "Isječak kopiran — zalijepite ga u drugi crtež",
+    "copiedWithoutAnnotations": "Isječak je kopiran, ali bilješke nije bilo moguće uključiti",
     "failed": "Izrezivanje nije uspjelo",
     "clipboardEmpty": "U međuspremniku nema isječka"
   },

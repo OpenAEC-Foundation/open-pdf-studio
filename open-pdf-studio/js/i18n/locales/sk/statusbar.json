@@ -95,6 +95,8 @@
   "boxWidthAbbr": "Š",
   "boxHeightAbbr": "V",
   "boxSizeHint": "Zadajte hodnotu + Enter — alebo kliknite mimo na použitie",
+  "boxSizeDrag": "Potiahnutím pole presuniete",
+  "boxSizeCorner": "Presunúť k ďalšiemu rohu tvaru",
   "ocr": {
     "progress": {
       "starting": "Rozpoznávanie textu...",

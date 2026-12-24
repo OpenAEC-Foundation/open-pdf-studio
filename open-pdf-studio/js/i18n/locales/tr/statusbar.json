@@ -95,6 +95,8 @@
   "boxWidthAbbr": "G",
   "boxHeightAbbr": "Y",
   "boxSizeHint": "Bir değer yazıp Enter'a basın — veya uygulamak için başka yere tıklayın",
+  "boxSizeDrag": "Kutuyu taşımak için sürükleyin",
+  "boxSizeCorner": "Şeklin sonraki köşesine taşı",
   "ocr": {
     "progress": {
       "starting": "Metin tanınıyor...",

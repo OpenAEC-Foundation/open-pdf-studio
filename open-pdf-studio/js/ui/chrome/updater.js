@@ -10,6 +10,8 @@ import { leesOpslag, schrijfOpslag } from '../../core/opslag.js';
 import { magMelden } from '../../core/beheerd.js';
 import { isDraagbaar, RELEASES_URL, zipNaam } from '../../core/draagbaar.js';
 import { updateRoute } from './update-route.js';
+import { zoekUpdateBijStart } from './update-bij-start.js';
+import { setUpdateNotice } from '../../solid/stores/updateBarStore.js';
 import { isOnbekendeSleutel, versieUitFout, meldOnbekendeSleutel } from './update-sleutel.js';
 
 let checking = false;
@@ -63,6 +65,44 @@ export async function checkForUpdates(silent = true) {
   } finally {
     checking = false;
   }
+}
+
+/**
+ * The check at startup (#1276, preference, off by default). It shows a bar when
+ * there is a newer version and nothing in any other case.
+ */
+export async function checkForUpdatesAtStartup() {
+  if (!isTauri() || checking) return;
+  checking = true;
+  try {
+    setUpdateNotice(await zoekUpdateBijStart({
+      mag: () => magMelden('update-controle'),
+      vanBuiten: updatesManagedExternally,
+      draagbaar: isDraagbaar,
+      controleer: controleerVertrouwd,
+      onbekendeSleutel: (e) => (isOnbekendeSleutel(e) ? versieUitFout(e) : null),
+      overgeslagen: () => leesOpslag('openpdfstudio-skip-version'),
+    }));
+  } finally {
+    checking = false;
+  }
+}
+
+/** The user opens the update from the bar: the same follow-up as Help > Updates. */
+export async function openUpdateNotice(notice) {
+  setUpdateNotice(null);
+  if (notice.soort === 'eigen') openDialog('update', { update: notice.update });
+  else if (notice.soort === 'draagbaar') await showPortableUpdateMessage(notice.versie);
+  else {
+    const { openExtern } = await import('../../core/extern-openen.js');
+    await openExtern(RELEASES_URL);
+  }
+}
+
+/** Not this version again, neither in the bar nor after a silent check. */
+export function skipUpdateNotice(notice) {
+  setUpdateNotice(null);
+  if (notice.versie) schrijfOpslag('openpdfstudio-skip-version', notice.versie);
 }
 
 /**

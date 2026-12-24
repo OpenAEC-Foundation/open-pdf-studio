@@ -592,6 +592,7 @@
   "update": {
     "title": "تحديث البرنامج",
     "newVersionAvailable": "يتوفر إصدار جديد من Open PDF Studio.",
+    "view": "عرض التحديث",
     "currentVersion": "الإصدار الحالي:",
     "newVersion": "الإصدار الجديد:",
     "releaseNotes": "ملاحظات الإصدار:",
@@ -2353,6 +2354,7 @@
     "syntaxHelp": "الحقول: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. أي اسم آخر بين قوسين معقوفين، مثل {اعتمده}، يُطلب عند الوضع؛ و{الاسم:القيمة} يحدد قيمة افتراضية.",
     "color": "اللون",
     "font": "Font",
+    "rotation": "الدوران (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "الخلفية",
     "border": "الإطار",

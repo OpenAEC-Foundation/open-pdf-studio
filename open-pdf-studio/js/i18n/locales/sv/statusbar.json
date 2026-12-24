@@ -95,6 +95,8 @@
   "boxWidthAbbr": "B",
   "boxHeightAbbr": "H",
   "boxSizeHint": "Skriv ett värde + Enter — eller klicka utanför för att tillämpa",
+  "boxSizeDrag": "Dra för att flytta rutan",
+  "boxSizeCorner": "Flytta till formens nästa hörn",
   "ocr": {
     "progress": {
       "starting": "Känner igen text...",

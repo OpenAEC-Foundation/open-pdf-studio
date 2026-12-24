@@ -592,6 +592,7 @@
   "update": {
     "title": "सॉफ़्टवेयर अपडेट",
     "newVersionAvailable": "Open PDF Studio का एक नया संस्करण उपलब्ध है।",
+    "view": "अपडेट देखें",
     "currentVersion": "वर्तमान संस्करण:",
     "newVersion": "नया संस्करण:",
     "releaseNotes": "रिलीज़ नोट्स:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "फ़ील्ड: {date} {time} {datetime} {user} {page} {pages} {filename} {title}। कोष्ठकों में कोई भी अन्य नाम, जैसे {अनुमोदक}, लगाते समय पूछा जाता है; {नाम:मान} डिफ़ॉल्ट मान तय करता है।",
     "color": "रंग",
     "font": "Font",
+    "rotation": "घुमाव (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "पृष्ठभूमि",
     "border": "किनारा",

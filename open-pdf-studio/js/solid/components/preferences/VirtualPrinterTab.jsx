@@ -22,7 +22,8 @@ const StateIcon = (props) => (
   </svg>
 );
 
-export default function VirtualPrinterTab() {
+export default function VirtualPrinterTab(props) {
+  const p = props.prefs;
   const { t } = useTranslation('preferences');
   const { t: tCommon } = useTranslation('common');
   // 'checking' | 'active' | 'dialog' | 'missing' | 'unknown' | 'installFailed' | 'removeFailed'
@@ -171,6 +172,14 @@ export default function VirtualPrinterTab() {
             {t('virtualPrinter.removeButton')}
           </button>
         </Show>
+      </div>
+
+      <div class="pref-row">
+        <label class="pref-checkbox-label">
+          <input type="checkbox" id="pref-open-prints-directly"
+            checked={p.openPrintsDirectly[0]()} onChange={e => p.openPrintsDirectly[1](e.target.checked)} />
+          <span>{t('virtualPrinter.openDirectly')}</span>
+        </label>
       </div>
 
       <div class="vp-how">

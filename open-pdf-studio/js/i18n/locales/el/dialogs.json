@@ -592,6 +592,7 @@
   "update": {
     "title": "Ενημέρωση λογισμικού",
     "newVersionAvailable": "Μια νέα έκδοση του Open PDF Studio είναι διαθέσιμη.",
+    "view": "Προβολή ενημέρωσης",
     "currentVersion": "Τρέχουσα έκδοση:",
     "newVersion": "Νέα έκδοση:",
     "releaseNotes": "Σημειώσεις έκδοσης:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Πεδία: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Κάθε άλλο όνομα σε άγκιστρα, π.χ. {Εγκρίθηκε από}, ζητείται κατά την τοποθέτηση· το {Όνομα:τιμή} ορίζει προεπιλεγμένη τιμή.",
     "color": "Χρώμα",
     "font": "Font",
+    "rotation": "Περιστροφή (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Φόντο",
     "border": "Περίγραμμα",

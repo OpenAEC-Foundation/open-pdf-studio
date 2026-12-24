@@ -357,6 +357,12 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaShowPerimeter: true,
   // Meetvlak als rechthoek in twee klikken (#1374); standaard uit (veelhoek).
   measureAreaRectangle: false,
+  // Size box next to a selected shape (#1614): the corner it stands at and how
+  // far it was dragged, its unit ('' follows the scale) and its decimals
+  // (null: as a dimension line in that unit).
+  boxSizePlace: { hoek: 'tr', dx: 0, dy: 0 },
+  boxSizeUnit: '',
+  boxSizeDecimals: null,
   // Weergave-eenheid van de oppervlakte (#1129): '' volgt de schaal (het
   // kwadraat van de lengte-eenheid), anders 'm²', 'ha', 'ft²' of 'ac'.
   measureAreaDisplayUnit: '',
@@ -391,6 +397,10 @@ export const DEFAULT_PREFERENCES: Preferences = {
 
   // Behavior
   autoSelectAfterCreate: true,
+  // A plain click on another annotation adds it to the selection (#1603).
+  clickAddsToSelection: false,
+  // A vector snippet takes the annotations in its area along as fixed content (#1402).
+  snippetWithAnnotations: true,
   dynamicMarkupScaling: true,
   confirmBeforeDelete: true,
   // Hoekgrepen behouden de verhouding (#1323): Shift vrij, Ctrl vanuit het midden.
@@ -425,6 +435,11 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Startup
   startupTool: 'select',
   restoreLastSession: false,
+  // Look for a newer version at startup and show a bar when there is one (#1276).
+  checkUpdatesOnStartup: false,
+  // Open a PDF printed to the virtual printer as a tab instead of in the
+  // printer window (#1443, printQueueStore.js).
+  openPrintsDirectly: false,
   // Reopen a document at the page, zoom and view mode it was closed with
   // (#1245, core/last-view.js).
   reopenAtLastView: true,

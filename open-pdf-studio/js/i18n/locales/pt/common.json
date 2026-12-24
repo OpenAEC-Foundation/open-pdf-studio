@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Aviso: não foi possível incorporar uma imagem no arquivo salvo",
   "vectorSnippet": {
     "copied": "Recorte copiado — cole-o em outro desenho",
+    "copiedWithoutAnnotations": "Recorte copiado, mas não foi possível incluir as anotações",
     "failed": "Falha ao recortar",
     "clipboardEmpty": "Nenhum recorte na área de transferência"
   },

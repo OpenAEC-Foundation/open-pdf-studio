@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "警告：有一张图像无法嵌入已保存的文件",
   "vectorSnippet": {
     "copied": "片段已复制 — 请粘贴到其他图纸中",
+    "copiedWithoutAnnotations": "片段已复制，但无法包含注释",
     "failed": "剪切失败",
     "clipboardEmpty": "剪贴板中没有片段"
   },

@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "경고: 저장된 파일에 이미지를 포함하지 못했습니다",
   "vectorSnippet": {
     "copied": "스니펫이 복사되었습니다 — 다른 도면에 붙여넣으세요",
+    "copiedWithoutAnnotations": "조각을 복사했지만 주석을 포함할 수 없었습니다",
     "failed": "잘라내기에 실패했습니다",
     "clipboardEmpty": "클립보드에 스니펫이 없습니다"
   },

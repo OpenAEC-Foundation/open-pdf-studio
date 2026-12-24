@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Advarsel: et bilde kunne ikke bygges inn i den lagrede filen",
   "vectorSnippet": {
     "copied": "Utsnitt kopiert — lim det inn i en annen tegning",
+    "copiedWithoutAnnotations": "Utklippet er kopiert, men merknadene kunne ikke tas med",
     "failed": "Utklipp mislyktes",
     "clipboardEmpty": "Ingen utsnitt på utklippstavlen"
   },

@@ -592,6 +592,7 @@
   "update": {
     "title": "Ažuriranje softvera",
     "newVersionAvailable": "Nova verzija programa Open PDF Studio je dostupna.",
+    "view": "Prikaži ažuriranje",
     "currentVersion": "Trenutna verzija:",
     "newVersion": "Nova verzija:",
     "releaseNotes": "Bilješke o izdanju:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "Polja: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Svaki drugi naziv u vitičastim zagradama, npr. {Odobrio}, traži se pri postavljanju; {Naziv:vrijednost} postavlja zadanu vrijednost.",
     "color": "Boja",
     "font": "Font",
+    "rotation": "Zakretanje (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Pozadina",
     "border": "Obrub",

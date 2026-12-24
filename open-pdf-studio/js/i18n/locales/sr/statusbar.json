@@ -95,6 +95,8 @@
   "boxWidthAbbr": "Ш",
   "boxHeightAbbr": "В",
   "boxSizeHint": "Унесите вредност + Enter — или кликните ван поља за примену",
+  "boxSizeDrag": "Превуците да бисте померили оквир",
+  "boxSizeCorner": "Премести на следећи угао облика",
   "ocr": {
     "progress": {
       "starting": "Препознавање текста...",

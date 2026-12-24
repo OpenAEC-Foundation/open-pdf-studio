@@ -592,6 +592,7 @@
   "update": {
     "title": "עדכון תוכנה",
     "newVersionAvailable": "גרסה חדשה של Open PDF Studio זמינה.",
+    "view": "הצגת העדכון",
     "currentVersion": "גרסה נוכחית:",
     "newVersion": "גרסה חדשה:",
     "releaseNotes": "הערות שחרור:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "שדות: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. כל שם אחר בסוגריים מסולסלים, כגון {אושר על ידי}, נשאל בעת ההצבה; {שם:ערך} קובע ערך ברירת מחדל.",
     "color": "צבע",
     "font": "Font",
+    "rotation": "סיבוב (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "רקע",
     "border": "מסגרת",

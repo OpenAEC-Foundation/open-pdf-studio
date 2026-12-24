@@ -95,6 +95,8 @@
   "boxWidthAbbr": "Š",
   "boxHeightAbbr": "V",
   "boxSizeHint": "Upišite vrijednost + Enter — ili kliknite izvan za primjenu",
+  "boxSizeDrag": "Povucite za premještanje okvira",
+  "boxSizeCorner": "Premjesti na sljedeći kut oblika",
   "ocr": {
     "progress": {
       "starting": "Prepoznavanje teksta...",

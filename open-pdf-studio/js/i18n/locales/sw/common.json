@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Onyo: picha moja haikuweza kupachikwa kwenye faili iliyohifadhiwa",
   "vectorSnippet": {
     "copied": "Kipande kimenakiliwa — kibandike kwenye mchoro mwingine",
+    "copiedWithoutAnnotations": "Kipande kimenakiliwa, lakini vidokezo havikuweza kujumuishwa",
     "failed": "Kukata kumeshindwa",
     "clipboardEmpty": "Hakuna kipande kwenye ubao wa kunakili"
   },

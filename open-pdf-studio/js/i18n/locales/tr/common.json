@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Uyarı: bir görüntü kaydedilen dosyaya gömülemedi",
   "vectorSnippet": {
     "copied": "Kesit kopyalandı — başka bir çizime yapıştırın",
+    "copiedWithoutAnnotations": "Kesit kopyalandı, ancak ek açıklamalar eklenemedi",
     "failed": "Kesme başarısız oldu",
     "clipboardEmpty": "Panoda kesit yok"
   },

@@ -592,6 +592,7 @@
   "update": {
     "title": "به‌روزرسانی نرم‌افزار",
     "newVersionAvailable": "نسخه جدیدی از Open PDF Studio در دسترس است.",
+    "view": "مشاهدهٔ به‌روزرسانی",
     "currentVersion": "نسخه فعلی:",
     "newVersion": "نسخه جدید:",
     "releaseNotes": "یادداشت‌های انتشار:",
@@ -2348,6 +2349,7 @@
     "syntaxHelp": "فیلدها: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. هر نام دیگری داخل آکولاد، مانند {تأییدکننده}، هنگام قرار دادن پرسیده می‌شود؛ {نام:مقدار} مقدار پیش‌فرض تعیین می‌کند.",
     "color": "رنگ",
     "font": "Font",
+    "rotation": "چرخش (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "پس‌زمینه",
     "border": "کادر",

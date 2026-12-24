@@ -95,6 +95,8 @@
   "boxWidthAbbr": "A",
   "boxHeightAbbr": "Al",
   "boxSizeHint": "Escriviu un valor + Enter — o feu clic fora per aplicar-lo",
+  "boxSizeDrag": "Arrossegueu per moure el quadre",
+  "boxSizeCorner": "Mou a la cantonada següent de la forma",
   "ocr": {
     "progress": {
       "starting": "S'està reconeixent el text...",

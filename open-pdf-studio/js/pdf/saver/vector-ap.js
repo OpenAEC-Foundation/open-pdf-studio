@@ -22,7 +22,7 @@ export function attachVectorAP(context, annotDict, built, rect) {
   // vul-operator; de graphics-state zelf hoort in de Resources. Zonder deze
   // ExtGState verloor een polygoon met transparante vulling zijn vlak bij
   // opslaan (The.Map-regressie in de opslag-rondgang).
-  if (built.fillAlpha !== undefined && built.fillAlpha !== null && built.fillAlpha < 1) {
+  if (built.fillAlpha !== undefined && built.fillAlpha !== null) {
     resources.ExtGState = context.obj({
       GSf: context.obj({ Type: 'ExtGState', ca: built.fillAlpha }),
     });

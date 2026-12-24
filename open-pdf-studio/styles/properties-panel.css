@@ -1029,3 +1029,35 @@
   outline-offset: -2px;
   font-weight: 600;
 }
+
+/* Border style list with a line sample per entry (LineStyleSelect.jsx). */
+.line-style-list {
+  position: fixed;
+  z-index: 10050;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border: 1px solid var(--theme-border, #acacac);
+  background: var(--theme-surface, #fff);
+  color: var(--theme-text, #333);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  font-size: 11px;
+  user-select: none;
+}
+
+.line-style-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.line-style-option.actief {
+  background: var(--theme-active, #0078d7);
+  color: #fff;
+}
+
+.line-style-sample {
+  flex-shrink: 0;
+  overflow: visible;
+}

@@ -95,6 +95,8 @@
   "boxWidthAbbr": "L",
   "boxHeightAbbr": "T",
   "boxSizeHint": "Taip nilai + Enter — atau klik di tempat lain untuk menggunakan",
+  "boxSizeDrag": "Seret untuk mengalihkan kotak ini",
+  "boxSizeCorner": "Alihkan ke sudut bentuk seterusnya",
   "ocr": {
     "progress": {
       "starting": "Mengecam teks...",
