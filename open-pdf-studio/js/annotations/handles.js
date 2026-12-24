@@ -1,3 +1,4 @@
+import { isGroepGreep, GROEP_VOORVOEGSEL } from './groepsvak.js';
 import { boogPunten } from './boog-grepen.js';
 import { HANDLE_SIZE, HANDLE_TYPES } from '../core/constants.js';
 import { calloutVerticaal } from './callout-draaien.js';
@@ -990,6 +991,8 @@ function createRotatedResizeCursor(angleDeg) {
 // Get cursor style for handle type, accounting for annotation rotation
 export function getCursorForHandle(handleType, rotation, annotation) {
   // Schaalkader van een vlak (#1383): als de gewone maatgreep.
+  // Zo ook een hoek van het gezamenlijke kader (#1384), dat zelf recht staat.
+  if (isGroepGreep(handleType)) return getCursorForHandle(handleType.slice(GROEP_VOORVOEGSEL.length), rotation, null);
   const kaderGreep = vakGreep(handleType);
   if (kaderGreep) return getCursorForHandle(kaderGreep, rotation, annotation);
   // Een zijde evenwijdig verschuiven (#1380): loodrecht op de zijde.

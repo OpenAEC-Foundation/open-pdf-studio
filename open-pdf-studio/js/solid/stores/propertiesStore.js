@@ -3,6 +3,8 @@ import { effectiveBlendMode } from '../../annotations/blend-modes.js';
 import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
 import { zetCalloutRotatie, leiderZijde } from '../../annotations/callout-draaien.js';
+import { isVerzameling, groepsvak, groepLeden, groepMidden } from '../../annotations/groepsvak.js';
+import { applyFiguur } from '../../annotations/transforms.js';
 import { zetLeiderZijde } from '../../annotations/leider-bewerken.js';
 import { isPuntVorm, rotatePuntVorm } from '../../annotations/punt-vorm-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
@@ -933,7 +935,8 @@ export function storeShowMultiSelection(selected) {
     textAlign: sharedValue(selected, a => a.textAlign || 'left', 'mixed'),
     textVAlign: sharedValue(selected, a => a.textVAlign || 'top', 'mixed'),
     lineSpacing: sharedValue(selected, a => a.lineSpacing || '1.5', 'mixed'),
-    rotation: sharedValue(selected, a => a.rotation || 0, 'mixed'),
+    // Een verzameling heeft geen eigen hoek: het veld draait haar verder (#1632).
+    rotation: isVerzameling(selected) ? 0 : sharedValue(selected, a => a.rotation || 0, 'mixed'),
     imageWidth: 0,
     imageHeight: 0,
     imageRotation: 0,
@@ -1004,9 +1007,10 @@ export function storeShowMultiSelection(selected) {
     aparteDekking: allMatch(heeftVulDekking),
     // Polylijn/vrije hand draaien hun punten met een RELATIEVE hoek; samen met
     // een vorm met een opgeslagen hoek zou hetzelfde veld iets anders betekenen.
-    rotationGroup: selected.every(a => rotationTypes.has(a.type) || isPuntVorm(a))
-      && (selected.every(a => isPuntVorm(a)) || !selected.some(a => isPuntVorm(a))),
-    rotationRelative: selected.every(a => isPuntVorm(a)),
+    // Een verzameling draait als een figuur, ook relatief en met alle soorten.
+    rotationGroup: isVerzameling(selected) || (selected.every(a => rotationTypes.has(a.type) || isPuntVorm(a))
+      && (selected.every(a => isPuntVorm(a)) || !selected.some(a => isPuntVorm(a)))),
+    rotationRelative: isVerzameling(selected) || selected.every(a => isPuntVorm(a)),
   });
 
   setPanelMode('multi');
@@ -1799,13 +1803,18 @@ function applyAnnotProp(key, value) {
     if (key === 'measureScale' && selected.some(ann => leesMeetSchaal(value, ann.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), ann.page)) == null)) return;
 
     const originals = selected.map(annotation => cloneAnnotation(annotation));
-    for (const ann of selected) {
+    const alsFiguur = key === 'rotation' && isVerzameling(selected);
+    if (alsFiguur) {
+      const vak = groepsvak(selected);
+      const hoek = Math.max(-360, Math.min(360, leesGeheelGetal(value) || 0));
+      if (vak && hoek) for (const ann of groepLeden(selected)) applyFiguur(ann, { ...groepMidden(vak), hoek });
+    } else for (const ann of selected) {
       // A locked dynamic stamp (#629) stays locked.
       if ((key === 'locked' || key === 'readOnly') && ann.dynamicStamp?.locked) continue;
       applyPropToAnnotation(ann, key, value);
     }
     recordBulkModify(selected, originals);
-    setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0
+    setAnnotProps(key, alsFiguur || (key === 'rotation' && selected.every(a => isPuntVorm(a))) ? 0
       : key === 'measureScale' ? gedeeldeMeetSchaal(selected) : value);
 
     // After toggling lock, refresh the panel to update locked state. Bij

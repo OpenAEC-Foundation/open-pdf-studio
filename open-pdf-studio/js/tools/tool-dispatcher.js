@@ -9,7 +9,10 @@ import { getTool } from './tool-registry.js';
 import { noteerAanwijzer } from './tools/draw-tool.js';
 import { eindEventBijAfbreken } from './aanraak-gebaar.js';
 import { cloneAnnotation } from '../annotations/factory.js';
-import { applyResize, applyMove, applyRotation } from '../annotations/transforms.js';
+import { applyResize, applyMove, applyRotation, applyFiguur } from '../annotations/transforms.js';
+import { zetTerug } from '../annotations/figuur-transform.js';
+import { groepBeweging, isGroepGreep } from '../annotations/groepsvak.js';
+import { isTextAnchored } from '../annotations/corrections/model.js';
 import { kanDraaipunt, heeftEigenDraaipunt, draaipuntVoorPunt, draaiOmDraaipunt, houdDraaipuntVast, schaalDeltaOmDraaipunt } from '../annotations/draaipunt.js';
 import { redrawAnnotations, redrawContinuous, snapToGrid } from '../annotations/rendering.js';
 import { showProperties, hideProperties, showMultiSelectionProperties } from '../ui/panels/properties-panel.js';
@@ -748,7 +751,32 @@ export function handleDblClick(e) {
 
 // --- Shared drag/resize/drawing logic ---
 
+// Slepen aan het gezamenlijke kader om een selectie (#1384, #1632): alle leden
+// krijgen dezelfde beweging, elke keer opnieuw vanuit hun origineel.
+function _sleepGroep(e, coords) {
+  const sleep = state._groepSleep;
+  const leden = getActiveDocument()?.selectedAnnotations || [];
+  if (!sleep?.vak || leden.length !== state.originalAnnotations.length) return;
+  if (!state._dragExitedDeadzone) {
+    const dz = 3 / (getEffectiveScale() || 1);
+    if (Math.hypot(coords.x - state.dragStartX, coords.y - state.dragStartY) < dz) return;
+    state._dragExitedDeadzone = true;
+  }
+  sleep.beweging = groepBeweging(sleep.vak, state.activeHandle,
+    { x: state.dragStartX, y: state.dragStartY }, coords, {
+      stap: e.shiftKey && state.preferences.enableAngleSnap ? Number(state.preferences.angleSnapDegrees) || 0 : 0,
+      // Ctrl schaalt vanuit het midden, zoals bij een enkele vorm (#1323).
+      vanuitMidden: !!(e.ctrlKey || e.metaKey) && state.preferences.cornerHandlesKeepRatio === true,
+    });
+  leden.forEach((ann, i) => {
+    zetTerug(ann, cloneAnnotation(state.originalAnnotations[i]));
+    if (!isTextAnchored(ann)) applyFiguur(ann, sleep.beweging);
+  });
+  redraw();
+}
+
 function _handleResize(ctx, e, coords) {
+  if (isGroepGreep(state.activeHandle)) { _sleepGroep(e, coords); return; }
   const _resDoc = getActiveDocument();
   const _selAnns = _resDoc ? _resDoc.selectedAnnotations : [];
   const ann = _selAnns.length === 1 ? _selAnns[0] : null;
@@ -1300,6 +1328,7 @@ function _finishDragResize(ctx, e, coords) {
   state.isDragging = false;
   state.isResizing = false;
   state.activeHandle = null;
+  state._groepSleep = null;
   state._dragExitedDeadzone = false;
   _clearDragSnap();
   _stramienMee = null;

@@ -4,7 +4,8 @@
 //   the wheel scrolls and zooms during a drag (#1594),
 //   a straight edge moves parallel to itself (#1380),
 //   several vertices move together (#1381),
-//   an area scales with the box around it (#1383).
+//   an area scales with the box around it (#1383),
+//   several shapes scale and rotate as one figure (#1384, #1632).
 // In the single page view and in the continuous view.
 //   node scripts/test-shape-dragging-browser.mjs
 import assert from 'node:assert/strict';
@@ -283,6 +284,63 @@ try {
     await page.mouse.dblclick(zij.x, zij.y); await rust();
     assert.equal((await hoeken(ph)).length, 5, `${mode}: a double-click still adds a vertex`);
     await schoon();
+
+    // ── One box around several shapes (#1384, #1632) ─────────────────────
+    const g1 = await maak({ ...doos, x: 200, y: 250, width: 80, height: 60 });
+    const g2 = await maak({ type: 'polyline', page: 1, points: [{ x: 320, y: 330 }, { x: 400, y: 330 }, { x: 400, y: 410 }] });
+    const g3 = await maak({ type: 'textbox', page: 1, x: 220, y: 340, width: 80, height: 40, text: 'Text', fontSize: 12, fillColor: '#ffffff' });
+    const kader = () => page.evaluate(async () => {
+      const m = await import('/js/annotations/groepsvak.js');
+      const doc = window.sh.getActiveDocument();
+      const vak = m.groepsvak(doc.selectedAnnotations);
+      const { viewport } = window.sh.view;
+      const s = viewport.active && doc.filePath ? viewport.zoom : doc.scale;
+      return vak && { vak, midden: m.groepMidden(vak), greep: Object.fromEntries(m.groepGrepen(vak, s).map((q) => [q.type.slice(6), { x: q.x, y: q.y }])) };
+    });
+    await klik({ x: 210, y: 260 });
+    assert.equal(await kader(), null, `${mode}: no common box around one shape`);
+    await klik({ x: 360, y: 330 }, 'Shift');
+    await klik({ x: 225, y: 345 }, 'Shift');
+    assert.deepEqual(await selectie(), [g1, g2, g3]);
+    let k = await kader();
+    const drie = async () => [await lees(g1), await lees(g2), await lees(g3)];
+    const eerst = await drie();
+    // A corner: one factor, from the opposite corner.
+    const naarHoek = { x: k.greep.br.x + k.vak.width / 2, y: k.greep.br.y + k.vak.height / 2 };
+    await sleep(k.greep.br, naarHoek);
+    let nu = await drie();
+    const f = nu[0].width / eerst[0].width;
+    bijna(f, 1.5, 0.03, `${mode}: the factor follows the mouse`);
+    bijna(nu[0].height / eerst[0].height, f, 1e-6, `${mode}: the box`);
+    bijna(nu[1].points[2].x - nu[1].points[0].x, 80 * f, 1e-6, `${mode}: the polyline`);
+    bijna(nu[2].fontSize, 12 * f, 1e-6, `${mode}: the text`);
+    bijna(nu[1].points[0].x - nu[0].x, 120 * f, 1e-6, `${mode}: the space between the shapes`);
+    assert.equal(nu[0].lineWidth, eerst[0].lineWidth, `${mode}: the line width stays`);
+    assert.deepEqual(await selectie(), [g1, g2, g3], `${mode}: the selection stays`);
+    await toets('Control+z');
+    const zelfde = async (wat) => (await drie()).forEach((q, i) => {
+      for (const v of ['x', 'y', 'width', 'height', 'rotation', 'fontSize', 'points']) assert.deepEqual(q[v] ?? 0, eerst[i][v] ?? 0, `${mode} ${wat}: ${q.type} ${v}`);
+    });
+    await zelfde('one undo step');
+    // Escape during the drag puts everything back.
+    k = await kader();
+    await pak(k.greep.br); await naarScherm(naarHoek); await toets('Escape'); await page.mouse.up(); await rust();
+    await zelfde('Escape');
+    if ((await selectie()).length !== 3) {
+      await klik({ x: 210, y: 260 }); await klik({ x: 360, y: 330 }, 'Shift'); await klik({ x: 225, y: 345 }, 'Shift');
+    }
+    // The rotate handle: a quarter turn about the common centre.
+    k = await kader();
+    const straal = k.midden.cy - k.greep.rotate.y;
+    await sleep(k.greep.rotate, { x: k.midden.cx + straal, y: k.midden.cy });
+    nu = await drie();
+    assert.deepEqual([nu[0].rotation, nu[2].rotation], [90, 90], `${mode}: both turned`);
+    bijna(nu[0].x + nu[0].width / 2, k.midden.cx - (eerst[0].y + 30 - k.midden.cy), 1e-6, `${mode}: around the common centre`);
+    bijna(nu[1].points[0].y, k.midden.cy + (eerst[1].points[0].x - k.midden.cx), 1e-6, `${mode}: the polyline too`);
+    await toets('Control+z');
+    await zelfde('one undo step for the turn');
+    await schoon();
+    console.log(`PASS ${mode}: one box around several shapes`);
     console.log(`PASS ${mode}: edges, vertices and the scale box`);
     console.log(`PASS ${mode}: Shift moves straight, wheel during a drag`);
   }

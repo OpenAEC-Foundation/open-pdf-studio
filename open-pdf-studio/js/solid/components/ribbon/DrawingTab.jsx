@@ -17,7 +17,7 @@ import { clearSelection, selectAllOnPage } from '../../../core/stores/selection-
 import { toggleFindBar } from '../../../search/find-bar.js';
 import { contextualTabsVisible } from '../../stores/ribbonStore.js';
 import { copyAnnotation, copyAnnotations, pasteFromClipboard, pasteAnnotationsInPlace, duplicateAnnotation } from '../../../annotations/clipboard.js';
-import { flipHorizontal, flipVertical, rotateAnnotation } from '../../../annotations/z-order.js';
+import { flipHorizontal, flipVertical, rotateSelection } from '../../../annotations/z-order.js';
 import { cloneAnnotation } from '../../../annotations/factory.js';
 import { recordBulkModify } from '../../../core/undo-manager.js';
 import { createCollection, explodeCollection } from '../../../annotations/segment-ops.js';
@@ -125,7 +125,7 @@ function rotateSelected() {
   const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
   if (!anns.length) return;
   const originals = anns.map(a => cloneAnnotation(a));
-  for (const ann of anns) rotateAnnotation(ann, 90);
+  rotateSelection(anns, 90);
   recordBulkModify(anns, originals);
 }
 

@@ -50,6 +50,8 @@ import { drawSysteemrasterGeom } from './rendering/systeemraster-draw.js';
 import { getSysteemSymbolImage, registerSysteemSymbolRedraw } from './rendering/systeem-symbol-cache.js';
 import { getAnnotationType } from '../plugins/annotation-type-registry.js';
 import { drawSelectionHandles } from './rendering/selection.js';
+import { groepsvak } from './groepsvak.js';
+import { tekenGroepsvak } from './rendering/groepsvak-tekenen.js';
 import { weergaveLagen } from './rendering/uitvoer-lagen.js';
 import { weergaveLijndikte, symboolOpdrachtLijndikte } from './rendering/lijndikte.js';
 import { drawImageCropOverlay, activeCropAnnotation } from './image-crop-overlay.js';
@@ -3427,10 +3429,12 @@ export function redrawAnnotations(lightweight = false) {
   const _renderDoc = getActiveDocument();
   const selected = _renderDoc ? _renderDoc.selectedAnnotations : [];
   if (selected.length > 0) {
+    const groep = state._groepSleep?.vak || groepsvak(selected);
     for (const ann of selected) {
       if (ann.page !== curPage) continue;
-      drawSelectionHandles(annotationCtx, ann);
+      drawSelectionHandles(annotationCtx, ann, { grepen: !groep });
     }
+    if (groep?.page === curPage) tekenGroepsvak(annotationCtx, groep, schermSchaal(_renderDoc) || 1, state._groepSleep?.beweging);
   }
 
   // Interactive image-crop overlay (contextual "Afbeelding" tab → Croppen).
@@ -3616,10 +3620,12 @@ function tekenPaginaLagen(ctx, pageNum, width, height, overrideDpr, renderOffset
   // (selectedAnnotations) en zelfde volgorde als de enkelpagina-render.
   const selected = lagen.selectie && doc ? doc.selectedAnnotations : [];
   if (selected && selected.length > 0) {
+    const groep = state._groepSleep?.vak || groepsvak(selected);
     for (const ann of selected) {
       if (ann.page !== pageNum) continue;
-      drawSelectionHandles(ctx, ann);
+      drawSelectionHandles(ctx, ann, { grepen: !groep });
     }
+    if (groep?.page === pageNum) tekenGroepsvak(ctx, groep, schermSchaal(doc) || 1, state._groepSleep?.beweging);
   }
 
   // Move session (continuous): snap indicator and inference guides (#519) on

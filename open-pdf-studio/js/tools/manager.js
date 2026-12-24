@@ -10,6 +10,7 @@ import { getTool } from './tool-registry.js';
 import { resolvePointerCoords } from './tool-context.js';
 import { findAnnotationAt } from '../annotations/geometry.js';
 import { findHandleAt } from '../annotations/handles.js';
+import { groepsvak, groepGreepBij } from '../annotations/groepsvak.js';
 import { viewportNaarPagina } from '../pdf/weergave-rotatie.js';
 import { weergaveNaarPagina } from '../pdf/weergave-ruimte.js';
 import { cancelParametricSymbolInput } from './parametric-symbol-editing.js';
@@ -164,6 +165,11 @@ function _setSelectFallthroughEnabled(enabled) {
           const effScale = _useVp ? vp.zoom : scale;
           const handleHit = findHandleAt(appX, appY, selAnns[0], effScale);
           if (handleHit) overAnnotation = true;
+        } else if (selAnns.length > 1) {
+          // De grepen van het gezamenlijke kader (#1384) liggen buiten de leden.
+          const vak = groepsvak(selAnns);
+          if (vak && (hoverPage == null || vak.page === hoverPage)
+              && groepGreepBij(vak, appX, appY, _useVp ? vp.zoom : scale)) overAnnotation = true;
         }
       }
 

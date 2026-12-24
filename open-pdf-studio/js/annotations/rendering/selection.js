@@ -11,8 +11,14 @@ import { gekozenHoekpunten } from '../../tools/hoekpunt-selectie.js';
 import { schaalVak, vakAfstand } from '../contour-bewerken.js';
 import { stuurpunten } from '../curve-shape.js';
 
-// Draw selection highlight and handles
-export function drawSelectionHandles(ctx, annotation) {
+// Soorten waarvan de schakelaar hieronder alleen het lijntje naar de eigen
+// draaigreep tekent.
+const DRAAILIJN = new Set(['circle', 'box', 'mask', 'polygon', 'cloud', 'highlight', 'redaction', 'textbox',
+  'image', 'stamp', 'signature', 'scaleBar', 'scheduleTable', 'parametricSymbol']);
+
+// Draw selection highlight and handles. Met `grepen: false` alleen de omtrek:
+// het gezamenlijke kader om de selectie (#1384) heeft dan de grepen.
+export function drawSelectionHandles(ctx, annotation, { grepen = true } = {}) {
   const doc = getActiveDocument();
   const sc = schermSchaal(doc) || 1;
   const isEditingContour = annotation && annotation.type === 'filledArea' &&
@@ -23,7 +29,7 @@ export function drawSelectionHandles(ctx, annotation) {
   ctx.setLineDash([]);
   ctx.lineWidth = 1 / sc;
 
-  switch (annotation.type) {
+  switch (grepen || !DRAAILIJN.has(annotation.type) ? annotation.type : null) {
     case 'textHighlight':
     case 'textStrikethrough':
     case 'textUnderline':
@@ -239,6 +245,17 @@ export function drawSelectionHandles(ctx, annotation) {
     }
     ctx.setLineDash([]);
     ctx.restore();
+  } else if (!grepen && usesGripOnlySelection && Number.isFinite(annotation.startX) && Number.isFinite(annotation.endX)) {
+    // Zonder grepen is aan een lijn niet te zien dat hij geselecteerd is.
+    ctx.save();
+    ctx.strokeStyle = '#0066cc';
+    ctx.lineWidth = 1 / sc;
+    ctx.setLineDash([3 / sc, 3 / sc]);
+    ctx.beginPath();
+    ctx.moveTo(annotation.startX, annotation.startY);
+    ctx.lineTo(annotation.endX, annotation.endY);
+    ctx.stroke();
+    ctx.restore();
   } else if (!usesGripOnlySelection) {
     const bounds = getAnnotationBounds(annotation);
     if (bounds) {
@@ -286,6 +303,8 @@ export function drawSelectionHandles(ctx, annotation) {
       }
     }
   }
+
+  if (!grepen) return;
 
   // Draw resize/move handles (scale-independent size)
   const scale = schermSchaal(doc) || 1;

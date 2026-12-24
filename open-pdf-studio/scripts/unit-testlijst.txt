@@ -1162,3 +1162,7 @@ js/tools/sleep-as.test.mjs
 js/tools/sleep-volgen.test.mjs
 js/annotations/contour-bewerken.test.mjs
 js/tools/hoekpunt-selectie.test.mjs
+js/annotations/figuur-transform.test.mjs
+js/annotations/groepsvak.test.mjs
+js/pdf/bewerkte-vormen-rondgang.test.mjs
+js/solid/stores/verzameling-draaien.test.mjs

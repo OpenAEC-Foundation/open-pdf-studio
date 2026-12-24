@@ -16,11 +16,10 @@ import {
   syncTwoPointLengthParam,
   twoPointEndpoints,
 } from '../symbols/two-point.js';
-import { isQuad, markeringUitQuads } from './markering-quads.js';
 import { isPointPolygon, rotatePointPolygon } from './polygon-transform.js';
 import { isPuntVorm, puntVormVak, rotatePuntVorm } from './punt-vorm-draaien.js';
 import { isBewerkbareVeelhoek, verplaatsVeelhoekHoekpunt, pasVeelhoekToe } from './veelhoek-punten.js';
-import { hasCurves, rotateCurves } from './curve-path.js';
+import { transformeerFiguur } from './figuur-transform.js';
 import { zijdeIndexUitGreep, verschuifZijdeLabel } from './vlak-zijden.js';
 import { verplaatsHoekpunten, verschuifZijde, schaalMetVak, vakGreep } from './contour-bewerken.js';
 import { kanKrommen, stuurpunten, isVloeiendeKnoop, verzetStuurpunt, buigZijde, pasPadToe } from './curve-shape.js';
@@ -1250,161 +1249,29 @@ export function applyMoveRigid(annotation, dx, dy, source = annotation) {
   }
 }
 
-// ── Generic rotate walker ────────────────────────────────────────────────
-// THE per-type rotate primitive for the interactive 'RO' session (see
-// g-rotate-mode.js). Mirrors applyMove's contract: ONE walker over the same
-// field tables, so every current and future annotation type rotates without
-// per-type code elsewhere.
-//
-// Semantics:
-//  * Point-bearing fields (start/end pairs, points[], holes, leaders, …)
-//    rotate exactly around the shared pivot — a multi-selection orbits as a
-//    rigid group.
-//  * Rect-anchored types (x/y/width/height) orbit by their CENTRE (their
-//    visual spin happens around the own centre via the rotation field, so
-//    the anchor must follow the centre, not the top-left corner).
-//  * Types that render a `rotation` field additionally get
-//    rotation = original.rotation + deg.
-
-// Types whose renderer honours annotation.rotation (same set as the rotate
-// handle + applyRotation, plus the table/scalebar widgets).
-const _ROTATION_FIELD_TYPES = new Set([
-  'image', 'stamp', 'signature', 'comment', 'box', 'mask', 'circle', 'highlight',
-  'polygon', 'cloud', 'textbox', 'parametricSymbol', 'scaleBar', 'scheduleTable'
-]);
-
-export function applyRotateGeneric(annotation, original, pivotX, pivotY, deg) {
-  if (annotation.locked) return;
-  const rad = (deg * Math.PI) / 180;
-  const cos = Math.cos(rad), sin = Math.sin(rad);
-  const rotX = (px, py) => pivotX + (px - pivotX) * cos - (py - pivotY) * sin;
-  const rotY = (px, py) => pivotY + (px - pivotX) * sin + (py - pivotY) * cos;
-  const rotPoint = (p) => {
-    if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') return p;
-    return { ...p, x: rotX(p.x, p.y), y: rotY(p.x, p.y) };
-  };
-
-  // Een veelhoek met eigen hoekpunten (#622) draait zoals een rechthoek: via
-  // zijn hoek, om het midden van zijn vak. Zijn (ongedraaide) punten mogen
-  // dus niet óók nog om het draaipunt draaien; ze schuiven mee met het vak.
-  const veelhoekPuntenMee = annotation.type === 'polygon' && isBewerkbareVeelhoek(annotation)
-    && typeof annotation.width === 'number' && typeof annotation.height === 'number';
-  const oudVakX = annotation.x, oudVakY = annotation.y;
-
-  // Anchor (x/y): rect-anchored types orbit by centre; bare x/y is a point.
-  if (typeof annotation.x === 'number' && typeof annotation.y === 'number') {
-    if (typeof annotation.width === 'number' && typeof annotation.height === 'number') {
-      const cx = annotation.x + annotation.width / 2;
-      const cy = annotation.y + annotation.height / 2;
-      annotation.x = rotX(cx, cy) - annotation.width / 2;
-      annotation.y = rotY(cx, cy) - annotation.height / 2;
-    } else {
-      const nx = rotX(annotation.x, annotation.y);
-      const ny = rotY(annotation.x, annotation.y);
-      annotation.x = nx;
-      annotation.y = ny;
+// ── Draaien en schalen als figuur ───────────────────────────────────────
+// DE bewerking "draai en schaal deze annotatie om een punt" voor alle soorten
+// (figuur-transform.js), met het nawerk dat de app erbij doet: de maat van een
+// meting en de lengte van een lijnsymbool volgen de nieuwe geometrie.
+export function applyFiguur(annotation, beweging) {
+  if (!transformeerFiguur(annotation, beweging)) return false;
+  if ((beweging.factor ?? 1) !== 1) {
+    syncMeasurementAfterEdit(annotation);
+    if (annotation.type === 'parametricSymbol' && getTemplate(annotation.symbolId)?.placement === 'two-point') {
+      syncTwoPointLengthParam(annotation, pxPerMmAt(annotation.page,
+        annotation.x + annotation.width / 2, annotation.y + annotation.height / 2));
     }
+  } else if (isSpotCoord(annotation)) {
+    syncSpotCoord(annotation);
   }
-  if (_ROTATION_FIELD_TYPES.has(annotation.type)) {
-    annotation.rotation = ((((original?.rotation || 0) + deg) % 360) + 360) % 360;
-  }
-
-  // Pure point fields rotate exactly around the pivot (skip the x/y anchor —
-  // handled above).
-  for (const [kx, ky] of _MOVE_SCALAR_PAIRS) {
-    if (kx === 'x') continue;
-    if (typeof annotation[kx] === 'number' && typeof annotation[ky] === 'number') {
-      const nx = rotX(annotation[kx], annotation[ky]);
-      const ny = rotY(annotation[kx], annotation[ky]);
-      annotation[kx] = nx;
-      annotation[ky] = ny;
-    }
-  }
-  for (const k of _MOVE_POINT_OBJECTS) {
-    const o = annotation[k];
-    if (o && typeof o === 'object' && typeof o.x === 'number' && typeof o.y === 'number') {
-      const nx = rotX(o.x, o.y);
-      const ny = rotY(o.x, o.y);
-      o.x = nx;
-      o.y = ny;
-    }
-  }
-  for (const k of _MOVE_POINT_ARRAYS) {
-    if (veelhoekPuntenMee && k === 'points') {
-      const sx = annotation.x - oudVakX, sy = annotation.y - oudVakY;
-      annotation.points = annotation.points.map(p => ({ ...p, x: p.x + sx, y: p.y + sy }));
-      continue;
-    }
-    if (Array.isArray(annotation[k])) {
-      annotation[k] = annotation[k].map(rotPoint);
-    }
-  }
-  // Krommen van een polylijn (#1169): de stuurpunten staan relatief aan hun
-  // knoop en draaien dus mee over dezelfde hoek. (Een veelhoek draait via
-  // zijn hoek; zijn ongedraaide krommen blijven staan.)
-  if (annotation.type === 'polyline' && hasCurves(annotation.curves)) {
-    annotation.curves = rotateCurves(annotation.curves, deg);
-  }
-  if (Array.isArray(annotation.holes)) {
-    annotation.holes = annotation.holes.map(h => (Array.isArray(h) ? h.map(rotPoint) : h));
-  }
-  // Gedraaide quads (#927) draaien echt mee; vakken, quadPoints en het
-  // omhullende vak volgen er weer uit.
-  if (Array.isArray(annotation.quads) && annotation.quads.length > 0 && annotation.quads.every(isQuad)) {
-    Object.assign(annotation, markeringUitQuads(annotation.quads.map(q => q.map(rotPoint))));
-  } else {
-    // Axis-aligned markup rects can't tilt — orbit their anchor rigidly.
-    if (Array.isArray(annotation.rects)) {
-      annotation.rects = annotation.rects.map(r => ({ ...r, x: rotX(r.x, r.y), y: rotY(r.x, r.y) }));
-    }
-  }
-  if (Array.isArray(annotation.quadPoints) && !Array.isArray(annotation.quads)) {
-    annotation.quadPoints = annotation.quadPoints.map(quad => {
-      if (!Array.isArray(quad)) return quad;
-      const out = quad.slice();
-      for (let i = 0; i + 1 < out.length; i += 2) {
-        const nx = rotX(out[i], out[i + 1]);
-        const ny = rotY(out[i], out[i + 1]);
-        out[i] = nx;
-        out[i + 1] = ny;
-      }
-      return out;
-    });
-  }
-  // Textbox leader arrows (tip/knee) rotate with the box.
-  if (Array.isArray(annotation.leaders)) {
-    annotation.leaders = annotation.leaders.map(l => {
-      const out = { ...l };
-      if (typeof out.tipX === 'number' && typeof out.tipY === 'number') {
-        const nx = rotX(out.tipX, out.tipY);
-        const ny = rotY(out.tipX, out.tipY);
-        out.tipX = nx;
-        out.tipY = ny;
-      }
-      if (typeof out.kneeX === 'number' && typeof out.kneeY === 'number') {
-        const nx = rotX(out.kneeX, out.kneeY);
-        const ny = rotY(out.kneeX, out.kneeY);
-        out.kneeX = nx;
-        out.kneeY = ny;
-      }
-      return out;
-    });
-  }
-  // Callout: the arrow tip rotates around the pivot; the leader (knee/arm)
-  // is then recomputed from the new box↔tip relation, like applyMove does.
-  if (annotation.type === 'callout') {
-    for (const [ax, ay] of [['arrowX', 'arrowY'], ['armOriginX', 'armOriginY']]) {
-      if (typeof annotation[ax] === 'number' && typeof annotation[ay] === 'number') {
-        const nx = rotX(annotation[ax], annotation[ay]);
-        const ny = rotY(annotation[ax], annotation[ay]);
-        annotation[ax] = nx;
-        annotation[ay] = ny;
-      }
-    }
-    recalcCalloutLeader(annotation);
-  }
-
   annotation.modifiedAt = new Date().toISOString();
+  return true;
+}
+
+// Draaien om een gedeeld punt (RO-sessie, zie g-rotate-mode.js). De aanroeper
+// zet `annotation` eerst terug op het origineel.
+export function applyRotateGeneric(annotation, original, pivotX, pivotY, deg) {
+  applyFiguur(annotation, { cx: pivotX, cy: pivotY, hoek: deg });
 }
 
 // Apply rotation to annotation

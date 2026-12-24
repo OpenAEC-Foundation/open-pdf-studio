@@ -14,6 +14,8 @@ import { isBewerkbareVeelhoek, spiegelVeelhoek, pasVeelhoekToe } from './veelhoe
 import { hasCurves, transformCurves } from './curve-path.js';
 import { isPuntVorm, rotatePuntVorm } from './punt-vorm-draaien.js';
 import { isBoog, spiegelBoog } from './boog-spiegelen.js';
+import { isVerzameling, groepsvak, groepLeden, groepMidden } from './groepsvak.js';
+import { applyFiguur } from './transforms.js';
 
 function normalizeTargets(annotationOrAnnotations, doc) {
   const requested = Array.isArray(annotationOrAnnotations)
@@ -136,6 +138,25 @@ function updatePolylineBounds(annotation) {
   annotation.y = Math.min(...ys);
   annotation.width = Math.max(...xs) - annotation.x;
   annotation.height = Math.max(...ys) - annotation.y;
+}
+
+/**
+ * Draai de selectie (de draaiknoppen). Een verzameling draait als een figuur om
+ * haar midden (#1632); losse annotaties draaien elk om hun eigen midden.
+ */
+export function rotateSelection(annotations, degrees) {
+  if (!rotateAsFigure(annotations, degrees)) {
+    for (const ann of annotations) rotateAnnotation(ann, degrees);
+  }
+}
+
+/** Draai een verzameling als een figuur; false als het geen verzameling is. */
+export function rotateAsFigure(annotations, degrees) {
+  const vak = isVerzameling(annotations) ? groepsvak(annotations) : null;
+  if (!vak) return false;
+  for (const ann of groepLeden(annotations)) applyFiguur(ann, { ...groepMidden(vak), hoek: degrees });
+  redrawAndRefresh();
+  return true;
 }
 
 // Rotate annotation by degrees

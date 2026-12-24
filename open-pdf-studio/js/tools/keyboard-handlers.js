@@ -41,6 +41,7 @@ import { gekozenHoekpunten, wisHoekpunten } from './hoekpunt-selectie.js';
 import { herhaalLaatsteBeweging, startGripLengteInvoer, stopGripLengteInvoer, herstelStramienMeeslepen } from './tool-dispatcher.js';
 import { tabDoorOnderdelen, verwijderOnderdeel } from '../gevelelement/app-bewerking.js';
 import { hostingTijdensSleep } from '../plattegrond/hosting-haak.js';
+import { zetTerug } from '../annotations/figuur-transform.js';
 import { gevelPreset } from '../gevelelement/herkenning.js';
 import { isTextAnchored, expandCorrectionGroups, replaceParentOf } from '../annotations/corrections/model.js';
 import { deleteAnnotationsWithUndo, commitAnnotationMutation } from '../annotations/mutations.js';
@@ -1099,7 +1100,7 @@ async function voerStandaardToetsUit(e) {
     }
     // Cancel an in-progress grip-stretch / resize: restore the original
     // annotation snapshot and exit resize mode without recording undo.
-    if (state.isResizing && state.originalAnnotation) {
+    if (state.isResizing && (state.originalAnnotation || state._groepSleep)) {
       stopGripLengteInvoer();
       const _doc = getActiveDocument();
       const _sel = _doc ? _doc.selectedAnnotations : [];
@@ -1110,6 +1111,11 @@ async function voerStandaardToetsUit(e) {
         // Object.assign wist geen velden: een draaipunt dat pas tijdens deze
         // sleep ontstond (#826), moet er ook weer af.
         if (!Object.prototype.hasOwnProperty.call(state.originalAnnotation, 'draaipunt')) delete ann.draaipunt;
+      }
+      // Een sleep aan het gezamenlijke kader (#1384): alle leden terug.
+      if (state._groepSleep) {
+        _sel.forEach((a, i) => { if (state.originalAnnotations[i]) zetTerug(a, state.originalAnnotations[i]); });
+        state._groepSleep = null;
       }
       // Meegeschoven stramienuiteinden gaan ook terug.
       herstelStramienMeeslepen();

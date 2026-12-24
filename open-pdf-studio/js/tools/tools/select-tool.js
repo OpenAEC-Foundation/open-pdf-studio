@@ -30,6 +30,7 @@ import { inSelectieVak } from '../../plattegrond/ruimte-koppeling.js';
 import { verwerkSlotKlik, slotTooltip } from '../../annotations/stramien-slot.js';
 import { zijdeIndexUitGreep } from '../../annotations/vlak-zijden.js';
 import { VERPLAATS_GREPEN } from '../sleep-as.js';
+import { groepsvak, groepGreepBij } from '../../annotations/groepsvak.js';
 import { zijdeGreepBij, hoekpuntVanGreep, hoekpuntenInKader, alleHoekpunten, contourVan } from '../../annotations/contour-bewerken.js';
 import { gekozenHoekpunten, isHoekpuntGekozen, kiesHoekpunten, wisHoekpunten } from '../hoekpunt-selectie.js';
 import {
@@ -64,6 +65,12 @@ function teVerschuivenZijde(ctx, e, ann, doc) {
   return !boven || boven === ann ? zijde : null;
 }
 
+// De greep van het gezamenlijke kader onder de aanwijzer, of null.
+function groepGreepOnder(selectie, ctx) {
+  const vak = groepsvak(selectie);
+  return vak && vak.page === ctx.pageNum ? groepGreepBij(vak, ctx.x, ctx.y, getEffectiveScale() || 1) : null;
+}
+
 export const selectTool = {
   name: 'select',
   cursor: 'default',
@@ -79,6 +86,19 @@ export const selectTool = {
     const selAnn = selAnns.length === 1 ? selAnns[0] : null;
     // A hole edge may fail the filled-area hit test. Preserve the selected
     // contour for its context menu and double-click gesture.
+    // Een selectie van meer annotaties heeft een gezamenlijk kader (#1384):
+    // zijn grepen gaan voor alles wat eronder ligt.
+    if (!pdfaLocked && selAnns.length > 1 && e.button === 0 && !isNagebootsteDubbelklik(e)) {
+      const greep = groepGreepOnder(selAnns, ctx);
+      if (greep) {
+        state.isResizing = true;
+        state.activeHandle = greep;
+        state.originalAnnotation = null;
+        state.originalAnnotations = selAnns.map(a => ctx.cloneAnnotation(a));
+        state._groepSleep = { vak: groepsvak(selAnns), beweging: null };
+        return;
+      }
+    }
     const areaHit = selAnn?.page === doc?.currentPage && isAnnotationPickableInView(selAnn)
       ? areaVertexHit(selAnn, x, y, AREA_VERTEX_HIT_PX / (getEffectiveScale() || 1)) : null;
     if (areaHit && e.button === 2) return;
@@ -546,6 +566,8 @@ export const selectTool = {
     if (hoverAnn) {
       hoverHandle = ctx.findHandleAt(x, y, hoverAnn)
         || (ctx.isPdfAReadOnly() ? null : teVerschuivenZijde(ctx, e, hoverAnn, doc));
+    } else if (selAnns.length > 1 && !ctx.isPdfAReadOnly()) {
+      hoverHandle = groepGreepOnder(selAnns, ctx);
     }
     const vorigeHoverHandle = state.hoverHandle;
     state.hoverHandle = hoverHandle;
