@@ -2920,5 +2920,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "عدّ العناصر في الرسم",
+    "info": "يعدّ الكتل والأشكال التي تتكرر في الرسم، حسب الطبقة. اختر صفًا لتمييز العناصر على الصفحة.",
+    "part": "عنصر",
+    "block": "كتلة",
+    "shape": "شكل",
+    "number": "العدد",
+    "allLayers": "كل الطبقات",
+    "place": "وضع علامات العد",
+    "none": "لم يُعثر على عناصر متكررة"
   }
 }

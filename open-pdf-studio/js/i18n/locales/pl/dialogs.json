@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Policz elementy rysunku",
+    "info": "Liczy na każdej warstwie bloki i kształty, które występują na rysunku więcej niż raz. Wybierz wiersz, aby zaznaczyć elementy na stronie.",
+    "part": "Element",
+    "block": "Blok",
+    "shape": "Kształt",
+    "number": "Liczba",
+    "allLayers": "Wszystkie warstwy",
+    "place": "Umieść zliczenia",
+    "none": "Nie znaleziono powtarzających się elementów"
   }
 }

@@ -169,6 +169,17 @@
   background: var(--theme-hover, #f0f7ff);
 }
 
+/* The row whose element is selected on the page (#1341). */
+.schedule-table tr.is-selected td {
+  box-shadow: inset 0 0 0 999px rgba(0, 120, 212, 0.22);
+}
+
+.drawing-parts-dialog { left: auto; right: 24px; top: 170px; transform: none; width: min(480px, 94vw); max-height: 86vh; color: var(--theme-text, #333); font-size: 12px; }
+.drawing-parts-dialog .modal-body { overflow: auto; }
+.drawing-parts-dialog select { color: var(--theme-text, #333); background: var(--theme-bg, #fff); border: 1px solid var(--theme-border, #888); padding: 4px; }
+.drawing-parts-list { max-height: 320px; overflow: auto; border: 1px solid var(--theme-border, #d4d4d4); }
+.drawing-parts-list .schedule-table { width: 100%; }
+
 .schedule-val {
   text-align: right;
   font-variant-numeric: tabular-nums;

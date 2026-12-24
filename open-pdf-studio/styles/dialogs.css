@@ -11,6 +11,11 @@
   justify-content: center;
   z-index: 2000;
 }
+.modal-overlay.pass-through {   /* the window behind stays usable */
+  background: none;
+  pointer-events: none;
+}
+.modal-overlay.pass-through > .modal-dialog { pointer-events: auto; }
 .modal-overlay.visible {
   display: flex;
 }

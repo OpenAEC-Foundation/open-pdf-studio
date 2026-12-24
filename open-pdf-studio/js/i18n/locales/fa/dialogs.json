@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "شمارش اجزای نقشه",
+    "info": "بلوک‌ها و شکل‌هایی را که بیش از یک بار در نقشه آمده‌اند، به تفکیک لایه می‌شمارد. برای علامت‌گذاری اجزا در صفحه، یک ردیف را انتخاب کنید.",
+    "part": "جزء",
+    "block": "بلوک",
+    "shape": "شکل",
+    "number": "تعداد",
+    "allLayers": "همهٔ لایه‌ها",
+    "place": "قرار دادن شمارش‌ها",
+    "none": "جزء تکراری یافت نشد"
   }
 }

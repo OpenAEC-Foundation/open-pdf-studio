@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Çizimdeki parçaları say",
+    "info": "Çizimde birden fazla geçen blokları ve şekilleri katman başına sayar. Parçaları sayfada işaretlemek için bir satır seçin.",
+    "part": "Parça",
+    "block": "Blok",
+    "shape": "Şekil",
+    "number": "Adet",
+    "allLayers": "Tüm katmanlar",
+    "place": "Sayımları yerleştir",
+    "none": "Yinelenen parça bulunamadı"
   }
 }

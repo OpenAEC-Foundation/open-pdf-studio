@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "ספירת רכיבים בשרטוט",
+    "info": "סופר לפי שכבה את הבלוקים והצורות המופיעים יותר מפעם אחת בשרטוט. בחרו שורה כדי לסמן את הרכיבים בעמוד.",
+    "part": "רכיב",
+    "block": "בלוק",
+    "shape": "צורה",
+    "number": "מספר",
+    "allLayers": "כל השכבות",
+    "place": "הצבת ספירות",
+    "none": "לא נמצאו רכיבים חוזרים"
   }
 }

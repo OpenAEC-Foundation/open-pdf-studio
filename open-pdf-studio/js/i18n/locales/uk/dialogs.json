@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Підрахунок елементів креслення",
+    "info": "Підраховує за шарами блоки та фігури, які трапляються на кресленні більше одного разу. Виберіть рядок, щоб позначити елементи на сторінці.",
+    "part": "Елемент",
+    "block": "Блок",
+    "shape": "Фігура",
+    "number": "Кількість",
+    "allLayers": "Усі шари",
+    "place": "Розмістити позначки підрахунку",
+    "none": "Повторюваних елементів не знайдено"
   }
 }

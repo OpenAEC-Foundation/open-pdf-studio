@@ -2932,5 +2932,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Compter les éléments du dessin",
+    "info": "Compte, par calque, les blocs et les formes présents plusieurs fois dans le dessin. Choisissez une ligne pour repérer les éléments sur la page.",
+    "part": "Élément",
+    "block": "Bloc",
+    "shape": "Forme",
+    "number": "Nombre",
+    "allLayers": "Tous les calques",
+    "place": "Placer les comptages",
+    "none": "Aucun élément répété trouvé"
   }
 }

@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "ड्रॉइंग में भाग गिनें",
+    "info": "ड्रॉइंग में एक से अधिक बार आने वाले ब्लॉक और आकृतियाँ प्रति लेयर गिनता है। पेज पर भागों को चिह्नित करने के लिए एक पंक्ति चुनें।",
+    "part": "भाग",
+    "block": "ब्लॉक",
+    "shape": "आकृति",
+    "number": "संख्या",
+    "allLayers": "सभी लेयर",
+    "place": "गिनती रखें",
+    "none": "कोई दोहराया गया भाग नहीं मिला"
   }
 }

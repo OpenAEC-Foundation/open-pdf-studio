@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Prebroji dijelove na crtežu",
+    "info": "Broji po sloju blokove i oblike koji se na crtežu pojavljuju više puta. Odaberite redak da biste označili dijelove na stranici.",
+    "part": "Dio",
+    "block": "Blok",
+    "shape": "Oblik",
+    "number": "Broj",
+    "allLayers": "Svi slojevi",
+    "place": "Postavi brojanja",
+    "none": "Nema ponovljenih dijelova"
   }
 }

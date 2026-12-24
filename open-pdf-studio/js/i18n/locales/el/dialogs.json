@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Καταμέτρηση στοιχείων στο σχέδιο",
+    "info": "Μετρά ανά επίπεδο τα μπλοκ και τα σχήματα που εμφανίζονται περισσότερες από μία φορές στο σχέδιο. Επιλέξτε μια γραμμή για να επισημάνετε τα στοιχεία στη σελίδα.",
+    "part": "Στοιχείο",
+    "block": "Μπλοκ",
+    "shape": "Σχήμα",
+    "number": "Πλήθος",
+    "allLayers": "Όλα τα επίπεδα",
+    "place": "Τοποθέτηση καταμετρήσεων",
+    "none": "Δεν βρέθηκαν επαναλαμβανόμενα στοιχεία"
   }
 }

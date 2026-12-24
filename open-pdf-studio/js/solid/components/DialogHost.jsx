@@ -113,6 +113,7 @@ const ApprovalRoutingDialog = lazy(() => import('./dialogs/ApprovalRoutingDialog
 const PortfolioDialog = lazy(() => import('./dialogs/PortfolioDialog.jsx'));
 const FormRecognitionDialog = lazy(() => import('./dialogs/FormRecognitionDialog.jsx'));
 const SymbolSearchDialog = lazy(() => import('./dialogs/SymbolSearchDialog.jsx'));
+const DrawingPartsDialog = lazy(() => import('./dialogs/DrawingPartsDialog.jsx'));
 const WorkbookBindingsDialog = lazy(() => import('./dialogs/WorkbookBindingsDialog.jsx'));
 const PageOrganizerDialog = lazy(() => import('./dialogs/PageOrganizerDialog.jsx'));
 const AccessibilityReportDialog = lazy(() => import('./dialogs/AccessibilityReportDialog.jsx'));
@@ -123,6 +124,7 @@ const DIALOG_MAP = {
   'accessibility-report': AccessibilityReportDialog,
   'form-recognition': FormRecognitionDialog,
   'symbol-search': SymbolSearchDialog,
+  'drawing-parts': DrawingPartsDialog,
   'items': ItemsDialog,
   'workbook-bindings': WorkbookBindingsDialog,
   'document-workflows': DocumentWorkflowsDialog,

@@ -2920,5 +2920,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Преброяване на елементи в чертежа",
+    "info": "Брои по слоеве блоковете и формите, които се срещат повече от веднъж в чертежа. Изберете ред, за да отбележите елементите на страницата.",
+    "part": "Елемент",
+    "block": "Блок",
+    "shape": "Форма",
+    "number": "Брой",
+    "allLayers": "Всички слоеве",
+    "place": "Поставяне на броячи",
+    "none": "Не са намерени повтарящи се елементи"
   }
 }

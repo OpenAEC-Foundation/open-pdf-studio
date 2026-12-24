@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "வரைபடத்தில் உள்ள பகுதிகளை எண்ணு",
+    "info": "வரைபடத்தில் ஒன்றுக்கு மேற்பட்ட முறை வரும் தொகுதிகளையும் வடிவங்களையும் அடுக்கு வாரியாக எண்ணும். பக்கத்தில் பகுதிகளைக் குறிக்க ஒரு வரிசையைத் தேர்ந்தெடுக்கவும்.",
+    "part": "பகுதி",
+    "block": "தொகுதி",
+    "shape": "வடிவம்",
+    "number": "எண்ணிக்கை",
+    "allLayers": "அனைத்து அடுக்குகளும்",
+    "place": "எண்ணிக்கைகளை வை",
+    "none": "மீண்டும் வரும் பகுதிகள் இல்லை"
   }
 }

@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "统计图纸中的构件",
+    "info": "按图层统计图纸中出现不止一次的图块和图形。选择一行即可在页面上标出这些构件。",
+    "part": "构件",
+    "block": "图块",
+    "shape": "图形",
+    "number": "数量",
+    "allLayers": "所有图层",
+    "place": "放置计数",
+    "none": "未找到重复的构件"
   }
 }

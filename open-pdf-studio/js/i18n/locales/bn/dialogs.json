@@ -2920,5 +2920,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "ড্রয়িংয়ের অংশ গণনা করুন",
+    "info": "ড্রয়িংয়ে একাধিকবার থাকা ব্লক ও আকৃতি প্রতি স্তরে গণনা করে। পৃষ্ঠায় অংশগুলি চিহ্নিত করতে একটি সারি বেছে নিন।",
+    "part": "অংশ",
+    "block": "ব্লক",
+    "shape": "আকৃতি",
+    "number": "সংখ্যা",
+    "allLayers": "সব স্তর",
+    "place": "গণনা বসান",
+    "none": "কোনো পুনরাবৃত্ত অংশ পাওয়া যায়নি"
   }
 }

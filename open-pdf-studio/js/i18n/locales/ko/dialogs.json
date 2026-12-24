@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "도면의 부품 세기",
+    "info": "도면에 두 번 이상 나오는 블록과 도형을 레이어별로 셉니다. 행을 선택하면 페이지에 부품이 표시됩니다.",
+    "part": "부품",
+    "block": "블록",
+    "shape": "도형",
+    "number": "개수",
+    "allLayers": "모든 레이어",
+    "place": "개수 표시 배치",
+    "none": "반복되는 부품이 없습니다"
   }
 }

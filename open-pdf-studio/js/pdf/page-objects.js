@@ -152,26 +152,27 @@ function walk(ctx, bytes, resources, startCtm, visit, startLayer = null) {
         const P = (x, y) => apply(gs.ctm, x, y);
         if (o.op === 'm') {
           if (n.length < 2) break;
-          path.cur = { ops: [i], segs: [], closed: false };
+          path.cur = { ops: [i], segs: [], chords: [], closed: false };
           path.subpaths.push(path.cur);
           path.start = path.last = P(n[0], n[1]);
         } else if (o.op === 're') {
           if (n.length < 4) break;
           const [x, y, w, h] = n.slice(-4);
           const pts = [P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h)];
-          const sp = { ops: [i], segs: [], closed: true };
+          const sp = { ops: [i], segs: [], chords: [], closed: true };
           for (let k = 0; k < 4; k++) sp.segs.push([pts[k], pts[(k + 1) % 4]]);
+          sp.chords = sp.segs.slice();
           path.subpaths.push(sp);
           path.cur = null; path.start = path.last = pts[0];
         } else {
           if (!path.cur) {   // a segment without a moveto: start at the current point
-            path.cur = { ops: [], segs: [], closed: false };
+            path.cur = { ops: [], segs: [], chords: [], closed: false };
             path.subpaths.push(path.cur);
           }
           path.cur.ops.push(i);
           const from = path.last || [0, 0];
-          if (o.op === 'l' && n.length >= 2) { const p = P(n[0], n[1]); path.cur.segs.push([from, p]); path.last = p; }
-          else if (o.op === 'h') { if (path.start) path.cur.segs.push([from, path.start]); path.cur.closed = true; path.last = path.start; }
+          if (o.op === 'l' && n.length >= 2) { const p = P(n[0], n[1]); path.cur.segs.push([from, p]); path.cur.chords.push([from, p]); path.last = p; }
+          else if (o.op === 'h') { if (path.start) { path.cur.segs.push([from, path.start]); path.cur.chords.push([from, path.start]); } path.cur.closed = true; path.last = path.start; }
           else if (o.op === 'c' || o.op === 'v' || o.op === 'y') {
             const q = n.slice(-(o.op === 'c' ? 6 : 4));
             let p1, p2, p3;
@@ -183,6 +184,9 @@ function walk(ctx, bytes, resources, startCtm, visit, startLayer = null) {
             let prev = from;
             for (const p of pts) { path.cur.segs.push([prev, p]); prev = p; }
             if (!pts.length || prev !== p3) path.cur.segs.push([prev, p3]);
+            // The control polygon: the same under a rotation or mirror image,
+            // unlike the number of flattened steps.
+            path.cur.chords.push([from, p1], [p1, p2], [p2, p3]);
             path.last = p3;
           }
         }
@@ -318,6 +322,44 @@ export function listPageObjects(pdf, pageIndex, opts = {}) {
   const res = page.node.Resources();
   visitIn(bytes, res instanceof PDFDict ? res : null, IDENTITY.slice(), '', 0, new Set(), null);
   return { objects };
+}
+
+/**
+ * The painted subpaths and the form placements of a page, for counting parts
+ * (quantities/drawing-parts.js). `visit.subpath({ chords, segments, layer })`
+ * gets every painted subpath in app page space; `chords` are its straight
+ * segments and the control polygons of its curves. `visit.form({ key, layer,
+ * box })` gets every form placement and may return an object with its own
+ * `subpath` to receive what is inside.
+ */
+export function visitPageParts(pdf, pageIndex, visit, opts = {}) {
+  const page = pdf.getPages()[pageIndex];
+  if (!page) fail('PAGE_OBJECTS_NO_PAGE', `no page ${pageIndex + 1}`);
+  const context = pdf.context;
+  const S = pageSpaceMatrix(page, opts.extraRotation || 0);
+  const toApp = (p) => apply(S, p[0], p[1]);
+  const lines = (list) => list.map(([a, b]) => [...toApp(a), ...toApp(b)]);
+  const ctx = { context, fontCache: new Map() };
+  const run = (bytes, resources, ctm, target, depth, seen, startLayer) => walk(ctx, bytes, resources, ctm, {
+    path(p) {
+      for (const sp of p.subpaths) if (sp.segs.length) target.subpath({ chords: lines(sp.chords), segments: lines(sp.segs), layer: p.layer });
+    },
+    form(f) {
+      if (depth >= MAX_FORM_DEPTH || seen.has(f.stream)) return;
+      const box = numbers(context, get(context, f.stream, 'BBox'));
+      const corners = box?.length === 4
+        ? [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]].map(([x, y]) => toApp(apply(f.ctm, x, y))) : null;
+      const inside = target.form?.({ key: f.ref instanceof PDFRef ? f.ref.tag : `direct ${f.op}`, layer: f.layer, box: corners ? bboxOfPts(corners) : null });
+      let b;
+      try { b = streamBytes(f.stream); } catch { return; }
+      const fres = get(context, f.stream, 'Resources');
+      run(b, fres instanceof PDFDict ? fres : resources, f.ctm, inside || target, depth + 1, new Set(seen).add(f.stream), f.layer);
+    },
+  }, startLayer);
+  let bytes;
+  try { bytes = concatBytes(contentStreams(context, page).map((x) => streamBytes(x.stream))); } catch (e) { fail('PAGE_OBJECTS_CONTENT', `content cannot be decoded (${e?.message || e})`); }
+  const res = page.node.Resources();
+  run(bytes, res instanceof PDFDict ? res : null, IDENTITY.slice(), visit, 0, new Set(), null);
 }
 
 const round = (v) => Math.round(v * 1000) / 1000;

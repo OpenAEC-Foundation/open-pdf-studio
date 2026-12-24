@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Hitung bagian dalam gambar",
+    "info": "Menghitung blok dan bentuk yang muncul lebih dari sekali dalam gambar, per lapisan. Pilih baris untuk menandai bagian pada halaman.",
+    "part": "Bagian",
+    "block": "Blok",
+    "shape": "Bentuk",
+    "number": "Jumlah",
+    "allLayers": "Semua lapisan",
+    "place": "Tempatkan hitungan",
+    "none": "Tidak ada bagian berulang yang ditemukan"
   }
 }

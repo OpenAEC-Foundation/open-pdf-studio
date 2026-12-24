@@ -2915,5 +2915,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "นับชิ้นส่วนในแบบ",
+    "info": "นับบล็อกและรูปทรงที่ปรากฏมากกว่าหนึ่งครั้งในแบบ แยกตามเลเยอร์ เลือกแถวเพื่อทำเครื่องหมายชิ้นส่วนบนหน้า",
+    "part": "ชิ้นส่วน",
+    "block": "บล็อก",
+    "shape": "รูปทรง",
+    "number": "จำนวน",
+    "allLayers": "ทุกเลเยอร์",
+    "place": "วางการนับ",
+    "none": "ไม่พบชิ้นส่วนที่ซ้ำกัน"
   }
 }

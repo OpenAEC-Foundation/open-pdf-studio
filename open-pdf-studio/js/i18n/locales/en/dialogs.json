@@ -2931,5 +2931,16 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Count parts in the drawing",
+    "info": "Counts the blocks and shapes that occur more than once in the drawing, per layer. Choose a row to mark the parts on the page.",
+    "part": "Part",
+    "block": "Block",
+    "shape": "Shape",
+    "number": "Number",
+    "allLayers": "All layers",
+    "place": "Place counts",
+    "none": "No repeated parts found"
   }
 }
