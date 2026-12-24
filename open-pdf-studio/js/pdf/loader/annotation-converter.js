@@ -59,6 +59,7 @@ import { bijlageIcoonUitPdf } from '../../annotations/bijlage-iconen.js';
 import { bijlageBron } from '../bijlage-annotatie.js';
 import { stempelGeometrie, kiesStempelWeergave, oudeStempelDraaiing } from './stempel-geometrie.js';
 import { inktUitBestand } from './inkt-uit-bestand.js';
+import { notitieMaat } from './opgeslagen-uiterlijk.js';
 import { gedraaideMarkeringUitBestand } from '../../annotations/markering-quads.js';
 import { hartlijnUitRect, zonderBBoxInzet } from '../vorm-rand-inzet.js';
 
@@ -1440,8 +1441,10 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         type: 'comment',
         x: txtVx,
         y: txtVy,
-        width: 24,
-        height: 24,
+        width: extraColors.icoonMaat || 24,
+        height: extraColors.icoonMaat || 24,
+        // De appearance uit het bestand geeft de maat (#1636).
+        ...(extraColors.notitie ? notitieMaat(viewport.transform, extraColors.notitie) : {}),
         text: (annot.contentsObj && annot.contentsObj.str) || annot.contents || '',
         color: colorArrayToHex(annot.color, '#FFFF00'),
         fillColor: colorArrayToHex(annot.color, '#FFFF00'),

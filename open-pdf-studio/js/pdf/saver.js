@@ -57,6 +57,7 @@ import { attachVectorAP } from './saver/vector-ap.js';
 import { isGladdeInkt, inktAppearanceInhoud } from '../annotations/pressure-ink.js';
 import { inktSleutels } from './saver/inkt-sleutels.js';
 import { houdCalloutVak } from './saver/callout-vak-behoud.js';
+import { houdNotitieIcoon } from './saver/notitie-behoud.js';
 import { opgeslagenStand, vergeetUiterlijk } from '../annotations/rendering/opgeslagen-uiterlijk.js';
 import { MODEL_ID_SLEUTEL } from './flatten-bytes.js';
 import { schaalgebiedAppearance } from './saver/scale-region-ap.js';
@@ -740,8 +741,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
         });
       // Flattening and printing: what the screen shows as the file has it goes
       // onto the page as the file has it (#1636).
-      const vlakPlannen = alleenAnnotaties && !appRotation && pageAnnotations.some(opgeslagenStand)
-        ? planBronnen(context, pageAnnotations.filter(opgeslagenStand), new Set(verwijderdeRefs.map((r) => r.tag)), { ruw: kaalModel })
+      // A note is not among them: flattened, its text would be gone.
+      const toontBestand = (a) => a.type !== 'comment' && opgeslagenStand(a);
+      const vlakPlannen = alleenAnnotaties && !appRotation && pageAnnotations.some(toontBestand)
+        ? planBronnen(context, pageAnnotations.filter(toontBestand), new Set(verwijderdeRefs.map((r) => r.tag)), { ruw: kaalModel })
         : new Map();
       // The shift in PDF points of an annotation that only moved, or null.
       const pdfVerschuiving = (ann) => {
@@ -2203,12 +2206,13 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               paragraph: 'Paragraph', check: 'Check', circle: 'Circle',
               cross: 'Cross', star: 'Star'
             };
+            const icoonMaat = ann.width > 0 ? ann.width : 24;
             const pdfIconName = iconNameMap[(ann.icon || 'comment').toLowerCase()] || 'Comment';
 
             annotDict = context.obj({
               Type: 'Annot',
               Subtype: 'Text',
-              Rect: [x, y - 24, x + 24, y],
+              Rect: [x, y - icoonMaat, x + icoonMaat, y],
               Contents: pdfTextString(ann.text || ann.comment || ''),
               C: hexToColorArray(ann.color || '#FFFF00'),
               CA: opacity,
@@ -2218,6 +2222,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               Open: ann.popupOpen || false,
               F: computeAnnotFlags(ann)
             });
+            if (icoonMaat !== 24) annotDict.set(PDFName.of('OPS_IconSize'), context.obj(icoonMaat));
             // Draaiing van het pictogram (#619): de specificatie kent er geen
             // sleutel voor; andere lezers tekenen hun eigen pictogram rechtop.
             if (ann.rotation) annotDict.set(PDFName.of('OPS_Rotation'), context.obj(ann.rotation));
@@ -3688,7 +3693,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               if (!incrementeelPlan) werkOudeGedraaideVormBij(context, annotDict);
               vasteDicts.add(annotDict);
             } else {
-              nieuwGetekend.push(annRaw);
+              // A note whose icon did not change keeps it, wherever it is now.
+              const anker = annRaw.type === 'comment' && opgeslagenStand(annRaw) ? annRaw.pdfBron?.anker : null;
+              if (!anker || !houdNotitieIcoon(context, bronPlan.dict, annotDict, puntNaarPdf(anker.x, anker.y), puntNaarPdf(annRaw.x, annRaw.y))) nieuwGetekend.push(annRaw);
               // Herschreven: wat nooit verandert (aanmaakdatum, popup) blijft.
               bewaarBronSleutels(context, bronPlan.dict, annotDict, bronPlan.ref, bronPlan);
             }

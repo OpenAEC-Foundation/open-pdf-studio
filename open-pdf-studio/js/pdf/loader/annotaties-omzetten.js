@@ -24,6 +24,7 @@ import { resolveGroupLinks } from './correction-load.js';
 import { koppelAntwoorden, eigenAntwoordUitAnnot } from './annotatie-algemeen.js';
 import { extraVoorAnnotatie } from './extra-sleutel.js';
 import { maakBron } from '../saver/bron-vingerafdruk.js';
+import { notitieMatrix } from './opgeslagen-uiterlijk.js';
 import { bewaarUiterlijken } from '../../annotations/rendering/opgeslagen-uiterlijk.js';
 import { herkoppelOpeningen } from '../../annotations/wand-openingen.js';
 
@@ -153,7 +154,8 @@ export async function zetPaginaAnnotatiesOm(annots, pageNum, viewport, stampImag
       // The strikeout of a replacement takes its colour from its caret (#508).
       const eigenKleur = model.type === 'textStrikethrough' && model.inReplyTo != null;
       const lijst = model.pdfBron && !model.pdfBron.mee?.leiders && !eigenKleur ? uiterlijken.get(model.pdfBron.ref) : null;
-      if (lijst && !(lijst.vast && viewport.rotation)) paren.push([model, lijst]);
+      if (lijst?.notitie) paren.push([model, lijst, notitieMatrix(viewport.transform, lijst.notitie)]);
+      else if (lijst && !(lijst.vast && viewport.rotation)) paren.push([model, lijst]);
     }
     bewaarUiterlijken(paren, viewport.transform);
   }

@@ -382,6 +382,13 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       const colors = {};
       if (uiterlijk?.kopmaat) colors.apKopmaat = uiterlijk.kopmaat;
       if (uiterlijk?.apVak) colors.apVak = uiterlijk.apVak;
+      // Het pictogram van een notitie: zo groot als het bestand het tekent
+      // (#1636), of als de app het zelf bewaarde.
+      if (uiterlijk?.notitie) colors.notitie = uiterlijk.notitie;
+      if (subtypeName === '/Text') {
+        const maat = pdfNum(context.lookup(annotDict.get(PDFName.of('OPS_IconSize'))));
+        if (maat > 0) colors.icoonMaat = maat;
+      }
       // Links (#953): alleen een link van de app wordt een annotatie in het
       // model (loader/link-laden.js). Een link van een ander programma (een
       // inhoudsopgave met honderden) slaat de rest van het lezen over.
