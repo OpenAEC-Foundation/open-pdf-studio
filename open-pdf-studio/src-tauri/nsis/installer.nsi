@@ -74,6 +74,7 @@ Var OldMainBinaryName
 
 ; Font, colours, artwork and the custom pages (welcome, options, finish).
 !include "${OPDS_HOOKS_DIR}\ui.nsh"
+!include "${OPDS_HOOKS_DIR}\filename.nsh"
 
 Name "${PRODUCTNAME}"
 !if "${COPYRIGHT}" != ""
@@ -95,6 +96,10 @@ VIAddVersionKey "FileDescription" "${PRODUCTNAME}"
 VIAddVersionKey "LegalCopyright" "${COPYRIGHT}"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
+; Who makes it and what the file is called, so both stay visible in the file
+; properties when somebody renames the installer.
+VIAddVersionKey "CompanyName" "${OPDS_MAKER}"
+VIAddVersionKey "OriginalFilename" "${PRODUCTNAME}_${VERSION}_${ARCH}-setup.exe"
 
 # additional plugins
 !addplugindir "${ADDITIONALPLUGINSPATH}"
@@ -490,6 +495,8 @@ Function .onInit
   !if "${DISPLAYLANGUAGESELECTOR}" == "true"
     !insertmacro MUI_LANGDLL_DISPLAY
   !endif
+
+  Call OpdsCheckFileName
 
   !insertmacro SetContext
 
