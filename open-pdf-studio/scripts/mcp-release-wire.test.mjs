@@ -12,11 +12,17 @@ test('exact reported initialize request has a 58-byte body', () => {
   assert.equal(initializeRequest.subarray(offset + 4).length, 58);
   assert.equal(JSON.parse(initializeRequest.subarray(offset + 4)).method, 'initialize');
 });
-test('full reported 310-byte response is rejected for missing chunk framing', () => {
-  const raw = Buffer.from(`HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\ncontent-type: application/json\r\nconnection: close\r\ndate: Sat, 19 Dec 2026 06:14:56 GMT\r\n\r\n${json}`);
-  assert.equal(raw.length, 310);
-  assert.equal(Buffer.byteLength(json), 175);
-  assert.throws(() => decodeResponse(raw), /Missing chunk-size line/);
+test('reported 2026.51.7 and 2026.52.4 responses reject missing chunk framing', () => {
+  for (const [version, date] of [
+    ['2026.51.7', 'Sat, 19 Dec 2026 06:14:56 GMT'],
+    ['2026.52.4', 'Thu, 24 Dec 2026 08:15:09 GMT'],
+  ]) {
+    const body = json.replace('2026.51.7', version);
+    const raw = Buffer.from(`HTTP/1.1 200 OK\r\ntransfer-encoding: chunked\r\ncontent-type: application/json\r\nconnection: close\r\ndate: ${date}\r\n\r\n${body}`);
+    assert.equal(raw.length, 310);
+    assert.equal(Buffer.byteLength(body), 175);
+    assert.throws(() => decodeResponse(raw), /Missing chunk-size line/);
+  }
 });
 test('valid Content-Length and chunked responses preserve the same JSON', () => {
   const fixed = decodeResponse(response('content-length: 175'));

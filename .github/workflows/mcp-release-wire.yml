@@ -25,7 +25,7 @@ jobs:
           node-version: '22'
       - name: Test wire capture and framing checks
         run: node --test open-pdf-studio/scripts/mcp-release-wire.test.mjs
-      - name: Download and extract official 2026.51.7 installer without running it
+      - name: Download and extract official 2026.52.4 installer without running it
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -33,10 +33,10 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $dir = Join-Path $env:RUNNER_TEMP 'mcp-release-wire'
           New-Item -ItemType Directory -Path $dir | Out-Null
-          gh release download v2026.51.7 --repo OpenAEC-Foundation/open-pdf-studio --pattern Open.PDF.Studio_2026.51.7_x64-setup.exe --dir $dir
+          gh release download v2026.52.4 --repo OpenAEC-Foundation/open-pdf-studio --pattern Open.PDF.Studio_2026.52.4_x64-setup.exe --dir $dir
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $installer = Join-Path $dir 'Open.PDF.Studio_2026.51.7_x64-setup.exe'
-          if ((Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant() -ne '23cbb50adfa63780d49478da4306bb7c4a01010f0996b73a63023b4c83420a1e') { throw 'Unexpected installer SHA256' }
+          $installer = Join-Path $dir 'Open.PDF.Studio_2026.52.4_x64-setup.exe'
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash.ToLowerInvariant() -ne 'e8742d7f8945877a3010b7917744a7bd310feea612f8b741d919072769cc110c') { throw 'Unexpected installer SHA256' }
           & 'C:\Program Files\7-Zip\7z.exe' x $installer "-o$(Join-Path $dir 'app')" -y
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $executables = @(Get-ChildItem (Join-Path $dir 'app') -Recurse -Filter open-pdf-studio.exe)

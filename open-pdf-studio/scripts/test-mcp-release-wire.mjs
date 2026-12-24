@@ -17,9 +17,9 @@ assert(['cli', 'preferences'].includes(mode), 'Unknown MCP startup mode');
 const exe = path.resolve(exeArg);
 const output = path.resolve(outputArg);
 await mkdir(output, { recursive: true });
-const expectedHash = '303490e926dc57c854cab185503b32090949ee19511198c1cf43151729b3ae13';
+const expectedHash = 'd394a09c5a69a4af9b70e186f647de3303deb27f6d8e09556aec7c8655c1a9ec';
 const hash = createHash('sha256').update(await readFile(exe)).digest('hex');
-assert.equal(hash, expectedHash, 'Executable must match the reporter and official 2026.51.7 release');
+assert.equal(hash, expectedHash, 'Executable must match the reporter and official 2026.52.4 release');
 await writeFile(path.join(output, 'request.bin'), initializeRequest);
 await writeFile(path.join(output, 'executable-sha256.txt'), hash + '\n');
 
@@ -65,7 +65,7 @@ try {
   const response = decodeResponse(raw);
   assert.equal(response.json.jsonrpc, '2.0');
   assert.equal(response.json.id, 1);
-  assert.equal(response.json.result?.serverInfo?.version, '2026.51.7');
+  assert.equal(response.json.result?.serverInfo?.version, '2026.52.4');
   assert.equal(response.json.result?.serverInfo?.name, 'open-pdf-studio');
   // Use Windows PowerShell/.NET TcpClient as in the report, in the same live
   // app process. The script is repository code; no issue text is executed.
