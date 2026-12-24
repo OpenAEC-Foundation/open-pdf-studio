@@ -29,9 +29,9 @@ export const MAX_TEGELS = 20_000;
 const MAX_KNIP_TEGELS = 400;
 const MAX_DIEPTE = 8;
 
-/** The kinds of annotation this applies to; the others have a drawing of their own (icons, stamps, carets). */
+/** The kinds of annotation this applies to; the others have a drawing of their own (attachments, stamps, carets). */
 const SOORTEN = new Set(['/FreeText', '/Line', '/Square', '/Circle', '/Polygon', '/PolyLine', '/Ink',
-  '/Highlight', '/Underline', '/StrikeOut', '/Squiggly']);
+  '/Highlight', '/Underline', '/StrikeOut', '/Squiggly', '/Text']);
 // Keys of the app that say nothing about the drawing: a markup of another
 // program may carry them after the user gave it a location or a category.
 const NIET_TEKENENDE_SLEUTELS = new Set([...META_VELDEN.values()].flat().filter((k) => k.startsWith('OPS_')));
@@ -572,6 +572,27 @@ function calloutDelen(o, annotDict, items) {
   return { kopmaat, ...apVak, doos: { items: doos, knip, vak: tekstvak } };
 }
 
+// ── notes ───────────────────────────────────────────────────────────────────
+
+/**
+ * Page coordinates to those of the model for the icon of a note: upright on
+ * the screen however the page is turned, with the upper left corner of /Rect
+ * in place. That is where the app puts its own icon too.
+ * @param {number[]} t  the matrix of the page
+ * @param {number[]} notitie  the box of the icon
+ */
+export function notitieMatrix(t, [x0, , , y1]) {
+  const k = schaalVan(t);
+  const [x, y] = punt(t, x0, y1);
+  return [k, 0, 0, -k, x - k * x0, y + k * y1];
+}
+
+/** The size of that icon in the coordinates of the model. */
+export function notitieMaat(t, [x0, y0, x1, y1]) {
+  const k = schaalVan(t);
+  return { width: k * (x1 - x0), height: k * (y1 - y0) };
+}
+
 // ── entry ───────────────────────────────────────────────────────────────────
 
 /** The normal appearance stream; with states the one /AS names. */
@@ -598,7 +619,8 @@ function vanDeApp(annotDict) {
  * @param {PDFDict} annotDict
  * @returns {{items: object[], vast: boolean, kopmaat?: number|null, doos?: object}|null}
  *   items in page coordinates; vast: the annotation does not turn with the page
- *   (NoRotate); kopmaat, apVak, doos: see calloutDelen. Null when
+ *   (NoRotate); kopmaat, apVak, doos: see calloutDelen; notitie: for a note,
+ *   the box of its icon in page coordinates. Null when
  *   there is no appearance, the app wrote it, or it holds something this
  *   reader does not know.
  */
@@ -622,6 +644,8 @@ export function leesOpgeslagenUiterlijk(context, annotDict) {
     const items = formulier({ o, aantal: 0 }, stream, null, beginStaat(a), 0);
     // Nothing drawn: an invisible markup is not something to copy.
     if (!items.length) return null;
+    // A note never turns with the page, whatever its flags say (12.5.6.4).
+    if (annotDict.get(N('Subtype')).toString() === '/Text') return { items, vast: true, notitie: r };
     return { items, vast: ((o.getal(annotDict.get(N('F'))) || 0) & 16) !== 0, ...calloutDelen(o, annotDict, items) };
   } catch (e) {
     if (!(e instanceof NietOndersteund)) console.warn('[loader] stored appearance not readable:', e?.message || e);

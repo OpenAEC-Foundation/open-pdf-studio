@@ -54,6 +54,11 @@ const ROND = {
 };
 delete ROND.dict.LE;
 
+const NOTITIE = {
+  dict: { Subtype: 'Text', F: 28, Rect: [100, 600, 120, 618], Name: 'Comment', C: [1, 1, 0], Contents: 'Sample note', T: 'Sample' },
+  inhoud: '0 G 1 1 0 rg 0.6 w 101 604 m 119 604 l 119 617 l 101 617 l h B 0 g 104 610 12 1 re f',
+};
+
 const apRef = (dict) => dict.get(N('AP')).get(N('N'));
 const inhoud = (doc, ref) => Buffer.from(decodePDFRawStream(doc.context.lookup(ref)).decode()).toString('latin1');
 const vlak = (lijst) => lijst.flatMap((it) => (it.items ? vlak(it.items) : [it]));
@@ -235,6 +240,73 @@ test('#1637: a round text box stays round, an empty one keeps its height', async
   assert.equal(rond.boxShape, 'ellipse');
   assert.ok(Math.abs(rond.width - 16) < 0.01 && Math.abs(rond.height - 16) < 0.01, 'as large as the circle that is drawn');
   assert.ok(Math.abs(vak.height - 14) < 0.01);
+});
+
+test('a note: the icon of the file, in its size, until its colour or icon changes', async () => {
+  const bron = await blad([NOTITIE]);
+  const [ann] = await laad(bron);
+  assert.equal(ann.type, 'comment');
+  assert.deepEqual([ann.x, ann.y, ann.width, ann.height], [100, 842 - 618, 20, 18]);
+  const stand = opgeslagenStand(ann);
+  assert.equal(stand.items.length, 2);
+  assert.deepEqual([...stand.matrix], [1, 0, 0, -1, 0, 842]);
+  for (const [k, v] of [['color', '#ff0000'], ['icon', 'help'], ['opacity', 0.5], ['rotation', 90]]) {
+    assert.equal(opgeslagenStand({ ...ann, [k]: v }), null, `another ${k}: the icon of the app`);
+  }
+  for (const [k, v] of [['text', 'More'], ['popupOpen', true], ['popupX', 5], ['subject', 'x'], ['replies', [{ text: 'a' }]]]) {
+    assert.ok(opgeslagenStand({ ...ann, [k]: v }), `${k} is not part of the icon`);
+  }
+});
+
+test('a note keeps the icon of the file when untouched, moved or written in', async () => {
+  for (const rotatie of [0, 90, 180, 270]) {
+    const bron = await blad([NOTITIE], { rotatie });
+    for (const wijzig of [() => {}, (a) => applyMove(a, 7, 5), (a) => { a.text = 'More'; a.popupOpen = true; applyMove(a, 7, 5); }]) {
+      const [ann] = await laad(bron);
+      wijzig(ann);
+      const na = await opslaan(bron, [ann]);
+      const lijst = await woordenboeken(na);
+      assert.equal(inhoud(lijst.doc, apRef(lijst[0].dict)), NOTITIE.inhoud, `/Rotate ${rotatie}`);
+      assert.equal(lijst[0].dict.get(N('F')).asNumber() & 24, 24, 'NoZoom and NoRotate stay');
+      assert.ok(opgeslagenStand(ann), 'still shown after saving');
+      const [weer] = await laad(na);
+      assert.ok(Math.abs(weer.x - ann.x) < 0.01 && Math.abs(weer.y - ann.y) < 0.01, `in the same place, /Rotate ${rotatie}`);
+      assert.deepEqual([weer.width, weer.height, weer.text], [20, 18, ann.text]);
+      assert.ok(opgeslagenStand(weer));
+    }
+  }
+});
+
+test('a note with another colour: the icon of the app, as large after reopening', async () => {
+  const bron = await blad([NOTITIE]);
+  const [ann] = await laad(bron);
+  ann.color = '#ff0000';
+  ann.fillColor = '#ff0000';
+  const na = await opslaan(bron, [ann]);
+  const [{ dict }] = await woordenboeken(na);
+  assert.equal(dict.get(N('AP')), undefined);
+  const [weer] = await laad(na);
+  assert.deepEqual([weer.x, weer.y, weer.width, weer.color], [ann.x, ann.y, 20, '#ff0000']);
+  assert.equal(opgeslagenStand(weer), null);
+});
+
+test('a note on a page with /Rotate stands upright at its corner', async () => {
+  for (const rotatie of [90, 180, 270]) {
+    const [ann] = await laad(await blad([NOTITIE], { rotatie }));
+    const { matrix: m } = opgeslagenStand(ann);
+    const p = (x, y) => [x * m[0] + y * m[2] + m[4], x * m[1] + y * m[3] + m[5]];
+    assert.deepEqual(p(100, 618), [ann.x, ann.y], `upper left, /Rotate ${rotatie}`);
+    assert.deepEqual(p(120, 600), [ann.x + ann.width, ann.y + ann.height], `lower right, /Rotate ${rotatie}`);
+  }
+});
+
+test('flattening leaves a note a note', async () => {
+  const bron = await blad([NOTITIE]);
+  const modellen = await laad(bron);
+  await opslaan(bron, modellen);
+  const { pdfDocLib } = await bouwAnnotatieDocument(state.documents[0]);
+  const dict = pdfDocLib.context.lookup(pdfDocLib.getPage(0).node.Annots().get(0));
+  assert.equal(dict.get(N('AP')), undefined, 'nothing to burn in: its text would be lost');
 });
 
 test('flattening and printing put the stored appearance on the page', async () => {

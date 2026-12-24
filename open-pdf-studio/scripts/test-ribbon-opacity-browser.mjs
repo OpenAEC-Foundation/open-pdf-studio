@@ -150,6 +150,44 @@ try {
     assert.equal(await textField(id).inputValue(), '100', 'slider still reaches 100');
   }
 
+  // Issue #1579 on Windows: text that arrives through the input method (word
+  // suggestions, IME) is committed without the key path of the browser, and
+  // then nothing puts back a caret that a handler removed. Each digit used to
+  // clear the document selection, so the field kept focus but lost its caret.
+  const cdp = await page.context().newCDPSession(page);
+  const caret = () => page.evaluate(() => ({
+    type: getSelection().type, start: document.activeElement?.selectionStart,
+  }));
+  await page.evaluate(() => {
+    const { core, props } = window.opacityTest;
+    const doc = core.getActiveDocument();
+    doc.selectedAnnotations = [doc.annotations[0]];
+    props.showProperties(doc.annotations[0]);
+  });
+  const committed = [
+    ['#fmt-line-width', '25', 'lineWidth', 25],
+    ['#fmt-opacity + input', '100', 'opacity', 1],
+    ['#fmt-fill-opacity + input', '35', 'fillOpacity', 0.35],
+  ];
+  for (const compose of [false, true]) {
+    for (const [selector, value, property, expected] of committed) {
+      const input = page.locator(selector);
+      assert.equal(await input.getAttribute('autocomplete'), 'off', `${selector}: no browser history list`);
+      await input.dblclick({ position: { x: 3, y: 8 } });
+      await page.keyboard.press('ControlOrMeta+A');
+      for (let i = 0; i < value.length; i++) {
+        if (compose) await cdp.send('Input.imeSetComposition', { text: value[i], selectionStart: 1, selectionEnd: 1 });
+        await cdp.send('Input.insertText', { text: value[i] });
+        await waitForLayout();
+        assert.deepEqual(await caret(), { type: 'Caret', start: i + 1 }, `${selector}: caret after digit ${i + 1}`);
+      }
+      assert.equal(await input.inputValue(), value);
+      assert.equal(await page.evaluate((p) => window.opacityTest.core.getActiveDocument().annotations[0][p], property), expected);
+    }
+  }
+  await enter('fmt-fill-opacity', '100');
+  await enter('fmt-opacity', '100');
+
   // Existing property undo coalescing remains in charge; wait past its window.
   await page.waitForTimeout(600);
   await enter('fmt-opacity', '25');

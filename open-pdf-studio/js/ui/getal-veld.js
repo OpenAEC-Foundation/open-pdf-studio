@@ -136,6 +136,9 @@ export function maakGetalVeld(el) {
   if (!nat) return;
   const st = { nat, bewerkt: false, wachtend: null };
   velden.set(el, st);
+  // Geen lijst met eerder getypte getallen van de browser over het lint en de
+  // panelen heen (#1579). Een eigen autocomplete van het veld gaat voor.
+  if (el.getAttribute && !el.getAttribute('autocomplete')) el.setAttribute?.('autocomplete', 'off');
   Object.defineProperty(el, 'value', {
     configurable: true,
     enumerable: true,

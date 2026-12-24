@@ -31,7 +31,13 @@ const PUNT_VELDEN = new Set(['at', 'vertex', 'point1', 'point2', 'points', 'path
 // The line of a callout from its box to the tip.
 const LIJN_VELDEN = new Set(['arrowX', 'arrowY', 'kneeX', 'kneeY', 'armOriginX', 'armOriginY']);
 
+// What the icon of a note looks like. Its text, its popup and its replies are
+// not part of the drawing: writing in a note leaves the icon as it is.
+const NOTITIE_VELDEN = new Set(['type', 'x', 'y', 'width', 'height', 'icon', 'color', 'fillColor', 'strokeColor',
+  'opacity', 'fillOpacity', 'rotation', 'flipX', 'flipY', 'blendMode']);
+
 function teltMee(k, type) {
+  if (type === 'comment') return NOTITIE_VELDEN.has(k);
   if (k.charCodeAt(0) === 95 /* _ */ || k === 'pdfBron' || k === 'modifiedAt' || k === 'id') return false;
   return !META_VELDEN.has(k) || (k === 'subject' && SOORTEN_MET_EIGEN_TEKST.has(type));
 }
@@ -108,16 +114,16 @@ export function verschuivingSindsLaden(ann, { beeld, anker }, zonderLijn = false
 
 /**
  * Give the models of one page their stored appearance.
- * @param {Array<[object, {items: object[]}]>} paren  [model, list]
+ * @param {Array<[object, {items: object[]}, number[]?]>} paren  [model, list, its own matrix]
  * @param {number[]} matrix  page coordinates to the coordinates of the model
  */
 export function bewaarUiterlijken(paren, matrix) {
   if (!paren.length) return;
   const partij = ++teller;
   const sleutels = [];
-  for (const [model, lijst] of paren) {
+  for (const [model, lijst, eigenMatrix] of paren) {
     const sleutel = `${partij}:${sleutels.length}`;
-    register.set(sleutel, { id: model.id, items: lijst.items, doos: lijst.doos || null, matrix, beeld: maakBeeld(model), anker: ankerVan(model) });
+    register.set(sleutel, { id: model.id, items: lijst.items, doos: lijst.doos || null, matrix: eigenMatrix || matrix, beeld: maakBeeld(model), anker: ankerVan(model) });
     model._uiterlijk = sleutel;
     sleutels.push(sleutel);
   }

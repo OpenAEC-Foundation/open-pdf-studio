@@ -604,7 +604,8 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
 
   // Another program's markup that nobody changed: what the file holds (#1636).
   const _uitBestand = !_evHalftone && !tekstInEditor(annotation) ? opgeslagenStand(annotation) : null;
-  if (_uitBestand && !_uitBestand.alleenDoos) {
+  // The icon of a note is drawn below, together with the pointer to its popup.
+  if (_uitBestand && !_uitBestand.alleenDoos && annotation.type !== 'comment') {
     tekenOpgeslagen(ctx, _uitBestand, thinLw);
     return;
   }
@@ -1158,6 +1159,11 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
         ctx.fillStyle = fillColor || '#FFFF00';
         ctx.fill();
         ctx.restore();
+      }
+
+      if (_uitBestand) {
+        tekenOpgeslagen(ctx, _uitBestand, thinLw);
+        break;
       }
 
       ctx.save();
