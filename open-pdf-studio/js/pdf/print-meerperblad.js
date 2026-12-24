@@ -401,7 +401,9 @@ export function schaalVoorMeerPerBlad(meerPerBlad, schaling, zoom, centreren) {
 /**
  * De keuzes waarmee de printopdracht de printpagina's bouwt (één per
  * bronpagina, vóór het raster, het boekje of de poster). Poster: elke pagina
- * op haar eigen maat (papier onbekend, passend = 1:1), geen raster. Boekje en
+ * op haar eigen maat (papier onbekend, passend = 1:1), geen raster.
+ * Tegenoverliggende pagina's (print-tegenover.js): ook elke pagina op haar
+ * eigen maat, als bekend vel. Boekje en
  * meerdere pagina's per vel (ook een folder): passend en gecentreerd, en elke
  * printpagina in de stand van haar pagina (CEL_PAGINA_STAND); de gekozen
  * stand geldt voor het vel, niet voor de inhoud (#623). Anders de keuzes
@@ -411,8 +413,12 @@ export function schaalVoorMeerPerBlad(meerPerBlad, schaling, zoom, centreren) {
  */
 export function bronKeuzes({
   poster = null, vel = null, meerPerBlad = null, schaling, zoom, centreren, boekje = false, orientatie = 'auto',
+  tegenover = null,
 }) {
   if (poster) return { vel: null, meerPerBlad: null, schaling: 'fit', zoom: 100, centreren: true, orientatie };
+  if (tegenover) {
+    return { vel: CEL_PAPIER, meerPerBlad: null, schaling: 'fit', zoom: 100, centreren: true, orientatie: CEL_PAGINA_STAND };
+  }
   if (boekje) {
     return { vel, meerPerBlad: null, schaling: 'fit', zoom: 100, centreren: true, orientatie: CEL_PAGINA_STAND };
   }

@@ -50,6 +50,8 @@ test('alle gekozen instellingen komen terug', () => {
     bookletSides: 'front',
     bookletRotateBack: true,
     bookletCreep: 0.8,
+    facingCover: true,
+    facingBinding: 'right',
   };
   assert.deepEqual(herstelPrintInstellingen(gekozen), gekozen);
 });
@@ -189,6 +191,7 @@ test("de keuzelijsten voor pagina's per vel en folder in de printdialoog kennen 
   assert.deepEqual(waardenNa('onChange={(e) => setFlyerCount(e.target.value)}'), [...PRINT_KEUZES.flyerCount]);
   assert.deepEqual(waardenNa('onChange={(e) => setBookletBinding(e.target.value)}'), [...PRINT_KEUZES.bookletBinding]);
   assert.deepEqual(waardenNa('onChange={(e) => setBookletSides(e.target.value)}'), [...PRINT_KEUZES.bookletSides]);
+  assert.deepEqual(waardenNa('onChange={(e) => setFacingBinding(e.target.value)}'), [...PRINT_KEUZES.facingBinding]);
   // De wijzen als knoppen, één per wijze, en de volgorde als vier knoppen.
   const knoppen = jsx.slice(jsx.indexOf('const MODUS_KNOPPEN'), jsx.indexOf('];', jsx.indexOf('const MODUS_KNOPPEN')));
   assert.deepEqual([...knoppen.matchAll(/waarde: '(\w+)'/g)].map((m) => m[1]), [...PRINT_MODI]);
@@ -222,7 +225,7 @@ test('boekje-opties (#607): binding, kanten, gedraaide achterkanten en kruip bli
 });
 
 test('afdrukwijze (#607): uit de bewaarde keuzes en terug', () => {
-  assert.deepEqual([...PRINT_MODI], ['normal', 'multiple', 'flyer', 'booklet', 'poster']);
+  assert.deepEqual([...PRINT_MODI], ['normal', 'multiple', 'facing', 'flyer', 'booklet', 'poster']);
   assert.equal(printModus({ scaling: 'fit', perSheet: '1' }), 'normal');
   assert.equal(printModus({ scaling: 'actual', perSheet: '4' }), 'multiple');
   assert.equal(printModus({ scaling: 'fit', perSheet: 'custom' }), 'multiple');
