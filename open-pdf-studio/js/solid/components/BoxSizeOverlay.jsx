@@ -46,6 +46,10 @@ export default function BoxSizeOverlay() {
   // blur zonder wijziging een onnodige undo-stap.
   const [wDirty, setWDirty] = createSignal(false);
   const [hDirty, setHDirty] = createSignal(false);
+  // The unit and decimals only show while the box is pointed at or typed in:
+  // the box lies over the drawing and takes the clicks meant for what is below.
+  const [aangewezen, setAangewezen] = createSignal(false);
+  const [inFocus, setInFocus] = createSignal(false);
 
   const selectedBox = () => {
     if (annotProps.multiCount > 0) return null;
@@ -91,7 +95,7 @@ export default function BoxSizeOverlay() {
       { x: ann.x, y: ann.y, width: ann.width, height: ann.height }, doc);
     if (!opScherm) { setPos(null); return; }
     setPos(maatvakPlek(opScherm,
-      { width: badgeRef?.offsetWidth || 130, height: badgeRef?.offsetHeight || 104 },
+      { width: badgeRef?.offsetWidth || 130, height: badgeRef?.offsetHeight || 78 },
       sleep() || leesPlaats(state.preferences.boxSizePlace),
       { width: window.innerWidth, height: window.innerHeight }));
   }
@@ -103,6 +107,11 @@ export default function BoxSizeOverlay() {
     void state.preferences.boxSizePlace; void state.preferences.boxSizeUnit; void state.preferences.boxSizeDecimals;
     refreshValues();
     reposition();
+  });
+  // A box that disappears reports no pointer or focus leaving it.
+  createEffect(() => {
+    void annotProps.id;
+    if (!selectedBox()) { setAangewezen(false); setInFocus(false); }
   });
   const timer = setInterval(() => {
     if (!selectedBox()) return;
@@ -241,7 +250,11 @@ export default function BoxSizeOverlay() {
 
   return (
     <Show when={selectedBox() && pos()}>
-      <div data-maat-badge ref={badgeRef} style={{
+      <div data-maat-badge ref={badgeRef}
+        onPointerEnter={() => setAangewezen(true)} onPointerLeave={() => setAangewezen(false)}
+        onFocusIn={() => setInFocus(true)}
+        onFocusOut={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setInFocus(false); }}
+        style={{
         position: 'fixed',
         left: `${pos().x}px`,
         top: `${pos().y}px`,
@@ -296,7 +309,12 @@ export default function BoxSizeOverlay() {
             onBlur={() => { if (hDirty()) commit('height', hVal()); }} />
           <span>{unit()}</span>
         </div>
-        <div style={{ display: 'flex', gap: '4px' }}>
+        <div data-maat-keuzes style={{
+          display: aangewezen() || inFocus() ? 'flex' : 'none', gap: '4px', position: 'absolute', left: '-1px', right: '-1px',
+          // Below the box, or above it when the window ends there.
+          ...(pos().y + (badgeRef?.offsetHeight || 78) + 30 > window.innerHeight ? { bottom: '100%', top: 'auto' } : { top: '100%', bottom: 'auto' }),
+          background: 'var(--theme-panel-bg, #f5f5f5)', border: '1px solid #7a7a7a', padding: '3px 8px',
+        }}>
           <select data-maat-eenheid style={keuzeStijl} title={tProperties('measurement.unit')}
             value={state.preferences.boxSizeUnit || ''} onChange={(e) => bewaar({ boxSizeUnit: e.target.value })}>
             <option value="">{`${tProperties('measurement.scaleAuto')} (${schaal()})`}</option>

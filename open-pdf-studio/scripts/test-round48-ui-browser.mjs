@@ -110,6 +110,8 @@ try {
   const badge = page.locator('[data-maat-badge]');
   const maten = () => badge.locator('input').evaluateAll((els) => els.map((el) => el.value));
   assert.deepEqual(await maten(), ['5.40', '3.60']);
+  assert.equal(await badge.locator('[data-maat-eenheid]').isVisible(), false, 'the unit is out of the way until the box is pointed at');
+  await badge.hover();
   await badge.locator('[data-maat-eenheid]').selectOption('mm');
   await badge.locator('[data-maat-decimalen]').selectOption('0');
   assert.deepEqual(await maten(), ['5400', '3600']);
