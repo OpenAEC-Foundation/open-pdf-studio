@@ -102,9 +102,11 @@ test('/OPS_Rotation blijft winnen zolang /Rotation en de appearance niet samen i
 // ── een gedraaide rechthoek die elders gemaakt is (#1456) ──────────────────
 
 /** Zoals het andere programma hem opslaat; `inzet` is waar het de vorm tekent. */
-async function vreemd({ hoek = 45, rd = 1, lw = 2, inzet = (rd || 0) + lw / 2, bs = true, extra = {} } = {}) {
+async function vreemd({ paginaRotatie = 0, userUnit = 1, soort = 'Square', hoek = 45, rd = 1, lw = 2, inzet = (rd || 0) + lw / 2, bs = true, extra = {} } = {}) {
   const doc = await PDFDocument.create();
   const pagina = doc.addPage([595, 842]);
+  if (paginaRotatie) pagina.node.set(N('Rotate'), PDFNumber.of(paginaRotatie));
+  if (userUnit !== 1) pagina.node.set(N('UserUnit'), PDFNumber.of(userUnit));
   const ctx = doc.context;
   const x = 90, y = 520, W = 160 + 2 * ((rd || 0) + lw / 2), H = 60 + 2 * ((rd || 0) + lw / 2);
   const ap = ctx.register(ctx.stream(`1 0 0 RG ${lw} w ${x + inzet} ${y + inzet} ${W - 2 * inzet} ${H - 2 * inzet} re S`, {
@@ -113,7 +115,7 @@ async function vreemd({ hoek = 45, rd = 1, lw = 2, inzet = (rd || 0) + lw / 2, b
   const c = Math.abs(Math.cos(hoek * Math.PI / 180)), s = Math.abs(Math.sin(hoek * Math.PI / 180));
   const bw = W * c + H * s, bh = W * s + H * c;
   pagina.node.set(N('Annots'), ctx.obj([ctx.register(ctx.obj({
-    Type: 'Annot', Subtype: 'Square', Rect: [200 - bw / 2, 662 - bh / 2, 200 + bw / 2, 662 + bh / 2],
+    Type: 'Annot', Subtype: soort, Rect: [200 - bw / 2, 662 - bh / 2, 200 + bw / 2, 662 + bh / 2],
     C: [1, 0, 0], F: 4, ...(hoek ? { Rotation: hoek } : {}), ...(rd === null ? {} : { RD: [rd, rd, rd, rd] }),
     ...(bs ? { BS: ctx.obj({ W: lw, S: 'S' }) } : {}), AP: ctx.obj({ N: ap }), ...extra,
   }))]));
@@ -141,6 +143,76 @@ for (const [wat, opties] of [
     const [groter] = await laad(await opslaan(bron, [{ ...m, x: m.x - 5, width: m.width + 10 }]));
     toets(groter, hoek, 'groter', { w: 170 });
   });
+}
+
+// Op een gedraaid blad, ook met /UserUnit: de hoeken van het model vallen op
+// de hoeken van wat de appearance tekent. De lader rekent met paginaViewport.
+async function laadInApp(bytes) {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const { paginaViewport } = await import('./pagina-viewport.js');
+  const { extractAnnotationColors } = await import('./loader/color-extraction.js');
+  const { zetPaginaAnnotatiesOm } = await import('./loader/annotaties-omzetten.js');
+  const doc = await pdfjs.getDocument({ data: bytes.slice(), isEvalSupported: false, verbosity: 0 }).promise;
+  try {
+    const p = await doc.getPage(1);
+    const kaart = await extractAnnotationColors(1, await PDFDocument.load(bytes.slice()));
+    return await zetPaginaAnnotatiesOm(await p.getAnnotations(), 1, paginaViewport(p), new Map(), kaart);
+  } finally { await doc.loadingTask.destroy(); }
+}
+/** De hoeken van het `re` (of de /BBox) van de appearance op het getoonde blad van 595 x 842. */
+async function getekendeHoeken(bytes, paginaRotatie, inzet) {
+  const lijst = await woordenboeken(bytes);
+  const ctx = lijst.doc.context;
+  const { dict } = lijst[0];
+  const g = (d, k) => ctx.lookup(d.get(N(k))).asArray().map((v) => v.asNumber());
+  const vorm = ctx.lookup(ctx.lookup(dict.get(N('AP'))).get(N('N'))).dict;
+  const [a, b, c, d, e, f] = g(vorm, 'Matrix');
+  const vak = g(vorm, 'BBox'), R = g(dict, 'Rect');
+  const door = ([x0, y0, x1, y1]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => [a * x + c * y + e, b * x + d * y + f]);
+  const t = door(vak);
+  const dx = Math.min(R[0], R[2]) - Math.min(...t.map((p) => p[0])), dy = Math.min(R[1], R[3]) - Math.min(...t.map((p) => p[1]));
+  return door([vak[0] + inzet, vak[1] + inzet, vak[2] - inzet, vak[3] - inzet]).map(([x, y]) => {
+    const [px, py] = [x + dx, y + dy];
+    return { 0: [px, 842 - py], 90: [py, px], 180: [595 - px, py], 270: [842 - py, 595 - px] }[paginaRotatie];
+  });
+}
+function modelHoeken(m) {
+  const r = (m.rotation || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+    const x = i * m.width / 2, y = j * m.height / 2;
+    return [m.x + m.width / 2 + x * c - y * s, m.y + m.height / 2 + x * s + y * c];
+  });
+}
+function zelfdeHoeken(model, getekend, wat) {
+  for (const [van, naar] of [[model, getekend], [getekend, model]]) {
+    for (const p of van) {
+      const d = Math.min(...naar.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])));
+      assert.ok(d < 0.02, `${wat}: hoek (${p}) ligt ${d} pt naast (${naar.join(' | ')})`);
+    }
+  }
+}
+
+for (const paginaRotatie of [0, 90, 180, 270]) {
+  for (const userUnit of [1, 2.5]) {
+    test(`vorm van een ander programma op een blad met /Rotate ${paginaRotatie} en /UserUnit ${userUnit}`, async () => {
+      for (const hoek of [0, 30, 45, 90]) {
+        for (const soort of hoek ? ['Square', 'Circle'] : ['Square']) {
+          const wat = `${soort} @${hoek}`;
+          const bron = await vreemd({ paginaRotatie, userUnit, hoek, soort });
+          const [m] = await laadInApp(bron);
+          assert.equal(m.type, soort === 'Square' ? 'box' : 'circle', wat);
+          // Een gedraaide ellips houdt (nog) de maat van de /BBox.
+          zelfdeHoeken(modelHoeken(m), await getekendeHoeken(bron, paginaRotatie, soort === 'Square' ? 2 : 0), wat);
+          assert.equal(await tekst(await opslaan(bron, [m])), await tekst(bron), `${wat}: onaangeroerd`);
+          if (soort !== 'Square') continue;
+          const anders = await opslaan(bron, [{ ...m, rotation: 60 }]);
+          const [na] = await laadInApp(anders);
+          for (const k of ['x', 'y', 'width', 'height']) dichtbij(na[k], m[k], 0.02, `${wat} gedraaid: ${k}`);
+          zelfdeHoeken(modelHoeken(na), await getekendeHoeken(anders, paginaRotatie, 1), `${wat} gedraaid`);
+        }
+      }
+    });
+  }
 }
 
 test('tekent de appearance de vorm ergens anders, dan blijft de maat van de /BBox', async () => {

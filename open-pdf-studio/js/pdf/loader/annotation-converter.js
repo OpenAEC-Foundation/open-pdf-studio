@@ -190,6 +190,24 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
     paginaRotatie: viewport.rotation || 0,
   }), (extraColors.vormBBoxInzet || 0) * (viewport.scale || 1));
 
+  // Hetzelfde voor een vorm die een ander programma met de /Matrix draaide:
+  // de /BBox om het midden van /Rect, min de inzet van de rand
+  // (elders-gedraaid.js). De /BBox staat in PDF-ruimte, dus op een blad met
+  // /Rotate 90 of 270 liggen breedte en hoogte andersom, zoals bij
+  // maatVanGedraaideVorm.
+  const maatUitBBox = (omhullende) => {
+    const { bboxWidth, bboxHeight } = extraColors;
+    if (!bboxWidth || !bboxHeight) return omhullende;
+    const wissel = Math.abs(viewport.rotation || 0) % 180 === 90;
+    const pdfMaat = wissel ? Math.abs(rect[3] - rect[1]) : Math.abs(rect[2] - rect[0]);
+    const schaal = pdfMaat > 0 ? omhullende.width / pdfMaat : 1;
+    const width = (wissel ? bboxHeight : bboxWidth) * schaal;
+    const height = (wissel ? bboxWidth : bboxHeight) * schaal;
+    const cx = omhullende.x + omhullende.width / 2;
+    const cy = omhullende.y + omhullende.height / 2;
+    return zonderBBoxInzet({ x: cx - width / 2, y: cy - height / 2, width, height }, (extraColors.vormBBoxInzet || 0) * schaal);
+  };
+
   // /Rotate van een rechthoek of ellips van een ander programma (#1330):
   // tegen de klok in, in de ruimte van de ongedraaide pagina, zoals bij een
   // tekstvak (tekstvak-interop.js). Rechtop op een gedraaide pagina is dus
@@ -578,19 +596,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       } else if (extraColors.matrixAngle !== undefined && Math.abs(extraColors.matrixAngle) > 1) {
         sqRotation = -Math.round(extraColors.matrixAngle);
         // Rect is the expanded axis-aligned bounding box; recover original size from BBox
-        if (extraColors.bboxWidth && extraColors.bboxHeight) {
-          const pdfRectW = Math.abs(rect[2] - rect[0]);
-          const vScale = pdfRectW > 0 ? sqRect.width / pdfRectW : 1;
-          sqW = extraColors.bboxWidth * vScale;
-          sqH = extraColors.bboxHeight * vScale;
-          const cx = sqRect.x + sqRect.width / 2;
-          const cy = sqRect.y + sqRect.height / 2;
-          sqX = cx - sqW / 2;
-          sqY = cy - sqH / 2;
-          // De hartlijn van de rand ligt binnen de /BBox (elders-gedraaid.js).
-          ({ x: sqX, y: sqY, width: sqW, height: sqH } = zonderBBoxInzet(
-            { x: sqX, y: sqY, width: sqW, height: sqH }, (extraColors.vormBBoxInzet || 0) * vScale));
-        }
+        ({ x: sqX, y: sqY, width: sqW, height: sqH } = maatUitBBox(sqRect));
       } else if (hoekUitRotate(extraColors.annotRotate)) {
         // Hoek alleen in /Rotate (een ander programma, #1330); /Rect is de
         // omhullende van de gedraaide vorm.
@@ -650,16 +656,7 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         ({ x: crX, y: crY, width: crW, height: crH } = echteVormMaat(crRect));
       } else if (extraColors.matrixAngle !== undefined && Math.abs(extraColors.matrixAngle) > 1) {
         crRotation = -Math.round(extraColors.matrixAngle);
-        if (extraColors.bboxWidth && extraColors.bboxHeight) {
-          const pdfRectW = Math.abs(rect[2] - rect[0]);
-          const vScale = pdfRectW > 0 ? crRect.width / pdfRectW : 1;
-          crW = extraColors.bboxWidth * vScale;
-          crH = extraColors.bboxHeight * vScale;
-          const cx = crRect.x + crRect.width / 2;
-          const cy = crRect.y + crRect.height / 2;
-          crX = cx - crW / 2;
-          crY = cy - crH / 2;
-        }
+        ({ x: crX, y: crY, width: crW, height: crH } = maatUitBBox(crRect));
       } else if (hoekUitRotate(extraColors.annotRotate)) {
         // Hoek alleen in /Rotate: zie de rechthoek (#1330).
         crRotation = hoekUitRotate(extraColors.annotRotate);
