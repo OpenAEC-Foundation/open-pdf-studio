@@ -817,6 +817,7 @@ js/i18n/draagbaar-i18n.test.mjs
 scripts/draagbare-zip.test.mjs
 scripts/controleer-vc-runtime.test.mjs
 # Updateroute: beheerd, draagbaar of de eigen updater
+js/ui/chrome/update-bij-start.test.mjs
 js/ui/chrome/update-route.test.mjs
 js/pdf/annotatie-uitsnede.test.mjs
 js/solid/components/tool-palette-i18n.test.mjs

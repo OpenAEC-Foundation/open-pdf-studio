@@ -22,6 +22,7 @@
     "startupTool": "Εργαλείο στην επόμενη εκκίνηση",
     "restoreLastSession": "Επαναφορά τελευταίας συνεδρίας κατά την εκκίνηση της εφαρμογής",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Έλεγχος για ενημερώσεις κατά την εκκίνηση (εμφανίζει μια γραμμή όταν υπάρχει νεότερη έκδοση)",
     "author": "Συγγραφέας",
     "defaultAuthorName": "Όνομα συγγραφέα",
     "language": "Γλώσσα",

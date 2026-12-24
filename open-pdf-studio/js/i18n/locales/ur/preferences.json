@@ -22,6 +22,7 @@
     "startupTool": "اگلی بار آغاز پر ٹول",
     "restoreLastSession": "ایپلیکیشن شروع ہونے پر آخری سیشن بحال کریں",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "آغاز پر اپ ڈیٹس کی جانچ کریں (نیا ورژن ہونے پر ایک پٹی دکھاتا ہے)",
     "author": "مصنف",
     "defaultAuthorName": "مصنف کا نام",
     "language": "زبان",

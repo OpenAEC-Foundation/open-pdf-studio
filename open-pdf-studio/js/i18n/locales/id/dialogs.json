@@ -592,6 +592,7 @@
   "update": {
     "title": "Pembaruan Perangkat Lunak",
     "newVersionAvailable": "Versi baru Open PDF Studio tersedia.",
+    "view": "Lihat pembaruan",
     "currentVersion": "Versi saat ini:",
     "newVersion": "Versi baru:",
     "releaseNotes": "Catatan Rilis:",

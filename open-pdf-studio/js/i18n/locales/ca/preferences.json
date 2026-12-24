@@ -22,6 +22,7 @@
     "startupTool": "Eina al proper inici",
     "restoreLastSession": "Restaura l'última sessió en iniciar l'aplicació",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Comprova si hi ha actualitzacions en iniciar (mostra una barra si hi ha una versió més nova)",
     "author": "Autor",
     "defaultAuthorName": "Nom d'autor",
     "language": "Idioma",

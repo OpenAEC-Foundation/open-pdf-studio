@@ -431,6 +431,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // Startup
   startupTool: 'select',
   restoreLastSession: false,
+  // Look for a newer version at startup and show a bar when there is one (#1276).
+  checkUpdatesOnStartup: false,
   // Reopen a document at the page, zoom and view mode it was closed with
   // (#1245, core/last-view.js).
   reopenAtLastView: true,

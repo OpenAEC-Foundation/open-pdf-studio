@@ -592,6 +592,7 @@
   "update": {
     "title": "ソフトウェアの更新",
     "newVersionAvailable": "Open PDF Studio の新しいバージョンが利用可能です。",
+    "view": "更新を表示",
     "currentVersion": "現在のバージョン：",
     "newVersion": "新しいバージョン：",
     "releaseNotes": "リリースノート：",

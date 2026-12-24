@@ -592,6 +592,7 @@
   "update": {
     "title": "به‌روزرسانی نرم‌افزار",
     "newVersionAvailable": "نسخه جدیدی از Open PDF Studio در دسترس است.",
+    "view": "مشاهدهٔ به‌روزرسانی",
     "currentVersion": "نسخه فعلی:",
     "newVersion": "نسخه جدید:",
     "releaseNotes": "یادداشت‌های انتشار:",

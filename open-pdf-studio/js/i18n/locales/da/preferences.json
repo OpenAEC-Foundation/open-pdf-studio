@@ -22,6 +22,7 @@
     "startupTool": "Værktøj ved næste start",
     "restoreLastSession": "Gendan sidste session, når programmet starter",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Søg efter opdateringer ved start (viser en bjælke, når der er en nyere version)",
     "author": "Forfatter",
     "defaultAuthorName": "Forfatternavn",
     "language": "Sprog",

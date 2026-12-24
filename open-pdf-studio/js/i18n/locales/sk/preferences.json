@@ -22,6 +22,7 @@
     "startupTool": "Nástroj pri ďalšom spustení",
     "restoreLastSession": "Obnoviť posledné sedenie pri spustení aplikácie",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Kontrolovať aktualizácie pri spustení (pri novšej verzii zobrazí lištu)",
     "author": "Autor",
     "defaultAuthorName": "Meno autora",
     "language": "Jazyk",

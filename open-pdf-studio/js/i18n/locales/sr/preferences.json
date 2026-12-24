@@ -22,6 +22,7 @@
     "startupTool": "Алат при следећем покретању",
     "restoreLastSession": "Врати последњу сесију при покретању апликације",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Провери ажурирања при покретању (приказује траку када постоји новија верзија)",
     "author": "Аутор",
     "defaultAuthorName": "Име аутора",
     "language": "Језик",

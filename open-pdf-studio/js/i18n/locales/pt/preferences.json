@@ -22,6 +22,7 @@
     "startupTool": "Ferramenta na próxima inicialização",
     "restoreLastSession": "Restaurar a última sessão ao iniciar o aplicativo",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Verificar atualizações ao iniciar (mostra uma barra quando há uma versão mais recente)",
     "author": "Autor",
     "defaultAuthorName": "Nome do autor",
     "language": "Idioma",

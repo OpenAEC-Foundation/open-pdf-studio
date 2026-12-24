@@ -22,6 +22,7 @@
     "startupTool": "次回起動時のツール",
     "restoreLastSession": "アプリケーション起動時に前回のセッションを復元する",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "起動時に更新を確認（新しいバージョンがあるとバーを表示）",
     "author": "著者",
     "defaultAuthorName": "著者名",
     "language": "言語",

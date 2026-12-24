@@ -592,6 +592,7 @@
   "update": {
     "title": "Atualização de software",
     "newVersionAvailable": "Uma nova versão do Open PDF Studio está disponível.",
+    "view": "Ver atualização",
     "currentVersion": "Versão atual:",
     "newVersion": "Nova versão:",
     "releaseNotes": "Notas da versão:",

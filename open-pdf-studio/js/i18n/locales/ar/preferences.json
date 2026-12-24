@@ -22,6 +22,7 @@
     "startupTool": "الأداة عند بدء التشغيل التالي",
     "restoreLastSession": "استعادة الجلسة الأخيرة عند بدء التطبيق",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "التحقق من التحديثات عند بدء التشغيل (يظهر شريط عند توفر إصدار أحدث)",
     "author": "المؤلف",
     "defaultAuthorName": "اسم المؤلف",
     "language": "اللغة",

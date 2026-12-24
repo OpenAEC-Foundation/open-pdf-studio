@@ -22,6 +22,7 @@
     "startupTool": "Sonraki başlangıçtaki araç",
     "restoreLastSession": "Uygulama başlatıldığında son oturumu geri yükle",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Başlangıçta güncellemeleri denetle (yeni sürüm varsa bir çubuk gösterir)",
     "author": "Yazar",
     "defaultAuthorName": "Yazar Adı",
     "language": "Dil",

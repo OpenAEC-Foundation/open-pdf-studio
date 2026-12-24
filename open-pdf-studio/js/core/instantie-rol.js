@@ -19,6 +19,8 @@ export const ALLEEN_HOOFDINSTANTIE = Object.freeze([
   'prtscn',
   // De vraag "standaard-app?" hoeft niet per venster.
   'standaard-app',
+  // Zoeken naar updates bij het opstarten (#1276): één keer.
+  'update-bij-start',
   // Het aanbod "niet-opgeslagen werk herstellen" na een onverwachte
   // afsluiting (js/herstel/): één keer, in de hoofdinstantie.
   'herstel-aanbieden',

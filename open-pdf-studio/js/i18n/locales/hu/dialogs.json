@@ -592,6 +592,7 @@
   "update": {
     "title": "Szoftverfrissítés",
     "newVersionAvailable": "A Open PDF Studio új verziója érhető el.",
+    "view": "Frissítés megtekintése",
     "currentVersion": "Jelenlegi verzió:",
     "newVersion": "Új verzió:",
     "releaseNotes": "Kiadási megjegyzések:",

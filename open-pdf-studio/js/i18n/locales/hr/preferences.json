@@ -22,6 +22,7 @@
     "startupTool": "Alat pri sljedećem pokretanju",
     "restoreLastSession": "Vrati posljednju sesiju pri pokretanju aplikacije",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Provjeri ažuriranja pri pokretanju (prikazuje traku kad postoji novija verzija)",
     "author": "Autor",
     "defaultAuthorName": "Ime autora",
     "language": "Jezik",

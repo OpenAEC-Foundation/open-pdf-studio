@@ -22,6 +22,7 @@
     "startupTool": "அடுத்த தொடக்கத்தில் கருவி",
     "restoreLastSession": "பயன்பாடு தொடங்கும்போது கடைசி அமர்வை மீட்டமை",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "தொடக்கத்தில் புதுப்பிப்புகளைச் சரிபார் (புதிய பதிப்பு இருந்தால் ஒரு பட்டையைக் காட்டும்)",
     "author": "ஆசிரியர்",
     "defaultAuthorName": "ஆசிரியர் பெயர்",
     "language": "மொழி",

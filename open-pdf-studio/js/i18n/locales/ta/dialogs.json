@@ -592,6 +592,7 @@
   "update": {
     "title": "மென்பொருள் புதுப்பிப்பு",
     "newVersionAvailable": "Open PDF Studio இன் புதிய பதிப்பு கிடைக்கிறது.",
+    "view": "புதுப்பிப்பைக் காண்க",
     "currentVersion": "தற்போதைய பதிப்பு:",
     "newVersion": "புதிய பதிப்பு:",
     "releaseNotes": "வெளியீட்டுக் குறிப்புகள்:",

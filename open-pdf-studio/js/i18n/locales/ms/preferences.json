@@ -22,6 +22,7 @@
     "startupTool": "Alat pada permulaan seterusnya",
     "restoreLastSession": "Pulihkan sesi terakhir apabila aplikasi dimulakan",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Semak kemas kini semasa mula (menunjukkan bar apabila ada versi lebih baharu)",
     "author": "Pengarang",
     "defaultAuthorName": "Nama Pengarang",
     "language": "Bahasa",

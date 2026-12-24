@@ -22,6 +22,7 @@
     "startupTool": "ເຄື່ອງມືເມື່ອເປີດຄັ້ງຕໍ່ໄປ",
     "restoreLastSession": "ກູ້ຄືນເຊດຊັນຫຼ້າສຸດເມື່ອເປີດແອັບ",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "ກວດສອບການອັບເດດເມື່ອເປີດໂປຣແກຣມ (ສະແດງແຖບເມື່ອມີເວີຊັນໃໝ່ກວ່າ)",
     "author": "ຜູ້ຂຽນ",
     "defaultAuthorName": "ຊື່ຜູ້ຂຽນ",
     "language": "ພາສາ",

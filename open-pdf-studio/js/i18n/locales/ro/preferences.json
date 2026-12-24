@@ -22,6 +22,7 @@
     "startupTool": "Instrument la următoarea pornire",
     "restoreLastSession": "Restaurare ultima sesiune la pornirea aplicatiei",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Caută actualizări la pornire (afișează o bară când există o versiune mai nouă)",
     "author": "Autor",
     "defaultAuthorName": "Nume autor",
     "language": "Limba",

@@ -22,6 +22,7 @@
     "startupTool": "Eszköz a következő indításkor",
     "restoreLastSession": "Utolsó munkamenet visszaállítása az alkalmazás indításakor",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Frissítések keresése indításkor (sávot mutat, ha van újabb verzió)",
     "author": "Szerző",
     "defaultAuthorName": "Szerzőnév",
     "language": "Nyelv",

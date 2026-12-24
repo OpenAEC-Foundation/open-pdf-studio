@@ -592,6 +592,7 @@
   "update": {
     "title": "Ohjelmistopäivitys",
     "newVersionAvailable": "Uusi versio Open PDF Studiosta on saatavilla.",
+    "view": "Näytä päivitys",
     "currentVersion": "Nykyinen versio:",
     "newVersion": "Uusi versio:",
     "releaseNotes": "Julkaisutiedot:",

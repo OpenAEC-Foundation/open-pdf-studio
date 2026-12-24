@@ -592,6 +592,7 @@
   "update": {
     "title": "Ažuriranje softvera",
     "newVersionAvailable": "Nova verzija programa Open PDF Studio je dostupna.",
+    "view": "Prikaži ažuriranje",
     "currentVersion": "Trenutna verzija:",
     "newVersion": "Nova verzija:",
     "releaseNotes": "Bilješke o izdanju:",

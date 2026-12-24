@@ -199,6 +199,15 @@ try {
   assert.deepEqual([nu.annotaties[0].opacity, nu.annotaties[0].fillOpacity], [1, 0.2]);
   await shot(page, 'area-fill-opacity');
 
+  // ── Notice of a newer version (#1276): a bar, no window ──────────────────
+  await page.evaluate(async () => (await import('/js/solid/stores/updateBarStore.js'))
+    .setUpdateNotice({ versie: '2099.1.0', soort: 'eigen', update: { version: '2099.1.0' } }));
+  await page.waitForSelector('#update-notice');
+  assert.match(await page.textContent('#update-notice'), /2099\.1\.0/);
+  await shot(page, 'update-notice');
+  await page.click('#update-notice .notification-bar-close');
+  assert.equal(await page.locator('#update-notice').count(), 0);
+
   assert.deepEqual(errors, []);
   console.log('PASS: round 48 interface');
 } finally {

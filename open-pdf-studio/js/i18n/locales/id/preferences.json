@@ -22,6 +22,7 @@
     "startupTool": "Alat saat mulai berikutnya",
     "restoreLastSession": "Pulihkan sesi terakhir saat aplikasi dimulai",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Periksa pembaruan saat mulai (menampilkan bilah bila ada versi lebih baru)",
     "author": "Penulis",
     "defaultAuthorName": "Nama Penulis",
     "language": "Bahasa",

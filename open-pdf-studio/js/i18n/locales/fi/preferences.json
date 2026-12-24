@@ -22,6 +22,7 @@
     "startupTool": "Työkalu seuraavalla käynnistyksellä",
     "restoreLastSession": "Palauta edellinen istunto sovelluksen käynnistyessä",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Tarkista päivitykset käynnistettäessä (näyttää palkin, kun uudempi versio on saatavilla)",
     "author": "Tekijä",
     "defaultAuthorName": "Tekijän nimi",
     "language": "Kieli",

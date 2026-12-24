@@ -22,6 +22,7 @@
     "startupTool": "Zana wakati wa kuanza tena",
     "restoreLastSession": "Rejesha kipindi cha mwisho programu inapoanza",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Angalia masasisho wakati wa kuanza (huonyesha upau kukiwa na toleo jipya zaidi)",
     "author": "Mwandishi",
     "defaultAuthorName": "Jina la Mwandishi",
     "language": "Lugha",

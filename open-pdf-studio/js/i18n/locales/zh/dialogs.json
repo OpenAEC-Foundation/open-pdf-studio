@@ -592,6 +592,7 @@
   "update": {
     "title": "软件更新",
     "newVersionAvailable": "Open PDF Studio 有新版本可用。",
+    "view": "查看更新",
     "currentVersion": "当前版本：",
     "newVersion": "新版本：",
     "releaseNotes": "版本说明：",

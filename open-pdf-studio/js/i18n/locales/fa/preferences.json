@@ -22,6 +22,7 @@
     "startupTool": "ابزار در اجرای بعدی",
     "restoreLastSession": "بازیابی آخرین نشست هنگام راه‌اندازی برنامه",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "بررسی به‌روزرسانی هنگام شروع (در صورت وجود نسخهٔ جدیدتر نواری نشان می‌دهد)",
     "author": "نویسنده",
     "defaultAuthorName": "نام نویسنده",
     "language": "زبان",

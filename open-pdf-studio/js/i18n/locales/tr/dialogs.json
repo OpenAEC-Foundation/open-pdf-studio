@@ -592,6 +592,7 @@
   "update": {
     "title": "Yazılım Güncellemesi",
     "newVersionAvailable": "Open PDF Studio'nun yeni bir sürümü mevcut.",
+    "view": "Güncellemeyi göster",
     "currentVersion": "Mevcut sürüm:",
     "newVersion": "Yeni sürüm:",
     "releaseNotes": "Sürüm Notları:",

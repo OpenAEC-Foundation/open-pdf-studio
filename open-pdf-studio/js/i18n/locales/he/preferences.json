@@ -22,6 +22,7 @@
     "startupTool": "כלי בהפעלה הבאה",
     "restoreLastSession": "שחזור ההפעלה האחרונה בעת הפעלת היישום",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "בדיקת עדכונים בעת ההפעלה (מציג סרגל כשיש גרסה חדשה יותר)",
     "author": "מחבר",
     "defaultAuthorName": "שם מחבר",
     "language": "שפה",

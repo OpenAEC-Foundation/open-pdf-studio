@@ -592,6 +592,7 @@
   "update": {
     "title": "سافٹ ویئر اپ ڈیٹ",
     "newVersionAvailable": "Open PDF Studio کا نیا ورژن دستیاب ہے۔",
+    "view": "اپ ڈیٹ دیکھیں",
     "currentVersion": "موجودہ ورژن:",
     "newVersion": "نیا ورژن:",
     "releaseNotes": "ریلیز نوٹس:",

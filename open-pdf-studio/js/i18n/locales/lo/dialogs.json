@@ -592,6 +592,7 @@
   "update": {
     "title": "ອັບເດດໂປຣແກຣມ",
     "newVersionAvailable": "ມີເວີຊັນໃໝ່ຂອງ Open PDF Studio ພ້ອມໃຫ້ໃຊ້ງານແລ້ວ.",
+    "view": "ເບິ່ງການອັບເດດ",
     "currentVersion": "ເວີຊັນປັດຈຸບັນ:",
     "newVersion": "ເວີຊັນໃໝ່:",
     "releaseNotes": "ລາຍລະອຽດການປັບປຸງ:",

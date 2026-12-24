@@ -22,6 +22,7 @@
     "startupTool": "Инструмент при следващо стартиране",
     "restoreLastSession": "Възстановяване на последната сесия при стартиране на приложението",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "Проверка за актуализации при стартиране (показва лента, когато има по-нова версия)",
     "author": "Автор",
     "defaultAuthorName": "Име на автора",
     "language": "Език",

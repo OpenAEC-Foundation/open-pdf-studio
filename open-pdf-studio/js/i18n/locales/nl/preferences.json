@@ -22,6 +22,7 @@
     "startupTool": "Gereedschap bij volgende start",
     "restoreLastSession": "Laatste sessie herstellen bij het starten van de toepassing",
     "reopenAtLastView": "Documenten heropenen in de laatste weergave",
+    "checkUpdatesOnStartup": "Bij het opstarten zoeken naar updates (toont een balk als er een nieuwere versie is)",
     "author": "Auteur",
     "defaultAuthorName": "Auteursnaam",
     "language": "Taal",

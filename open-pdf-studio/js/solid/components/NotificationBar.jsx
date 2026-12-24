@@ -1,5 +1,6 @@
 import { Show } from 'solid-js';
 import { visible, hideDefaultAppBar } from '../stores/defaultAppBarStore.js';
+import { updateNotice, setUpdateNotice } from '../stores/updateBarStore.js';
 import { state } from '../../core/state.js';
 import { useTranslation } from '../../i18n/useTranslation.js';
 import { showMessage } from '../stores/dialogStore.js';
@@ -32,7 +33,23 @@ export default function NotificationBar() {
     hideDefaultAppBar();
   };
 
+  const updater = (naam, notice) => import('../../ui/chrome/updater.js').then(m => m[naam](notice));
+
   return (
+    <>
+    {/* A newer version, found by the check at startup (#1276). */}
+    <Show when={updateNotice()}>
+      <div class="notification-bar" id="update-notice" role="status">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5" fill="none"/>
+          <path d="M8 4v7M5 8.5L8 11.5l3-3" stroke="currentColor" stroke-width="1.5" fill="none"/>
+        </svg>
+        <span>{t('update.newVersionAvailable')} {updateNotice().versie}</span>
+        <button class="notification-bar-action" onClick={() => updater('openUpdateNotice', updateNotice())}>{t('update.view')}</button>
+        <button class="notification-bar-action" onClick={() => updater('skipUpdateNotice', updateNotice())}>{t('update.skipThisVersion')}</button>
+        <button class="notification-bar-close" onClick={() => setUpdateNotice(null)} title={t('update.remindMeLater')}>&times;</button>
+      </div>
+    </Show>
     <Show when={visible()}>
       <div class="notification-bar">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -45,5 +62,6 @@ export default function NotificationBar() {
         <button class="notification-bar-close" onClick={handleDismiss} title={t('defaultPdfApp.notNow')}>&times;</button>
       </div>
     </Show>
+    </>
   );
 }

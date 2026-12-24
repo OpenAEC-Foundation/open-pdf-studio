@@ -22,6 +22,7 @@
     "startupTool": "เครื่องมือเมื่อเริ่มครั้งถัดไป",
     "restoreLastSession": "กู้คืนเซสชันล่าสุดเมื่อเปิดแอปพลิเคชัน",
     "reopenAtLastView": "Reopen documents at the last view",
+    "checkUpdatesOnStartup": "ตรวจสอบการอัปเดตเมื่อเริ่มโปรแกรม (แสดงแถบเมื่อมีเวอร์ชันใหม่กว่า)",
     "author": "ผู้เขียน",
     "defaultAuthorName": "ชื่อผู้เขียน",
     "language": "ภาษา",

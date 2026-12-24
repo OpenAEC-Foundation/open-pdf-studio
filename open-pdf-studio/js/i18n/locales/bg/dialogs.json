@@ -592,6 +592,7 @@
   "update": {
     "title": "Обновление на софтуера",
     "newVersionAvailable": "Налична е нова версия на Open PDF Studio.",
+    "view": "Преглед на актуализацията",
     "currentVersion": "Текуща версия:",
     "newVersion": "Нова версия:",
     "releaseNotes": "Бележки за версията:",
