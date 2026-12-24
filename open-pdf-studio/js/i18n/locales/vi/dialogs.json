@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Đếm thành phần trong bản vẽ",
+    "info": "Đếm theo từng lớp các khối và hình xuất hiện nhiều hơn một lần trong bản vẽ. Chọn một hàng để đánh dấu các thành phần trên trang.",
+    "part": "Thành phần",
+    "block": "Khối",
+    "shape": "Hình",
+    "number": "Số lượng",
+    "allLayers": "Tất cả các lớp",
+    "place": "Đặt dấu đếm",
+    "none": "Không tìm thấy thành phần lặp lại"
+  },
+  "houseStyle": {
+    "label": "Nhận diện thương hiệu",
+    "noFolder": "Thư mục này không có nhận diện thương hiệu (brand.yaml có tên).",
+    "cover": "Thêm trang bìa theo nhận diện thương hiệu",
+    "logo": "Đặt logo ở phía trên"
   }
 }

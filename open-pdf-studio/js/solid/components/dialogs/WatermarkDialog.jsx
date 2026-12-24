@@ -1,5 +1,7 @@
 import { createSignal, createMemo, Show, For } from 'solid-js';
 import Dialog from '../Dialog.jsx';
+import HouseStyleRow from './HouseStyleRow.jsx';
+import { accentColour, offeredFont } from '../../../core/house-style.js';
 import WatermarkPreview from './WatermarkPreview.jsx';
 import { closeDialog, showMessage } from '../../stores/dialogStore.js';
 import { state, getActiveDocument } from '../../../core/state.js';
@@ -166,6 +168,9 @@ export default function WatermarkDialog(props) {
   const [imageData, setImageData] = createSignal(
     isImageEdit ? (editWm.imageData || '') : ''
   );
+  const [imageSize, setImageSize] = createSignal(
+    isImageEdit ? { width: editWm.width || 200, height: editWm.height || 200 } : { width: 200, height: 200 }
+  );
   const [showImgPreview, setShowImgPreview] = createSignal(
     isImageEdit && !!editWm.imageData
   );
@@ -184,9 +189,22 @@ export default function WatermarkDialog(props) {
     const reader = new FileReader();
     reader.onload = (ev) => {
       setImageData(ev.target.result);
+      setImageSize({ width: 200, height: 200 });
       setShowImgPreview(true);
     };
     reader.readAsDataURL(file);
+  }
+
+  // House style (#1628): colour and font of the text, the logo as the image.
+  function applyHouseStyle(style, picture) {
+    const f = offeredFont(style, ['Helvetica', 'Arial', 'Times New Roman', 'Courier', 'Georgia'], 'heading');
+    if (f) setFont(f);
+    if (accentColour(style)) setColor(accentColour(style));
+    if (picture) {
+      setImageData(picture.dataUrl);
+      setImageSize({ width: 200, height: 200 * picture.height / picture.width });
+      setShowImgPreview(true);
+    }
   }
 
   function buildTextWatermark() {
@@ -216,8 +234,8 @@ export default function WatermarkDialog(props) {
       id: editWm ? editWm.id : generateId(),
       type: 'imageWatermark',
       imageData: imageData() || (editWm ? editWm.imageData : ''),
-      width: 200,
-      height: 200,
+      width: imageSize().width,
+      height: imageSize().height,
       opacity: parseInt(imgOpacity()) / 100,
       rotation: parseInt(imgRotation()) || 0,
       position: imgPosition(),
@@ -312,6 +330,7 @@ export default function WatermarkDialog(props) {
       footer={footer}
     >
       <div class="watermark-editor">
+      <HouseStyleRow onApply={applyHouseStyle} />
       <div class="watermark-tabs">
         <button
           class="watermark-tab"

@@ -265,7 +265,10 @@
     "customWarning": "Extensions installed by link are not reviewed. Only install extensions from sources you trust.",
     "installFromLink": "Install from link",
     "linkHint": "A GitHub repository (the .oppx of its latest release is installed) or a direct https:// link to a .oppx file.",
-    "desktopOnly": "The extension catalogue is available in the desktop app."
+    "desktopOnly": "The extension catalogue is available in the desktop app.",
+    "folderAskTitle": "ການເຂົ້າເຖິງໂຟນເດີ",
+    "folderAskMessage": "ສ່ວນຂະຫຍາຍ \"{{name}}\" ຕ້ອງການຮູ້ບ່ອນຢູ່ຂອງເອກະສານນີ້ ແລະ ບັນທຶກໄຟລ໌ໃນໂຟນເດີນີ້ ແລະ ໂຟນເດີຍ່ອຍ:\n{{folder}}\n\nອະນຸຍາດບໍ?",
+    "folderAccess": "ບັນທຶກໃນ {{folder}} ໄດ້"
   },
   "annotateScreenshot": "ບັນທຶກໂນ້ດໃສ່ຮູບພາບໜ້າຈໍຈາກຄລິບບອດ",
   "workflows": "ຂັ້ນຕອນວຽກເອກະສານ",

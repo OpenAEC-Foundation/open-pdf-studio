@@ -13,6 +13,7 @@ import { annotationCanvas, annotationCtx, textHighlightCanvas, textHighlightCtx 
 import { updateStatusAnnotations } from '../ui/chrome/status-bar.js';
 import { updateAnnotationsList } from '../ui/panels/annotations-list.js';
 import { renderWatermarksBehind, renderWatermarksInFront } from '../watermark/watermark-renderer.js';
+import { drawPartHighlight } from '../quantities/part-highlight.js';
 
 // Import from sub-modules
 import { drawPolygonShape, drawCloudShape, buildPolygonPath, buildPolygonPointsPath, buildCloudPath, buildCloudPolylinePath, drawTextboxContent, isRTLText } from './rendering/shapes.js';
@@ -3395,6 +3396,7 @@ export function redrawAnnotations(lightweight = false) {
 
   // Draw watermarks in front of content
   renderWatermarksInFront(annotationCtx, curPage, wmMaat.w, wmMaat.h);
+  drawPartHighlight(annotationCtx, doc?.id, curPage, pixelsPerPoint);
 
   // Draw polar ray + tooltip when an active polar snap is engaged
   if (state.lastSnapResult && state.lastSnapResult.type === 'polar') {
@@ -3609,6 +3611,8 @@ function tekenPaginaLagen(ctx, pageNum, width, height, overrideDpr, renderOffset
   if (lagen.bewerkhulp && doc?.cursor2D && doc.cursor2D.page === pageNum) {
     _draw2DCursor(ctx, doc.cursor2D.x, doc.cursor2D.y, effectiveScale);
   }
+
+  if (lagen.bewerkhulp) drawPartHighlight(ctx, doc?.id, pageNum, effectiveScale);
 
   // Selectie-omranding en grippunten. Dit pad tekende ze niet, waardoor een
   // selectie in de doorlopende weergave onzichtbaar bleef: geen grippunten op

@@ -265,7 +265,10 @@
     "customWarning": "Per Link installierte Erweiterungen sind nicht geprüft. Installieren Sie nur Erweiterungen aus vertrauenswürdigen Quellen.",
     "installFromLink": "Über Link installieren",
     "linkHint": "Ein GitHub-Repository (die .oppx des neuesten Releases wird installiert) oder ein direkter https://-Link zu einer .oppx-Datei.",
-    "desktopOnly": "Der Erweiterungskatalog ist in der Desktop-App verfügbar."
+    "desktopOnly": "Der Erweiterungskatalog ist in der Desktop-App verfügbar.",
+    "folderAskTitle": "Ordnerzugriff",
+    "folderAskMessage": "Die Erweiterung \"{{name}}\" möchte wissen, wo dieses Dokument liegt, und Dateien in diesem Ordner und seinen Unterordnern speichern:\n{{folder}}\n\nErlauben?",
+    "folderAccess": "Darf speichern in {{folder}}"
   },
   "annotateScreenshot": "Screenshot aus Zwischenablage kommentieren",
   "workflows": "Dokument-Workflows",

@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Räkna delar i ritningen",
+    "info": "Räknar block och former som förekommer mer än en gång i ritningen, per lager. Välj en rad för att markera delarna på sidan.",
+    "part": "Del",
+    "block": "Block",
+    "shape": "Form",
+    "number": "Antal",
+    "allLayers": "Alla lager",
+    "place": "Placera räkningar",
+    "none": "Inga upprepade delar hittades"
+  },
+  "houseStyle": {
+    "label": "Husstil",
+    "noFolder": "Den här mappen innehåller ingen husstil (brand.yaml med ett namn).",
+    "cover": "Lägg till ett försättsblad i husstilen",
+    "logo": "Placera logotypen högst upp"
   }
 }

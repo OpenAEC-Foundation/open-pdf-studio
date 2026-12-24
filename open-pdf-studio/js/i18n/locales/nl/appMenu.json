@@ -265,7 +265,10 @@
     "customWarning": "Extensies die via een link worden geïnstalleerd, zijn niet beoordeeld. Installeer alleen extensies uit bronnen die je vertrouwt.",
     "installFromLink": "Installeren via link",
     "linkHint": "Een GitHub-repository (de .oppx van de nieuwste release wordt geïnstalleerd) of een directe https://-link naar een .oppx-bestand.",
-    "desktopOnly": "De extensiecatalogus is beschikbaar in de desktop-app."
+    "desktopOnly": "De extensiecatalogus is beschikbaar in de desktop-app.",
+    "folderAskTitle": "Toegang tot map",
+    "folderAskMessage": "De extensie \"{{name}}\" wil weten waar dit document staat en bestanden opslaan in deze map en de submappen:\n{{folder}}\n\nToestaan?",
+    "folderAccess": "Mag opslaan in {{folder}}"
   },
   "annotateScreenshot": "Klembord-schermafbeelding annoteren",
   "workflows": "Documentworkflows",

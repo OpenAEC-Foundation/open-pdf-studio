@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Kira bahagian dalam lukisan",
+    "info": "Mengira blok dan bentuk yang muncul lebih daripada sekali dalam lukisan, mengikut lapisan. Pilih baris untuk menandakan bahagian pada halaman.",
+    "part": "Bahagian",
+    "block": "Blok",
+    "shape": "Bentuk",
+    "number": "Bilangan",
+    "allLayers": "Semua lapisan",
+    "place": "Letakkan kiraan",
+    "none": "Tiada bahagian berulang ditemui"
+  },
+  "houseStyle": {
+    "label": "Gaya syarikat",
+    "noFolder": "Folder ini tidak mengandungi gaya syarikat (brand.yaml dengan nama).",
+    "cover": "Tambah halaman muka dalam gaya syarikat",
+    "logo": "Letakkan logo di bahagian atas"
   }
 }

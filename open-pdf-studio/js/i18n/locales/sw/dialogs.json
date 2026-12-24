@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Hesabu sehemu kwenye mchoro",
+    "info": "Huhesabu bloku na maumbo yanayojitokeza zaidi ya mara moja kwenye mchoro, kwa kila safu. Chagua mstari ili kuweka alama kwenye sehemu katika ukurasa.",
+    "part": "Sehemu",
+    "block": "Bloku",
+    "shape": "Umbo",
+    "number": "Idadi",
+    "allLayers": "Safu zote",
+    "place": "Weka hesabu",
+    "none": "Hakuna sehemu zinazojirudia zilizopatikana"
+  },
+  "houseStyle": {
+    "label": "Mtindo wa kampuni",
+    "noFolder": "Folda hii haina mtindo wa kampuni (brand.yaml yenye jina).",
+    "cover": "Ongeza ukurasa wa jalada kwa mtindo wa kampuni",
+    "logo": "Weka nembo juu"
   }
 }

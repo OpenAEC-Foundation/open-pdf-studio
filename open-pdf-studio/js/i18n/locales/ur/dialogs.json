@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "ڈرائنگ میں حصے گنیں",
+    "info": "ڈرائنگ میں ایک سے زیادہ بار آنے والے بلاک اور شکلیں ہر پرت کے لحاظ سے گنتا ہے۔ صفحے پر حصوں کو نشان زد کرنے کے لیے ایک قطار منتخب کریں۔",
+    "part": "حصہ",
+    "block": "بلاک",
+    "shape": "شکل",
+    "number": "تعداد",
+    "allLayers": "تمام پرتیں",
+    "place": "گنتی رکھیں",
+    "none": "کوئی دہرایا گیا حصہ نہیں ملا"
+  },
+  "houseStyle": {
+    "label": "کمپنی کا انداز",
+    "noFolder": "اس فولڈر میں کمپنی کا کوئی انداز نہیں ہے (نام کے ساتھ brand.yaml)۔",
+    "cover": "کمپنی کے انداز میں سرورق شامل کریں",
+    "logo": "لوگو اوپر رکھیں"
   }
 }

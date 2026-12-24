@@ -1,6 +1,7 @@
 # Unit-tests voor npm run test:unit (scripts/draai-unit-tests.mjs).
 # Eén pad per regel, relatief aan open-pdf-studio/. Nieuwe tests hier toevoegen,
 # niet in package.json. Regels met # zijn commentaar.
+js/pdf/cover-page.test.mjs
 js/pdf/loader/extern-tekstvak-laden.test.mjs
 js/pdf/saver/typemachine.test.mjs
 js/pdf/typemachine-rondgang.test.mjs
@@ -55,6 +56,7 @@ js/pdf/export-path.test.mjs
 js/pdf/ocr-document.test.mjs
 js/pdf/office-export.test.mjs
 js/pdf/save-document.test.mjs
+js/core/house-style.test.mjs
 js/core/atomic-write.test.mjs
 js/core/temp-pdf.test.mjs
 scripts/test-nen-ifc-map.mjs
@@ -159,6 +161,7 @@ js/annotations/link/link-paginas.test.mjs
 js/annotations/link/link-mcp.test.mjs
 js/help/previous-version.test.mjs
 js/help/virusscanner-melding.test.mjs
+js/quantities/drawing-parts.test.mjs
 js/quantities/engine.test.mjs
 js/quantities/staat-eenheden.test.mjs
 js/quantities/eenheid-omrekening.test.mjs
@@ -1164,3 +1167,6 @@ js/annotations/measure-scale-weergave.test.mjs
 js/tools/vierkant-slepen.test.mjs
 js/pdf/bitmap-orchestrator-first-view.test.mjs
 js/pdf/first-view-preview.test.mjs
+js/pdf/page-objects.test.mjs
+js/plugins/document-folder.test.mjs
+js/plugins/page-objects-api.test.mjs

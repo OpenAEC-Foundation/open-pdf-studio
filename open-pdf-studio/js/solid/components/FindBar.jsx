@@ -114,6 +114,10 @@ export default function FindBar() {
     setOptionsOpen(false);
     openDialog('symbol-search');
   };
+  const openDrawingParts = () => {
+    setOptionsOpen(false);
+    openDialog('drawing-parts');
+  };
   const toggleDocumentSearch = () => {
     setOptionsOpen(false);
     setDocumentSearchOpen(!documentSearchOpen());
@@ -216,6 +220,9 @@ export default function FindBar() {
               >
                 <button class="find-options-item" role="menuitem" onClick={openSymbolSearch}>
                   {t('symbolSearch')}
+                </button>
+                <button class="find-options-item" role="menuitem" onClick={openDrawingParts}>
+                  {t('dialogs:drawingParts.title')}
                 </button>
                 <button
                   class="find-options-item"

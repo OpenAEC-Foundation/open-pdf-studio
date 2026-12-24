@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Contar elementos do desenho",
+    "info": "Conta por camada os blocos e as formas que aparecem mais de uma vez no desenho. Escolha uma linha para marcar os elementos na página.",
+    "part": "Elemento",
+    "block": "Bloco",
+    "shape": "Forma",
+    "number": "Quantidade",
+    "allLayers": "Todas as camadas",
+    "place": "Colocar contagens",
+    "none": "Nenhum elemento repetido encontrado"
+  },
+  "houseStyle": {
+    "label": "Identidade visual",
+    "noFolder": "Esta pasta não contém uma identidade visual (brand.yaml com um nome).",
+    "cover": "Adicionar uma capa com a identidade visual",
+    "logo": "Colocar o logótipo no topo"
   }
 }

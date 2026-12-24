@@ -2972,5 +2972,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "ນັບຊິ້ນສ່ວນໃນແບບ",
+    "info": "ນັບບລັອກ ແລະ ຮູບຮ່າງທີ່ປາກົດຫຼາຍກວ່າໜຶ່ງຄັ້ງໃນແບບ ແຍກຕາມຊັ້ນ. ເລືອກແຖວເພື່ອໝາຍຊິ້ນສ່ວນໃນໜ້າ.",
+    "part": "ຊິ້ນສ່ວນ",
+    "block": "ບລັອກ",
+    "shape": "ຮູບຮ່າງ",
+    "number": "ຈຳນວນ",
+    "allLayers": "ທຸກຊັ້ນ",
+    "place": "ວາງການນັບ",
+    "none": "ບໍ່ພົບຊິ້ນສ່ວນທີ່ຊ້ຳກັນ"
+  },
+  "houseStyle": {
+    "label": "ຮູບແບບອົງກອນ",
+    "noFolder": "ໂຟນເດີນີ້ບໍ່ມີຮູບແບບອົງກອນ (brand.yaml ທີ່ມີຊື່).",
+    "cover": "ເພີ່ມໜ້າປົກຕາມຮູບແບບອົງກອນ",
+    "logo": "ວາງໂລໂກ້ໄວ້ດ້ານເທິງ"
   }
 }

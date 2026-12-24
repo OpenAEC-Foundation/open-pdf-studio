@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Teile in der Zeichnung zählen",
+    "info": "Zählt je Ebene die Blöcke und Formen, die mehrfach in der Zeichnung vorkommen. Wählen Sie eine Zeile, um die Teile auf der Seite zu markieren.",
+    "part": "Teil",
+    "block": "Block",
+    "shape": "Form",
+    "number": "Anzahl",
+    "allLayers": "Alle Ebenen",
+    "place": "Zählungen setzen",
+    "none": "Keine wiederholten Teile gefunden"
+  },
+  "houseStyle": {
+    "label": "Hausstil",
+    "noFolder": "Dieser Ordner enthält keinen Hausstil (brand.yaml mit einem Namen).",
+    "cover": "Deckblatt im Hausstil hinzufügen",
+    "logo": "Logo oben platzieren"
   }
 }

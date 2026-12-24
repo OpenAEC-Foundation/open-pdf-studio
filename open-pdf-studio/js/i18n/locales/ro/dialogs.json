@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Numără elementele din desen",
+    "info": "Numără pe strat blocurile și formele care apar de mai multe ori în desen. Alegeți un rând pentru a marca elementele pe pagină.",
+    "part": "Element",
+    "block": "Bloc",
+    "shape": "Formă",
+    "number": "Număr",
+    "allLayers": "Toate straturile",
+    "place": "Plasează numărători",
+    "none": "Nu s-au găsit elemente repetate"
+  },
+  "houseStyle": {
+    "label": "Identitate vizuală",
+    "noFolder": "Acest dosar nu conține o identitate vizuală (brand.yaml cu un nume).",
+    "cover": "Adaugă o copertă în identitatea vizuală",
+    "logo": "Plasează sigla în partea de sus"
   }
 }

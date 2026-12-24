@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Преброј делове на цртежу",
+    "info": "Броји по слоју блокове и облике који се на цртежу појављују више пута. Изаберите ред да бисте означили делове на страници.",
+    "part": "Део",
+    "block": "Блок",
+    "shape": "Облик",
+    "number": "Број",
+    "allLayers": "Сви слојеви",
+    "place": "Постави бројања",
+    "none": "Нема поновљених делова"
+  },
+  "houseStyle": {
+    "label": "Визуелни идентитет",
+    "noFolder": "Ова фасцикла не садржи визуелни идентитет (brand.yaml са називом).",
+    "cover": "Додај насловну страну у визуелном идентитету",
+    "logo": "Постави лого на врх"
   }
 }

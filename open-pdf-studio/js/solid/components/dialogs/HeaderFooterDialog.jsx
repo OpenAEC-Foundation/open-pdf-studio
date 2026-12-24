@@ -1,12 +1,14 @@
 import { createSignal, Show } from 'solid-js';
 import Dialog from '../Dialog.jsx';
+import HouseStyleRow from './HouseStyleRow.jsx';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { state, getActiveDocument } from '../../../core/state.js';
-import { recordModifyWatermark } from '../../../core/undo-manager.js';
+import { recordModifyWatermark, beginUndoTransaction, endUndoTransaction } from '../../../core/undo-manager.js';
 import { voegWatermerkToe } from '../../../watermark/watermerk-bewerken.js';
 import { markDocumentModified } from '../../../ui/chrome/tabs.js';
 import { redrawAnnotations, redrawContinuous } from '../../../annotations/rendering.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
+import { headerLogo, offeredFont, textColour } from '../../../core/house-style.js';
 import { batesInstellingen, batesNummer } from '../../../watermark/kopvoet-tekst.js';
 import { kopVoetInWeergave, haalKopVoetUitWeergave } from '../../../watermark/kopvoet-weergave.js';
 
@@ -84,6 +86,16 @@ export default function HeaderFooterDialog(props) {
   };
   let lastFocusedKey = null;
 
+  // House style (#1628): text colour and font, and the logo beside the header.
+  const [logo, setLogo] = createSignal(null);
+  const [withLogo, setWithLogo] = createSignal(true);
+  function applyHouseStyle(style, picture) {
+    const f = offeredFont(style, ['Helvetica', 'Arial', 'Times New Roman', 'Courier']);
+    if (f) setFont(f);
+    if (textColour(style)) setColor(textColour(style));
+    if (!isEditing) setLogo(picture);
+  }
+
   const close = () => closeDialog('header-footer');
 
   function handleFocus(key, e) {
@@ -159,7 +171,12 @@ export default function HeaderFooterDialog(props) {
       refresh();
     } else if (doc) {
       // Zelfde stap als app_watermarks: undo, gewijzigd, opnieuw tekenen.
-      await voegWatermerkToe(doc, wm);
+      const picture = withLogo() ? logo() : null;
+      beginUndoTransaction();
+      try {
+        await voegWatermerkToe(doc, wm);
+        if (picture) await voegWatermerkToe(doc, headerLogo(generateId(), wm, picture));
+      } finally { endUndoTransaction(); }
     }
     close();
   }
@@ -188,6 +205,13 @@ export default function HeaderFooterDialog(props) {
       footer={footer}
     >
       <div class="watermark-form">
+        <HouseStyleRow onApply={applyHouseStyle} />
+        <Show when={logo()}>
+          <label class="house-style-row">
+            <input type="checkbox" checked={withLogo()} onChange={(e) => setWithLogo(e.currentTarget.checked)} />
+            {t('houseStyle.logo')}
+          </label>
+        </Show>
         <div class="hf-section-label">{t('headerFooter.header')}</div>
         <div class="hf-row-triple">
           <div class="hf-field">

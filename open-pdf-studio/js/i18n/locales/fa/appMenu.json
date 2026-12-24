@@ -265,7 +265,10 @@
     "customWarning": "Extensions installed by link are not reviewed. Only install extensions from sources you trust.",
     "installFromLink": "Install from link",
     "linkHint": "A GitHub repository (the .oppx of its latest release is installed) or a direct https:// link to a .oppx file.",
-    "desktopOnly": "The extension catalogue is available in the desktop app."
+    "desktopOnly": "The extension catalogue is available in the desktop app.",
+    "folderAskTitle": "دسترسی به پوشه",
+    "folderAskMessage": "افزونهٔ «{{name}}» می‌خواهد محل این سند را بداند و پرونده‌ها را در این پوشه و زیرپوشه‌های آن ذخیره کند:\n{{folder}}\n\nاجازه می‌دهید؟",
+    "folderAccess": "می‌تواند در {{folder}} ذخیره کند"
   },
   "annotateScreenshot": "حاشیه‌نویسی روی تصویر صفحه از کلیپ‌بورد",
   "workflows": "گردش‌کارهای سند",

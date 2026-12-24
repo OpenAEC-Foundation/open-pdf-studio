@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Spočítať prvky vo výkrese",
+    "info": "Spočíta v každej vrstve bloky a tvary, ktoré sa vo výkrese vyskytujú viackrát. Výberom riadka označíte prvky na strane.",
+    "part": "Prvok",
+    "block": "Blok",
+    "shape": "Tvar",
+    "number": "Počet",
+    "allLayers": "Všetky vrstvy",
+    "place": "Umiestniť počty",
+    "none": "Nenašli sa žiadne opakované prvky"
+  },
+  "houseStyle": {
+    "label": "Firemný štýl",
+    "noFolder": "Tento priečinok neobsahuje firemný štýl (brand.yaml s názvom).",
+    "cover": "Pridať titulnú stranu vo firemnom štýle",
+    "logo": "Umiestniť logo hore"
   }
 }

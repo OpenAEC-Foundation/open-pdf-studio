@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "図面内の部品を数える",
+    "info": "図面に2回以上現れるブロックと図形をレイヤーごとに数えます。行を選ぶと、ページ上の部品に印が付きます。",
+    "part": "部品",
+    "block": "ブロック",
+    "shape": "図形",
+    "number": "数",
+    "allLayers": "すべてのレイヤー",
+    "place": "カウントを配置",
+    "none": "繰り返しの部品は見つかりませんでした"
+  },
+  "houseStyle": {
+    "label": "企業スタイル",
+    "noFolder": "このフォルダーには企業スタイル（名前付きの brand.yaml）がありません。",
+    "cover": "企業スタイルの表紙を追加",
+    "logo": "ロゴを上部に配置"
   }
 }

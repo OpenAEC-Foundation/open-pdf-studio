@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Tell deler i tegningen",
+    "info": "Teller blokkene og formene som forekommer mer enn én gang i tegningen, per lag. Velg en rad for å markere delene på siden.",
+    "part": "Del",
+    "block": "Blokk",
+    "shape": "Form",
+    "number": "Antall",
+    "allLayers": "Alle lag",
+    "place": "Plasser tellinger",
+    "none": "Fant ingen gjentatte deler"
+  },
+  "houseStyle": {
+    "label": "Husstil",
+    "noFolder": "Denne mappen inneholder ingen husstil (brand.yaml med et navn).",
+    "cover": "Legg til en forside i husstilen",
+    "logo": "Plasser logoen øverst"
   }
 }

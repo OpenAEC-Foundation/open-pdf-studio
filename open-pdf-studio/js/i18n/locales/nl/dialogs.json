@@ -2990,5 +2990,22 @@
     "stale": "Het document of de pagina is veranderd. Selecteer de uitsnede opnieuw.",
     "invalidRange": "Voer een geldig paginabereik in.",
     "failed": "De uitsnede kon niet worden toegepast. Selecteer het gebied opnieuw."
+  },
+  "drawingParts": {
+    "title": "Onderdelen in de tekening tellen",
+    "info": "Telt per laag de blokken en vormen die vaker in de tekening voorkomen. Kies een regel om de onderdelen op de pagina te markeren.",
+    "part": "Onderdeel",
+    "block": "Blok",
+    "shape": "Vorm",
+    "number": "Aantal",
+    "allLayers": "Alle lagen",
+    "place": "Tellingen plaatsen",
+    "none": "Geen herhaalde onderdelen gevonden"
+  },
+  "houseStyle": {
+    "label": "Huisstijl",
+    "noFolder": "Deze map bevat geen huisstijl (brand.yaml met een naam).",
+    "cover": "Voorblad in de huisstijl toevoegen",
+    "logo": "Logo bovenaan plaatsen"
   }
 }

@@ -265,7 +265,10 @@
     "customWarning": "Extensions installed by link are not reviewed. Only install extensions from sources you trust.",
     "installFromLink": "Install from link",
     "linkHint": "A GitHub repository (the .oppx of its latest release is installed) or a direct https:// link to a .oppx file.",
-    "desktopOnly": "The extension catalogue is available in the desktop app."
+    "desktopOnly": "The extension catalogue is available in the desktop app.",
+    "folderAskTitle": "文件夹访问权限",
+    "folderAskMessage": "扩展“{{name}}”希望知道此文档的位置，并在此文件夹及其子文件夹中保存文件：\n{{folder}}\n\n是否允许？",
+    "folderAccess": "可保存到 {{folder}}"
   },
   "annotateScreenshot": "批注剪贴板截图",
   "workflows": "文档工作流",

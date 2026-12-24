@@ -2990,5 +2990,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Contar elementos del dibujo",
+    "info": "Cuenta por capa los bloques y las formas que aparecen más de una vez en el dibujo. Elija una fila para marcar los elementos en la página.",
+    "part": "Elemento",
+    "block": "Bloque",
+    "shape": "Forma",
+    "number": "Cantidad",
+    "allLayers": "Todas las capas",
+    "place": "Colocar recuentos",
+    "none": "No se encontraron elementos repetidos"
+  },
+  "houseStyle": {
+    "label": "Imagen corporativa",
+    "noFolder": "Esta carpeta no contiene una imagen corporativa (brand.yaml con un nombre).",
+    "cover": "Añadir una portada con la imagen corporativa",
+    "logo": "Colocar el logotipo arriba"
   }
 }

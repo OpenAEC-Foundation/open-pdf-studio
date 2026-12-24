@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Laske piirustuksen osat",
+    "info": "Laskee tasoittain lohkot ja muodot, jotka esiintyvät piirustuksessa useammin kuin kerran. Valitse rivi, niin osat merkitään sivulle.",
+    "part": "Osa",
+    "block": "Lohko",
+    "shape": "Muoto",
+    "number": "Määrä",
+    "allLayers": "Kaikki tasot",
+    "place": "Sijoita laskennat",
+    "none": "Toistuvia osia ei löytynyt"
+  },
+  "houseStyle": {
+    "label": "Yritysilme",
+    "noFolder": "Tässä kansiossa ei ole yritysilmettä (brand.yaml, jossa on nimi).",
+    "cover": "Lisää yritysilmeen mukainen kansilehti",
+    "logo": "Sijoita logo ylös"
   }
 }

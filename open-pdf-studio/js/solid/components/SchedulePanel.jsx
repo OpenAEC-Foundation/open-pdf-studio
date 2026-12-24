@@ -1,10 +1,11 @@
-import { Show, Index, onMount, onCleanup } from 'solid-js';
+import { Show, Index, createMemo, onMount, onCleanup } from 'solid-js';
 import { getActiveDocument } from '../../core/state.js';
 import { createAnnotation } from '../../annotations/factory.js';
 import { recordAdd } from '../../core/undo-manager.js';
 import { useTranslation } from '../../i18n/useTranslation.js';
 import { scheduleResultToCsv } from '../../quantities/schedule-csv.js';
-import { isTauri, saveFileDialog, writeBinaryFile } from '../../core/platform.js';
+import { saveCsv } from '../../quantities/csv-save.js';
+import { rowAnnotationId } from '../../quantities/takeoff-tags.js';
 import { showMessage } from '../stores/dialogStore.js';
 import {
   scheduleVisible, setScheduleVisible,
@@ -67,25 +68,17 @@ export default function SchedulePanel() {
   async function exportCSV() {
     const r = exportableResult();
     if (!r) return;
-    // BOM zodat Excel het bestand als UTF-8 opent.
-    const csv = '﻿' + scheduleResultToCsv(r);
-    const bytes = new TextEncoder().encode(csv);
-    const fileName = t('quantities.csvFileName');
-    if (!isTauri()) {
-      // Web-fallback: browser-download via blob-anchor.
-      const blob = new Blob([bytes], { type: 'text/csv' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = fileName; a.click();
-      URL.revokeObjectURL(url);
-      return;
-    }
-    // Tauri: blob-anchor-downloads doen niets in WebView2 — gebruik de
-    // save-dialoog + fs-plugin (zelfde pad als de andere exports).
-    const path = await saveFileDialog(fileName, [{ name: 'CSV', extensions: ['csv'] }]);
-    if (!path) return;
-    await writeBinaryFile(path, bytes);
+    await saveCsv(t('quantities.csvFileName'), scheduleResultToCsv(r));
   }
+
+  // A row stands for a markup: choosing it selects the markup and brings it
+  // into view; the row of a selected markup is marked (#1341).
+  function selectRow(row, e) {
+    const id = rowAnnotationId(row);
+    const ann = id && getActiveDocument()?.annotations.find((a) => String(a.id) === id);
+    if (ann) import('../../ui/panels/annotations-list.js').then((m) => m.selectAnnotationItem(ann.id, ann.page, e.ctrlKey || e.metaKey));
+  }
+  const selectedIds = createMemo(() => new Set((getActiveDocument()?.selectedAnnotations || []).map((a) => String(a.id))));
 
   function placeOnPdf() {
     const doc = getActiveDocument();
@@ -160,7 +153,8 @@ export default function SchedulePanel() {
                       <Show when={scheduleResult().itemize}>
                         <Index each={group().rows}>
                           {(row, i) => (
-                            <tr classList={{ 'q-stripe': appearance().stripe && i % 2 === 1 }}>
+                            <tr classList={{ 'q-stripe': appearance().stripe && i % 2 === 1, 'is-selected': selectedIds().has(rowAnnotationId(row())) }}
+                              onClick={(e) => selectRow(row(), e)}>
                               <Index each={scheduleResult().columns}>
                                 {(col) => {
                                   const tekst = () => formatRowCell(row(), col());

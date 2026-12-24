@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Elemek számlálása a rajzon",
+    "info": "Rétegenként megszámolja a rajzon többször előforduló blokkokat és alakzatokat. Válasszon egy sort az elemek megjelöléséhez az oldalon.",
+    "part": "Elem",
+    "block": "Blokk",
+    "shape": "Alakzat",
+    "number": "Darabszám",
+    "allLayers": "Minden réteg",
+    "place": "Számlálók elhelyezése",
+    "none": "Nem található ismétlődő elem"
+  },
+  "houseStyle": {
+    "label": "Arculat",
+    "noFolder": "Ez a mappa nem tartalmaz arculatot (brand.yaml névvel).",
+    "cover": "Borítólap hozzáadása az arculat szerint",
+    "logo": "Logó elhelyezése felül"
   }
 }

@@ -2973,5 +2973,22 @@
     "stale": "The document or page changed. Please select the crop again.",
     "invalidRange": "Enter a valid page range.",
     "failed": "The crop could not be applied. Please select the area again."
+  },
+  "drawingParts": {
+    "title": "Подсчёт элементов чертежа",
+    "info": "Подсчитывает по слоям блоки и фигуры, которые встречаются на чертеже более одного раза. Выберите строку, чтобы отметить элементы на странице.",
+    "part": "Элемент",
+    "block": "Блок",
+    "shape": "Фигура",
+    "number": "Количество",
+    "allLayers": "Все слои",
+    "place": "Разместить метки счёта",
+    "none": "Повторяющиеся элементы не найдены"
+  },
+  "houseStyle": {
+    "label": "Фирменный стиль",
+    "noFolder": "В этой папке нет фирменного стиля (brand.yaml с названием).",
+    "cover": "Добавить титульный лист в фирменном стиле",
+    "logo": "Разместить логотип вверху"
   }
 }
