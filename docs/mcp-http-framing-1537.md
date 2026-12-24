@@ -182,5 +182,14 @@ met de 175-byte JSON-body. Het betreft een reconstructie uit de gerapporteerde
 tekst, geen nieuwe ruwe capture uit de gebruikersomgeving.
 
 De schone Windows-runner en het nieuwe portable profiel blijven verschillen
-van een geïnstalleerde Windows-app. De bijgewerkte CI moet nog worden uitgevoerd;
-er is nog geen productiecorrectie of verklaring voor de omgevingsafhankelijkheid.
+van een geïnstalleerde Windows-app. Er is nog geen productiecorrectie of verklaring voor de omgevingsafhankelijkheid.
+
+
+Beide 2026.52.4-proeven slaagden op head `8eded07cd7133f1d5fdfb8bf49ac92eaa5b6d385`:
+https://github.com/OpenAEC-Foundation/open-pdf-studio/actions/runs/51553865376.
+De gedownloade artifacts bevestigen voor CLI én instelling de exacte
+executablehash hierboven, met Node én .NET: HTTP 200, Content-Length 175,
+geen Transfer-Encoding en dezelfde JSON-body. Dat is nog steeds een schone
+Windows-runner met een nieuw portable profiel. De nieuwe melding uit de
+geïnstalleerde omgeving blijft dus onverklaard; deze geslaagde vergelijking
+sluit de melding niet uit.
