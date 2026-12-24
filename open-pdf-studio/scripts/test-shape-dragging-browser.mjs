@@ -5,7 +5,8 @@
 //   a straight edge moves parallel to itself (#1380),
 //   several vertices move together (#1381),
 //   an area scales with the box around it (#1383),
-//   several shapes scale and rotate as one figure (#1384, #1632).
+//   several shapes scale and rotate as one figure (#1384, #1632),
+//   the label of an area goes where it is dragged (#1443).
 // In the single page view and in the continuous view.
 //   node scripts/test-shape-dragging-browser.mjs
 import assert from 'node:assert/strict';
@@ -124,6 +125,45 @@ try {
     }, mode);
     await rust();
     const tol = 2.5 / (await zoom());
+
+    // ── The label of an area measurement (#1443) ─────────────────────────
+    {
+      const vlak = await maak({ type: 'measureArea', page: 1, measureText: '12.00 m\u00b2', fillColor: null,
+        points: [{ x: 150, y: 200 }, { x: 350, y: 200 }, { x: 350, y: 320 }, { x: 150, y: 320 }] });
+      const labelBij = async (x, y, wat) => {
+        const v = await lees(vlak);
+        bijna(v.labelX, x, tol, `${mode}: ${wat} (x)`); bijna(v.labelY, y, tol, `${mode}: ${wat} (y)`);
+        return v;
+      };
+      await klik({ x: 250, y: 200 });
+      // The first selection loads the Format tab; the page shifts until it is there.
+      await page.waitForTimeout(1000);
+      await sleep({ x: 250, y: 260 }, { x: 420, y: 150 });
+      let v = await labelBij(420, 150, 'the label goes where it is dragged');
+      assert.deepEqual([v.points[0].x, v.points[0].y, v.measureText], [150, 200, '12.00 m\u00b2'], `${mode}: the area stays`);
+      await toets('Control+z');
+      assert.equal((await lees(vlak)).labelX, undefined, `${mode}: one undo puts the label back`);
+      await toets('Control+y');
+      await labelBij(420, 150, 'redo');
+      await sleep({ x: 200, y: 300 }, { x: 220, y: 330 });
+      v = await labelBij(440, 180, 'the label moves with the area');
+      bijna(v.points[0].x, 170, tol, `${mode}: the area moved`);
+      await toets('Control+c'); await toets('Control+v');
+      const kopie = await page.evaluate((id) => {
+        const k = window.sh.getActiveDocument().annotations.find((q) => q.type === 'measureArea' && q.id !== id);
+        return [k.labelX - k.points[0].x, k.labelY - k.points[0].y];
+      }, vlak);
+      bijna(kopie[0], v.labelX - v.points[0].x, 0.01, `${mode}: a pasted copy keeps the label place`);
+      bijna(kopie[1], v.labelY - v.points[0].y, 0.01, `${mode}: a pasted copy keeps the label place`);
+      await page.evaluate((id) => {
+        const doc = window.sh.getActiveDocument();
+        doc.annotations.splice(0, doc.annotations.length, ...doc.annotations.filter((q) => q.id === id));
+        doc.selectedAnnotations = []; doc.selectedAnnotation = null;
+      }, vlak);
+      await klik({ x: v.labelX, y: v.labelY - 4 });
+      assert.deepEqual(await selectie(), [vlak], `${mode}: a click on the loose label selects its area`);
+      await schoon();
+    }
 
     // ── Shift keeps a move straight (#1634) ──────────────────────────────
     const doos = { type: 'box', page: 1, width: 80, height: 60, fillColor: '#ffeeaa' };

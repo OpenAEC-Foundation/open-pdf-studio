@@ -8,8 +8,9 @@ const { installeerBrowserStubs } = await import('../core/app-test-hooks.mjs');
 installeerBrowserStubs();
 
 const { state } = await import('../core/state.ts');
-const { vlakLabelTekst, vlakOmtrekTekst, vlakOmtrekWaarde, toontOmtrek } = await import('./vlak-label.js');
+const { vlakLabelTekst, vlakOmtrekTekst, vlakOmtrekWaarde, toontOmtrek, raaktVerschovenLabel } = await import('./vlak-label.js');
 const { meetvlakRect } = await import('../pdf/saver/meetvlak-opslaan.js');
+const { buildMeasureAreaAP } = await import('../pdf/saver/appearance-vectors.js');
 
 // 1:100 in mm: 1 punt = 35,28 mm.
 const MM_PER_PT = 25.4 * 100 / 72;
@@ -79,4 +80,24 @@ test('the rect grows to hold the longer label of a narrow area; area alone keeps
   assert.ok(lang[2] - lang[0] > kort[2] - kort[0]);
   const zonder = meetvlakRect(smal, X, Y, null, 0, undefined);
   assert.deepEqual(zonder, kort);
+});
+
+test('a label dragged beside its area is found, one in its own place is not looked for (#1443)', () => {
+  const ann = vlak({ labelX: 300, labelY: 50, measureShowPerimeter: false });
+  assert.equal(raaktVerschovenLabel(ann, 300, 46), true);
+  assert.equal(raaktVerschovenLabel(ann, 280, 46), true);
+  assert.equal(raaktVerschovenLabel(ann, 200, 46), false);
+  assert.equal(raaktVerschovenLabel(ann, 300, 80), false);
+  assert.equal(raaktVerschovenLabel({ ...ann, measureShowLabel: false }, 300, 46), false);
+  assert.equal(raaktVerschovenLabel(vlak(), 57, 42), false);
+});
+
+test('the appearance has the label where it was dragged, inside /Rect (#1443)', () => {
+  const Y = (y) => 800 - y;
+  const ann = vlak({ labelX: 300, labelY: 50 });
+  const { content } = buildMeasureAreaAP({ points: ann.points, X: (x) => x, Y, strokeColorHex: '#ff0000', lineWidth: 1, text: '12', labelX: 300, labelY: 50 });
+  const [, x, y] = /([\d.]+) ([\d.]+) Td/.exec(content).map(Number);
+  assert.ok(Math.abs(x - 300) < 10 && Math.abs(y - 750) < 6, `text at ${x}, ${y}`);
+  const [x0, y0, x1, y1] = meetvlakRect(ann, (v) => v, Y, [], 0, '12');
+  assert.ok(x0 <= x && x1 >= 300 && y0 <= y && y1 >= 750, 'inside /Rect');
 });
