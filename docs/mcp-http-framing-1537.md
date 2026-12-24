@@ -159,3 +159,28 @@ beveiligingsinstellingen veranderd. Code uit issuecomments wordt niet uitgevoerd
 Deze vergelijking verkleint het verschil tussen de testopstelling en de
 melder. Een schone Windows-runner en een nieuw portable profiel blijven afwijken
 van de geïnstalleerde Windows 11 Home-omgeving van de melder.
+
+
+## Nieuwe opname van 2026.52.4
+
+Issuecomment `8026240409` meldt dezelfde ontbrekende chunkgroottes in de
+geïnstalleerde 2026.52.4-app, opgenomen met .NET TcpClient op 24 december.
+De officiële x64-installer heeft SHA256
+`e8742d7f8945877a3010b7917744a7bd310feea612f8b741d919072769cc110c`;
+dit komt overeen met de GitHub-assetmetadata. Het zonder uitvoering uitgepakte
+programma heeft SHA256
+`d394a09c5a69a4af9b70e186f647de3303deb27f6d8e09556aec7c8655c1a9ec`,
+precies de nieuwe hash van de melder. De release-tag verwijst naar
+`ad123b0b3eed91615a9b24f0511cd2eb9cb095e3`.
+
+De eerdere geslaagde releaseproeven waren vastgezet op **2026.51.7** en
+kwalificeren deze nieuwe binary niet. De workflow, verwachte executablehash en
+versiecontrole zijn nu vastgezet op **2026.52.4**. Beide bestaande opstartroutes
+vergelijken opnieuw Node en .NET in hetzelfde proces; grenzen en artifacts
+blijven behouden. De lokale parsertest verwerpt ook de nieuw gemelde headers
+met de 175-byte JSON-body. Het betreft een reconstructie uit de gerapporteerde
+tekst, geen nieuwe ruwe capture uit de gebruikersomgeving.
+
+De schone Windows-runner en het nieuwe portable profiel blijven verschillen
+van een geïnstalleerde Windows-app. De bijgewerkte CI moet nog worden uitgevoerd;
+er is nog geen productiecorrectie of verklaring voor de omgevingsafhankelijkheid.
