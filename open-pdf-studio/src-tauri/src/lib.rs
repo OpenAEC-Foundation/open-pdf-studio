@@ -3981,6 +3981,7 @@ pub fn run(opts: StartupOpts) {
             page_content_size,
             get_page_dimensions,
             invalidate_pdf_cache,
+            handtekening::pdf_vector_appearance,
             handtekening::pdf_certificate_info,
             handtekening::pdf_signature_list,
             handtekening::pdf_signed_revision,

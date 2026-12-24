@@ -233,11 +233,13 @@ export async function voerOndertekeningUit({ doc, keuzes, wachtwoord, certificaa
     const afbeeldingUrl = keuzes.afbeelding >= 0 ? afbeeldingen[keuzes.afbeelding]?.dataUrl || null : null;
     let weergaveBase64;
     try {
-      weergaveBase64 = await tekenWeergave({
+      // A PDF is the complete appearance. The native writer embeds its vector content.
+      const art = keuzes.pdfAppearance;
+      weergaveBase64 = art?.vector ? art.base64 : await tekenWeergave({
         breedtePt: keuze.rect.width,
         hoogtePt: keuze.rect.height,
-        regels,
-        afbeeldingUrl,
+        regels: art ? [] : regels,
+        afbeeldingUrl: art?.preview ?? afbeeldingUrl,
         rtl: i18next.dir?.() === 'rtl',
       });
     } catch (e) {

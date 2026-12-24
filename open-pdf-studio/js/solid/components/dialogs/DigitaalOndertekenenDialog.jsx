@@ -1,6 +1,6 @@
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import Dialog from '../Dialog.jsx';
-import SignatureImageImport from '../SignatureImageImport.jsx';
+import SignatureAppearance from '../SignatureAppearance.jsx';
 import { closeDialog, openDialog, showMessage } from '../../stores/dialogStore.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { getActiveDocument } from '../../../core/state.js';
@@ -112,7 +112,7 @@ export default function DigitaalOndertekenenDialog(props) {
     if (bezig()) return;
     if (windows() && !certificaat()) return;
     const info = certificaat() || (await lees());
-    if (!info) return;
+    if (!info || keuzes().loadingArt) return;
     if (!info.ondersteund) return;
     if (info.sleutelgebruikOndertekenen === false) {
       setFout(v('errors.keyUsage'));
@@ -260,23 +260,8 @@ export default function DigitaalOndertekenenDialog(props) {
             <span>{v('visible')}</span>
           </label>
           <Show when={keuzes().zichtbaar}>
-            <div class="crop-margins-row">
-              <label class="crop-margins-label digital-sign-label">{v('image')}</label>
-              <select class="crop-margins-input-wide" value={String(keuzes().afbeelding < afbeeldingen().length ? keuzes().afbeelding : -1)}
-                onChange={(e) => zet('afbeelding', Number(e.target.value))}>
-                <option value="-1">{v('noImage')}</option>
-                <For each={afbeeldingen()}>
-                  {(_a, i) => <option value={String(i())}>{v('savedImage', { number: i() + 1 })}</option>}
-                </For>
-              </select>
-            </div>
-            <Show when={keuzes().afbeelding >= 0 && afbeeldingen()[keuzes().afbeelding]}>
-              <img class="digital-sign-voorbeeld" src={afbeeldingen()[keuzes().afbeelding]?.dataUrl} alt="" />
-            </Show>
-            <SignatureImageImport disabled={bezig()} onImported={(saved) => {
-              setAfbeeldingen(saved);
-              zet('afbeelding', saved.length - 1);
-            }} />
+            <SignatureAppearance value={keuzes()} images={afbeeldingen()} disabled={bezig()}
+              onImages={setAfbeeldingen} onChange={(patch) => setKeuzes((k) => ({ ...k, ...patch }))} />
             <div class="protect-pdf-hint">{v('visibleHint')}</div>
           </Show>
         </fieldset>
