@@ -20,6 +20,10 @@ import { patchPostscriptShared } from './pdfjs-postscript-shared.mjs';
 import { patchSpaceWidth } from './pdfjs-space-width.mjs';
 import { patchFunctionShading } from './pdfjs-function-shading.mjs';
 import { patchAxialTransform } from './pdfjs-axial-transform.mjs';
+import { patchType1Unicode } from './pdfjs-type1-unicode.mjs';
+import { patchGbkWidths } from './pdfjs-gbk-widths.mjs';
+import { patchActualText } from './pdfjs-actual-text.mjs';
+import { patchOverprintedAccents } from './pdfjs-overprinted-accents.mjs';
 
 const BEFORE = String.raw`  _getNumber() {
     this._numberPattern.lastIndex = this.pos;
@@ -104,10 +108,15 @@ export function patchZeroInitialFont(source) {
 // #1266: Currency Symbols have class ET (narrow subset of PDF.js #22593).
 // #1319/#1347/#1354: bounded shading grids, mapped spaces and shared PS values.
 // #1428/#1466: keep document-controlled ranges and stack counts bounded.
+// #1434: glyph names fill the gaps of a partial ToUnicode map (PDF.js #22721).
+// #1411: /Widths kept with the GBK fallback (PDF.js #22697). #1410: ActualText
+// replaces the drawn text (PDF.js #22686). #1462: overprinted spacing accents
+// composed with their letter (PDF.js #22750).
 export function patchPdfjsWorker(source) {
   const prior = patchBoundedLoops(patchBidiCurrency(patchBidiGlyphs(patchFormXObjectCache(patchBidiCombiningMarks(patchSampledFunction32(
     patchXrefStreamOffsets(patchZeroInitialFont(patchPostscriptProgress(source)))))))));
-  return patchFunctionShading(patchSpaceWidth(patchPostscriptShared(prior)));
+  const monitored = patchFunctionShading(patchSpaceWidth(patchPostscriptShared(prior)));
+  return patchOverprintedAccents(patchActualText(patchGbkWidths(patchType1Unicode(monitored))));
 }
 
 // Every backport the display library (pdf.mjs, main thread) needs. #637:
@@ -136,7 +145,7 @@ export function pdfjsPostscriptProgress({ workerPath = 'legacy/build/pdf.worker.
       build = config.command === 'build';
       const require = createRequire(resolve(config.root, 'package.json'));
       const version = JSON.parse(readFileSync(require.resolve('pdfjs-dist/package.json'), 'utf8')).version;
-      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #636, #1319, #1347, #1354, #1372 and #637 / #1028 / #1521 / #1575 backports.`);
+      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #636, #1319, #1347, #1354, #1372, #1410, #1411, #1434, #1462 and #637 / #1028 / #1521 / #1575 backports.`);
       worker = patchPdfjsWorker(readFileSync(require.resolve(`pdfjs-dist/${workerPath}`), 'utf8'));
       devPath = `${config.base.startsWith('/') ? config.base : '/'}node_modules/pdfjs-dist/${workerPath}`;
     },

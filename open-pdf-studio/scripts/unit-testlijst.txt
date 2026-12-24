@@ -1150,6 +1150,7 @@ js/posten/bedrag.test.mjs
 js/posten/bedragen-op-pagina.test.mjs
 js/posten/postenlijst-formaat.test.mjs
 scripts/pdfjs-monitor-fixes.test.mjs
+scripts/pdfjs-text-fixes.test.mjs
 js/annotations/l-vorm.test.mjs
 js/plattegrond/constructie-standaarden.test.mjs
 js/plattegrond/ruimte-gesloten.test.mjs
