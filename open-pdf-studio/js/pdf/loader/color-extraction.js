@@ -25,6 +25,7 @@ import { opmaakUitGetalopmaken, maatEenheid } from '../../core/maat-opmaak.js';
 import { blendUitPdf } from '../../annotations/blend-modes.js';
 import { leesStempelAp } from './stempel-ap.js';
 import { bboxInzet } from '../vorm-rand-inzet.js';
+import { eldersGedraaid, getekendeInzet } from './elders-gedraaid.js';
 import { appearanceNaarPagina, beginCm, kiesGeometrieDraaiing } from './vreemde-draaiing.js';
 import { readDynamicStamp } from './dynamic-stamp-load.js';
 import { leesInktSleutels } from '../saver/inkt-sleutels.js';
@@ -140,6 +141,34 @@ function vergeetEigenSleutels(colors) {
   // A FreeText of another program has no border colour key: without a border width it has no border.
   colors.geenRandkleur = true;
   colors.randkleurOntbreekt = true;
+}
+
+// Een rechthoek, ellips of maskeervlak van de app dat daarna in een ander
+// programma gedraaid is (#1439): de hoek en de maat volgen de appearance
+// (loader/elders-gedraaid.js). Een symbool of schaalbalk (ook /Square) draait
+// in de inhoud, niet met de /Matrix, en doet niet mee.
+async function leesEldersGedraaid(context, annotDict, colors) {
+  const soort = leesTekstString(context, annotDict.get(PDFName.of('OPS_Subtype')));
+  if (colors.rotation === undefined || (soort !== undefined && soort !== 'mask')) return;
+  const sleutel = annotDict.get(PDFName.of('Rotation'));
+  if (sleutel === undefined) return;
+  const ap = context.lookup(annotDict.get(PDFName.of('AP')));
+  const vorm = ap instanceof PDFDict ? context.lookup(ap.get(PDFName.of('N')))?.dict : null;
+  if (!vorm) return;
+  const hoek = eldersGedraaid({
+    ops: colors.rotation, rotation: pdfNum(context.lookup(sleutel)),
+    matrix: getallenUit(context, vorm.get(PDFName.of('Matrix'))) || [1, 0, 0, 1, 0, 0],
+  });
+  if (hoek === null) return;
+  colors.rotation = hoek;
+  const inzet = getekendeInzet({
+    bbox: getallenUit(context, vorm.get(PDFName.of('BBox'))), rd: colors.vormRd,
+    lijndikte: colors.borderWidth, inhoud: (await apInhouden(context, annotDict))[0],
+  }) ?? colors.vormBBoxInzet ?? null;
+  if (inzet === null) return;
+  colors.vormBBoxInzet = inzet;
+  // Rechtop gezet: /Rect is de /BBox, met de hartlijn op dezelfde afstand.
+  if (hoek === 0) colors.vormRd = Array(4).fill(Math.max(0, inzet - (colors.borderWidth || 0) / 2));
 }
 
 // Getallen uit een pdf-lib-reeks (null bij iets anders dan getallen).
@@ -2191,6 +2220,8 @@ const result = {};
           }
         }
       }
+
+      if (subtypeName === '/Square' || subtypeName === '/Circle') await leesEldersGedraaid(context, annotDict, colors);
 
       // Een lijn, polylijn, veelhoek of inktstreek die een ander programma
       // draaide zonder de punten te draaien (#1330): de transformatie naar

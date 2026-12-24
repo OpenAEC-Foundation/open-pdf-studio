@@ -442,7 +442,10 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
       // Maskeer (wipeout): Square + OPS_Subtype 'mask' — restore as the
       // dedicated type so the fixed white-cover rendering applies again.
       if (extraColors.opsSubtype === 'mask') {
-        const mkRect = extraColors.rotation ? echteVormMaat(convertRect(annot.rect)) : convertRect(annot.rect);
+        // Zonder hoek alleen een inzet als het vlak elders rechtop is gezet
+        // (elders-gedraaid.js); de app zelf schrijft dan de hartlijn als /Rect.
+        const mkRect = extraColors.rotation ? echteVormMaat(convertRect(annot.rect))
+          : zonderBBoxInzet(convertRect(annot.rect), (extraColors.vormBBoxInzet || 0) * (viewport.scale || 1));
         return createAnnotation({
           ...baseProps,
           type: 'mask',
