@@ -14,6 +14,8 @@
 // lader gelooft dat alleen als de appearance de vorm ook echt daar tekent:
 // een oude rechthoek van de app vult zijn /BBox tot de rand.
 //
+// Dat geldt ook voor een gedraaide rechthoek die daar gemaakt is (#1456).
+//
 // Puur: geen pdf-lib, geen DOM.
 
 import { geldigeRd } from '../vorm-rand-inzet.js';

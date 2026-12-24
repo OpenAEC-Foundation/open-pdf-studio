@@ -587,6 +587,9 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           const cy = sqRect.y + sqRect.height / 2;
           sqX = cx - sqW / 2;
           sqY = cy - sqH / 2;
+          // De hartlijn van de rand ligt binnen de /BBox (elders-gedraaid.js).
+          ({ x: sqX, y: sqY, width: sqW, height: sqH } = zonderBBoxInzet(
+            { x: sqX, y: sqY, width: sqW, height: sqH }, (extraColors.vormBBoxInzet || 0) * vScale));
         }
       } else if (hoekUitRotate(extraColors.annotRotate)) {
         // Hoek alleen in /Rotate (een ander programma, #1330); /Rect is de

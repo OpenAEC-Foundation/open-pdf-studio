@@ -99,6 +99,56 @@ test('/OPS_Rotation blijft winnen zolang /Rotation en de appearance niet samen i
   assert.equal((await laad(await elders(app, { hoek: 60, sleutel: 30 })))[0].rotation, 45);
 });
 
+// ── een gedraaide rechthoek die elders gemaakt is (#1456) ──────────────────
+
+/** Zoals het andere programma hem opslaat; `inzet` is waar het de vorm tekent. */
+async function vreemd({ hoek = 45, rd = 1, lw = 2, inzet = (rd || 0) + lw / 2, bs = true, extra = {} } = {}) {
+  const doc = await PDFDocument.create();
+  const pagina = doc.addPage([595, 842]);
+  const ctx = doc.context;
+  const x = 90, y = 520, W = 160 + 2 * ((rd || 0) + lw / 2), H = 60 + 2 * ((rd || 0) + lw / 2);
+  const ap = ctx.register(ctx.stream(`1 0 0 RG ${lw} w ${x + inzet} ${y + inzet} ${W - 2 * inzet} ${H - 2 * inzet} re S`, {
+    Type: 'XObject', Subtype: 'Form', BBox: [x, y, x + W, y + H], Matrix: [...draai(hoek), -30, -40],
+  }));
+  const c = Math.abs(Math.cos(hoek * Math.PI / 180)), s = Math.abs(Math.sin(hoek * Math.PI / 180));
+  const bw = W * c + H * s, bh = W * s + H * c;
+  pagina.node.set(N('Annots'), ctx.obj([ctx.register(ctx.obj({
+    Type: 'Annot', Subtype: 'Square', Rect: [200 - bw / 2, 662 - bh / 2, 200 + bw / 2, 662 + bh / 2],
+    C: [1, 0, 0], F: 4, ...(hoek ? { Rotation: hoek } : {}), ...(rd === null ? {} : { RD: [rd, rd, rd, rd] }),
+    ...(bs ? { BS: ctx.obj({ W: lw, S: 'S' }) } : {}), AP: ctx.obj({ N: ap }), ...extra,
+  }))]));
+  return doc.save();
+}
+
+for (const [wat, opties] of [
+  ['met /RD', {}], ['zonder /RD', { rd: null }], ['zonder /BS (rand 1)', { rd: 0.5, lw: 1, bs: false }],
+  ['90 graden', { hoek: 90 }], ['ongedraaid, dezelfde maat', { hoek: 0 }],
+]) {
+  test(`rechthoek van een ander programma, ${wat}: het model is de hartlijn van de rand`, async () => {
+    const hoek = opties.hoek ?? 45;
+    const bron = await vreemd(opties);
+    const [m] = await laad(bron);
+    toets(m, hoek, 'geladen');
+    const zelfde = await opslaan(bron, [m]);
+    assert.equal(await tekst(zelfde), await tekst(bron), 'onaangeroerd');
+
+    // Draaien en daarna nog twee keer opslaan en heropenen: geen groei.
+    let bytes = await opslaan(bron, [{ ...m, rotation: 30 }]);
+    toets((await laad(bytes))[0], 30, 'gedraaid');
+    const [m2] = await laad(bytes);
+    bytes = await opslaan(bytes, [{ ...m2, rotation: 75 }]);
+    toets((await laad(bytes))[0], 75, 'nog eens gedraaid');
+    const [groter] = await laad(await opslaan(bron, [{ ...m, x: m.x - 5, width: m.width + 10 }]));
+    toets(groter, hoek, 'groter', { w: 170 });
+  });
+}
+
+test('tekent de appearance de vorm ergens anders, dan blijft de maat van de /BBox', async () => {
+  // Tot de rand getekend, zoals een oude rechthoek van de app.
+  toets((await laad(await vreemd({ inzet: 0 })))[0], 45, 'tot de rand', { w: 164, h: 64 });
+  toets((await laad(await vreemd({ inzet: 5 })))[0], 45, 'verder naar binnen', { w: 164, h: 64 });
+});
+
 test('eldersGedraaid, padOmhullende en getekendeInzet', () => {
   const M = (h) => [...draai(h), 5, 6];
   assert.equal(eldersGedraaid({ ops: 45, rotation: 60, matrix: M(60) }), 60);

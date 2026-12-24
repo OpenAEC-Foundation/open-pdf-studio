@@ -171,6 +171,22 @@ async function leesEldersGedraaid(context, annotDict, colors) {
   if (hoek === 0) colors.vormRd = Array(4).fill(Math.max(0, inzet - (colors.borderWidth || 0) / 2));
 }
 
+// Een gedraaide rechthoek van een ander programma (#1456): de /BBox is het
+// vak met de rand erin, de hartlijn ligt daarbinnen op /RD + een halve
+// lijndikte. Dezelfde regel als voor een ongedraaide (hartlijnUitRect), maar
+// alleen als de appearance de vorm echt daar tekent.
+async function leesVreemdeInzet(context, annotDict, colors) {
+  if (!colors.matrixAngle || colors.borderCloudy || annotDict.get(PDFName.of('OPS_Subtype')) !== undefined) return;
+  const ap = context.lookup(annotDict.get(PDFName.of('AP')));
+  const vorm = ap instanceof PDFDict ? context.lookup(ap.get(PDFName.of('N')))?.dict : null;
+  if (!vorm) return;
+  const inzet = getekendeInzet({
+    bbox: getallenUit(context, vorm.get(PDFName.of('BBox'))), rd: colors.vormRd,
+    lijndikte: colors.borderWidth, inhoud: (await apInhouden(context, annotDict))[0],
+  });
+  if (inzet) colors.vormBBoxInzet = inzet;
+}
+
 // Getallen uit een pdf-lib-reeks (null bij iets anders dan getallen).
 function getallenUit(context, raw) {
   const arr = raw !== undefined ? (context.lookup(raw) || raw) : null;
@@ -2222,6 +2238,7 @@ const result = {};
       }
 
       if (subtypeName === '/Square' || subtypeName === '/Circle') await leesEldersGedraaid(context, annotDict, colors);
+      if (subtypeName === '/Square' && colors.rotation === undefined) await leesVreemdeInzet(context, annotDict, colors);
 
       // Een lijn, polylijn, veelhoek of inktstreek die een ander programma
       // draaide zonder de punten te draaien (#1330): de transformatie naar
