@@ -1,12 +1,16 @@
 [package]
 name = "pdfium-worker"
-version = "2026.52.13"
+version = "2026.52.16"
 edition = "2021"
 license = "LGPL-3.0-or-later"
 
 [[bin]]
 name = "pdfium-worker"
 path = "src/main.rs"
+
+[build-dependencies]
+# Version information in the file properties; already in Cargo.lock through tauri-build.
+tauri-winres = "0.3"
 
 [dependencies]
 # Bindings voor PDFium 7881: de nieuwste binding die niet nieuwer is dan de

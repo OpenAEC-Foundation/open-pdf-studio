@@ -15,6 +15,12 @@ try {
   await server.listen();
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
+  // What the page went through, printed when a step fails (CI only shows the timeout).
+  const events = [];
+  page.on('framenavigated', (f) => events.push(`navigated ${f.url()}`));
+  page.on('pageerror', (e) => events.push(`error ${e.message}`));
+  page.on('crash', () => events.push('page crashed'));
+  page.on('console', (m) => { if (m.type() === 'error') events.push(`console ${m.text().slice(0, 300)}`); });
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { timeout: 120000 });
   await page.waitForSelector('#tool-select', { timeout: 120000 });
   const report = await page.evaluate(async () => {
@@ -67,7 +73,12 @@ try {
     const place = page.locator('.schedule-modeless').getByTitle(strings.quantities.placeOnPdf, { exact: true });
     assert.equal(await place.textContent(), strings.quantities.placeOnPdf, `${language}: visible placement label`);
     assert.equal(await place.getAttribute('title'), strings.quantities.placeOnPdf);
-    const fit = await place.evaluate(el => ({ width: el.scrollWidth <= el.clientWidth, height: el.scrollHeight <= el.clientHeight }));
+    const fit = await place.evaluate(el => ({ width: el.scrollWidth <= el.clientWidth, height: el.scrollHeight <= el.clientHeight }), null, { timeout: 15000 }).catch(async (e) => {
+      const now = await Promise.race([page.evaluate(() => ({ lang: document.documentElement.lang,
+        panels: [...document.querySelectorAll('.schedule-modeless')].map(p => p.innerText.slice(0, 120)) })), new Promise(r => setTimeout(r, 5000, 'page does not answer'))]);
+      console.error(`${language}: placement label lost`, now, events);
+      throw e;
+    });
     assert.ok(fit.width && fit.height, `${language}: placement label fits its button`);
   }
   await page.evaluate(async () => (await import('/js/i18n/useTranslation.js')).changeLanguage('en'));

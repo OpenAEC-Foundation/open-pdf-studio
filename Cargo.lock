@@ -3761,7 +3761,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-cad"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "acadrust",
  "flate2",
@@ -3773,7 +3773,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-cmyk"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "flate2",
  "image",
@@ -3786,7 +3786,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-image"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "png 0.18.1",
  "zlib-rs",
@@ -3794,7 +3794,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-monochrome"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "flate2",
  "zlib-rs",
@@ -3802,7 +3802,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-printer"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "windows-sys 0.59.0",
  "winreg",
@@ -3810,7 +3810,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-render"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "flate2",
  "hayro-font",
@@ -3825,7 +3825,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-scan"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "flate2",
  "serde_json",
@@ -3833,7 +3833,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-security"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "aes",
  "cbc",
@@ -3848,7 +3848,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-signatures"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "base64 0.22.1",
  "cbc",
@@ -3882,7 +3882,7 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-studio"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "aes",
  "anyhow",
@@ -3967,16 +3967,17 @@ dependencies = [
 
 [[package]]
 name = "open-pdf-thumbnails"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "libloading 0.9.0",
+ "tauri-winres",
  "windows 0.61.3",
  "windows-core 0.61.2",
 ]
 
 [[package]]
 name = "openaec-account"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "base64 0.22.1",
  "keyring",
@@ -4201,7 +4202,7 @@ dependencies = [
 
 [[package]]
 name = "pdfium-worker"
-version = "2026.52.13"
+version = "2026.52.16"
 dependencies = [
  "anyhow",
  "flate2",
@@ -4213,6 +4214,7 @@ dependencies = [
  "pdfium-render",
  "serde",
  "serde_json",
+ "tauri-winres",
  "unicode-normalization",
  "unicode-properties",
 ]
