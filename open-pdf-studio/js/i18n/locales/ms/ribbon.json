@@ -721,6 +721,7 @@
     "modify": "Ubah Suai",
     "edit": "Sunting",
     "clipboard": "Papan Keratan",
+    "snapGroup": "Perakaman",
     "collection": "Koleksi",
     "settings": "Tetapan",
     "selectAll": "Pilih Semua",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Sesuaikan antara muka",
+    "intro": "Perubahan berkuat kuasa serta-merta, kekal selepas dimulakan semula dan menjadi sebahagian daripada profil pengguna.",
+    "ribbonGroups": "Kumpulan reben",
+    "showFull": "Tunjukkan sepenuhnya",
+    "collapse": "Runtuhkan kepada satu butang",
+    "panelTabs": "Tab panel kiri",
+    "shown": "Ditunjukkan",
+    "availableTools": "Alat yang tersedia",
+    "separator": "Garis pemisah"
   },
   "workspace": {
     "button": "Workspace",

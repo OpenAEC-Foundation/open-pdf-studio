@@ -122,7 +122,7 @@ test('a group that only exists in an opened file can be picked as the active gro
 test('the count tool shows its group controls in the ribbon; every language has the texts', async () => {
   const { readFileSync, readdirSync } = await import('node:fs');
   const tekenen = readFileSync(new URL('../components/ribbon/DrawingTab.jsx', import.meta.url), 'utf8');
-  assert.match(tekenen, /<Show when=\{state\.currentTool === 'count'\}>\s*<RibbonGroup label=\{t\('drawing\.countGroup'\)\}>[\s\S]*?<CountGroupRibbonControls \/>/);
+  assert.match(tekenen, /<Show when=\{state\.currentTool === 'count'\}>\s*<RibbonGroup groupId="drawing\.count-options" label=\{t\('drawing\.countGroup'\)\}>[\s\S]*?<CountGroupRibbonControls \/>/);
   const paneel = readFileSync(new URL('../components/properties-panel/PropertiesPanel.jsx', import.meta.url), 'utf8');
   assert.match(paneel, /\['countGroup', CountGroupSection\]/);
   const locales = new URL('../../i18n/locales/', import.meta.url);
@@ -183,7 +183,7 @@ test('New count is one click in the ribbon, Enter while counting, and shown in t
   const { readFileSync, readdirSync } = await import('node:fs');
   const lees = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
   const tekenen = lees('../components/ribbon/DrawingTab.jsx');
-  assert.match(tekenen, /<RibbonGroup label=\{t\('drawing\.countGroup'\)\}>\s*<RibbonButton id="dr-count-new"[^>]*label=\{t\('drawing\.countNew'\)\}[^>]*onClick=\{\(\) => startNewCount\(\)\} \/>\s*<CountGroupRibbonControls \/>/);
+  assert.match(tekenen, /<RibbonGroup groupId="drawing\.count-options" label=\{t\('drawing\.countGroup'\)\}>\s*<RibbonButton id="dr-count-new"[^>]*label=\{t\('drawing\.countNew'\)\}[^>]*onClick=\{\(\) => startNewCount\(\)\} \/>\s*<CountGroupRibbonControls \/>/);
   const toetsen = lees('../../tools/keyboard-handlers.js');
   assert.match(toetsen, /e\.key === 'Enter' && state\.currentTool === 'count'[\s\S]{0,200}startNewCount\(\);/);
   const balk = lees('../components/StatusBar.jsx');

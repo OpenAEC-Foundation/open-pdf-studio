@@ -294,6 +294,7 @@ export interface Preferences {
   rightButtonDrag: 'menu' | 'pan';
   handClickZoom: boolean;
   ribbonWheelSwitchesTabs: boolean;
+  ribbonSwitchOnSelection: boolean;
   smoothScrolling: boolean;
 
   // Stempelkiezer: ingebouwde stempels verbergen als er eigen stempels zijn (#998)
@@ -371,6 +372,13 @@ export interface Preferences {
 
   paletteLeftOrder: string[];
   paletteRightOrder: string[];
+
+  // Eigen inrichting van lint, tekenpalet en linkerpaneel (core/interface-layout.js)
+  interfaceLayout: {
+    ribbon: Record<string, 'collapsed' | 'hidden'>;
+    palette: string[] | null;
+    panels: { order: string[]; visible: Record<string, boolean> };
+  };
 
   // Symbol palette
   symbolPaletteVisible: boolean;

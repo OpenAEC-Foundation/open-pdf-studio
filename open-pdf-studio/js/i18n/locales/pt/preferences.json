@@ -237,6 +237,7 @@
     "handClickZoom": "Clicar com a ferramenta Mão para ampliar",
     "handClickZoomHint": "Um clique com a ferramenta Mão amplia um passo no ponto clicado; Shift+clique reduz. Arrastar continua a deslocar a vista. Ctrl+clique e Ctrl+arrastar (retângulo de zoom) ampliam sempre, mesmo com esta opção desligada.",
     "ribbonWheelSwitchesTabs": "Alternar guias da faixa de opções com a roda do mouse",
+    "ribbonSwitchOnSelection": "Mudar para o separador {{tab}} ao selecionar algo",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

@@ -237,6 +237,7 @@
     "handClickZoom": "Клацання інструментом «Рука» збільшує масштаб",
     "handClickZoomHint": "Клацання інструментом «Рука» збільшує масштаб на один крок у точці клацання; Shift+клацання зменшує. Перетягування й надалі зсуває вигляд. Ctrl+клацання та Ctrl+перетягування (рамка масштабування) працюють завжди, навіть якщо цей параметр вимкнено.",
     "ribbonWheelSwitchesTabs": "Перемикати вкладки стрічки коліщатком миші",
+    "ribbonSwitchOnSelection": "Переходити на вкладку «{{tab}}» під час виділення об’єкта",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

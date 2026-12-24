@@ -73,6 +73,10 @@ export default function WorkspaceMenu() {
         <button class="ribbon-split-btn-menu-item" id="ribbon-workspace-save" role="menuitem" onClick={beheer}>
           {t('workspace.manage')}
         </button>
+        <button class="ribbon-split-btn-menu-item" id="ribbon-workspace-customize" role="menuitem"
+          onClick={() => { setOpen(false); openDialog('customize-interface', { tab: 'ribbon' }); }}>
+          {t('customize.title')}
+        </button>
         <button class="ribbon-split-btn-menu-item" id="ribbon-workspace-reset" role="menuitem" onClick={standaard}>
           {t('workspace.reset')}
         </button>

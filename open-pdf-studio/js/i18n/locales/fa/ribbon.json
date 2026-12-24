@@ -721,6 +721,7 @@
     "modify": "اصلاح",
     "edit": "ویرایش",
     "clipboard": "کلیپ‌بورد",
+    "snapGroup": "چسبندگی",
     "collection": "مجموعه",
     "settings": "تنظیمات",
     "selectAll": "انتخاب همه",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "سفارشی‌سازی رابط کاربری",
+    "intro": "تغییرات بی‌درنگ اعمال می‌شوند، پس از راه‌اندازی دوباره می‌مانند و بخشی از نمایهٔ کاربر هستند.",
+    "ribbonGroups": "گروه‌های نوار",
+    "showFull": "نمایش کامل",
+    "collapse": "جمع کردن به یک دکمه",
+    "panelTabs": "زبانه‌های پنل چپ",
+    "shown": "نمایش داده شده",
+    "availableTools": "ابزارهای موجود",
+    "separator": "خط جداکننده"
   },
   "workspace": {
     "button": "Workspace",

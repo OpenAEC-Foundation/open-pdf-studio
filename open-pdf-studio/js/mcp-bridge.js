@@ -3164,13 +3164,16 @@ function _knopLabel(el) {
 }
 
 const _heeftMaat = (el) => { const r = el.getBoundingClientRect(); return Boolean(r.width || r.height); };
+// Een groep die de gebruiker inklapte of verborg (#1612) blijft in de DOM. Zijn
+// knoppen blijven opdrachten, en de nummering verschuift er niet door.
+const _heeftMaatOfDicht = (el) => _heeftMaat(el) || !!el.closest('.ribbon-group-hidden, .ribbon-group-collapsed');
 
 /** De knoppen van het tabblad dat nu getoond wordt, in de volgorde die list en
  *  run delen. Ingebouwd: de vaste knopselector. Een tabblad dat een extensie
  *  zelf in de DOM zette: elke zichtbare knop in zijn zichtbare inhoud. */
 function _knoppenOpTab(tab, soort) {
   if (soort === 'builtin') {
-    return [...new Set(document.querySelectorAll(LINT_KNOP_SELECTOR))].filter(_heeftMaat);
+    return [...new Set(document.querySelectorAll(LINT_KNOP_SELECTOR))].filter(_heeftMaatOfDicht);
   }
   const paneelId = _tabKnop(tab)?.getAttribute('aria-controls') || (tab.startsWith('#') ? '' : `tab-${tab}`);
   let panelen = paneelId ? [document.getElementById(paneelId)].filter((p) => p && _heeftMaat(p)) : [];

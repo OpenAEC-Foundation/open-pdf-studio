@@ -237,6 +237,7 @@
     "handClickZoom": "El aracıyla tıklamak yakınlaştırır",
     "handClickZoomHint": "El aracıyla tıklamak, tıklanan noktada bir adım yakınlaştırır; Shift+tıklama uzaklaştırır. Sürüklemek görünümü kaydırmaya devam eder. Ctrl+tıklama ve Ctrl+sürükleme (yakınlaştırma dikdörtgeni), bu seçenek kapalıyken de her zaman çalışır.",
     "ribbonWheelSwitchesTabs": "Şerit sekmelerini fare tekerleğiyle değiştir",
+    "ribbonSwitchOnSelection": "Bir şey seçildiğinde {{tab}} sekmesine geç",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

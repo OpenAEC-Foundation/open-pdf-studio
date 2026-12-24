@@ -101,6 +101,10 @@ function autoActivateContextualTab(sel, symbolInsert = false, toolFormat = false
   if (sig === TOOL_FORMAT_SIG) return;
 
   const isSingleImage = !symbolInsert && sel.length === 1 && sel[0].type === 'image';
+  // Uitgezet in de voorkeuren (#1611): het lint blijft staan waar het stond. De
+  // contextuele tabbladen verschijnen wel. Alleen van 'Afbeelding' moet het weg
+  // als de nieuwe selectie geen afbeelding is, want dat tabblad verdwijnt dan.
+  if (state.preferences.ribbonSwitchOnSelection === false && (cur !== 'image' || isSingleImage)) return;
   setRibbonActiveTab(isSingleImage ? 'image' : 'format');
 }
 

@@ -721,6 +721,7 @@
     "modify": "Modificar",
     "edit": "Editar",
     "clipboard": "Área de transferência",
+    "snapGroup": "Encaixe",
     "collection": "Coleção",
     "settings": "Configurações",
     "selectAll": "Selecionar tudo",
@@ -990,6 +991,17 @@
     "close": "Fechar",
     "markups": "{{count}} marcações",
     "picked": "A cópia está na área de transferência: prima Ctrl+V na folha"
+  },
+  "customize": {
+    "title": "Personalizar a interface",
+    "intro": "As alterações aplicam-se de imediato, mantêm-se após reiniciar e fazem parte do perfil do utilizador.",
+    "ribbonGroups": "Grupos do friso",
+    "showFull": "Mostrar por completo",
+    "collapse": "Recolher num só botão",
+    "panelTabs": "Separadores do painel esquerdo",
+    "shown": "Apresentados",
+    "availableTools": "Ferramentas disponíveis",
+    "separator": "Linha separadora"
   },
   "workspace": {
     "button": "Workspace",

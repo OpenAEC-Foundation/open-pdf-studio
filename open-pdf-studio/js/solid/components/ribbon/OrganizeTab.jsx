@@ -59,7 +59,7 @@ export default function OrganizeTab() {
     <div class="ribbon-content active" id="tab-organize">
       <AdaptiveGroups>
         {/* Edit group — moved here from the Home tab */}
-        <RibbonGroup label={t('home.edit')}>
+        <RibbonGroup groupId="organize.edit" label={t('home.edit')}>
           <RibbonButton id="ep-edit-text" title={t('home.editText')} icon={editTextIcon} label={t('home.editText')}
             disabled={ro()} active={state.currentTool === 'editText'} onClick={() => setTool('editText')} />
           <RibbonButton id="ep-add-text" title={t('home.addText')} icon={addTextIcon} label={t('home.addText')}
@@ -108,7 +108,7 @@ export default function OrganizeTab() {
             disabled={ro()} onClick={() => rotateCurrentPage(90)} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('organize.pages')}>
+        <RibbonGroup groupId="organize.pages" label={t('organize.pages')}>
           <RibbonButton id="edit-pages" title={t('organize.editPagesTitle')} icon={editPagesIcon} label={t('organize.editPages')}
             disabled={ro()} onClick={openEditPages} />
           <RibbonButton id="insert-page" title={t('organize.insertPage')} icon={insertPageIcon} label={t('organize.insert')}
@@ -127,14 +127,14 @@ export default function OrganizeTab() {
             disabled={ro()} onClick={openPageReorder} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('organize.scanGroup')}>
+        <RibbonGroup groupId="organize.scan" label={t('organize.scanGroup')}>
           <RibbonButton id="ep-scan" title={t('organize.scanTitle')} icon={scanIcon} label={t('organize.scan')}
             onClick={() => openDialog('scan', {})} />
           <RibbonButton id="ep-batch-ocr" title={t('organize.batchOcrTitle')} icon={batchOcrIcon} label={t('organize.batchOcr')}
             onClick={() => openDialog('batch-ocr', {})} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('organize.combine')}>
+        <RibbonGroup groupId="organize.combine" label={t('organize.combine')}>
           <RibbonButton id="merge-pdfs" title={t('organize.mergePdfs')} icon={mergePdfsIcon} label={t('organize.mergeLabel')}
             disabled={noPdf() || isPdfAReadOnly()} onClick={() => showMergePdfsDialog()} />
           {/* Zelfde knop als op het Beeld-tabblad (ribbon-compare); hier met
@@ -155,7 +155,7 @@ export default function OrganizeTab() {
         {/* Three small buttons with their names under each other: narrower
             than three large ones, so the names still fit on a window where
             this group used to fall back to icons only. */}
-        <RibbonGroup label={t('organize.watermark')}>
+        <RibbonGroup groupId="organize.watermark" label={t('organize.watermark')}>
           <RibbonButtonStack>
             <RibbonButton size="small" id="add-watermark" title={t('organize.addWatermark')} icon={watermarkIcon} label={t('organize.watermarkLabel')}
               disabled={noPdf() || isPdfAReadOnly()} onClick={async () => { const { showWatermarkDialog } = await import('../../../watermark/watermark-dialog.js'); showWatermarkDialog(); }} />
@@ -168,7 +168,7 @@ export default function OrganizeTab() {
 
         {/* Documentbeveiliging (#378): ook voor een alleen-lezen beveiligd
             document, want daar wordt de beveiliging juist vervangen. */}
-        <RibbonGroup label={t('organize.protect')}>
+        <RibbonGroup groupId="organize.protect" label={t('organize.protect')}>
           <RibbonButton id="document-security" title={t('organize.securityTitle')} icon={securityIcon} label={t('organize.security')}
             disabled={noPdf()} onClick={() => showSecurityDialog()} />
         </RibbonGroup>

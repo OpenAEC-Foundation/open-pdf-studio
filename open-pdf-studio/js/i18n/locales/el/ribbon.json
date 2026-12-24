@@ -721,6 +721,7 @@
     "modify": "Τροποποίηση",
     "edit": "Επεξεργασία",
     "clipboard": "Πρόχειρο",
+    "snapGroup": "Κούμπωμα",
     "collection": "Συλλογή",
     "settings": "Ρυθμίσεις",
     "selectAll": "Επιλογή όλων",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Προσαρμογή περιβάλλοντος",
+    "intro": "Οι αλλαγές ισχύουν αμέσως, διατηρούνται μετά την επανεκκίνηση και ανήκουν στο προφίλ χρήστη.",
+    "ribbonGroups": "Ομάδες κορδέλας",
+    "showFull": "Πλήρης εμφάνιση",
+    "collapse": "Σύμπτυξη σε ένα κουμπί",
+    "panelTabs": "Καρτέλες αριστερού πλαισίου",
+    "shown": "Εμφανίζονται",
+    "availableTools": "Διαθέσιμα εργαλεία",
+    "separator": "Διαχωριστική γραμμή"
   },
   "workspace": {
     "button": "Workspace",

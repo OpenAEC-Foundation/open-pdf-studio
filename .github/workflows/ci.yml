@@ -154,6 +154,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-view-rotation-sharpness-browser.mjs
 
+      - name: Test arranging the interface (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-interface-layout-browser.mjs
+
       - name: Check startup bundle budget after building (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: |

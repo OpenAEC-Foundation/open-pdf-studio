@@ -135,7 +135,12 @@ symbool; wat daar niet doorheen komt, valt weg.
       "layout": {
         "leftPanelCollapsed": false,
         "leftPanelTab": "tool-sets",
-        "toolPaletteMode": "docked-left"
+        "toolPaletteMode": "docked-left",
+        "interfaceLayout": {
+          "ribbon": { "drawing.snap": "collapsed" },
+          "palette": ["select", "line", "sep", "rib:dr-room"],
+          "panels": { "order": ["thumbnails", "annotation-layers"], "visible": { "stamps": false } }
+        }
       },
       "workspaces": [
         { "name": "Uittrekken", "layout": { "leftPanelTab": "tool-sets" } }

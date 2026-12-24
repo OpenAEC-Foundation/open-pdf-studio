@@ -40,7 +40,7 @@ export default function HomeTab() {
   return (
     <div class="ribbon-content active" id="tab-home">
       <AdaptiveGroups>
-        <RibbonGroup label={t('home.document') || 'Document'}>
+        <RibbonGroup groupId="home.document" label={t('home.document') || 'Document'}>
           <RibbonButton id="btn-home-new" title={t('home.newDocument') || 'Nieuw document (kader of blanco)'}
             icon={newDocIcon} label={t('home.new') || 'Nieuw'}
             onClick={() => openDialog('new-doc')} />
@@ -72,7 +72,7 @@ export default function HomeTab() {
             }} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('home.tools')}>
+        <RibbonGroup groupId="home.tools" label={t('home.tools')}>
           <RibbonButton id="tool-hand" title={t('home.handTool')} icon={handIcon} label={t('home.hand')}
             disabled={noPdf()} active={state.currentTool === 'hand'} onClick={() => setTool('hand')} />
           <RibbonButton id="tool-select" title={t('home.select') || 'Select'} icon={selectTextIcon} label={t('home.select') || 'Select'}
@@ -150,7 +150,7 @@ export default function HomeTab() {
           </SplitButton>
         </RibbonGroup>
 
-        <RibbonGroup label={t('home.view')}>
+        <RibbonGroup groupId="home.view" label={t('home.view')}>
           <RibbonButtonStack>
             <RibbonButton size="small" id="zoom-in-ribbon" title={t('home.zoomIn')} icon={zoomInIcon} label={t('home.zoomIn')}
               disabled={noPdf()} onClick={() => zoomIn()} />
@@ -170,7 +170,7 @@ export default function HomeTab() {
         {/* Pagina draaien (bewerkt het document, #200): ook op Start, als
             grote knoppen. Dezelfde actie als op "PDF bewerken & samenvoegen";
             eigen ids, want een id komt maar één keer in het lint voor. */}
-        <RibbonGroup label={t('home.rotatePages')}>
+        <RibbonGroup groupId="home.rotate" label={t('home.rotatePages')}>
           <RibbonButton id="home-rotate-left" title={t('home.rotateLeft')} icon={rotateLeftIcon} label={t('home.rotateLeft')}
             disabled={noPdf() || isPdfAReadOnly()} onClick={() => draaiVanafKnop(-90)} />
           <RibbonButton id="home-rotate-right" title={t('home.rotateRight')} icon={rotateRightIcon} label={t('home.rotateRight')}
@@ -179,7 +179,7 @@ export default function HomeTab() {
 
         {/* Edit group moved to the "PDF bewerken & samenvoegen" tab. */}
 
-        <RibbonGroup label={t('home.navigate')}>
+        <RibbonGroup groupId="home.navigate" label={t('home.navigate')}>
           <RibbonButtonStack>
             <RibbonButton size="medium" id="first-page" title={t('home.firstPage')} icon={firstPageIcon} label={t('home.first')}
               disabled={noPdf() || (state.documents[state.activeDocumentIndex]?.currentPage || 1) === 1} onClick={() => goToPage(1)} />
@@ -194,12 +194,12 @@ export default function HomeTab() {
           </RibbonButtonStack>
         </RibbonGroup>
 
-        <RibbonGroup label={t('home.find')}>
+        <RibbonGroup groupId="home.find" label={t('home.find')}>
           <RibbonButton id="ribbon-find" title={t('home.findCtrlF')} icon={findIcon} label={t('home.find')}
             disabled={noPdf()} onClick={() => openFindBar()} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('help.settings')}>
+        <RibbonGroup groupId="home.settings" label={t('help.settings')}>
           <RibbonButton id="ribbon-preferences" title={t('help.preferencesTitle')}
             icon={preferencesIcon} label={t('help.preferences')}
             onClick={() => showPreferencesDialog()} />

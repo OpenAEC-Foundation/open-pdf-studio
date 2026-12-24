@@ -28,7 +28,7 @@ export const TABBLADEN = [
 ];
 
 /** The text of the tag from `start` up to its closing '>' (braces and strings skipped). */
-function tagTekst(src, start) {
+export function tagTekst(src, start) {
   let diepte = 0;
   let quote = null;
   for (let i = start; i < src.length; i++) {

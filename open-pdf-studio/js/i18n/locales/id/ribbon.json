@@ -721,6 +721,7 @@
     "modify": "Modifikasi",
     "edit": "Edit",
     "clipboard": "Papan Klip",
+    "snapGroup": "Snap",
     "collection": "Koleksi",
     "settings": "Pengaturan",
     "selectAll": "Pilih Semua",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Sesuaikan antarmuka",
+    "intro": "Perubahan langsung berlaku, tetap ada setelah dimulai ulang, dan menjadi bagian dari profil pengguna.",
+    "ribbonGroups": "Grup pita",
+    "showFull": "Tampilkan penuh",
+    "collapse": "Ciutkan menjadi satu tombol",
+    "panelTabs": "Tab panel kiri",
+    "shown": "Ditampilkan",
+    "availableTools": "Alat yang tersedia",
+    "separator": "Garis pemisah"
   },
   "workspace": {
     "button": "Workspace",

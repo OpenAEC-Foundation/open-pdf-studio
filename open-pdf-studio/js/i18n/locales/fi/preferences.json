@@ -237,6 +237,7 @@
     "handClickZoom": "Napsautus käsityökalulla lähentää",
     "handClickZoomHint": "Napsautus käsityökalulla lähentää yhden askeleen napsautettuun kohtaan; Vaihto+napsautus loitontaa. Vetäminen panoroi edelleen. Ctrl+napsautus ja Ctrl+veto (zoomaussuorakulmio) zoomaavat aina, vaikka tämä olisi pois päältä.",
     "ribbonWheelSwitchesTabs": "Vaihda valintanauhan välilehteä hiiren rullalla",
+    "ribbonSwitchOnSelection": "Siirry välilehteen {{tab}}, kun jotain valitaan",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

@@ -239,6 +239,7 @@
     "handClickZoom": "Cliquer avec l’outil Main pour zoomer",
     "handClickZoomHint": "Un clic avec l’outil Main agrandit d’un cran à l’endroit cliqué ; Maj+clic réduit. Faire glisser déplace toujours la vue. Ctrl+clic et Ctrl+glisser (rectangle de zoom) zooment toujours, même si cette option est désactivée.",
     "ribbonWheelSwitchesTabs": "Changer d’onglet du ruban avec la molette de la souris",
+    "ribbonSwitchOnSelection": "Passer à l’onglet {{tab}} lors d’une sélection",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

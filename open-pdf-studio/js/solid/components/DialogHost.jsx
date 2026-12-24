@@ -86,6 +86,7 @@ const IfcxExportDialog = lazy(() => import('./dialogs/IfcxExportDialog.jsx'));
 const AnnotationLayerDeleteDialog = lazy(() => import('./dialogs/AnnotationLayerDeleteDialog.jsx'));
 const FlattenAllDialog = lazy(() => import('./dialogs/FlattenAllDialog.jsx'));
 const WorkspaceDialog = lazy(() => import('./dialogs/WorkspaceDialog.jsx'));
+const CustomizeInterfaceDialog = lazy(() => import('./dialogs/CustomizeInterfaceDialog.jsx'));
 const ToolSetImportDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetImportDialog })));
 const ToolSetConfirmDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetConfirmDialog })));
 const ToolSetBulkImportDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetBulkImportDialog })));
@@ -220,6 +221,7 @@ const DIALOG_MAP = {
   'annotation-layer-delete': AnnotationLayerDeleteDialog,
   'flatten-all': FlattenAllDialog,
   'workspaces': WorkspaceDialog,
+  'customize-interface': CustomizeInterfaceDialog,
   'pdf-password': PasswordDialog,
   'recovery': RecoveryDialog,
 };

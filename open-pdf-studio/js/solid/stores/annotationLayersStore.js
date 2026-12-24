@@ -13,6 +13,7 @@ import { createSignal } from 'solid-js';
 import i18next from '../../i18n/config.js';
 import { getActiveDocument } from '../../core/state.js';
 import { openDialog } from './dialogStore.js';
+import { activeTab, collapsed, isTabZichtbaar, wisselTab } from './leftPanelStore.js';
 import {
   DEFAULT_LAYER_ID,
   addLayer, renameLayer, updateLayer, moveLayer, deleteLayer,
@@ -21,6 +22,7 @@ import {
 } from '../../annotations/annotatie-lagen.js';
 import { annotatieLaagIdVoorOcg, ocgVoorAnnotatieLaagId } from '../../pdf/laag-ids.js';
 
+const TAB = 'annotation-layers';
 const [panelVisible, setPanelVisible] = createSignal(false);
 const [layersVersion, setLayersVersion] = createSignal(0);
 
@@ -29,8 +31,16 @@ export function refreshAnnotationLayers() {
   setLayersVersion((v) => v + 1);
 }
 
+/** Staat het paneel open, als tabblad van het linkerpaneel of los ernaast? */
+export const annotationLayersShown = () => (isTabZichtbaar(TAB)
+  ? activeTab() === TAB && !collapsed()
+  : panelVisible());
+
+// De knop opent het tabblad (#1616). Verborg de gebruiker dat tabblad, dan
+// opent het losse paneel naast het linkerpaneel.
 export function toggleAnnotationLayersPanel() {
-  setPanelVisible(!panelVisible());
+  if (isTabZichtbaar(TAB)) wisselTab(TAB);
+  else setPanelVisible(!panelVisible());
   refreshAnnotationLayers();
 }
 

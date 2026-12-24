@@ -721,6 +721,7 @@
     "modify": "修改",
     "edit": "编辑",
     "clipboard": "剪贴板",
+    "snapGroup": "吸附",
     "collection": "集合",
     "settings": "设置",
     "selectAll": "全选",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "自定义界面",
+    "intro": "更改立即生效，重新启动后仍会保留，并包含在用户配置文件中。",
+    "ribbonGroups": "功能区组",
+    "showFull": "完整显示",
+    "collapse": "折叠为一个按钮",
+    "panelTabs": "左侧面板选项卡",
+    "shown": "已显示",
+    "availableTools": "可用工具",
+    "separator": "分隔线"
   },
   "workspace": {
     "button": "Workspace",

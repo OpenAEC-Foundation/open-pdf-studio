@@ -237,6 +237,7 @@
     "handClickZoom": "கை கருவியால் கிளிக் செய்தால் பெரிதாக்கும்",
     "handClickZoomHint": "கை கருவியால் கிளிக் செய்தால் கிளிக் செய்த இடத்தில் ஒரு படி பெரிதாகும்; Shift+கிளிக் சிறிதாக்கும். இழுத்தால் முன்போலவே காட்சி நகரும். Ctrl+கிளிக் மற்றும் Ctrl+இழுத்தல் (பெரிதாக்கச் செவ்வகம்) இந்த விருப்பம் அணைந்திருந்தாலும் எப்போதும் செயல்படும்.",
     "ribbonWheelSwitchesTabs": "சுட்டி உருளையால் ரிப்பன் தாவல்களை மாற்று",
+    "ribbonSwitchOnSelection": "ஏதேனும் தேர்ந்தெடுக்கும்போது {{tab}} தாவலுக்கு மாறு",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

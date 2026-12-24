@@ -63,7 +63,11 @@ const DIST = path.join(app, 'dist');
 // 22-12-2026, ronde 46: gzip 1395,8 KiB; main stond al op ongeveer 1392,9.
 // Erbij: punten ongedaan maken tijdens het tekenen, de gedeelde lijst van
 // documenttypen en het herstel van meetteksten, labels en wolken bij het laden.
-export const BUDGET_KB = 4285;
+// 24-12-2026, eigen inrichting van de interface (#1395, #1612, #1615, #1616):
+// desktop 4298,6 KiB; daarvoor 4284,3. Erbij: het inklappen van lintgroepen, de
+// eigen lijst van het tekenpalet en de keuze van paneeltabbladen, die bij de
+// start al getekend worden. Het venster en de lijst met lintknoppen laden apart.
+export const BUDGET_KB = 4305;
 export const BUDGET_GZIP_KB = 1400;
 
 /** Het pad (relatief aan dist/) van het module-script in index.html. */

@@ -237,6 +237,7 @@
     "handClickZoom": "Fer clic amb l’eina Mà per ampliar",
     "handClickZoomHint": "Un clic amb l’eina Mà amplia un pas al punt clicat; Maj+clic redueix. Arrossegar continua desplaçant la vista. Ctrl+clic i Ctrl+arrossegar (rectangle de zoom) sempre fan zoom, encara que aquesta opció estigui desactivada.",
     "ribbonWheelSwitchesTabs": "Canvia les pestanyes de la cinta amb la roda del ratolí",
+    "ribbonSwitchOnSelection": "Canvia a la pestanya {{tab}} en seleccionar alguna cosa",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

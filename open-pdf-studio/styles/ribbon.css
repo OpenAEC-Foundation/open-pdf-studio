@@ -1969,3 +1969,66 @@
 .ribbon-container.ribbon-eenregel .ribbon-split-btn { flex-direction: row; align-items: center; height: 24px; }
 .ribbon-container.ribbon-eenregel .ribbon-split-btn > .ribbon-btn { flex: 0 0 auto; border-bottom: 1px solid transparent; padding: 3px; }
 .ribbon-container.ribbon-eenregel .ribbon-split-btn-arrow { width: 12px; height: 24px; }
+
+/* ─── Groep verborgen of ingeklapt tot één knop (#1612) ────────────────────
+   De knoppen blijven in de DOM (sneltoetsen en het tekenpalet klikken ze op
+   hun id). De !important is nodig: AdaptiveGroups zet display inline. */
+.ribbon-group.ribbon-group-hidden { display: none !important; }
+.ribbon-group.ribbon-group-collapsed { min-width: 0; padding: 0 4px; }
+.ribbon-group.ribbon-group-collapsed > .ribbon-group-label { display: none; }
+.ribbon-group.ribbon-group-collapsed:not(.ribbon-group-open) > .ribbon-group-content { display: none !important; }
+.ribbon-group-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 48px;
+  max-width: 84px;
+  height: 100%;
+  padding: 4px 3px 2px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--theme-ribbon-text);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.15;
+  cursor: default;
+}
+.ribbon-group-toggle:hover,
+.ribbon-group-open > .ribbon-group-toggle {
+  background: var(--theme-ribbon-btn-hover);
+  border-color: var(--theme-ribbon-btn-hover-border);
+}
+.ribbon-group-toggle-icon { display: flex; width: 24px; height: 24px; flex-shrink: 0; }
+.ribbon-group-toggle-icon svg { width: 100%; height: 100%; }
+.ribbon-group-toggle-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.ribbon-group-toggle-arrow { flex-shrink: 0; }
+/* fixed: buiten de klip van .ribbon-groups-adaptive; top/left zet
+   ribbon-popup.js. */
+.ribbon-groups .ribbon-group.ribbon-group-open > .ribbon-group-content {
+  position: fixed;
+  z-index: 1001;
+  width: max-content;
+  max-width: 90vw;
+  padding: 6px 8px;
+  background: var(--theme-ribbon-content-bg, #fff);
+  border: 1px solid var(--theme-ribbon-group-border, #d4d4d4);
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.18);
+}
+.ribbon-container.ribbon-eenregel .ribbon-group-toggle {
+  flex-direction: row;
+  min-width: 0;
+  max-width: none;
+  height: 24px;
+  padding: 2px;
+}
+.ribbon-container.ribbon-eenregel .ribbon-group-toggle-icon { width: 18px; height: 18px; }
+.ribbon-container.ribbon-eenregel .ribbon-group-toggle-label { display: none; }
+.ribbon-container.ribbon-eenregel .ribbon-group.ribbon-group-open > .ribbon-group-content { flex-wrap: wrap; padding: 4px; }

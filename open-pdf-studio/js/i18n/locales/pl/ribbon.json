@@ -721,6 +721,7 @@
     "modify": "Zmień",
     "edit": "Edycja",
     "clipboard": "Schowek",
+    "snapGroup": "Przyciąganie",
     "collection": "Kolekcja",
     "settings": "Ustawienia",
     "selectAll": "Zaznacz wszystko",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Dostosuj interfejs",
+    "intro": "Zmiany działają od razu, pozostają po ponownym uruchomieniu i są częścią profilu użytkownika.",
+    "ribbonGroups": "Grupy na wstążce",
+    "showFull": "Pokaż w całości",
+    "collapse": "Zwiń do jednego przycisku",
+    "panelTabs": "Karty lewego panelu",
+    "shown": "Wyświetlane",
+    "availableTools": "Dostępne narzędzia",
+    "separator": "Linia rozdzielająca"
   },
   "workspace": {
     "button": "Workspace",

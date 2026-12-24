@@ -237,6 +237,7 @@
     "handClickZoom": "النقر بأداة اليد للتكبير",
     "handClickZoomHint": "النقر بأداة اليد يكبّر خطوة واحدة عند النقطة المنقورة؛ Shift+نقر يصغّر. السحب يستمر في تحريك العرض. Ctrl+نقر و Ctrl+سحب (مستطيل التكبير) يعملان دائمًا، حتى عند إيقاف هذا الخيار.",
     "ribbonWheelSwitchesTabs": "التبديل بين علامات تبويب الشريط بعجلة الماوس",
+    "ribbonSwitchOnSelection": "الانتقال إلى علامة التبويب {{tab}} عند تحديد عنصر",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

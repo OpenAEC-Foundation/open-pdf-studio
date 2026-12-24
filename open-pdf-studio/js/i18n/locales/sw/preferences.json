@@ -237,6 +237,7 @@
     "handClickZoom": "Kubofya kwa zana ya Mkono kunakuza",
     "handClickZoomHint": "Kubofya kwa zana ya Mkono kunakuza hatua moja mahali palipobofywa; Shift+bofya hupunguza. Kuburuta bado kunasogeza mwonekano. Ctrl+bofya na Ctrl+buruta (mstatili wa kukuza) hufanya kazi kila wakati, hata chaguo hili likizimwa.",
     "ribbonWheelSwitchesTabs": "Badilisha vichupo vya utepe kwa gurudumu la kipanya",
+    "ribbonSwitchOnSelection": "Badilisha hadi kichupo cha {{tab}} kitu kinapochaguliwa",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

@@ -237,6 +237,7 @@
     "handClickZoom": "לחיצה עם כלי היד מגדילה את התצוגה",
     "handClickZoomHint": "לחיצה עם כלי היד מגדילה בצעד אחד בנקודת הלחיצה; Shift+לחיצה מקטינה. גרירה ממשיכה להזיז את התצוגה. Ctrl+לחיצה ו-Ctrl+גרירה (מלבן זום) פועלים תמיד, גם כשאפשרות זו כבויה.",
     "ribbonWheelSwitchesTabs": "מעבר בין כרטיסיות רצועת הכלים בגלגלת העכבר",
+    "ribbonSwitchOnSelection": "מעבר ללשונית {{tab}} בעת בחירת פריט",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

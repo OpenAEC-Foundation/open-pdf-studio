@@ -721,6 +721,7 @@
     "modify": "修正",
     "edit": "編集",
     "clipboard": "クリップボード",
+    "snapGroup": "スナップ",
     "collection": "コレクション",
     "settings": "設定",
     "selectAll": "すべて選択",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "インターフェイスのカスタマイズ",
+    "intro": "変更はすぐに反映され、再起動後も保持され、ユーザープロファイルに含まれます。",
+    "ribbonGroups": "リボンのグループ",
+    "showFull": "すべて表示",
+    "collapse": "1 つのボタンに折りたたむ",
+    "panelTabs": "左パネルのタブ",
+    "shown": "表示中",
+    "availableTools": "利用できるツール",
+    "separator": "区切り線"
   },
   "workspace": {
     "button": "Workspace",

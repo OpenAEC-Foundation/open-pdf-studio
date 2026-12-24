@@ -721,6 +721,7 @@
     "modify": "Modifica",
     "edit": "Modifica",
     "clipboard": "Appunti",
+    "snapGroup": "Aggancio",
     "collection": "Raccolta",
     "settings": "Impostazioni",
     "selectAll": "Seleziona tutto",
@@ -990,6 +991,17 @@
     "close": "Chiudi",
     "markups": "{{count}} annotazioni",
     "picked": "La copia è negli appunti: premi Ctrl+V sul foglio"
+  },
+  "customize": {
+    "title": "Personalizza l’interfaccia",
+    "intro": "Le modifiche valgono subito, restano dopo il riavvio e fanno parte del profilo utente.",
+    "ribbonGroups": "Gruppi della barra multifunzione",
+    "showFull": "Mostra per intero",
+    "collapse": "Comprimi in un solo pulsante",
+    "panelTabs": "Schede del pannello sinistro",
+    "shown": "Visualizzati",
+    "availableTools": "Strumenti disponibili",
+    "separator": "Linea di separazione"
   },
   "workspace": {
     "button": "Workspace",

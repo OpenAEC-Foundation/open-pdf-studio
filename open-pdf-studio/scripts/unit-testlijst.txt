@@ -1170,3 +1170,7 @@ js/pdf/first-view-preview.test.mjs
 js/pdf/page-objects.test.mjs
 js/plugins/document-folder.test.mjs
 js/plugins/page-objects-api.test.mjs
+js/core/interface-layout.test.mjs
+js/core/palet-items.test.mjs
+js/solid/components/ribbon/lint-groepen.test.mjs
+js/solid/data/leftPanelTabs.test.mjs

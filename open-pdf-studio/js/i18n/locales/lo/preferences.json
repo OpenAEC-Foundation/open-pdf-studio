@@ -292,6 +292,7 @@
     "handClickZoom": "ຄລິກດ້ວຍເຄື່ອງມືມືເພື່ອຂະຫຍາຍ",
     "handClickZoomHint": "ການຄລິກດ້ວຍເຄື່ອງມືມືຈະຂະຫຍາຍໜຶ່ງຂັ້ນຢູ່ຈຸດທີ່ຄລິກ; Shift+ຄລິກ ຈະຫຍໍ້. ການລາກຍັງເລື່ອນມຸມມອງຄືເກົ່າ. Ctrl+ຄລິກ ແລະ Ctrl+ລາກ (ກອບຊູມ) ໃຊ້ໄດ້ສະເໝີ ເຖິງວ່າຈະປິດຕົວເລືອກນີ້.",
     "ribbonWheelSwitchesTabs": "ສະຫຼັບແຖບເມນູດ້ວຍລໍ້ເມົ້າ",
+    "ribbonSwitchOnSelection": "ສະຫຼັບໄປແຖບ {{tab}} ເມື່ອເລືອກບາງສິ່ງ",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

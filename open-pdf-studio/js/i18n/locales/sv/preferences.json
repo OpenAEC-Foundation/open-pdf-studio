@@ -237,6 +237,7 @@
     "handClickZoom": "Klicka med handverktyget för att zooma in",
     "handClickZoomHint": "Ett klick med handverktyget zoomar in ett steg vid den klickade punkten; Skift+klick zoomar ut. Att dra panorerar fortfarande. Ctrl+klick och Ctrl+dra (zoomrektangel) zoomar alltid, även när detta är av.",
     "ribbonWheelSwitchesTabs": "Byt flik i menyfliksområdet med mushjulet",
+    "ribbonSwitchOnSelection": "Växla till fliken {{tab}} när något markeras",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

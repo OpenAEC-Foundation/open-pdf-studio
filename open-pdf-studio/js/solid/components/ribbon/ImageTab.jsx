@@ -21,7 +21,7 @@ export default function ImageTab() {
     <div class="ribbon-content active" id="tab-image">
       <AdaptiveGroups>
         {/* Croppen */}
-        <RibbonGroup label={t('image.cropGroup')}>
+        <RibbonGroup groupId="image.crop" label={t('image.cropGroup')}>
           <button
             class={`ribbon-btn${cropModeActive() ? ' active' : ''}`}
             id="img-crop"
@@ -35,7 +35,7 @@ export default function ImageTab() {
         </RibbonGroup>
 
         {/* Beeldbewerking */}
-        <RibbonGroup label={t('image.adjustGroup')}>
+        <RibbonGroup groupId="image.adjust" label={t('image.adjustGroup')}>
           <div class="ribbon-grid-col">
             <button
               class={`ribbon-row-btn${grayscale() ? ' active' : ''}`}
