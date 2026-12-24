@@ -8,6 +8,7 @@ import {
 } from './tekst-markeren.js';
 import { isSchuin, markeringUitQuads } from '../annotations/markering-quads.js';
 import { heeftBlokSelectie } from './blok-selectie-dom.js';
+import { selectieInInvoer } from './selectie-in-invoer.js';
 
 /**
  * Text Selection Module
@@ -125,7 +126,7 @@ function handleMouseDown(e) {
   // Check if we're clicking on an annotation canvas in select tool mode
   if (state.currentTool === 'select') {
     const selection = window.getSelection();
-    if (selection && !selection.isCollapsed) {
+    if (selection && !selection.isCollapsed && !selectieInInvoer(selection, document.activeElement)) {
       // Clear selection when clicking outside text layer
       selection.removeAllRanges();
     }
@@ -591,7 +592,9 @@ export function getSelectionTextDir() {
  */
 export function clearTextSelection() {
   const selection = window.getSelection();
-  if (selection) {
+  // De cursor in een invoerveld blijft staan: het eigenschappenpaneel roept dit
+  // aan bij elk cijfer dat in het lint getypt wordt (#1579).
+  if (selection && !selectieInInvoer(selection, document.activeElement)) {
     selection.removeAllRanges();
   }
 
