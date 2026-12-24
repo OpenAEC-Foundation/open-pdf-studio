@@ -58,7 +58,8 @@ export const EIGEN_SLEUTELS = new Set([
   // meting: schaal, bijschrift en hulplijnen schrijft de saver uit het model
   'Measure', 'Cap', 'CP', 'LL', 'LLE', 'LLO',
   // draaiing: de app tekent haar in de appearance en bewaart haar zelf
-  // (/OPS_Rotation); een oude /Rotation zou na draaien in de app niet kloppen
+  // (/OPS_Rotation); een oude /Rotation zou na draaien in de app niet kloppen.
+  // De nieuwe hoek schrijft saver/draaiing-sleutel.js
   'Rotation',
 ]);
 
