@@ -9,6 +9,9 @@
   LangString opdsVersion ${LANG_ENGLISH} "Version ${VERSION}"
   LangString opdsDescription ${LANG_ENGLISH} "A free, open-source PDF editor for viewing, annotating, measuring and printing PDF files."
   LangString opdsWelcomeNext ${LANG_ENGLISH} "Click Next to choose where and how to install it."
+  LangString opdsWelcomeCancel ${LANG_ENGLISH} "Click Cancel to stop. Nothing is installed then."
+  LangString opdsMaker ${LANG_ENGLISH} "Made by the ${OPDS_MAKER}."
+  LangString opdsRenamed ${LANG_ENGLISH} "This program installs ${PRODUCTNAME} by the ${OPDS_MAKER}, but the file is called $\"$EXEFILE$\".$\r$\n$\r$\nWe do not publish it under that name. The official download is at:$\r$\n${OPDS_DOWNLOAD_URL}$\r$\n$\r$\nDo you want to install ${PRODUCTNAME}?"
   LangString opdsLicenseText ${LANG_ENGLISH} "Free software under the GNU LGPL v3.0."
   LangString opdsLicenseLink ${LANG_ENGLISH} "Read the license"
 
@@ -43,6 +46,9 @@
   LangString opdsVersion ${LANG_DUTCH} "Versie ${VERSION}"
   LangString opdsDescription ${LANG_DUTCH} "Een gratis, open-source PDF-editor om PDF-bestanden te bekijken, te annoteren, te meten en af te drukken."
   LangString opdsWelcomeNext ${LANG_DUTCH} "Klik op Volgende om te kiezen waar en hoe het wordt geïnstalleerd."
+  LangString opdsWelcomeCancel ${LANG_DUTCH} "Klik op Annuleren om te stoppen. Er wordt dan niets geïnstalleerd."
+  LangString opdsMaker ${LANG_DUTCH} "Gemaakt door de ${OPDS_MAKER}."
+  LangString opdsRenamed ${LANG_DUTCH} "Dit programma installeert ${PRODUCTNAME} van de ${OPDS_MAKER}, maar het bestand heet $\"$EXEFILE$\".$\r$\n$\r$\nOnder die naam geven wij het niet uit. De officiële download staat op:$\r$\n${OPDS_DOWNLOAD_URL}$\r$\n$\r$\nWilt u ${PRODUCTNAME} installeren?"
   LangString opdsLicenseText ${LANG_DUTCH} "Vrije software onder de GNU LGPL v3.0."
   LangString opdsLicenseLink ${LANG_DUTCH} "Licentie lezen"
 
