@@ -385,7 +385,7 @@ function computeSectionVisibility(type, annotation) {
     attachmentGroup: type === 'fileAttachment',
     fillColorGroup: hasFillColor,
     fillNoneAllowed: !isScaleRegion,
-    strokeColorGroup: isShape || type === 'measureDistance' || type === 'measureArea' || type === 'measurePerimeter' || type === 'filledArea',
+    strokeColorGroup: isShape || type === 'polygon' || type === 'cloud' || type === 'measureDistance' || type === 'measureArea' || type === 'measurePerimeter' || type === 'filledArea',
     strokeNoneAllowed: kanZonderRand(type),
     colorGroup: !hideColor || isTextMarkup,
     lineWidthGroup: !hideLineWidth,

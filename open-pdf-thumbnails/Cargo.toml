@@ -1,6 +1,6 @@
 [package]
 name = "open-pdf-thumbnails"
-version = "2026.52.14"
+version = "2026.52.17"
 edition = "2021"
 license = "LGPL-3.0-or-later"
 description = "Windows Shell thumbnail handler for PDF files (File Explorer previews, #605)"
@@ -12,6 +12,10 @@ publish = false
 [lib]
 name = "open_pdf_thumbnails"
 crate-type = ["cdylib", "rlib"]
+
+[build-dependencies]
+# Version information in the file properties; already in Cargo.lock through tauri-build.
+tauri-winres = "0.3"
 
 [target.'cfg(windows)'.dependencies]
 # Zelfde versies die de app-crate al gebruikt; ze staan in Cargo.lock.
