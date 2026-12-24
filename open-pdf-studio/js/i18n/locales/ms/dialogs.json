@@ -2926,5 +2926,11 @@
     "allLayers": "Semua lapisan",
     "place": "Letakkan kiraan",
     "none": "Tiada bahagian berulang ditemui"
+  },
+  "houseStyle": {
+    "label": "Gaya syarikat",
+    "noFolder": "Folder ini tidak mengandungi gaya syarikat (brand.yaml dengan nama).",
+    "cover": "Tambah halaman muka dalam gaya syarikat",
+    "logo": "Letakkan logo di bahagian atas"
   }
 }

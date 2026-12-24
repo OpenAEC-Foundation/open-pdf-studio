@@ -2926,5 +2926,11 @@
     "allLayers": "Todas as camadas",
     "place": "Colocar contagens",
     "none": "Nenhum elemento repetido encontrado"
+  },
+  "houseStyle": {
+    "label": "Identidade visual",
+    "noFolder": "Esta pasta não contém uma identidade visual (brand.yaml com um nome).",
+    "cover": "Adicionar uma capa com a identidade visual",
+    "logo": "Colocar o logótipo no topo"
   }
 }

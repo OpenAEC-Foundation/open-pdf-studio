@@ -2926,5 +2926,11 @@
     "allLayers": "Wszystkie warstwy",
     "place": "Umieść zliczenia",
     "none": "Nie znaleziono powtarzających się elementów"
+  },
+  "houseStyle": {
+    "label": "Styl firmowy",
+    "noFolder": "Ten folder nie zawiera stylu firmowego (brand.yaml z nazwą).",
+    "cover": "Dodaj stronę tytułową w stylu firmowym",
+    "logo": "Umieść logo u góry"
   }
 }

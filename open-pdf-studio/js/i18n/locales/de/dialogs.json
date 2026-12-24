@@ -2926,5 +2926,11 @@
     "allLayers": "Alle Ebenen",
     "place": "Zählungen setzen",
     "none": "Keine wiederholten Teile gefunden"
+  },
+  "houseStyle": {
+    "label": "Hausstil",
+    "noFolder": "Dieser Ordner enthält keinen Hausstil (brand.yaml mit einem Namen).",
+    "cover": "Deckblatt im Hausstil hinzufügen",
+    "logo": "Logo oben platzieren"
   }
 }

@@ -2926,5 +2926,11 @@
     "allLayers": "Alle lag",
     "place": "Plasser tellinger",
     "none": "Fant ingen gjentatte deler"
+  },
+  "houseStyle": {
+    "label": "Husstil",
+    "noFolder": "Denne mappen inneholder ingen husstil (brand.yaml med et navn).",
+    "cover": "Legg til en forside i husstilen",
+    "logo": "Plasser logoen øverst"
   }
 }

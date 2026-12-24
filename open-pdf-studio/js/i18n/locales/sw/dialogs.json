@@ -2926,5 +2926,11 @@
     "allLayers": "Safu zote",
     "place": "Weka hesabu",
     "none": "Hakuna sehemu zinazojirudia zilizopatikana"
+  },
+  "houseStyle": {
+    "label": "Mtindo wa kampuni",
+    "noFolder": "Folda hii haina mtindo wa kampuni (brand.yaml yenye jina).",
+    "cover": "Ongeza ukurasa wa jalada kwa mtindo wa kampuni",
+    "logo": "Weka nembo juu"
   }
 }

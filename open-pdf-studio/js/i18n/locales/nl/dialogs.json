@@ -2943,5 +2943,11 @@
     "allLayers": "Alle lagen",
     "place": "Tellingen plaatsen",
     "none": "Geen herhaalde onderdelen gevonden"
+  },
+  "houseStyle": {
+    "label": "Huisstijl",
+    "noFolder": "Deze map bevat geen huisstijl (brand.yaml met een naam).",
+    "cover": "Voorblad in de huisstijl toevoegen",
+    "logo": "Logo bovenaan plaatsen"
   }
 }

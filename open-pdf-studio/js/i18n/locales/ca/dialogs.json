@@ -2926,5 +2926,11 @@
     "allLayers": "Totes les capes",
     "place": "Col·loca els recomptes",
     "none": "No s'han trobat elements repetits"
+  },
+  "houseStyle": {
+    "label": "Imatge corporativa",
+    "noFolder": "Aquesta carpeta no conté cap imatge corporativa (brand.yaml amb un nom).",
+    "cover": "Afegeix una portada amb la imatge corporativa",
+    "logo": "Col·loca el logotip a dalt"
   }
 }

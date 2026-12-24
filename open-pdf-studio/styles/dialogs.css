@@ -7702,3 +7702,8 @@ select.ste-field { padding: 2px 4px; cursor: pointer; }
   font-size: 11px;
   color: #c42b1c;
 }
+
+/* House style in a dialog (#1628) */
+.house-style-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; margin: 4px 0; color: var(--theme-text, #333); }
+.house-style-name { font-weight: 600; }
+.house-style-title { flex: 1; min-width: 160px; }

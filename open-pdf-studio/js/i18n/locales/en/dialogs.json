@@ -2942,5 +2942,11 @@
     "allLayers": "All layers",
     "place": "Place counts",
     "none": "No repeated parts found"
+  },
+  "houseStyle": {
+    "label": "House style",
+    "noFolder": "This folder has no house style (brand.yaml with a name).",
+    "cover": "Add a cover page in the house style",
+    "logo": "Place the logo at the top"
   }
 }

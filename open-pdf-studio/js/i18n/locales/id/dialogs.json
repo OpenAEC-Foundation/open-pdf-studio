@@ -2926,5 +2926,11 @@
     "allLayers": "Semua lapisan",
     "place": "Tempatkan hitungan",
     "none": "Tidak ada bagian berulang yang ditemukan"
+  },
+  "houseStyle": {
+    "label": "Gaya perusahaan",
+    "noFolder": "Folder ini tidak berisi gaya perusahaan (brand.yaml dengan nama).",
+    "cover": "Tambahkan halaman sampul dengan gaya perusahaan",
+    "logo": "Tempatkan logo di bagian atas"
   }
 }

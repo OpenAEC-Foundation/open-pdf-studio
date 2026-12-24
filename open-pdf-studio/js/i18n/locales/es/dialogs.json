@@ -2943,5 +2943,11 @@
     "allLayers": "Todas las capas",
     "place": "Colocar recuentos",
     "none": "No se encontraron elementos repetidos"
+  },
+  "houseStyle": {
+    "label": "Imagen corporativa",
+    "noFolder": "Esta carpeta no contiene una imagen corporativa (brand.yaml con un nombre).",
+    "cover": "Añadir una portada con la imagen corporativa",
+    "logo": "Colocar el logotipo arriba"
   }
 }

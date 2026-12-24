@@ -2926,5 +2926,11 @@
     "allLayers": "Tutti i livelli",
     "place": "Inserisci conteggi",
     "none": "Nessun elemento ripetuto trovato"
+  },
+  "houseStyle": {
+    "label": "Stile aziendale",
+    "noFolder": "Questa cartella non contiene uno stile aziendale (brand.yaml con un nome).",
+    "cover": "Aggiungi una copertina nello stile aziendale",
+    "logo": "Posiziona il logo in alto"
   }
 }

@@ -2926,5 +2926,11 @@
     "allLayers": "Svi slojevi",
     "place": "Postavi brojanja",
     "none": "Nema ponovljenih dijelova"
+  },
+  "houseStyle": {
+    "label": "Vizualni identitet",
+    "noFolder": "Ova mapa ne sadrži vizualni identitet (brand.yaml s nazivom).",
+    "cover": "Dodaj naslovnicu u vizualnom identitetu",
+    "logo": "Postavi logotip na vrh"
   }
 }

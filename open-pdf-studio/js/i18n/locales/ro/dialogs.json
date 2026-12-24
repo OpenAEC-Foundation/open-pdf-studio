@@ -2926,5 +2926,11 @@
     "allLayers": "Toate straturile",
     "place": "Plasează numărători",
     "none": "Nu s-au găsit elemente repetate"
+  },
+  "houseStyle": {
+    "label": "Identitate vizuală",
+    "noFolder": "Acest dosar nu conține o identitate vizuală (brand.yaml cu un nume).",
+    "cover": "Adaugă o copertă în identitatea vizuală",
+    "logo": "Plasează sigla în partea de sus"
   }
 }

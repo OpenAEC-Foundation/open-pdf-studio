@@ -1,5 +1,6 @@
 import { createSignal, For, Show, onMount } from 'solid-js';
 import Dialog from '../Dialog.jsx';
+import HouseStyleRow from './HouseStyleRow.jsx';
 import { closeDialog, openDialog, showMessage } from '../../stores/dialogStore.js';
 import { mergeFiles } from '../../../pdf/page-manager.js';
 import { getActiveDocument } from '../../../core/state.js';
@@ -11,13 +12,33 @@ import { mergeVensterModus, combineerTotNieuwDocument } from '../../../core/shel
 // combineren tot een NIEUW document (Verkenner "Combineren tot één PDF",
 // core/shell-acties.js) in plaats van samenvoegen in het open document.
 export default function MergePdfsDialog(props) {
-  const { t } = useTranslation('dialogs');
+  const { t, language } = useTranslation('dialogs');
   const { t: tCommon } = useTranslation('common');
   const modus = mergeVensterModus(props?.data);
 
   const [position, setPosition] = createSignal('end');
   const [fileList, setFileList] = createSignal([]);
   const [selectedIndex, setSelectedIndex] = createSignal(-1);
+
+  // A cover page in the house style, only when there is one (#1628).
+  const [houseStyle, setHouseStyle] = createSignal(null);
+  const [withCover, setWithCover] = createSignal(false);
+  const [coverTitle, setCoverTitle] = createSignal('');
+
+  async function makeCover(files) {
+    const [{ makeCoverPage }, { houseStyleFonts, houseStyleLogo }, { laadRapportFontBytes }] = await Promise.all([
+      import('../../../pdf/cover-page.js'), import('../../../core/house-style-app.js'), import('../../../compare/report-fonts.js'),
+    ]);
+    const style = houseStyle();
+    const names = files.map((f) => f.name.replace(/\.pdf$/i, ''));
+    const title = coverTitle().trim() || names[0];
+    const date = new Date().toLocaleDateString(language(), { dateStyle: 'long' });
+    const [logo, fonts, fallbackFonts] = await Promise.all([
+      houseStyleLogo(style), houseStyleFonts(style), laadRapportFontBytes([title, date, style.name, ...names], { taal: language() }),
+    ]);
+    const bytes = await makeCoverPage({ style, title, files: names, date, size: files[0].size || undefined, logo, fonts, fallbackFonts });
+    return { path: 'cover.pdf', bytes };
+  }
 
   const close = () => closeDialog('merge-pdfs');
 
@@ -49,12 +70,17 @@ export default function MergePdfsDialog(props) {
 
         let pageCount = null;
         let signed = false;
+        let size = null;
         try {
           const { readBinaryFile } = await import('../../../core/platform.js');
           const { PDFDocument } = await import('pdf-lib');
           const data = await readBinaryFile(filePath);
           const doc = await PDFDocument.load(new Uint8Array(data), { ignoreEncryption: true });
           pageCount = doc.getPageCount();
+          if (pageCount) {
+            const eerste = doc.getPage(0), { width, height } = eerste.getCropBox();
+            size = eerste.getRotation().angle % 180 ? [height, width] : [width, height];
+          }
           // Een ondertekend bestand is na samenvoegen niet meer ondertekend.
           const { telHandtekeningen } = await import('../../../pdf/samenvoegen.js');
           signed = telHandtekeningen(doc) > 0;
@@ -63,7 +89,7 @@ export default function MergePdfsDialog(props) {
         }
 
         // range: welke pagina's mee moeten ("1-3, 5"); leeg = alle (#963).
-        newFiles.push({ path: filePath, name: fileName, pages: pageCount, signed, range: '' });
+        newFiles.push({ path: filePath, name: fileName, pages: pageCount, signed, size, range: '' });
       }
       setFileList(newFiles);
     } catch (e) {
@@ -154,6 +180,13 @@ export default function MergePdfsDialog(props) {
       return paginas ? { path: f.path, pages: paginas.map((p) => p - 1) } : f.path;
     });
     const pos = position();
+    let cover = null;
+    if (withCover() && houseStyle()) {
+      try { cover = await makeCover(fileList()); } catch (e) {
+        showMessage(String(e?.message ?? e), t('houseStyle.cover'));
+        return;
+      }
+    }
     close();
     if (modus.combineNew) {
       // Een nieuw naamloos document: het eerste bestand, de rest erachter.
@@ -164,10 +197,10 @@ export default function MergePdfsDialog(props) {
         maakNieuw: (e) => createDocFromTemplate(typeof e === 'string' ? e : e.path),
         voegSamen: mergeFiles,
         actiefDocument: getActiveDocument,
-      });
+      }).then((r) => (r?.ok && cover ? mergeFiles([cover], 'start') : null));
       return;
     }
-    mergeFiles(entries, pos);
+    mergeFiles(cover ? [cover, ...entries] : entries, pos);
   }
 
   const fileCountText = () => {
@@ -270,6 +303,25 @@ export default function MergePdfsDialog(props) {
               </For>
             </Show>
           </div>
+          <HouseStyleRow onStyle={setHouseStyle} />
+          <Show when={houseStyle()}>
+            <label class="house-style-row">
+              <input type="checkbox" checked={withCover()} onChange={(e) => setWithCover(e.currentTarget.checked)} />
+              {t('houseStyle.cover')}
+            </label>
+            <Show when={withCover()}>
+              <label class="house-style-row">
+                {t('workflows.field_title')}
+                <input
+                  type="text"
+                  class="merge-pdfs-range house-style-title"
+                  placeholder={(fileList()[0]?.name || '').replace(/\.pdf$/i, '')}
+                  value={coverTitle()}
+                  onInput={(e) => setCoverTitle(e.currentTarget.value)}
+                />
+              </label>
+            </Show>
+          </Show>
           <Show when={fileList().some(f => f.signed)}>
             <div class="merge-pdfs-warning" role="note">{t('mergePdfs.signedWarning')}</div>
           </Show>

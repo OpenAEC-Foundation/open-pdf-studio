@@ -4,6 +4,8 @@
 import { For, Show, createSignal, createMemo, onMount, onCleanup } from 'solid-js';
 import { createStore, reconcile } from 'solid-js/store';
 import Dialog from '../Dialog.jsx';
+import HouseStyleRow from './HouseStyleRow.jsx';
+import { accentColour, offeredFont } from '../../../core/house-style.js';
 import { closeDialog, showMessage } from '../../stores/dialogStore.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { stampTemplates } from '../../../annotations/stamp-template-backend.js';
@@ -172,6 +174,14 @@ export default function StampTemplatesDialog() {
     } catch (e) { fail(e); }
   }
 
+  // House style (#1628): colour, font and logo of the template being edited.
+  function applyHouseStyle(style, picture) {
+    if (accentColour(style)) change('color', accentColour(style));
+    const f = offeredFont(style, systemFontList(), 'heading');
+    if (f) change('fontFamily', f);
+    if (picture && picture.dataUrl.length * 0.75 <= LIMITS.imageBytes) change('image', { ...picture });
+  }
+
   async function browseFolder() {
     const { openFolderDialog } = await import('../../../core/platform.js');
     const path = await openFolderDialog(tx('sharedFolder'));
@@ -251,6 +261,8 @@ export default function StampTemplatesDialog() {
             <input id="stpl-name" type="text" maxLength={LIMITS.name} value={draft.name} disabled={readOnly()}
               onInput={(e) => change('name', e.currentTarget.value)} />
           </div>
+
+          <HouseStyleRow onApply={applyHouseStyle} disabled={readOnly()} />
 
           <div class="stamp-templates-caption">{tx('lines')}</div>
           <table class="stamp-templates-lines">

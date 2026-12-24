@@ -2943,5 +2943,11 @@
     "allLayers": "Tous les calques",
     "place": "Placer les comptages",
     "none": "Aucun élément répété trouvé"
+  },
+  "houseStyle": {
+    "label": "Charte graphique",
+    "noFolder": "Ce dossier ne contient pas de charte graphique (brand.yaml avec un nom).",
+    "cover": "Ajouter une page de garde à la charte graphique",
+    "logo": "Placer le logo en haut"
   }
 }

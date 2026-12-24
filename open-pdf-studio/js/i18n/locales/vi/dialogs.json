@@ -2926,5 +2926,11 @@
     "allLayers": "Tất cả các lớp",
     "place": "Đặt dấu đếm",
     "none": "Không tìm thấy thành phần lặp lại"
+  },
+  "houseStyle": {
+    "label": "Nhận diện thương hiệu",
+    "noFolder": "Thư mục này không có nhận diện thương hiệu (brand.yaml có tên).",
+    "cover": "Thêm trang bìa theo nhận diện thương hiệu",
+    "logo": "Đặt logo ở phía trên"
   }
 }

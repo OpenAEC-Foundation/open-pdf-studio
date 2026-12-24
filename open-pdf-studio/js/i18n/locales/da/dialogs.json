@@ -2926,5 +2926,11 @@
     "allLayers": "Alle lag",
     "place": "Placer optællinger",
     "none": "Ingen gentagne dele fundet"
+  },
+  "houseStyle": {
+    "label": "Husstil",
+    "noFolder": "Denne mappe indeholder ingen husstil (brand.yaml med et navn).",
+    "cover": "Tilføj en forside i husstilen",
+    "logo": "Placer logoet øverst"
   }
 }

@@ -2926,5 +2926,11 @@
     "allLayers": "所有图层",
     "place": "放置计数",
     "none": "未找到重复的构件"
+  },
+  "houseStyle": {
+    "label": "企业样式",
+    "noFolder": "此文件夹中没有企业样式（带名称的 brand.yaml）。",
+    "cover": "添加企业样式的封面",
+    "logo": "将徽标放在顶部"
   }
 }

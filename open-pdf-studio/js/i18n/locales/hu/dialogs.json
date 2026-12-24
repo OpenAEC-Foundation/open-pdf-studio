@@ -2926,5 +2926,11 @@
     "allLayers": "Minden réteg",
     "place": "Számlálók elhelyezése",
     "none": "Nem található ismétlődő elem"
+  },
+  "houseStyle": {
+    "label": "Arculat",
+    "noFolder": "Ez a mappa nem tartalmaz arculatot (brand.yaml névvel).",
+    "cover": "Borítólap hozzáadása az arculat szerint",
+    "logo": "Logó elhelyezése felül"
   }
 }

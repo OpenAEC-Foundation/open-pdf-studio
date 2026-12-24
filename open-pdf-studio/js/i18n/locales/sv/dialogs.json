@@ -2926,5 +2926,11 @@
     "allLayers": "Alla lager",
     "place": "Placera räkningar",
     "none": "Inga upprepade delar hittades"
+  },
+  "houseStyle": {
+    "label": "Husstil",
+    "noFolder": "Den här mappen innehåller ingen husstil (brand.yaml med ett namn).",
+    "cover": "Lägg till ett försättsblad i husstilen",
+    "logo": "Placera logotypen högst upp"
   }
 }

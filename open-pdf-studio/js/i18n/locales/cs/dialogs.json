@@ -2926,5 +2926,11 @@
     "allLayers": "Všechny vrstvy",
     "place": "Umístit počty",
     "none": "Nebyly nalezeny žádné opakované prvky"
+  },
+  "houseStyle": {
+    "label": "Firemní styl",
+    "noFolder": "Tato složka neobsahuje firemní styl (brand.yaml s názvem).",
+    "cover": "Přidat titulní stranu ve firemním stylu",
+    "logo": "Umístit logo nahoru"
   }
 }

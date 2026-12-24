@@ -2926,5 +2926,11 @@
     "allLayers": "Kaikki tasot",
     "place": "Sijoita laskennat",
     "none": "Toistuvia osia ei löytynyt"
+  },
+  "houseStyle": {
+    "label": "Yritysilme",
+    "noFolder": "Tässä kansiossa ei ole yritysilmettä (brand.yaml, jossa on nimi).",
+    "cover": "Lisää yritysilmeen mukainen kansilehti",
+    "logo": "Sijoita logo ylös"
   }
 }

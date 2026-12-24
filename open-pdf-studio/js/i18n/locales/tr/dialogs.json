@@ -2926,5 +2926,11 @@
     "allLayers": "Tüm katmanlar",
     "place": "Sayımları yerleştir",
     "none": "Yinelenen parça bulunamadı"
+  },
+  "houseStyle": {
+    "label": "Kurumsal stil",
+    "noFolder": "Bu klasörde kurumsal stil yok (ad içeren brand.yaml).",
+    "cover": "Kurumsal stilde kapak sayfası ekle",
+    "logo": "Logoyu üste yerleştir"
   }
 }
