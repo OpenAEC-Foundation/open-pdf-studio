@@ -51,11 +51,13 @@ import { recalculateAllMeasurements, getMeasureScale, findMeasureScale } from '.
 import { parseCoordBuffer } from './coord-invoer.js';
 import {
   gripLengteEindpunten,
+  gripVerplaatsPunten,
   pixelsPerEenheidVoor,
   eenheidVoor,
   nieuwEindpuntVoorInvoer,
   isGripLengteStartToets,
 } from './grip-lengte.js';
+import { gekozenHoekpunten, wisselHoekpunt, wisHoekpunten } from './hoekpunt-selectie.js';
 import { herhaalEvent, gebaarBezig, volgtAanwijzer } from './sleep-volgen.js';
 import { rechteVerplaatsing, verplaatstHeleVorm } from './sleep-as.js';
 import { greepOorsprong, strekBasispunt, strekLengteTekst } from './greep-strek.js';
@@ -122,11 +124,25 @@ function _enkeleSelectie() {
   return sel.length === 1 ? sel[0] : null;
 }
 
-/** Opent de lengte-invoer als er een eindpunt-handvat gesleept wordt. */
+// De hoekpunten die met de gepakte greep meegaan (#1381): alle aangewezen, als
+// de gepakte er een van is. Een enkel hoekpunt houdt zijn gewone sleep.
+function _meeKnopen(ann, h) {
+  const gekozen = gekozenHoekpunten(ann);
+  return gekozen.length > 1 && gekozen.includes(h) ? gekozen : null;
+}
+
+// Vast en bewegend punt van de sleep, voor de getypte lengte: een eindpunt, of
+// de verschuiving van een zijde of van meer hoekpunten.
+function _gripPunten(orig, ann, h) {
+  if (typeof h === 'string' && (h.startsWith('edge_move_') || _meeKnopen(orig, h))) return gripVerplaatsPunten(orig, ann, h);
+  return gripLengteEindpunten(ann, h);
+}
+
+/** Opent de lengte-invoer als er een eindpunt-handvat, een zijde of een groep hoekpunten gesleept wordt. */
 export function startGripLengteInvoer(key) {
   if (typeLengthActive() || !isGripLengteStartToets(key)) return false;
   if (!state.isResizing || !state.originalAnnotation || !_enkeleSelectie()) return false;
-  const orig = gripLengteEindpunten(state.originalAnnotation, state.activeHandle);
+  const orig = _gripPunten(state.originalAnnotation, state.originalAnnotation, state.activeHandle);
   if (!orig) return false;
   enterTypeLengthMode(orig.vast.x, orig.vast.y);
   _gripLengte.actief = true;
@@ -152,8 +168,8 @@ export function stopGripLengteInvoer() {
 function _pasGripLengteToe(ann) {
   const orig = state.originalAnnotation;
   const h = state.activeHandle;
-  const o = gripLengteEindpunten(orig, h);
-  const nu = gripLengteEindpunten(ann, h);
+  const o = _gripPunten(orig, orig, h);
+  const nu = _gripPunten(orig, ann, h);
   if (!o || !nu) return;
   if (!_gripLengte.actief || !typeLengthHasBuffer()) {
     _gripLengte.laatste = nu.beweeg;
@@ -165,12 +181,13 @@ function _pasGripLengteToe(ann) {
   const px = pixelsPerEenheidVoor(orig, terPlaatse.pixelsPerUnit);
   // Met de eenheid mag de lengte ook een voet-inchmaat zijn (#1145).
   const eenheid = eenheidVoor(orig, terPlaatse.unit);
-  let doel = nieuwEindpuntVoorInvoer(buffer, o.vast, _gripLengte.richting || nu.beweeg, px, o.beweeg, eenheid);
+  let doel = nieuwEindpuntVoorInvoer(buffer, o.vast, _gripLengte.richting || nu.beweeg, px, o.terugval || o.beweeg, eenheid);
   if (!doel) return;
   const herhaal = parseCoordBuffer(buffer, eenheid).kind === 'length' ? 2 : 1;
   for (let i = 0; i < herhaal; i++) {
     Object.assign(ann, cloneAnnotation(orig));
-    applyResize(ann, h, doel.x - o.beweeg.x, doel.y - o.beweeg.y, orig, false, false);
+    applyResize(ann, h, doel.x - o.beweeg.x, doel.y - o.beweeg.y, orig, false, false, { knopen: _meeKnopen(orig, h) });
+    if (o.terugval) break;
     // Uitlijn-snap van de maatlijn kan het punt een fractie verzetten; leg
     // de lengte dan opnieuw langs de zo ontstane richting.
     const na = gripLengteEindpunten(ann, h);
@@ -271,6 +288,7 @@ export function handlePointerDown(e) {
     state._ctrlDragCopy = false;
     state._ctrlCopiesCreated = false;
     state._shiftKlikOp = null;
+    state._shiftKnoopOp = null;
     _stramienMee = null;
   }
 
@@ -785,6 +803,8 @@ function _handleResize(ctx, e, coords) {
   const skipResizeSnap = ((ann.type === 'textbox' || ann.type === 'callout') &&
     RECT_RESIZE_HANDLES.includes(state.activeHandle))
     || (typeof state.activeHandle === 'string' && state.activeHandle.startsWith('curve_'));
+  // Meer hoekpunten tegelijk (#1381).
+  const _knopen = _meeKnopen(state.originalAnnotation, state.activeHandle);
   // Meeschuivende stramienuiteinden zijn geen snapdoel: ze bewegen zelf met
   // de sleep mee en zouden de greep op hun vorige positie vasthouden.
   const _meeSessie = _stramienMeeSessie();
@@ -832,7 +852,7 @@ function _handleResize(ctx, e, coords) {
     deltaY = coords.y - state.dragStartY;
   }
   // De verplaatsgreep in het midden volgt met Shift één as (#1634).
-  if (e.shiftKey && verplaatstHeleVorm(state.activeHandle)) {
+  if (e.shiftKey && (_knopen || verplaatstHeleVorm(state.activeHandle))) {
     ({ dx: deltaX, dy: deltaY } = _rechteSleep(deltaX, deltaY));
   }
 
@@ -850,7 +870,7 @@ function _handleResize(ctx, e, coords) {
   // De zoom gaat mee: ondergrenzen die over het scherm gaan (schaalgebied,
   // viewport, schaalbalk) rekenen in schermpixels, niet in paginapunten.
   applyResize(ann, state.activeHandle, deltaX, deltaY, state.originalAnnotation, e.shiftKey, e.ctrlKey,
-    { schaal: resizeScale, alt: !!e.altKey });
+    { schaal: resizeScale, alt: !!e.altKey, knopen: _knopen });
   _pasGripLengteToe(ann);
   _sleepStramienMee(ann);
 
@@ -925,8 +945,12 @@ function _handleResize(ctx, e, coords) {
     const basis = strekBasispunt(state.originalAnnotation, state.activeHandle);
     if (basis) {
       const bx = basis.x, by = basis.y;
-      const lx = state.lastSnapResult ? state.lastSnapResult.x : coords.x;
-      const ly = state.lastSnapResult ? state.lastSnapResult.y : coords.y;
+      // Een zijde of een groep hoekpunten: tot waar die nu ligt, zodat de
+      // lengte de verschuiving is; anders tot de cursor.
+      const _schuif = _knopen || state.activeHandle.startsWith('edge_move_')
+        ? gripVerplaatsPunten(state.originalAnnotation, ann, state.activeHandle)?.beweeg : null;
+      const lx = _schuif ? _schuif.x : state.lastSnapResult ? state.lastSnapResult.x : coords.x;
+      const ly = _schuif ? _schuif.y : state.lastSnapResult ? state.lastSnapResult.y : coords.y;
       const lineColor = ann.strokeColor || ann.color || ann.lineColor || '#0078d4';
       canvasCtx.save();
       applyToolTransform(canvasCtx);
@@ -969,7 +993,7 @@ function _handleResize(ctx, e, coords) {
 
   // Draw alignment guides for polyline/polygon node dragging
   const h = state.activeHandle;
-  if (typeof h === 'string' && h.startsWith('polyline_node_') && !h.includes('hole') && ann.points) {
+  if (typeof h === 'string' && h.startsWith('polyline_node_') && !h.includes('hole') && !_knopen && ann.points) {
     const nodeIdx = parseInt(h.split('_').pop(), 10);
     if (!isNaN(nodeIdx) && nodeIdx < ann.points.length) {
       canvasCtx.save();
@@ -1190,6 +1214,14 @@ function _finishDragResize(ctx, e, coords) {
   let _fSelNa = _fSel;
   // Shift+klik zonder slepen op een geselecteerde annotatie haalt haar uit de
   // selectie; pas hier, zodat Shift+slepen haar kan verplaatsen (#1634).
+  // Shift+klik op een hoekpunt wijst het aan of af (#1381). Gesleept aan een
+  // hoekpunt dat niet aangewezen was: de aanwijzing vervalt.
+  const _knoopKlik = state._shiftKnoopOp;
+  state._shiftKnoopOp = null;
+  if (_knoopKlik && _fSel.length === 1) {
+    if (!state._dragExitedDeadzone) wisselHoekpunt(_fSel[0], _knoopKlik);
+    else if (!gekozenHoekpunten(_fSel[0]).includes(_knoopKlik)) wisHoekpunten();
+  }
   const _uitSelectie = state._shiftKlikOp && !state._dragExitedDeadzone ? state._shiftKlikOp : null;
   state._shiftKlikOp = null;
   if (state._ctrlDragCopy && !state._ctrlCopiesCreated && state._ctrlClickOpGeselecteerd) {

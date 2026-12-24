@@ -1,7 +1,10 @@
 // Dragging and editing shapes in the real app (Chromium), with the mouse, the
 // wheel and the keyboard:
 //   Shift keeps a move horizontal or vertical (#1634),
-//   the wheel scrolls and zooms during a drag (#1594).
+//   the wheel scrolls and zooms during a drag (#1594),
+//   a straight edge moves parallel to itself (#1380),
+//   several vertices move together (#1381),
+//   an area scales with the box around it (#1383).
 // In the single page view and in the continuous view.
 //   node scripts/test-shape-dragging-browser.mjs
 import assert from 'node:assert/strict';
@@ -185,6 +188,102 @@ try {
     s = await lees(c);
     assert.deepEqual([s.x, s.y], [200, 200], `${mode}: one undo step for the whole drag`);
     await schoon();
+    // ── Edges, vertices and the scale box ────────────────────────────────
+    await page.evaluate(() => window.sh.renderer.setZoom(1)); await rust();
+    const px = 1 / (await zoom());
+    const hoeken = async (id) => page.evaluate((id) => {
+      const a = window.sh.getActiveDocument().annotations.find((q) => q.id === id);
+      return JSON.parse(JSON.stringify(window.sh.veelhoek.veelhoekPuntenOpScherm(a) || a.points));
+    }, id);
+    const vlak = await maak({ type: 'measureArea', page: 1, x: 200, y: 200, width: 160, height: 120,
+      points: [{ x: 200, y: 200 }, { x: 360, y: 200 }, { x: 360, y: 320 }, { x: 200, y: 320 }], measureText: '' });
+    await klik({ x: 230, y: 230 });
+    assert.deepEqual(await selectie(), [vlak]);
+    // The right edge, 40 to the right (#1380).
+    await sleep({ x: 360, y: 235 }, { x: 400, y: 255 });
+    s = await lees(vlak);
+    bijna(s.points[1].x, 400, tol, `${mode}: the edge follows the mouse`);
+    assert.equal(s.points[1].x, s.points[2].x, `${mode}: the edge stays vertical`);
+    assert.deepEqual([s.points[1].y, s.points[2].y, s.points[0].x], [200, 320, 200], `${mode}: the corners stay square`);
+    const maat = s.measureValue;
+    assert.ok(maat > 0, `${mode}: the measured area is updated`);
+    await toets('Control+z');
+    assert.equal((await lees(vlak)).points[1].x, 360, `${mode}: one undo step for the edge`);
+    // A typed offset (no scale: points).
+    await pak({ x: 360, y: 235 });
+    await naarScherm({ x: 370, y: 236 });
+    for (const c of '25') await page.keyboard.press(c);
+    await page.keyboard.press('Enter'); await rust();
+    await page.mouse.up(); await rust();
+    s = await lees(vlak);
+    const factor = await page.evaluate(async () => (await import('/js/annotations/measurement.js')).getMeasureScale(1, 360, 260).pixelsPerUnit);
+    bijna(s.points[1].x, 360 + 25 * factor, 1e-6, `${mode}: the typed offset is exact`);
+    await toets('Control+z');
+
+    // Shift+click two vertices, drag one of them (#1381).
+    await klik({ x: 360, y: 200 }, 'Shift');
+    await klik({ x: 360, y: 320 }, 'Shift');
+    assert.deepEqual(await selectie(), [vlak], `${mode}: the shape stays selected`);
+    await sleep({ x: 360, y: 200 }, { x: 390, y: 230 });
+    s = await lees(vlak);
+    bijna(s.points[1].x, 390, tol, `${mode}: the dragged vertex`);
+    bijna(s.points[2].x, 390, tol, `${mode}: the other vertex moves along`);
+    bijna(s.points[2].y, 350, tol, `${mode}: over the same offset`);
+    assert.deepEqual([s.points[0], s.points[3]], [{ x: 200, y: 200 }, { x: 200, y: 320 }], `${mode}: the rest stays`);
+    await toets('Control+z');
+    await toets('ArrowRight');
+    s = await lees(vlak);
+    assert.ok(s.points[1].x > 360 && s.points[2].x > 360 && s.points[0].x === 200, `${mode}: the arrow keys move the vertices`);
+    await toets('Control+z');
+    await toets('Escape');
+    assert.deepEqual(await selectie(), [vlak], `${mode}: Escape first lets go of the vertices`);
+    // A marquee over the two lower vertices, then Shift keeps them straight.
+    await sleep({ x: 180, y: 345 }, { x: 385, y: 300 });
+    assert.deepEqual(await selectie(), [vlak], `${mode}: the marquee picks vertices`);
+    await sleep({ x: 200, y: 320 }, { x: 210, y: 360 }, 'Shift');
+    s = await lees(vlak);
+    assert.deepEqual([s.points[2].x, s.points[3].x, s.points[0].y], [360, 200, 200]);
+    bijna(s.points[3].y, 360, tol, `${mode}: both lower vertices moved down`);
+    await toets('Control+z');
+    await toets('Escape');
+
+    // The scale box, outside the vertices (#1383).
+    const uit = 12 * px;
+    await sleep({ x: 360 + uit, y: 320 + uit }, { x: 440 + uit, y: 350 + uit });
+    s = await lees(vlak);
+    bijna(s.width, 240, tol, `${mode}: corner handle x`); bijna(s.height, 150, tol, `${mode}: corner handle y`);
+    await toets('Control+z');
+    await page.evaluate(() => { window.sh.state.preferences.cornerHandlesKeepRatio = true; });
+    await sleep({ x: 360 + uit, y: 320 + uit }, { x: 440 + uit, y: 325 + uit });
+    s = await lees(vlak);
+    bijna(s.width / s.height, 160 / 120, 1e-6, `${mode}: the preference keeps the ratio`);
+    await page.evaluate(() => { window.sh.state.preferences.cornerHandlesKeepRatio = false; });
+    await toets('Control+z');
+    await sleep({ x: 200 - uit, y: 260 }, { x: 160 - uit, y: 290 });
+    s = await lees(vlak);
+    bijna(s.x, 160, tol, `${mode}: side handle`); assert.equal(s.height, 120, `${mode}: one direction`);
+    await schoon();
+
+    // A rotated polygon: edge, bend with Alt and a new vertex by double-click.
+    const ph = await maak({ type: 'polygon', page: 1, fillColor: '#ffeeaa', points: [{ x: 200, y: 200 }, { x: 360, y: 200 }, { x: 360, y: 320 }, { x: 200, y: 320 }] });
+    await page.evaluate((id) => { window.sh.getActiveDocument().annotations.find((q) => q.id === id).rotation = 30; }, ph);
+    await klik({ x: 250, y: 260 });
+    const h0 = await hoeken(ph);
+    const deel = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    const r = Math.PI / 6;
+    const greep = deel(h0[1], h0[2], 0.3);
+    await sleep(greep, { x: greep.x + 40 * Math.cos(r), y: greep.y + 40 * Math.sin(r) });
+    const h1 = await hoeken(ph);
+    bijna(Math.hypot(h1[1].x - h1[0].x, h1[1].y - h1[0].y), 200, tol, `${mode}: rotated polygon edge`);
+    bijna(h1[3].x, h0[3].x, 1e-6, `${mode}: the opposite edge stays`);
+    const op = deel(h1[0], h1[1], 0.3);
+    await sleep(op, { x: op.x, y: op.y - 20 }, 'Alt');
+    assert.ok((await lees(ph)).curves?.[0], `${mode}: Alt+drag still bends`);
+    const zij = await naarClient(deel(h1[2], h1[3], 0.3).x, deel(h1[2], h1[3], 0.3).y);
+    await page.mouse.dblclick(zij.x, zij.y); await rust();
+    assert.equal((await hoeken(ph)).length, 5, `${mode}: a double-click still adds a vertex`);
+    await schoon();
+    console.log(`PASS ${mode}: edges, vertices and the scale box`);
     console.log(`PASS ${mode}: Shift moves straight, wheel during a drag`);
   }
   assert.deepEqual(errors, []);

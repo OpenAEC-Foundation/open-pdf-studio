@@ -1160,3 +1160,5 @@ js/annotations/measure-scale-weergave.test.mjs
 js/tools/vierkant-slepen.test.mjs
 js/tools/sleep-as.test.mjs
 js/tools/sleep-volgen.test.mjs
+js/annotations/contour-bewerken.test.mjs
+js/tools/hoekpunt-selectie.test.mjs

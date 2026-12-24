@@ -9,6 +9,7 @@
  */
 
 import { parseCoordBuffer, beperkEindpunt } from './coord-invoer.js';
+import { hoekpuntOpPagina, zijdeMidden } from '../annotations/contour-bewerken.js';
 
 const LIJN_TYPES = new Set(['line', 'arrow']);
 
@@ -41,6 +42,30 @@ export function gripLengteEindpunten(ann, handle) {
     }
   }
   return null;
+}
+
+/**
+ * Hetzelfde voor een greep die iets VERPLAATST in plaats van verlengt: een
+ * zijde (#1380) of een groep hoekpunten (#1381). De getypte waarde is dan de
+ * verschuiving: het vaste punt is de plek van de greep voor de sleep, het
+ * bewegende punt waar hij nu ligt. `terugval` geeft de richting zolang er
+ * nog niet gesleept is. Null voor elke andere greep.
+ */
+export function gripVerplaatsPunten(orig, ann, handle) {
+  const zijde = zijdeMidden(orig, handle);
+  if (zijde) {
+    const nu = zijdeMidden(ann, handle) || zijde;
+    const d = (nu.x - zijde.x) * zijde.nx + (nu.y - zijde.y) * zijde.ny;
+    const vast = { x: zijde.x, y: zijde.y };
+    return {
+      vast,
+      beweeg: { x: vast.x + zijde.nx * d, y: vast.y + zijde.ny * d },
+      terugval: { x: vast.x + zijde.nx, y: vast.y + zijde.ny },
+    };
+  }
+  const vast = hoekpuntOpPagina(orig, handle);
+  const nu = vast && hoekpuntOpPagina(ann, handle);
+  return nu ? { vast, beweeg: nu, terugval: { x: vast.x + 1, y: vast.y } } : null;
 }
 
 /**

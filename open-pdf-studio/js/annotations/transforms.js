@@ -22,6 +22,7 @@ import { isPuntVorm, puntVormVak, rotatePuntVorm } from './punt-vorm-draaien.js'
 import { isBewerkbareVeelhoek, verplaatsVeelhoekHoekpunt, pasVeelhoekToe } from './veelhoek-punten.js';
 import { hasCurves, rotateCurves } from './curve-path.js';
 import { zijdeIndexUitGreep, verschuifZijdeLabel } from './vlak-zijden.js';
+import { verplaatsHoekpunten, verschuifZijde, schaalMetVak, vakGreep } from './contour-bewerken.js';
 import { kanKrommen, stuurpunten, isVloeiendeKnoop, verzetStuurpunt, buigZijde, pasPadToe } from './curve-shape.js';
 import {
   MIN_GEBIED_PX, schaalRechthoekMetGreep, schermPxNaarPt, veiligeVerhouding,
@@ -156,11 +157,35 @@ const _MAATGREPEN = new Set([
   HANDLE_TYPES.TOP, HANDLE_TYPES.BOTTOM, HANDLE_TYPES.LEFT, HANDLE_TYPES.RIGHT,
 ]);
 
+// De omtrek van een vorm met hoekpunten bewerken (contour-bewerken.js): meer
+// hoekpunten tegelijk (#1381, opties.knopen), een zijde evenwijdig (#1380) of
+// het schaalkader van een vlak (#1383). Waar als deze greep daarbij hoort.
+function _bewerkOmtrek(annotation, greep, dx, dy, orig, shiftKey, ctrlKey, opties) {
+  let patch;
+  if (opties?.knopen?.includes(greep)) {
+    patch = verplaatsHoekpunten(orig, opties.knopen, dx, dy);
+  } else if (typeof greep === 'string' && greep.startsWith('edge_move_')) {
+    patch = verschuifZijde(orig, greep, dx, dy);
+  } else if (typeof greep === 'string' && greep.startsWith('vak_')) {
+    patch = schaalMetVak(orig, greep, dx, dy, hoekGreepStand({
+      greep: vakGreep(greep), shift: shiftKey, ctrl: ctrlKey, eigenVast: shiftKey, voorkeuren: state.preferences,
+    }));
+  } else return false;
+  if (patch) {
+    if (annotation.type === 'polygon') pasVeelhoekToe(annotation, patch);
+    else pasPadToe(annotation, patch);
+    syncMeasurementAfterEdit(annotation);
+    annotation.modifiedAt = new Date().toISOString();
+  }
+  return true;
+}
+
 // Apply resize based on handle being dragged.
 // opties.schaal = actuele zoom (schermpixels per paginapunt); nodig voor de
 // ondergrenzen die in schermpixels staan (schaalgebied, viewport, schaalbalk).
 export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn, shiftKey = false, ctrlKey = false, opties = {}) {
   if (annotation.locked) return;
+  if (_bewerkOmtrek(annotation, handleType, deltaX, deltaY, originalAnn, shiftKey, ctrlKey, opties)) return;
 
   // Krommen op een polylijn of veelhoek (#1169).
   if (typeof handleType === 'string' && handleType.startsWith('curve_')) {
