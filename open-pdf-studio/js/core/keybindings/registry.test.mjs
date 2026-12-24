@@ -155,6 +155,25 @@ test('setOverrides notifies listeners; providers add commands', () => {
   assert.ok(n >= 3);
 });
 
+test('old Length shortcuts run Dimension, while an explicit Dimension assignment wins (#1631)', () => {
+  const length = 'ribbon:#dr-length';
+  const dimension = 'ribbon:#dr-dimension';
+  const old = { [length]: ['ctrl+alt+l', 'D L'] };
+  const r = createKeybindingRegistry();
+  r.define({ id: dimension, label: 'Dimension' });
+  r.setOverrides(old);
+  assert.equal(r.ownerOf('Ctrl+Alt+L'), dimension);
+  assert.equal(r.ownerOf('D L'), dimension);
+  assert.deepEqual(r.getOverrides(), { [dimension]: ['Ctrl+Alt+L', 'D L'] });
+  assert.deepEqual(old, { [length]: ['ctrl+alt+l', 'D L'] }, 'preferences input is not mutated');
+  for (const assigned of [['F8'], []]) {
+    r.setOverrides({ ...old, [dimension]: assigned });
+    assert.deepEqual(r.bindingsOf(dimension), assigned);
+    assert.equal(r.ownerOf('Ctrl+Alt+L'), null);
+    assert.equal(r.getOverrides()[length], undefined);
+  }
+});
+
 test('the index lists every bound combination once', () => {
   const r = maak();
   const index = buildIndex(r.model, { 'view.fitPage': ['F6'] });

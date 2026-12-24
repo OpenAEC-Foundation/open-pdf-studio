@@ -42,6 +42,15 @@ function zelfdeSet(a, b) {
 export function sanitizeOverrides(raw) {
   const uit = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return uit;
+  // Length and Dimension start the same tool (#1631). Keep an old Length
+  // shortcut, unless Dimension already has an explicit assignment (also []).
+  const length = 'ribbon:#dr-length';
+  const dimension = 'ribbon:#dr-dimension';
+  if (Object.prototype.hasOwnProperty.call(raw, length)) {
+    raw = { ...raw };
+    if (!Object.prototype.hasOwnProperty.call(raw, dimension)) raw[dimension] = raw[length];
+    delete raw[length];
+  }
   const gezien = new Set();
   for (const id of Object.keys(raw).sort()) {
     if (!isValidCommandId(id) || !Array.isArray(raw[id])) continue;

@@ -200,11 +200,11 @@
     },
     {
       "action": "clickButton",
-      "id": "dr-length"
+      "id": "dr-dimension"
     },
     {
       "action": "probe",
-      "store": "pt22_dr_length"
+      "store": "pt22_dr_dimension"
     },
     {
       "action": "clickButton",
@@ -1023,10 +1023,10 @@
     },
     {
       "type": "stateEquals",
-      "probe": "pt22_dr_length",
+      "probe": "pt22_dr_dimension",
       "field": "currentTool",
       "value": "measureDistance",
-      "label": "dr-length activeert measureDistance-tool"
+      "label": "dr-dimension activeert measureDistance-tool"
     },
     {
       "type": "stateEquals",
