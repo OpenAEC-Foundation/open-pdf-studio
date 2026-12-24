@@ -1959,7 +1959,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // baseline), so other viewers break + place lines identically and
               // long labels no longer overflow the box.
               const ftUsedFonts = new Set();
-              const ftCjkFonts = new Set();
+              const ftUitwijkFonts = new Map();
               const ftIngebedFonts = new Map();
               if (ann.text) {
                 const ftFontSize = ann.fontSize || 14;
@@ -1973,9 +1973,23 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                 // ingebed CJK-font de appearance in, anders staan er vraagtekens.
                 // Zonder CJK-font (bestand ontbreekt) blijft het de WinAnsi-
                 // appearance van vroeger; de keten waarschuwt dan.
-                const cjkTekst = heeftNietWinAnsi(ann.text) && await cjkKeten.beschikbaar();
+                const cjkTekst = heeftNietWinAnsi(ann.text) && await cjkKeten.beschikbaar(ann.text);
                 // Een ingebed lettertype (#1020) toont zelf wat WinAnsi niet kan.
                 const ftIngebed = await systeemFonts.voor(ann.fontFamily, !!ann.fontBold, !!ann.fontItalic);
+                // Tekst met tekens buiten WinAnsi (#1624): in het gekozen
+                // lettertype zelf als dat op deze computer staat, anders in de
+                // gebundelde fonts (saver/cjk-fonts.js).
+                const uitwijkRuns = async (tekst, vet, cursief) => {
+                  const stijl = { vet: !!vet, cursief: !!cursief };
+                  const eigen = await systeemFonts.voor(ann.fontFamily, stijl.vet, stijl.cursief, { ookStandaard: true });
+                  if (!eigen) return cjkKeten.runs(tekst, stijl);
+                  const uit = [];
+                  for (const deel of splitsOpDekking(tekst, (cp) => eigen.glyphs.hasGlyphForCodePoint(cp))) {
+                    if (deel.ingebed) uit.push({ tekst: deel.tekst, naam: eigen.naam, font: eigen.font });
+                    else uit.push(...await cjkKeten.runs(deel.tekst, stijl));
+                  }
+                  return uit;
+                };
                 const apTekstvak = (cjkTekst || ftIngebed) ? ann : winAnsiTekstvak(ann);
                 const layout = layoutTextboxForExport(
                   pageSwapsDims ? { ...apTekstvak, width: visW, height: visH } : apTekstvak);
@@ -2047,10 +2061,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                           if (ingebed.naam !== huidigFont) { ftStreamContent += `/${ingebed.naam} ${runSize} Tf\n`; huidigFont = ingebed.naam; }
                           ftStreamContent += `${ingebed.font.encodeText(deel.tekst).toString()} Tj\n`;
                         } else if (cjkTekst && heeftNietWinAnsi(deel.tekst)) {
-                          for (const run of await cjkKeten.runs(deel.tekst)) {
+                          for (const run of await uitwijkRuns(deel.tekst, c.bold, c.italic)) {
                             if (run.naam !== huidigFont) { ftStreamContent += `/${run.naam} ${runSize} Tf\n`; huidigFont = run.naam; }
                             ftStreamContent += `${run.font.encodeText(run.tekst).toString()} Tj\n`;
-                            ftCjkFonts.add(run.naam);
+                            ftUitwijkFonts.set(run.naam, run.font);
                           }
                         } else {
                           const f = mapFontToPdfName(ann.fontFamily, c.bold, c.italic);
@@ -2062,11 +2076,11 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                       continue;
                     }
                     if (cjkTekst && heeftNietWinAnsi(c.text)) {
-                      // Per teken het eerste CJK-font dat het heeft (TC, dan SC).
-                      for (const run of await cjkKeten.runs(c.text)) {
+                      // Per teken het eerste font dat het heeft.
+                      for (const run of await uitwijkRuns(c.text, c.bold, c.italic)) {
                         if (run.naam !== huidigFont) { ftStreamContent += `/${run.naam} ${runSize} Tf\n`; huidigFont = run.naam; }
                         ftStreamContent += `${run.font.encodeText(run.tekst).toString()} Tj\n`;
-                        ftCjkFonts.add(run.naam);
+                        ftUitwijkFonts.set(run.naam, run.font);
                       }
                       continue;
                     }
@@ -2101,7 +2115,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               for (const f of ftUsedFonts) {
                 ftFontResources[f] = tekstvakFontDict(context, f);
               }
-              for (const naam of ftCjkFonts) ftFontResources[naam] = cjkKeten.ref(naam);
+              for (const [naam, font] of ftUitwijkFonts) ftFontResources[naam] = font.ref;
               for (const [naam, font] of ftIngebedFonts) ftFontResources[naam] = font.ref;
 
               // Use absolute BBox (same as Rect) with Matrix to translate origin

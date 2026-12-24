@@ -12,6 +12,21 @@
 import { toWinAnsiText } from '../saver/pdf-text.js';
 
 const zonderWit = (s) => String(s ?? '').replace(/\s+/g, '');
+const LEEG_VAKJE = /[\u0000\uFFFD]/;
+const LETTERLIJK = /[.*+?^${}()|[\]\\/]/g;
+
+/**
+ * Een teken dat het font van de appearance niet had, staat daar als leeg vakje
+ * en komt als U+0000 (of U+FFFD) terug. Dat teken is onbekend: elk teken van
+ * /Contents past erop, zolang alle andere overeenkomen (#1624).
+ */
+function pastOpLegeVakjes(getoond) {
+  if (!LEEG_VAKJE.test(getoond)) return () => false;
+  const patroon = [...getoond].map((c) => (LEEG_VAKJE.test(c) ? '[^]' : c.replace(LETTERLIJK, '\\$&'))).join('');
+  const re = new RegExp(`^${patroon}$`, 'u');
+  return (s) => re.test(zonderWit(s));
+}
+
 const regels = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/\s+$/, '');
 
 /**
@@ -21,7 +36,9 @@ const regels = (s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/\s+$/, ''
 export function kiesTekstvakTekst({ appearanceTekst = '', contents = '' } = {}) {
   const getoond = zonderWit(appearanceTekst);
   // Zonder appearance-tekst is er niets om tegen te toetsen.
-  const klopt = (s) => !getoond || zonderWit(s) === getoond || zonderWit(toWinAnsiText(s)) === getoond;
+  const metLegeVakjes = pastOpLegeVakjes(getoond);
+  const klopt = (s) => !getoond || zonderWit(s) === getoond || zonderWit(toWinAnsiText(s)) === getoond
+    || metLegeVakjes(s);
   // Voorloopspaties die de appearance op geen enkele regel toont, horen niet
   // bij wat de schrijver liet zien (bv. ' Bouwbedrijf' in /Contents).
   const zonderInspringing = appearanceTekst && !/^[ \t]/m.test(appearanceTekst)
