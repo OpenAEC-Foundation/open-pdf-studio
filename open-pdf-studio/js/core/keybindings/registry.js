@@ -35,7 +35,7 @@ function zelfdeSet(a, b) {
 
 // Commands that went away because another one does exactly the same: a
 // shortcut the user gave to the old command moves to the new one, unless the
-// new one already has its own.
+// new one already has its own; that includes one that was cleared on purpose.
 const VERVANGEN_OPDRACHTEN = Object.freeze({
   // Drawing > Annotate: Length started the same tool as Dimension (#1631).
   'ribbon:#dr-length': 'ribbon:#dr-dimension',
@@ -45,7 +45,7 @@ function metVervangers(raw) {
   const uit = { ...raw };
   for (const [oud, nieuw] of Object.entries(VERVANGEN_OPDRACHTEN)) {
     if (!Object.prototype.hasOwnProperty.call(uit, oud)) continue;
-    const eigen = Array.isArray(uit[nieuw]) && uit[nieuw].some((b) => parseBinding(b));
+    const eigen = Array.isArray(uit[nieuw]);
     if (!eigen && Array.isArray(uit[oud]) && uit[oud].length) uit[nieuw] = uit[oud];
     delete uit[oud];
   }
