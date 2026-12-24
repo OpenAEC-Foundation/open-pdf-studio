@@ -286,6 +286,7 @@
     "catchActive": "已安装 — PDF 捕获已启用",
     "saveDialogMode": "已安装 — 仍会显示保存对话框",
     "installNote": "安装需要管理员权限（UAC 提示）。打印机使用内置的“Microsoft Print to PDF”驱动程序。",
+    "openDirectly": "将打印的 PDF 直接作为文档打开",
     "installing": "正在安装...",
     "removing": "正在移除...",
     "installationFailed": "安装失败",

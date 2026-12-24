@@ -286,6 +286,7 @@
     "catchActive": "Telepítve — PDF-elfogás aktív",
     "saveDialogMode": "Telepítve — továbbra is megjeleníti a Mentés párbeszédpanelt",
     "installNote": "A telepítéshez rendszergazdai jogosultság szükséges (UAC kérés). A nyomtató a beépített \"Microsoft Print to PDF\" illesztőprogramot használja.",
+    "openDirectly": "A kinyomtatott PDF megnyitása közvetlenül dokumentumként",
     "installing": "Telepítés...",
     "removing": "Eltávolítás...",
     "installationFailed": "A telepítés sikertelen",

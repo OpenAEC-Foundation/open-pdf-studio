@@ -393,6 +393,7 @@
     "catchActive": "Installed — PDF catch active",
     "saveDialogMode": "Installed — still shows a Save dialog",
     "installNote": "Installation requires administrator privileges (UAC prompt). The printer uses the built-in \"Microsoft Print to PDF\" driver. Printing to it from any app catches the PDF in this app's merge window instead of saving immediately.",
+    "openDirectly": "Open a printed PDF directly as a document",
     "installing": "Installing...",
     "removing": "Removing...",
     "installationFailed": "Installation failed",

@@ -257,7 +257,7 @@ export default function PreferencesDialog(props) {
               <FileAssocTab />
             </Match>
             <Match when={activeTab() === 'vprinter'}>
-              <VirtualPrinterTab />
+              <VirtualPrinterTab prefs={prefs} />
             </Match>
           </Switch>
         </div>

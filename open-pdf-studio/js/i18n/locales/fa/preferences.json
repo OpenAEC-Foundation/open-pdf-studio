@@ -286,6 +286,7 @@
     "catchActive": "نصب‌شده — دریافت PDF فعال است",
     "saveDialogMode": "نصب‌شده — هنوز پنجره ذخیره نشان داده می‌شود",
     "installNote": "نصب نیاز به دسترسی مدیر (درخواست UAC) دارد. چاپگر از درایور داخلی \"Microsoft Print to PDF\" استفاده می‌کند.",
+    "openDirectly": "باز کردن مستقیم PDF چاپ‌شده به‌صورت سند",
     "installing": "در حال نصب...",
     "removing": "در حال حذف...",
     "installationFailed": "نصب ناموفق بود",

@@ -286,6 +286,7 @@
     "catchActive": "Instalirano — hvatanje PDF-a aktivno",
     "saveDialogMode": "Instalirano — i dalje prikazuje dijalog Spremi",
     "installNote": "Instalacija zahtijeva administratorske ovlasti (UAC upit). Pisač koristi ugrađeni \"Microsoft Print to PDF\" upravljački program.",
+    "openDirectly": "Ispisani PDF odmah otvori kao dokument",
     "installing": "Instalacija...",
     "removing": "Uklanjanje...",
     "installationFailed": "Instalacija nije uspjela",

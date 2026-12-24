@@ -290,6 +290,7 @@
     "catchActive": "Instalada — captura de PDF activa",
     "saveDialogMode": "Instalada — sigue mostrando un diálogo Guardar",
     "installNote": "La instalación requiere privilegios de administrador (solicitud UAC). La impresora utiliza el controlador integrado \"Microsoft Print to PDF\".",
+    "openDirectly": "Abrir el PDF impreso directamente como documento",
     "installing": "Instalando...",
     "removing": "Eliminando...",
     "installationFailed": "La instalación falló",

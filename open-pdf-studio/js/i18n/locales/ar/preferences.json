@@ -286,6 +286,7 @@
     "catchActive": "مثبّت — التقاط PDF نشط",
     "saveDialogMode": "مثبّت — لا يزال يعرض مربع حوار الحفظ",
     "installNote": "يتطلب التثبيت صلاحيات المسؤول (مطالبة UAC). تستخدم الطابعة برنامج التشغيل المدمج \"Microsoft Print to PDF\".",
+    "openDirectly": "فتح ملف PDF المطبوع مباشرةً كمستند",
     "installing": "جارٍ التثبيت...",
     "removing": "جارٍ الإزالة...",
     "installationFailed": "فشل التثبيت",

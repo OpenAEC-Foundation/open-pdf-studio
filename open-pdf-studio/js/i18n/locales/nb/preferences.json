@@ -286,6 +286,7 @@
     "catchActive": "Installert — PDF-oppfanging aktiv",
     "saveDialogMode": "Installert — viser fortsatt en Lagre-dialog",
     "installNote": "Installasjon krever administratorrettigheter (UAC-forespørsel). Skriveren bruker den innebygde \"Microsoft Print to PDF\"-driveren.",
+    "openDirectly": "Åpne den utskrevne PDF-en direkte som dokument",
     "installing": "Installerer...",
     "removing": "Fjerner...",
     "installationFailed": "Installasjon mislyktes",

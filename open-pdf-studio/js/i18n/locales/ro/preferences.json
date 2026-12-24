@@ -286,6 +286,7 @@
     "catchActive": "Instalată — captura PDF activă",
     "saveDialogMode": "Instalată — afișează în continuare un dialog Salvare",
     "installNote": "Instalarea necesita privilegii de administrator (solicitare UAC). Imprimanta foloseste driverul incorporat \"Microsoft Print to PDF\".",
+    "openDirectly": "Deschide PDF-ul tipărit direct ca document",
     "installing": "Se instaleaza...",
     "removing": "Se elimina...",
     "installationFailed": "Instalarea a esuat",

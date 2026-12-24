@@ -286,6 +286,7 @@
     "catchActive": "インストール済み — PDF キャッチ有効",
     "saveDialogMode": "インストール済み — 保存ダイアログを表示",
     "installNote": "インストールには管理者権限（UAC プロンプト）が必要です。プリンターは組み込みの「Microsoft Print to PDF」ドライバーを使用します。",
+    "openDirectly": "印刷した PDF を文書として直接開く",
     "installing": "インストール中...",
     "removing": "削除中...",
     "installationFailed": "インストールに失敗しました",

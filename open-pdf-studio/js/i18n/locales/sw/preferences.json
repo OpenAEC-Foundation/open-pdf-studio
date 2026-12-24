@@ -286,6 +286,7 @@
     "catchActive": "Imesakinishwa — unasaji wa PDF unafanya kazi",
     "saveDialogMode": "Imesakinishwa — bado inaonyesha kidirisha cha Hifadhi",
     "installNote": "Uwekaji unahitaji haki za msimamizi (UAC). Printa inatumia dereva iliyojengwa ndani ya \"Microsoft Print to PDF\".",
+    "openDirectly": "Fungua PDF iliyochapishwa moja kwa moja kama hati",
     "installing": "Inaweka...",
     "removing": "Inaondoa...",
     "installationFailed": "Uwekaji umeshindwa",

@@ -364,7 +364,18 @@ async function init() {
   // printer isn't installed.
   if (taakToegestaan('printwachtrij', rol)) {
     import('./solid/stores/printQueueStore.js')
-      .then(m => m.startPrintQueueWatcher())
+      .then(m => {
+        // "Open a print directly" (#1443): as a tab, in the same queue as other files.
+        m.setDirectPrintOpener({
+          enabled: () => state.preferences.openPrintsDirectly === true,
+          open: async (paden) => {
+            const { toonEnFocus } = await import('./core/headless.js');
+            await toonEnFocus(window.__TAURI__?.webviewWindow?.getCurrentWebviewWindow?.()).catch(() => {});
+            openFiles(paden);
+          },
+        });
+        return m.startPrintQueueWatcher();
+      })
       .catch(() => {});
     // The printer window ("Open printer settings") asks this window to show
     // the Virtual printer tab of the preferences.

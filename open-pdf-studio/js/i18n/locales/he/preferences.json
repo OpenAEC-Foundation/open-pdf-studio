@@ -286,6 +286,7 @@
     "catchActive": "מותקן — לכידת PDF פעילה",
     "saveDialogMode": "מותקן — עדיין מציג חלון שמירה",
     "installNote": "ההתקנה דורשת הרשאות מנהל (בקשת UAC). המדפסת משתמשת במנהל ההתקן המובנה \"Microsoft Print to PDF\".",
+    "openDirectly": "פתיחת ה-PDF שהודפס ישירות כמסמך",
     "installing": "מתקין...",
     "removing": "מסיר...",
     "installationFailed": "ההתקנה נכשלה",

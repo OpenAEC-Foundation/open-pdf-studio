@@ -308,6 +308,7 @@ export interface Preferences {
   startupTool: 'select' | 'hand';
   restoreLastSession: boolean;
   checkUpdatesOnStartup: boolean;
+  openPrintsDirectly: boolean;
   // Een document heropent met de pagina, zoom en weergave van het sluiten (#1245)
   reopenAtLastView: boolean;
   dontAskDefaultPdf: boolean;

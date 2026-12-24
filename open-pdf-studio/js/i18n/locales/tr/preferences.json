@@ -286,6 +286,7 @@
     "catchActive": "Yüklü — PDF yakalama etkin",
     "saveDialogMode": "Yüklü — hâlâ bir Kaydet iletişim kutusu gösteriyor",
     "installNote": "Yükleme için yönetici ayrıcalıkları (UAC istemi) gereklidir. Yazıcı, yerleşik \"Microsoft Print to PDF\" sürücüsünü kullanır.",
+    "openDirectly": "Yazdırılan PDF'yi doğrudan belge olarak aç",
     "installing": "Yükleniyor...",
     "removing": "Kaldırılıyor...",
     "installationFailed": "Yükleme başarısız oldu",

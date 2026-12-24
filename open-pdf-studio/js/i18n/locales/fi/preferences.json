@@ -286,6 +286,7 @@
     "catchActive": "Asennettu — PDF-kaappaus käytössä",
     "saveDialogMode": "Asennettu — näyttää yhä Tallenna-ikkunan",
     "installNote": "Asennus vaatii järjestelmänvalvojan oikeudet (UAC-kehote). Tulostin käyttää sisäänrakennettua \"Microsoft Print to PDF\" -ohjainta.",
+    "openDirectly": "Avaa tulostettu PDF suoraan asiakirjana",
     "installing": "Asennetaan...",
     "removing": "Poistetaan...",
     "installationFailed": "Asennus epäonnistui",

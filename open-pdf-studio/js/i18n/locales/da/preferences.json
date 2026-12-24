@@ -286,6 +286,7 @@
     "catchActive": "Installeret — PDF-opfangning aktiv",
     "saveDialogMode": "Installeret — viser stadig en Gem-dialog",
     "installNote": "Installation kræver administratorrettigheder (UAC-prompt). Printeren bruger den indbyggede \"Microsoft Print to PDF\"-driver.",
+    "openDirectly": "Åbn den udskrevne PDF direkte som dokument",
     "installing": "Installerer...",
     "removing": "Fjerner...",
     "installationFailed": "Installation mislykkedes",

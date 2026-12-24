@@ -238,6 +238,26 @@ try {
   assert.equal(await page.inputValue('#stpl-rotation'), '270');
   await shot(page, 'stamp-rotation');
 
+  // ── Cover colour of one redaction mark in the panel (#1443) ─────────────
+  const redactie = await page.evaluate(async () => {
+    const doc = (await import('/js/core/state.ts')).getActiveDocument();
+    const { createAnnotation } = await import('/js/annotations/factory.js');
+    const props = await import('/js/solid/stores/propertiesStore.js');
+    const { undo } = await import('/js/core/undo-manager.js');
+    const mark = createAnnotation({ type: 'redaction', page: 1, x: 100, y: 100, width: 120, height: 40, overlayColor: '#000000' });
+    doc.annotations.push(mark);
+    doc.selectedAnnotations = [doc.annotations.at(-1)];
+    doc.selectedAnnotation = doc.annotations.at(-1);
+    props.storeShowProperties(doc.selectedAnnotation);
+    const uit = [props.sectionVis.fillColorGroup, props.sectionVis.fillNoneAllowed, props.sectionVis.colorGroup, props.annotProps.fillColor];
+    props.updateAnnotProp('fillColor', '#ffcc00');
+    uit.push(doc.annotations.at(-1).overlayColor);
+    await undo();
+    uit.push(doc.annotations.at(-1).overlayColor);
+    return uit;
+  });
+  assert.deepEqual(redactie, [true, false, false, '#000000', '#ffcc00', '#000000']);
+
   assert.deepEqual(errors, []);
   console.log('PASS: round 48 interface');
 } finally {

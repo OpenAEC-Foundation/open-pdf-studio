@@ -435,6 +435,9 @@ export const DEFAULT_PREFERENCES: Preferences = {
   restoreLastSession: false,
   // Look for a newer version at startup and show a bar when there is one (#1276).
   checkUpdatesOnStartup: false,
+  // Open a PDF printed to the virtual printer as a tab instead of in the
+  // printer window (#1443, printQueueStore.js).
+  openPrintsDirectly: false,
   // Reopen a document at the page, zoom and view mode it was closed with
   // (#1245, core/last-view.js).
   reopenAtLastView: true,

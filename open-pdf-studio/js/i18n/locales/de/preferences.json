@@ -286,6 +286,7 @@
     "catchActive": "Installiert — PDF-Abfang aktiv",
     "saveDialogMode": "Installiert — zeigt weiterhin einen Speichern-Dialog",
     "installNote": "Die Installation erfordert Administratorrechte (UAC-Abfrage). Der Drucker verwendet den integrierten „Microsoft Print to PDF“-Treiber.",
+    "openDirectly": "Gedruckte PDF direkt als Dokument öffnen",
     "installing": "Wird installiert...",
     "removing": "Wird entfernt...",
     "installationFailed": "Installation fehlgeschlagen",

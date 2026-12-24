@@ -286,6 +286,7 @@
     "catchActive": "Installerad — PDF-fångst aktiv",
     "saveDialogMode": "Installerad — visar fortfarande en Spara-dialog",
     "installNote": "Installation kräver administratörsbehörighet (UAC-prompt). Skrivaren använder den inbyggda drivrutinen \"Microsoft Print to PDF\".",
+    "openDirectly": "Öppna den utskrivna PDF-filen direkt som dokument",
     "installing": "Installerar...",
     "removing": "Tar bort...",
     "installationFailed": "Installationen misslyckades",

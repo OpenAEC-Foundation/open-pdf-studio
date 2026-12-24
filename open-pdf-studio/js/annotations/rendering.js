@@ -2302,7 +2302,14 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
       // Label
       ctx.font = '10px Arial';
       ctx.fillStyle = '#ff0000';
-      ctx.fillText('REDACT', annotation.x + 4, annotation.y + 14);
+      // The colour the area is covered with, when it is not black (#1443).
+      const dekKleur = annotation.overlayColor && !/^#0{6}$/.test(annotation.overlayColor) ? annotation.overlayColor : null;
+      ctx.fillText('REDACT', annotation.x + (dekKleur ? 17 : 4), annotation.y + 14);
+      if (dekKleur) {
+        ctx.fillStyle = dekKleur;
+        ctx.fillRect(annotation.x + 4, annotation.y + 5, 10, 10);
+        ctx.strokeRect(annotation.x + 4, annotation.y + 5, 10, 10);
+      }
       break;
     }
 

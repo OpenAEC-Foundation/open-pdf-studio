@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
-import { startPrintQueueWatcher, stopPrintQueueWatcher, printQueueJobs } from './printQueueStore.js';
+import { setDirectPrintOpener, startPrintQueueWatcher, stopPrintQueueWatcher, printQueueJobs } from './printQueueStore.js';
 
 function desktop(t, initial = [], existing = false) {
   const previousWindow = globalThis.window;
@@ -189,4 +189,33 @@ test('concurrent starts share one poll timer and one window', async (t) => {
   await Promise.all([startPrintQueueWatcher(), startPrintQueueWatcher()]);
   assert.equal(timers, 1);
   assert.equal(state.created.length, 1);
+});
+
+test('with "open directly" on, a print opens as a document and not in the window (#1443)', async (t) => {
+  const state = desktop(t, [oldJob]);
+  t.mock.method(console, 'warn', () => {});
+  let aan = true;
+  let kapot = false;
+  const geopend = [];
+  setDirectPrintOpener({ enabled: () => aan, open: async (p) => { if (kapot) throw new Error('x'); geopend.push(p); } });
+  t.after(() => setDirectPrintOpener(null));
+  await startPrintQueueWatcher();
+  assert.deepEqual(geopend, [['fixture/job_100.pdf']]);
+  assert.equal(state.created.length, 0);
+  const druk = async (...namen) => {
+    state.list = [...state.list, ...namen.map(n => ({ ...oldJob, file: n, path: `fixture/${n}` }))];
+    state.tick();
+    await setImmediate();
+  };
+  await druk('job_200.pdf');
+  assert.deepEqual(geopend[1], ['fixture/job_200.pdf'], 'only the new one');
+  await druk('job_301.pdf', 'job_302.pdf', 'job_303.pdf', 'job_304.pdf', 'job_305.pdf', 'job_306.pdf');
+  assert.equal(geopend.length, 2, 'a pile goes to the window');
+  assert.equal(state.created.length, 1);
+  kapot = true;
+  await druk('job_400.pdf');
+  assert.equal(state.created.length, 2, 'a failure falls back to the window');
+  aan = false;
+  await druk('job_500.pdf');
+  assert.equal(state.created.length, 3);
 });

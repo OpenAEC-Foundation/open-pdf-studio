@@ -286,6 +286,7 @@
     "catchActive": "Nainštalované — zachytávanie PDF aktívne",
     "saveDialogMode": "Nainštalované — stále zobrazuje dialóg Uložiť",
     "installNote": "Inštalácia vyžaduje oprávnenia správcu (výzva UAC). Tlačiareň používa vstavaný ovládač \"Microsoft Print to PDF\".",
+    "openDirectly": "Vytlačené PDF otvoriť priamo ako dokument",
     "installing": "Inštaluje sa...",
     "removing": "Odstraňuje sa...",
     "installationFailed": "Inštalácia zlyhala",

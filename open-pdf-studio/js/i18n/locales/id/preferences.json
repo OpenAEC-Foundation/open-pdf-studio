@@ -286,6 +286,7 @@
     "catchActive": "Terpasang — penangkapan PDF aktif",
     "saveDialogMode": "Terpasang — masih menampilkan dialog Simpan",
     "installNote": "Instalasi memerlukan hak administrator (prompt UAC). Printer menggunakan driver bawaan \"Microsoft Print to PDF\".",
+    "openDirectly": "Buka PDF hasil cetak langsung sebagai dokumen",
     "installing": "Menginstal...",
     "removing": "Menghapus...",
     "installationFailed": "Instalasi gagal",

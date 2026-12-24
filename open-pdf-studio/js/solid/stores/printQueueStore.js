@@ -163,16 +163,36 @@ export async function listenForPrinterSettingsRequests() {
   });
 }
 
+// Open prints directly (#1443): the main window hands in how. More prints at
+// once than this go to the printer window, so a start never opens a pile of tabs.
+const MAX_DIRECT = 5;
+let _direct = null;
+
+/** @param {{enabled: () => boolean, open: (paths: string[]) => (void|Promise<void>)}|null} direct */
+export function setDirectPrintOpener(direct) { _direct = direct; }
+
+/** Present new jobs: as documents when the preference says so, else in the printer window. */
+async function _present(fresh) {
+  const paths = fresh.map(j => j.path).filter(Boolean);
+  if (_direct?.enabled() && paths.length && paths.length === fresh.length && paths.length <= MAX_DIRECT) {
+    try {
+      await _direct.open(paths);
+      return true;
+    } catch (e) {
+      console.warn('[printqueue] could not open the print directly:', e);
+    }
+  }
+  return openPrintQueueWindow();
+}
+
 async function _tick() {
   const list = await refreshPrintQueue();
   const files = new Set(list.map(j => j.file));
-  let hasNew = false;
-  for (const f of files) {
-    if (!_knownFiles.has(f)) hasNew = true;
-  }
+  const fresh = list.filter(j => !_knownFiles.has(j.file));
   _knownFiles = files;
-  // A new captured print opens the standalone catch window (beside the app).
-  const shown = hasNew ? await openPrintQueueWindow() : false;
+  // A new captured print opens the standalone catch window (beside the app),
+  // or the PDF itself.
+  const shown = fresh.length > 0 ? await _present(fresh) : false;
   _rememberPresented(list, shown);
 }
 
@@ -203,7 +223,7 @@ async function _start() {
   _knownFiles = new Set(initial.map(j => j.file));
   _timer = setInterval(() => { _tick(); }, POLL_MS);
   const fresh = unpresentedJobs(initial, readPresented(_storage()));
-  const shown = fresh.length > 0 ? await openPrintQueueWindow() : false;
+  const shown = fresh.length > 0 ? await _present(fresh) : false;
   _rememberPresented(initial, shown);
 }
 

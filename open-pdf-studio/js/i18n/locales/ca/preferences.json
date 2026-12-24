@@ -286,6 +286,7 @@
     "catchActive": "Instal·lada — captura de PDF activa",
     "saveDialogMode": "Instal·lada — encara mostra un diàleg Desa",
     "installNote": "La instal·lació requereix privilegis d'administrador (sol·licitud UAC). La impressora utilitza el controlador integrat \"Microsoft Print to PDF\".",
+    "openDirectly": "Obre directament el PDF imprès com a document",
     "installing": "Instal·lant...",
     "removing": "Suprimint...",
     "installationFailed": "La instal·lació ha fallat",

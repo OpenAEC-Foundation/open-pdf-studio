@@ -286,6 +286,7 @@
     "catchActive": "Installata — cattura PDF attiva",
     "saveDialogMode": "Installata — mostra ancora una finestra Salva",
     "installNote": "L'installazione richiede privilegi di amministratore (richiesta UAC). La stampante utilizza il driver integrato \"Microsoft Print to PDF\".",
+    "openDirectly": "Apri il PDF stampato direttamente come documento",
     "installing": "Installazione in corso...",
     "removing": "Rimozione in corso...",
     "installationFailed": "Installazione non riuscita",

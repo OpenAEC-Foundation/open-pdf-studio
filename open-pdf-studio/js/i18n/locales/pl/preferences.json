@@ -286,6 +286,7 @@
     "catchActive": "Zainstalowano — przechwytywanie PDF aktywne",
     "saveDialogMode": "Zainstalowano — nadal pokazuje okno Zapisz",
     "installNote": "Instalacja wymaga uprawnień administratora (monit UAC). Drukarka wykorzystuje wbudowany sterownik \"Microsoft Print to PDF\".",
+    "openDirectly": "Otwieraj wydrukowany plik PDF od razu jako dokument",
     "installing": "Instalowanie...",
     "removing": "Usuwanie...",
     "installationFailed": "Instalacja nie powiodła się",

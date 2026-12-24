@@ -286,6 +286,7 @@
     "catchActive": "Đã cài đặt — bắt PDF đang hoạt động",
     "saveDialogMode": "Đã cài đặt — vẫn hiển thị hộp thoại Lưu",
     "installNote": "Cài đặt yêu cầu quyền quản trị viên (lời nhắc UAC). Máy in sử dụng trình điều khiển \"Microsoft Print to PDF\" tích hợp sẵn.",
+    "openDirectly": "Mở trực tiếp PDF đã in dưới dạng tài liệu",
     "installing": "Đang cài đặt...",
     "removing": "Đang gỡ bỏ...",
     "installationFailed": "Cài đặt thất bại",

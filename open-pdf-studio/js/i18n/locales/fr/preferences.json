@@ -290,6 +290,7 @@
     "catchActive": "Installée — capture PDF active",
     "saveDialogMode": "Installée — affiche encore une boîte de dialogue Enregistrer",
     "installNote": "L'installation nécessite des privilèges administrateur (invite UAC). L'imprimante utilise le pilote intégré « Microsoft Print to PDF ».",
+    "openDirectly": "Ouvrir directement le PDF imprimé comme document",
     "installing": "Installation...",
     "removing": "Suppression...",
     "installationFailed": "L'installation a échoué",

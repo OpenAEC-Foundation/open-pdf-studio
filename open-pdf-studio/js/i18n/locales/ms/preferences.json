@@ -286,6 +286,7 @@
     "catchActive": "Dipasang — tangkapan PDF aktif",
     "saveDialogMode": "Dipasang — masih memaparkan dialog Simpan",
     "installNote": "Pemasangan memerlukan keistimewaan pentadbir (gesaan UAC). Pencetak menggunakan pemacu terbina dalam \"Microsoft Print to PDF\".",
+    "openDirectly": "Buka PDF yang dicetak terus sebagai dokumen",
     "installing": "Memasang...",
     "removing": "Membuang...",
     "installationFailed": "Pemasangan gagal",

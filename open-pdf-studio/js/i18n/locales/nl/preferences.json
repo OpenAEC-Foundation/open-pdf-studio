@@ -290,6 +290,7 @@
     "catchActive": "Geïnstalleerd — PDF-opvang actief",
     "saveDialogMode": "Geïnstalleerd — toont nog een opslaan-venster",
     "installNote": "Installatie vereist beheerdersrechten (UAC-prompt). De printer gebruikt het ingebouwde \"Microsoft Print to PDF\"-stuurprogramma. Printen vanuit elk programma vangt de PDF op in het samenvoeg-venster van deze app i.p.v. meteen op te slaan.",
+    "openDirectly": "Geprinte pdf direct als document openen",
     "installing": "Installeren...",
     "removing": "Verwijderen...",
     "installationFailed": "Installatie mislukt",
