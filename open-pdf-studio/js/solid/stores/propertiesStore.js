@@ -6,6 +6,7 @@ import { zetCalloutRotatie, leiderZijde } from '../../annotations/callout-draaie
 import { zetLeiderZijde } from '../../annotations/leider-bewerken.js';
 import { isPuntVorm, rotatePuntVorm } from '../../annotations/punt-vorm-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
+import { GEEN_RAND, herstelRand } from '../../annotations/randstijl.js';
 import { laagKeuzeWaarde, leesLaagKeuze } from '../../annotations/laag-keuze.js';
 import { createSignal, batch } from 'solid-js';
 import { DRAFTING_RULE_TYPES, effectiveDraftingLineWidth } from '../../annotations/drafting-rules.js';
@@ -1412,7 +1413,7 @@ function applyPropToAnnotation(ann, key, value) {
     case 'inkPressure': case 'inkMinWidth': case 'inkSmoothing':
       Object.assign(ann, inktPropWaarde(key, value));
       break;
-    case 'borderStyle': if (canApplyLineStyle(ann.type, value)) ann.borderStyle = value; break;
+    case 'borderStyle': if (canApplyLineStyle(ann.type, value)) { ann.borderStyle = value; herstelRand(ann); } break;
     case 'borderEffect': zetWolkrand(ann, value); break;
     case 'cloudArcSize': zetWolkBoog(ann, value); break;
     case 'boxShape': ann.boxShape = value === 'rect' ? undefined : value; break;
@@ -1787,6 +1788,11 @@ export function updateAnnotProp(key, value) {
 }
 
 function applyAnnotProp(key, value) {
+  // "None" in the border style list is the stroke colour 'none' (#1626).
+  if (key === 'borderStyle' && value === GEEN_RAND) {
+    if (sectionVis.strokeNoneAllowed) applyAnnotProp('strokeColor', GEEN_RAND);
+    return;
+  }
   // Multi-selection mode: apply to all selected annotations
   if (annotProps.multiCount > 0) {
     const _doc = getActiveDocument();
@@ -1807,6 +1813,9 @@ function applyAnnotProp(key, value) {
     recordBulkModify(selected, originals);
     setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0
       : key === 'measureScale' ? gedeeldeMeetSchaal(selected) : value);
+    if (key === 'borderStyle') {
+      setAnnotProps('strokeColor', sharedValue(selected, a => a.strokeColor || a.color || '#000000', 'mixed'));
+    }
 
     // After toggling lock, refresh the panel to update locked state. Bij
     // schaalgebieden volgt de getoonde vulling de kleur/doorzichtigheid (#611).
@@ -1845,6 +1854,7 @@ function applyAnnotProp(key, value) {
     const voor = { ...currentAnnotation };
     applyPropToAnnotation(currentAnnotation, key, value);
     setAnnotProps(key, value);
+    if (key === 'borderStyle') setAnnotProps('strokeColor', currentAnnotation.strokeColor);
     // Onderwerp en meetnaam gelden voor de volgende annotaties van deze sessie.
     if (isLabelVeld(currentAnnotation.type, key)) {
       zetLabelVooraf(currentAnnotation.type, key, value);
@@ -2000,7 +2010,10 @@ function applyAnnotProp(key, value) {
       zetLijnDekking(currentAnnotation, leesGeheelGetal(value) / 100);
       break;
     case 'icon': currentAnnotation.icon = value; break;
-    case 'borderStyle': if (canApplyLineStyle(currentAnnotation.type, value)) currentAnnotation.borderStyle = value; break;
+    case 'borderStyle':
+      currentAnnotation.borderStyle = value;
+      if (herstelRand(currentAnnotation)) setAnnotProps('strokeColor', currentAnnotation.strokeColor);
+      break;
     case 'borderEffect': zetWolkrand(currentAnnotation, value); break;
     case 'cloudArcSize': zetWolkBoog(currentAnnotation, value); break;
     case 'boxShape': currentAnnotation.boxShape = value === 'rect' ? undefined : value; break;

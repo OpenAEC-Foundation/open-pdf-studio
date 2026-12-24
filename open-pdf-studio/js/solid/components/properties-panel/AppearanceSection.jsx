@@ -8,6 +8,8 @@ import CollapsibleSection from './CollapsibleSection.jsx';
 import ColorPalettePicker from './ColorPalettePicker.jsx';
 import PrefComboBox from '../preferences/PrefComboBox.jsx';
 import Dialog from '../Dialog.jsx';
+import LineStyleSelect from '../LineStyleSelect.jsx';
+import { GEEN_RAND, randstijlKeuze } from '../../../annotations/randstijl.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { state } from '../../../core/state.js';
 import { savePreferences } from '../../../core/preferences.js';
@@ -252,18 +254,20 @@ export default function AppearanceSection() {
         <Show when={sectionVis.borderStyleGroup}>
           <div class="property-group">
             <label>{t('appearance.borderStyle')}</label>
-            <select id="prop-border-style" value={annotProps.borderStyle} disabled={isLocked()}
+            <LineStyleSelect id="prop-border-style" disabled={isLocked()}
+              value={randstijlKeuze(annotProps.borderStyle, annotProps.strokeColor, sectionVis.strokeNoneAllowed)}
               onDblClick={cycleSelectNext}
               onChange={(e) => updateAnnotProp('borderStyle', e.target.value)}>
               <Show when={annotProps.borderStyle === 'mixed'}>
                 <option value="mixed" disabled hidden>{tCommon('mixed')}</option>
               </Show>
+              <Show when={sectionVis.strokeNoneAllowed}><option value={GEEN_RAND}>{tCommon('none')}</option></Show>
               <Show when={importedDashPattern(annotProps.borderStyle)}><option value={annotProps.borderStyle}>{tCommon('custom')}</option></Show>
               <For each={LIJNTYPEN}>{(lt) => <option value={lt.id}>{tCommon(lt.i18n)}</option>}</For>
                 <Show when={geometricStylesAvailable()}><For each={GEOMETRIC_LINE_STYLES}>{style =>
                   <option value={style}>{t(`linePatterns.${style}`)}</option>
                 }</For></Show>
-            </select>
+            </LineStyleSelect>
           </div>
         </Show>
 

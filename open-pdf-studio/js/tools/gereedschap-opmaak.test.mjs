@@ -576,6 +576,36 @@ test('selectie: lettergrootte en geen rand wijzigen de geselecteerde tekstvakken
   assert.equal(a.fontSize, 16);
 });
 
+test('randstijl "Geen" (#1626): geen rand, en een lijntype brengt de rand terug in één stap', async () => {
+  const doc = openen();
+  verseVoorkeuren();
+  kies('select');
+  const vak = { id: 'tb', type: 'textbox', page: 1, x: 10, y: 10, width: 100, height: 40, text: 'a',
+    strokeColor: '#ff0000', color: '#ff0000', lineWidth: 1, borderStyle: 'dashed' };
+  doc.annotations = [vak];
+  doc.selectedAnnotations = [vak];
+  opmaak.syncFormatStore(doc.selectedAnnotations);
+  opmaak.setFormatBorderStyle('none');
+  assert.equal(vak.strokeColor, 'none');
+  assert.equal(vak.borderStyle, 'dashed', '"none" is geen lijntype in het model');
+  const { flushPropertyChange } = await import('../core/undo-manager.js');
+  flushPropertyChange();
+  const stappen = doc.undoStack.length;
+  opmaak.setFormatBorderStyle('dotted');
+  flushPropertyChange();
+  assert.equal(vak.strokeColor, '#ff0000');
+  assert.equal(vak.borderStyle, 'dotted');
+  assert.equal(doc.undoStack.length, stappen + 1);
+
+  doc.selectedAnnotations = [];
+  kies('textbox');
+  syncNaarGereedschap();
+  opmaak.setFormatBorderStyle('none');
+  assert.equal(createAnnotationFromTool('textbox', 10, 10, 160, 60, null).strokeColor, 'none');
+  opmaak.setFormatBorderStyle('solid');
+  assert.notEqual(createAnnotationFromTool('textbox', 10, 10, 160, 60, null).strokeColor, 'none');
+});
+
 test('lint: lettergrootte en geen rand staan op Opmaak en Annotatie', () => {
   const werkbalk = bron('../solid/components/ribbon/FormatTab.jsx');
   assert.match(werkbalk, /showNoneButton=\{kanGeenRand\(\) && !isLocked\(\)\}/);

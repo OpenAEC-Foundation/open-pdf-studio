@@ -1,0 +1,109 @@
+// Interface changes of round 48 in the real app:
+//   #1613 line samples in the border style lists, #1626 "None" in that list.
+//   node scripts/test-round48-ui-browser.mjs
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+import { PDFDocument } from 'pdf-lib';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+process.chdir(root);
+const cache = await mkdtemp(path.join(tmpdir(), 'opds-round48-ui-'));
+const server = await createServer({ root, cacheDir: cache, logLevel: 'error', server: { host: '127.0.0.1', port: 18648, strictPort: false, hmr: false } });
+const shot = async (page, naam) => { if (process.env.OPDS_SHOTS) await page.screenshot({ path: path.join(process.env.OPDS_SHOTS, `${naam}.png`) }); };
+let browser;
+try {
+  await server.listen();
+  browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 1500, height: 900 }, locale: 'en-US' });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { timeout: 120000 });
+  await page.waitForSelector('[data-tab="view"]', { timeout: 120000 });
+
+  const pdf = await PDFDocument.create();
+  pdf.addPage([842, 595]);
+  await page.evaluate(async (bytes) => {
+    const { createTab } = await import('/js/ui/chrome/tabs.js');
+    const { loadPDF } = await import('/js/pdf/loader.js');
+    const { index } = createTab('/round48.pdf');
+    await loadPDF('/round48.pdf', index, new Uint8Array(bytes));
+  }, Array.from(await pdf.save()));
+  await page.waitForTimeout(800);
+
+  /** Replace the annotations of the page by these and select the first `aantal`. */
+  const zet = (lijst, aantal = lijst.length) => page.evaluate(async ({ lijst, aantal }) => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const { createAnnotation } = await import('/js/annotations/factory.js');
+    const { showProperties, showMultiSelectionProperties } = await import('/js/ui/panels/properties-panel.js');
+    const { redrawAnnotations } = await import('/js/annotations/rendering.js');
+    const doc = getActiveDocument();
+    doc.annotations = lijst.map((a) => createAnnotation({ page: 1, ...a }));
+    doc.selectedAnnotations = doc.annotations.slice(0, aantal);
+    doc.selectedAnnotation = doc.selectedAnnotations[0] || null;
+    if (aantal === 1) showProperties(doc.selectedAnnotation);
+    else if (aantal > 1) showMultiSelectionProperties();
+    redrawAnnotations();
+    await new Promise((r) => setTimeout(r, 300));
+  }, { lijst, aantal });
+  const model = () => page.evaluate(async () => {
+    const doc = (await import('/js/core/state.ts')).getActiveDocument();
+    return { undo: doc.undoStack.length, selectie: doc.selectedAnnotations.map((a) => a.id), annotaties: JSON.parse(JSON.stringify(doc.annotations)) };
+  });
+
+  // ── Border style: samples and None ───────────────────────────────────────
+  const vak = { id: 'tb', type: 'textbox', x: 100, y: 100, width: 160, height: 50, text: 'Text', color: '#cc0000', strokeColor: '#cc0000', lineWidth: 2, borderStyle: 'dashed' };
+  await zet([vak]);
+  await page.click('#prop-border-style');
+  await page.waitForSelector('.line-style-list');
+  await shot(page, 'border-style-properties');
+  const opties = await page.$$eval('.line-style-option', (els) => els.map((el) => ({
+    v: el.dataset.value, tekst: el.textContent.trim(), d: !!el.querySelector('path'), actief: el.classList.contains('actief'),
+  })));
+  assert.equal(opties[0].v, 'none');
+  assert.equal(opties[0].tekst, 'None');
+  assert.ok(opties.length >= 15 && opties.slice(1).every((o) => o.d && o.tekst), 'every line type has a sample and a name');
+  assert.deepEqual(opties.filter((o) => o.actief).map((o) => o.v), ['dashed']);
+  // Escape closes the list, not the selection.
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.line-style-list').count(), 0);
+  assert.deepEqual((await model()).selectie, ['tb']);
+
+  await page.click('#prop-border-style');
+  await page.click('.line-style-option[data-value="none"]');
+  let nu = await model();
+  assert.equal(nu.annotaties[0].strokeColor, 'none');
+  assert.equal(nu.annotaties[0].borderStyle, 'dashed');
+  assert.equal(await page.inputValue('#prop-border-style'), 'none');
+  // Keyboard: open, one down, choose.
+  await page.focus('#prop-border-style');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  nu = await model();
+  assert.equal(nu.annotaties[0].borderStyle, 'solid');
+  assert.equal(nu.annotaties[0].strokeColor, '#cc0000', 'the border comes back in its own colour');
+  assert.equal(await page.inputValue('#prop-border-style'), 'solid');
+
+  // The same list in the ribbon.
+  await page.click('[data-tab="format"]');
+  await page.click('#fmt-border-style');
+  await page.waitForSelector('.line-style-option[data-value="dash-8-4-4-4"] path', { state: 'attached' });
+  await shot(page, 'border-style-ribbon');
+  await page.click('.line-style-option[data-value="none"]');
+  assert.equal((await model()).annotaties[0].strokeColor, 'none');
+  assert.equal(await page.inputValue('#fmt-border-style'), 'none');
+  // A line has no None.
+  await zet([{ id: 'ln', type: 'line', startX: 50, startY: 50, endX: 200, endY: 50, color: '#000000', strokeColor: '#000000' }]);
+  assert.equal(await page.locator('#prop-border-style option[value="none"]').count(), 0);
+  assert.equal(await page.locator('#fmt-border-style option[value="none"]').count(), 0);
+
+  assert.deepEqual(errors, []);
+  console.log('PASS: round 48 interface');
+} finally {
+  await browser?.close(); await server.close(); await rm(cache, { recursive: true, force: true });
+}
