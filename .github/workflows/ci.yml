@@ -453,6 +453,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-favorite-colors-browser.mjs
 
+      - name: Test shortcuts for menu and tool set items (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-commands-browser.mjs
+
       - name: Test in the browser - leider (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-leider-browser.mjs
