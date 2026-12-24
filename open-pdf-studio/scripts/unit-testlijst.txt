@@ -204,6 +204,7 @@ js/tools/grip-lengte.test.mjs
 js/tools/voet-inch-toets.test.mjs
 js/tools/select-doorval.test.mjs
 js/pdf/handtekeningen/i18n-sleutels.test.mjs
+js/pdf/handtekeningen/batch-sign.test.mjs
 js/pdf/handtekeningen/weergave.test.mjs
 js/pdf/handtekeningen/opslaan.test.mjs
 js/pdf/handtekeningen/ondertekend-mupdf.test.mjs

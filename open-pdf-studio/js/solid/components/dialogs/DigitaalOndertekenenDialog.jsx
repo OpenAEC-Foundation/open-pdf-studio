@@ -5,6 +5,7 @@ import { closeDialog, openDialog, showMessage } from '../../stores/dialogStore.j
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { getActiveDocument } from '../../../core/state.js';
 import { foutMelding, geldigeTijdstempelUrl } from '../../../pdf/handtekeningen/ondertekenen-regels.js';
+import '../../../../styles/batch-sign.css';
 import { formatTijd } from '../../../pdf/handtekeningen/weergave.js';
 import {
   leesKeuzes, bewaarKeuzes, opgeslagenAfbeeldingen, kiesCertificaatbestand, leesCertificaat, voerOndertekeningUit,
@@ -159,9 +160,26 @@ export default function DigitaalOndertekenenDialog(props) {
     });
   };
 
+  function batchSign() {
+    const certificate = certificaat();
+    const options = keuzes();
+    if (bezig() || options.loadingArt || !certificate?.ondersteund || !options.zichtbaar) return;
+    if (certificate.sleutelgebruikOndertekenen === false) return setFout(v('errors.keyUsage'));
+    if (!geldigeTijdstempelUrl(options.tijdstempelUrl)) return setFout(v('timestampUrlInvalid'));
+    const imageUrl = afbeeldingen()[options.afbeelding]?.dataUrl;
+    bewaarKeuzes(options);
+    const password = certificate.vingerafdruk ? undefined : wachtwoord();
+    setWachtwoord('');
+    close();
+    openDialog('batch-sign', { certificate, options, password, imageUrl });
+  }
+
   const footer = (
     <>
-      <div></div>
+      <button type="button" class="pref-btn pref-btn-secondary" id="open-batch-sign"
+        disabled={bezig() || !keuzes().zichtbaar || keuzes().loadingArt || !certificaat()?.ondersteund}
+        title={t('batchSign.needCert', 'Read a certificate and choose Visible signature to sign multiple PDFs.')}
+        onClick={batchSign}>{t('batchSign.title', 'Batch Sign & Seal')}</button>
       <div class="crop-margins-footer-right">
         <button class="pref-btn pref-btn-primary" id="digital-sign-apply"
           disabled={bezig() || (windows() && !certificaat()) || (certificaat() && !certificaat().ondersteund)}

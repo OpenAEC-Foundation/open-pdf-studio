@@ -16,6 +16,7 @@ const ORGANISATIE: ObjectIdentifier = ObjectIdentifier::new_unwrap("2.5.4.10");
 #[serde(rename_all = "camelCase")]
 pub struct CertificaatInfo {
     pub naam: String,
+    pub certificaat_hash: [u8; 32],
     pub uitgever: String,
     pub geldig_van_unix: u64,
     pub geldig_tot_unix: u64,
@@ -124,7 +125,9 @@ pub fn certificaat_info(der_bytes: &[u8]) -> Result<CertificaatInfo, InfoFout> {
     let cert = x509_cert::Certificate::from_der(der_bytes).map_err(onleesbaar)?;
     let tbs = &cert.tbs_certificate;
     let (sleuteltype, rsa_bits) = sleutelgegevens(&tbs.subject_public_key_info);
+    use sha2::{Digest, Sha256};
     Ok(CertificaatInfo {
+        certificaat_hash: Sha256::digest(der_bytes).into(),
         naam: common_name(&tbs.subject),
         uitgever: common_name(&tbs.issuer),
         geldig_van_unix: tbs.validity.not_before.to_unix_duration().as_secs(),

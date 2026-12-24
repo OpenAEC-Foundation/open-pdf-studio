@@ -101,6 +101,7 @@ const SysteemPaneelComponentDialog = lazy(() => import('./dialogs/SysteemPaneelC
 const OcrReviewDialog = lazy(() => import('./dialogs/OcrReviewDialog.jsx'));
 const HostSaveAsDialog = lazy(() => import('./dialogs/HostSaveAsDialog.jsx'));
 const HostKeuzeDialog = lazy(() => import('./dialogs/HostKeuzeDialog.jsx'));
+const BatchSignDialog = lazy(() => import('./dialogs/BatchSignDialog.jsx'));
 const BatchOcrDialog = lazy(() => import('./dialogs/BatchOcrDialog.jsx'));
 const ScanDialog = lazy(() => import('./dialogs/ScanDialog.jsx'));
 const DocumentWorkflowsDialog = lazy(() => import('./dialogs/DocumentWorkflowsDialog.jsx'));
@@ -177,6 +178,7 @@ const DIALOG_MAP = {
   'ocr-language': OcrLanguageDialog,
   'ocr-review': OcrReviewDialog,
   'batch-ocr': BatchOcrDialog,
+  'batch-sign': BatchSignDialog,
   'scan': ScanDialog,
   'resize-pages': ResizePagesDialog,
   'compress': CompressDialog,
