@@ -216,6 +216,37 @@ fn publicatie_vervangt_geen_nieuw_bestand() {
 }
 
 #[test]
+fn publicatie_zonder_harde_koppelingen() {
+    use std::io::{Error, ErrorKind, Read};
+    let doel = std::env::temp_dir().join(format!("signed-{}.pdf", rand::random::<u64>()));
+    let geweigerd = || Err(Error::from(ErrorKind::PermissionDenied));
+
+    // Een bezet doel blijft een fout, zonder tweede poging.
+    let bezet = rond_publicatie_af(Err(ErrorKind::AlreadyExists.into()), &doel, b"one");
+    assert_eq!(bezet.unwrap_err().kind(), ErrorKind::AlreadyExists);
+    assert!(!doel.exists());
+
+    // Halverwege een leesfout: geen half bestand op de doelplek.
+    struct Kapot;
+    impl Read for Kapot {
+        fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
+            Err(Error::from(ErrorKind::BrokenPipe))
+        }
+    }
+    let fout = kopieer_exclusief(&mut b"half".as_slice().chain(Kapot), &doel);
+    assert_eq!(fout.unwrap_err().kind(), ErrorKind::BrokenPipe);
+    assert!(!doel.exists());
+
+    rond_publicatie_af(geweigerd(), &doel, b"one").unwrap();
+    assert_eq!(std::fs::read(&doel).unwrap(), b"one");
+    // Een bestaand bestand wordt niet vervangen en ook niet opgeruimd.
+    let fout = rond_publicatie_af(geweigerd(), &doel, b"two");
+    assert_eq!(fout.unwrap_err().kind(), ErrorKind::AlreadyExists);
+    assert_eq!(std::fs::read(&doel).unwrap(), b"one");
+    std::fs::remove_file(doel).unwrap();
+}
+
+#[test]
 fn andere_bron_dan_voorbeeld_wordt_geweigerd() {
     let mut bron = Vec::new();
     proef(0).save_to(&mut bron).unwrap();
