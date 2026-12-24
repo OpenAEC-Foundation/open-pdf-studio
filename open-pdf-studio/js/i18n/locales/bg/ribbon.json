@@ -721,6 +721,7 @@
     "modify": "Промяна",
     "edit": "Редактиране",
     "clipboard": "Клипборд",
+    "snapGroup": "Прилепване",
     "collection": "Колекция",
     "settings": "Настройки",
     "selectAll": "Избиране на всичко",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Персонализиране на интерфейса",
+    "intro": "Промените се прилагат веднага, запазват се след рестартиране и са част от потребителския профил.",
+    "ribbonGroups": "Групи в лентата",
+    "showFull": "Показване изцяло",
+    "collapse": "Свиване до един бутон",
+    "panelTabs": "Раздели на левия панел",
+    "shown": "Показани",
+    "availableTools": "Налични инструменти",
+    "separator": "Разделителна линия"
   },
   "workspace": {
     "button": "Workspace",

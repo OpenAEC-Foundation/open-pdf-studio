@@ -721,6 +721,7 @@
     "modify": "Değiştir",
     "edit": "Düzenle",
     "clipboard": "Pano",
+    "snapGroup": "Yakalama",
     "collection": "Koleksiyon",
     "settings": "Ayarlar",
     "selectAll": "Tümünü Seç",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Arayüzü özelleştir",
+    "intro": "Değişiklikler hemen uygulanır, yeniden başlatınca korunur ve kullanıcı profilinin parçasıdır.",
+    "ribbonGroups": "Şerit grupları",
+    "showFull": "Tam göster",
+    "collapse": "Tek düğmeye daralt",
+    "panelTabs": "Sol panel sekmeleri",
+    "shown": "Gösterilenler",
+    "availableTools": "Kullanılabilir araçlar",
+    "separator": "Ayırıcı çizgi"
   },
   "workspace": {
     "button": "Workspace",

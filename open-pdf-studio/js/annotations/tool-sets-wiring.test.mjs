@@ -15,7 +15,7 @@ const placeholders = (s) => [...String(s).matchAll(/\{\{(\w+)\}\}/g)].map((m) =>
 
 test('Tool Sets is a tab of the left sidebar, next to the other panels', () => {
   const left = source('../solid/components/left-panel/LeftPanel.jsx');
-  assert.match(left, /panelId: 'tool-sets', title: \(\) => t\('leftPanel\.toolSets'\)/);
+  assert.match(source('../solid/data/leftPanelTabs.js'), /id: 'tool-sets', title: 'properties:leftPanel\.toolSets'/);
   assert.match(left, /<ToolSetsPanel \/>/);
   const panel = source('../solid/components/left-panel/panels/ToolSetsPanel.jsx');
   assert.match(panel, /activeTab\(\) === 'tool-sets'/);

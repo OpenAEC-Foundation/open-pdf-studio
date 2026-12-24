@@ -34,6 +34,7 @@ const STANDAARD = {
   symbolPaletteFloatY: 150,
   paletteLeftOrder: [],
   paletteRightOrder: [],
+  interfaceLayout: { ribbon: {}, palette: null, panels: { order: [], visible: {} } },
 };
 
 test('elke indelingssleutel heeft een standaard in de voorkeuren', () => {

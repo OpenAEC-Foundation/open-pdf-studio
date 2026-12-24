@@ -1,6 +1,7 @@
 import { Show, Index, createSignal } from 'solid-js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { getActiveDocument } from '../../../core/state.js';
+import { isTabZichtbaar } from '../../stores/leftPanelStore.js';
 import { layerRows } from '../../../annotations/annotatie-lagen.js';
 import {
   panelVisible, setPanelVisible, layersVersion,
@@ -12,7 +13,9 @@ import {
 // "Markeringslagen" (#468): markeringen groeperen op benoemde lagen. Per laag
 // een keuzerondje voor de huidige laag (daar landen nieuwe markeringen), een
 // kleur, de naam, het aantal markeringen, en de schakelaars zichtbaar,
-// afdrukbaar en vergrendeld. Gedockt links, naast Zichtbaarheid Elementen.
+// afdrukbaar en vergrendeld. Een tabblad van het linkerpaneel (`inTab`, #1616);
+// wie dat tabblad verbergt, krijgt het paneel gedockt links, naast
+// Zichtbaarheid Elementen.
 // De regels staan in annotations/annotatie-lagen.js; hier alleen de weergave.
 // De rijen staan in een <Index>: de DOM per plek blijft staan als het paneel
 // opnieuw rekent, zodat een open naamveld een verversing overleeft.
@@ -26,7 +29,7 @@ const ICOON = {
   moveSelection: '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 8h8M7 5l3 3-3 3M12 3v10" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>',
 };
 
-export default function AnnotationLayersPanel() {
+export default function AnnotationLayersPanel(props) {
   const { t } = useTranslation('ribbon');
   const [gekozen, setGekozen] = createSignal(null);
   const [bewerkId, setBewerkId] = createSignal(null);
@@ -69,16 +72,18 @@ export default function AnnotationLayersPanel() {
   }
 
   return (
-    <Show when={panelVisible()}>
-      <div class="annotation-layers-panel" id="annotation-layers-panel"
+    <Show when={props.inTab || (panelVisible() && !isTabZichtbaar('annotation-layers'))}>
+      <div class="annotation-layers-panel" id={props.inTab ? undefined : 'annotation-layers-panel'} classList={{ 'al-in-tab': props.inTab }}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}>
 
         <div class="al-panel-header">
           <span class="al-panel-title">{t('annotationLayers.title')}</span>
-          <button type="button" class="al-panel-close"
-            title={t('annotationLayers.close')}
-            onClick={() => setPanelVisible(false)}>&times;</button>
+          <Show when={!props.inTab}>
+            <button type="button" class="al-panel-close"
+              title={t('annotationLayers.close')}
+              onClick={() => setPanelVisible(false)}>&times;</button>
+          </Show>
         </div>
 
         <div class="al-toolbar">

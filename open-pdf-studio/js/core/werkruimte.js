@@ -8,6 +8,7 @@
 // ui/panels/werkruimte-toepassen.js.
 
 import { maxPaneelBreedte } from '../ui/panels/miniatuur-maat.js';
+import { isInterfaceLayout, normaliseerInterfaceLayout } from './interface-layout.js';
 
 /** Voorkeur-sleutels die samen de indeling vormen. */
 export const LAYOUT_SLEUTELS = Object.freeze([
@@ -29,6 +30,8 @@ export const LAYOUT_SLEUTELS = Object.freeze([
   'symbolPaletteFloatY',
   'paletteLeftOrder',
   'paletteRightOrder',
+  // Lintgroepen, tekenpalet en tabbladen van het linkerpaneel (interface-layout.js).
+  'interfaceLayout',
 ]);
 
 // Paletten van extensies bewaren hun stand onder ext_<id>_<veld>.
@@ -70,6 +73,7 @@ const CONTROLE = {
   symbolPaletteFloatY: isGetal,
   paletteLeftOrder: isVolgorde,
   paletteRightOrder: isVolgorde,
+  interfaceLayout: isInterfaceLayout,
 };
 
 function extGeldig(sleutel, waarde) {
@@ -90,7 +94,10 @@ function geldig(sleutel, waarde) {
   return extGeldig(sleutel, waarde);
 }
 
-const kopie = (v) => (Array.isArray(v) ? [...v] : v);
+const kopie = (v) => {
+  if (Array.isArray(v)) return [...v];
+  return isInterfaceLayout(v) ? normaliseerInterfaceLayout(v) : v;
+};
 
 /**
  * Alleen de geldige indelingsvelden uit een (opgeslagen, dus onbetrouwbaar)
@@ -117,7 +124,8 @@ export function leesLayout(voorkeuren) {
  * sleutel bestond, of beschadigd) krijgt de standaardwaarde, zodat wisselen
  * naar een werkruimte altijd hetzelfde beeld geeft. Paletten van extensies
  * die de werkruimte niet noemt, blijven zoals ze zijn: misschien was die
- * extensie toen nog niet geïnstalleerd.
+ * extensie toen nog niet geïnstalleerd. Hetzelfde geldt voor de eigen
+ * inrichting (interfaceLayout): een oudere werkruimte wist die niet.
  *
  * @returns {Record<string, unknown>} alleen de sleutels die echt wijzigen
  */
@@ -131,7 +139,7 @@ export function layoutWijzigingen(huidig, layout, standaard) {
   };
   for (const sleutel of LAYOUT_SLEUTELS) {
     if (Object.hasOwn(doel, sleutel)) zet(sleutel, doel[sleutel]);
-    else if (Object.hasOwn(basis, sleutel)) zet(sleutel, basis[sleutel]);
+    else if (sleutel !== 'interfaceLayout' && Object.hasOwn(basis, sleutel)) zet(sleutel, basis[sleutel]);
   }
   for (const [sleutel, waarde] of Object.entries(doel)) {
     if (EXT_SLEUTEL.test(sleutel)) zet(sleutel, waarde);
@@ -145,6 +153,8 @@ export function zelfdeLayout(a, b) {
   const y = normaliseerLayout(b);
   const sleutels = new Set([...Object.keys(x), ...Object.keys(y)]);
   for (const s of sleutels) {
+    // Een werkruimte van vóór de eigen inrichting zegt daar niets over.
+    if (s === 'interfaceLayout' && (!Object.hasOwn(x, s) || !Object.hasOwn(y, s))) continue;
     if (JSON.stringify(x[s]) !== JSON.stringify(y[s])) return false;
   }
   return true;

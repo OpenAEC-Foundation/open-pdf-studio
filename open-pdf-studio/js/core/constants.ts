@@ -523,6 +523,10 @@ export const DEFAULT_PREFERENCES: Preferences = {
   paletteLeftOrder: [],
   paletteRightOrder: [],
 
+  // Eigen inrichting: lintgroepen, tekenpalet en tabbladen van het linkerpaneel
+  // (core/interface-layout.js).
+  interfaceLayout: { ribbon: {}, palette: null, panels: { order: [], visible: {} } },
+
   // Symbol palette
   symbolPaletteVisible: true,
   symbolPaletteMode: 'docked-right',

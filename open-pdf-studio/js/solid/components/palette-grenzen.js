@@ -19,3 +19,11 @@ export function klemPaletPositie(pos, breedte, hoogte) {
   const y = Math.max(minY, Math.min(pos.y, window.innerHeight - hoogte));
   return { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : minY };
 }
+
+/** Een net geopend contextmenu dat onder of naast het venster uitsteekt terugschuiven. */
+export function houdMenuInBeeld(el, marge = 4) {
+  if (!el?.isConnected) return;
+  const r = el.getBoundingClientRect();
+  if (r.right > window.innerWidth - marge) el.style.left = `${Math.max(marge, Math.round(window.innerWidth - r.width - marge))}px`;
+  if (r.bottom > window.innerHeight - marge) el.style.top = `${Math.max(marge, Math.round(window.innerHeight - r.height - marge))}px`;
+}

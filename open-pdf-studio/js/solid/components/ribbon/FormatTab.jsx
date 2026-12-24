@@ -26,6 +26,8 @@ import { setAsDefaultStyle } from '../../../core/preferences.js';
 import { state, getActiveDocument } from '../../../core/state.js';
 import { showProperties, showMultiSelectionProperties, closePropertiesPanel } from '../../../ui/panels/properties-panel.js';
 import { setPanelVisible } from '../../stores/propertiesStore.js';
+import { groepNaam } from './lint-groepen.js';
+import { propertiesInTab, openPropertiesTab } from '../../stores/propertiesTabStore.js';
 import { zetRanddikte } from '../../../annotations/rendering/textbox-layout.js';
 import {
   styleToolsIcon, resetLocationIcon, openPropertiesIcon, hideAnnotationIcon, editTypeIcon
@@ -149,7 +151,7 @@ export default function FormatTab() {
     <div class="ribbon-content active" id="tab-format">
       <AdaptiveGroups>
         <Show when={isSingleSymbolStamp() && !invoegen()}>
-          <RibbonGroup label={t('format.symbolTypeGroup')}>
+          <RibbonGroup groupId="format.symbol-type" label={t('format.symbolTypeGroup')}>
             <div class="ribbon-grid-col">
               <button class="ribbon-row-btn" id="fmt-edit-type" title={t('format.editTypeHint')}
                 onClick={() => {
@@ -163,7 +165,7 @@ export default function FormatTab() {
           </RibbonGroup>
         </Show>
 
-        <RibbonGroup label="" wide={true}>
+        <RibbonGroup groupId="format.styles" label="" name={groepNaam('format.styles', t)} wide={true}>
           <div class="ribbon-style-gallery-wrap" ref={moreRef}>
             <div class="ribbon-style-gallery" id="fmt-style-gallery">
               <For each={STYLE_GALLERY}>
@@ -237,7 +239,7 @@ export default function FormatTab() {
           </div>
         </RibbonGroup>
 
-        <RibbonGroup label="">
+        <RibbonGroup groupId="format.colors" label="" name={groepNaam('format.colors', t)}>
           <div class="ribbon-btn-stack">
             <ColorPickerButton
               id="fmt-fill-color"
@@ -285,7 +287,7 @@ export default function FormatTab() {
         </RibbonGroup>
 
         <Show when={hasTextColor()}>
-          <RibbonGroup label={tp('textFormat.title')}>
+          <RibbonGroup groupId="format.text" label={tp('textFormat.title')}>
             <div class="ribbon-btn-stack">
               <ColorPickerButton
                 id="fmt-text-color"
@@ -325,7 +327,7 @@ export default function FormatTab() {
           </RibbonGroup>
         </Show>
 
-        <RibbonGroup label="">
+        <RibbonGroup groupId="format.line" label="" name={groepNaam('format.line', t)}>
           <div class="ribbon-form-grid ribbon-form-grid-2col">
             <div class="ribbon-form-row">
               <label>{t('format.widthLabel')}</label>
@@ -424,7 +426,7 @@ export default function FormatTab() {
           </div>
         </RibbonGroup>
 
-        <RibbonGroup label="">
+        <RibbonGroup groupId="format.arrows" label="" name={groepNaam('format.arrows', t)}>
           <div class="ribbon-form-grid ribbon-form-grid-2col">
             <div class="ribbon-form-row">
               <label>{t('format.startLabel')}</label>
@@ -473,7 +475,7 @@ export default function FormatTab() {
           </div>
         </RibbonGroup>
 
-        <RibbonGroup label="">
+        <RibbonGroup groupId="format.style-tools" label="" name={groepNaam('format.style-tools', t)}>
           <div class="ribbon-grid-col">
             <div class="ribbon-menu-wrapper" ref={toolsRef}>
               <button class="ribbon-row-btn ribbon-dropdown-btn" id="fmt-style-tools" title={t('format.styleTools')} ref={toolsBtnRef}
@@ -554,14 +556,15 @@ export default function FormatTab() {
             met dezelfde knoppen en dezelfde uitgeschakeld-regel. Alleen bij een
             selectie: zonder object valt er niets te bewerken. */}
         <Show when={!invoegen()}>
-          <BewerkGroep kort />
+          <BewerkGroep groupId="format.edit" kort />
         </Show>
 
-        <RibbonGroup label={t('format.propertiesGroup')}>
+        <RibbonGroup groupId="format.properties" label={t('format.propertiesGroup')}>
           <div class="ribbon-grid-col">
             <button class="ribbon-row-btn" id="fmt-open" title={t('format.openProperties')}
               disabled={invoegen()}
               onClick={() => {
+                if (propertiesInTab()) openPropertiesTab();
                 setPanelVisible(true);
                 const _fmtSel = getActiveDocument()?.selectedAnnotations || [];
                 if (_fmtSel.length === 1) {

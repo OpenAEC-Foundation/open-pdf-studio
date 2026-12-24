@@ -153,7 +153,7 @@ test('ribbon overflow and tool palette columns follow the interface size', () =>
   assert.match(groups,/addEventListener\(UI_SCHAAL_EVENT, naSchaal\)/);
   assert.match(groups,/removeEventListener\(UI_SCHAAL_EVENT, naSchaal\)/);
   const palette=lees('../js/solid/components/ToolPalette.jsx');
-  assert.match(palette,/SINGLE_COL_HEIGHT_SMALL\) \* schaal/);
+  assert.match(palette,/paletHoogte\(getekend\(\), paletteIconSize\(\) === 'large'\) \* schaal/);
   assert.match(palette,/addEventListener\(UI_SCHAAL_EVENT, updateColumns\)/);
 });
 

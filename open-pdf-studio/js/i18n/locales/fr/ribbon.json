@@ -721,6 +721,7 @@
     "modify": "Modifier",
     "edit": "Modifier",
     "clipboard": "Presse-papiers",
+    "snapGroup": "Magnétisme",
     "collection": "Collection",
     "settings": "Paramètres",
     "selectAll": "Tout sélectionner",
@@ -990,6 +991,17 @@
     "close": "Fermer",
     "markups": "{{count}} annotations",
     "picked": "La copie est dans le presse-papiers : appuyez sur Ctrl+V sur la feuille"
+  },
+  "customize": {
+    "title": "Personnaliser l’interface",
+    "intro": "Les modifications s’appliquent aussitôt, sont conservées après un redémarrage et font partie du profil utilisateur.",
+    "ribbonGroups": "Groupes du ruban",
+    "showFull": "Afficher en entier",
+    "collapse": "Réduire à un seul bouton",
+    "panelTabs": "Onglets du panneau gauche",
+    "shown": "Affichés",
+    "availableTools": "Outils disponibles",
+    "separator": "Ligne de séparation"
   },
   "workspace": {
     "button": "Espace de travail",

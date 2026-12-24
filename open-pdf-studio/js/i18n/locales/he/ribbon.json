@@ -721,6 +721,7 @@
     "modify": "שינוי",
     "edit": "עריכה",
     "clipboard": "לוח",
+    "snapGroup": "הצמדה",
     "collection": "אוסף",
     "settings": "הגדרות",
     "selectAll": "בחירת הכול",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "התאמה אישית של הממשק",
+    "intro": "השינויים חלים מיד, נשמרים לאחר הפעלה מחדש והם חלק מפרופיל המשתמש.",
+    "ribbonGroups": "קבוצות ברצועת הכלים",
+    "showFull": "הצגה מלאה",
+    "collapse": "כיווץ ללחצן אחד",
+    "panelTabs": "לשוניות החלונית השמאלית",
+    "shown": "מוצגים",
+    "availableTools": "כלים זמינים",
+    "separator": "קו מפריד"
   },
   "workspace": {
     "button": "Workspace",

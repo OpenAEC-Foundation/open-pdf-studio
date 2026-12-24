@@ -721,6 +721,7 @@
     "modify": "Ändern",
     "edit": "Bearbeiten",
     "clipboard": "Zwischenablage",
+    "snapGroup": "Einrasten",
     "collection": "Sammlung",
     "settings": "Einstellungen",
     "selectAll": "Alles auswählen",
@@ -990,6 +991,17 @@
     "close": "Schließen",
     "markups": "{{count}} Markierungen",
     "picked": "Kopie liegt in der Zwischenablage: Strg+V auf dem Blatt drücken"
+  },
+  "customize": {
+    "title": "Oberfläche anpassen",
+    "intro": "Änderungen gelten sofort, bleiben nach einem Neustart erhalten und gehören zum Benutzerprofil.",
+    "ribbonGroups": "Menüband-Gruppen",
+    "showFull": "Vollständig anzeigen",
+    "collapse": "Zu einer Schaltfläche einklappen",
+    "panelTabs": "Registerkarten im linken Bereich",
+    "shown": "Angezeigt",
+    "availableTools": "Verfügbare Werkzeuge",
+    "separator": "Trennlinie"
   },
   "workspace": {
     "button": "Arbeitsbereich",

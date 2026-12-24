@@ -1001,6 +1001,17 @@
     "markups": "{{count}} marcas",
     "picked": "La copia está en el portapapeles: pulse Ctrl+V en la hoja"
   },
+  "customize": {
+    "title": "Personalizar la interfaz",
+    "intro": "Los cambios se aplican al instante, se conservan tras reiniciar y forman parte del perfil de usuario.",
+    "ribbonGroups": "Grupos de la cinta",
+    "showFull": "Mostrar completo",
+    "collapse": "Contraer en un solo botón",
+    "panelTabs": "Pestañas del panel izquierdo",
+    "shown": "Se muestran",
+    "availableTools": "Herramientas disponibles",
+    "separator": "Línea separadora"
+  },
   "workspace": {
     "button": "Espacio de trabajo",
     "buttonTitle": "Espacios de trabajo: cambie entre distribuciones de paneles guardadas, guarde la distribución actual, restablézcala o cambie el tamaño de la interfaz",

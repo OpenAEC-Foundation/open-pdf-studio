@@ -119,7 +119,7 @@ test('app_list_commands: tabbladen eerst; extensietabbladen uit het register, DO
   assert.match(perTab, /_knoppenOpTab\(tab, soort\)/);
   assert.match(perTab, /command: knopOpdrachtId\(tab, \{ id: el\.id, n \}\)/);
   const opTab = stuk('function _knoppenOpTab', '\n}\n');
-  assert.match(opTab, /if \(soort === 'builtin'\) \{\n\s*return \[\.\.\.new Set\(document\.querySelectorAll\(LINT_KNOP_SELECTOR\)\)\]\.filter\(_heeftMaat\);/,
+  assert.match(opTab, /if \(soort === 'builtin'\) \{\n\s*return \[\.\.\.new Set\(document\.querySelectorAll\(LINT_KNOP_SELECTOR\)\)\]\.filter\(_heeftMaatOfDicht\);/,
     'ingebouwde knoppen houden hun nummering');
   assert.match(opTab, /!el\.hasAttribute\('data-ext-command'\)/);
 });

@@ -373,6 +373,13 @@ export interface Preferences {
   paletteLeftOrder: string[];
   paletteRightOrder: string[];
 
+  // Eigen inrichting van lint, tekenpalet en linkerpaneel (core/interface-layout.js)
+  interfaceLayout: {
+    ribbon: Record<string, 'collapsed' | 'hidden'>;
+    palette: string[] | null;
+    panels: { order: string[]; visible: Record<string, boolean> };
+  };
+
   // Symbol palette
   symbolPaletteVisible: boolean;
   symbolPaletteMode: string;

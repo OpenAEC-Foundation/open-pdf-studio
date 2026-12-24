@@ -721,6 +721,7 @@
     "modify": "संशोधित करें",
     "edit": "संपादन",
     "clipboard": "क्लिपबोर्ड",
+    "snapGroup": "स्नैपिंग",
     "collection": "संग्रह",
     "settings": "सेटिंग्स",
     "selectAll": "सभी चुनें",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "इंटरफ़ेस अनुकूलित करें",
+    "intro": "बदलाव तुरंत लागू होते हैं, पुनः आरंभ के बाद भी बने रहते हैं और उपयोगकर्ता प्रोफ़ाइल का हिस्सा हैं।",
+    "ribbonGroups": "रिबन समूह",
+    "showFull": "पूरा दिखाएँ",
+    "collapse": "एक बटन में संक्षिप्त करें",
+    "panelTabs": "बाएँ पैनल के टैब",
+    "shown": "दिखाए गए",
+    "availableTools": "उपलब्ध उपकरण",
+    "separator": "विभाजक रेखा"
   },
   "workspace": {
     "button": "Workspace",

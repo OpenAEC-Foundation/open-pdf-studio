@@ -721,6 +721,7 @@
     "modify": "Endre",
     "edit": "Rediger",
     "clipboard": "Utklippstavle",
+    "snapGroup": "Festing",
     "collection": "Samling",
     "settings": "Innstillinger",
     "selectAll": "Velg alle",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Tilpass grensesnittet",
+    "intro": "Endringer gjelder med en gang, beholdes etter omstart og er en del av brukerprofilen.",
+    "ribbonGroups": "Grupper på båndet",
+    "showFull": "Vis i sin helhet",
+    "collapse": "Skjul bak én knapp",
+    "panelTabs": "Faner i venstre panel",
+    "shown": "Vises",
+    "availableTools": "Tilgjengelige verktøy",
+    "separator": "Skillelinje"
   },
   "workspace": {
     "button": "Workspace",

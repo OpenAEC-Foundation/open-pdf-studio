@@ -1,6 +1,7 @@
 import { createSignal, createMemo, createEffect, createComputed, onMount, onCleanup, For, Show, Switch, Match } from 'solid-js';
 import { createStore, reconcile } from 'solid-js/store';
 import RibbonGroup from './RibbonGroup.jsx';
+import { extensieGroepId } from '../../../core/interface-layout.js';
 import RibbonButton from './RibbonButton.jsx';
 import RibbonButtonStack from './RibbonButtonStack.jsx';
 import RibbonTab from './RibbonTab.jsx';
@@ -272,7 +273,7 @@ export default function ExtensionRibbonTab(props) {
       <AdaptiveGroups>
         <For each={model.groepen}>
           {(g) => (
-            <RibbonGroup label={g.label}>
+            <RibbonGroup groupId={extensieGroepId(props.id, g.id)} label={g.label}>
               <For each={g.elementen}>
                 {(el) => <Element element={el} tabId={props.id} extId={model.extId} />}
               </For>

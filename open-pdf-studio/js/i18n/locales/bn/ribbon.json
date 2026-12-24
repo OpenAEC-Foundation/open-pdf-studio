@@ -721,6 +721,7 @@
     "modify": "পরিবর্তন",
     "edit": "সম্পাদনা",
     "clipboard": "ক্লিপবোর্ড",
+    "snapGroup": "স্ন্যাপিং",
     "collection": "সংগ্রহ",
     "settings": "সেটিংস",
     "selectAll": "সব নির্বাচন করুন",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "ইন্টারফেস কাস্টমাইজ করুন",
+    "intro": "পরিবর্তন সঙ্গে সঙ্গে কার্যকর হয়, পুনরায় চালু করার পরেও থাকে এবং ব্যবহারকারী প্রোফাইলের অংশ।",
+    "ribbonGroups": "রিবন গ্রুপ",
+    "showFull": "সম্পূর্ণ দেখান",
+    "collapse": "একটি বোতামে সঙ্কুচিত করুন",
+    "panelTabs": "বাম প্যানেলের ট্যাব",
+    "shown": "দেখানো হচ্ছে",
+    "availableTools": "উপলব্ধ টুল",
+    "separator": "বিভাজক রেখা"
   },
   "workspace": {
     "button": "Workspace",

@@ -721,6 +721,7 @@
     "modify": "تعديل",
     "edit": "تحرير",
     "clipboard": "الحافظة",
+    "snapGroup": "الانطباق",
     "collection": "مجموعة",
     "settings": "الإعدادات",
     "selectAll": "تحديد الكل",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "تخصيص الواجهة",
+    "intro": "تُطبَّق التغييرات فورًا، وتبقى بعد إعادة التشغيل، وهي جزء من ملف تعريف المستخدم.",
+    "ribbonGroups": "مجموعات الشريط",
+    "showFull": "إظهار كاملة",
+    "collapse": "طي إلى زر واحد",
+    "panelTabs": "علامات تبويب اللوحة اليسرى",
+    "shown": "المعروضة",
+    "availableTools": "الأدوات المتاحة",
+    "separator": "خط فاصل"
   },
   "workspace": {
     "button": "Workspace",

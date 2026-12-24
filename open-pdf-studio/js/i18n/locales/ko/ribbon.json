@@ -721,6 +721,7 @@
     "modify": "수정",
     "edit": "편집",
     "clipboard": "클립보드",
+    "snapGroup": "스냅",
     "collection": "컬렉션",
     "settings": "설정",
     "selectAll": "모두 선택",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "인터페이스 사용자 지정",
+    "intro": "변경 내용은 바로 적용되고, 다시 시작해도 유지되며, 사용자 프로필에 포함됩니다.",
+    "ribbonGroups": "리본 그룹",
+    "showFull": "전체 표시",
+    "collapse": "단추 하나로 축소",
+    "panelTabs": "왼쪽 패널 탭",
+    "shown": "표시됨",
+    "availableTools": "사용 가능한 도구",
+    "separator": "구분선"
   },
   "workspace": {
     "button": "Workspace",

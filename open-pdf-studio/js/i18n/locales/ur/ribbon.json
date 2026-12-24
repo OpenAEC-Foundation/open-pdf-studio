@@ -721,6 +721,7 @@
     "modify": "تبدیل کریں",
     "edit": "ترمیم",
     "clipboard": "کلپ بورڈ",
+    "snapGroup": "سنیپنگ",
     "collection": "مجموعہ",
     "settings": "ترتیبات",
     "selectAll": "سب منتخب کریں",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "انٹرفیس حسبِ ضرورت بنائیں",
+    "intro": "تبدیلیاں فوراً لاگو ہوتی ہیں، دوبارہ شروع کرنے کے بعد بھی رہتی ہیں اور صارف پروفائل کا حصہ ہیں۔",
+    "ribbonGroups": "ربن کے گروپ",
+    "showFull": "مکمل دکھائیں",
+    "collapse": "ایک بٹن میں سمیٹیں",
+    "panelTabs": "بائیں پینل کے ٹیب",
+    "shown": "دکھائے گئے",
+    "availableTools": "دستیاب ٹولز",
+    "separator": "تقسیم کی لکیر"
   },
   "workspace": {
     "button": "Workspace",

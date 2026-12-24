@@ -721,6 +721,7 @@
     "modify": "Izmjena",
     "edit": "Uređivanje",
     "clipboard": "Međuspremnik",
+    "snapGroup": "Privlačenje",
     "collection": "Zbirka",
     "settings": "Postavke",
     "selectAll": "Odaberi sve",
@@ -990,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Prilagodba sučelja",
+    "intro": "Promjene vrijede odmah, ostaju nakon ponovnog pokretanja i dio su korisničkog profila.",
+    "ribbonGroups": "Grupe na vrpci",
+    "showFull": "Prikaži cijelu",
+    "collapse": "Sažmi u jedan gumb",
+    "panelTabs": "Kartice lijeve ploče",
+    "shown": "Prikazano",
+    "availableTools": "Dostupni alati",
+    "separator": "Razdjelna crta"
   },
   "workspace": {
     "button": "Workspace",
