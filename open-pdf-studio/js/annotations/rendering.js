@@ -4,6 +4,7 @@ import { veelhoekGrondvorm } from '../pdf/saver/veelhoek-grondvorm.js';
 import { leaderAnchor } from './linked-leaders.js';
 export { pickAnchorSide } from './linked-leaders.js';
 import { drawInk } from './rendering/ink.js';
+import { opgeslagenStand, tekenOpgeslagen } from './rendering/opgeslagen-uiterlijk.js';
 import { isKleurCel } from '../quantities/kleur-cel.js';
 import { drawGeometricLine } from './geometric-line-styles.js';
 import { tekenDocument as getActiveDocument } from './rendering/document-context.js';
@@ -592,6 +593,13 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
   ctx.globalAlpha = baseOpacity;
   // Alle zestien modi, met de canvasnamen (color-dodge, …) — #614.
   ctx.globalCompositeOperation = _zonderMengmodus ? 'source-over' : blendCanvasWaarde(effectiveBlendMode(annotation));
+
+  // Another program's markup that nobody changed: what the file holds (#1636).
+  const _uitBestand = !_evHalftone && !tekstInEditor(annotation) ? opgeslagenStand(annotation) : null;
+  if (_uitBestand && !_uitBestand.alleenDoos) {
+    tekenOpgeslagen(ctx, _uitBestand, thinLw);
+    return;
+  }
 
   function drawLinkedLeaders() {
     if (Array.isArray(annotation.leaders) && annotation.leaders.length > 0) {
@@ -1378,6 +1386,11 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
       for (const kop of [coLeider.eind, coLeider.begin]) {
         if (kop) drawArrowheadOnCanvas(ctx, kop.x, kop.y, kop.hoek, coKoppen.headSize, kop.stijl, { hol: coHol });
       }
+      // Only the line got a new course: the box stays as the file has it (#1637).
+      if (_uitBestand) {
+        tekenOpgeslagen(ctx, _uitBestand, thinLw);
+        break;
+      }
 
       ctx.save();
       if (annotation.rotation || annotation.flipX || annotation.flipY) {
@@ -1397,7 +1410,8 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
           buildCloudPath(ctx, annotation.x, annotation.y, coWidth, coHeight, coPuff);
           ctx.fill();
         } else {
-          ctx.fillRect(annotation.x, annotation.y, coWidth, coHeight);
+          bouwVakPad(ctx, annotation.x, annotation.y, coWidth, coHeight, vormVan(annotation));
+          ctx.fill();
         }
       }
 
@@ -1410,7 +1424,8 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
           buildCloudPath(ctx, annotation.x, annotation.y, coWidth, coHeight, coPuff);
           ctx.stroke();
         } else {
-          ctx.strokeRect(annotation.x, annotation.y, coWidth, coHeight);
+          bouwVakPad(ctx, annotation.x, annotation.y, coWidth, coHeight, vormVan(annotation));
+          ctx.stroke();
         }
         ctx.setLineDash([]);
       }

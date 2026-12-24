@@ -1660,7 +1660,8 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         let coX = ftX, coY = ftY, coW = ftWidth, coH = ftHeight;
         const rd = extraColors.rectDiff;
         if (rd && rd[0] !== null) {
-          const rdVp = convertRect([rect[0] + rd[0], rect[1] + rd[1], rect[2] - rd[2], rect[3] - rd[3]]);
+          // A round box is drawn larger than the text box /RD gives (#1637).
+          const rdVp = convertRect(extraColors.apVak || [rect[0] + rd[0], rect[1] + rd[1], rect[2] - rd[2], rect[3] - rd[3]]);
           coX = rdVp.x;
           coY = rdVp.y;
           coW = rdVp.width;
@@ -1685,7 +1686,8 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         // we reconstruct the layout from Contents/DA and drawTextboxContent
         // silently drops lines past the box height — grow down to fit instead
         // of truncating text other editors show in full.
-        const coNeededH = computeTextboxContentHeight({
+        // A box without text has nothing to grow for (#1637).
+        const coNeededH = !text ? 0 : computeTextboxContentHeight({
           text, textRuns, width: coW, fontSize,
           lineSpacing: extraColors.lineSpacing, lineWidth: borderWidth, textPadding: dsInzet,
           fontFamily: fontFamily || 'Arial'
@@ -1751,7 +1753,10 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
           ...(extraColors.opsLeaderSide ? { leaderSide: extraColors.opsLeaderSide } : {}),
           // Koppen (#612): /LE (de punt) en /OPS_LineHeads (beide), kopgrootte.
           ...calloutKoppenUitBestand(extraColors.calloutLE, extraColors.opsLineHeads, { eigenBestand: !!extraColors.opsRotationKey }),
-          ...(extraColors.opsHeadSize > 0 ? { headSize: extraColors.opsHeadSize } : {}),
+          // Another program: as large as its appearance draws the head.
+          ...(extraColors.opsHeadSize > 0 ? { headSize: extraColors.opsHeadSize }
+            : extraColors.apKopmaat > 0 ? { headSize: extraColors.apKopmaat } : {}),
+          ...(extraColors.boxShape ? { boxShape: extraColors.boxShape } : {}),
           ...(extraColors.borderCloudy ? {
             borderEffect: 'cloudy',
             ...(extraColors.cloudIntensity !== undefined ? { cloudIntensity: extraColors.cloudIntensity } : {}),

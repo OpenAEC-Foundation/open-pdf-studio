@@ -251,6 +251,12 @@ export async function geefDocumentVrij(gesloten, overgebleven, { klembord = [] }
     geefBijlagenVrij(gesloten, overgebleven, klembord);
   } catch (e) { console.warn('[release] bijlage-inhoud vrijgeven:', e); }
 
+  // The stored appearances of markups from other programs (#1636).
+  try {
+    const { geefUiterlijkenVrij } = await import('../annotations/rendering/opgeslagen-uiterlijk.js');
+    geefUiterlijkenVrij(gesloten?.annotations);
+  } catch (e) { console.warn('[release] stored appearances:', e); }
+
   // Tijdelijke documenten van de live Type3-weergave (#723).
   try {
     const { vergeetType3Voorbeelden } = await import('../text/type3-voorbeeld.js');

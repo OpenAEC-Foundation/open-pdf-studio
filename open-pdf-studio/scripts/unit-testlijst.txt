@@ -1159,3 +1159,4 @@ js/annotations/boog-grepen.test.mjs
 js/annotations/measure-scale-weergave.test.mjs
 js/tools/vierkant-slepen.test.mjs
 js/pdf/servische-tekst-rondgang.test.mjs
+js/pdf/opgeslagen-uiterlijk-rondgang.test.mjs
