@@ -8,6 +8,9 @@ import { readBinaryFile } from '../../core/platform.js';
 
 const STORAGE_KEY = 'digitalSignPdfAppearances';
 const MAX_BYTES = 2 * 1024 * 1024;
+// Alle opgeslagen bronbestanden samen. De browseropslag is klein (vaak 5 MB)
+// en wordt gedeeld met de overige instellingen van de app.
+export const MAX_LIBRARY_BYTES = 1024 * 1024;
 const PREVIEW_EDGE = 1024;
 
 class AppearanceError extends Error {
@@ -66,21 +69,36 @@ export function savedPdfAppearances() {
   return [...unique.values()];
 }
 
+const byteLength = base64 => base64.length / 4 * 3 - (base64.match(/=*$/)[0].length);
+
+// Een mislukte schrijfactie laat de vorige lijst en alle andere sleutels staan.
+function writeLibrary(saved) {
+  try {
+    schrijfOpslagJson(STORAGE_KEY, saved);
+  } catch (error) {
+    throw Object.assign(new AppearanceError('storageFailed'), { cause: error });
+  }
+  return saved;
+}
+
 // Geef schrijffouten (ook een vol quotum) door. Verwijder nooit automatisch
 // een eerder opgeslagen handtekening om ruimte te maken voor een nieuwe.
 export function savePdfAppearance(item) {
   decode(item);
   const { name, base64 } = item;
-  const saved = savedPdfAppearances().filter(entry => entry.base64 !== base64);
+  const before = savedPdfAppearances();
+  const saved = before.filter(entry => entry.base64 !== base64);
   saved.push({ name, base64 });
-  schrijfOpslagJson(STORAGE_KEY, saved);
-  return saved;
+  // Alleen groei weigeren: een nieuwe naam voor een bestaande PDF mag altijd.
+  if (saved.length > before.length
+    && saved.reduce((sum, entry) => sum + byteLength(entry.base64), 0) > MAX_LIBRARY_BYTES) {
+    throw new AppearanceError('libraryFull');
+  }
+  return writeLibrary(saved);
 }
 
 export function deletePdfAppearance(item) {
-  const saved = savedPdfAppearances().filter(entry => entry.base64 !== item.base64);
-  schrijfOpslagJson(STORAGE_KEY, saved);
-  return saved;
+  return writeLibrary(savedPdfAppearances().filter(entry => entry.base64 !== item.base64));
 }
 
 export async function importPdfAppearance(path) {

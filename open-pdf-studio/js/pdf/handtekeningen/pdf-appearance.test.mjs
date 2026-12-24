@@ -8,7 +8,7 @@ import { cacheWebFile } from '../../core/platform.js';
 import { leesOpslagJson, schrijfOpslagJson } from '../../core/opslag.js';
 import {
   importPdfAppearance, previewPdfAppearance, savedPdfAppearances,
-  savePdfAppearance, deletePdfAppearance,
+  savePdfAppearance, deletePdfAppearance, MAX_LIBRARY_BYTES,
 } from './pdf-appearance.js';
 
 const canvas = await import('@napi-rs/canvas').catch(() => null);
@@ -73,7 +73,8 @@ test('weigert ontbrekende, ongeldige en te grote bronnen voor gebruik', async ()
   const huge = new Uint8Array(2 * 1024 * 1024 + 1).fill(32);
   huge.set(await artwork());
   const limit = entry(huge.subarray(0, -1));
-  assert.deepEqual(savePdfAppearance(limit), [limit]);
+  // De bron zelf mag (alleen te groot voor de lijst), één byte meer niet.
+  assert.throws(() => savePdfAppearance(limit), { code: 'libraryFull' });
   await assert.rejects(importPdfAppearance(cacheWebFile('big', huge)), { code: 'tooLarge' });
   // Bij deze grens hebben de twee base64-tekenreeksen dezelfde lengte.
   assert.throws(() => savePdfAppearance(entry(huge)), { code: 'tooLarge' });
@@ -122,11 +123,35 @@ test('de lijst bevat alleen namen en PDF-bytes, zonder pad, URL of duplicaten', 
   assert.deepEqual(savedPdfAppearances(), [other]);
 });
 
+test('de opgeslagen PDF-bestanden blijven samen onder de grens', async () => {
+  const source = await artwork();
+  const sized = (length, fill) => {
+    const bytes = new Uint8Array(length).fill(fill);
+    bytes.set(source);
+    return entry(bytes, 'mark ' + fill + '.pdf');
+  };
+  // Lengtes met verschillende base64-opvulling, samen precies de grens.
+  const first = sized(MAX_LIBRARY_BYTES / 2 + 1, 32), second = sized(MAX_LIBRARY_BYTES / 2 - 1, 10);
+  savePdfAppearance(first);
+  assert.throws(() => savePdfAppearance(sized(MAX_LIBRARY_BYTES / 2, 10)), { code: 'libraryFull' });
+  assert.deepEqual(savedPdfAppearances(), [first]);
+  assert.deepEqual(savePdfAppearance(second), [first, second]);
+  // Hernoemen kost geen ruimte, ook niet in een oude lijst boven de grens.
+  const large = sized(MAX_LIBRARY_BYTES, 9);
+  schrijfOpslagJson(storageKey, [first, large]);
+  const renamed = { ...first, name: 'new.pdf' };
+  assert.deepEqual(savePdfAppearance(renamed), [large, renamed]);
+  assert.throws(() => savePdfAppearance(entry(source)), { code: 'libraryFull' });
+  assert.deepEqual(deletePdfAppearance(large), [renamed]);
+});
+
 test('een vol quotum geeft een fout en verdringt geen eerder opgeslagen PDF', async t => {
   const item = entry(await artwork());
+  schrijfOpslagJson('andere-instelling', { taal: 'nl' });
   savePdfAppearance(item);
   t.mock.method(storage, 'setItem', () => { throw new Error('quota'); });
-  assert.throws(() => savePdfAppearance({ ...item, name: 'changed.pdf' }), /quota/);
-  assert.throws(() => deletePdfAppearance(item), /quota/);
+  assert.throws(() => savePdfAppearance({ ...item, name: 'changed.pdf' }), { code: 'storageFailed' });
+  assert.throws(() => deletePdfAppearance(item), { code: 'storageFailed' });
   assert.deepEqual(savedPdfAppearances(), [item]);
+  assert.deepEqual(leesOpslagJson('andere-instelling'), { taal: 'nl' });
 });

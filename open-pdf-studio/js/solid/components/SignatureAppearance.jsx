@@ -28,8 +28,11 @@ export default function SignatureAppearance(props) {
   }
 
   function failed(e) {
+    // Only the library is affected: the chosen artwork itself stays usable.
+    if (e?.code === 'libraryFull') return setError(t('pdfAppearance.libraryFull'));
+    if (e?.code === 'storageFailed') return setError(t('pdfAppearance.storageFailed'));
     setError(label('errors.imageUnreadable', { detail: e?.code && typeof e.code === 'string'
-      ? t('pdfAppearance.requirements', 'Choose one unencrypted page with visible artwork and no annotations (max. 2 MiB).')
+      ? t('pdfAppearance.requirements')
       : e?.message || String(e) }));
   }
 
@@ -105,8 +108,8 @@ export default function SignatureAppearance(props) {
       </div>
       <div class="protect-pdf-hint" role="status">
         {current()?.vector
-          ? t('pdfAppearance.vector', 'Vector artwork replaces the visible text. Use only a dedicated signature PDF. Hidden content may be included.')
-          : t('pdfAppearance.rendered', 'This PDF needs to be rendered as an image. The preview replaces the visible text.')}
+          ? t('pdfAppearance.vector')
+          : t('pdfAppearance.rendered')}
       </div>
     </Show>
     <div class="sign-art-row" aria-busy={busy()}>
