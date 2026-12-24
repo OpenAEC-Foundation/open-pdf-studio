@@ -1472,6 +1472,8 @@
     "queued": "Jeszcze {{n}} rysunek(-ów) w kolejce"
   },
   "pageLabels": {
+    "bookmarksFromText": "Zakładki z tekstu na stronach",
+    "useFor": "Użyj nazw dla:",
     "title": "Etykiety stron",
     "intro": "Wpisz nazwę strony w polu. „{{select}}” pobiera tekst ze strony: zostaje wstawiony jako {OCR1}, {OCR2}… i odczytany z tego samego miejsca na każdej stronie. Przykład: {OCR1} - {OCR2}",
     "name": "Nazwa strony:",

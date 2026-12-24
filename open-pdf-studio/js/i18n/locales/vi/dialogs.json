@@ -1472,6 +1472,8 @@
     "queued": "Còn {{n}} bản vẽ trong hàng đợi"
   },
   "pageLabels": {
+    "bookmarksFromText": "Dấu trang từ văn bản trên các trang",
+    "useFor": "Dùng tên cho:",
     "title": "Nhãn trang",
     "intro": "Nhập tên trang vào ô. \"{{select}}\" lấy văn bản trên trang: văn bản được chèn dưới dạng {OCR1}, {OCR2}… và được đọc tại cùng vị trí trên mọi trang. Ví dụ: {OCR1} - {OCR2}",
     "name": "Tên trang:",

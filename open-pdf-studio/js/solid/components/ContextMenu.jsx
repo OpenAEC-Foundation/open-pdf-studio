@@ -1308,6 +1308,8 @@ function BookmarkMenuContent() {
         import('../../ui/panels/bookmarks.js').then(m => m.toggleBookmarkItalic());
       }} />
       <Separator />
+      <MenuItem cmd="menu:bookmark.fromText" label={`${td('pageLabels.bookmarksFromText')}…`} disabled={uit().add}
+        onClick={() => openDialog('page-labels', { voor: 'bookmarks' })} />
       <MenuItem cmd="menu:bookmark.fromPageLabels" label={`${td('pageLabels.title')} → ${tp('leftPanel.bookmarks')}…`} disabled={uit().add}
         onClick={() => openDialog('bookmark-names', { direction: 'bookmarks' })} />
       <MenuItem cmd="menu:bookmark.toPageLabels" label={`${tp('leftPanel.bookmarks')} → ${td('pageLabels.title')}…`} disabled={uit().add}
@@ -1461,7 +1463,7 @@ function ThumbnailMenuContent() {
 
       <Separator />
 
-      <MenuItem cmd="menu:thumbnail.pageLabels" label={t('thumbnail.pageLabels')} onClick={() => openDialog('page-labels')} />
+      <MenuItem cmd="menu:thumbnail.pageLabels" label={t('thumbnail.pageLabels')} onClick={() => openDialog('page-labels', { voor: 'labels' })} />
       {/* Bladwijzers voor de geselecteerde pagina's, met de paginanaam als titel (#1243). */}
       <MenuItem cmd="menu:thumbnail.addBookmarks"
         label={isMulti() ? t('thumbnail.addBookmarksMulti', { count: count() }) : t('thumbnail.addBookmarks')}

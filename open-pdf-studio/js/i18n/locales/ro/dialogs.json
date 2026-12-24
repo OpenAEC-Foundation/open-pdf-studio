@@ -1472,6 +1472,8 @@
     "queued": "Încă {{n}} desen(e) în coadă"
   },
   "pageLabels": {
+    "bookmarksFromText": "Marcaje din textul paginilor",
+    "useFor": "Folosește numele pentru:",
     "title": "Etichete de pagină",
     "intro": "Introduceți numele paginii în câmp. „{{select}}” preia text de pe pagină: este inserat ca {OCR1}, {OCR2}… și citit din același loc pe fiecare pagină. Exemplu: {OCR1} - {OCR2}",
     "name": "Numele paginii:",

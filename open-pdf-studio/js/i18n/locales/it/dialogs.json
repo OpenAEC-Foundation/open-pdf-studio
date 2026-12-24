@@ -1472,6 +1472,8 @@
     "queued": "Altri {{n}} disegni in coda"
   },
   "pageLabels": {
+    "bookmarksFromText": "Segnalibri dal testo delle pagine",
+    "useFor": "Usa i nomi per:",
     "title": "Etichette di pagina",
     "intro": "Digita il nome della pagina nel campo. «{{select}}» preleva testo dalla pagina: viene inserito come {OCR1}, {OCR2}… e letto nello stesso punto di ogni pagina. Esempio: {OCR1} - {OCR2}",
     "name": "Nome della pagina:",

@@ -1472,6 +1472,8 @@
     "queued": "{{n}} gambar lagi dalam antrean"
   },
   "pageLabels": {
+    "bookmarksFromText": "Bookmark dari teks di halaman",
+    "useFor": "Gunakan nama untuk:",
     "title": "Label halaman",
     "intro": "Ketik nama halaman di kolom. \"{{select}}\" mengambil teks dari halaman: teks disisipkan sebagai {OCR1}, {OCR2}… dan dibaca dari tempat yang sama di setiap halaman. Contoh: {OCR1} - {OCR2}",
     "name": "Nama halaman:",

@@ -1472,6 +1472,8 @@
     "queued": "{{n}} tegning(er) til i køen"
   },
   "pageLabels": {
+    "bookmarksFromText": "Bokmerker fra tekst på sidene",
+    "useFor": "Bruk navnene til:",
     "title": "Sideetiketter",
     "intro": "Skriv inn sidenavnet i feltet. «{{select}}» henter tekst fra siden: den settes inn som {OCR1}, {OCR2}… og leses fra samme sted på hver side. Eksempel: {OCR1} - {OCR2}",
     "name": "Sidenavn:",

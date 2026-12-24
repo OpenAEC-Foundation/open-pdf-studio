@@ -1472,6 +1472,8 @@
     "queued": "Još {{n}} crtež(a) u redu čekanja"
   },
   "pageLabels": {
+    "bookmarksFromText": "Knjižne oznake iz teksta na stranicama",
+    "useFor": "Upotrijebi nazive za:",
     "title": "Oznake stranica",
     "intro": "Upišite naziv stranice u polje. „{{select}}” preuzima tekst sa stranice: umeće se kao {OCR1}, {OCR2}… i čita s istog mjesta na svakoj stranici. Primjer: {OCR1} - {OCR2}",
     "name": "Naziv stranice:",

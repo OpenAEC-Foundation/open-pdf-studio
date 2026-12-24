@@ -1472,6 +1472,8 @@
     "queued": "Mais {{n}} desenho(s) em fila"
   },
   "pageLabels": {
+    "bookmarksFromText": "Marcadores a partir do texto das páginas",
+    "useFor": "Usar os nomes para:",
     "title": "Rótulos de página",
     "intro": "Digite o nome da página no campo. \"{{select}}\" pega texto da página: ele é inserido como {OCR1}, {OCR2}… e lido do mesmo lugar em cada página. Exemplo: {OCR1} - {OCR2}",
     "name": "Nome da página:",

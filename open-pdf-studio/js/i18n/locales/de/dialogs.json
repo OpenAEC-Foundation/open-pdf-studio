@@ -1472,6 +1472,8 @@
     "queued": "Noch {{n}} Zeichnung(en) in der Warteschlange"
   },
   "pageLabels": {
+    "bookmarksFromText": "Lesezeichen aus Text auf den Seiten",
+    "useFor": "Namen verwenden für:",
     "title": "Seitenbeschriftungen",
     "intro": "Geben Sie den Seitennamen in das Feld ein. „{{select}}“ übernimmt Text von der Seite: Er wird als {OCR1}, {OCR2}… eingefügt und auf jeder Seite an derselben Stelle gelesen. Beispiel: {OCR1} - {OCR2}",
     "name": "Seitenname:",

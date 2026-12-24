@@ -1484,6 +1484,8 @@
     "queued": "{{n}} dibujo(s) más en la cola"
   },
   "pageLabels": {
+    "bookmarksFromText": "Marcadores a partir del texto de las páginas",
+    "useFor": "Usar los nombres para:",
     "title": "Etiquetas de página",
     "intro": "Escriba el nombre de la página en el campo. «{{select}}» toma texto de la página: se inserta como {OCR1}, {OCR2}… y se lee del mismo lugar en cada página. Ejemplo: {OCR1} - {OCR2}",
     "name": "Nombre de la página:",
