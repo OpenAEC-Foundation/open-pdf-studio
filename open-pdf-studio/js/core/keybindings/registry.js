@@ -33,6 +33,25 @@ function zelfdeSet(a, b) {
   return b.every((x) => s.has(x));
 }
 
+// Commands that went away because another one does exactly the same: a
+// shortcut the user gave to the old command moves to the new one, unless the
+// new one already has its own.
+const VERVANGEN_OPDRACHTEN = Object.freeze({
+  // Drawing > Annotate: Length started the same tool as Dimension (#1631).
+  'ribbon:#dr-length': 'ribbon:#dr-dimension',
+});
+
+function metVervangers(raw) {
+  const uit = { ...raw };
+  for (const [oud, nieuw] of Object.entries(VERVANGEN_OPDRACHTEN)) {
+    if (!Object.prototype.hasOwnProperty.call(uit, oud)) continue;
+    const eigen = Array.isArray(uit[nieuw]) && uit[nieuw].some((b) => parseBinding(b));
+    if (!eigen && Array.isArray(uit[oud]) && uit[oud].length) uit[nieuw] = uit[oud];
+    delete uit[oud];
+  }
+  return uit;
+}
+
 /**
  * Clean up overrides read from the preferences or a file: valid ids,
  * canonical combinations, no duplicates. A combination claimed by two
@@ -42,11 +61,12 @@ function zelfdeSet(a, b) {
 export function sanitizeOverrides(raw) {
   const uit = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return uit;
+  const bron = metVervangers(raw);
   const gezien = new Set();
-  for (const id of Object.keys(raw).sort()) {
-    if (!isValidCommandId(id) || !Array.isArray(raw[id])) continue;
+  for (const id of Object.keys(bron).sort()) {
+    if (!isValidCommandId(id) || !Array.isArray(bron[id])) continue;
     const lijst = [];
-    for (const b of raw[id]) {
+    for (const b of bron[id]) {
       const c = parseBinding(b);
       if (!c || gezien.has(c)) continue;
       gezien.add(c);

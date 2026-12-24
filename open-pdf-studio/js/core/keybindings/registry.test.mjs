@@ -169,3 +169,12 @@ test('command ids', () => {
   const r = createKeybindingRegistry();
   assert.throws(() => r.define({ id: '<bad>' }));
 });
+
+test('a shortcut given to the removed Length button moves to Dimension (#1631)', () => {
+  const oud = 'ribbon:#dr-length';
+  const nieuw = 'ribbon:#dr-dimension';
+  assert.deepEqual(sanitizeOverrides({ [oud]: ['Shift+M'] }), { [nieuw]: ['Shift+M'] });
+  assert.deepEqual(sanitizeOverrides({ [oud]: ['Shift+M'], [nieuw]: ['Shift+D'] }), { [nieuw]: ['Shift+D'] });
+  assert.deepEqual(sanitizeOverrides({ [oud]: ['Shift+M'], [nieuw]: [] }), { [nieuw]: ['Shift+M'] });
+  assert.deepEqual(sanitizeOverrides({ [oud]: [] }), {});
+});
