@@ -110,6 +110,8 @@
     "cadExportTitle": "Экспорт векторного чертежа в DXF или DWG"
   },
   "comment": {
+    "eraseAreaHint": "Обведите рамкой содержимое страницы, которое нужно стереть. Esc — отмена.",
+    "eraseArea": "Стереть область",
     "scaleRegion": "Область масштаба",
     "scaleRegionFullPage": "Область масштаба на страницу",
     "scaleRegionFullPageTitle": "Разместить область масштаба на всю страницу",
@@ -721,6 +723,7 @@
     "modify": "Изменение",
     "edit": "Правка",
     "clipboard": "Буфер обмена",
+    "snapGroup": "Привязка",
     "collection": "Набор",
     "settings": "Настройки",
     "selectAll": "Выделить всё",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Настройка интерфейса",
+    "intro": "Изменения применяются сразу, сохраняются после перезапуска и входят в профиль пользователя.",
+    "ribbonGroups": "Группы ленты",
+    "showFull": "Показывать полностью",
+    "collapse": "Свернуть в одну кнопку",
+    "panelTabs": "Вкладки левой панели",
+    "shown": "Показаны",
+    "availableTools": "Доступные инструменты",
+    "separator": "Разделительная линия"
   },
   "workspace": {
     "button": "Workspace",

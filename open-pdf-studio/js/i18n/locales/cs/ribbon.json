@@ -110,6 +110,8 @@
     "cadExportTitle": "Exportovat vektorový výkres do DXF nebo DWG"
   },
   "comment": {
+    "eraseAreaHint": "Tažením označte rámečkem obsah stránky, který chcete vymazat. Esc zruší.",
+    "eraseArea": "Vymazat oblast",
     "scaleRegion": "Oblast měřítka",
     "scaleRegionFullPage": "Oblast měřítka na stránce",
     "scaleRegionFullPageTitle": "Umístit oblast měřítka přes celou stránku",
@@ -721,6 +723,7 @@
     "modify": "Změnit",
     "edit": "Úpravy",
     "clipboard": "Schránka",
+    "snapGroup": "Přichycení",
     "collection": "Kolekce",
     "settings": "Nastavení",
     "selectAll": "Vybrat vše",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Přizpůsobit rozhraní",
+    "intro": "Změny se projeví ihned, zůstanou i po restartu a jsou součástí uživatelského profilu.",
+    "ribbonGroups": "Skupiny na pásu karet",
+    "showFull": "Zobrazit celou",
+    "collapse": "Sbalit do jednoho tlačítka",
+    "panelTabs": "Karty levého panelu",
+    "shown": "Zobrazené",
+    "availableTools": "Dostupné nástroje",
+    "separator": "Oddělovací čára"
   },
   "workspace": {
     "button": "Workspace",

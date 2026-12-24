@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" tidak tersedia sekarang: semak pilihan.",
   "annotation": {
     "openPopUpNote": "Buka Nota Timbul",
     "hidePopUpNote": "Sembunyikan Nota Timbul",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Ulas Pilihan...",
     "highlightSelection": "Sorot Pilihan",
     "strikethroughSelection": "Garis Potong Pilihan",
     "underlineSelection": "Garis Bawah Pilihan",

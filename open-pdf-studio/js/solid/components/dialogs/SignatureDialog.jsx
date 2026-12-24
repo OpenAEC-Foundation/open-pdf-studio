@@ -9,10 +9,11 @@ import { redrawAnnotations, redrawContinuous } from '../../../annotations/render
 import { updateStatusMessage } from '../../../ui/chrome/status-bar.js';
 import { generateImageId } from '../../../utils/helpers.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
-import { createSignaturePad } from '../../../annotations/signature-pad.js';
+import { createSignaturePad, padCoordinates } from '../../../annotations/signature-pad.js';
 import { getSavedSignatures, saveSignatureToStorage, deleteSavedSignature } from '../../../annotations/signature-storage.js';
 import SignatureImageImport from '../SignatureImageImport.jsx';
 import { plaatsingsPagina } from '../../../annotations/plaatsingspagina.js';
+import { isMobile } from '../../../core/platform.js';
 
 const CANVAS_WIDTH = 430;
 const CANVAS_HEIGHT = 150;
@@ -97,7 +98,8 @@ async function placeSignatureFromDataUrl(dataUrl, x, y, color, t, page) {
   if (doc) doc.annotations.push(ann);
   recordAdd(ann);
 
-  if (state.preferences.autoSelectAfterCreate) {
+  // Op mobiel altijd: slepen en vergroten kan daar alleen met een selectie.
+  if (state.preferences.autoSelectAfterCreate || isMobile()) {
     const _sigDoc = getActiveDocument();
     if (_sigDoc) { _sigDoc.selectedAnnotation = ann; _sigDoc.selectedAnnotations = [ann]; }
     showProperties(ann);
@@ -137,28 +139,33 @@ export default function SignatureDialog(props) {
   }
 
   function padPoint(e) {
-    const rect = pad.canvas.getBoundingClientRect();
-    return [e.clientX - rect.left, e.clientY - rect.top];
+    // Op een telefoon is het vak smaller dan zijn beeldpunten (#1502).
+    return padCoordinates(e, pad.canvas);
   }
 
   // Pointer events, so a finger or pen draws as well as the mouse (#671). The
   // capture keeps the stroke going when the pointer leaves the pad.
+  // One pointer draws at a time: a hand resting next to the pen adds nothing.
+  let drawing = null;
   function startDraw(e) {
-    if (!pad.canvas) return;
+    if (!pad.canvas || drawing !== null) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    drawing = e.pointerId;
     const [x, y] = padPoint(e);
     pad.begin(x, y, strokeColor());
   }
 
   function continueDraw(e) {
-    if (!pad.canvas) return;
+    if (!pad.canvas || e.pointerId !== drawing) return;
     const [x, y] = padPoint(e);
     pad.extend(x, y);
   }
 
-  function endDraw() {
+  function endDraw(e) {
+    if (e.pointerId !== drawing) return;
+    drawing = null;
     pad.end();
   }
 
@@ -216,6 +223,7 @@ export default function SignatureDialog(props) {
   }
 
   function switchToSavedTab() {
+    drawing = null;
     setActiveTab('saved');
     refreshSaved();
   }
@@ -223,7 +231,7 @@ export default function SignatureDialog(props) {
   const footer = (
     <div class="sig-footer-inner">
       <div class="sig-footer-left">
-        <label class="sig-color-label">Color:</label>
+        <label class="sig-color-label">{t('bookmark.color', { ns: 'context' })}:</label>
         <input
           type="color"
           class="sig-color-input"

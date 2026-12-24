@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" இப்போது கிடைக்கவில்லை: தேர்வைச் சரிபார்க்கவும்.",
   "annotation": {
     "openPopUpNote": "பாப்-அப் குறிப்பைத் திற",
     "hidePopUpNote": "பாப்-அப் குறிப்பை மறை",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "தேர்வுக்குக் கருத்து...",
     "highlightSelection": "தேர்வை முன்னிலைப்படுத்து",
     "strikethroughSelection": "தேர்வுக்கு நடுக்கோடு இடு",
     "underlineSelection": "தேர்வுக்கு அடிக்கோடு இடு",

@@ -112,6 +112,8 @@
     "cadExportTitle": "Exporteer de vectortekening naar DXF of DWG"
   },
   "comment": {
+    "eraseAreaHint": "Sleep een kader om de pagina-inhoud die weg moet. Esc annuleert.",
+    "eraseArea": "Gebied wissen",
     "scaleRegion": "Schaalgebied",
     "scaleRegionFullPage": "Schaalgebied op pagina",
     "scaleRegionFullPageTitle": "Plaats een schaalgebied over de hele pagina",
@@ -1002,6 +1004,17 @@
     "close": "Sluiten",
     "markups": "{{count}} markeringen",
     "picked": "Kopie staat op het klembord: druk Ctrl+V op het blad"
+  },
+  "customize": {
+    "title": "Interface aanpassen",
+    "intro": "Wijzigingen gelden direct, blijven na een herstart bewaard en horen bij het gebruikersprofiel.",
+    "ribbonGroups": "Lintgroepen",
+    "showFull": "Volledig tonen",
+    "collapse": "Inklappen tot één knop",
+    "panelTabs": "Tabbladen linkerpaneel",
+    "shown": "Getoond",
+    "availableTools": "Beschikbare gereedschappen",
+    "separator": "Scheidingslijn"
   },
   "workspace": {
     "button": "Werkruimte",

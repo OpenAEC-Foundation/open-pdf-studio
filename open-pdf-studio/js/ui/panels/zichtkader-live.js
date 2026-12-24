@@ -8,8 +8,12 @@
 // without a Solid update, so a frame costs a few rectangle reads.
 
 import { getActiveDocument } from '../../core/state.js';
-import { clientRectNaarPagina, paginaMaat } from '../../pdf/weergave-ruimte.js';
-import { snijRect, kaderFracties, paginasInBeeld, kadersVerschillen } from './zichtkader.js';
+import { clientRectNaarPagina, paginaNaarClient, paginaMaat } from '../../pdf/weergave-ruimte.js';
+import {
+  snijRect, kaderFracties, paginasInBeeld, kadersVerschillen, isDeelInBeeld, middenNaSlepen, middenBijKlik,
+} from './zichtkader.js';
+import { viewport, markAnchored } from '../../pdf/pdf-viewport.js';
+import { stopAlleWielScrollers } from '../../pdf/wiel-scroll.js';
 
 /** Frames without a change before the burst stops (about half a second at 60 Hz). */
 const STIL_FRAMES = 30;
@@ -95,6 +99,7 @@ export function startZichtkader() {
       el.style.width = `${k.w * 100}%`;
       el.style.height = `${k.h * 100}%`;
       el.style.display = 'block';
+      el.classList.toggle('versleepbaar', isDeelInBeeld(k));
     }
     getoond = kaders;
   };
@@ -142,5 +147,97 @@ export function startZichtkader() {
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
     teken(new Map());
+  };
+}
+
+// ── Moving the view from a thumbnail (#1591) ─────────────────────────────
+
+/** Bring a point of page `page` (page space) to the middle of the window; the zoom stays. */
+function zetMidden(page, punt, doc) {
+  const venster = vensterVan(doc);
+  const nu = venster && paginaNaarClient(page, punt.x, punt.y, doc);
+  if (!nu) return;
+  const dx = nu.x - (venster.left + venster.width / 2);
+  const dy = nu.y - (venster.top + venster.height / 2);
+  stopAlleWielScrollers();
+  if (viewportActief(doc) && doc.viewMode !== 'continuous') {
+    viewport.offsetX -= dx;
+    viewport.offsetY -= dy;
+    markAnchored();
+    viewport.dirty = true;
+    return;
+  }
+  document.getElementById('pdf-container')?.scrollBy({ left: dx, top: dy, behavior: 'instant' });
+}
+
+/** The view of page `page` in page space, not cut to the page. */
+function zichtOp(page, doc) {
+  const venster = vensterVan(doc);
+  const rect = venster && clientRectNaarPagina(page, venster, doc);
+  const maat = paginaMaat(page, doc);
+  return rect && maat ? { rect, maat } : null;
+}
+
+/**
+ * A click in the thumbnail of the current page: that point in the middle of
+ * the view. False when the whole page is in view (there is nothing to move)
+ * or the click is not on the page image; the click then does what it did.
+ */
+export function middenBijMiniatuurKlik(e, page) {
+  const doc = getActiveDocument();
+  const beeld = e.target.closest?.('.thumbnail-beeld');
+  if (!beeld || !doc?.pdfDoc || !isDeelInBeeld(berekenKaders(doc).get(page))) return false;
+  // On the frame itself: the view is there already.
+  if (e.target.closest('.thumbnail-zichtkader')) return true;
+  const zicht = zichtOp(page, doc);
+  const r = beeld.getBoundingClientRect();
+  if (!zicht || !(r.width > 0) || !(r.height > 0)) return false;
+  zetMidden(page, middenBijKlik(zicht.rect, zicht.maat, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height), doc);
+  return true;
+}
+
+/** Drag the frame in a thumbnail of `lijst` to move the view; returns the function that stops it. */
+export function startKaderSlepen(lijst) {
+  let sleep = null;
+  let slikKlik = false;
+  const beweeg = (e) => {
+    if (!sleep || e.pointerId !== sleep.id) return;
+    if (!(e.buttons & 1) || getActiveDocument() !== sleep.doc) { klaar(e); return; }
+    if (!sleep.actief && Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) < 3) return;
+    sleep.actief = true;
+    e.preventDefault();
+    zetMidden(sleep.page, middenNaSlepen(sleep.zicht.rect, sleep.zicht.maat,
+      (e.clientX - sleep.x) / sleep.breedte, (e.clientY - sleep.y) / sleep.hoogte), sleep.doc);
+  };
+  const klaar = (e) => {
+    if (!sleep || e.pointerId !== sleep.id) return;
+    slikKlik = sleep.actief;
+    sleep = null;
+  };
+  const neer = (e) => {
+    slikKlik = false;
+    const kader = e.target.closest?.('.thumbnail-zichtkader');
+    if (!kader || e.button !== 0 || e.isPrimary === false) return;
+    const page = Number(kader.closest('.thumbnail-item')?.dataset.page);
+    const doc = getActiveDocument();
+    const r = kader.parentElement.getBoundingClientRect();
+    const zicht = doc?.pdfDoc && page ? zichtOp(page, doc) : null;
+    if (!zicht || !(r.width > 0) || !(r.height > 0)) return;
+    sleep = { id: e.pointerId, x: e.clientX, y: e.clientY, breedte: r.width, hoogte: r.height, page, doc, zicht, actief: false };
+    try { kader.setPointerCapture(e.pointerId); } catch { /* pointer already released */ }
+  };
+  // The click after a drag is not a click on the thumbnail.
+  const klik = (e) => {
+    if (!slikKlik) return;
+    slikKlik = false;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  const paren = [['pointerdown', neer], ['pointermove', beweeg], ['pointerup', klaar], ['pointercancel', klaar]];
+  for (const [soort, fn] of paren) lijst.addEventListener(soort, fn);
+  lijst.addEventListener('click', klik, true);
+  return () => {
+    for (const [soort, fn] of paren) lijst.removeEventListener(soort, fn);
+    lijst.removeEventListener('click', klik, true);
   };
 }

@@ -20,6 +20,7 @@
 //   - left click or 'Enter' commits (records undo)
 //   - 'Escape', right-click or 'R' again cancels and restores originals
 
+import { zetTerug } from '../annotations/figuur-transform.js';
 import { state, getActiveDocument, getAnnotationBounds } from '../core/state.js';
 import { cloneAnnotation } from '../annotations/factory.js';
 import { applyRotateGeneric } from '../annotations/transforms.js';
@@ -71,7 +72,7 @@ function _applyAll(deg) {
     if (!ann || !orig) continue;
     // Reset to the original snapshot before applying — Esc and angle-snap
     // toggling always work from a known-good baseline.
-    Object.assign(ann, cloneAnnotation(orig));
+    zetTerug(ann, cloneAnnotation(orig));
     applyRotateGeneric(ann, orig, mode.pivotX, mode.pivotY, deg);
   }
 }
@@ -224,7 +225,7 @@ export function cancelRotate() {
   for (let i = 0; i < mode.targets.length; i++) {
     const ann = _liveTarget(i);
     if (ann && mode.originals[i]) {
-      Object.assign(ann, cloneAnnotation(mode.originals[i]));
+      zetTerug(ann, cloneAnnotation(mode.originals[i]));
     }
   }
   endMode();

@@ -14,6 +14,7 @@ import { scrollGedrag } from '../../core/vloeiend-scrollen.js';
 import { redrawAnnotations } from '../../annotations/rendering.js';
 import { paginaNaarWeergave } from '../../pdf/weergave-ruimte.js';
 import { switchLeftPanelTab } from './left-panel.js';
+import { lijstBereik } from './lijst-bereik.js';
 import {
   filterOpmerkingen, sorteerOpmerkingen, auteursIn, typesIn, laatsteStatusAuteur,
 } from '../../annotations/opmerkingen-overzicht.js';
@@ -350,15 +351,30 @@ export function scrollToAnnotation(annotation) {
 }
 
 // Select an annotation item - navigates to its page and selects it
-// When ctrlKey is true, toggles the annotation in/out of multi-selection
-export async function selectAnnotationItem(id, page, ctrlKey = false) {
+// When ctrlKey is true, toggles the annotation in/out of multi-selection.
+// With `bereik` ({ items, collapsed }: Shift+click, #1603) the rows from the
+// last clicked one up to this one are selected; with Ctrl as well they are
+// added to the selection.
+const bereikAnker = new WeakMap(); // document -> id of the last row clicked without Shift
+export async function selectAnnotationItem(id, page, ctrlKey = false, bereik = null) {
   const selDoc = getActiveDocument();
   const annotation = (selDoc?.annotations || []).find(a => a.id === id);
   if (!annotation) return;
   const selDocPage = selDoc ? selDoc.currentPage : 1;
   // Een vervanging (#508) is één regel en één selectie: beide helften.
-  const leden = expandCorrectionGroups(selDoc?.annotations, [annotation]);
-  if (ctrlKey) {
+  let leden = expandCorrectionGroups(selDoc?.annotations, [annotation]);
+  if (bereik) {
+    const anker = bereikAnker.get(selDoc) ?? selDoc.selectedAnnotation?.id;
+    const ids = new Set(lijstBereik(bereik.items, bereik.collapsed, anker, id));
+    leden = expandCorrectionGroups(selDoc.annotations, selDoc.annotations.filter(a => ids.has(a.id)));
+    if (!bereikAnker.has(selDoc)) bereikAnker.set(selDoc, anker ?? id);
+  } else {
+    bereikAnker.set(selDoc, id);
+  }
+  if (bereik && ctrlKey) {
+    if (annotation.page !== selDocPage) await goToPage(annotation.page);
+    for (const lid of leden) if (!isSelected(lid)) addToSelection(lid);
+  } else if (ctrlKey) {
     if (isSelected(annotation)) {
       for (const lid of leden) removeFromSelection(lid);
     } else {

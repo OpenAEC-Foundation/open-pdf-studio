@@ -342,6 +342,24 @@
 }
 
 .al-delete-target { margin-left: 22px; }
+/* Als tabblad van het linkerpaneel (#1616). */
+.annotation-layers-panel.al-in-tab {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border-right: none;
+  overflow: auto;
+}
+/* De kolommen houden hun breedte; een smal paneel schuift opzij. */
+.al-in-tab > .al-column-head,
+.al-in-tab > .al-panel-body { min-width: 236px; }
+.al-in-tab > .al-panel-body { flex: 1 0 auto; overflow: visible; }
+.al-in-tab > .al-panel-header {
+  position: sticky;
+  left: 0;
+  background: var(--theme-panel-bg);
+  border-bottom-color: var(--theme-panel-border);
+}
 /* einde Markeringslagen */
 
 /* Alles vlakken (#615) */
@@ -409,6 +427,8 @@
   border-right: 1px solid var(--theme-panel-border);
   flex-shrink: 0;
   width: 32px;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .left-panel-tab {
@@ -472,6 +492,26 @@
 .left-panel.collapsed .left-panel-content {
   display: none !important;
 }
+
+/* Eigenschappen en tekengereedschappen als tabblad (#1395): de breedte is die
+   van het linkerpaneel. */
+.left-panel .properties-panel {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.left-panel-content.active.left-panel-tools {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  padding: 4px;
+  overflow-y: auto;
+}
+
+.left-panel-tools .tp-sep { flex: 0 0 100%; width: 100%; }
 
 .left-panel-header {
   padding: 6px 3px;
@@ -604,6 +644,12 @@
   border: 2px solid var(--theme-thumbnail-zichtkader, #e81123);
   background: rgba(232, 17, 35, 0.08);
   pointer-events: none;
+}
+
+/* Only a part of the page is in view: the frame can be dragged (#1591). */
+.thumbnail-zichtkader.versleepbaar {
+  pointer-events: auto;
+  touch-action: none;
 }
 
 .thumbnail-loading {

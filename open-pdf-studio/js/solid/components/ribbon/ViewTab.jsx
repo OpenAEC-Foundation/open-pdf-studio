@@ -10,7 +10,7 @@ import SplitButton from './SplitButton.jsx';
 import { singlePageIcon, continuousIcon, bookViewIcon, facingPagesIcon, navigationIcon, propertiesIcon, annotationsListIcon, toolPaletteIcon, fullscreenIcon, fullscreenExitIcon, elementVisibilityIcon, annotationLayersIcon, rotateLeftIcon, rotateRightIcon } from '../../data/ribbonIcons.js';
 import { isFullscreen } from '../../stores/ribbonStore.js';
 import { toggleFullscreen } from '../../../ui/chrome/fullscreen.js';
-import { toggleSymbolPalette } from '../SymbolPalette.jsx';
+import { toggleSymbolPalette } from '../SymbolPaletteLazy.jsx';
 import { paletteVisible, toggleToolPalette } from '../ToolPalette.jsx';
 import { symbolPaletteVisible } from '../../stores/symbolStore.js';
 import { toggleKeystrokeOverlay, keystrokeOverlayVisible } from '../KeystrokeOverlay.jsx';
@@ -18,9 +18,9 @@ import { setViewMode } from '../../../pdf/renderer.js';
 import { toggleLeftPanel } from '../../../ui/panels/left-panel.js';
 import { toggleAnnotationsListPanel } from '../../../ui/panels/annotations-list.js';
 import { togglePropertiesPanel } from '../../../ui/panels/properties-panel.js';
-import { panelVisible, panelCollapsed } from '../../stores/propertiesStore.js';
+import { propertiesShown } from '../../stores/propertiesTabStore.js';
 import { panelVisible as elementVisibilityPanelVisible, toggleElementVisibilityPanel } from '../../stores/elementVisibilityStore.js';
-import { panelVisible as annotationLayersPanelVisible, toggleAnnotationLayersPanel } from '../../stores/annotationLayersStore.js';
+import { annotationLayersShown, toggleAnnotationLayersPanel } from '../../stores/annotationLayersStore.js';
 import { collapsed as leftPanelCollapsed } from '../../stores/leftPanelStore.js';
 import { state, noPdf, getActiveDocument } from '../../../core/state.js';
 import { draaiWeergave } from '../../../pdf/weergave-draaien.js';
@@ -31,9 +31,15 @@ import { setReaderTracking } from '../../../pdf/reader-mode-view.js';
 import { compareActive, compareFocused, exitCompare } from '../../../compare/compare-store.js';
 import { status as readAloudStatus } from '../../stores/readAloudStore.js';
 import { activeTab as leftPanelTab } from '../../stores/leftPanelStore.js';
-import { splitsWeergave, hefSplitsingOp, zetSplitSync, openDocumentInSplit } from '../../../pdf/split-view/split-view.js';
 import { sneltoetsVoor } from '../../stores/keybindingStore.js';
 import { titleWithShortcut } from '../../../core/keybindings/labels.js';
+
+// Loaded on use, as elsewhere: the split view is not needed to start.
+const split = (opdracht) => import('../../../pdf/split-view/split-view.js').then(opdracht);
+const splitsWeergave = (richting) => split((m) => m.splitsWeergave(richting));
+const hefSplitsingOp = () => split((m) => m.hefSplitsingOp());
+const zetSplitSync = (aan) => split((m) => m.zetSplitSync(aan));
+const openDocumentInSplit = (index) => split((m) => m.openDocumentInSplit(index));
 
 export default function ViewTab() {
   const { t } = useTranslation('ribbon');
@@ -61,7 +67,7 @@ export default function ViewTab() {
   return (
     <div class="ribbon-content active" id="tab-view">
       <AdaptiveGroups>
-        <RibbonGroup label={t('view.pageDisplay')}>
+        <RibbonGroup groupId="view.page-display" label={t('view.pageDisplay')}>
           <RibbonButton id="single-page" title={t('view.singlePage')} icon={singlePageIcon} label={t('view.single')}
             disabled={noPdf()} active={(state.documents[state.activeDocumentIndex]?.viewMode || 'single') === 'single'}
             onClick={() => setViewMode('single')} />
@@ -92,7 +98,7 @@ export default function ViewTab() {
           </RibbonButtonStack>
         </RibbonGroup>
 
-        <RibbonGroup label={t('view.splitGroup')}>
+        <RibbonGroup groupId="view.split" label={t('view.splitGroup')}>
           <SplitButton
             id="split-view-btn"
             mainIcon={splitVerticalIcon}
@@ -143,7 +149,7 @@ export default function ViewTab() {
             onClick={() => zetSplitSync(!splitView()?.sync)} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('view.display') || 'Display'}>
+        <RibbonGroup groupId="view.display" label={t('view.display') || 'Display'}>
           <RibbonButton id="thin-lines-toggle"
             title={t('view.thinLines') || 'Thin Lines'}
             icon={`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="3" y1="6" x2="21" y2="6" stroke-width="0.5"/><line x1="3" y1="12" x2="21" y2="12" stroke-width="1.5"/><line x1="3" y1="18" x2="21" y2="18" stroke-width="0.5"/></svg>`}
@@ -179,19 +185,19 @@ export default function ViewTab() {
             }} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('view.panels')}>
+        <RibbonGroup groupId="view.panels" label={t('view.panels')}>
           <RibbonButton id="ribbon-nav-panel" title={t('view.navigationPanel')} icon={navigationIcon} label={t('view.navigation')}
             disabled={noPdf()} active={!leftPanelCollapsed()} onClick={() => toggleLeftPanel()} />
           <RibbonButton id="ribbon-properties-panel" title={t('view.propertiesPanel')} icon={propertiesIcon} label={t('view.propertiesLabel')}
             disabled={noPdf()}
-            active={panelVisible() && !panelCollapsed()}
+            active={propertiesShown()}
             onClick={togglePropertiesPanel} />
           <RibbonButton id="ribbon-annotations-list" title={t('view.annotationsList')} icon={annotationsListIcon} label={t('view.annotationsLabel')}
             disabled={noPdf()} onClick={() => toggleAnnotationsListPanel()} />
           <RibbonButton id="ribbon-element-visibility" title={t('elementVisibility.buttonTitle')} icon={elementVisibilityIcon} label={t('elementVisibility.buttonLabel')}
             disabled={noPdf()} active={elementVisibilityPanelVisible()} onClick={toggleElementVisibilityPanel} />
           <RibbonButton id="ribbon-annotation-layers" title={t('annotationLayers.buttonTitle')} icon={annotationLayersIcon} label={t('annotationLayers.buttonLabel')}
-            disabled={noPdf()} active={annotationLayersPanelVisible()} onClick={toggleAnnotationLayersPanel} />
+            disabled={noPdf()} active={annotationLayersShown()} onClick={toggleAnnotationLayersPanel} />
           <RibbonButton id="ribbon-drawing-toolbar" title={t('view.drawingToolbar')} icon={toolPaletteIcon} label={t('view.drawingToolbar')}
             active={paletteVisible()} pressed={paletteVisible()} onClick={toggleToolPalette} />
           <RibbonButton id="ribbon-symbol-palette" title={t('view.toolPalette')} icon={toolPaletteIcon} label={t('view.toolPaletteLabel')}
@@ -201,7 +207,7 @@ export default function ViewTab() {
         </RibbonGroup>
 
         {/* Read aloud and the structure tags (#384). */}
-        <RibbonGroup label={t('view.accessibilityGroup')}>
+        <RibbonGroup groupId="view.accessibility" label={t('view.accessibilityGroup')}>
           <RibbonButton id="ribbon-read-aloud"
             title={t('view.readAloudTitle')}
             icon={`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18 6a8.5 8.5 0 010 12"/></svg>`}
@@ -227,11 +233,11 @@ export default function ViewTab() {
           </RibbonButtonStack>
         </RibbonGroup>
 
-        <RibbonGroup label={t('view.appearance')}>
+        <RibbonGroup groupId="view.appearance" label={t('view.appearance')}>
           <ThemePicker />
         </RibbonGroup>
 
-        <RibbonGroup label={t('view.compareGroup') || 'Compare'}>
+        <RibbonGroup groupId="view.compare" label={t('view.compareGroup') || 'Compare'}>
           <RibbonButton id="ribbon-compare"
             title={t('compare.title') || 'Compare PDFs'}
             icon={`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="8" height="16"/><rect x="13" y="4" width="8" height="16"/><line x1="11" y1="12" x2="13" y2="12"/></svg>`}
@@ -244,7 +250,7 @@ export default function ViewTab() {
             }} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('view.window') || 'Window'}>
+        <RibbonGroup groupId="view.window" label={t('view.window') || 'Window'}>
           <RibbonButton id="ribbon-fullscreen"
             title={t('view.fullscreen') || 'Fullscreen'}
             icon={isFullscreen() ? fullscreenExitIcon : fullscreenIcon}

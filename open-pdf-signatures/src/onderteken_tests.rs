@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use super::onderteken::*;
+use sha2::{Digest, Sha256};
 use super::pdf_schrijven::tests::minimale_pdf;
 use super::pdf_schrijven::{schrijf_toevoeging, NieuwObject, Trailergegevens, XrefVorm};
 use super::pkcs12::{lees, ondertekenaar_index};
@@ -341,6 +342,123 @@ fn bestand_ondertekenen_weigert_hetzelfde_pad_en_laat_niets_half_achter() {
     std::fs::remove_dir_all(&map).unwrap();
 }
 
+#[test]
+fn extern_ondertekent_eenmaal_de_hash_van_de_attributen() {
+    use rsa::pkcs8::DecodePrivateKey;
+    use std::cell::Cell;
+
+    let map = proefmap("extern");
+    let bron = map.join("bron.pdf");
+    let pdf = pdf_met_annotatie();
+    std::fs::write(&bron, &pdf).unwrap();
+    let inhoud = lees(&p12("met-keten.p12"), WACHTWOORD).unwrap();
+    let blad = &inhoud.certificaten[ondertekenaar_index(&inhoud).unwrap()].der;
+    let sleutel = rsa::RsaPrivateKey::from_pkcs8_der(inhoud.sleutel_pkcs8.as_ref().unwrap()).unwrap();
+    let ca = test_ca();
+    for (subfilter, naam) in [(Subfilter::CadesDetached, "ETSI.CAdES.detached"), (Subfilter::Pkcs7Detached, "adbe.pkcs7.detached")] {
+        let doel = map.join(format!("{naam}.pdf"));
+        let ontvangen = Cell::new(None);
+        let teken = |hash: &[u8; 32]| {
+            assert!(ontvangen.replace(Some(*hash)).is_none(), "tweede aanroep van de provider");
+            Ok(sleutel.sign(rsa::Pkcs1v15Sign::new::<Sha256>(), hash).unwrap())
+        };
+        let opties = Ondertekenopties { subfilter, ..Default::default() };
+        onderteken_bestand_extern(&bron, &Sha256::digest(&pdf).into(), &doel, blad, &[&ca], &teken, &opties, None).unwrap();
+        let uit = std::fs::read(&doel).unwrap();
+        assert!(uit.starts_with(&pdf));
+        if programma("openssl") {
+            let o = openssl_met_wortel(&map, &uit, &ca);
+            assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+        }
+        let h = &verifieer(&uit)[0];
+        assert_eq!(h.integriteit, Some(Integriteit::Intact));
+        assert!(h.dekt_hele_document);
+        assert_eq!(h.subfilter.as_deref(), Some(naam));
+        let cms = super::cms_lees::lees_signed_data(&cms_uit_pdf(&uit)).unwrap();
+        assert!(cms.certificaten.contains(&ca));
+        let attrs = cms.ondertekenaars[0].ondertekende_attributen_der.as_ref().unwrap();
+        assert_eq!(ontvangen.get(), Some(Sha256::digest(attrs).into()));
+    }
+    std::fs::remove_dir_all(map).unwrap();
+}
+
+#[test]
+fn extern_weigert_ongeschikte_invoer_voor_de_provider_wordt_aangeroepen() {
+    let map = proefmap("extern-invoer");
+    let bron = map.join("bron.pdf");
+    let doel = map.join("doel.pdf");
+    std::fs::write(&bron, minimale_pdf()).unwrap();
+    let teken = |_: &[u8; 32]| panic!("onverwachte aanroep van de provider");
+    let probeer = |pad: &Path, cert: &[u8]| onderteken_bestand_extern(&bron, &Sha256::digest(minimale_pdf()).into(), pad, cert, &[], &teken, &Default::default(), None);
+    let cert = testcertificaat();
+    assert_eq!(probeer(&bron, &cert), Err(OndertekenFout::ZelfdeBestand));
+    assert_eq!(probeer(&doel, b"rommel"), Err(OndertekenFout::GeenCertificaat));
+    assert_eq!(
+        probeer(&doel, include_bytes!("../tests/fixtures/verifieer/blad-verkeerd-gebruik.der")),
+        Err(OndertekenFout::SleutelgebruikOngeschikt)
+    );
+    assert!(matches!(
+        probeer(&doel, include_bytes!("../tests/fixtures/verifieer/ec.der")),
+        Err(OndertekenFout::SleutelNietOndersteund { .. })
+    ));
+    std::fs::write(&bron, b"rommel").unwrap();
+    assert_eq!(probeer(&doel, &cert), Err(OndertekenFout::BronGewijzigd));
+    assert!(!doel.exists());
+    std::fs::remove_dir_all(map).unwrap();
+}
+
+#[test]
+fn extern_geeft_fouten_door_en_laat_het_doel_intact() {
+    use std::cell::Cell;
+
+    let map = proefmap("extern-fout");
+    let bron = map.join("bron.pdf");
+    let doel = map.join("doel.pdf");
+    std::fs::write(&bron, minimale_pdf()).unwrap();
+    std::fs::write(&doel, b"bestaand").unwrap();
+    let cert = testcertificaat();
+    let opties = Ondertekenopties::default();
+    for fout in [OndertekenFout::Afgebroken, OndertekenFout::Sleutelprovider { detail: "proef".into() }] {
+        let teken = |_: &[u8; 32]| Err(fout.clone());
+        assert_eq!(onderteken_bestand_extern(&bron, &Sha256::digest(minimale_pdf()).into(), &doel, &cert, &[], &teken, &opties, None), Err(fout));
+    }
+    let aantal = Cell::new(0);
+    let teken = |_: &[u8; 32]| {
+        aantal.set(aantal.get() + 1);
+        Ok(vec![0; 256])
+    };
+    let fout = onderteken_bestand_extern(&bron, &Sha256::digest(minimale_pdf()).into(), &doel, &cert, &[], &teken, &opties, None).unwrap_err();
+    assert!(matches!(fout, OndertekenFout::Intern { detail } if detail.starts_with("eigen controle")));
+    assert_eq!(aantal.replace(0), 1);
+    // Een te grote tijdstempel mag geen tweede ondertekening uitlokken.
+    let fout = onderteken_bestand_extern(&bron, &Sha256::digest(minimale_pdf()).into(), &doel, &cert, &[], &teken, &opties, Some(&mut te_groot_token)).unwrap_err();
+    assert!(matches!(fout, OndertekenFout::Intern { detail } if detail.contains("past niet")));
+    assert_eq!(aantal.get(), 1);
+    assert_eq!(std::fs::read(&doel).unwrap(), b"bestaand");
+    assert_eq!(std::fs::read_dir(&map).unwrap().count(), 2);
+    std::fs::remove_dir_all(map).unwrap();
+}
+
+fn te_groot_token(_: &[u8]) -> Result<Vec<u8>, String> {
+    use der::Encode;
+    Ok(der::asn1::OctetString::new(vec![0; 20_000]).unwrap().to_der().unwrap())
+}
+
+#[test]
+fn p12_probeert_het_opnieuw_als_de_tijdstempel_niet_past() {
+    let mut aantal = 0;
+    let mut dienst = |waarde: &[u8]| {
+        aantal += 1;
+        if aantal == 1 {
+            return te_groot_token(waarde);
+        }
+        Err("tweede poging".into())
+    };
+    let uit = onderteken(&minimale_pdf(), &p12("openssl3-aes256.p12"), WACHTWOORD, &Default::default(), Some(&mut dienst));
+    assert_eq!(uit, Err(OndertekenFout::Tijdstempel { detail: "tweede poging".into() }));
+    assert_eq!(aantal, 2);
+}
+
 // ---- Onafhankelijke lezers: OpenSSL en Poppler (pdfsig), indien aanwezig ----
 
 fn programma(naam: &str) -> bool {
@@ -361,20 +479,30 @@ fn pem(der: &[u8]) -> String {
     format!("-----BEGIN CERTIFICATE-----\n{}\n-----END CERTIFICATE-----\n", regels.join("\n"))
 }
 
-/// Haalt CMS en ondertekende bytes uit `pdf` en laat `openssl cms -verify` ze controleren.
-fn openssl_controle(map: &Path, pdf: &[u8]) -> std::process::Output {
-    let [_, l1, s2, l2] = laatste_bytebereik(pdf);
+fn cms_uit_pdf(pdf: &[u8]) -> Vec<u8> {
+    let [_, l1, s2, _] = laatste_bytebereik(pdf);
     let hex = std::str::from_utf8(&pdf[l1 + 1..s2 - 1]).unwrap();
     let mut cms: Vec<u8> = (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap()).collect();
     // Vulnullen achter de DER weghalen.
     let (_, rest) = super::ber::lees_tlv(&cms).unwrap();
     let lengte = cms.len() - rest.len();
     cms.truncate(lengte);
+    cms
+}
+
+/// Haalt CMS en ondertekende bytes uit `pdf` en laat `openssl cms -verify` ze controleren.
+fn openssl_controle(map: &Path, pdf: &[u8]) -> std::process::Output {
+    openssl_met_wortel(map, pdf, &testcertificaat())
+}
+
+fn openssl_met_wortel(map: &Path, pdf: &[u8], wortel: &[u8]) -> std::process::Output {
+    let [_, l1, s2, l2] = laatste_bytebereik(pdf);
+    let cms = cms_uit_pdf(pdf);
     let mut gegevens = pdf[..l1].to_vec();
     gegevens.extend_from_slice(&pdf[s2..s2 + l2]);
     std::fs::write(map.join("handtekening.der"), &cms).unwrap();
     std::fs::write(map.join("gegevens.bin"), &gegevens).unwrap();
-    std::fs::write(map.join("wortel.pem"), pem(&testcertificaat())).unwrap();
+    std::fs::write(map.join("wortel.pem"), pem(wortel)).unwrap();
     Command::new("openssl")
         .args(["cms", "-verify", "-binary", "-inform", "DER", "-purpose", "any"])
         .arg("-in")

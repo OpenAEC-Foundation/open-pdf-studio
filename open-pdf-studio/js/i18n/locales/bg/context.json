@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "„{{command}}“ не е налично сега: проверете избора.",
   "annotation": {
     "openPopUpNote": "Отваряне на изскачаща бележка",
     "hidePopUpNote": "Скриване на изскачаща бележка",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Коментар към избраното...",
     "highlightSelection": "Маркиране на избраното",
     "strikethroughSelection": "Зачеркване на избраното",
     "underlineSelection": "Подчертаване на избраното",

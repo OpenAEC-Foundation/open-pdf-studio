@@ -314,3 +314,35 @@ test('replacing the whole catalog ends the item in use and is stored', async () 
   assert.equal(store.selectedItemId(), null);
   await settled(() => stored().sets.length === 1 && stored().sets[0].name === 'B');
 });
+
+// ── Shortcuts for the items (#1592) ──────────────────────────────────────
+
+test('an item is a command; its shortcut survives rename and move, and a deleted item gives it back', async () => {
+  const { sneltoetsen, pasSneltoetsVoorkeurToe, voerSneltoetsUit } = await import('../../core/keybindings/app-shortcuts.js');
+  const { categoryLabel } = await import('../../core/keybindings/labels.js');
+  openDocument();
+  const item = (id, name) => ({ id, name, type: 'line', props: { strokeColor: '#ff0000' } });
+  await store.replaceToolSetsCatalog({ sets: [
+    { id: 'a', name: 'Walls', items: [item('w1', 'Brick'), item('w2', 'Wood')] }, { id: 'b', name: 'Floors', items: [] },
+  ] });
+  state.preferences.keyboardShortcuts = { 'toolset:w1': ['Ctrl+Alt+1'], 'toolset:w2': ['Ctrl+Alt+2'], 'toolset:elsewhere': ['Ctrl+Alt+9'] };
+  pasSneltoetsVoorkeurToe(state.preferences.keyboardShortcuts);
+
+  assert.equal(sneltoetsen.get('toolset:w1').label, 'Brick');
+  assert.equal(categoryLabel(sneltoetsen.get('toolset:w1').category, () => 'Tool Sets'), 'Tool Sets: Walls');
+  store.renameToolSetItem('w1', 'Brick 100');
+  store.moveToolSetItem('w1', 'b');
+  assert.equal(sneltoetsen.get('toolset:w1').label, 'Brick 100');
+  assert.equal(sneltoetsen.get('toolset:w1').category, 'toolSets:Floors');
+  assert.equal(sneltoetsen.ownerOf('Ctrl+Alt+1'), 'toolset:w1');
+  await settled(() => stored().sets[1]?.items[0]?.id === 'w1'); // so also after a restart
+
+  assert.equal(await voerSneltoetsUit('toolset:nothing'), false);
+  assert.equal(await voerSneltoetsUit('toolset:w2'), true);
+
+  store.deleteToolSetItem('w1');
+  assert.equal(sneltoetsen.has('toolset:w1'), false);
+  assert.equal(sneltoetsen.ownerOf('Ctrl+Alt+1'), null, 'the key is free again');
+  assert.deepEqual(Object.keys(state.preferences.keyboardShortcuts), ['toolset:w2', 'toolset:elsewhere'],
+    'a shortcut of an item that is not here stays');
+});

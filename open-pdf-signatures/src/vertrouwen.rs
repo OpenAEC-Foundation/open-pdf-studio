@@ -921,7 +921,9 @@ fn gebruik_klopt_op(pad: &[&Certificaat], i: usize, rol: Rol) -> bool {
     true
 }
 
-fn blad_gebruik_klopt(blad: &Certificaat, rol: Rol) -> bool {
+/// Toets het sleutelgebruik en de uitgebreide gebruiksdoelen van het blad,
+/// zonder daarmee een uitspraak over de vertrouwensketen te doen.
+pub fn blad_gebruik_klopt(blad: &Certificaat, rol: Rol) -> bool {
     if let Some(ku) = extensie(blad, KEY_USAGE) {
         match KeyUsage::from_der(ku) {
             Ok(ku) if ku.digital_signature() || ku.non_repudiation() => {}

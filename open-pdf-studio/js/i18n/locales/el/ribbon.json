@@ -110,6 +110,8 @@
     "cadExportTitle": "Εξαγωγή του διανυσματικού σχεδίου σε DXF ή DWG"
   },
   "comment": {
+    "eraseAreaHint": "Σύρετε ένα πλαίσιο γύρω από το περιεχόμενο της σελίδας που θα διαγραφεί. Esc για ακύρωση.",
+    "eraseArea": "Διαγραφή περιοχής",
     "scaleRegion": "Περιοχή κλίμακας",
     "scaleRegionFullPage": "Περιοχή κλίμακας στη σελίδα",
     "scaleRegionFullPageTitle": "Τοποθέτηση περιοχής κλίμακας που καλύπτει ολόκληρη τη σελίδα",
@@ -721,6 +723,7 @@
     "modify": "Τροποποίηση",
     "edit": "Επεξεργασία",
     "clipboard": "Πρόχειρο",
+    "snapGroup": "Κούμπωμα",
     "collection": "Συλλογή",
     "settings": "Ρυθμίσεις",
     "selectAll": "Επιλογή όλων",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Προσαρμογή περιβάλλοντος",
+    "intro": "Οι αλλαγές ισχύουν αμέσως, διατηρούνται μετά την επανεκκίνηση και ανήκουν στο προφίλ χρήστη.",
+    "ribbonGroups": "Ομάδες κορδέλας",
+    "showFull": "Πλήρης εμφάνιση",
+    "collapse": "Σύμπτυξη σε ένα κουμπί",
+    "panelTabs": "Καρτέλες αριστερού πλαισίου",
+    "shown": "Εμφανίζονται",
+    "availableTools": "Διαθέσιμα εργαλεία",
+    "separator": "Διαχωριστική γραμμή"
   },
   "workspace": {
     "button": "Workspace",

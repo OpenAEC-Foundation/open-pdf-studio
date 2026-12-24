@@ -110,6 +110,8 @@
     "cadExportTitle": "ສົ່ງອອກຮູບແຕ້ມເວັກເຕີເປັນ DXF ຫຼື DWG"
   },
   "comment": {
+    "eraseAreaHint": "ລາກກ່ອງອ້ອມເນື້ອໃນໜ້າທີ່ຕ້ອງການລຶບ. Esc ເພື່ອຍົກເລີກ.",
+    "eraseArea": "ລຶບພື້ນທີ່",
     "scaleRegion": "ພື້ນທີ່ກຳນົດມາດຕາສ່ວນ",
     "scaleRegionFullPage": "ມາດຕາສ່ວນທົ່ວທັງໜ້າ",
     "scaleRegionFullPageTitle": "ວາງພື້ນທີ່ມາດຕາສ່ວນໃຫ້ກວມເອົາທັງໝົດໜ້າ",
@@ -671,6 +673,7 @@
     "modify": "ດັດແປງ",
     "edit": "ແກ້ໄຂ",
     "clipboard": "ຄລິບບອດ",
+    "snapGroup": "ການດຶງດູດ (Snapping)",
     "collection": "ຊຸດກຸ່ມວັດຖຸ",
     "settings": "ການຕັ້ງຄ່າ",
     "selectAll": "ເລືອກທັງໝົດ",
@@ -988,6 +991,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "ປັບແຕ່ງໜ້າຈໍ",
+    "intro": "ການປ່ຽນແປງມີຜົນທັນທີ, ຍັງຄົງຢູ່ຫຼັງເປີດໃໝ່ ແລະ ເປັນສ່ວນໜຶ່ງຂອງໂປຣໄຟລ໌ຜູ້ໃຊ້.",
+    "ribbonGroups": "ກຸ່ມໃນແຖບຄຳສັ່ງ",
+    "showFull": "ສະແດງເຕັມ",
+    "collapse": "ຫຍໍ້ເປັນປຸ່ມດຽວ",
+    "panelTabs": "ແຖບຂອງແຜງຊ້າຍ",
+    "shown": "ສະແດງຢູ່",
+    "availableTools": "ເຄື່ອງມືທີ່ມີ",
+    "separator": "ເສັ້ນແບ່ງ"
   },
   "workspace": {
     "button": "Workspace",

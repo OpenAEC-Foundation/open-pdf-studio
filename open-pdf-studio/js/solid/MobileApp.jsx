@@ -1,16 +1,16 @@
-import { createSignal, onMount, onCleanup, Show, For } from 'solid-js';
-import { useTranslation } from '../i18n/useTranslation.js';
+import { createEffect, createSignal, onMount, onCleanup, Show, For } from 'solid-js';
+import { useTranslation, localizeNumber } from '../i18n/useTranslation.js';
 import { state, getActiveDocument } from '../core/state.js';
 import { isTauri, extractFileName } from '../core/platform.js';
 import { knopUit, meldingTekst } from '../core/webfuncties.js';
-import { loadPDF, loadPDFIfNeeded } from '../pdf/loader.js';
-import { goToPage, setZoom } from '../pdf/renderer.js';
+import { loadPDF, loadPDFIfNeeded, isPdfAReadOnly } from '../pdf/loader.js';
+import { goToPage, setViewMode, setZoom } from '../pdf/renderer.js';
 import { draaiVanafKnop } from '../pdf/pagina-draaien.js';
 import { createTab } from '../ui/chrome/tabs.js';
 import { initDomElements } from '../ui/dom-elements.js';
 import { applyTheme, savePreferences } from '../core/preferences.js';
 import { getSelectedText } from '../text/text-selection.js';
-import { initPinchZoom, initDoubleTap, initSwipeNavigation } from '../mobile/touch-gestures.js';
+import { initAanraakgebaren } from '../mobile/touch-gestures.js';
 import { getRecentFiles, addRecentFile, clearRecentFiles } from '../mobile/recent-files.js';
 import { LANGUAGES } from '../i18n/config.js';
 import { changeLanguage } from '../i18n/useTranslation.js';
@@ -19,12 +19,22 @@ import DialogHost from './components/DialogHost.jsx';
 import { openDialog } from './stores/dialogStore.js';
 import { setTool } from '../tools/manager.js';
 import { savePDF, savePDFAs } from '../pdf/save-commands.js';
-import { MOBIELE_GEREEDSCHAPPEN } from '../mobile/mobiele-gereedschappen.js';
-import { MOBIELE_ACTIES, actieUit, geselecteerdeMarkeringen } from '../mobile/mobiele-acties.js';
+import { undo, redo, canUndo, canRedo } from '../core/undo-manager.js';
+import { isGemerkt, wisselPaginaMerk } from '../mobile/pagina-merken.js';
+import { kiesPen } from '../mobile/markeerstijl.js';
+import { MOBIELE_GROEPEN, actieUit, geselecteerdeMarkeringen } from '../mobile/mobiele-acties.js';
 import { showMessage } from './stores/dialogStore.js';
 import { showLoading, hideLoading } from '../ui/chrome/dialogs.js';
 import { foutBericht } from '../core/fout-bericht.js';
 import { startIpcWekker } from '../mobile/ipc-wekker.js';
+import { clientNaarPagina } from '../pdf/weergave-ruimte.js';
+import MobielIcoon from './components/mobile/MobielIcoon.jsx';
+import MobielZoeken from './components/mobile/MobielZoeken.jsx';
+import MobieleSchuifbalk from './components/mobile/MobieleSchuifbalk.jsx';
+import MobieleInhoud from './components/mobile/MobieleInhoud.jsx';
+import PaginaOverzicht from './components/mobile/PaginaOverzicht.jsx';
+import MarkeerBalk from './components/mobile/MarkeerBalk.jsx';
+import { BalkKnop, MobieleWerkbalk } from './components/mobile/MobieleWerkbalk.jsx';
 
 export default function MobileApp() {
   const { t } = useTranslation('common');
@@ -34,8 +44,10 @@ export default function MobileApp() {
   // titelbalk van het bureaublad (#548). Op Android gewoon aan (#593).
   const feedbackUit = knopUit('send-feedback', { inTauri: isTauri() });
   const [drawerOpen, setDrawerOpen] = createSignal(false);
-  const [toolsOpen, setToolsOpen] = createSignal(false);
-  const [moreOpen, setMoreOpen] = createSignal(false);
+  const [searchOpen, setSearchOpen] = createSignal(false);
+  const [overviewOpen, setOverviewOpen] = createSignal(false);
+  const [outlineOpen, setOutlineOpen] = createSignal(false);
+  const [markupMode, setMarkupMode] = createSignal(false);
   const [darkMode, setDarkMode] = createSignal(false);
   const [fullscreen, setFullscreen] = createSignal(false);
   const [barsVisible, setBarsVisible] = createSignal(false);
@@ -76,9 +88,7 @@ export default function MobileApp() {
 
     // Init touch gestures on main container
     if (mainRef) {
-      initPinchZoom(mainRef);
-      initDoubleTap(mainRef);
-      initSwipeNavigation(mainRef);
+      onCleanup(initAanraakgebaren(mainRef));
     }
 
     // Listen for text selection changes to show/hide copy FAB
@@ -229,19 +239,115 @@ export default function MobileApp() {
     openDialog('about');
   }
 
-  function handlePickTool(tool) {
-    setToolsOpen(false);
-    setTool(tool);
-  }
-
-  // --- Meer-menu (#953): delen, afbeelding/foto/scan, markeringen ---
+  // --- Acties uit het menu en de onderbalk ---
 
   async function handleShare() {
-    setDrawerOpen(false);
-    setMoreOpen(false);
     const { deelHuidigDocument } = await import('../pdf/delen.js');
     await deelHuidigDocument();
   }
+
+  // Afdrukken (#1505): het afdrukvenster van Android. Het voorbereiden duurt op
+  // een grote tekeningenset even, dus staat er een voortgangsvenster bij.
+  async function handlePrint() {
+    const doc = getActiveDocument();
+    if (!doc?.pdfDoc) return;
+    const { drukAfOpAndroid, kanAfdrukken } = await import('../pdf/android-afdrukken.js');
+    if (!kanAfdrukken()) {
+      showMessage(t('mobileMore.printUnavailable'));
+      return;
+    }
+    showLoading(t('mobileMore.printPreparing'));
+    try {
+      await drukAfOpAndroid(doc);
+      hideLoading();
+    } catch (err) {
+      console.warn('Print failed:', err);
+      hideLoading();
+      showMessage(t('mobileMore.printFailed', { error: foutBericht(err) }));
+    }
+  }
+
+  const pageLabel = (page) => t('symbolSearch.page', { ns: 'dialogs', page });
+
+  // Een pagina als bladwijzer merken of het merk weghalen (#1500).
+  function handleToggleBookmark(page) {
+    const doc = getActiveDocument();
+    if (!doc?.pdfDoc || isPdfAReadOnly()) return;
+    wisselPaginaMerk(doc, page ?? doc.currentPage, pageLabel(page ?? doc.currentPage))
+      .catch((e) => console.warn('Bookmark failed:', e));
+  }
+
+  function handleGoToBookmark(id) {
+    import('../ui/panels/bookmarks.js').then((m) => m.selectBookmark(id));
+  }
+
+  // Per pagina of doorlopend (#1499); de keuze geldt ook voor het volgende document.
+  const isContinuous = () => currentDoc()?.viewMode === 'continuous';
+  async function handleToggleViewMode() {
+    const mode = isContinuous() ? 'single' : 'continuous';
+    state.preferences.defaultViewMode = mode;
+    savePreferences();
+    await setViewMode(mode);
+  }
+
+  // Ondertekenen (#1502): de handtekening komt midden in beeld en is daarna
+  // geselecteerd, klaar om te verslepen en te vergroten.
+  async function handleSign() {
+    const doc = getActiveDocument();
+    if (!doc?.pdfDoc || isPdfAReadOnly()) return;
+    leaveMarkup();
+    const r = document.getElementById('pdf-container').getBoundingClientRect();
+    const p = clientNaarPagina(doc.currentPage, r.left + r.width / 2, r.top + r.height / 2);
+    openDialog('signature', { x: p?.x ?? 150, y: p?.y ?? 150, page: doc.currentPage });
+  }
+
+  function leaveMarkup() {
+    setMarkupMode(false);
+    setTool('select');
+  }
+
+  function handleMarkup() {
+    setMarkupMode(true);
+    kiesPen(state.preferences, 'pen');
+    setTool('draw');
+  }
+
+  // Eén tik op de pagina plaatst de tekst of notitie; daarna is selecteren
+  // weer actief (maybeRevertToSelect in tools/manager.js).
+  const toggleTool = (tool) => setTool(state.currentTool === tool ? 'select' : tool);
+
+  // De knoppen bij een geselecteerde markering.
+  const selection = () => geselecteerdeMarkeringen(currentDoc());
+  const editable = () => {
+    const sel = selection();
+    return sel.length === 1 && !sel[0].locked && ['textbox', 'callout', 'comment', 'link'].includes(sel[0].type);
+  };
+  async function handleEditSelection() {
+    const ann = selection()[0];
+    if (!ann) return;
+    if (ann.type === 'comment') {
+      (await import('../bridge.js')).openStickyPopup(ann);
+    } else if (ann.type === 'link') {
+      (await import('../annotations/link/link-maken.js')).bewerkLink(ann);
+    } else {
+      (await import('../tools/text-editing.js')).startTextEditing(ann);
+    }
+  }
+  function clearSelection() {
+    const doc = getActiveDocument();
+    if (!doc) return;
+    doc.selectedAnnotation = null;
+    doc.selectedAnnotations = [];
+    redrawAnn();
+  }
+
+  // Een ander document of geen document meer: het zoeken en de vensters sluiten.
+  createEffect(() => {
+    currentDoc()?.id;
+    setSearchOpen(false);
+    setOverviewOpen(false);
+    setOutlineOpen(false);
+  });
 
   function redrawAnn() {
     import('../annotations/rendering.js').then((m) => {
@@ -367,7 +473,23 @@ export default function MobileApp() {
 
   // Eén handler per item van MOBIELE_ACTIES (mobiele-acties.test.mjs).
   const ACTIE_HANDLERS = {
+    open: handleOpen,
+    save: handleSave,
+    saveAs: handleSaveAs,
     share: handleShare,
+    print: handlePrint,
+    text: () => { leaveMarkup(); setTool('text'); },
+    comment: () => { leaveMarkup(); setTool('comment'); },
+    signature: handleSign,
+    markup: handleMarkup,
+    find: () => setSearchOpen(true),
+    pageOverview: () => setOverviewOpen(true),
+    outline: () => setOutlineOpen(true),
+    viewMode: handleToggleViewMode,
+    rotateLeft: () => draaiVanafKnop(-90),
+    rotateRight: () => draaiVanafKnop(90),
+    fullscreen: handleToggleFullscreen,
+    darkMode: handleToggleDarkMode,
     insertImage: () => imageInputRef?.click(),
     // Hyperlink (#953): uit de tekstselectie, anders een vak slepen.
     insertLink: () => import('../annotations/link/link-maken.js').then((m) => m.startLink()),
@@ -379,10 +501,61 @@ export default function MobileApp() {
   };
 
   function handlePickAction(id) {
-    setMoreOpen(false);
     setDrawerOpen(false);
     ACTIE_HANDLERS[id]?.();
   }
+
+  const label = (sleutel) => { const [ns, k] = sleutel.split(':'); return t(k, { ns }); };
+  const aanStand = { viewMode: isContinuous, darkMode, fullscreen };
+  const uit = (id) => actieUit(id, { doc: currentDoc(), state, alleenLezen: isPdfAReadOnly() });
+
+  // --- Onderbalk (#1504) ---
+
+  const curPage = () => currentDoc()?.currentPage || 1;
+  // `i18n` is een "naamruimte:sleutel"; de id van een menu-actie doet hetzelfde als in het menu.
+  const knop = (id, i18n, o = {}) => ({
+    id, icoon: id, label: () => label(i18n), uit: () => uit(id), doe: () => ACTIE_HANDLERS[id](), ...o,
+  });
+  const stappen = [
+    knop('undo', 'common:undo', { uit: () => !canUndo(), doe: () => undo() }),
+    knop('redo', 'common:redo', { uit: () => !canRedo(), doe: () => redo() }),
+  ];
+  const balk = [
+    [knop('markup', 'common:mobileMore.drawMarkup')],
+    [
+      knop('previous', 'common:pageNav.previousPage', { icoon: () => (isRTL() ? 'verder' : 'terug'), uit: () => curPage() <= 1, doe: handlePrevPage }),
+      { maak: () => (
+        <button class="mobile-page-info" onClick={handleOpenGoto} aria-label={t('leftPanel.goToPageLink')}>
+          {localizeNumber(`${curPage()} / ${totalPages()}`)}
+        </button>
+      ) },
+      knop('next', 'common:pageNav.nextPage', { icoon: () => (isRTL() ? 'terug' : 'verder'), uit: () => curPage() >= totalPages(), doe: handleNextPage }),
+    ],
+    [
+      knop('pageOverview', 'properties:leftPanel.thumbnails'),
+      knop('viewMode', 'ribbon:view.continuous', { icoon: 'doorlopend', aan: isContinuous }),
+      knop('zoomOut', 'ribbon:home.zoomOut', { uit: () => false, doe: handleZoomOut }),
+      knop('zoomIn', 'ribbon:home.zoomIn', { uit: () => false, doe: handleZoomIn }),
+    ],
+    stappen,
+    [
+      knop('text', 'ribbon:home.addText', { aan: () => state.currentTool === 'text', doe: () => toggleTool('text') }),
+      knop('comment', 'ribbon:comment.note', { aan: () => state.currentTool === 'comment', doe: () => toggleTool('comment') }),
+      knop('signature', 'ribbon:comment.signature'),
+    ],
+    [
+      knop('rotateLeft', 'ribbon:home.rotateLeft'),
+      knop('rotateRight', 'ribbon:home.rotateRight'),
+      knop('fullscreen', 'ribbon:view.fullscreen', { icoon: () => (fullscreen() ? 'fullscreenUit' : 'fullscreen'), aan: fullscreen }),
+    ],
+  ];
+  const selectieKnoppen = [
+    { id: 'edit', icoon: 'markup', label: () => t('edit'), uit: () => !editable(), doe: handleEditSelection },
+    { id: 'copy', icoon: 'copyMarkup', label: () => t('mobileMore.copyMarkup'), doe: handleCopyMarkup },
+    { id: 'delete', icoon: 'deleteMarkup', label: () => t('mobileMore.deleteMarkup'), uit: () => uit('deleteMarkup'), doe: handleDeleteMarkup },
+    ...stappen,
+  ];
+  const toonSelectie = () => selection().length > 0 && state.currentTool === 'select' && !state.isEditingText;
 
   // --- Dark mode toggle ---
 
@@ -417,12 +590,6 @@ export default function MobileApp() {
     }
   }
 
-  // --- Page rotation ---
-
-  function handleRotate() {
-    draaiVanafKnop(90);
-  }
-
   // --- Fullscreen ---
 
   function handleToggleFullscreen() {
@@ -443,8 +610,12 @@ export default function MobileApp() {
     }
   }
 
+  // Met een gereedschap, een selectie of de zoekbalk blijven de balken staan:
+  // een tik op de pagina is dan voor het gereedschap, en Gereed staat in de balk.
+  const barsNeeded = () => markupMode() || searchOpen() || state.currentTool !== 'select' || toonSelectie();
+
   function handleFullscreenTap() {
-    if (!fullscreen()) return;
+    if (!fullscreen() || state.currentTool !== 'select') return;
 
     if (barsVisible()) {
       setBarsVisible(false);
@@ -480,7 +651,7 @@ export default function MobileApp() {
   }
 
   return (
-    <div class="mobile-app" classList={{ fullscreen: fullscreen(), 'bars-visible': barsVisible() }}>
+    <div class="mobile-app" classList={{ fullscreen: fullscreen(), 'bars-visible': barsVisible() || barsNeeded() }}>
       {/* Hidden file input for browser fallback */}
       <input
         type="file"
@@ -493,50 +664,47 @@ export default function MobileApp() {
       <input type="file" accept="image/*" capture="environment" style="display:none" ref={photoInputRef} onChange={handleImageInput} />
       <input type="file" accept="image/*" capture="environment" style="display:none" ref={scanInputRef} onChange={handleScanInput} />
 
-      {/* Top bar */}
-      <div class="mobile-topbar">
-        <button class="mobile-topbar-btn" onClick={() => setDrawerOpen(true)} aria-label="Menu">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
-          </svg>
-        </button>
-        <span class="mobile-topbar-title">{fileName()}</span>
-        <button class="mobile-topbar-btn" onClick={handleToggleDarkMode} aria-label="Toggle dark mode">
-          <Show when={darkMode()} fallback={
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-            </svg>
+      {/* Bovenbalk: één menu (#1504), de bladwijzer van deze pagina en zoeken. */}
+      <Show when={searchOpen() && hasDocument()} fallback={
+        <div class="mobile-topbar">
+          <button class="mobile-topbar-btn" id="mobile-menu" onClick={() => setDrawerOpen(true)} aria-label={t('leftPanel.annotationsMenu', { ns: 'properties' })}>
+            <MobielIcoon naam="menu" maat={24} />
+          </button>
+          <span class="mobile-topbar-title">{fileName()}</span>
+          <Show when={hasDocument()} fallback={
+            <button class="mobile-topbar-btn" onClick={handleOpen} aria-label={t('open')}>
+              <MobielIcoon naam="open" maat={24} />
+            </button>
           }>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="5" />
-              <line x1="12" y1="1" x2="12" y2="3" />
-              <line x1="12" y1="21" x2="12" y2="23" />
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-              <line x1="1" y1="12" x2="3" y2="12" />
-              <line x1="21" y1="12" x2="23" y2="12" />
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-            </svg>
+            <button
+              class="mobile-topbar-btn"
+              id="mobile-bookmark"
+              classList={{ active: isGemerkt(currentDoc(), curPage()) }}
+              disabled={isPdfAReadOnly()}
+              aria-pressed={isGemerkt(currentDoc(), curPage())}
+              aria-label={tContext('page.addBookmark')}
+              onClick={() => handleToggleBookmark()}
+            >
+              <MobielIcoon naam={isGemerkt(currentDoc(), curPage()) ? 'bladwijzerVol' : 'bladwijzer'} />
+            </button>
+            <button class="mobile-topbar-btn" id="mobile-find" onClick={() => setSearchOpen(true)} aria-label={t('find')}>
+              <MobielIcoon naam="zoeken" />
+            </button>
           </Show>
-        </button>
-        <button class="mobile-topbar-btn" onClick={handleOpen} aria-label="Open file">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
-          </svg>
-        </button>
-      </div>
+        </div>
+      }>
+        <MobielZoeken onClose={() => setSearchOpen(false)} />
+      </Show>
 
       {/* Main PDF view */}
       <div class="mobile-main" ref={mainRef} onClick={handleFullscreenTap}>
+        <Show when={isContinuous() && totalPages() > 1}>
+          <MobieleSchuifbalk onBladwijzer={handleGoToBookmark} />
+        </Show>
         <Show when={!hasDocument()}>
           <div class="mobile-placeholder">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="64" height="64">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-            <p>Open a PDF file to get started</p>
+            <MobielIcoon naam="document" maat={64} />
+            <p>{t('noDocuments')}</p>
             <button class="mobile-open-btn" onClick={handleOpen}>
               {t('open')} PDF
             </button>
@@ -556,150 +724,45 @@ export default function MobileApp() {
         </div>
       </div>
 
-      {/* Bottom toolbar */}
+      {/* Onderbalk: de markeerstand, de selectie of de gewone knoppen. */}
       <Show when={hasDocument()}>
         <div class="mobile-bottombar" classList={{ collapsed: toolbarCollapsed() }}>
-          {/* Collapse/expand handle */}
-          <button class="mobile-toolbar-collapse-handle" onClick={handleToggleCollapse} aria-label={toolbarCollapsed() ? 'Expand toolbar' : 'Collapse toolbar'}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <Show when={toolbarCollapsed()} fallback={
-                <polyline points="6 9 12 15 18 9" />
-              }>
-                <polyline points="6 15 12 9 18 15" />
-              </Show>
-            </svg>
+          <button class="mobile-toolbar-collapse-handle" onClick={handleToggleCollapse} aria-expanded={!toolbarCollapsed()} aria-label={t('home.tools', { ns: 'ribbon' })}>
+            <MobielIcoon naam={toolbarCollapsed() ? 'omhoog' : 'omlaag'} maat={16} />
           </button>
-
-          <div class="mobile-toolbar-content">
-            <button class="mobile-toolbar-btn" onClick={isRTL() ? handleNextPage : handlePrevPage} disabled={isRTL() ? (state.documents[state.activeDocumentIndex]?.currentPage || 1) >= totalPages() : (state.documents[state.activeDocumentIndex]?.currentPage || 1) <= 1} aria-label="Previous page">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-            </button>
-
-            <button class="mobile-page-info" onClick={handleOpenGoto} aria-label="Go to page">
-              {state.documents[state.activeDocumentIndex]?.currentPage || 1} / {totalPages()}
-            </button>
-
-            <button class="mobile-toolbar-btn" onClick={isRTL() ? handlePrevPage : handleNextPage} disabled={isRTL() ? (state.documents[state.activeDocumentIndex]?.currentPage || 1) <= 1 : (state.documents[state.activeDocumentIndex]?.currentPage || 1) >= totalPages()} aria-label="Next page">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="9 6 15 12 9 18" />
-              </svg>
-            </button>
-
-            <div class="mobile-toolbar-separator"></div>
-
-            <button class="mobile-toolbar-btn" onClick={handleZoomOut} aria-label="Zoom out">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="8" y1="11" x2="14" y2="11" />
-              </svg>
-            </button>
-
-            <button class="mobile-toolbar-btn" onClick={handleZoomIn} aria-label="Zoom in">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="11" y1="8" x2="11" y2="14" />
-                <line x1="8" y1="11" x2="14" y2="11" />
-              </svg>
-            </button>
-
-            <div class="mobile-toolbar-separator"></div>
-
-            {/* Rotate button */}
-            <button class="mobile-toolbar-btn" onClick={handleRotate} aria-label="Rotate page">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="1 4 1 10 7 10" />
-                <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
-              </svg>
-            </button>
-
-            {/* Fullscreen button */}
-            <button class="mobile-toolbar-btn" onClick={handleToggleFullscreen} aria-label={fullscreen() ? 'Exit fullscreen' : 'Fullscreen'}>
-              <Show when={fullscreen()} fallback={
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="15 3 21 3 21 9" />
-                  <polyline points="9 21 3 21 3 15" />
-                  <line x1="21" y1="3" x2="14" y2="10" />
-                  <line x1="3" y1="21" x2="10" y2="14" />
-                </svg>
-              }>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="4 14 10 14 10 20" />
-                  <polyline points="20 10 14 10 14 4" />
-                  <line x1="14" y1="10" x2="21" y2="3" />
-                  <line x1="3" y1="21" x2="10" y2="14" />
-                </svg>
+          <Show when={!toolbarCollapsed()}>
+            <Show when={toonSelectie()}>
+              <div class="mobile-markup-row">
+                <div class="mobile-toolbar-content" role="toolbar">
+                  <For each={selectieKnoppen}>{(k) => <BalkKnop k={k} />}</For>
+                </div>
+                <button class="mobile-done" data-knop="selection-done" onClick={clearSelection}>
+                  <MobielIcoon naam="klaar" maat={20} />
+                  <span>{t('wizard.done', { ns: 'properties' })}</span>
+                </button>
+              </div>
+            </Show>
+            <Show when={!toonSelectie()}>
+              <Show when={markupMode()} fallback={<MobieleWerkbalk groepen={balk} />}>
+                <MarkeerBalk stappen={stappen} onKlaar={leaveMarkup} />
               </Show>
-            </button>
-
-            <div class="mobile-toolbar-separator"></div>
-
-            <button class="mobile-toolbar-btn" onClick={() => setToolsOpen(!toolsOpen())} aria-label="Annotation tools">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-              </svg>
-            </button>
-
-            <button class="mobile-toolbar-btn" id="mobile-more" onClick={() => { setToolsOpen(false); setMoreOpen(!moreOpen()); }} aria-label={t('mobileMore.more')}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                <circle cx="12" cy="5" r="2" />
-                <circle cx="12" cy="12" r="2" />
-                <circle cx="12" cy="19" r="2" />
-              </svg>
-            </button>
-          </div>
+            </Show>
+          </Show>
         </div>
       </Show>
 
-      {/* Annotation tools dropdown */}
-      <Show when={toolsOpen()}>
-        <div class="mobile-tools-overlay" onClick={() => setToolsOpen(false)}>
-          <div class="mobile-tools-menu" onClick={(e) => e.stopPropagation()}>
-            <For each={MOBIELE_GEREEDSCHAPPEN}>
-              {(item) => (
-                <button
-                  class="mobile-tools-item"
-                  classList={{ active: state.currentTool === item.tool }}
-                  data-tool={item.tool}
-                  onClick={() => handlePickTool(item.tool)}
-                >
-                  <ToolIcon tool={item.tool} />
-                  <span>{tRibbon(item.label)}</span>
-                </button>
-              )}
-            </For>
-          </div>
-        </div>
+      <Show when={overviewOpen() && hasDocument()}>
+        <PaginaOverzicht onClose={() => setOverviewOpen(false)} onMerk={handleToggleBookmark} />
       </Show>
-
-      {/* Meer-menu (#953) */}
-      <Show when={moreOpen()}>
-        <div class="mobile-tools-overlay" onClick={() => setMoreOpen(false)}>
-          <div class="mobile-tools-menu" onClick={(e) => e.stopPropagation()}>
-            <For each={MOBIELE_ACTIES}>
-              {(item) => (
-                <button
-                  class="mobile-tools-item"
-                  data-action={item.id}
-                  disabled={actieUit(item.id, { doc: getActiveDocument(), state })}
-                  onClick={() => handlePickAction(item.id)}
-                >
-                  <ActionIcon action={item.id} />
-                  <span>{t(item.label)}</span>
-                </button>
-              )}
-            </For>
-          </div>
-        </div>
+      <Show when={outlineOpen() && hasDocument()}>
+        <MobieleInhoud onClose={() => setOutlineOpen(false)} onBladwijzer={handleGoToBookmark} />
       </Show>
 
       {/* Go-to-page dialog */}
       <Show when={gotoOpen()}>
         <div class="mobile-goto-overlay" onClick={() => setGotoOpen(false)}>
           <div class="mobile-goto-dialog" onClick={(e) => e.stopPropagation()}>
-            <h3>Go to Page</h3>
+            <h3>{t('leftPanel.goToPageLink')}</h3>
             <input
               type="text" inputmode="decimal" data-getal
               min="1"
@@ -710,8 +773,8 @@ export default function MobileApp() {
               autofocus
             />
             <div class="mobile-goto-buttons">
-              <button onClick={() => setGotoOpen(false)}>Cancel</button>
-              <button class="primary" onClick={handleGotoSubmit}>Go</button>
+              <button onClick={() => setGotoOpen(false)}>{t('cancel')}</button>
+              <button class="primary" onClick={handleGotoSubmit}>{t('ok')}</button>
             </div>
           </div>
         </div>
@@ -720,11 +783,8 @@ export default function MobileApp() {
       {/* Copy text FAB */}
       <Show when={copyFabVisible() && hasDocument()}>
         <button class="mobile-copy-fab" onClick={handleCopyText}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="1" />
-            <path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" />
-          </svg>
-          Copy
+          <MobielIcoon naam="copyMarkup" maat={18} />
+          {t('copy')}
         </button>
       </Show>
 
@@ -733,81 +793,56 @@ export default function MobileApp() {
         <div class="mobile-drawer" classList={{ open: drawerOpen() }} onClick={(e) => e.stopPropagation()}>
           <div class="mobile-drawer-header">
             <span>Open PDF Studio</span>
-            <button class="mobile-drawer-close" onClick={() => setDrawerOpen(false)}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+            <button class="mobile-drawer-close" onClick={() => setDrawerOpen(false)} aria-label={t('close')}>
+              <MobielIcoon naam="sluiten" maat={24} />
             </button>
           </div>
           <div class="mobile-drawer-items">
-            <button class="mobile-drawer-item" onClick={handleOpen}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
-              </svg>
-              <span>{t('open')}</span>
-            </button>
-            <Show when={hasDocument()}>
-              <button class="mobile-drawer-item" onClick={handleSave}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
-                  <polyline points="17 21 17 13 7 13 7 21" />
-                  <polyline points="7 3 7 8 15 8" />
-                </svg>
-                <span>{t('save')}</span>
-              </button>
-              <button class="mobile-drawer-item" onClick={handleSaveAs}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
-                  <polyline points="17 21 17 13 7 13 7 21" />
-                  <polyline points="7 3 7 8 15 8" />
-                </svg>
-                <span>{t('saveAs')}</span>
-              </button>
-              <button class="mobile-drawer-item" id="mobile-share" onClick={handleShare}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="18" cy="5" r="3" />
-                  <circle cx="6" cy="12" r="3" />
-                  <circle cx="18" cy="19" r="3" />
-                  <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
-                  <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
-                </svg>
-                <span>{t('share.share')}</span>
-              </button>
-            </Show>
-            <button class="mobile-drawer-item" id="mobile-scan" onClick={() => handlePickAction('scanDocument')}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
-                <circle cx="12" cy="13" r="4" />
-              </svg>
-              <span>{t('mobileMore.scanDocument')}</span>
-            </button>
-            <div class="mobile-drawer-divider"></div>
+            <For each={MOBIELE_GROEPEN}>
+              {(groep) => (
+                <Show when={hasDocument() || groep.acties.some((a) => !uit(a.id))}>
+                  <div class="mobile-drawer-section-label">{label(groep.label)}</div>
+                  <For each={groep.acties}>
+                    {(item) => (
+                      <Show when={hasDocument() || !uit(item.id)}>
+                        <button
+                          class="mobile-drawer-item"
+                          id={`mobile-action-${item.id}`}
+                          disabled={uit(item.id)}
+                          aria-pressed={aanStand[item.id] ? aanStand[item.id]() : undefined}
+                          onClick={() => handlePickAction(item.id)}
+                        >
+                          <MobielIcoon naam={ACTIE_ICONEN[item.id] || item.id} maat={20} />
+                          <span class="mobile-drawer-item-label">{label(item.label)}</span>
+                          <Show when={aanStand[item.id]?.()}><MobielIcoon naam="klaar" maat={18} /></Show>
+                        </button>
+                      </Show>
+                    )}
+                  </For>
+                  <div class="mobile-drawer-divider"></div>
+                </Show>
+              )}
+            </For>
 
             {/* Recent files */}
             <Show when={recentFiles().length > 0}>
-              <div class="mobile-drawer-section-label">Recent Files</div>
+              <div class="mobile-drawer-section-label">{t('openPanel.recentFiles', { ns: 'appMenu' })}</div>
               <For each={recentFiles()}>
                 {(recent) => (
                   <button class="mobile-recent-item" onClick={() => handleOpenRecent(recent)}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    </svg>
+                    <MobielIcoon naam="document" maat={18} />
                     <span class="mobile-recent-item-name">{recent.name}</span>
                   </button>
                 )}
               </For>
               <button class="mobile-recent-clear" onClick={handleClearRecents}>
-                Clear Recent Files
+                {t('clear')}
               </button>
               <div class="mobile-drawer-divider"></div>
             </Show>
 
             <button class="mobile-drawer-item" onClick={() => { setDrawerOpen(false); setPrefsOpen(true); }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
-              </svg>
+              <MobielIcoon naam="preferences" maat={20} />
               <span>{t('preferences')}</span>
             </button>
             <button
@@ -817,17 +852,11 @@ export default function MobileApp() {
               title={feedbackUit ? meldingTekst(t, t('sendFeedback')) : undefined}
               onClick={handleFeedback}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-              </svg>
+              <MobielIcoon naam="feedback" maat={20} />
               <span>{t('sendFeedback')}</span>
             </button>
             <button class="mobile-drawer-item" onClick={handleAbout}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="16" x2="12" y2="12" />
-                <line x1="12" y1="8" x2="12.01" y2="8" />
-              </svg>
+              <MobielIcoon naam="about" maat={20} />
               <span>{tRibbon('help.about')}</span>
             </button>
           </div>
@@ -847,34 +876,8 @@ export default function MobileApp() {
   );
 }
 
-function ToolIcon(props) {
-  const pad = {
-    select: <path d="M4 3l7 17 2.5-7.5L21 10z" />,
-    highlight: <rect x="3" y="10" width="18" height="6" rx="1" />,
-    draw: <><path d="M12 19l7-7 3 3-7 7-3-3z" /><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" /></>,
-    textbox: <><rect x="3" y="4" width="18" height="16" /><polyline points="8 9 8 8 16 8 16 9" /><line x1="12" y1="8" x2="12" y2="16" /></>,
-    comment: <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />,
-  }[props.tool];
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">{pad}</svg>
-  );
-}
-
-function ActionIcon(props) {
-  const pad = {
-    share: <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.6" y1="13.5" x2="15.4" y2="17.5" /><line x1="15.4" y1="6.5" x2="8.6" y2="10.5" /></>,
-    insertImage: <><rect x="3" y="3" width="18" height="18" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" /></>,
-    insertLink: <path d="M10 14a4.5 4.5 0 006.36 0l3-3a4.5 4.5 0 00-6.36-6.36l-1.5 1.5M14 10a4.5 4.5 0 00-6.36 0l-3 3a4.5 4.5 0 006.36 6.36l1.5-1.5" stroke-linecap="round" stroke-linejoin="round" />,
-    takePhoto: <><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" /><circle cx="12" cy="13" r="4" /></>,
-    scanDocument: <><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="2" y1="14" x2="22" y2="14" /></>,
-    copyMarkup: <><rect x="9" y="9" width="13" height="13" /><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" /></>,
-    pasteMarkup: <><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" /><rect x="8" y="2" width="8" height="4" /></>,
-    deleteMarkup: <><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" /><path d="M10 11v6M14 11v6M9 6V4h6v2" /></>,
-  }[props.action];
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">{pad}</svg>
-  );
-}
+// Acties zonder eigen icoon van dezelfde naam.
+const ACTIE_ICONEN = { saveAs: 'save', find: 'zoeken', viewMode: 'doorlopend' };
 
 function MobilePreferences(props) {
   const { t } = useTranslation('preferences');
@@ -900,12 +903,10 @@ function MobilePreferences(props) {
   return (
     <div class="mobile-prefs-page">
       <div class="mobile-prefs-header">
-        <button class="mobile-topbar-btn" onClick={props.onClose} aria-label="Back">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
+        <button class="mobile-topbar-btn" onClick={props.onClose} aria-label={t('close', { ns: 'common' })}>
+          <MobielIcoon naam="terug" maat={24} />
         </button>
-        <span class="mobile-prefs-title">Preferences</span>
+        <span class="mobile-prefs-title">{t('title')}</span>
       </div>
 
       <div class="mobile-prefs-body">

@@ -110,6 +110,8 @@
     "cadExportTitle": "Xuất bản vẽ vectơ sang DXF hoặc DWG"
   },
   "comment": {
+    "eraseAreaHint": "Kéo một khung quanh nội dung trang cần xóa. Esc để hủy.",
+    "eraseArea": "Xóa vùng",
     "scaleRegion": "Vùng tỷ lệ",
     "scaleRegionFullPage": "Vùng tỷ lệ toàn trang",
     "scaleRegionFullPageTitle": "Đặt một vùng tỷ lệ bao phủ toàn bộ trang",
@@ -721,6 +723,7 @@
     "modify": "Hiệu chỉnh",
     "edit": "Chỉnh sửa",
     "clipboard": "Bảng tạm",
+    "snapGroup": "Bắt dính",
     "collection": "Tập hợp",
     "settings": "Cài đặt",
     "selectAll": "Chọn tất cả",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Tùy chỉnh giao diện",
+    "intro": "Thay đổi có hiệu lực ngay, được giữ sau khi khởi động lại và là một phần của hồ sơ người dùng.",
+    "ribbonGroups": "Nhóm trên dải lệnh",
+    "showFull": "Hiện đầy đủ",
+    "collapse": "Thu gọn thành một nút",
+    "panelTabs": "Các thẻ của bảng bên trái",
+    "shown": "Đang hiện",
+    "availableTools": "Công cụ có sẵn",
+    "separator": "Đường phân cách"
   },
   "workspace": {
     "button": "Workspace",

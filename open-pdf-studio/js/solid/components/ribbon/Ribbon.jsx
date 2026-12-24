@@ -13,6 +13,9 @@ import { opmaakVoorNieuw } from '../../stores/formatStore.js';
 import { openAppMenu } from '../../../ui/chrome/menus.js';
 import { state } from '../../../core/state.js';
 import { savePreferences } from '../../../core/preferences.js';
+import { standVanGroep, zetGroepStand } from '../../stores/interfaceLayoutStore.js';
+import { openDialog } from '../../stores/dialogStore.js';
+import { houdMenuInBeeld } from '../palette-grenzen.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { zetLintUitvoerder } from '../../../core/keybindings/app-shortcuts.js';
 import { maakTabLader, zetTabLader, naDeStart } from './lint-tab-laden.js';
@@ -168,13 +171,20 @@ export default function Ribbon() {
     tablistEl?.parentElement?.classList.toggle('ribbon-eenregel', lintStand(state.preferences) === 'eenregel');
   });
 
-  // Contextmenu op het lint: de stand kiezen. Invoervakken en keuzelijsten
-  // houden hun eigen menu.
+  // Contextmenu op het lint: de stand kiezen, en op een groep ook die groep
+  // inklappen of verbergen (#1612). Een verborgen groep komt terug via
+  // Aanpassen, dat vanaf elke plek op het lint te bereiken is. Invoervakken en
+  // keuzelijsten houden hun eigen menu.
   const [menu, setMenu] = createSignal(null);
   const STANDEN = [
     ['normaal', 'common.layoutNormal'],
     ['eenregel', 'common.layoutSingleRow'],
     ['ingeklapt', 'common.layoutCollapsed'],
+  ];
+  const GROEP_KEUZES = [
+    ['full', 'customize.showFull'],
+    ['collapsed', 'customize.collapse'],
+    ['hidden', 'format.hide'],
   ];
   onMount(() => {
     const houder = tablistEl?.parentElement;
@@ -182,7 +192,8 @@ export default function Ribbon() {
     const opMenu = (e) => {
       if (e.target.closest?.('input, select, textarea, [contenteditable="true"]')) return;
       e.preventDefault();
-      setMenu({ x: e.clientX, y: e.clientY });
+      const groep = e.target.closest?.('.ribbon-group[data-group]');
+      setMenu({ x: e.clientX, y: e.clientY, groep: groep?.dataset.group, naam: groep?.dataset.groupName });
     };
     const sluit = (e) => { if (menu() && !e.target.closest?.('.ribbon-stand-menu')) setMenu(null); };
     const opEsc = (e) => { if (e.key === 'Escape') setMenu(null); };
@@ -235,7 +246,20 @@ export default function Ribbon() {
       <Show when={menu()}>
         <div class="tp-ctx-menu ribbon-stand-menu" role="menu"
           style={{ left: `${menu().x}px`, top: `${menu().y}px` }}
+          ref={(el) => requestAnimationFrame(() => houdMenuInBeeld(el))}
           onContextMenu={(e) => e.preventDefault()}>
+          <Show when={menu().groep}>
+            <div class="tp-ctx-menu-header">{menu().naam}</div>
+            <For each={GROEP_KEUZES}>{([stand, sleutel]) => (
+              <div class="tp-ctx-menu-item" role="menuitemradio" data-group-state={stand}
+                aria-checked={standVanGroep(menu().groep) === stand ? 'true' : 'false'}
+                onClick={() => { const { groep } = menu(); setMenu(null); zetGroepStand(groep, stand); }}>
+                <span class="tp-ctx-check">{standVanGroep(menu().groep) === stand ? '\u2713' : ''}</span>
+                <span>{t(sleutel)}</span>
+              </div>
+            )}</For>
+            <div class="tp-ctx-menu-sep" role="separator" />
+          </Show>
           <For each={STANDEN}>{([stand, sleutel]) => (
             <div class="tp-ctx-menu-item" role="menuitemradio" data-stand={stand}
               aria-checked={lintStand(state.preferences) === stand ? 'true' : 'false'}
@@ -244,6 +268,12 @@ export default function Ribbon() {
               <span>{t(sleutel)}</span>
             </div>
           )}</For>
+          <div class="tp-ctx-menu-sep" role="separator" />
+          <div class="tp-ctx-menu-item" role="menuitem" data-customize="ribbon"
+            onClick={() => { setMenu(null); openDialog('customize-interface', { tab: 'ribbon' }); }}>
+            <span class="tp-ctx-check" />
+            <span>{t('preferences:keyboardShortcuts.customize')}</span>
+          </div>
         </div>
       </Show>
       <div class="ribbon-tabs" role="tablist" ref={tablistEl}

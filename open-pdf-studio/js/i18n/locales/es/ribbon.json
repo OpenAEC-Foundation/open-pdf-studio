@@ -110,6 +110,8 @@
     "cadExportTitle": "Exportar el dibujo vectorial a DXF o DWG"
   },
   "comment": {
+    "eraseAreaHint": "Arrastre un recuadro alrededor del contenido de la página que desea borrar. Esc cancela.",
+    "eraseArea": "Borrar área",
     "scaleRegion": "Región de escala",
     "scaleRegionFullPage": "Región de escala en la página",
     "scaleRegionFullPageTitle": "Colocar una región de escala que cubra toda la página",
@@ -1000,6 +1002,17 @@
     "close": "Cerrar",
     "markups": "{{count}} marcas",
     "picked": "La copia está en el portapapeles: pulse Ctrl+V en la hoja"
+  },
+  "customize": {
+    "title": "Personalizar la interfaz",
+    "intro": "Los cambios se aplican al instante, se conservan tras reiniciar y forman parte del perfil de usuario.",
+    "ribbonGroups": "Grupos de la cinta",
+    "showFull": "Mostrar completo",
+    "collapse": "Contraer en un solo botón",
+    "panelTabs": "Pestañas del panel izquierdo",
+    "shown": "Se muestran",
+    "availableTools": "Herramientas disponibles",
+    "separator": "Línea separadora"
   },
   "workspace": {
     "button": "Espacio de trabajo",

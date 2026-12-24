@@ -9,6 +9,8 @@ import { recordBulkAdd } from '../core/undo-manager.js';
 import { registerTool } from '../tools/tool-registry.js';
 import { isPdfAReadOnly } from '../pdf/loader.js';
 import { resolvePointerCoords } from '../tools/tool-context.js';
+import { renewDynamicStamp } from './dynamic-stamp.js';
+import { refitAfterEdit } from './dynamic-stamp-layout.js';
 import { isPaginaDoel } from '../quantities/schedule-pointer-drag.js';
 
 function redraw() { if (getActiveDocument()?.viewMode === 'continuous') redrawContinuous(); else redrawAnnotations(); }
@@ -44,6 +46,15 @@ export async function placeCollection(item, x, y, pageNum, valid = () => true) {
     if (!a.imageData) continue;
     const img=new Image();img.src=a.imageData;await img.decode();
     a.imageId=newId('image');images.push([a.imageId,img]);
+  }
+  // A date stamp in the group gets the date, user and page of now (#1472).
+  if (copies.some(a => a.dynamicStamp)) {
+    const context=await (await import('./dynamic-stamp-place.js')).stampContext(doc,page);
+    for (const a of copies) {
+      if (!a.dynamicStamp) continue;
+      const before=JSON.parse(JSON.stringify(a.dynamicStamp));
+      renewDynamicStamp(a,context);refitAfterEdit(a,before);
+    }
   }
   if (getActiveDocument()!==doc || !state.documents.includes(doc) || doc.pdfDoc!==pdfDoc || !valid() || isPdfAReadOnly()) return null;
   const {dx,dy}=centreerVerschuiving(clean.bounds,{x,y});const group=newId('grp');const now=new Date().toISOString();

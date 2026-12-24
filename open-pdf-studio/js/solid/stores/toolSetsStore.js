@@ -11,7 +11,7 @@
 // properties. The selection is cleared first, so nothing already placed on
 // the page is changed by choosing an item.
 
-import { createSignal } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import i18next from '../../i18n/config.js';
 import { state, getActiveDocument } from '../../core/state.js';
 import {
@@ -33,6 +33,8 @@ import { haken, laadPostenApp } from '../../posten/haken.js';
 import { leesOpslag, schrijfOpslag } from '../../core/opslag.js';
 import { openDialog, showMessage } from './dialogStore.js';
 import { switchToLeftPanelTab } from './leftPanelStore.js';
+import { sneltoetsen, zetToolSetUitvoerder, pasSneltoetsVoorkeurToe } from '../../core/keybindings/app-shortcuts.js';
+import { toolSetOpdrachten, zonderVerwijderdeItems } from '../../core/keybindings/toolset-commands.js';
 
 const STORAGE_NAME = 'toolSets';
 const CATALOG_ID = 'opds-tool-sets';
@@ -44,6 +46,29 @@ const [selectedItemId, setSelectedItemId] = createSignal(null);
 const [activeItemId, setActiveItemId] = createSignal(activeToolSetItemId());
 
 onToolSetSessionChange((id) => setActiveItemId(id));
+
+// Every item is a command that can have a shortcut (#1592).
+sneltoetsen.addProvider(() => toolSetOpdrachten(untrack(catalog)));
+zetToolSetUitvoerder(async (id) => {
+  if (!findItem(catalog(), id)) return false;
+  await useToolSetItem(id);
+  return true;
+});
+
+// A changed catalog: new names and items for the shortcuts; a deleted item
+// gives its shortcut back.
+function zetCatalogus(next) {
+  const voor = untrack(catalog);
+  setCatalog(next);
+  const nu = state.preferences?.keyboardShortcuts;
+  const over = zonderVerwijderdeItems(nu, voor, next);
+  if (over !== nu) {
+    state.preferences.keyboardShortcuts = over;
+    pasSneltoetsVoorkeurToe(over);
+    import('../../core/preferences.js').then((m) => m.savePreferences()).catch(() => {});
+  }
+  sneltoetsen.refresh();
+}
 
 const t = (key, opts) => i18next.t(`properties:toolSets.${key}`, opts);
 // Texts of exporting and importing several tool sets at once (#1358).
@@ -121,7 +146,7 @@ export function ensureToolSetsLoaded() {
     // Changes made before loading finished (unlikely) are kept on top.
     const stored = normalizeCatalog(raw);
     const pending = catalog();
-    setCatalog(pending.sets.length ? normalizeCatalog({ sets: [...stored.sets, ...pending.sets] }) : stored);
+    zetCatalogus(pending.sets.length ? normalizeCatalog({ sets: [...stored.sets, ...pending.sets] }) : stored);
     setLoaded(true);
   })();
   return _loading;
@@ -155,7 +180,7 @@ function persist(next) {
 
 function commit(result) {
   if (!result || result.error) return result;
-  setCatalog(result.catalog);
+  zetCatalogus(result.catalog);
   persist(result.catalog);
   return result;
 }
@@ -169,7 +194,7 @@ export async function replaceToolSetsCatalog(next) {
   await ensureToolSetsLoaded();
   const clean = normalizeCatalog(next);
   await stopActiveItem();
-  setCatalog(clean);
+  zetCatalogus(clean);
   await persist(clean);
   if (!findSet(clean, selectedSetId())) selectSet(clean.sets[0]?.id || null);
   else if (selectedItemId() && !findItem(clean, selectedItemId())) setSelectedItemId(null);

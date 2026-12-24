@@ -15,6 +15,7 @@ import {
   propertiesPanelCollapsed as panelCollapsed,
 } from '../../bridge.js';
 import { herstelPanelCollapsed } from '../../solid/stores/propertiesStore.js';
+import { propertiesInTab, togglePropertiesTab } from '../../solid/stores/propertiesTabStore.js';
 
 function redraw() {
   if (getActiveDocument()?.viewMode === 'continuous') {
@@ -52,6 +53,7 @@ export function closePropertiesPanel() {
 
 // Toggle properties panel expanded/collapsed (for keyboard shortcut F12 and ribbon button)
 export function togglePropertiesPanel() {
+  if (propertiesInTab()) { togglePropertiesTab(); return; }
   if (!panelVisible()) {
     setPanelVisible(true);
     setPanelCollapsed(false);

@@ -1,17 +1,19 @@
 import { LIJNTYPEN, importedDashPattern } from '../../../annotations/line-types.js';
-import { GEOMETRIC_LINE_STYLES, supportsGeometricLineStyle, canApplyLineStyle } from '../../../annotations/geometric-line-styles.js';
+import { GEOMETRIC_LINE_STYLES, supportsGeometricLineStyle } from '../../../annotations/geometric-line-styles.js';
 import { For, Show, createSignal, onMount, onCleanup } from 'solid-js';
 import RibbonGroup from './RibbonGroup.jsx';
 import AdaptiveGroups from './AdaptiveGroups.jsx';
 import ColorPickerButton from './ColorPickerButton.jsx';
 import BewerkGroep from './BewerkGroep.jsx';
 import Dialog from '../Dialog.jsx';
+import LineStyleSelect from '../LineStyleSelect.jsx';
+import { GEEN_RAND, randstijlKeuze } from '../../../annotations/randstijl.js';
 import LayerField from '../properties-panel/LayerField.jsx';
 import { selectieLaagKeuze } from '../../../annotations/laag-keuze.js';
 import { layersVersion } from '../../stores/annotationLayersStore.js';
 import {
   textColor, hasTextColor, setFormatTextColor,
-  fontSize, setFormatFontSize, kanGeenRand, setFormatNoStroke,
+  fontSize, setFormatFontSize, kanGeenRand, setFormatNoStroke, setFormatBorderStyle,
   fillColor, strokeColor, fmtLineWidth, opacity, fillOpacity, aparteVulDekking, hasFill, borderStyle, blendMode,
   arrowStart, arrowEnd, isLocked, isSingleSymbolStamp,
   STYLE_DEFS, applyToSelected, zetLijnkop, zetOpmaak, opmaakVoorNieuw, opmaakOndersteunt,
@@ -26,6 +28,8 @@ import { setAsDefaultStyle } from '../../../core/preferences.js';
 import { state, getActiveDocument } from '../../../core/state.js';
 import { showProperties, showMultiSelectionProperties, closePropertiesPanel } from '../../../ui/panels/properties-panel.js';
 import { setPanelVisible } from '../../stores/propertiesStore.js';
+import { groepNaam } from './lint-groepen.js';
+import { propertiesInTab, openPropertiesTab } from '../../stores/propertiesTabStore.js';
 import { zetRanddikte } from '../../../annotations/rendering/textbox-layout.js';
 import {
   styleToolsIcon, resetLocationIcon, openPropertiesIcon, hideAnnotationIcon, editTypeIcon
@@ -149,7 +153,7 @@ export default function FormatTab() {
     <div class="ribbon-content active" id="tab-format">
       <AdaptiveGroups>
         <Show when={isSingleSymbolStamp() && !invoegen()}>
-          <RibbonGroup label={t('format.symbolTypeGroup')}>
+          <RibbonGroup groupId="format.symbol-type" label={t('format.symbolTypeGroup')}>
             <div class="ribbon-grid-col">
               <button class="ribbon-row-btn" id="fmt-edit-type" title={t('format.editTypeHint')}
                 onClick={() => {
@@ -163,7 +167,7 @@ export default function FormatTab() {
           </RibbonGroup>
         </Show>
 
-        <RibbonGroup label="" wide={true}>
+        <RibbonGroup groupId="format.styles" label="" name={groepNaam('format.styles', t)} wide={true}>
           <div class="ribbon-style-gallery-wrap" ref={moreRef}>
             <div class="ribbon-style-gallery" id="fmt-style-gallery">
               <For each={STYLE_GALLERY}>
@@ -237,7 +241,7 @@ export default function FormatTab() {
           </div>
         </RibbonGroup>
 
-        <RibbonGroup label="">
+        <RibbonGroup groupId="format.colors" label="" name={groepNaam('format.colors', t)}>
           <div class="ribbon-btn-stack">
             <ColorPickerButton
               id="fmt-fill-color"
@@ -285,7 +289,7 @@ export default function FormatTab() {
         </RibbonGroup>
 
         <Show when={hasTextColor()}>
-          <RibbonGroup label={tp('textFormat.title')}>
+          <RibbonGroup groupId="format.text" label={tp('textFormat.title')}>
             <div class="ribbon-btn-stack">
               <ColorPickerButton
                 id="fmt-text-color"
@@ -325,7 +329,7 @@ export default function FormatTab() {
           </RibbonGroup>
         </Show>
 
-        <RibbonGroup label="">
+        <RibbonGroup groupId="format.line" label="" name={groepNaam('format.line', t)}>
           <div class="ribbon-form-grid ribbon-form-grid-2col">
             <div class="ribbon-form-row">
               <label>{t('format.widthLabel')}</label>
@@ -341,13 +345,11 @@ export default function FormatTab() {
             </div>
             <div class="ribbon-form-row">
               <label>{t('format.borderLabel')}</label>
-              <select class="ribbon-form-select" id="fmt-border-style" title={t('format.borderStyle')}
-                value={borderStyle()}
+              <LineStyleSelect class="ribbon-form-select" id="fmt-border-style" title={t('format.borderStyle')}
+                value={randstijlKeuze(borderStyle(), strokeColor(), kanGeenRand())}
                 disabled={nietOndersteund('borderStyle')}
-                onChange={(e) => {
-                  const stijl = e.target.value;
-                  zetOpmaak({ borderStyle: stijl }, ann => { if (canApplyLineStyle(ann.type, stijl)) ann.borderStyle = stijl; });
-                }}>
+                onChange={(e) => setFormatBorderStyle(e.target.value)}>
+                <Show when={kanGeenRand()}><option value={GEEN_RAND}>{tc('none')}</option></Show>
                 <Show when={importedDashPattern(borderStyle())}><option value={borderStyle()}>{tc('custom')}</option></Show>
                 <option value="solid">{tc('solid')}</option>
                 <option value="dashed">{tc('dashed')}</option>
@@ -356,7 +358,7 @@ export default function FormatTab() {
                 <Show when={geometricStylesAvailable()}><For each={GEOMETRIC_LINE_STYLES}>{style =>
                   <option value={style}>{tp(`linePatterns.${style}`)}</option>
                 }</For></Show>
-              </select>
+              </LineStyleSelect>
             </div>
             <div class="ribbon-form-row">
               <label title={t('format.blendHint')}>{t('format.blendLabel')}</label>
@@ -424,7 +426,7 @@ export default function FormatTab() {
           </div>
         </RibbonGroup>
 
-        <RibbonGroup label="">
+        <RibbonGroup groupId="format.arrows" label="" name={groepNaam('format.arrows', t)}>
           <div class="ribbon-form-grid ribbon-form-grid-2col">
             <div class="ribbon-form-row">
               <label>{t('format.startLabel')}</label>
@@ -473,7 +475,7 @@ export default function FormatTab() {
           </div>
         </RibbonGroup>
 
-        <RibbonGroup label="">
+        <RibbonGroup groupId="format.style-tools" label="" name={groepNaam('format.style-tools', t)}>
           <div class="ribbon-grid-col">
             <div class="ribbon-menu-wrapper" ref={toolsRef}>
               <button class="ribbon-row-btn ribbon-dropdown-btn" id="fmt-style-tools" title={t('format.styleTools')} ref={toolsBtnRef}
@@ -554,14 +556,15 @@ export default function FormatTab() {
             met dezelfde knoppen en dezelfde uitgeschakeld-regel. Alleen bij een
             selectie: zonder object valt er niets te bewerken. */}
         <Show when={!invoegen()}>
-          <BewerkGroep kort />
+          <BewerkGroep groupId="format.edit" kort />
         </Show>
 
-        <RibbonGroup label={t('format.propertiesGroup')}>
+        <RibbonGroup groupId="format.properties" label={t('format.propertiesGroup')}>
           <div class="ribbon-grid-col">
             <button class="ribbon-row-btn" id="fmt-open" title={t('format.openProperties')}
               disabled={invoegen()}
               onClick={() => {
+                if (propertiesInTab()) openPropertiesTab();
                 setPanelVisible(true);
                 const _fmtSel = getActiveDocument()?.selectedAnnotations || [];
                 if (_fmtSel.length === 1) {

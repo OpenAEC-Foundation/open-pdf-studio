@@ -10,6 +10,9 @@ import {
   exportToolSet, exportAllToolSets, importToolSetFromFile,
 } from '../../../stores/toolSetsStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
+import { sneltoetsVoor } from '../../../stores/keybindingStore.js';
+import { titleWithShortcut } from '../../../../core/keybindings/labels.js';
+import { toolSetOpdrachtId } from '../../../../core/keybindings/toolset-commands.js';
 import { TYPE_LABEL_KEYS } from '../../../../annotations/tool-sets.js';
 
 // Tool Sets (#311): saved measurement and markup presets in named tool
@@ -226,7 +229,7 @@ export default function ToolSetsPanel() {
                         'toolset-selected': selectedItemId() === item.id,
                         'toolset-active': activeItemId() === item.id,
                       }}
-                      title={t('toolSets.useItem')}
+                      title={titleWithShortcut(t('toolSets.useItem'), sneltoetsVoor(toolSetOpdrachtId(item.id)))}
                       draggable={item.type !== 'collection' && !(editing()?.kind === 'item' && editing()?.id === item.id)}
                       onDragStart={(e) => {
                         setDraggedItemId(item.id);

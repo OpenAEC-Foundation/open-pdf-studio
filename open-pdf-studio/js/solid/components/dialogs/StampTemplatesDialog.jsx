@@ -4,12 +4,14 @@
 import { For, Show, createSignal, createMemo, onMount, onCleanup } from 'solid-js';
 import { createStore, reconcile } from 'solid-js/store';
 import Dialog from '../Dialog.jsx';
+import HouseStyleRow from './HouseStyleRow.jsx';
+import { accentColour, offeredFont } from '../../../core/house-style.js';
 import { closeDialog, showMessage } from '../../stores/dialogStore.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { stampTemplates } from '../../../annotations/stamp-template-backend.js';
 import {
   BUILTIN_FIELDS, DATE_FORMATS, BORDER_STYLES, ALIGNS, LIMITS, TEMPLATE_SET_EXTENSION,
-  customFields, formatStampDate, normalizeTemplate, newTemplateId,
+  customFields, formatStampDate, normalizeTemplate, newTemplateId, normalizeStampRotation,
 } from '../../../annotations/dynamic-stamp.js';
 import { showConfirm } from '../../../ui/chrome/confirm-dialog.js';
 import { leesGetal } from '../../../core/getal-invoer.js';
@@ -28,7 +30,7 @@ function emptyTemplate(name) {
       { text: '{user} · {date}', fontSize: 9, bold: false, align: 'center' },
     ],
     color: '#c00000', fillColor: null, border: 'rounded', borderWidth: 2,
-    dateFormat: 'short', customDateFormat: 'dd-MM-yyyy', image: null, lockOnPlace: false, fields: {},
+    dateFormat: 'short', customDateFormat: 'dd-MM-yyyy', image: null, lockOnPlace: false, rotation: 0, fields: {},
   };
 }
 
@@ -172,6 +174,14 @@ export default function StampTemplatesDialog() {
     } catch (e) { fail(e); }
   }
 
+  // House style (#1628): colour, font and logo of the template being edited.
+  function applyHouseStyle(style, picture) {
+    if (accentColour(style)) change('color', accentColour(style));
+    const f = offeredFont(style, systemFontList(), 'heading');
+    if (f) change('fontFamily', f);
+    if (picture && picture.dataUrl.length * 0.75 <= LIMITS.imageBytes) change('image', { ...picture });
+  }
+
   async function browseFolder() {
     const { openFolderDialog } = await import('../../../core/platform.js');
     const path = await openFolderDialog(tx('sharedFolder'));
@@ -252,6 +262,8 @@ export default function StampTemplatesDialog() {
               onInput={(e) => change('name', e.currentTarget.value)} />
           </div>
 
+          <HouseStyleRow onApply={applyHouseStyle} disabled={readOnly()} />
+
           <div class="stamp-templates-caption">{tx('lines')}</div>
           <table class="stamp-templates-lines">
             <thead>
@@ -303,6 +315,15 @@ export default function StampTemplatesDialog() {
                 {(f) => <option value={f} selected={f === draft.fontFamily} style={{ 'font-family': `'${f}', sans-serif` }}>{f}</option>}
               </For>
             </select>
+            <label for="stpl-rotation">{tx('rotation')}</label>
+            <span class="stamp-templates-inline">
+              <input id="stpl-rotation" type="text" inputmode="decimal" data-getal class="stpl-line-size" value={draft.rotation || 0} disabled={readOnly()}
+                onChange={(e) => {
+                  const hoek = normalizeStampRotation(leesGetal(e.currentTarget.value));
+                  e.currentTarget.value = String(hoek);
+                  change('rotation', hoek);
+                }} />
+            </span>
             <label>{tx('fill')}</label>
             <span class="stamp-templates-inline">
               <input type="checkbox" checked={!!draft.fillColor} disabled={readOnly()}

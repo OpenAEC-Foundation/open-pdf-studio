@@ -11,7 +11,7 @@ const NUMBER = /^-?\d+(?:[.,\u00a0\u202f]\d+)*(?: [\p{L}\p{N}²³/%.·]+)?$/u;
 
 // Like bindingCsv: a cell that a spreadsheet application would evaluate as a
 // formula (=, +, -, @, tab, carriage return first) gets a leading quote.
-function csvCell(s) {
+export function csvCell(s) {
   s = String(s ?? '');
   if (/^[=+\-@\t\r]/.test(s) && !NUMBER.test(s)) s = `'${s}`;
   return /^'|[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;

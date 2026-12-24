@@ -51,7 +51,7 @@ export function getStyleMapping(type) {
     case 'filledArea':
       // Keys match what filled-area-tool.js reads at draw time
       // (filledAreaStrokeColor, filledAreaHatchPattern, …).
-      return { prefix: 'filledArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', hatch: true };
+      return { prefix: 'filledArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', hatch: true };
     case 'redaction':
       return { prefix: 'redaction', overlayColor: 'OverlayColor' };
     case 'measureDistance':
@@ -61,7 +61,7 @@ export function getStyleMapping(type) {
     // hoort bij dat ene vlak en mag niet via de standaardstijl naar een
     // ander vlak (#536).
     case 'measureArea':
-      return { prefix: 'measureArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', dimension: true, showLabel: 'ShowLabel', noDimScale: true, showPerimeter: 'ShowPerimeter', edgeLengths: 'ShowEdgeLengths', edgeFontSize: 'EdgeFontSize', areaUnit: 'DisplayUnit' };
+      return { prefix: 'measureArea', stroke: 'StrokeColor', fill: 'FillColor', fillNone: 'FillNone', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', fillOpacity: 'FillOpacity', dimension: true, showLabel: 'ShowLabel', noDimScale: true, showPerimeter: 'ShowPerimeter', edgeLengths: 'ShowEdgeLengths', edgeFontSize: 'EdgeFontSize', areaUnit: 'DisplayUnit' };
     case 'measurePerimeter':
       return { prefix: 'measurePerim', stroke: 'StrokeColor', width: 'LineWidth', borderStyle: 'BorderStyle', opacity: 'Opacity', blendMode: 'BlendMode', startHead: 'StartHead', endHead: 'EndHead', headSize: 'HeadSize', dimension: true, showLabel: 'ShowLabel' };
     default:

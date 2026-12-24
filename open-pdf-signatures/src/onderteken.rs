@@ -1,4 +1,4 @@
-//! Een PDF ondertekenen met een certificaat uit een .p12/.pfx (spec §6): een
+//! Een PDF ondertekenen met een .p12/.pfx of een externe sleutel (spec §6): een
 //! incrementele toevoeging met een handtekeningveld, een `/Sig`-woordenboek met
 //! een vast gat voor `/Contents`, het berekende `/ByteRange` en een CMS
 //! SignedData (PAdES B-B, of `adbe.pkcs7.detached`) in het gat.
@@ -6,6 +6,8 @@
 //! De bronbytes blijven onveranderd: annotaties en eerdere handtekeningen in
 //! het bestand blijven intact. Voor het afleveren controleert de eigen
 //! verifier de uitkomst; een handtekening die niet klopt, komt nooit op schijf.
+
+pub mod batch;
 
 use std::io::Write;
 use std::path::Path;
@@ -15,13 +17,20 @@ use lopdf::{Dictionary, Document, Object, ObjectId};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::certificaat::certificaat_info;
-use super::cms_bouw::{bouw_cms, CmsBouwFout, Ondertekenaar};
+use super::certificaat::{certificaat_info, common_name};
+use super::cms_bouw::{bouw_cms, bouw_cms_met, geschatte_cms_grootte, lees_certificaten, CmsBouwFout, Ondertekenaar};
 use super::pdf_schrijven::{schrijf_getal, schrijf_toevoeging, tekststring, NieuwObject, Trailergegevens, XrefVorm};
 use super::pkcs12::{lees, ondertekenaar_index, Pkcs12Fout};
 use super::status::Integriteit;
 use super::verifieer::verifieer_document;
 use super::vertrouwen::Vertrouwensarchief;
+
+mod pdf_afbeelding;
+
+/// Dezelfde import als bij het ondertekenen, zonder sleutel of doelbestand.
+pub fn vectorweergave_mogelijk(bytes: &[u8]) -> bool {
+    pdf_afbeelding::importeer(bytes, 144., 72., &mut || (1, 0)).is_ok()
+}
 
 /// SubFilter van de handtekening (ISO 32000-2 §12.8.3).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
@@ -51,7 +60,8 @@ pub struct ZichtbaarVeld {
     pub pagina: u32,
     /// `[x1, y1, x2, y2]` in de gebruikersruimte van de pagina (PDF-punten).
     pub rechthoek: [f64; 4],
-    /// De weergave als PNG of JPEG (base64), getekend in de leesrichting van de
+    /// De volledige weergave als PNG, JPEG of statische PDF van één pagina
+    /// (base64, PDF maximaal 2 MiB), getekend in de leesrichting van de
     /// pagina: bij `/Rotate 90` of `270` dus met breedte en hoogte verwisseld.
     /// Zonder afbeelding een leeg (onzichtbaar getekend) veld op die plek.
     #[serde(default)]
@@ -76,12 +86,17 @@ pub struct Ondertekenopties {
     /// de gebruiker. Ontbreekt of is hij ongeldig, dan de huidige tijd in UTC.
     #[serde(default)]
     pub tijdstip: Option<String>,
+    #[serde(default)]
+    pub batch: Option<batch::Batch>,
 }
 
 /// Foutcodes; de tekst voor de gebruiker vertaalt de JS-kant.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "code", rename_all = "kebab-case")]
 pub enum OndertekenFout {
+    Afgebroken,
+    BronGewijzigd,
+    Sleutelprovider { detail: String },
     VerkeerdWachtwoord,
     GeenPriveSleutel,
     GeenCertificaat,
@@ -137,9 +152,19 @@ pub fn onderteken(
     p12: &[u8],
     wachtwoord: &str,
     opties: &Ondertekenopties,
-    mut tijdstempel: Option<Tijdstempelaar<'_>>,
+    tijdstempel: Option<Tijdstempelaar<'_>>,
 ) -> Result<Vec<u8>, OndertekenFout> {
-    let ondertekenaar = open_ondertekenaar(p12, wachtwoord)?;
+    onderteken_p12(bron, p12, wachtwoord, opties, tijdstempel).map(|uit| uit.bytes)
+}
+
+fn onderteken_p12(
+    bron: &[u8],
+    p12: &[u8],
+    wachtwoord: &str,
+    opties: &Ondertekenopties,
+    mut tijdstempel: Option<Tijdstempelaar<'_>>,
+) -> Result<Ondertekend, OndertekenFout> {
+    let ondertekenaar = open_ondertekenaar(p12, wachtwoord, opties.batch.as_ref())?;
     let mut gat = ondertekenaar.geschatte_cms_grootte() + if tijdstempel.is_some() { RUIMTE_TIJDSTEMPEL } else { 0 };
     // Past de CMS niet in het gat, dan één nieuwe poging met een dubbel zo groot gat (spec §6.3).
     for _ in 0..2 {
@@ -147,7 +172,8 @@ pub fn onderteken(
             Some(ref mut t) => Some(&mut **t),
             None => None,
         };
-        match onderteken_met_gat(bron, &ondertekenaar, opties, ts, gat)? {
+        let bouw = |digest: &[u8], tijd| Ok(bouw_cms(&ondertekenaar, digest, tijd, ts)?);
+        match onderteken_met_gat(bron, &ondertekenaar.certificaat, opties, gat, bouw)? {
             Some(uit) => {
                 controleer_uitkomst(&uit)?;
                 return Ok(uit);
@@ -155,7 +181,11 @@ pub fn onderteken(
             None => gat *= 2,
         }
     }
-    Err(OndertekenFout::Intern { detail: "de handtekening past niet in de gereserveerde ruimte".to_string() })
+    Err(gat_te_klein())
+}
+
+fn gat_te_klein() -> OndertekenFout {
+    OndertekenFout::Intern { detail: "de handtekening past niet in de gereserveerde ruimte".to_string() }
 }
 
 /// Ondertekent het bestand `bron_pad` naar `doel_pad`. Het doel wordt eerst als
@@ -175,7 +205,38 @@ pub fn onderteken_bestand(
     let onleesbaar = |e: std::io::Error| OndertekenFout::Onleesbaar { detail: e.to_string() };
     let bron = std::fs::read(bron_pad).map_err(onleesbaar)?;
     let p12 = std::fs::read(p12_pad).map_err(onleesbaar)?;
-    let uit = onderteken(&bron, &p12, wachtwoord, opties, tijdstempel)?;
+    let uit = onderteken_p12(&bron, &p12, wachtwoord, opties, tijdstempel)?;
+    schrijf_atomair(doel_pad, &uit)
+}
+
+/// Ondertekent met een externe RSA-sleutel. `teken` ondertekent de SHA-256-hash
+/// van de DER-gecodeerde attributen met PKCS#1 v1.5, zonder opnieuw te hashen.
+/// `keten_der` bevat de overige certificaten, zonder de ondertekenaar.
+pub fn onderteken_bestand_extern(
+    bron_pad: &Path,
+    bron_hash: &[u8; 32],
+    doel_pad: &Path,
+    certificaat_der: &[u8],
+    keten_der: &[&[u8]],
+    teken: &dyn Fn(&[u8; 32]) -> Result<Vec<u8>, OndertekenFout>,
+    opties: &Ondertekenopties,
+    tijdstempel: Option<Tijdstempelaar<'_>>,
+) -> Result<(), OndertekenFout> {
+    if zelfde_bestand(bron_pad, doel_pad) {
+        return Err(OndertekenFout::ZelfdeBestand);
+    }
+    let bron = std::fs::read(bron_pad).map_err(|e| OndertekenFout::Onleesbaar { detail: e.to_string() })?;
+    // Gebruik precies de gecontroleerde bytes, ook na een mislukte tijdstempel.
+    if Sha256::digest(&bron)[..] != bron_hash[..] {
+        return Err(OndertekenFout::BronGewijzigd);
+    }
+    let lengte = controleer_certificaat(certificaat_der)?;
+    let (certificaat, keten) = lees_certificaten(certificaat_der, keten_der)?;
+    let gat = geschatte_cms_grootte(&certificaat, &keten, lengte) + if tijdstempel.is_some() { RUIMTE_TIJDSTEMPEL } else { 0 };
+    // Geen tweede poging bij ruimtegebrek: de provider mag maar één keer om toestemming vragen.
+    let bouw = |digest: &[u8], tijd| bouw_cms_met(&certificaat, &keten, digest, tijd, tijdstempel, teken);
+    let uit = onderteken_met_gat(&bron, &certificaat, opties, gat, bouw)?.ok_or_else(gat_te_klein)?;
+    controleer_uitkomst(&uit)?;
     schrijf_atomair(doel_pad, &uit)
 }
 
@@ -189,17 +250,51 @@ fn zelfde_bestand(a: &Path, b: &Path) -> bool {
     }
 }
 
-fn schrijf_atomair(doel: &Path, bytes: &[u8]) -> Result<(), OndertekenFout> {
+// Alleen bij afzonderlijk opslaan bevestigt de gebruiker het vervangen.
+// Bewaar die keuze bij het resultaat tot de atomaire publicatie.
+struct Ondertekend {
+    bytes: Vec<u8>,
+    vervangen: bool,
+}
+
+impl std::ops::Deref for Ondertekend {
+    type Target = [u8];
+    fn deref(&self) -> &[u8] { &self.bytes }
+}
+
+fn schrijf_atomair(doel: &Path, uit: &Ondertekend) -> Result<(), OndertekenFout> {
+    let Ondertekend { bytes, vervangen } = uit;
     let schrijffout = |e: std::io::Error| OndertekenFout::Schrijven { detail: e.to_string() };
     let map = doel.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or_else(|| Path::new("."));
     let naam = doel.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "ondertekend.pdf".into());
     let tijdelijk = map.join(format!(".{naam}.{:08x}.tmp", rand::random::<u32>()));
+    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&tijdelijk).map_err(schrijffout)?;
     let resultaat = (|| {
-        let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&tijdelijk)?;
         f.write_all(bytes)?;
         f.sync_all()?;
         drop(f);
-        std::fs::rename(&tijdelijk, doel)
+        if *vervangen {
+            std::fs::rename(&tijdelijk, doel)
+        } else {
+            // A file may have appeared since the review. Publish only a
+            // complete file and never fall back to a replacing rename.
+            #[cfg(windows)]
+            {
+                use std::os::windows::ffi::OsStrExt;
+                use windows_sys::Win32::Storage::FileSystem::MoveFileW;
+                let wide = |p: &Path| p.as_os_str().encode_wide().chain(Some(0)).collect::<Vec<u16>>();
+                let (from, to) = (wide(&tijdelijk), wide(doel));
+                if unsafe { MoveFileW(from.as_ptr(), to.as_ptr()) } == 0 {
+                    return Err(std::io::Error::last_os_error());
+                }
+            }
+            #[cfg(not(windows))]
+            {
+                rond_publicatie_af(std::fs::hard_link(&tijdelijk, doel), doel, bytes)?;
+                let _ = std::fs::remove_file(&tijdelijk);
+            }
+            Ok(())
+        }
     })();
     if let Err(e) = resultaat {
         let _ = std::fs::remove_file(&tijdelijk);
@@ -208,19 +303,38 @@ fn schrijf_atomair(doel: &Path, bytes: &[u8]) -> Result<(), OndertekenFout> {
     Ok(())
 }
 
+/// Vervolg op een harde koppeling van het tijdelijke bestand naar `doel`. Niet
+/// elk bestandssysteem kent harde koppelingen (FAT, sommige netwerkmappen);
+/// dan schrijven we het doel zelf. Bestaat `doel` al, dan blijft dat een fout.
+#[cfg(any(not(windows), test))]
+fn rond_publicatie_af(koppeling: std::io::Result<()>, doel: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    match koppeling {
+        Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => kopieer_exclusief(&mut &bytes[..], doel),
+        uitkomst => uitkomst,
+    }
+}
+
+/// Maakt `doel` nieuw aan en vult het. `create_new` weigert een bestaand
+/// bestand (ook een symbolische koppeling), dus alleen een bestand dat hier
+/// zelf is gemaakt, wordt na een fout weer verwijderd.
+#[cfg(any(not(windows), test))]
+fn kopieer_exclusief(bron: &mut impl std::io::Read, doel: &Path) -> std::io::Result<()> {
+    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(doel)?;
+    let resultaat = std::io::copy(bron, &mut f).and_then(|_| f.sync_all());
+    drop(f);
+    if resultaat.is_err() {
+        let _ = std::fs::remove_file(doel);
+    }
+    resultaat
+}
+
 /// Opent het .p12 en controleert of de sleutel mag en kan ondertekenen.
-fn open_ondertekenaar(p12: &[u8], wachtwoord: &str) -> Result<Ondertekenaar, OndertekenFout> {
+fn open_ondertekenaar(p12: &[u8], wachtwoord: &str, batch: Option<&batch::Batch>) -> Result<Ondertekenaar, OndertekenFout> {
     let inhoud = lees(p12, wachtwoord)?;
     let sleutel = inhoud.sleutel_pkcs8.as_ref().ok_or(OndertekenFout::GeenPriveSleutel)?;
     let index = ondertekenaar_index(&inhoud).ok_or(OndertekenFout::GeenCertificaat)?;
     let cert = &inhoud.certificaten[index];
-    let info = certificaat_info(&cert.der).map_err(|_| OndertekenFout::GeenCertificaat)?;
-    if !info.ondersteund {
-        return Err(OndertekenFout::SleutelNietOndersteund { detail: info.sleuteltype });
-    }
-    if info.sleutelgebruik_ondertekenen == Some(false) {
-        return Err(OndertekenFout::SleutelgebruikOngeschikt);
-    }
+    controleer_certificaat(&cert.der)?;
     let keten: Vec<&[u8]> = inhoud
         .certificaten
         .iter()
@@ -228,7 +342,20 @@ fn open_ondertekenaar(p12: &[u8], wachtwoord: &str) -> Result<Ondertekenaar, Ond
         .filter(|(i, _)| *i != index)
         .map(|(_, c)| c.der.as_slice())
         .collect();
+    if batch.is_some_and(|b| b.certificaat_hash != Sha256::digest(&cert.der)[..]) {
+        return Err(OndertekenFout::GeenCertificaat);
+    }
     Ok(Ondertekenaar::nieuw(sleutel, &cert.der, &keten)?)
+}
+
+/// Controleert sleuteltype en -gebruik en geeft de handtekeninglengte in bytes.
+fn controleer_certificaat(der: &[u8]) -> Result<usize, OndertekenFout> {
+    let info = certificaat_info(der).map_err(|_| OndertekenFout::GeenCertificaat)?;
+    let bits = info.rsa_bits.ok_or(OndertekenFout::SleutelNietOndersteund { detail: info.sleuteltype })?;
+    if info.sleutelgebruik_ondertekenen == Some(false) {
+        return Err(OndertekenFout::SleutelgebruikOngeschikt);
+    }
+    Ok(bits.div_ceil(8))
 }
 
 /// De eigen verifier moet de nieuwe handtekening intact vinden, over het hele document.
@@ -291,11 +418,11 @@ fn vrije_veldnaam(doc: &Document, velden: &[Object]) -> String {
 /// `None` als de CMS niet in het gat van `gat` bytes past.
 fn onderteken_met_gat(
     bron: &[u8],
-    ondertekenaar: &Ondertekenaar,
+    certificaat: &x509_cert::Certificate,
     opties: &Ondertekenopties,
-    tijdstempel: Option<Tijdstempelaar<'_>>,
     gat: usize,
-) -> Result<Option<Vec<u8>>, OndertekenFout> {
+    bouw: impl FnOnce(&[u8], Option<std::time::SystemTime>) -> Result<Vec<u8>, OndertekenFout>,
+) -> Result<Option<Ondertekend>, OndertekenFout> {
     let doc = laad(bron)?;
     if doc.trailer.get(b"Encrypt").is_ok() {
         return Err(OndertekenFout::Versleuteld);
@@ -322,6 +449,11 @@ fn onderteken_met_gat(
         id: doc.trailer.get(b"ID").ok().cloned(),
     };
 
+    if let Some(batch) = &opties.batch {
+        if Sha256::digest(bron)[..] != batch.bron_hash || opties.zichtbaar.is_none() {
+            return Err(pdf_fout("invalid batch or changed source"));
+        }
+    }
     let paginas = doc.get_pages();
     let paginanummer = opties.zichtbaar.as_ref().map_or(1, |z| z.pagina);
     let pagina_id = *paginas.get(&paginanummer).ok_or(OndertekenFout::PaginaBestaatNiet)?;
@@ -411,23 +543,35 @@ fn onderteken_met_gat(
             );
             let rotatie = geerfd(&doc, &pagina, b"Rotate").and_then(|o| o.as_i64().ok()).unwrap_or(0).rem_euclid(360);
             let ap_id = nieuw_id();
+            let (b, h) = if rotatie == 90 || rotatie == 270 { (ry - ly, rx - lx) } else { (rx - lx, ry - ly) };
             let afbeelding = match &z.weergave_base64 {
                 Some(b64) if !b64.is_empty() => {
+                    let b64 = b64.trim();
+                    // De eerste zes base64-tekens van %PDF-. Begrens vóór de allocatie.
+                    if b64.starts_with("JVBERi") && b64.len() > pdf_afbeelding::MAX_BYTES.div_ceil(3) * 4 {
+                        return Err(pdf_afbeelding::fout());
+                    }
                     let bytes = base64::engine::general_purpose::STANDARD
-                        .decode(b64.trim())
+                        .decode(b64)
                         .map_err(|e| OndertekenFout::AfbeeldingOnleesbaar { detail: e.to_string() })?;
-                    Some(afbeelding_objecten(&bytes, &mut nieuw_id)?)
+                    Some(if bytes.starts_with(b"%PDF-") {
+                        pdf_afbeelding::importeer(&bytes, b, h, &mut nieuw_id)?
+                    } else {
+                        afbeelding_objecten(&bytes, &mut nieuw_id)?
+                    })
                 }
                 _ => None,
             };
-            let (b, h) = if rotatie == 90 || rotatie == 270 { (ry - ly, rx - lx) } else { (rx - lx, ry - ly) };
-            objecten.push(weergave_stroom(ap_id, b, h, rotatie, afbeelding.as_ref().map(|a| a.id)));
+            objecten.push(weergave_stroom(ap_id, b, h, rotatie, afbeelding.as_ref()));
             if let Some(a) = afbeelding {
                 objecten.extend(a.objecten);
             }
             let mut ap = Dictionary::new();
             ap.set("N", Object::Reference(ap_id));
             widget.set("AP", Object::Dictionary(ap));
+            if let Some(batch) = &opties.batch {
+                batch::voeg_stempels_toe(&doc, batch, z, ap_id, &mut nieuw_id, &mut objecten)?;
+            }
         }
         None => widget.set(
             "Rect",
@@ -437,7 +581,7 @@ fn onderteken_met_gat(
     objecten.push(NieuwObject::van(widget_id, &Object::Dictionary(widget)));
 
     // Het handtekeningwoordenboek: met de hand, voor een vast gat en plaatshouder.
-    let naam = common_name_van(ondertekenaar);
+    let naam = common_name(&certificaat.tbs_certificate.subject);
     let tijdstip = opties.tijdstip.as_deref().filter(|t| is_pdf_datum(t)).map(str::to_string).unwrap_or_else(pdf_datum_utc);
     let mut sig = Vec::new();
     sig.extend_from_slice(b"<</Type /Sig/Filter /Adobe.PPKLite/SubFilter /");
@@ -487,13 +631,13 @@ fn onderteken_met_gat(
     hasher.update(&uit[b..]);
     let digest = hasher.finalize();
     let ondertekentijd = (opties.subfilter == Subfilter::Pkcs7Detached).then(std::time::SystemTime::now);
-    let cms = bouw_cms(ondertekenaar, &digest, ondertekentijd, tijdstempel)?;
+    let cms = bouw(&digest, ondertekentijd)?;
     if cms.len() > gat {
         return Ok(None);
     }
     let hex: Vec<u8> = cms.iter().flat_map(|byte| format!("{byte:02X}").into_bytes()).collect();
     uit[a + 1..a + 1 + hex.len()].copy_from_slice(&hex);
-    Ok(Some(uit))
+    Ok(Some(Ondertekend { bytes: uit, vervangen: opties.batch.is_none() }))
 }
 
 /// Houdt per objectnummer alleen de laatste versie.
@@ -508,12 +652,9 @@ fn dedupliceer(objecten: &mut Vec<NieuwObject>) {
     }
 }
 
-fn common_name_van(o: &Ondertekenaar) -> String {
-    super::certificaat::common_name(&o.certificaat.tbs_certificate.subject)
-}
-
 struct Afbeelding {
     id: ObjectId,
+    plaatsing: Option<[f64; 6]>,
     objecten: Vec<NieuwObject>,
 }
 
@@ -568,12 +709,12 @@ fn afbeelding_objecten(bytes: &[u8], nieuw_id: &mut impl FnMut() -> ObjectId) ->
         d.set("SMask", Object::Reference(masker_id));
     }
     objecten.insert(0, stroom(id, d, &rgb, true));
-    Ok(Afbeelding { id, objecten })
+    Ok(Afbeelding { id, objecten, plaatsing: None })
 }
 
 /// De weergavestroom: breedte `b` en hoogte `h` in de leesrichting; bij een
 /// gedraaide pagina draait `/Matrix` de weergave mee terug (ISO 32000-1 §12.5.5).
-fn weergave_stroom(id: ObjectId, b: f64, h: f64, rotatie: i64, afbeelding: Option<ObjectId>) -> NieuwObject {
+fn weergave_stroom(id: ObjectId, b: f64, h: f64, rotatie: i64, afbeelding: Option<&Afbeelding>) -> NieuwObject {
     let mut d = Dictionary::new();
     d.set("Type", Object::Name(b"XObject".to_vec()));
     d.set("Subtype", Object::Name(b"Form".to_vec()));
@@ -593,13 +734,21 @@ fn weergave_stroom(id: ObjectId, b: f64, h: f64, rotatie: i64, afbeelding: Optio
     let mut inhoud = Vec::new();
     if let Some(img) = afbeelding {
         let mut xo = Dictionary::new();
-        xo.set("Img", Object::Reference(img));
+        xo.set("Img", Object::Reference(img.id));
         res.set("XObject", Object::Dictionary(xo));
         inhoud.extend_from_slice(b"q ");
-        schrijf_getal(&mut inhoud, b);
-        inhoud.extend_from_slice(b" 0 0 ");
-        schrijf_getal(&mut inhoud, h);
-        inhoud.extend_from_slice(b" 0 0 cm /Img Do Q\n");
+        if let Some(matrix) = img.plaatsing {
+            // Meer precisie voor sterk verkleinde PDF-pagina's.
+            for v in matrix {
+                let _ = write!(inhoud, "{v:.10} ");
+            }
+        } else {
+            schrijf_getal(&mut inhoud, b);
+            inhoud.extend_from_slice(b" 0 0 ");
+            schrijf_getal(&mut inhoud, h);
+            inhoud.extend_from_slice(b" 0 0 ");
+        }
+        inhoud.extend_from_slice(b"cm /Img Do Q\n");
     }
     d.set("Resources", Object::Dictionary(res));
     stroom(id, d, &inhoud, false)
@@ -670,6 +819,11 @@ mod tests {
 
     #[test]
     fn fouten_serialiseren_als_code() {
+        assert_eq!(serde_json::to_string(&OndertekenFout::Afgebroken).unwrap(), r#"{"code":"afgebroken"}"#);
+        assert_eq!(
+            serde_json::to_string(&OndertekenFout::Sleutelprovider { detail: "x".into() }).unwrap(),
+            r#"{"code":"sleutelprovider","detail":"x"}"#
+        );
         assert_eq!(serde_json::to_string(&OndertekenFout::VerkeerdWachtwoord).unwrap(), r#"{"code":"verkeerd-wachtwoord"}"#);
         assert_eq!(
             serde_json::to_string(&OndertekenFout::Tijdstempel { detail: "x".into() }).unwrap(),

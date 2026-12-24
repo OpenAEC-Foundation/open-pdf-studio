@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Nothing was erased.",
   "ok": "OK",
   "cancel": "Cancel",
   "save": "Save",
@@ -289,6 +290,7 @@
   "saveImageEmbedFailed": "Warning: an image could not be embedded in the saved file",
   "vectorSnippet": {
     "copied": "Snippet copied — paste it into another drawing",
+    "copiedWithoutAnnotations": "Snippet copied, but the annotations could not be included",
     "failed": "Cutting failed",
     "clipboardEmpty": "No snippet on the clipboard"
   },
@@ -380,7 +382,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -393,7 +394,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Draw and mark up",
+    "marker": "Marker",
+    "bookmarkedPages": "Bookmarked pages",
+    "noBookmarkedPages": "No bookmarked pages yet",
+    "noMatches": "No results",
+    "printPreparing": "Preparing to print…",
+    "printFailed": "Printing failed: {{error}}",
+    "printUnavailable": "Printing is not available on this device."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

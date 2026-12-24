@@ -40,6 +40,8 @@ globalThis.__TAURI__ = {
   core: {
     invoke: (cmd, args) => {
       if (cmd === 'page_content_size') return Promise.resolve(0);
+      // Sharpening stays in JS here (pdf/render-sharpen-route.js).
+      if (cmd === 'sharpen_rust_beschikbaar') return Promise.resolve(false);
       return new Promise((resolve, reject) => {
         calls.push({ cmd, args, resolve, reject });
         wake();

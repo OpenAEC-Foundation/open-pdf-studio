@@ -1,3 +1,4 @@
+import { isGroepGreep, GROEP_VOORVOEGSEL } from './groepsvak.js';
 import { boogPunten } from './boog-grepen.js';
 import { HANDLE_SIZE, HANDLE_TYPES } from '../core/constants.js';
 import { calloutVerticaal } from './callout-draaien.js';
@@ -18,7 +19,16 @@ import { spreidMaatgrepen, kiesGreep, MIN_GREEPKADER_PX } from './greep-keuze.js
 import { RECHTHOEK_VORMEN } from './minimummaat.js';
 import { isBewerkbareVeelhoek, veelhoekPunten } from './veelhoek-punten.js';
 import { padOngedraaid } from './curve-shape.js';
+import { vakGrepen, vakGreep, vakAfstand, zijdeMidden, ZIJDE_VERPLAATS_VOORVOEGSEL } from './contour-bewerken.js';
 import { vlakZijden, zijdeLabelMidden, ZIJDE_GREEP_VOORVOEGSEL } from './vlak-zijden.js';
+
+// Het schaalkader van een vlak of veelhoek (#1383): acht grepen net buiten de
+// vorm, zodat de hoekpunten te pakken blijven.
+function _schaalkaderGrepen(annotation, hs, scale, handles) {
+  for (const g of vakGrepen(annotation, vakAfstand(annotation, scale))) {
+    handles.push({ type: g.type, x: g.x - hs / 2, y: g.y - hs / 2, isScaleBox: true });
+  }
+}
 
 // Stuurpunten van de krommen van een polylijn of veelhoek (#1169): een greep
 // per krom uiteinde, in de ongedraaide ruimte van de vorm (de draaiing van
@@ -226,6 +236,7 @@ export function getAnnotationHandles(annotation, scale = 1) {
       isGrip: true,
       isCenterGrip: true,
     });
+    _schaalkaderGrepen(annotation, hs, scale, handles);
     handles.push({ type: HANDLE_TYPES.ROTATE, x: annotation.x + annotation.width/2 - hs/2, y: annotation.y - 25 / scale - hs/2 });
   } else switch (annotation.type) {
     case 'box':
@@ -514,14 +525,19 @@ export function getAnnotationHandles(annotation, scale = 1) {
       }
       // Stuurpunten van krommen (#1169).
       if (annotation.type === 'polyline') _stuurpuntGrepen(annotation, hs, handles);
+      else _schaalkaderGrepen(annotation, hs, scale, handles);
       // Free-angle rotate handle above closed area polygons (drag to rotate)
       if (isPointPolygon(annotation) && annotation.height != null) {
-        handles.push({ type: HANDLE_TYPES.ROTATE, x: annotation.x + annotation.width/2 - hs/2, y: annotation.y - 25 / scale - hs/2 });
+        const op = Math.max(25 / scale, vakAfstand(annotation, scale) + 13 / scale);
+        handles.push({ type: HANDLE_TYPES.ROTATE, x: annotation.x + annotation.width/2 - hs/2, y: annotation.y - op - hs/2 });
       }
       // Same for a polyline: the handle turns its points about the box centre
       if (annotation.type === 'polyline' && isPuntVorm(annotation)) {
         const pv = puntVormVak(annotation);
         handles.push({ type: HANDLE_TYPES.ROTATE, x: pv.cx - hs/2, y: pv.minY - 25 / scale - hs/2 });
+        // Slepen aan een zijde verschuift die zijde (#1380); het midden
+        // verplaatst de hele lijn.
+        handles.push({ type: HANDLE_TYPES.RECT_CENTER, x: pv.cx - hs/2, y: pv.cy - hs/2, isGrip: true, isCenterGrip: true });
       }
       // Per-node handles for holes in measureArea / filledArea
       if ((annotation.type === 'measureArea' || annotation.type === 'filledArea') && annotation.holes && annotation.holes.length > 0) {
@@ -842,12 +858,13 @@ export function getAnnotationHandles(annotation, scale = 1) {
 // Find which handle is at the given coordinates
 // Uses an expanded hit area (larger than visual handle) so handles are easy to grab.
 // When multiple handles overlap in the expanded zone, the nearest one wins.
-export function findHandleAt(x, y, annotation, scale = 1) {
+export function findHandleAt(x, y, annotation, scale = 1, { vinger = false } = {}) {
   if (!annotation) return null;
   const handles = getAnnotationHandles(annotation, scale);
   const hs = HANDLE_SIZE / scale;
   // Hit tolerance: expand clickable area by this much on each side of the handle
-  const hitPad = 4 / scale;
+  // Een vinger is veel breder dan de cursor (#1502).
+  const hitPad = (vinger ? 16 : 4) / scale;
 
   // Dichtstbijzijnde greepmidden wint; bij gelijke afstand de verplaatsgreep
   // (verplaatsen vervormt niets). De regel staat in greep-keuze.js en is daar
@@ -974,6 +991,23 @@ function createRotatedResizeCursor(angleDeg) {
 
 // Get cursor style for handle type, accounting for annotation rotation
 export function getCursorForHandle(handleType, rotation, annotation) {
+  // Schaalkader van een vlak (#1383): als de gewone maatgreep.
+  // Zo ook een hoek van het gezamenlijke kader (#1384), dat zelf recht staat.
+  if (isGroepGreep(handleType)) return getCursorForHandle(handleType.slice(GROEP_VOORVOEGSEL.length), rotation, null);
+  const kaderGreep = vakGreep(handleType);
+  if (kaderGreep) return getCursorForHandle(kaderGreep, rotation, annotation);
+  // Een zijde evenwijdig verschuiven (#1380): loodrecht op de zijde.
+  if (typeof handleType === 'string' && handleType.startsWith(ZIJDE_VERPLAATS_VOORVOEGSEL)) {
+    const m = zijdeMidden(annotation, handleType);
+    if (!m) return 'default';
+    // De normaal ligt al op de pagina; alleen de weergaverotatie telt nog.
+    const hoek = Math.atan2(m.nx, -m.ny) * 180 / Math.PI + (rotation || 0) - (Number(annotation.rotation) || 0);
+    const achtste = Math.round(hoek / 45);
+    if (Math.abs(hoek - achtste * 45) < 1) {
+      return ['ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize'][((achtste % 4) + 4) % 4];
+    }
+    return createRotatedResizeCursor(hoek);
+  }
   // Polyline node handles
   if (typeof handleType === 'string' && handleType.startsWith(HANDLE_TYPES.POLYLINE_NODE + '_')) {
     return 'crosshair';

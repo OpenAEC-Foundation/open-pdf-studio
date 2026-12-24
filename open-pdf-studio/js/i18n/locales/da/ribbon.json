@@ -110,6 +110,8 @@
     "cadExportTitle": "Eksportér vektortegningen til DXF eller DWG"
   },
   "comment": {
+    "eraseAreaHint": "Træk en ramme om det sideindhold, der skal slettes. Esc annullerer.",
+    "eraseArea": "Slet område",
     "scaleRegion": "Skalaområde",
     "scaleRegionFullPage": "Skalaområde på siden",
     "scaleRegionFullPageTitle": "Placér et skalaområde, der dækker hele siden",
@@ -721,6 +723,7 @@
     "modify": "Ændr",
     "edit": "Rediger",
     "clipboard": "Udklipsholder",
+    "snapGroup": "Snapping",
     "collection": "Samling",
     "settings": "Indstillinger",
     "selectAll": "Vælg alle",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Tilpas brugerfladen",
+    "intro": "Ændringer gælder med det samme, bevares efter genstart og er en del af brugerprofilen.",
+    "ribbonGroups": "Grupper på båndet",
+    "showFull": "Vis helt",
+    "collapse": "Fold sammen til én knap",
+    "panelTabs": "Faner i venstre panel",
+    "shown": "Vist",
+    "availableTools": "Tilgængelige værktøjer",
+    "separator": "Skillelinje"
   },
   "workspace": {
     "button": "Workspace",

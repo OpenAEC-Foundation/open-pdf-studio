@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Intet blev slettet.",
   "ok": "OK",
   "cancel": "Annuller",
   "save": "Gem",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Advarsel: et billede kunne ikke indlejres i den gemte fil",
   "vectorSnippet": {
     "copied": "Udsnit kopieret — indsæt det i en anden tegning",
+    "copiedWithoutAnnotations": "Udklippet er kopieret, men annotationerne kunne ikke tages med",
     "failed": "Udklip mislykkedes",
     "clipboardEmpty": "Intet udsnit på udklipsholderen"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Tegn og markér",
+    "marker": "Tusch",
+    "bookmarkedPages": "Sider med bogmærke",
+    "noBookmarkedPages": "Ingen sider med bogmærke endnu",
+    "noMatches": "Ingen resultater",
+    "printPreparing": "Forbereder udskrivning…",
+    "printFailed": "Udskrivning mislykkedes: {{error}}",
+    "printUnavailable": "Udskrivning er ikke tilgængelig på denne enhed."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

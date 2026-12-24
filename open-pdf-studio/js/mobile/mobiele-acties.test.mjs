@@ -1,10 +1,10 @@
-// Het menu "Meer" van de mobiele werkbalk (#953): elk item doet iets, heeft
+// Het ene menu van de mobiele weergave (#953, #1504): elk item doet iets, heeft
 // een label in alle talen, en staat alleen uit als het niets kan doen.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 
-import { MOBIELE_ACTIES, actieUit, geselecteerdeMarkeringen, heeftKlembord } from './mobiele-acties.js';
+import { MOBIELE_ACTIES, MOBIELE_GROEPEN, actieUit, geselecteerdeMarkeringen, heeftKlembord } from './mobiele-acties.js';
 
 const bron = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const LOCALES = new URL('../i18n/locales/', import.meta.url);
@@ -20,13 +20,13 @@ test('elke actie heeft een handler in MobileApp en het menu staat erin', () => {
   for (const { id } of MOBIELE_ACTIES) {
     assert.match(blok, new RegExp(`\\b${id}: `), `${id} heeft geen handler`);
   }
-  assert.match(mobiel, /<For each=\{MOBIELE_ACTIES\}>/);
-  assert.match(mobiel, /id="mobile-more"/);
+  assert.match(mobiel, /<For each=\{MOBIELE_GROEPEN\}>/);
+  // Eén menu: het tweede ("Meer") en het gereedschappenvenster zijn weg.
+  assert.equal([...mobiel.matchAll(/id="mobile-menu"/g)].length, 1);
+  assert.doesNotMatch(mobiel, /mobile-more|mobile-tools-popup/);
   // De camera via de bestandskiezer.
   assert.match(mobiel, /accept="image\/\*" capture="environment"[^>]*ref=\{photoInputRef\}/);
   assert.match(mobiel, /accept="image\/\*" capture="environment"[^>]*ref=\{scanInputRef\}/);
-  // Delen staat ook in de lade.
-  assert.match(mobiel, /id="mobile-share" onClick=\{handleShare\}/);
 });
 
 test('geen dubbele acties', () => {
@@ -38,12 +38,17 @@ test('elk label en elke melding bestaat in alle talen, met de Engelse plaatshoud
   assert.equal(talen.length, 40);
   const en = json('en', 'common');
   const sleutels = [
-    ...MOBIELE_ACTIES.map((a) => a.label),
     ...Object.keys(en.share).map((k) => `share.${k}`),
     ...Object.keys(en.mobileMore).map((k) => `mobileMore.${k}`),
   ];
+  const labels = [...MOBIELE_GROEPEN, ...MOBIELE_ACTIES].map((a) => a.label.split(':'));
   for (const taal of talen) {
     const common = json(taal, 'common');
+    const ruimtes = new Map([['common', common]]);
+    for (const [ns, sleutel] of labels) {
+      if (!ruimtes.has(ns)) ruimtes.set(ns, json(taal, ns));
+      assert.ok(String(waarde(ruimtes.get(ns), sleutel) || '').trim(), `${taal}: ${ns}.${sleutel} ontbreekt`);
+    }
     for (const s of sleutels) {
       const tekst = waarde(common, s);
       assert.equal(typeof tekst, 'string', `${taal}: common.${s} ontbreekt`);
@@ -77,10 +82,15 @@ test('wanneer een actie uit staat', () => {
   assert.equal(actieUit('pasteMarkup', { doc, state: { clipboardAnnotation: a } }), false);
   assert.equal(actieUit('pasteMarkup', { doc, state: { clipboardAnnotations: [a, a] } }), false);
 
-  // Zonder document kan alleen scannen (dat maakt een nieuw document).
+  // Zonder document: openen, scannen (dat maakt een nieuw document) en het thema.
   for (const { id } of MOBIELE_ACTIES) {
-    assert.equal(actieUit(id, { doc: null, state }), id !== 'scanDocument', id);
+    assert.equal(actieUit(id, { doc: null, state }), !['open', 'scanDocument', 'darkMode'].includes(id), id);
   }
+
+  // Een alleen-lezen document is te bekijken en te delen, niet te wijzigen.
+  const lezen = (id) => actieUit(id, { doc, state, alleenLezen: true });
+  for (const id of ['text', 'comment', 'signature', 'markup', 'rotateLeft', 'rotateRight', 'insertImage']) assert.equal(lezen(id), true, id);
+  for (const id of ['save', 'share', 'print', 'find', 'pageOverview', 'viewMode']) assert.equal(lezen(id), false, id);
 });
 
 test('de selectie: meervoudig gaat voor enkel', () => {

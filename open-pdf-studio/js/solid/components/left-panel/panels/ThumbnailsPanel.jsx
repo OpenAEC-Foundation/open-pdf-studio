@@ -17,16 +17,20 @@ import { isPdfAReadOnly } from '../../../../pdf/loader.js';
 import { sneltoetsActief } from '../../../../core/keybindings/app-shortcuts.js';
 import { showMessage } from '../../../stores/dialogStore.js';
 
-import { gekozenKolommen, zetGekozenKolommen, bijKolomWijziging } from '../../../../ui/panels/miniatuur-kolommen.js';
-import { aantalKolommen, getoondeKolommen, MIN_KOLOM } from '../../../../ui/panels/miniatuur-maat.js';
-import { startZichtkader } from '../../../../ui/panels/zichtkader-live.js';
+import { gekozenKolommen, zetGekozenKolommen, gekozenMaat, zetGekozenMaat, bijKolomWijziging } from '../../../../ui/panels/miniatuur-kolommen.js';
+import { aantalKolommen, getoondeKolommen, kolomBreedte, indelingBijMaat, maatNaWiel, MIN_KOLOM } from '../../../../ui/panels/miniatuur-maat.js';
+import { startZichtkader, startKaderSlepen } from '../../../../ui/panels/zichtkader-live.js';
 
 export default function ThumbnailsPanel() {
   const { t } = useTranslation('properties');
   const [listWidth, setListWidth] = createSignal(0);
   const [choice, setChoice] = createSignal(gekozenKolommen());
   const maxColumns = () => aantalKolommen(listWidth());
-  const columns = () => getoondeKolommen(listWidth(), choice());
+  const [size, setSize] = createSignal(gekozenMaat());
+  const bySize = () => indelingBijMaat(listWidth(), size());
+  const columns = () => bySize()?.kolommen ?? getoondeKolommen(listWidth(), choice());
+  const template = () => (bySize()
+    ? `repeat(${columns()}, ${bySize().breedte}px)` : `repeat(${columns()}, minmax(${MIN_KOLOM}px, 1fr))`);
   const chooseColumns = n => zetGekozenKolommen(n >= maxColumns() ? 0 : n);
   // A range input clamps a value above its max. When the panel widens, the
   // value can be applied before the new max and then stays at the old max;
@@ -39,7 +43,7 @@ export default function ThumbnailsPanel() {
     sliderEl.max = String(max);
     sliderEl.value = String(value);
   });
-  onCleanup(bijKolomWijziging(setChoice));
+  onCleanup(bijKolomWijziging(() => { setChoice(gekozenKolommen()); setSize(gekozenMaat()); }));
   // The view frame on the thumbnails follows the main window while this panel is open.
   onMount(() => onCleanup(startZichtkader()));
 
@@ -91,8 +95,32 @@ export default function ThumbnailsPanel() {
     scrollFrame = requestAnimationFrame(scrollTijdensSlepen);
   };
 
+  // Ctrl + wheel (or a pinch) changes the size (#1590); the thumbnail under
+  // the pointer stays under it. The plain wheel scrolls the list.
+  const onWheel = (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const width = listWidth();
+    if (!(width > 0)) return;
+    const shown = bySize()?.breedte ?? kolomBreedte(width, undefined, undefined, choice());
+    const next = maatNaWiel(shown, e.deltaY, e.deltaMode, width);
+    if (Math.abs(next - shown) < 0.05) return;
+    const tile = e.target.closest?.('.thumbnail-item') || containerRef.querySelector('.thumbnail-item.active');
+    const before = tile?.getBoundingClientRect();
+    const part = before?.height > 0 ? Math.min(1, Math.max(0, (e.clientY - before.top) / before.height)) : 0;
+    zetGekozenMaat(next); // the grid follows in the same task
+    if (!before) return;
+    const after = tile.getBoundingClientRect();
+    containerRef.scrollTop += (after.top + part * after.height) - (before.top + part * before.height);
+  };
+
   onMount(() => {
     if (!containerRef) return;
+    containerRef.addEventListener('wheel', onWheel, { passive: false });
+    onCleanup(() => containerRef.removeEventListener('wheel', onWheel));
+    // The view frame can be dragged (#1591); that is not a page being moved.
+    onCleanup(startKaderSlepen(containerRef));
     const measure = () => {
       const cs = getComputedStyle(containerRef);
       setListWidth(containerRef.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
@@ -105,7 +133,7 @@ export default function ThumbnailsPanel() {
     }
     sleep = createOrganizerPointerDrag(containerRef, {
       keyAt(target) {
-        if (target.closest?.('input, button, textarea, select, a')) return null;
+        if (target.closest?.('input, button, textarea, select, a, .thumbnail-zichtkader')) return null;
         const tegel = target.closest?.('.thumbnail-item[data-page]');
         return tegel && containerRef.contains(tegel) ? Number(tegel.dataset.page) : null;
       },
@@ -264,7 +292,7 @@ export default function ThumbnailsPanel() {
           <output for="thumbnail-columns">{columns()}</output>
         </label>
       </Show>
-      <div class="thumbnails-container" id="thumbnails-container" style={{ 'grid-template-columns': `repeat(${columns()}, minmax(${MIN_KOLOM}px, 1fr))` }} ref={(el) => { containerRef = el; setContainerRef(el); }} tabIndex={0} on:keydown={handleKeyDown}>
+      <div class="thumbnails-container" id="thumbnails-container" style={{ 'grid-template-columns': template(), 'justify-content': bySize() ? 'center' : undefined }} ref={(el) => { containerRef = el; setContainerRef(el); }} tabIndex={0} on:keydown={handleKeyDown}>
         <For each={pages()}>
           {(pageNum) => (
             <ThumbnailItem

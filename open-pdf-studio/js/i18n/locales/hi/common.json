@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "कुछ भी नहीं मिटाया गया।",
   "ok": "ठीक है",
   "cancel": "रद्द करें",
   "save": "सहेजें",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "चेतावनी: एक छवि सहेजी गई फ़ाइल में एम्बेड नहीं हो सकी",
   "vectorSnippet": {
     "copied": "स्निपेट कॉपी हो गया — इसे किसी दूसरी ड्रॉइंग में चिपकाएँ",
+    "copiedWithoutAnnotations": "स्निपेट कॉपी हो गया, लेकिन टिप्पणियाँ शामिल नहीं की जा सकीं",
     "failed": "काटना विफल रहा",
     "clipboardEmpty": "क्लिपबोर्ड पर कोई स्निपेट नहीं है"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "चित्र बनाएँ और चिह्नित करें",
+    "marker": "मार्कर",
+    "bookmarkedPages": "बुकमार्क किए गए पृष्ठ",
+    "noBookmarkedPages": "अभी कोई बुकमार्क किया गया पृष्ठ नहीं है",
+    "noMatches": "कोई परिणाम नहीं",
+    "printPreparing": "प्रिंट की तैयारी हो रही है…",
+    "printFailed": "प्रिंट विफल रहा: {{error}}",
+    "printUnavailable": "इस डिवाइस पर प्रिंट उपलब्ध नहीं है।"
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

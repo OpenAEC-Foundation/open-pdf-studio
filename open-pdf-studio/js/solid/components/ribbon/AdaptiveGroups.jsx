@@ -3,6 +3,7 @@ import { useTranslation } from '../../../i18n/useTranslation.js';
 import { naLettertypen } from './na-lettertypen.js';
 import { uiSchaalFactor, UI_SCHAAL_EVENT } from '../../../core/ui-scale.js';
 import { kiesLintIndeling } from './lint-indeling.js';
+import { inrichting } from '../../stores/interfaceLayoutStore.js';
 
 /**
  * AdaptiveGroups
@@ -135,9 +136,12 @@ export default function AdaptiveGroups(props) {
     const metTekst = nodes.map(n => n.offsetWidth);
     for (const n of nodes) zetStand(n, false);
     const smal = nodes.map(n => n.offsetWidth);
+    // Een groep die de gebruiker inklapte (#1612) is een knop met een vaste
+    // breedte; de inhoud van zijn uitklapmenu houdt altijd tekst.
+    const ingeklapt = nodes.map(n => n.classList.contains('ribbon-group-collapsed'));
     const indeling = kiesLintIndeling(containerW, nodes.map((n, i) => ({ smal: smal[i], metTekst: metTekst[i], compact: isCompact(n) })));
-    nodes.forEach((n, i) => zetStand(n, indeling.tekst[i]));
-    setIconOnly(!indeling.tekst.some(Boolean));
+    nodes.forEach((n, i) => zetStand(n, indeling.tekst[i] || ingeklapt[i]));
+    setIconOnly(!indeling.tekst.some((tekst, i) => tekst || ingeklapt[i]));
     let total = 0;
     for (const n of nodes) total += n.offsetWidth;
 
@@ -175,6 +179,8 @@ export default function AdaptiveGroups(props) {
     if (!open()) return;
     if (flyoutHostRef && flyoutHostRef.contains(e.target)) return;
     if (overflowBtnRef && overflowBtnRef.contains(e.target)) return;
+    // The list of a border style select in the flyout sits in the body.
+    if (e.target.closest?.('.line-style-list')) return;
     setOpen(false);
   };
   const onKey = (e) => {
@@ -232,6 +238,12 @@ export default function AdaptiveGroups(props) {
       window.removeEventListener('scroll', schedulePosition, true);
       if (rafId) cancelAnimationFrame(rafId);
     });
+  });
+
+  // Een groep ingeklapt, verborgen of teruggezet (#1612): opnieuw verdelen.
+  createEffect(() => {
+    JSON.stringify(inrichting()?.ribbon);
+    scheduleMeasure();
   });
 
   // Whenever open() / overflowStart() change, sync DOM placement and (if the

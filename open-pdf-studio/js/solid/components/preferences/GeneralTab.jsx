@@ -101,6 +101,15 @@ export default function GeneralTab(props) {
             <span>{t('general.reopenAtLastView')}</span>
           </label>
         </div>
+        <Show when={isTauri()}>
+          <div class="pref-row pref-checkbox-row">
+            <label class="pref-checkbox-label">
+              <input type="checkbox" id="pref-check-updates"
+                checked={p.checkUpdatesOnStartup[0]()} onChange={e => p.checkUpdatesOnStartup[1](e.target.checked)} />
+              <span>{t('general.checkUpdatesOnStartup')}</span>
+            </label>
+          </div>
+        </Show>
         <Show when={meldLegeStart({ inTauri: isTauri() })}>
           <div class="pref-row"><span class="pref-hint">{tCommon(WEB_SESSIE_SLEUTEL)}</span></div>
         </Show>

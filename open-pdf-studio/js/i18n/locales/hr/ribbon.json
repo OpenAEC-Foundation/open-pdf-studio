@@ -110,6 +110,8 @@
     "cadExportTitle": "Izvezi vektorski crtež u DXF ili DWG"
   },
   "comment": {
+    "eraseAreaHint": "Povucite okvir oko sadržaja stranice koji želite izbrisati. Esc poništava.",
+    "eraseArea": "Izbriši područje",
     "scaleRegion": "Područje mjerila",
     "scaleRegionFullPage": "Područje mjerila na stranici",
     "scaleRegionFullPageTitle": "Postavi područje mjerila preko cijele stranice",
@@ -721,6 +723,7 @@
     "modify": "Izmjena",
     "edit": "Uređivanje",
     "clipboard": "Međuspremnik",
+    "snapGroup": "Privlačenje",
     "collection": "Zbirka",
     "settings": "Postavke",
     "selectAll": "Odaberi sve",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Prilagodba sučelja",
+    "intro": "Promjene vrijede odmah, ostaju nakon ponovnog pokretanja i dio su korisničkog profila.",
+    "ribbonGroups": "Grupe na vrpci",
+    "showFull": "Prikaži cijelu",
+    "collapse": "Sažmi u jedan gumb",
+    "panelTabs": "Kartice lijeve ploče",
+    "shown": "Prikazano",
+    "availableTools": "Dostupni alati",
+    "separator": "Razdjelna crta"
   },
   "workspace": {
     "button": "Workspace",

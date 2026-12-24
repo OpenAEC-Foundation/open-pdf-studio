@@ -4,6 +4,7 @@ import { huidigeSymboolSchaal } from '../../symbols/symbol-scale-store.js';
 import { symbolInsertPreviewStyle } from '../../symbols/symbol-insert-format-store.js';
 import { stampPxPerMm, stampPtPerPapierMm } from '../../annotations/stamp-scale.js';
 import { getActiveDocument } from '../../core/state.js';
+import { isMobile } from '../../core/platform.js';
 import { zetRechtopRond } from '../../pdf/weergave-ruimte.js';
 import { blendCanvasWaarde } from '../../annotations/blend-modes.js';
 import { paletZichtbaar } from '../../annotations/stamp-palet-status.js';
@@ -17,6 +18,7 @@ import { naturalStampSize } from '../../annotations/dynamic-stamp-layout.js';
 export const commentTool = {
   name: 'comment',
   cursor: 'crosshair',
+  tapOnRelease: true,
 
   onPointerDown(ctx) {
     ctx.addComment(ctx.x, ctx.y);
@@ -29,6 +31,7 @@ export const commentTool = {
 export const fileAttachmentTool = {
   name: 'fileAttachment',
   cursor: 'crosshair',
+  tapOnRelease: true,
 
   onPointerDown(ctx, e) {
     if (e && (e.button === 2 || e.detail === 2)) return;
@@ -43,6 +46,7 @@ export const fileAttachmentTool = {
 export const textTool = {
   name: 'text',
   cursor: 'text',
+  tapOnRelease: true,
 
   onPointerDown(ctx) {
     const { state, pageNum, canvas } = ctx;
@@ -53,6 +57,7 @@ export const textTool = {
       // (#1006).
       ctx.addTextAnnotation(ctx.x, ctx.y, pageNum);
     }
+    if (isMobile()) import('../../tools/manager.js').then((m) => m.maybeRevertToSelect());
   },
 };
 
@@ -176,6 +181,7 @@ export const stampTool = {
 export const signatureTool = {
   name: 'signature',
   cursor: 'crosshair',
+  tapOnRelease: true,
 
   onPointerDown(ctx) {
     // De pagina onder de klik, niet de huidige: in de weergave met twee

@@ -147,3 +147,73 @@ export async function applyRedactions() {
 export async function applyAllRedactions() {
   return runRedactions({ all: true });
 }
+
+const ERASED = ['glyphs', 'paths', 'images', 'shadings'];
+
+/**
+ * Erase the page content in an area (#1471): the same removal as a
+ * redaction, but without a box in its place, and the annotations and form
+ * fields over the area stay. One undo step; nothing changes when a part of
+ * the content cannot be removed reliably.
+ * @param {{page: number, rect: {x:number, y:number, width:number, height:number}}} gebied app page space
+ * @returns {Promise<{ok: boolean, reden?: string, stats?: object}>}
+ */
+export async function eraseArea({ page, rect }, doc = getActiveDocument()) {
+  const niets = (reden, tekst = '') => {
+    showMessage(`${t('eraseNothing')} ${tekst}`.trim());
+    return { ok: false, reden };
+  };
+  if (!doc?.pdfDoc) return { ok: false, reden: 'geen-document' };
+  const { opslaanGeweigerd } = await import('../pdf/wachtwoord-pdf.js');
+  if (opslaanGeweigerd(doc)) { showMessage(i18next.t('protectedPdfReadOnly')); return { ok: false, reden: 'beveiligd' }; }
+  if ((doc.textEdits || []).some((te) => te && !te.baked)) return niets('tekstbewerkingen', t('redactReasonTextEdits'));
+  const { showLoading, hideLoading } = await import('../ui/chrome/dialogs.js');
+  showLoading(i18next.t('ribbon:comment.eraseArea'));
+  try {
+    const { laadAlleAnnotaties, huidigeBytes } = await import('../pdf/flatten-all.js');
+    if (!(await laadAlleAnnotaties(doc))) throw new Error('annotations not loaded');
+    const oudeBytes = await huidigeBytes(doc);
+    if (!oudeBytes) throw new Error('no document bytes');
+    const { PDFDocument } = await import('pdf-lib');
+    const { redactDocument } = await import('../pdf/redaction/apply.js');
+    const { marksFromAnnotations, ocrWordTouches } = await import('../pdf/redaction/marks.js');
+    const pdf = await PDFDocument.load(oudeBytes.slice(), { updateMetadata: false });
+    const pdfPage = pdf.getPages()[page - 1];
+    const rotatie = pdfPage && (((pdfPage.getRotation().angle + (doc.pageRotations?.[page] || 0)) % 360) + 360) % 360;
+    const { marks, invalid } = marksFromAnnotations([{ ...rect, page }],
+      () => (pdfPage ? { rotation: rotatie, cropBox: pdfPage.getCropBox() } : null));
+    if (invalid.length) throw Object.assign(new Error('REDACTION_INVALID_AREA'), { code: 'REDACTION_INVALID_AREA' });
+    const stats = await redactDocument(pdf, marks, { erase: true, annotations: false, pending: true });
+    const quads = marks.map((m) => m.quad);
+    const woorden = doc.ocrResults?.[page];
+    const over = Array.isArray(woorden) ? woorden.filter((w) => !ocrWordTouches(w, pdfPage.getCropBox(), quads)) : null;
+    if (!ERASED.some((k) => stats[k] > 0) && !(over && over.length < woorden.length)) { hideLoading(); return niets('leeg'); }
+    const nieuweBytes = new Uint8Array(await pdf.save());
+    if (!state.documents.includes(doc)) return { ok: false, reden: 'geen-document' };
+    if (over) doc.ocrResults[page] = over;
+    const oudeAnnotaties = doc.annotations.map((a) => ({ ...a }));
+    const nieuweAnnotaties = doc.annotations.map((a) => ({ ...a }));
+    const rotaties = { ...(doc.pageRotations || {}) };
+    const pagina = doc.currentPage || 1;
+    const { reloadFromBytes } = await import('../pdf/page-manager.js');
+    await reloadFromBytes(nieuweBytes, nieuweAnnotaties, rotaties, pagina, null, doc);
+    const { recordPageStructure } = await import('../core/undo-manager.js');
+    recordPageStructure(oudeBytes, oudeAnnotaties, rotaties, pagina, nieuweBytes, nieuweAnnotaties, rotaties, pagina);
+    return { ok: true, stats };
+  } catch (e) {
+    console.error('[erase] not done:', e);
+    hideLoading();
+    return { ...niets('fout', reasonText(e)), fout: e?.code || e?.message || String(e) };
+  } finally {
+    hideLoading();
+  }
+}
+
+/** Let the user drag a box on the page and erase the page content in it. */
+export async function startEraseArea() {
+  const doc = getActiveDocument();
+  if (!doc?.pdfDoc) return;
+  const { kiesLabelGebied } = await import('../tools/tools/label-gebied-tool.js');
+  const keuze = await kiesLabelGebied(i18next.t('ribbon:comment.eraseAreaHint'));
+  if (keuze && getActiveDocument()?.id === doc.id) await eraseArea(keuze, getActiveDocument());
+}

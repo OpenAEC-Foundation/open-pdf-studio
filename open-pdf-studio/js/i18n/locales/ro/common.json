@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Nu s-a șters nimic.",
   "ok": "OK",
   "cancel": "Anulare",
   "save": "Salvare",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Avertisment: o imagine nu a putut fi încorporată în fișierul salvat",
   "vectorSnippet": {
     "copied": "Decupaj copiat — lipiți-l într-un alt desen",
+    "copiedWithoutAnnotations": "Decupajul a fost copiat, dar adnotările nu au putut fi incluse",
     "failed": "Decuparea a eșuat",
     "clipboardEmpty": "Niciun decupaj în clipboard"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Desenare și adnotare",
+    "marker": "Marker",
+    "bookmarkedPages": "Pagini marcate",
+    "noBookmarkedPages": "Nicio pagină marcată încă",
+    "noMatches": "Niciun rezultat",
+    "printPreparing": "Se pregătește imprimarea…",
+    "printFailed": "Imprimarea a eșuat: {{error}}",
+    "printUnavailable": "Imprimarea nu este disponibilă pe acest dispozitiv."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

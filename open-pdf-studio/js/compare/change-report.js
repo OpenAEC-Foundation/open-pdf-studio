@@ -149,7 +149,7 @@ export async function dekkingVoor(fontBytes) {
  * the embedded (subsetted) fonts for the rest, one run per font. Widths come
  * from the font that draws the run, so wrapping and truncation stay right.
  */
-async function maakRapportTekst(pdf, fontBytes) {
+export async function maakRapportTekst(pdf, fontBytes) {
   const std = await pdf.embedFont(StandardFonts.Helvetica);
   const stdBold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const parsed = await parseFonts(fontBytes);

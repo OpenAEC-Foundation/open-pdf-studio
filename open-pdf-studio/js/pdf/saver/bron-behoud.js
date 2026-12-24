@@ -41,7 +41,7 @@
 // Alleen pdf-lib: ook in node te testen.
 
 import { PDFName, PDFRef, PDFDict, PDFArray, PDFNumber, PDFString, PDFHexString } from 'pdf-lib';
-import { applyMoveGeneric } from '../../annotations/transforms.js';
+import { applyMoveRigid } from '../../annotations/transforms.js';
 import {
   dictVingerafdruk, veldVingerafdrukken, verschillendeVelden, VORM_VELDEN, STATUS_VELDEN, META_VELDEN, ANKER_PAREN,
 } from './bron-vingerafdruk.js';
@@ -62,6 +62,9 @@ function huidigAnker(ann, veld) {
   const p = Array.isArray(ann[veld]) ? ann[veld][0] : null;
   return p && typeof p.x === 'number' && typeof p.y === 'number' ? { x: p.x, y: p.y } : null;
 }
+
+// Een opmerking is bij een soort met eigen tekst de tekst zelf: die tekent mee.
+const isMetaVeld = (ann, k) => META_VELDEN.has(k) && !(k === 'subject' && SOORTEN_MET_EIGEN_TEKST.has(ann.type));
 
 // ── bij het opslaan ─────────────────────────────────────────────────────────
 
@@ -101,8 +104,7 @@ export function planBronnen(context, annotaties, teVervangen, { verwachteLaag = 
 
     const nu = veldVingerafdrukken(ann);
     const anders = verschillendeVelden(b.velden, nu);
-    // Een opmerking is bij een soort met eigen tekst de tekst zelf: die tekent mee.
-    const isMeta = (k) => META_VELDEN.has(k) && !(k === 'subject' && SOORTEN_MET_EIGEN_TEKST.has(ann.type));
+    const isMeta = (k) => isMetaVeld(ann, k);
     let staat = 'anders';
     if (anders.length === 0) staat = 'gelijk';
     else if (anders.every((k) => VORM_VELDEN.has(k) || isMeta(k))) staat = 'deels';
@@ -154,6 +156,9 @@ export function planBronnen(context, annotaties, teVervangen, { verwachteLaag = 
 /**
  * Of een verplaatsing de enige wijziging is: het model, terug geschoven,
  * is weer het model van het laden. Geeft dan de verschuiving in de weergave.
+ * De hele annotatie schuift, bij een callout dus ook pijlpunt, knik en arm
+ * (#1637). Wat niets tekent (auteur, naam, laag …) telt niet mee: dat schrijft
+ * samenvoegen apart.
  */
 export function zuivereVerschuiving(ann) {
   const b = ann?.pdfBron;
@@ -164,8 +169,9 @@ export function zuivereVerschuiving(ann) {
   const dy = nu.y - b.anker.y;
   let kopie;
   try { kopie = JSON.parse(JSON.stringify(ann)); } catch { return null; }
-  applyMoveGeneric(kopie, -dx, -dy);
-  return verschillendeVelden(b.velden, veldVingerafdrukken(kopie)).length === 0 ? { dx, dy } : null;
+  applyMoveRigid(kopie, -dx, -dy);
+  const over = verschillendeVelden(b.velden, veldVingerafdrukken(kopie));
+  return over.every((k) => isMetaVeld(ann, k)) ? { dx, dy } : null;
 }
 
 // Sleutels met coördinaten op de pagina: [x y x y …], of een array daarvan.

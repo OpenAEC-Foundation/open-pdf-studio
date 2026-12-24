@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Mitään ei pyyhitty.",
   "ok": "OK",
   "cancel": "Peruuta",
   "save": "Tallenna",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Varoitus: kuvaa ei voitu upottaa tallennettuun tiedostoon",
   "vectorSnippet": {
     "copied": "Leike kopioitu — liitä se toiseen piirustukseen",
+    "copiedWithoutAnnotations": "Leike kopioitu, mutta merkintöjä ei voitu sisällyttää",
     "failed": "Leikkaus epäonnistui",
     "clipboardEmpty": "Leikepöydällä ei ole leikettä"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Piirrä ja merkitse",
+    "marker": "Tussi",
+    "bookmarkedPages": "Kirjanmerkityt sivut",
+    "noBookmarkedPages": "Ei vielä kirjanmerkittyjä sivuja",
+    "noMatches": "Ei tuloksia",
+    "printPreparing": "Valmistellaan tulostusta…",
+    "printFailed": "Tulostus epäonnistui: {{error}}",
+    "printUnavailable": "Tulostus ei ole käytettävissä tällä laitteella."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

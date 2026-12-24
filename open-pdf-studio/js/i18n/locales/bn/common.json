@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "কিছুই মোছা হয়নি।",
   "ok": "ঠিক আছে",
   "cancel": "বাতিল",
   "save": "সংরক্ষণ",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "সতর্কতা: সংরক্ষিত ফাইলে একটি ছবি এমবেড করা যায়নি",
   "vectorSnippet": {
     "copied": "স্নিপেট কপি হয়েছে — অন্য অঙ্কনে পেস্ট করুন",
+    "copiedWithoutAnnotations": "স্নিপেট কপি হয়েছে, কিন্তু টীকাগুলি অন্তর্ভুক্ত করা যায়নি",
     "failed": "কাটা ব্যর্থ হয়েছে",
     "clipboardEmpty": "ক্লিপবোর্ডে কোনো স্নিপেট নেই"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "আঁকুন ও চিহ্নিত করুন",
+    "marker": "মার্কার",
+    "bookmarkedPages": "বুকমার্ক করা পৃষ্ঠা",
+    "noBookmarkedPages": "এখনও কোনো বুকমার্ক করা পৃষ্ঠা নেই",
+    "noMatches": "কোনো ফলাফল নেই",
+    "printPreparing": "মুদ্রণের প্রস্তুতি চলছে…",
+    "printFailed": "মুদ্রণ ব্যর্থ হয়েছে: {{error}}",
+    "printUnavailable": "এই ডিভাইসে মুদ্রণ উপলব্ধ নয়।"
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

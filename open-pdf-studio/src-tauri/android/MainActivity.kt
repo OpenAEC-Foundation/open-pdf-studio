@@ -21,15 +21,27 @@
 //    Drive, berichten-apps enz. De FileProvider is die van het gegenereerde
 //    project (<applicationId>.fileprovider), dezelfde die de bestandskiezer
 //    voor camerafoto's gebruikt. Zie js/pdf/delen.js.
+// 4. Printing (#1505): window.OpdsAndroid.print(path, title, pages, landscape)
+//    hands a PDF from the same cache folder to the system print dialog, with
+//    its preview, the installed printers and "Save as PDF". See
+//    js/pdf/android-afdrukken.js.
 
 package org.openaec.openpdfstudio
 
 import android.app.Activity
 import android.content.ClipData
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentInfo
+import android.print.PrintManager
 import android.provider.OpenableColumns
 import android.view.View
 import android.webkit.JavascriptInterface
@@ -39,6 +51,7 @@ import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
+import java.io.FileOutputStream
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -113,6 +126,27 @@ class OpdsAndroidBridge(private val activity: Activity) {
     }
   }
 
+  // Empty text = the print dialog opens; otherwise the error message.
+  @JavascriptInterface
+  fun print(path: String?, title: String?, pages: Int, landscape: Boolean): String {
+    if (path.isNullOrEmpty()) return "no file"
+    return try {
+      val file = File(path).canonicalFile
+      val cache = activity.cacheDir.canonicalFile
+      if (!file.path.startsWith(cache.path + File.separator) || !file.isFile) return "not a print copy: $path"
+      val manager = activity.getSystemService(Context.PRINT_SERVICE) as? PrintManager
+        ?: return "no print service"
+      val name = if (title.isNullOrEmpty()) file.name else title
+      val attributes = PrintAttributes.Builder().apply {
+        if (landscape) setMediaSize(PrintAttributes.MediaSize.UNKNOWN_LANDSCAPE)
+      }.build()
+      activity.runOnUiThread { manager.print(name, PdfPrintAdapter(file, name, pages), attributes) }
+      ""
+    } catch (e: Exception) {
+      e.message ?: e.toString()
+    }
+  }
+
   private fun deelUri(file: File): Uri {
     val authority = activity.packageName + ".fileprovider"
     return try {
@@ -125,5 +159,61 @@ class OpdsAndroidBridge(private val activity: Activity) {
       file.copyTo(kopie, overwrite = true)
       FileProvider.getUriForFile(activity, authority, kopie)
     }
+  }
+}
+
+// Streams a finished PDF to the print framework. The content does not depend on
+// the chosen paper: the framework picks the pages and fits them on the sheet.
+class PdfPrintAdapter(
+  private val file: File,
+  private val name: String,
+  private val pages: Int
+) : PrintDocumentAdapter() {
+  override fun onLayout(
+    oldAttributes: PrintAttributes?,
+    newAttributes: PrintAttributes?,
+    cancellationSignal: CancellationSignal?,
+    callback: LayoutResultCallback,
+    extras: Bundle?
+  ) {
+    if (cancellationSignal?.isCanceled == true) {
+      callback.onLayoutCancelled()
+      return
+    }
+    val info = PrintDocumentInfo.Builder(name)
+      .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+      .setPageCount(if (pages > 0) pages else PrintDocumentInfo.PAGE_COUNT_UNKNOWN)
+      .build()
+    callback.onLayoutFinished(info, oldAttributes != newAttributes)
+  }
+
+  override fun onWrite(
+    ranges: Array<out PageRange>?,
+    destination: ParcelFileDescriptor,
+    cancellationSignal: CancellationSignal?,
+    callback: WriteResultCallback
+  ) {
+    // Off the UI thread: a drawing set can be hundreds of megabytes.
+    Thread {
+      try {
+        file.inputStream().use { input ->
+          FileOutputStream(destination.fileDescriptor).use { output ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+              if (cancellationSignal?.isCanceled == true) {
+                callback.onWriteCancelled()
+                return@Thread
+              }
+              val read = input.read(buffer)
+              if (read < 0) break
+              output.write(buffer, 0, read)
+            }
+          }
+        }
+        callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+      } catch (e: Exception) {
+        callback.onWriteFailed(e.message)
+      }
+    }.start()
   }
 }

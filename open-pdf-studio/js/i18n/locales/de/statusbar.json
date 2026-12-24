@@ -95,6 +95,8 @@
   "boxWidthAbbr": "B",
   "boxHeightAbbr": "H",
   "boxSizeHint": "Wert eingeben + Enter — oder zum Übernehmen daneben klicken",
+  "boxSizeDrag": "Ziehen, um das Feld zu verschieben",
+  "boxSizeCorner": "Zur nächsten Ecke der Form verschieben",
   "ocr": {
     "progress": {
       "starting": "Text wird erkannt...",

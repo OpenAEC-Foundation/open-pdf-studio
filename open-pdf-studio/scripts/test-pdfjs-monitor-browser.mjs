@@ -10,13 +10,20 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import { mappedSpaceFixture, functionShadingFixture, axialFixture, sharedBranchFixture } from './pdfjs-monitor-fixtures.mjs';
+import { ACTUAL_TEXT_CASES, ACCENT_CASES, TYPE1_CASES } from './pdfjs-text-fixtures.mjs';
 
 import { unzip } from '../js/bcf/bcf-zip.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const temp = await mkdtemp(path.join(tmpdir(), 'opds-glyph-browser-'));
 const server = await createServer({ root, cacheDir: temp, logLevel: 'error', server: { host: '127.0.0.1', port: 18079, strictPort: false, hmr: false } });
-const cases = [{ name: 'mapped-space', bytes: [...mappedSpaceFixture()], expected: 'TRACK TACK' }];
+const textCase = (name, { pdf, text }) => ({ name, bytes: [...pdf()], expected: text });
+const cases = [
+  { name: 'mapped-space', bytes: [...mappedSpaceFixture()], expected: 'TRACK TACK' },
+  textCase('actual-text', ACTUAL_TEXT_CASES.outside), // #1410
+  textCase('overprinted-accent', ACCENT_CASES.dotlessI), // #1462
+  { ...textCase('partial-tounicode', TYPE1_CASES.partial), noInk: true }, // #1434; the outlines of the test font have no area
+];
 
 let browser;
 try {
@@ -51,7 +58,7 @@ try {
         return { search, ink };
       }, c);
       assert.equal(result.search.text ?? result.search.pageText, expected, `${c.name}: search fallback`);
-      assert.ok(result.ink > 20, `${c.name}: nonblank render`);
+      assert.ok(c.noInk || result.ink > 20, `${c.name}: nonblank render`);
 
 
       await page.waitForFunction(() => document.querySelector('#text-layer span, .textLayer span'));

@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "«{{command}}» غير متاح الآن: تحقق من التحديد.",
   "annotation": {
     "openPopUpNote": "فتح ملاحظة منبثقة",
     "hidePopUpNote": "إخفاء الملاحظة المنبثقة",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "إضافة تعليق على التحديد...",
     "highlightSelection": "تمييز التحديد",
     "strikethroughSelection": "يتوسطه خط للتحديد",
     "underlineSelection": "تسطير التحديد",

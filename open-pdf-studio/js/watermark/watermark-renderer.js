@@ -43,6 +43,11 @@ export function renderImageWatermark(ctx, wm, pageWidth, pageHeight, decodedImag
   let img = decodedImage || imageCache.get(wm.imageData);
   if (!img) {
     img = new Image();
+    // Not decoded yet: draw again when it is, else a new image stays
+    // invisible until something else redraws the page.
+    img.onload = () => import('../annotations/rendering.js').then((m) => {
+      if (getActiveDocument()?.viewMode === 'continuous') m.redrawContinuous(); else m.redrawAnnotations();
+    }).catch(() => {});
     img.src = wm.imageData;
     imageCache.set(wm.imageData, img);
   }

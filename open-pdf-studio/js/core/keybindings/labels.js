@@ -34,6 +34,12 @@ export function titleWithShortcut(title, shortcutText) {
 /** The name of a command in the current language. */
 export function commandLabel(command, t, language = 'en') {
   if (!command) return '';
+  // An item of a submenu: "Leader Side: Left".
+  if (command.parentKey && typeof t === 'function') {
+    const boven = String(t(command.parentKey, { defaultValue: '' }) || '').replace(/[\s:：.…]+$/, '');
+    const naam = commandLabel({ ...command, parentKey: null }, t, language);
+    return boven ? `${boven}: ${naam}` : naam;
+  }
   const fallback = typeof command.label === 'function' ? command.label(language) : command.label;
   if (command.labelKey && typeof t === 'function') {
     const v = t(command.labelKey, { defaultValue: fallback ?? '' });
@@ -42,12 +48,27 @@ export function commandLabel(command, t, language = 'en') {
   return stripShortcutText(String(fallback ?? command.id));
 }
 
+const MENU_NAMEN = {
+  'menu:annotation': 'properties:leftPanel.annotations',
+  'menu:textSelection': 'statusbar:tools.text',
+  'menu:page': 'common:page',
+  'menu:bookmark': 'properties:leftPanel.bookmarks',
+  'menu:thumbnail': 'properties:leftPanel.thumbnails',
+};
+
 /** The name of a category: built-in ones from the preferences texts, ribbon tabs by the tab name. */
 export function categoryLabel(category, t) {
   if (typeof category === 'string' && category.startsWith('ribbon:')) {
     const tab = category.slice('ribbon:'.length);
     const naam = t(`ribbon:tabs.${tab}`, { defaultValue: tab });
     return t('preferences:keyboardShortcuts.categories.ribbon', { tab: naam, defaultValue: `Ribbon: ${naam}` });
+  }
+  if (typeof category === 'string' && category.startsWith('toolSets:')) {
+    return `${t('properties:toolSets.title', { defaultValue: 'Tool Sets' })}: ${category.slice('toolSets:'.length)}`;
+  }
+  if (typeof category === 'string' && category.startsWith('menu:')) {
+    const naam = MENU_NAMEN[category] ? t(MENU_NAMEN[category]) : category.slice('menu:'.length);
+    return t('preferences:keyboardShortcuts.categories.menu', { menu: naam, defaultValue: `Context menu: ${naam}` });
   }
   return t(`preferences:keyboardShortcuts.categories.${category}`, { defaultValue: category });
 }

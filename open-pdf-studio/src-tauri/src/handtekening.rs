@@ -5,6 +5,9 @@
 
 use std::path::Path;
 
+#[cfg(windows)]
+mod windows;
+
 pub use open_pdf_signatures::{certificaat, onderteken, verifieer};
 
 use open_pdf_signatures::certificaat::{CertificaatInfo, InfoFout};
@@ -100,19 +103,67 @@ pub async fn pdf_sign(
     opties: Ondertekenopties,
     tijdstempel_url: Option<String>,
 ) -> Result<String, OndertekenFout> {
-    use tauri_plugin_fs::FsExt;
     let wachtwoord = zeroize::Zeroizing::new(wachtwoord);
-    let doel_pad = std::path::PathBuf::from(&doel);
-    let pad = doel_pad.clone();
+    ondertekend_opslaan(app, doel, tijdstempel_url, move |pad, tijdstempel| {
+        onderteken_bestand(Path::new(&bron), pad, Path::new(&p12), &wachtwoord, &opties, tijdstempel)
+    }).await
+}
+
+#[cfg(windows)]
+#[tauri::command]
+pub async fn pdf_windows_certificates() -> Result<Vec<windows::Keuze>, OndertekenFout> {
+    tauri::async_runtime::spawn_blocking(windows::certificaten)
+        .await
+        .map_err(|e| OndertekenFout::Intern { detail: e.to_string() })?
+}
+
+#[cfg(windows)]
+#[tauri::command]
+pub async fn pdf_sign_windows(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    bron: String,
+    doel: String,
+    vingerafdruk: String,
+    bron_hash: [u8; 32],
+    taal: String,
+    opties: Ondertekenopties,
+    tijdstempel_url: Option<String>,
+) -> Result<String, OndertekenFout> {
+    ondertekend_opslaan(app, doel, tijdstempel_url, move |pad, tijdstempel| {
+        let hwnd = window.hwnd().map_err(|e| OndertekenFout::Intern { detail: e.to_string() })?;
+        windows::onderteken(hwnd.0, Path::new(&bron), pad, &vingerafdruk, &bron_hash, &taal, &opties, tijdstempel)
+    }).await
+}
+
+async fn ondertekend_opslaan(
+    app: tauri::AppHandle,
+    doel: String,
+    tijdstempel_url: Option<String>,
+    teken: impl FnOnce(&Path, Option<onderteken::Tijdstempelaar<'_>>) -> Result<(), OndertekenFout> + Send + 'static,
+) -> Result<String, OndertekenFout> {
+    use tauri_plugin_fs::FsExt;
+    let pad = std::path::PathBuf::from(&doel);
     tauri::async_runtime::spawn_blocking(move || {
         let url = tijdstempel_url.map(|u| u.trim().to_string()).filter(|u| !u.is_empty());
         let mut haal = |waarde: &[u8]| haal_tijdstempel(url.as_deref().unwrap_or_default(), waarde);
         let tijdstempel: Option<open_pdf_signatures::onderteken::Tijdstempelaar<'_>> =
             if url.is_some() { Some(&mut haal) } else { None };
-        onderteken_bestand(Path::new(&bron), &pad, Path::new(&p12), &wachtwoord, &opties, tijdstempel)
+        teken(&pad, tijdstempel)
     })
     .await
     .map_err(|e| OndertekenFout::Intern { detail: e.to_string() })??;
-    let _ = app.fs_scope().allow_file(&doel_pad);
+    let _ = app.fs_scope().allow_file(&doel);
     Ok(doel)
+}
+
+/// Controleer de vectorroute voor het tonen van de voorvertoning, zonder
+/// toegang tot certificaten. De schrijver controleert de bytes opnieuw.
+#[tauri::command]
+pub async fn pdf_vector_appearance(base64: String) -> bool {
+    use base64::Engine;
+    tauri::async_runtime::spawn_blocking(move || {
+        base64.len() <= 2_796_204 && base64::engine::general_purpose::STANDARD
+            .decode(base64).is_ok_and(|bytes| onderteken::vectorweergave_mogelijk(&bytes))
+    }).await.unwrap_or(false)
 }

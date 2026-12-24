@@ -187,7 +187,8 @@ try {
   assert.equal(vh.punten.length, 5, 'the vertices are untouched');
   assert.equal(await page.inputValue('#prop-cloud-arc'), '18', 'the standard arc size is shown');
   const wolk = await inkt();
-  assert.ok(wolk > rechtInkt * 1.15, `the arcs draw more outline than the straight sides (${rechtInkt} -> ${wolk})`);
+  // The handles and the scale box of the selection count in both figures.
+  assert.ok(wolk > rechtInkt + 250, `the arcs draw more outline than the straight sides (${rechtInkt} -> ${wolk})`);
   await page.fill('#prop-cloud-arc', '40');
   await page.locator('#prop-cloud-arc').blur();
   await page.waitForTimeout(200);

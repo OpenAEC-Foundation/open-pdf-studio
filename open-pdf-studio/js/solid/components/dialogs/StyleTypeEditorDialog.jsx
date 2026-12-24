@@ -7,6 +7,7 @@ import { styleTypesFor, styleTypeLabel, STYLE_TYPES } from '../../../annotations
 import { PreviewSwatch } from '../properties-panel/DimensionTypeSection.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { LIJNTYPEN, importedDashPattern } from '../../../annotations/line-types.js';
+import LineStyleSelect from '../LineStyleSelect.jsx';
 import { leesGetalBegin } from '../../../core/getal-invoer.js';
 
 // Style-type editor — "Bewerken…" from the type picker. Edits are stored as
@@ -156,7 +157,7 @@ export default function StyleTypeEditorDialog(props) {
               <Show when={annType === 'line' || annType === 'arrow'}>
                 <input type="text" inputmode="decimal" data-getal class="ste-field" step="0.05" min="0.05" value={ptToMm(d.props?.lineWidth)}
                   onChange={(e) => writeEntry(d.id, { props: { lineWidth: mmToPt(e.target.value) } })} />
-                <select class="ste-field" value={d.props?.borderStyle || 'solid'}
+                <LineStyleSelect class="ste-field" value={d.props?.borderStyle || 'solid'}
                   onChange={(e) => writeEntry(d.id, { props: { borderStyle: e.target.value } })}>
                   <Show when={importedDashPattern(d.props?.borderStyle)}><option value={d.props?.borderStyle}>{tCommon('custom')}</option></Show>
                   <option value="solid">solid</option>
@@ -165,7 +166,7 @@ export default function StyleTypeEditorDialog(props) {
                   <option value="dash-dot">dash-dot</option>
                   <option value="long-dash">long-dash</option>
                   <For each={LIJNTYPEN.filter((lt) => lt.groep === 'extra')}>{(lt) => <option value={lt.id}>{tCommon(lt.i18n)}</option>}</For>
-                </select>
+                </LineStyleSelect>
               </Show>
 
               <Show when={annType === 'measureDistance'}>

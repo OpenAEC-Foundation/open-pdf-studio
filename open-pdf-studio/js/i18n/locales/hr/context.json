@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" sada nije dostupno: provjerite odabir.",
   "annotation": {
     "openPopUpNote": "Otvori skočnu bilješku",
     "hidePopUpNote": "Sakrij skočnu bilješku",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Komentiraj odabrano...",
     "highlightSelection": "Istakni odabrano",
     "strikethroughSelection": "Precrtaj odabrano",
     "underlineSelection": "Podcrtaj odabrano",

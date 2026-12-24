@@ -147,7 +147,7 @@ export default function Dialog(props) {
   return (
     <div
       ref={overlayRef}
-      class={`modal-overlay ${props.overlayClass || ''}`}
+      class={`modal-overlay ${props.passThrough ? 'pass-through' : ''} ${props.overlayClass || ''}`}
       style="display:flex"
       onMouseDown={onOverlayMouseDown}
       onDblClick={onOverlayDblClick}

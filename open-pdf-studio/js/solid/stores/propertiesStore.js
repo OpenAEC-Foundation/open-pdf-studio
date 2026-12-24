@@ -1,11 +1,15 @@
+import { vulKleurVan, zetVulKleur } from '../../annotations/vulkleur.js';
 import { leesMeetSchaal, schaalAlsVerhouding } from '../../annotations/measure-scale-input.js';
 import { effectiveBlendMode } from '../../annotations/blend-modes.js';
 import { HATCH_TYPES, heeftDekkingsgroep } from '../../annotations/stijl-klembord.js';
 import { heeftWolkrand, getoondeBoog, begrensBoog, kanWolkrand, heeftWolkeffect } from '../../annotations/wolk-boog.js';
 import { zetCalloutRotatie, leiderZijde } from '../../annotations/callout-draaien.js';
+import { isVerzameling, groepsvak, groepLeden, groepMidden } from '../../annotations/groepsvak.js';
+import { applyFiguur } from '../../annotations/transforms.js';
 import { zetLeiderZijde } from '../../annotations/leider-bewerken.js';
 import { isPuntVorm, rotatePuntVorm } from '../../annotations/punt-vorm-draaien.js';
 import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
+import { GEEN_RAND, herstelRand } from '../../annotations/randstijl.js';
 import { laagKeuzeWaarde, leesLaagKeuze } from '../../annotations/laag-keuze.js';
 import { createSignal, batch } from 'solid-js';
 import { DRAFTING_RULE_TYPES, effectiveDraftingLineWidth } from '../../annotations/drafting-rules.js';
@@ -348,8 +352,8 @@ function computeSectionVisibility(type, annotation) {
   // is daar vul-doorzichtigheid 0, want zonder vulkleur volgt de vulling de
   // randkleur (het oude uiterlijk).
   const isScaleRegion = type === 'scaleRegion';
-  const hasFillColor = ['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'measureArea', 'filledArea', 'scaleRegion'].includes(type);
-  const hideColor = ['line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea', 'vectorSnippet'].includes(type);
+  const hasFillColor = ['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'measureArea', 'filledArea', 'scaleRegion', 'redaction'].includes(type);
+  const hideColor = ['redaction', 'line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea', 'vectorSnippet'].includes(type);
   const hasBorderStyle = ['textbox', 'callout', 'arrow', 'line', 'box', 'circle', 'polygon', 'cloud', 'draw', 'polyline', 'splineArrow', 'measureDistance', 'measureArea', 'measurePerimeter', 'filledArea'].includes(type);
   const hasHatchPattern = HATCH_TYPES.includes(type);
   const hasRotation = ['box', 'circle', 'polygon', 'cloud', 'highlight', 'redaction', 'comment', 'stamp', 'signature'].includes(type)
@@ -384,7 +388,7 @@ function computeSectionVisibility(type, annotation) {
     iconGroup: type === 'comment' || type === 'fileAttachment',
     attachmentGroup: type === 'fileAttachment',
     fillColorGroup: hasFillColor,
-    fillNoneAllowed: !isScaleRegion,
+    fillNoneAllowed: !isScaleRegion && type !== 'redaction',
     strokeColorGroup: isShape || type === 'polygon' || type === 'cloud' || type === 'measureDistance' || type === 'measureArea' || type === 'measurePerimeter' || type === 'filledArea',
     strokeNoneAllowed: kanZonderRand(type),
     colorGroup: !hideColor || isTextMarkup,
@@ -512,7 +516,7 @@ export function storeShowProperties(annotation) {
     // Vectorknipsel (#1024): lijnwerk in één kleur; null = eigen kleuren.
     lijnKleur: annotation.lijnKleur || null,
     fillColor: annotation.type === 'scaleRegion'
-      ? schaalgebiedStijl(annotation).vulKleur : (annotation.fillColor || null),
+      ? schaalgebiedStijl(annotation).vulKleur : vulKleurVan(annotation),
     fillOpacity: _vulDoorzichtigheidPct(annotation),
     strokeColor: annotation.strokeColor || annotation.color || '#000000',
     textColor: annotation.textColor || annotation.color || '#000000',
@@ -851,7 +855,7 @@ export function storeShowMultiSelection(selected) {
   })();
   const sharedColor = sharedValue(selected, a => a.color || '#000000', 'mixed');
   const sharedFillColor = sharedValue(selected, a => a.type === 'scaleRegion'
-    ? schaalgebiedStijl(a).vulKleur : (a.fillColor || null), 'mixed');
+    ? schaalgebiedStijl(a).vulKleur : vulKleurVan(a), 'mixed');
   const sharedFillOpacity = sharedValue(selected, a => _vulDoorzichtigheidPct(a), 'mixed');
   const sharedStrokeColor = sharedValue(selected, a => a.strokeColor || a.color || '#000000', 'mixed');
   const sharedTextColor = sharedValue(selected, a => a.textColor || a.color || '#000000', 'mixed');
@@ -933,7 +937,8 @@ export function storeShowMultiSelection(selected) {
     textAlign: sharedValue(selected, a => a.textAlign || 'left', 'mixed'),
     textVAlign: sharedValue(selected, a => a.textVAlign || 'top', 'mixed'),
     lineSpacing: sharedValue(selected, a => a.lineSpacing || '1.5', 'mixed'),
-    rotation: sharedValue(selected, a => a.rotation || 0, 'mixed'),
+    // Een verzameling heeft geen eigen hoek: het veld draait haar verder (#1632).
+    rotation: isVerzameling(selected) ? 0 : sharedValue(selected, a => a.rotation || 0, 'mixed'),
     imageWidth: 0,
     imageHeight: 0,
     imageRotation: 0,
@@ -960,9 +965,9 @@ export function storeShowMultiSelection(selected) {
   // Helper: check if ALL selected annotations satisfy a predicate on their type
   const allMatch = (predicate) => selected.every(a => predicate(a.type));
 
-  const fillColorTypes = new Set(['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'scaleRegion', 'filledArea', 'measureArea']);
+  const fillColorTypes = new Set(['highlight', 'box', 'circle', 'polygon', 'cloud', 'textbox', 'callout', 'arrow', 'line', 'scaleRegion', 'filledArea', 'measureArea', 'redaction']);
   const strokeColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'textbox', 'callout', 'polygon', 'cloud', 'filledArea', 'measureArea']);
-  const hideColorTypes = new Set(['line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud']);
+  const hideColorTypes = new Set(['redaction', 'line', 'arrow', 'box', 'circle', 'draw', 'highlight', 'image', 'textbox', 'callout', 'polygon', 'cloud']);
   const hideLineWidthTypes = new Set(['highlight', 'comment', 'fileAttachment', 'image', 'textHighlight', 'caret']);
   const borderStyleTypes = new Set(['textbox', 'callout', 'arrow', 'line', 'box', 'circle', 'polygon', 'cloud', 'draw', 'polyline', 'splineArrow']);
   const hatchPatternTypes = new Set(HATCH_TYPES);
@@ -986,7 +991,7 @@ export function storeShowMultiSelection(selected) {
     actions: true,
     iconGroup: allSameType && sharedType === 'comment',
     fillColorGroup: allMatch(t => fillColorTypes.has(t)),
-    fillNoneAllowed: !selected.some(a => a.type === 'scaleRegion'),
+    fillNoneAllowed: !selected.some(a => a.type === 'scaleRegion' || a.type === 'redaction'),
     strokeColorGroup: allMatch(t => strokeColorTypes.has(t)),
     strokeNoneAllowed: allMatch(t => kanZonderRand(t)),
     colorGroup: allMatch(t => !hideColorTypes.has(t) || isTextAnchored({ type: t })),
@@ -1004,9 +1009,10 @@ export function storeShowMultiSelection(selected) {
     aparteDekking: allMatch(heeftVulDekking),
     // Polylijn/vrije hand draaien hun punten met een RELATIEVE hoek; samen met
     // een vorm met een opgeslagen hoek zou hetzelfde veld iets anders betekenen.
-    rotationGroup: selected.every(a => rotationTypes.has(a.type) || isPuntVorm(a))
-      && (selected.every(a => isPuntVorm(a)) || !selected.some(a => isPuntVorm(a))),
-    rotationRelative: selected.every(a => isPuntVorm(a)),
+    // Een verzameling draait als een figuur, ook relatief en met alle soorten.
+    rotationGroup: isVerzameling(selected) || (selected.every(a => rotationTypes.has(a.type) || isPuntVorm(a))
+      && (selected.every(a => isPuntVorm(a)) || !selected.some(a => isPuntVorm(a)))),
+    rotationRelative: isVerzameling(selected) || selected.every(a => isPuntVorm(a)),
   });
 
   setPanelMode('multi');
@@ -1393,7 +1399,7 @@ function applyPropToAnnotation(ann, key, value) {
       // opnieuw gerasterd worden (#341) — zelfde pad als de lijndikte.
       if (ann.type === 'stamp') applyStampColor(ann);
       break;
-    case 'fillColor': ann.fillColor = value; break;
+    case 'fillColor': zetVulKleur(ann, value); break;
     case 'fillOpacity': ann.fillOpacity = _vulDoorzichtigheidUitPct(value); break;
     // Staalprofiel (#697): een ander profieltype; wat geen wisselbaar profiel
     // is (of een andere groep), blijft ongemoeid.
@@ -1412,7 +1418,7 @@ function applyPropToAnnotation(ann, key, value) {
     case 'inkPressure': case 'inkMinWidth': case 'inkSmoothing':
       Object.assign(ann, inktPropWaarde(key, value));
       break;
-    case 'borderStyle': if (canApplyLineStyle(ann.type, value)) ann.borderStyle = value; break;
+    case 'borderStyle': if (canApplyLineStyle(ann.type, value)) { ann.borderStyle = value; herstelRand(ann); } break;
     case 'borderEffect': zetWolkrand(ann, value); break;
     case 'cloudArcSize': zetWolkBoog(ann, value); break;
     case 'boxShape': ann.boxShape = value === 'rect' ? undefined : value; break;
@@ -1787,6 +1793,11 @@ export function updateAnnotProp(key, value) {
 }
 
 function applyAnnotProp(key, value) {
+  // "None" in the border style list is the stroke colour 'none' (#1626).
+  if (key === 'borderStyle' && value === GEEN_RAND) {
+    if (sectionVis.strokeNoneAllowed) applyAnnotProp('strokeColor', GEEN_RAND);
+    return;
+  }
   // Multi-selection mode: apply to all selected annotations
   if (annotProps.multiCount > 0) {
     const _doc = getActiveDocument();
@@ -1799,14 +1810,22 @@ function applyAnnotProp(key, value) {
     if (key === 'measureScale' && selected.some(ann => leesMeetSchaal(value, ann.measureUnit || 'mm', userUnitVanPagina(getActiveDocument(), ann.page)) == null)) return;
 
     const originals = selected.map(annotation => cloneAnnotation(annotation));
-    for (const ann of selected) {
+    const alsFiguur = key === 'rotation' && isVerzameling(selected);
+    if (alsFiguur) {
+      const vak = groepsvak(selected);
+      const hoek = Math.max(-360, Math.min(360, leesGeheelGetal(value) || 0));
+      if (vak && hoek) for (const ann of groepLeden(selected)) applyFiguur(ann, { ...groepMidden(vak), hoek });
+    } else for (const ann of selected) {
       // A locked dynamic stamp (#629) stays locked.
       if ((key === 'locked' || key === 'readOnly') && ann.dynamicStamp?.locked) continue;
       applyPropToAnnotation(ann, key, value);
     }
     recordBulkModify(selected, originals);
-    setAnnotProps(key, key === 'rotation' && selected.every(a => isPuntVorm(a)) ? 0
+    setAnnotProps(key, alsFiguur || (key === 'rotation' && selected.every(a => isPuntVorm(a))) ? 0
       : key === 'measureScale' ? gedeeldeMeetSchaal(selected) : value);
+    if (key === 'borderStyle') {
+      setAnnotProps('strokeColor', sharedValue(selected, a => a.strokeColor || a.color || '#000000', 'mixed'));
+    }
 
     // After toggling lock, refresh the panel to update locked state. Bij
     // schaalgebieden volgt de getoonde vulling de kleur/doorzichtigheid (#611).
@@ -1845,6 +1864,7 @@ function applyAnnotProp(key, value) {
     const voor = { ...currentAnnotation };
     applyPropToAnnotation(currentAnnotation, key, value);
     setAnnotProps(key, value);
+    if (key === 'borderStyle') setAnnotProps('strokeColor', currentAnnotation.strokeColor);
     // Onderwerp en meetnaam gelden voor de volgende annotaties van deze sessie.
     if (isLabelVeld(currentAnnotation.type, key)) {
       zetLabelVooraf(currentAnnotation.type, key, value);
@@ -1984,7 +2004,7 @@ function applyAnnotProp(key, value) {
       // Zie applyPropToAnnotation: bij een stempel moet de kleur de SVG in (#341).
       if (currentAnnotation.type === 'stamp') applyStampColor(currentAnnotation);
       break;
-    case 'fillColor': currentAnnotation.fillColor = value; break;
+    case 'fillColor': zetVulKleur(currentAnnotation, value); break;
     case 'fillOpacity': currentAnnotation.fillOpacity = _vulDoorzichtigheidUitPct(value); break;
     case 'strokeColor':
       currentAnnotation.strokeColor = value;
@@ -2000,7 +2020,10 @@ function applyAnnotProp(key, value) {
       zetLijnDekking(currentAnnotation, leesGeheelGetal(value) / 100);
       break;
     case 'icon': currentAnnotation.icon = value; break;
-    case 'borderStyle': if (canApplyLineStyle(currentAnnotation.type, value)) currentAnnotation.borderStyle = value; break;
+    case 'borderStyle':
+      currentAnnotation.borderStyle = value;
+      if (herstelRand(currentAnnotation)) setAnnotProps('strokeColor', currentAnnotation.strokeColor);
+      break;
     case 'borderEffect': zetWolkrand(currentAnnotation, value); break;
     case 'cloudArcSize': zetWolkBoog(currentAnnotation, value); break;
     case 'boxShape': currentAnnotation.boxShape = value === 'rect' ? undefined : value; break;

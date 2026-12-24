@@ -155,6 +155,25 @@ test('setOverrides notifies listeners; providers add commands', () => {
   assert.ok(n >= 3);
 });
 
+test('old Length shortcuts run Dimension, while an explicit Dimension assignment wins (#1631)', () => {
+  const length = 'ribbon:#dr-length';
+  const dimension = 'ribbon:#dr-dimension';
+  const old = { [length]: ['ctrl+alt+l', 'D L'] };
+  const r = createKeybindingRegistry();
+  r.define({ id: dimension, label: 'Dimension' });
+  r.setOverrides(old);
+  assert.equal(r.ownerOf('Ctrl+Alt+L'), dimension);
+  assert.equal(r.ownerOf('D L'), dimension);
+  assert.deepEqual(r.getOverrides(), { [dimension]: ['Ctrl+Alt+L', 'D L'] });
+  assert.deepEqual(old, { [length]: ['ctrl+alt+l', 'D L'] }, 'preferences input is not mutated');
+  for (const assigned of [['F8'], []]) {
+    r.setOverrides({ ...old, [dimension]: assigned });
+    assert.deepEqual(r.bindingsOf(dimension), assigned);
+    assert.equal(r.ownerOf('Ctrl+Alt+L'), null);
+    assert.equal(r.getOverrides()[length], undefined);
+  }
+});
+
 test('the index lists every bound combination once', () => {
   const r = maak();
   const index = buildIndex(r.model, { 'view.fitPage': ['F6'] });
@@ -168,4 +187,13 @@ test('command ids', () => {
   for (const id of ['', 'a<b', 'x'.repeat(201), 5, null]) assert.equal(isValidCommandId(id), false, String(id));
   const r = createKeybindingRegistry();
   assert.throws(() => r.define({ id: '<bad>' }));
+});
+
+test('a shortcut given to the removed Length button moves to Dimension (#1631)', () => {
+  const oud = 'ribbon:#dr-length';
+  const nieuw = 'ribbon:#dr-dimension';
+  assert.deepEqual(sanitizeOverrides({ [oud]: ['Shift+M'] }), { [nieuw]: ['Shift+M'] });
+  assert.deepEqual(sanitizeOverrides({ [oud]: ['Shift+M'], [nieuw]: ['Shift+D'] }), { [nieuw]: ['Shift+D'] });
+  assert.deepEqual(sanitizeOverrides({ [oud]: ['Shift+M'], [nieuw]: [] }), { [nieuw]: [] });
+  assert.deepEqual(sanitizeOverrides({ [oud]: [] }), {});
 });

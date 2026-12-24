@@ -110,6 +110,8 @@
     "cadExportTitle": "Vie vektoripiirustus DXF- tai DWG-muotoon"
   },
   "comment": {
+    "eraseAreaHint": "Vedä kehys pyyhittävän sivun sisällön ympärille. Esc peruuttaa.",
+    "eraseArea": "Pyyhi alue",
     "scaleRegion": "Mittakaava-alue",
     "scaleRegionFullPage": "Mittakaava-alue sivulle",
     "scaleRegionFullPageTitle": "Sijoita koko sivun kattava mittakaava-alue",
@@ -721,6 +723,7 @@
     "modify": "Muuta",
     "edit": "Muokkaus",
     "clipboard": "Leikepöytä",
+    "snapGroup": "Kiinnitys",
     "collection": "Kokoelma",
     "settings": "Asetukset",
     "selectAll": "Valitse kaikki",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Mukauta käyttöliittymää",
+    "intro": "Muutokset tulevat voimaan heti, säilyvät uudelleenkäynnistyksen jälkeen ja kuuluvat käyttäjäprofiiliin.",
+    "ribbonGroups": "Valintanauhan ryhmät",
+    "showFull": "Näytä kokonaan",
+    "collapse": "Tiivistä yhdeksi painikkeeksi",
+    "panelTabs": "Vasemman paneelin välilehdet",
+    "shown": "Näkyvissä",
+    "availableTools": "Käytettävissä olevat työkalut",
+    "separator": "Erotinviiva"
   },
   "workspace": {
     "button": "Workspace",

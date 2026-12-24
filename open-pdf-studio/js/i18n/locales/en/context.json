@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" is not available now: check the selection.",
   "contextMenu": {
     "deleteVertex": "Delete vertex",
     "insertVertex": "Insert vertex here",
@@ -179,6 +180,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Comment on Selection...",
     "copyAsTable": "Copy as Table",
     "highlightSelection": "Highlight Selection",
     "strikethroughSelection": "Strikethrough Selection",

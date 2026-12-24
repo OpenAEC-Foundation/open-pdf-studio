@@ -95,6 +95,8 @@
   "boxWidthAbbr": "幅",
   "boxHeightAbbr": "高",
   "boxSizeHint": "値を入力して Enter — またはほかの場所をクリックして適用",
+  "boxSizeDrag": "ドラッグしてボックスを移動",
+  "boxSizeCorner": "図形の次の角へ移動",
   "ocr": {
     "progress": {
       "starting": "文字を認識しています...",

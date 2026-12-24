@@ -1575,9 +1575,11 @@ export async function mergeFiles(filePaths, position) {
     const bronnen = [];
     for (const invoer of filePaths) {
       const filePath = typeof invoer === 'string' ? invoer : invoer?.path;
+      // A page the app made itself (the cover page, #1628): no file to read.
+      const eigenBytes = typeof invoer === 'object' && invoer?.bytes ? invoer.bytes : null;
       const gekozen = typeof invoer === 'object' && Array.isArray(invoer?.pages) ? invoer.pages : null;
       try {
-        const { bytes: srcBytes, uitApp } = await bronBytesVoorSamenvoegen(filePath);
+        const { bytes: srcBytes, uitApp } = eigenBytes ? { bytes: eigenBytes, uitApp: false } : await bronBytesVoorSamenvoegen(filePath);
         // Een beveiligd bestand eerst ontsleutelen: anders komen de pagina's
         // er leeg in en meldt het samenvoegen toch dat het gelukt is (#1134).
         const { doc: srcDoc } = await laadBron(filePath, srcBytes, 'Merging PDFs...');

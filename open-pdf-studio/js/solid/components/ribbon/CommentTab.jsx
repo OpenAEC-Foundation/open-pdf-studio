@@ -27,7 +27,7 @@ import {
   rectIcon, ellipseIcon, polygonIcon, cloudIcon, cloudPolylineIcon,
   textAnnotIcon, textboxIcon, noteIcon, fileAttachmentIcon, calloutIcon, linkIcon,
   stampIcon, signatureIcon, digitalSignIcon,
-  redactionIcon, applyRedactionsIcon,
+  redactionIcon, applyRedactionsIcon, eraseAreaIcon,
   clearPageIcon, clearAllIcon, flattenAllIcon, unflattenAllIcon,
   measureDistanceIcon, measureAreaIcon, measurePerimeterIcon, measureAngleIcon, calibrateIcon
 } from '../../data/ribbonIcons.js';
@@ -52,6 +52,9 @@ const scheduleIcon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"
 // drawing groups inside a single AdaptiveGroups container.
 export function CommentGroups() {
   const { t } = useTranslation('ribbon');
+  const tekenTip = () => window.__TAURI__?.os?.type?.() === 'windows'
+    ? `${t('comment.digitalSignTooltip')}\n${t('dialogs:digitalSign.windowsSource')}`
+    : t('comment.digitalSignTooltip');
 
   // Kleur en breedte (#668) werken op hetzelfde doel als de opmaakwerkbalk:
   // de selectie, anders het volgende object van het actieve gereedschap (of
@@ -66,7 +69,7 @@ export function CommentGroups() {
         {/* Drawing tools (line/arrow/polyline/arc/spline/rect/ellipse/polygon/cloud/cloudPolyline/filledArea/freehand)
             were moved to the dedicated Drawing tab. Comment tab keeps only
             comment-style annotations (highlight, callout, note, stamp, etc.). */}
-        <RibbonGroup label={t('comment.drawing')}>
+        <RibbonGroup groupId="comment.drawing" label={t('comment.drawing')}>
           {/* Markeren (#927): gebied (vak trekken) of tekst (over tekst
               slepen). De hoofdknop gebruikt de laatst gekozen modus en
               wisselt als hij al aan staat; het menu kiest een modus. */}
@@ -100,7 +103,7 @@ export function CommentGroups() {
           </SplitButton>
         </RibbonGroup>
 
-        <RibbonGroup label={t('comment.text')}>
+        <RibbonGroup groupId="comment.text" label={t('comment.text')}>
           <RibbonButton id="tool-textbox" title={t('comment.textBox')} icon={textboxIcon} label={t('comment.textBox')}
             disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === 'textbox'} onClick={() => setTool('textbox')} />
           <RibbonButton id="tool-callout" title={t('comment.callout')} icon={calloutIcon} label={t('comment.callout')}
@@ -129,19 +132,19 @@ export function CommentGroups() {
           </SplitButton>
         </RibbonGroup>
 
-        <RibbonGroup label={t('proofread.group')}>
+        <RibbonGroup groupId="comment.proofread" label={t('proofread.group')}>
           <RibbonButton id="tool-proofread" title={t('proofread.tooltip')} icon={proofreadIcon} label={t('proofread.button')}
             disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === PROOFREAD_TOOL} onClick={() => toggleProofreading()} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('comment.stamp')}>
+        <RibbonGroup groupId="comment.stamp" label={t('comment.stamp')}>
           <RibbonButton id="tool-stamp" title={t('comment.stamp')} icon={stampIcon} label={t('comment.stamp')}
             disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === 'stamp'} onClick={() => setTool('stamp')} />
           <RibbonButton id="tool-signature" title={t('comment.signature')} icon={signatureIcon} label={t('comment.signature')}
             disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === 'signature'} onClick={() => setTool('signature')} />
           {/* Cryptografisch ondertekenen met een certificaat (#374). Ook bij een
               PDF/A: de handtekening komt in een incrementele toevoeging. */}
-          <RibbonButton id="btn-digital-sign" title={t('comment.digitalSignTooltip')} icon={digitalSignIcon} label={t('comment.digitalSign')}
+          <RibbonButton id="btn-digital-sign" title={tekenTip()} icon={digitalSignIcon} label={t('comment.digitalSign')}
             disabled={noPdf()}
             onClick={async () => {
               const { startDigitaalOndertekenen } = await import('../../../pdf/handtekeningen/ondertekenen.js');
@@ -154,7 +157,7 @@ export function CommentGroups() {
             onClick={() => setParametricPickerOpen(true)} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('comment.redaction')}>
+        <RibbonGroup groupId="comment.redaction" label={t('comment.redaction')}>
           <RibbonButton id="tool-redaction" title={t('comment.markForRedaction')} icon={redactionIcon} label={t('comment.redact')}
             disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === 'redaction'} onClick={() => setTool('redaction')} />
           <RibbonButton id="btn-apply-redactions" title={t('comment.applyRedactions')} icon={applyRedactionsIcon} label={t('comment.applyLabel')}
@@ -163,9 +166,15 @@ export function CommentGroups() {
               const { applyRedactions } = await import('../../../annotations/redaction.js');
               await applyRedactions();
             }} />
+          <RibbonButton id="btn-erase-area" title={t('comment.eraseAreaHint')} icon={eraseAreaIcon} label={t('comment.eraseArea')}
+            disabled={noPdf() || isPdfAReadOnly()}
+            onClick={async () => {
+              const { startEraseArea } = await import('../../../annotations/redaction.js');
+              await startEraseArea();
+            }} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('comment.properties')}>
+        <RibbonGroup groupId="comment.properties" label={t('comment.properties')}>
           <RibbonButtonStack>
             <div class="ribbon-input-row">
               <label class="ribbon-input-label">{t('comment.color')}</label>
@@ -212,7 +221,7 @@ export function CommentGroups() {
           </RibbonButtonStack>
         </RibbonGroup>
 
-        <RibbonGroup label={t('comment.edit')}>
+        <RibbonGroup groupId="comment.edit" label={t('comment.edit')}>
           <RibbonButtonStack>
             <RibbonButton size="small" id="tool-clear" title={t('comment.clearPageAnnotations')} icon={clearPageIcon} label={t('comment.clearPage')}
               disabled={noPdf() || isPdfAReadOnly()} onClick={async () => {
@@ -259,7 +268,7 @@ export function CommentGroups() {
           </RibbonButtonStack>
         </RibbonGroup>
 
-        <RibbonGroup label={t('measure.tools') || 'METEN'}>
+        <RibbonGroup groupId="comment.measure" label={t('measure.tools') || 'METEN'}>
           <RibbonButtonStack>
             <RibbonButton size="small" id="tool-measure-distance" title={t('measure.measureDistance') || 'Afstand meten'} icon={measureDistanceIcon} label={t('measure.distance') || 'Afstand'}
               disabled={noPdf() || isPdfAReadOnly()} active={state.currentTool === 'measureDistance'} onClick={() => setTool('measureDistance')} />
@@ -286,7 +295,7 @@ export function CommentGroups() {
         {/* Schaal group (Schaalgebied / Schaalgebied op pagina) moved to the
             Tekenen tab — see DrawingTab.jsx. */}
 
-        <RibbonGroup label={t('measure.schedule') || 'HOEVEELHEDEN'}>
+        <RibbonGroup groupId="comment.quantities" label={t('measure.schedule') || 'HOEVEELHEDEN'}>
           <RibbonButton id="btn-open-schedule"
             title={t('measure.openSchedule') || 'Hoeveelheden'}
             icon={scheduleIcon}

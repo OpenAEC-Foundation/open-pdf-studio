@@ -152,6 +152,9 @@ export interface Preferences {
   drawPressureMinWidth: number;
   drawSmoothing: number;
   drawPenOnly: boolean;
+  // Which pen the phone's markup mode has in hand, and the style of the other one (#1501)
+  mobilePen: 'pen' | 'marker';
+  mobilePenStyles: Record<string, Record<string, unknown>>;
 
   // Line defaults
   lineStrokeColor: string;
@@ -262,6 +265,9 @@ export interface Preferences {
   measureAreaEdgeFontSize: number;
   measureAreaShowPerimeter: boolean;
   measureAreaRectangle: boolean;
+  boxSizePlace: { hoek: 'tr' | 'br' | 'bl' | 'tl'; dx: number; dy: number };
+  boxSizeUnit: string;
+  boxSizeDecimals: number | null;
   measureAreaDisplayUnit: string;
 
   // Measure Perimeter defaults
@@ -281,6 +287,8 @@ export interface Preferences {
 
   // Behavior
   autoSelectAfterCreate: boolean;
+  clickAddsToSelection: boolean;
+  snippetWithAnnotations: boolean;
   dynamicMarkupScaling: boolean;
   confirmBeforeDelete: boolean;
   cornerHandlesKeepRatio: boolean;
@@ -294,6 +302,7 @@ export interface Preferences {
   rightButtonDrag: 'menu' | 'pan';
   handClickZoom: boolean;
   ribbonWheelSwitchesTabs: boolean;
+  ribbonSwitchOnSelection: boolean;
   smoothScrolling: boolean;
 
   // Stempelkiezer: ingebouwde stempels verbergen als er eigen stempels zijn (#998)
@@ -302,6 +311,8 @@ export interface Preferences {
   // Startup
   startupTool: 'select' | 'hand';
   restoreLastSession: boolean;
+  checkUpdatesOnStartup: boolean;
+  openPrintsDirectly: boolean;
   // Een document heropent met de pagina, zoom en weergave van het sluiten (#1245)
   reopenAtLastView: boolean;
   dontAskDefaultPdf: boolean;
@@ -371,6 +382,13 @@ export interface Preferences {
 
   paletteLeftOrder: string[];
   paletteRightOrder: string[];
+
+  // Eigen inrichting van lint, tekenpalet en linkerpaneel (core/interface-layout.js)
+  interfaceLayout: {
+    ribbon: Record<string, 'collapsed' | 'hidden'>;
+    palette: string[] | null;
+    panels: { order: string[]; visible: Record<string, boolean> };
+  };
 
   // Symbol palette
   symbolPaletteVisible: boolean;

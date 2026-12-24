@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Semmi sem lett törölve.",
   "ok": "OK",
   "cancel": "Mégse",
   "save": "Mentés",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Figyelmeztetés: egy képet nem sikerült beágyazni a mentett fájlba",
   "vectorSnippet": {
     "copied": "Kivágás másolva — illessze be egy másik rajzba",
+    "copiedWithoutAnnotations": "A kivágás másolva, de a megjegyzéseket nem sikerült belefoglalni",
     "failed": "A kivágás nem sikerült",
     "clipboardEmpty": "Nincs kivágás a vágólapon"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Rajzolás és jelölés",
+    "marker": "Filctoll",
+    "bookmarkedPages": "Könyvjelzős oldalak",
+    "noBookmarkedPages": "Még nincs könyvjelzős oldal",
+    "noMatches": "Nincs találat",
+    "printPreparing": "Nyomtatás előkészítése…",
+    "printFailed": "A nyomtatás nem sikerült: {{error}}",
+    "printUnavailable": "A nyomtatás ezen az eszközön nem érhető el."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

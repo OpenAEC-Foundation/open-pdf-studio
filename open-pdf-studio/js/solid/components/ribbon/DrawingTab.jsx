@@ -17,7 +17,7 @@ import { clearSelection, selectAllOnPage } from '../../../core/stores/selection-
 import { toggleFindBar } from '../../../search/find-bar.js';
 import { contextualTabsVisible } from '../../stores/ribbonStore.js';
 import { copyAnnotation, copyAnnotations, pasteFromClipboard, pasteAnnotationsInPlace, duplicateAnnotation } from '../../../annotations/clipboard.js';
-import { flipHorizontal, flipVertical, rotateAnnotation } from '../../../annotations/z-order.js';
+import { flipHorizontal, flipVertical, rotateSelection } from '../../../annotations/z-order.js';
 import { cloneAnnotation } from '../../../annotations/factory.js';
 import { recordBulkModify } from '../../../core/undo-manager.js';
 import { createCollection, explodeCollection } from '../../../annotations/segment-ops.js';
@@ -125,7 +125,7 @@ function rotateSelected() {
   const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
   if (!anns.length) return;
   const originals = anns.map(a => cloneAnnotation(a));
-  for (const ann of anns) rotateAnnotation(ann, 90);
+  rotateSelection(anns, 90);
   recordBulkModify(anns, originals);
 }
 
@@ -187,7 +187,7 @@ export function DrawingGroups() {
     <>
 
         {/* SELECTION */}
-        <RibbonGroup label={t('drawing.selection')}>
+        <RibbonGroup groupId="drawing.selection" label={t('drawing.selection')}>
           <RibbonButton id="dr-select" title={t('home.select')} icon={selectCommentsIcon} label={t('home.select')}
             disabled={noPdf()} active={state.currentTool === 'select' && !state.textHighlightMode} onClick={() => setTool('select')} />
           <RibbonButton id="dr-pan" title={t('home.handTool')} icon={handIcon} label={t('home.hand')}
@@ -216,7 +216,7 @@ export function DrawingGroups() {
         {/* DRAW — uniform grid of small icon-only buttons (CAD toolbar style).
             All buttons are 26×26 size=small; the compact group's flex-wrap CSS
             wraps them into rows. */}
-        <RibbonGroup label={t('drawing.draw')} compact>
+        <RibbonGroup groupId="drawing.draw" label={t('drawing.draw')} compact>
           {/* Row 1 */}
           <RibbonButton size="small" id="dr-line" title={t('comment.line')} icon={lineIcon}
             disabled={ro()} active={state.currentTool === 'line'} onClick={() => setTool('line')} />
@@ -275,7 +275,7 @@ export function DrawingGroups() {
         {/* SNAP — object-snap-modi direct naast de tekeninstrumenten.
             Zelfde voorkeuren als het Voorkeuren-dialog, zodat het engine-
             gedeelte (snap-engine.js) ze bij elke muisbeweging leest. */}
-        <RibbonGroup label={t('drawing.snapGroup')}>
+        <RibbonGroup groupId="drawing.snap" label={t('drawing.snapGroup')}>
           <RibbonButton id="dr-snap-master" title={t('drawing.snapObjectSnapTip')} label={t('drawing.snapObjectSnap')}
             icon={snapMasterIcon} extraClass="snap-knop" active={state.preferences.enableObjectSnap === true}
             pressed={state.preferences.enableObjectSnap === true ? 'true' : 'false'}
@@ -294,7 +294,7 @@ export function DrawingGroups() {
             Deelt exact dezelfde preference (state.preferences.lineContinue) als
             het vinkje in het eigenschappen-paneel — één bron van waarheid. */}
         <Show when={state.currentTool === 'line'}>
-          <RibbonGroup label={t('comment.line') || 'Lijn'}>
+          <RibbonGroup groupId="drawing.line-options" label={t('comment.line') || 'Lijn'}>
             <label class="ribbon-checkbox-option" title={t('drawing.lineContinueTip') || 'Elke klik verbindt het volgende segment met het vorige'}>
               <input
                 type="checkbox"
@@ -311,13 +311,13 @@ export function DrawingGroups() {
             metrische op een metrisch blad) en de locatielijn die de klikken
             volgen: hartlijn, linkervlak of rechtervlak. */}
         <Show when={state.currentTool === 'wall'}>
-          <RibbonGroup label={tProperties('quantities.type.wall')}>
+          <RibbonGroup groupId="drawing.wall-options" label={tProperties('quantities.type.wall')}>
             <WallRibbonControls />
           </RibbonGroup>
         </Show>
 
         <Show when={state.currentTool === 'cloud' || state.currentTool === 'cloudPolyline'}>
-          <RibbonGroup label={t('comment.cloud')}>
+          <RibbonGroup groupId="drawing.cloud-options" label={t('comment.cloud')}>
             <label class="ribbon-checkbox-option">
               <input type="checkbox" checked={state.preferences.cloudAttachNote === true}
                 onChange={(e) => { state.preferences.cloudAttachNote = e.currentTarget.checked; savePreferences(); }} />
@@ -332,7 +332,7 @@ export function DrawingGroups() {
             (#1004) begint met één klik een volgende groep (eigen naam en
             kleur, nummering weer vanaf 1); Enter doet hetzelfde. */}
         <Show when={state.currentTool === 'count'}>
-          <RibbonGroup label={t('drawing.countGroup')}>
+          <RibbonGroup groupId="drawing.count-options" label={t('drawing.countGroup')}>
             <RibbonButton id="dr-count-new" title={t('drawing.countNewTip')} icon={countNewIcon}
               label={t('drawing.countNew')} disabled={ro()} onClick={() => startNewCount()} />
             <CountGroupRibbonControls />
@@ -341,7 +341,7 @@ export function DrawingGroups() {
 
         {/* VECTORKNIPSEL — een gebied uit deze tekening knippen en elders
             vectorieel plakken. Zie js/pdf/vector-embed.js. */}
-        <RibbonGroup label={t('drawing.snippetGroup') || 'Knipsel'}>
+        <RibbonGroup groupId="drawing.snippet" label={t('drawing.snippetGroup') || 'Knipsel'}>
           <RibbonButton id="btn-vector-snippet"
             title={t('drawing.vectorSnippetTitle') || 'Knip een gebied uit deze tekening; het blijft vector'}
             icon={knipselIcon}
@@ -372,7 +372,7 @@ export function DrawingGroups() {
 
         {/* SCHAAL — moved here from the Opmerkingen tab: full labelled buttons
             for Schaalgebied + Schaalgebied op pagina. */}
-        <RibbonGroup label={t('measure.scaleGroup') || 'Schaal'}>
+        <RibbonGroup groupId="drawing.scale" label={t('measure.scaleGroup') || 'Schaal'}>
           {/* Documentschaal: referentielijn of een standaardschaal, metrisch
               en imperiaal (#972). Was alleen via het contextmenu van een
               meting bereikbaar. */}
@@ -416,19 +416,18 @@ export function DrawingGroups() {
             toolpalette (NL IFC Bouw), bij de andere constructieve objecten. */}
 
         {/* ANNOTATE */}
-        <RibbonGroup label={t('drawing.annotate')}>
+        <RibbonGroup groupId="drawing.annotate" label={t('drawing.annotate')}>
           <RibbonButtonStack>
             <RibbonButton size="small" id="dr-area" title={t('measure.measureArea') || 'Oppervlakte meten'} icon={measureAreaIcon} label={t('drawing.area') || 'Oppervlakte'}
               disabled={ro()} active={state.currentTool === 'measureArea'} onClick={() => setTool('measureArea')} />
             <RibbonButton size="small" id="dr-area-rect" title={t('measure.areaRectangleTitle')} icon={measureAreaIcon} label={t('measure.areaRectangle')}
               disabled={ro()} active={state.preferences.measureAreaRectangle === true} pressed={state.preferences.measureAreaRectangle === true ? 'true' : 'false'}
               onClick={() => { state.preferences.measureAreaRectangle = state.preferences.measureAreaRectangle !== true; savePreferences(); if (state.currentTool !== 'measureArea') setTool('measureArea'); }} />
-            <RibbonButton size="small" id="dr-length" title={t('measure.measureDistance')} icon={measureDistanceIcon} label={t('drawing.length') || 'Lengte'}
-              disabled={ro()} active={state.currentTool === 'measureDistance'} onClick={() => setTool('measureDistance')} />
           </RibbonButtonStack>
           <RibbonButtonStack>
-            {/* "Uitgelijnd" + "Lineair" merged into a single Maatlijn button —
-                both fired the same measureDistance tool anyway. */}
+            {/* The only linear dimension button of this group: Aligned, Linear
+                and Length (#1631) all started the same measureDistance tool.
+                A shortcut given to Length moves here (registry.js). */}
             <RibbonButton size="small" id="dr-dimension" title={t('measure.measureDistance')} icon={measureDistanceIcon} label={t('drawing.dimension') || 'Maatlijn'}
               disabled={ro()} active={state.currentTool === 'measureDistance'} onClick={() => setTool('measureDistance')} />
             <RibbonButton size="small" id="dr-angular" title={t('measure.measureAngle')} icon={measureAngleIcon} label={t('drawing.angular')}
@@ -471,7 +470,7 @@ export function DrawingGroups() {
 
         {/* MODIFY — icon-only buttons (issue #278: "Wijzigen" toont alleen
             iconen; volledige naam blijft als tooltip beschikbaar). */}
-        <RibbonGroup label={t('drawing.modify')} iconOnly>
+        <RibbonGroup groupId="drawing.modify" label={t('drawing.modify')} iconOnly>
           {/* Bloksgewijs: 3 kolommen × 2 kleine iconen zodat de groep een
               net, gelijkmatig blok vormt i.p.v. een mix van grote losse
               knoppen en een kleine stapel. */}
@@ -504,11 +503,11 @@ export function DrawingGroups() {
             == selectedAnnotations.length > 0. Bij deselectie verdwijnt de
             volledige RibbonGroup (geen lege groep-kop). (issue #280) */}
         <Show when={contextualTabsVisible()}>
-        <BewerkGroep />
+        <BewerkGroep groupId="drawing.edit" />
         </Show>
 
         {/* CLIPBOARD */}
-        <RibbonGroup label={t('drawing.clipboard')}>
+        <RibbonGroup groupId="drawing.clipboard" label={t('drawing.clipboard')}>
           <RibbonButton id="dr-paste" title={t('drawing.paste')} icon={pasteIcon} label={t('drawing.paste')}
             disabled={ro()} onClick={() => pasteFromClipboard()} />
           <RibbonButton id="dr-paste-in-place" title={t('drawing.pasteInPlace')} icon={pasteInPlaceIcon} label={t('drawing.pasteInPlace')}
@@ -526,7 +525,7 @@ export function DrawingGroups() {
         </RibbonGroup>
 
         {/* COLLECTION */}
-        <RibbonGroup label={t('drawing.collection')}>
+        <RibbonGroup groupId="drawing.collection" label={t('drawing.collection')}>
           <RibbonButtonStack>
             <RibbonButton size="small" id="dr-coll-create" title={t('drawing.collectionCreate')} icon={collectionCreateIcon} label={t('drawing.collectionCreate')}
               disabled={ro()} onClick={() => createCollection()} />

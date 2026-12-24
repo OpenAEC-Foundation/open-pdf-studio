@@ -6,10 +6,12 @@ import { hideProperties } from '../ui/panels/properties-panel.js';
 import { redrawAnnotations, redrawContinuous } from '../annotations/rendering.js';
 import { updateStatusTool } from '../ui/chrome/status-bar.js';
 import { isPdfAReadOnly } from '../pdf/loader.js';
+import { isMobile } from '../core/platform.js';
 import { getTool } from './tool-registry.js';
 import { resolvePointerCoords } from './tool-context.js';
 import { findAnnotationAt } from '../annotations/geometry.js';
 import { findHandleAt } from '../annotations/handles.js';
+import { groepsvak, groepGreepBij } from '../annotations/groepsvak.js';
 import { viewportNaarPagina } from '../pdf/weergave-rotatie.js';
 import { weergaveNaarPagina } from '../pdf/weergave-ruimte.js';
 import { cancelParametricSymbolInput } from './parametric-symbol-editing.js';
@@ -164,6 +166,11 @@ function _setSelectFallthroughEnabled(enabled) {
           const effScale = _useVp ? vp.zoom : scale;
           const handleHit = findHandleAt(appX, appY, selAnns[0], effScale);
           if (handleHit) overAnnotation = true;
+        } else if (selAnns.length > 1) {
+          // De grepen van het gezamenlijke kader (#1384) liggen buiten de leden.
+          const vak = groepsvak(selAnns);
+          if (vak && (hoverPage == null || vak.page === hoverPage)
+              && groepGreepBij(vak, appX, appY, _useVp ? vp.zoom : scale)) overAnnotation = true;
         }
       }
 
@@ -232,12 +239,17 @@ function setAnnotationCanvasForTextAccess(enabled) {
   applyOverlayPointerEvents(document);
 }
 
+// On a phone there is no Esc and scrolling needs the select tool: a tool that
+// places one thing per tap hands back control after that tap (#1503).
+const PLACE_ONCE_ON_MOBILE = new Set(['comment', 'signature', 'textbox', 'text']);
+
 // Some tools call setTool('select') after committing one annotation. With
 // `keepToolActive=true` (default) the tool stays active so the user can place
 // multiple shapes in a row without re-clicking the toolbar, as in CAD programs.
 // Esc returns to select-tool. Tools should call this helper instead of setTool('select') directly.
 export function maybeRevertToSelect() {
-  if (state.preferences?.keepToolActive !== false) return;
+  if (state.preferences?.keepToolActive !== false
+      && !(isMobile() && PLACE_ONCE_ON_MOBILE.has(state.currentTool))) return;
   setTool('select');
 }
 

@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Rien n'a été effacé.",
   "ok": "OK",
   "cancel": "Annuler",
   "save": "Enregistrer",
@@ -288,6 +289,7 @@
   "saveImageEmbedFailed": "Avertissement : une image n'a pas pu être incorporée dans le fichier enregistré",
   "vectorSnippet": {
     "copied": "Découpe copiée — collez-la dans un autre dessin",
+    "copiedWithoutAnnotations": "Extrait copié, mais les annotations n'ont pas pu être incluses",
     "failed": "Échec de la découpe",
     "clipboardEmpty": "Aucune découpe dans le presse-papiers"
   },
@@ -380,7 +382,6 @@
     "attachManually": "Aucun programme de messagerie n'a pu joindre le fichier. Un brouillon a été ouvert et le fichier est affiché dans le gestionnaire de fichiers : faites-le glisser dans le message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "Plus",
     "insertImage": "Insérer une image",
     "takePhoto": "Prendre une photo",
     "scanDocument": "Numériser un document",
@@ -393,7 +394,15 @@
     "scanNewDocument": "Nouveau document",
     "scanBusy": "Création de la page…",
     "scanFailed": "Impossible de créer une page à partir de la photo : {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Dessiner et annoter",
+    "marker": "Marqueur",
+    "bookmarkedPages": "Pages avec signet",
+    "noBookmarkedPages": "Aucune page avec signet",
+    "noMatches": "Aucun résultat",
+    "printPreparing": "Préparation de l’impression…",
+    "printFailed": "Échec de l’impression : {{error}}",
+    "printUnavailable": "L’impression n’est pas disponible sur cet appareil."
   },
   "xfdfImportMerged": "{{count}} annotations importées depuis XFDF ({{duplicates}} déjà présentes, {{replies}} nouvelles réponses)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

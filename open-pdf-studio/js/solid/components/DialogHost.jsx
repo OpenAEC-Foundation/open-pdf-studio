@@ -86,6 +86,7 @@ const IfcxExportDialog = lazy(() => import('./dialogs/IfcxExportDialog.jsx'));
 const AnnotationLayerDeleteDialog = lazy(() => import('./dialogs/AnnotationLayerDeleteDialog.jsx'));
 const FlattenAllDialog = lazy(() => import('./dialogs/FlattenAllDialog.jsx'));
 const WorkspaceDialog = lazy(() => import('./dialogs/WorkspaceDialog.jsx'));
+const CustomizeInterfaceDialog = lazy(() => import('./dialogs/CustomizeInterfaceDialog.jsx'));
 const ToolSetImportDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetImportDialog })));
 const ToolSetConfirmDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetConfirmDialog })));
 const ToolSetBulkImportDialog = lazy(() => import('./dialogs/ToolSetsDialogs.jsx').then((m) => ({ default: m.ToolSetBulkImportDialog })));
@@ -101,6 +102,7 @@ const SysteemPaneelComponentDialog = lazy(() => import('./dialogs/SysteemPaneelC
 const OcrReviewDialog = lazy(() => import('./dialogs/OcrReviewDialog.jsx'));
 const HostSaveAsDialog = lazy(() => import('./dialogs/HostSaveAsDialog.jsx'));
 const HostKeuzeDialog = lazy(() => import('./dialogs/HostKeuzeDialog.jsx'));
+const BatchSignDialog = lazy(() => import('./dialogs/BatchSignDialog.jsx'));
 const BatchOcrDialog = lazy(() => import('./dialogs/BatchOcrDialog.jsx'));
 const ScanDialog = lazy(() => import('./dialogs/ScanDialog.jsx'));
 const DocumentWorkflowsDialog = lazy(() => import('./dialogs/DocumentWorkflowsDialog.jsx'));
@@ -113,6 +115,7 @@ const ApprovalRoutingDialog = lazy(() => import('./dialogs/ApprovalRoutingDialog
 const PortfolioDialog = lazy(() => import('./dialogs/PortfolioDialog.jsx'));
 const FormRecognitionDialog = lazy(() => import('./dialogs/FormRecognitionDialog.jsx'));
 const SymbolSearchDialog = lazy(() => import('./dialogs/SymbolSearchDialog.jsx'));
+const DrawingPartsDialog = lazy(() => import('./dialogs/DrawingPartsDialog.jsx'));
 const WorkbookBindingsDialog = lazy(() => import('./dialogs/WorkbookBindingsDialog.jsx'));
 const PageOrganizerDialog = lazy(() => import('./dialogs/PageOrganizerDialog.jsx'));
 const AccessibilityReportDialog = lazy(() => import('./dialogs/AccessibilityReportDialog.jsx'));
@@ -123,6 +126,7 @@ const DIALOG_MAP = {
   'accessibility-report': AccessibilityReportDialog,
   'form-recognition': FormRecognitionDialog,
   'symbol-search': SymbolSearchDialog,
+  'drawing-parts': DrawingPartsDialog,
   'items': ItemsDialog,
   'workbook-bindings': WorkbookBindingsDialog,
   'document-workflows': DocumentWorkflowsDialog,
@@ -177,6 +181,7 @@ const DIALOG_MAP = {
   'ocr-language': OcrLanguageDialog,
   'ocr-review': OcrReviewDialog,
   'batch-ocr': BatchOcrDialog,
+  'batch-sign': BatchSignDialog,
   'scan': ScanDialog,
   'resize-pages': ResizePagesDialog,
   'compress': CompressDialog,
@@ -216,6 +221,7 @@ const DIALOG_MAP = {
   'annotation-layer-delete': AnnotationLayerDeleteDialog,
   'flatten-all': FlattenAllDialog,
   'workspaces': WorkspaceDialog,
+  'customize-interface': CustomizeInterfaceDialog,
   'pdf-password': PasswordDialog,
   'recovery': RecoveryDialog,
 };

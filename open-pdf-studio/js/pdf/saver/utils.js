@@ -8,7 +8,7 @@ import { isExtraLijntype } from '../../annotations/line-types.js';
 import { eigenVulDekking } from '../../annotations/vul-dekking.js';
 import { STANDAARD_FONTS, tekstvakFontSoort } from './tekstvak-fontnaam.js';
 import { randBinnenRect, isGedraaideVorm } from '../vorm-rand-inzet.js';
-import { TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
+import { apSom, apSomKomtOvereen, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 
 /** Heeft de vorm een arcering uit het eigenschappenpaneel (#621)? */
 function heeftArcering(ann) {
@@ -384,6 +384,14 @@ export function zetDoorzichtigheidInAp(context, annotDict, opacity, { alsGroep =
     resNieuw.set(PDFName.of('ExtGState'), egs);
     dict.Resources = resNieuw;
     inhoud = metKop('/GSo gs\n', oud);
+  }
+
+  // #1520: de eigen sleutels beschrijven dezelfde geometrie na de alfa-/BM-kop.
+  // Werk alleen een nog geldige checksum bij; een externe wijziging mag
+  // hierdoor niet opnieuw als een eigen appearance worden aangemerkt.
+  const som = context.lookup(annotDict.get(PDFName.of('OPS_APSum')));
+  if (!alsGroep && apSomKomtOvereen(oud, som?.asNumber?.())) {
+    annotDict.set(PDFName.of('OPS_APSum'), context.obj(apSom(inhoud)));
   }
 
   const nieuw = context.flateStream(inhoud, dict);

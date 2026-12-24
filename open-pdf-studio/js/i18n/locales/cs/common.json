@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Nic nebylo vymazáno.",
   "ok": "OK",
   "cancel": "Zrušit",
   "save": "Uložit",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Upozornění: obrázek se nepodařilo vložit do uloženého souboru",
   "vectorSnippet": {
     "copied": "Výřez zkopírován — vložte jej do jiného výkresu",
+    "copiedWithoutAnnotations": "Výstřižek zkopírován, ale anotace se nepodařilo zahrnout",
     "failed": "Vyříznutí se nezdařilo",
     "clipboardEmpty": "Ve schránce není žádný výřez"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Kreslit a označovat",
+    "marker": "Fix",
+    "bookmarkedPages": "Stránky se záložkou",
+    "noBookmarkedPages": "Zatím žádné stránky se záložkou",
+    "noMatches": "Žádné výsledky",
+    "printPreparing": "Příprava tisku…",
+    "printFailed": "Tisk se nezdařil: {{error}}",
+    "printUnavailable": "Tisk není na tomto zařízení k dispozici."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

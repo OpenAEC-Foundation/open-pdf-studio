@@ -5,7 +5,7 @@ import RibbonButton from './RibbonButton.jsx';
 import RibbonButtonStack from './RibbonButtonStack.jsx';
 import { state, getActiveDocument } from '../../../core/state.js';
 import { isPdfAReadOnly } from '../../../pdf/loader.js';
-import { bringToFront, sendToBack, bringForward, sendBackward, flipHorizontal, flipVertical, rotateAnnotation } from '../../../annotations/z-order.js';
+import { bringToFront, sendToBack, bringForward, sendBackward, flipHorizontal, flipVertical, rotateSelection } from '../../../annotations/z-order.js';
 import { cloneAnnotation } from '../../../annotations/factory.js';
 import { recordBulkModify } from '../../../core/undo-manager.js';
 import {
@@ -45,7 +45,7 @@ export default function ArrangeTab() {
   return (
     <div class="ribbon-content active" id="tab-arrange">
       <AdaptiveGroups>
-        <RibbonGroup label={t('arrange.alignment')}>
+        <RibbonGroup groupId="arrange.alignment" label={t('arrange.alignment')}>
           <div class="ribbon-grid-col">
             <button class="ribbon-row-btn" id="arr-align-left" title={t('arrange.alignLeft')} disabled={isPdfAReadOnly()} onClick={alignLeft}>
               <span ref={el => { el.innerHTML = alignLeftIcon; }} />
@@ -110,7 +110,7 @@ export default function ArrangeTab() {
           </div>
         </RibbonGroup>
 
-        <RibbonGroup label={t('arrange.distribute')}>
+        <RibbonGroup groupId="arrange.distribute" label={t('arrange.distribute')}>
           <RibbonButtonStack>
             <RibbonButton size="medium" id="arr-dist-space-h" title={t('arrange.spaceHorizontally')} icon={distSpaceHIcon} label={t('arrange.spaceH')}
               disabled={isPdfAReadOnly()} onClick={distributeSpaceH} />
@@ -137,7 +137,7 @@ export default function ArrangeTab() {
           </RibbonButtonStack>
         </RibbonGroup>
 
-        <RibbonGroup label={t('arrange.size')}>
+        <RibbonGroup groupId="arrange.size" label={t('arrange.size')}>
           <div class="ribbon-big-icon" ref={el => { el.innerHTML = sameSize16Icon; }}></div>
           <div class="ribbon-grid-col">
             <button class="ribbon-row-btn" id="arr-same-size" title={t('arrange.sameSize')} disabled={isPdfAReadOnly()} onClick={sameSize}><span>{t('arrange.sameSize')}</span></button>
@@ -149,13 +149,13 @@ export default function ArrangeTab() {
             disabled={isPdfAReadOnly()} onClick={() => { fitBoxToText(); }} />
         </RibbonGroup>
 
-        <RibbonGroup label={t('arrange.rotate')}>
+        <RibbonGroup groupId="arrange.rotate" label={t('arrange.rotate')}>
           <div class="ribbon-grid-col">
             <button class="ribbon-row-btn" id="arr-rotate-ccw" title={t('arrange.rotate90CCW')} disabled={isPdfAReadOnly()}
               onClick={() => {
                 const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
                 const originals = anns.map(a => cloneAnnotation(a));
-                for (const ann of anns) rotateAnnotation(ann, -90);
+                rotateSelection(anns, -90);
                 recordBulkModify(anns, originals);
               }}>
               <span ref={el => { el.innerHTML = rotateCcwIcon; }} />
@@ -165,7 +165,7 @@ export default function ArrangeTab() {
               onClick={() => {
                 const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
                 const originals = anns.map(a => cloneAnnotation(a));
-                for (const ann of anns) rotateAnnotation(ann, 90);
+                rotateSelection(anns, 90);
                 recordBulkModify(anns, originals);
               }}>
               <span ref={el => { el.innerHTML = rotateCwIcon; }} />
@@ -175,7 +175,7 @@ export default function ArrangeTab() {
               onClick={() => {
                 const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
                 const originals = anns.map(a => cloneAnnotation(a));
-                for (const ann of anns) rotateAnnotation(ann, 180);
+                rotateSelection(anns, 180);
                 recordBulkModify(anns, originals);
               }}>
               <span ref={el => { el.innerHTML = rotate180Icon; }} />
@@ -184,7 +184,7 @@ export default function ArrangeTab() {
           </div>
         </RibbonGroup>
 
-        <RibbonGroup label={t('arrange.reflect')}>
+        <RibbonGroup groupId="arrange.reflect" label={t('arrange.reflect')}>
           <RibbonButtonStack>
             <RibbonButton size="medium" id="arr-flip-h" title={t('arrange.flipHorizontally')} icon={flipHIcon} label={t('arrange.horizontally')}
               disabled={isPdfAReadOnly()} onClick={() => {
@@ -203,7 +203,7 @@ export default function ArrangeTab() {
           </RibbonButtonStack>
         </RibbonGroup>
 
-        <RibbonGroup label={t('arrange.zOrder')}>
+        <RibbonGroup groupId="arrange.order" label={t('arrange.zOrder')}>
           <RibbonButtonStack>
             <RibbonButton size="medium" id="arr-bring-forward" title={t('arrange.bringForward')} icon={bringForwardIcon} label={t('arrange.bringForward')}
               disabled={isPdfAReadOnly()} onClick={() => bringForward(getActiveDocument()?.selectedAnnotations || [])} />

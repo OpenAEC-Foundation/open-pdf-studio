@@ -110,6 +110,8 @@
     "cadExportTitle": "Извези векторски цртеж у DXF или DWG"
   },
   "comment": {
+    "eraseAreaHint": "Превуците оквир око садржаја странице који треба обрисати. Esc отказује.",
+    "eraseArea": "Обриши област",
     "scaleRegion": "Област размере",
     "scaleRegionFullPage": "Област размере на страници",
     "scaleRegionFullPageTitle": "Постави област размере преко целе странице",
@@ -721,6 +723,7 @@
     "modify": "Измена",
     "edit": "Уређивање",
     "clipboard": "Остава",
+    "snapGroup": "Привлачење",
     "collection": "Збирка",
     "settings": "Подешавања",
     "selectAll": "Изабери све",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Прилагођавање интерфејса",
+    "intro": "Промене важе одмах, остају после поновног покретања и део су корисничког профила.",
+    "ribbonGroups": "Групе на траци",
+    "showFull": "Прикажи целу",
+    "collapse": "Скупи у једно дугме",
+    "panelTabs": "Картице левог панела",
+    "shown": "Приказано",
+    "availableTools": "Доступне алатке",
+    "separator": "Линија раздвајања"
   },
   "workspace": {
     "button": "Workspace",

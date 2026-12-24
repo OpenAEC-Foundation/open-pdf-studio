@@ -95,6 +95,8 @@
   "boxWidthAbbr": "Sz",
   "boxHeightAbbr": "M",
   "boxSizeHint": "Írjon be egy értéket + Enter — vagy kattintson máshová az alkalmazáshoz",
+  "boxSizeDrag": "Húzza a mező áthelyezéséhez",
+  "boxSizeCorner": "Áthelyezés az alakzat következő sarkához",
   "ocr": {
     "progress": {
       "starting": "Szöveg felismerése...",

@@ -9,6 +9,8 @@ import { redrawAnnotations, redrawContinuous } from '../../annotations/rendering
 import { cloneAnnotation } from '../../annotations/factory.js';
 import { recordModify } from '../../core/undo-manager.js';
 import { paginaNaarClient, clientNaarPagina } from '../../pdf/weergave-ruimte.js';
+import { isMobile } from '../../core/platform.js';
+import { klemInVak } from '../../mobile/gebaar-regels.js';
 import { volgViewport } from '../../pdf/pdf-viewport.js';
 import { WEERGAVE_GEDRAAID } from '../../pdf/weergave-draaien.js';
 
@@ -157,7 +159,9 @@ function StickyNotePopup(props) {
     const pagina = a.page ?? getActiveDocument()?.currentPage ?? 1;
     const opScherm = untrack(() => paginaNaarClient(pagina, px, py));
     if (opScherm) {
-      setLocalPos(opScherm);
+      // Een telefoon is smaller dan notitie plus popup: daar schuift de popup
+      // het beeld in (#1503). De plek in het document blijft gelijk.
+      setLocalPos(isMobile() ? klemInVak(opScherm, size(), bounds) : opScherm);
       return;
     }
     // De pagina staat (nog) niet in de doorlopende weergave, bv. tijdens het

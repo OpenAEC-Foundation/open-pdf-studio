@@ -110,6 +110,8 @@
     "cadExportTitle": "Esporta il disegno vettoriale in DXF o DWG"
   },
   "comment": {
+    "eraseAreaHint": "Trascina un riquadro attorno al contenuto della pagina da cancellare. Esc annulla.",
+    "eraseArea": "Cancella area",
     "scaleRegion": "Regione di scala",
     "scaleRegionFullPage": "Regione di scala sulla pagina",
     "scaleRegionFullPageTitle": "Posiziona una regione di scala che copre l'intera pagina",
@@ -721,6 +723,7 @@
     "modify": "Modifica",
     "edit": "Modifica",
     "clipboard": "Appunti",
+    "snapGroup": "Aggancio",
     "collection": "Raccolta",
     "settings": "Impostazioni",
     "selectAll": "Seleziona tutto",
@@ -990,6 +993,17 @@
     "close": "Chiudi",
     "markups": "{{count}} annotazioni",
     "picked": "La copia è negli appunti: premi Ctrl+V sul foglio"
+  },
+  "customize": {
+    "title": "Personalizza l’interfaccia",
+    "intro": "Le modifiche valgono subito, restano dopo il riavvio e fanno parte del profilo utente.",
+    "ribbonGroups": "Gruppi della barra multifunzione",
+    "showFull": "Mostra per intero",
+    "collapse": "Comprimi in un solo pulsante",
+    "panelTabs": "Schede del pannello sinistro",
+    "shown": "Visualizzati",
+    "availableTools": "Strumenti disponibili",
+    "separator": "Linea di separazione"
   },
   "workspace": {
     "button": "Workspace",

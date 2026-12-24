@@ -222,3 +222,31 @@ test('een grijze of CMYK-vulling behoudt haar kleur en eigen dekking na heropene
   assert.deepEqual(kleuren(modellen), verwacht);
   assert.deepEqual(kleuren(await laad(await opslaan(bron, modellen))), verwacht);
 });
+
+test('een meetvlak en een gevuld vlak: alleen de vulling is doorschijnend, het label niet (#1603)', async () => {
+  const punten = (x, y) => [{ x, y }, { x: x + 120, y }, { x: x + 120, y: y + 80 }, { x, y: y + 80 }];
+  const vlak = { ...basis, width: 120, height: 80, hatchPattern: 'none' };
+  const modellen = [
+    { ...vlak, id: 'm', type: 'measureArea', x: 60, y: 60, points: punten(60, 60), measureText: '12 m2',
+      fillColor: '#ffff00', opacity: 1, fillOpacity: 0.2 },
+    { ...vlak, id: 'f', type: 'filledArea', x: 300, y: 60, points: punten(300, 60),
+      fillColor: '#00aa00', opacity: 1, fillOpacity: 0.3 },
+    // De omgekeerde kant: rand doorschijnend, vulling vol.
+    { ...vlak, id: 'v', type: 'filledArea', x: 300, y: 300, points: punten(300, 300),
+      fillColor: '#00aa00', opacity: 0.4, fillOpacity: 1 },
+  ];
+  const bytes = await opslaan(await leegBlad(), modellen);
+  const [m, f, v] = await inBestand(bytes);
+  for (const [a, vul] of [[m, 0.2], [f, 0.3], [v, 1]]) {
+    assert.match(a.inhoud, /q\n\/GSf gs\n[^Q]*\bf\n(?:Q)/, 'de vulling staat in haar eigen graphics-state');
+    assert.equal(a.opsVul, vul);
+    assert.equal(a.ca, undefined, 'niet op de hele appearance');
+  }
+  // Het label staat buiten het blok met de vul-dekking.
+  assert.ok(m.inhoud.indexOf('BT') > m.inhoud.indexOf('Q\n'));
+  const terug = await laad(bytes);
+  assert.deepEqual(terug.map((a) => [a.type, a.opacity, a.fillOpacity]),
+    [['measureArea', 1, 0.2], ['filledArea', 1, 0.3], ['filledArea', 0.4, 1]]);
+  assert.equal(vd.vlakVulDekking({ type: 'measureArea', opacity: 0.5 }), undefined);
+  assert.equal(vd.vlakVulDekking({ type: 'measureArea', opacity: 0.5, fillOpacity: 1 }), 1);
+});

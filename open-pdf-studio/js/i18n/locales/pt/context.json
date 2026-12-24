@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" não está disponível agora: verifique a seleção.",
   "annotation": {
     "openPopUpNote": "Abrir nota pop-up",
     "hidePopUpNote": "Ocultar nota pop-up",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Comentar a seleção...",
     "highlightSelection": "Realcar seleção",
     "strikethroughSelection": "Tachar seleção",
     "underlineSelection": "Sublinhar seleção",

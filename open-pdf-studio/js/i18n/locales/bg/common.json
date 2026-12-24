@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Нищо не беше изтрито.",
   "ok": "OK",
   "cancel": "Отказ",
   "save": "Запази",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Предупреждение: изображение не можа да бъде вградено в запазения файл",
   "vectorSnippet": {
     "copied": "Изрезката е копирана — поставете я в друг чертеж",
+    "copiedWithoutAnnotations": "Фрагментът е копиран, но анотациите не можаха да бъдат включени",
     "failed": "Изрязването не бе успешно",
     "clipboardEmpty": "Няма изрезка в клипборда"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Рисуване и маркиране",
+    "marker": "Маркер",
+    "bookmarkedPages": "Страници с отметка",
+    "noBookmarkedPages": "Все още няма страници с отметка",
+    "noMatches": "Няма резултати",
+    "printPreparing": "Подготовка за печат…",
+    "printFailed": "Печатът е неуспешен: {{error}}",
+    "printUnavailable": "Печатът не е наличен на това устройство."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

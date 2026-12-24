@@ -110,6 +110,8 @@
     "cadExportTitle": "تصدير الرسم المتجه إلى DXF أو DWG"
   },
   "comment": {
+    "eraseAreaHint": "اسحب مربعًا حول محتوى الصفحة المراد مسحه. Esc للإلغاء.",
+    "eraseArea": "مسح منطقة",
     "scaleRegion": "منطقة المقياس",
     "scaleRegionFullPage": "منطقة مقياس على الصفحة",
     "scaleRegionFullPageTitle": "وضع منطقة مقياس تغطي الصفحة بأكملها",
@@ -721,6 +723,7 @@
     "modify": "تعديل",
     "edit": "تحرير",
     "clipboard": "الحافظة",
+    "snapGroup": "الانطباق",
     "collection": "مجموعة",
     "settings": "الإعدادات",
     "selectAll": "تحديد الكل",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "تخصيص الواجهة",
+    "intro": "تُطبَّق التغييرات فورًا، وتبقى بعد إعادة التشغيل، وهي جزء من ملف تعريف المستخدم.",
+    "ribbonGroups": "مجموعات الشريط",
+    "showFull": "إظهار كاملة",
+    "collapse": "طي إلى زر واحد",
+    "panelTabs": "علامات تبويب اللوحة اليسرى",
+    "shown": "المعروضة",
+    "availableTools": "الأدوات المتاحة",
+    "separator": "خط فاصل"
   },
   "workspace": {
     "button": "Workspace",

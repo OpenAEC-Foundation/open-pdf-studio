@@ -44,13 +44,13 @@ const lengthenIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 // De knoppen die op het tabblad Opmaak staan (de meest gebruikte).
 const KORT = new Set(['dr-trim', 'dr-extend', 'dr-offset', 'dr-enlarge', 'dr-align', 'dr-explode']);
 
-/** @param {{ kort?: boolean }} props kort: alleen de meest gebruikte knoppen (tabblad Opmaak) */
+/** @param {{ groupId: string, kort?: boolean }} props kort: alleen de meest gebruikte knoppen (tabblad Opmaak) */
 export default function BewerkGroep(props) {
   const { t } = useTranslation('ribbon');
   const ro = () => noPdf() || isPdfAReadOnly();
   const toon = (id) => !props.kort || KORT.has(id);
   return (
-        <RibbonGroup label={t('drawing.edit')}>
+        <RibbonGroup groupId={props.groupId} label={t('drawing.edit')}>
           <Show when={toon('dr-trim') || toon('dr-extend') || toon('dr-offset')}>
           <RibbonButtonStack>
             <Show when={toon('dr-trim')}>

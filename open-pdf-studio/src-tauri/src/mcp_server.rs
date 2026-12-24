@@ -4495,6 +4495,7 @@ mod http_notification_tests {
 
     struct Server {
         url: String,
+        address: std::net::SocketAddr,
         task: tokio::task::JoinHandle<()>,
     }
 
@@ -4515,7 +4516,68 @@ mod http_notification_tests {
         let task = tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
         Server {
             url: format!("http://{address}/mcp"),
+            address,
             task,
+        }
+    }
+
+    // #1537: inspect the socket bytes, before an HTTP client can decode chunks.
+    // These responses are fully buffered JSON, so their byte length is known.
+    #[tokio::test]
+    async fn raw_json_responses_have_exact_framing_on_http10_and_http11() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let server = server(Toegang::Lokaal).await;
+        for version in ["1.0", "1.1"] {
+            for (method, origin, status, notification) in [
+                ("initialize", "", 200, false),
+                ("tools/list", "", 200, false),
+                ("unknown/method", "", 200, false),
+                ("tools/list", "Origin: https://untrusted.example\r\n", 403, false),
+                ("notifications/initialized", "", 202, true),
+            ] {
+                let mut request = json!({ "jsonrpc": "2.0", "method": method });
+                if !notification {
+                    request["id"] = json!("framing-é漢😀");
+                }
+                let body = request.to_string();
+                let wire_request = format!(
+                    "POST /mcp HTTP/{version}\r\nHost: {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n{origin}\r\n{body}",
+                    server.address, body.len()
+                );
+                let wire = tokio::time::timeout(Duration::from_secs(10), async {
+                    let mut socket = tokio::net::TcpStream::connect(server.address).await.unwrap();
+                    socket.write_all(wire_request.as_bytes()).await.unwrap();
+                    let mut wire = Vec::new();
+                    socket.read_to_end(&mut wire).await.unwrap();
+                    wire
+                })
+                .await
+                .expect("MCP response must finish after Connection: close");
+                let boundary = wire.windows(4).position(|bytes| bytes == b"\r\n\r\n")
+                    .expect("HTTP header terminator");
+                let headers = std::str::from_utf8(&wire[..boundary]).unwrap().to_ascii_lowercase();
+                let payload = &wire[boundary + 4..];
+                assert!(headers.starts_with(&format!("http/{version} {status} ")), "{headers}");
+                assert!(!headers.lines().any(|line| line.starts_with("transfer-encoding:")),
+                    "buffered MCP JSON must not advertise chunked framing: {headers}");
+                let lengths: Vec<_> = headers.lines()
+                    .filter_map(|line| line.strip_prefix("content-length:"))
+                    .map(|value| value.trim().parse::<usize>().unwrap())
+                    .collect();
+                assert_eq!(lengths, vec![payload.len()], "{method}: exact UTF-8 byte length");
+                if notification {
+                    assert!(payload.is_empty());
+                } else {
+                    assert!(headers.lines().any(|line| line == "content-type: application/json"));
+                    let response: Value = serde_json::from_slice(payload).unwrap();
+                    assert_eq!(response["id"], request["id"]);
+                    if method == "tools/list" && status == 200 {
+                        assert!(!response["result"]["tools"].as_array().unwrap().is_empty());
+                    }
+                }
+                eprintln!("HTTP/{version} {method}: status {status}, {} body bytes, exact Content-Length", payload.len());
+            }
         }
     }
 

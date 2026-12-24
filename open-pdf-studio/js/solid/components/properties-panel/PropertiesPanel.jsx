@@ -2,6 +2,7 @@ import { Show, For, onMount, lazy, Suspense } from 'solid-js';
 import { getActiveDocument } from '../../../core/state.js';
 import { panelVisible, panelCollapsed, setPanelCollapsed, annotProps, sectionVis, updateAnnotProp, cycleSelectNext, nativePanelHidden, hydrateCollapsedSections, getCurrentAnnotation, SCHAALBALK_MIN_HOOGTE_PT } from '../../stores/propertiesStore.js';
 import { openDialog } from '../../stores/dialogStore.js';
+import { propertiesInTab } from '../../stores/propertiesTabStore.js';
 import { startScaleMeasureFlow } from '../../../tools/tools/scale-measure-tool.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { isImperialeLengte } from '../../../core/voet-inch.js';
@@ -300,7 +301,30 @@ function VerplaatsbareSecties() {
   );
 }
 
-export default function PropertiesPanel() {
+// De inhoud, rechts in het venster of als tabblad van het linkerpaneel (#1395).
+function PropertiesBody(props) {
+  // data-getal-sleep: op de getalvelden en hun labels kan gesleept worden om
+  // de waarde te veranderen (#1168, ui/getal-slepen.js).
+  return (
+    <div class="properties-panel visible" id="properties-panel" data-getal-sleep>
+      <PanelHeader inTab={props.inTab} />
+      <DocInfoView />
+      {/* Dimension type selector pinned at the very top for maatlijnen */}
+      <DimensionTypeSection />
+      <VerplaatsbareSecties />
+      <Show when={getActiveDocument()?.postenlijst?.items?.length}>
+        <Suspense><ItemSection /></Suspense>
+      </Show>
+      <CustomFieldsSection />
+      <CustomPluginPanel />
+      <ScopedInstancePanels />
+      <ActionsSection />
+    </div>
+  );
+}
+
+/** @param {{ inTab?: boolean }} props inTab: als tabblad van het linkerpaneel */
+export default function PropertiesPanel(props) {
   const { t } = useTranslation('properties');
 
   // Restore remembered section-collapse state once (preferences are loaded by now).
@@ -310,8 +334,11 @@ export default function PropertiesPanel() {
     setPanelCollapsed(false);
   }
 
+  if (props.inTab) {
+    return <Show when={!nativePanelHidden()}><PropertiesBody inTab /></Show>;
+  }
   return (
-    <Show when={panelVisible() && !nativePanelHidden()}>
+    <Show when={panelVisible() && !nativePanelHidden() && !propertiesInTab()}>
       <div class={`properties-panel-outer ${panelCollapsed() ? 'collapsed' : ''}`}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}>
@@ -326,22 +353,7 @@ export default function PropertiesPanel() {
           <div class="panel-resize-handle properties-resize-handle"
             onMouseDown={(e) => startPaneelSlepen(e, { sleutel: 'propertiesPanelWidth', kant: 'links', paneel: e.currentTarget.parentElement })}
             onDblClick={() => herstelStandaardBreedte('propertiesPanelWidth')} />
-          {/* data-getal-sleep: op de getalvelden en hun labels kan gesleept
-              worden om de waarde te veranderen (#1168, ui/getal-slepen.js). */}
-          <div class="properties-panel visible" id="properties-panel" data-getal-sleep>
-            <PanelHeader />
-            <DocInfoView />
-            {/* Dimension type selector pinned at the very top for maatlijnen */}
-            <DimensionTypeSection />
-            <VerplaatsbareSecties />
-            <Show when={getActiveDocument()?.postenlijst?.items?.length}>
-              <Suspense><ItemSection /></Suspense>
-            </Show>
-            <CustomFieldsSection />
-            <CustomPluginPanel />
-            <ScopedInstancePanels />
-            <ActionsSection />
-          </div>
+          <PropertiesBody />
         </Show>
       </div>
     </Show>

@@ -265,7 +265,10 @@
     "customWarning": "Les extensions installées par lien ne sont pas vérifiées. N'installez que des extensions de sources de confiance.",
     "installFromLink": "Installer depuis un lien",
     "linkHint": "Un dépôt GitHub (le .oppx de la dernière version est installé) ou un lien https:// direct vers un fichier .oppx.",
-    "desktopOnly": "Le catalogue d'extensions est disponible dans l'application de bureau."
+    "desktopOnly": "Le catalogue d'extensions est disponible dans l'application de bureau.",
+    "folderAskTitle": "Accès au dossier",
+    "folderAskMessage": "L'extension « {{name}} » souhaite connaître l'emplacement de ce document et enregistrer des fichiers dans ce dossier et ses sous-dossiers :\n{{folder}}\n\nAutoriser ?",
+    "folderAccess": "Peut enregistrer dans {{folder}}"
   },
   "annotateScreenshot": "Annoter une capture d'écran du presse-papiers",
   "workflows": "Flux de travail documentaires",

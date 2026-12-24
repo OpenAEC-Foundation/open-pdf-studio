@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import Dialog from '../Dialog.jsx';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { state } from '../../../core/state.js';
@@ -40,10 +40,12 @@ export default function ConfirmDialog(props) {
         </div>
         <p class="confirm-dialog-message">{data.message || t('areYouSure')}</p>
       </div>
-      <div class="confirm-dialog-checkbox" onClick={() => setDontShow(!dontShow())}>
-        <input type="checkbox" checked={dontShow()} />
-        <span>{t('dontShowAgain')}</span>
-      </div>
+      <Show when={data.preferenceKey}>
+        <div class="confirm-dialog-checkbox" onClick={() => setDontShow(!dontShow())}>
+          <input type="checkbox" checked={dontShow()} />
+          <span>{t('dontShowAgain')}</span>
+        </div>
+      </Show>
       <div class="confirm-dialog-buttons">
         <button class="confirm-dialog-btn confirm-dialog-btn-yes" onClick={handleYes}>{t('yes')}</button>
         <button class="confirm-dialog-btn confirm-dialog-btn-no" onClick={handleNo}>{t('no')}</button>

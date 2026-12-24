@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "“{{command}}”现在不可用：请检查选择内容。",
   "annotation": {
     "openPopUpNote": "打开弹出便签",
     "hidePopUpNote": "隐藏弹出便签",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "为所选内容添加批注...",
     "highlightSelection": "高亮选择",
     "strikethroughSelection": "删除线选择",
     "underlineSelection": "下划线选择",

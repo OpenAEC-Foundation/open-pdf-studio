@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Es wurde nichts gelöscht.",
   "ok": "OK",
   "cancel": "Abbrechen",
   "save": "Speichern",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Warnung: Ein Bild konnte nicht in die gespeicherte Datei eingebettet werden",
   "vectorSnippet": {
     "copied": "Ausschnitt kopiert — in eine andere Zeichnung einfügen",
+    "copiedWithoutAnnotations": "Ausschnitt kopiert, aber die Anmerkungen konnten nicht mitgenommen werden",
     "failed": "Ausschneiden fehlgeschlagen",
     "clipboardEmpty": "Kein Ausschnitt in der Zwischenablage"
   },
@@ -374,7 +376,6 @@
     "attachManually": "Kein E-Mail-Programm konnte die Datei anhängen. Ein Entwurf wurde geöffnet und die Datei wird im Dateimanager angezeigt: Ziehen Sie sie in die Nachricht.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "Mehr",
     "insertImage": "Bild einfügen",
     "takePhoto": "Foto aufnehmen",
     "scanDocument": "Dokument scannen",
@@ -387,7 +388,15 @@
     "scanNewDocument": "Neues Dokument",
     "scanBusy": "Seite wird erstellt…",
     "scanFailed": "Aus dem Foto konnte keine Seite erstellt werden: {{error}}",
-    "insertLink": "Link einfügen"
+    "insertLink": "Link einfügen",
+    "drawMarkup": "Zeichnen und markieren",
+    "marker": "Marker",
+    "bookmarkedPages": "Seiten mit Lesezeichen",
+    "noBookmarkedPages": "Noch keine Seiten mit Lesezeichen",
+    "noMatches": "Keine Ergebnisse",
+    "printPreparing": "Druck wird vorbereitet…",
+    "printFailed": "Drucken fehlgeschlagen: {{error}}",
+    "printUnavailable": "Drucken ist auf diesem Gerät nicht verfügbar."
   },
   "xfdfImportMerged": "{{count}} Anmerkungen aus XFDF importiert ({{duplicates}} bereits vorhanden, {{replies}} neue Antworten)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

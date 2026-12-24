@@ -8,14 +8,16 @@ import { onMount, createEffect, untrack } from 'solid-js';
 import { useTranslation } from '../../i18n/useTranslation.js';
 import { compareActive, compareFocused } from '../../compare/compare-store.js';
 import { state } from '../../core/state.js';
-import { initSplitView, pasSplitLayoutToe } from '../../pdf/split-view/split-view.js';
+
+// Not in the entry chunk: loads right after the first draw.
+let regelaar = null;
+const laadRegelaar = () => import('../../pdf/split-view/split-view.js').then((m) => { regelaar = m; return m; });
 
 export default function SplitPane() {
   const { t } = useTranslation('ribbon');
 
   onMount(() => {
-    initSplitView();
-    pasSplitLayoutToe();
+    laadRegelaar().then((m) => { m.initSplitView(); m.pasSplitLayoutToe(); });
   });
 
   // Het vergelijkingstabblad ligt over #pdf-container heen: zolang het voor
@@ -27,7 +29,7 @@ export default function SplitPane() {
     const doc = state.documents[state.activeDocumentIndex];
     doc?.pdfDoc;
     doc?.splitView;
-    untrack(() => pasSplitLayoutToe());
+    untrack(() => regelaar?.pasSplitLayoutToe());
   });
 
   return (

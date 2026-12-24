@@ -7,6 +7,8 @@ import { viewport, zoomStepAtPoint, zoomAtPoint, suppressNextFit, wielPanViewpor
 import { leesWielDelta, maakWielHerkenning, maakWielScroller, maakElementVerschuiver } from '../../pdf/wiel-scroll.js';
 import { vloeiendScrollenAan } from '../../core/vloeiend-scrollen.js';
 import { getTool } from '../../tools/tool-registry.js';
+import { gebaarBezig } from '../../tools/sleep-volgen.js';
+import { herhaalLaatsteBeweging } from '../../tools/tool-dispatcher.js';
 import { nextScaleStep } from '../../core/zoom-display.js';
 
 // ─── Wheel Zoom + Pan + Page Navigation ───────────────────────────────────
@@ -166,6 +168,7 @@ export function setupWheelZoom() {
                 const m = await import('../../pdf/renderer.js');
                 if (getActiveDocument() !== doc || doc !== activeDoc) return;
                 m.continuousZoomBy(target / doc.scale, anker.anchorY, anker.anchorX);
+                herhaalLaatsteBeweging();
               });
             }
           }
@@ -182,6 +185,7 @@ export function setupWheelZoom() {
           if (getActiveDocument() !== activeDoc) return;
           if (factor !== null) await m.zoomEnkelePaginaNaar(activeDoc.scale * factor, point);
           else if (wheelDy < 0) await m.zoomIn(point); else await m.zoomOut(point);
+          herhaalLaatsteBeweging();
         }
         return;
       }
@@ -254,7 +258,8 @@ export function setupWheelZoom() {
 
       // Page nav: only if scroll direction matches an exhausted edge AND we're
       // single-page mode AND not already cooling down from a previous nav.
-      if (activeDoc.viewMode === 'single' && !_pageNavCooldown && Math.abs(dy) > Math.abs(dx)) {
+      // Never while something is being dragged (#1594): it belongs to this page.
+      if (activeDoc.viewMode === 'single' && !_pageNavCooldown && !gebaarBezig(state) && Math.abs(dy) > Math.abs(dx)) {
         if (dy > 0 && atBottom && activeDoc.currentPage < activeDoc.pdfDoc.numPages) {
           _pageNavCooldown = true;
           // Kill any in-flight pan momentum so the new page doesn't inherit
@@ -298,7 +303,7 @@ export function setupWheelZoom() {
     if (!pdfContainer) return;
 
     // ─── Legacy mode: scroll-position-based page nav ──────────────────────
-    if (activeDoc.viewMode === 'single' && !_pageNavCooldown) {
+    if (activeDoc.viewMode === 'single' && !_pageNavCooldown && !gebaarBezig(state)) {
       const canScroll = pdfContainer.scrollHeight > pdfContainer.clientHeight + 1;
       const atBottomLegacy = !canScroll || pdfContainer.scrollTop + pdfContainer.clientHeight >= pdfContainer.scrollHeight - 5;
       const atTopLegacy = !canScroll || pdfContainer.scrollTop <= 5;

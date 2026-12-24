@@ -1,4 +1,4 @@
-import { Show, createSignal, createEffect, onCleanup, onMount } from 'solid-js';
+import { For, Show, createSignal, createEffect, onCleanup, onMount } from 'solid-js';
 import { annotProps, updateAnnotProp } from '../stores/propertiesStore.js';
 import { state, getActiveDocument } from '../../core/state.js';
 import { getMeasureScale } from '../../annotations/measurement.js';
@@ -6,14 +6,22 @@ import { useTranslation, language } from '../../i18n/useTranslation.js';
 import { klemMaat } from '../../annotations/minimummaat.js';
 import { beginUndoTransaction, endUndoTransaction } from '../../core/undo-manager.js';
 import { paginaRectNaarClient } from '../../pdf/weergave-ruimte.js';
-import { toonGetal } from '../../core/getal-invoer.js';
-import { leesLengte, isImperialeLengte } from '../../core/voet-inch.js';
+import { isImperialeLengte } from '../../core/voet-inch.js';
+import { savePreferences } from '../../core/preferences.js';
+import {
+  MAATVAK_EENHEDEN, volgendeHoek, leesPlaats, maatvakPlek, maatvakEenheid, maatvakTekst, leesMaatvak,
+} from '../../annotations/maatvak.js';
 
 // Floating width/height "dimensions" for a selected shape — two small
 // editable fields floating next to the selection. Values are in measured
 // units (scale-region aware); typing a new value and pressing Enter OR
 // leaving the field (Tab, clicking the canvas/ribbon) applies the resize
 // through the normal property pipeline (undo + redraw included).
+//
+// The box can be dragged by its top strip or sent to the next corner; that
+// place, the unit and the number of decimals are preferences (#1614). The
+// numbers are rounded for reading only: a field that is not edited never
+// writes its text back to the shape.
 //
 // Vormen: box (rechthoek), circle (cirkel/ellips) en polygon. Een polylijn
 // (L-vorm) zit er bewust níét in: daar is x/y/width/height alleen een
@@ -24,15 +32,24 @@ const MAAT_VORMEN = new Set(['box', 'circle', 'polygon']);
 export default function BoxSizeOverlay() {
   const { t } = useTranslation('statusbar');
   const { t: tDialogs } = useTranslation('dialogs');
+  const { t: tProperties } = useTranslation('properties');
+  let badgeRef;
+  // Drag in progress: the place that is not stored yet.
+  const [sleep, setSleep] = createSignal(null);
   const [pos, setPos] = createSignal(null); // { x, y } screen px
   const [wVal, setWVal] = createSignal('');
   const [hVal, setHVal] = createSignal('');
   const [unit, setUnit] = createSignal('mm');
+  const [schaal, setSchaal] = createSignal('mm');
   // Wat er in een veld staat is gewijzigd t.o.v. het model: pas bij Enter,
   // focuswissel of klik buitenuit wordt het doorgerekend. Zo voorkomt een
   // blur zonder wijziging een onnodige undo-stap.
   const [wDirty, setWDirty] = createSignal(false);
   const [hDirty, setHDirty] = createSignal(false);
+  // The unit and decimals only show while the box is pointed at or typed in:
+  // the box lies over the drawing and takes the clicks meant for what is below.
+  const [aangewezen, setAangewezen] = createSignal(false);
+  const [inFocus, setInFocus] = createSignal(false);
 
   const selectedBox = () => {
     if (annotProps.multiCount > 0) return null;
@@ -51,13 +68,15 @@ export default function BoxSizeOverlay() {
   function refreshValues() {
     const ann = selectedBox();
     if (!ann) return;
-    const { ppu: k, unit: u } = ppu(ann);
+    const { ppu: k, unit: schaalEenheid } = ppu(ann);
+    const u = maatvakEenheid(state.preferences.boxSizeUnit, schaalEenheid);
+    setSchaal(schaalEenheid);
     setUnit(u);
-    // Zes significante cijfers in plaats van twee decimalen: bij eenheid "m"
-    // was twee decimalen (10 mm) te grof om een kleine maat te tonen.
     // In de notatie van de taal ("0,1" in het Nederlands); invoer leest
     // komma en punt allebei (core/getal-invoer.js).
-    const toon = (n) => (Number.isFinite(n) ? toonGetal(Number(n.toPrecision(6)), language()) : '');
+    const toon = (n) => maatvakTekst(n, schaalEenheid, u, {
+      decimalen: state.preferences.boxSizeDecimals ?? null, afronding: state.preferences.measureRounding, taal: language(),
+    });
     setWVal(toon(ann.width / k));
     setHVal(toon(ann.height / k));
     // Model is weer leidend: geen openstaande wijziging meer.
@@ -70,34 +89,50 @@ export default function BoxSizeOverlay() {
     if (!ann) { setPos(null); return; }
     const doc = getActiveDocument();
     if (doc?.viewMode === 'continuous') { setPos(null); return; } // v1: single-page only
-    // Rechts naast het vak zoals het op het scherm staat: via de centrale
+    // Naast het vak zoals het op het scherm staat: via de centrale
     // omrekening, zodat ook een gedraaide weergave (#200) klopt.
     const opScherm = paginaRectNaarClient(ann.page ?? doc?.currentPage ?? 1,
       { x: ann.x, y: ann.y, width: ann.width, height: ann.height }, doc);
     if (!opScherm) { setPos(null); return; }
-    const sx = opScherm.left + opScherm.width;
-    const sy = opScherm.top;
-    setPos({ x: sx + 10, y: Math.max(8, sy) });
+    setPos(maatvakPlek(opScherm,
+      { width: badgeRef?.offsetWidth || 130, height: badgeRef?.offsetHeight || 78 },
+      sleep() || leesPlaats(state.preferences.boxSizePlace),
+      { width: window.innerWidth, height: window.innerHeight }));
   }
 
   // Track selection + viewport: light polling keeps the badge glued to the
   // box across zoom/pan/move without threading through every render path.
   createEffect(() => {
     void annotProps.id; void annotProps.type; void annotProps.multiCount;
+    void state.preferences.boxSizePlace; void state.preferences.boxSizeUnit; void state.preferences.boxSizeDecimals;
     refreshValues();
     reposition();
   });
-  const timer = setInterval(() => { if (selectedBox()) { reposition(); } }, 250);
+  // A box that disappears reports no pointer or focus leaving it.
+  createEffect(() => {
+    void annotProps.id;
+    if (!selectedBox()) { setAangewezen(false); setInFocus(false); }
+  });
+  const timer = setInterval(() => {
+    if (!selectedBox()) return;
+    reposition();
+    // Resized with a handle or by undo: show the new size, but never touch a
+    // field the user is in.
+    if (!wDirty() && !hDirty() && !badgeRef?.contains(document.activeElement)) refreshValues();
+  }, 250);
   onCleanup(() => clearInterval(timer));
 
   function commit(which, raw) {
     const ann = selectedBox();
     if (!ann || ann.locked) { setWDirty(false); setHDirty(false); return; }
+    // Enter without a change: the rounded number must not replace the size.
+    if (!(which === 'width' ? wDirty() : hDirty())) return;
     const { ppu: k, unit: eenheid } = ppu(ann);
     // Een getal in de eenheid van de schaal, of een voet-inchmaat
-    // (12'-6 3/8", 6"; #1145) die naar die eenheid wordt omgerekend.
-    const v = leesLengte(raw, eenheid, { begin: true });
-    if (!isFinite(v) || v <= 0) { refreshValues(); return; }
+    // (12'-6 3/8", 6"; #1145) die naar die eenheid wordt omgerekend. Een kaal
+    // getal staat in de eenheid die het vak toont.
+    const v = leesMaatvak(raw, unit(), eenheid);
+    if (!Number.isFinite(v)) { refreshValues(); return; }
     // Elke positieve waarde mag; alleen de technische ondergrens geldt.
     const px = klemMaat(v * k);
     if (ann.type === 'box') {
@@ -149,6 +184,45 @@ export default function BoxSizeOverlay() {
   onMount(() => document.addEventListener('pointerdown', buitenPointer, true));
   onCleanup(() => document.removeEventListener('pointerdown', buitenPointer, true));
 
+  // ── Place, unit and decimals ─────────────────────────────────────────────
+  function bewaar(patch) {
+    Object.assign(state.preferences, patch);
+    savePreferences();
+  }
+  function startSlepen(e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const strook = e.currentTarget;
+    const begin = leesPlaats(state.preferences.boxSizePlace);
+    // Where the box really stands: the window may have held it back.
+    const vrij = { x: pos().x, y: pos().y };
+    setSleep({ ...begin, dx: 0, dy: 0 });
+    reposition();
+    begin.dx = vrij.x - pos().x;
+    begin.dy = vrij.y - pos().y;
+    const van = { x: e.clientX, y: e.clientY };
+    const beweeg = (m) => {
+      setSleep({ ...begin, dx: begin.dx + m.clientX - van.x, dy: begin.dy + m.clientY - van.y });
+      reposition();
+    };
+    beweeg(e);
+    const klaar = () => {
+      strook.removeEventListener('pointermove', beweeg);
+      strook.removeEventListener('pointerup', klaar);
+      strook.removeEventListener('pointercancel', klaar);
+      const plaats = sleep();
+      setSleep(null);
+      if (plaats) bewaar({ boxSizePlace: plaats });
+    };
+    strook.addEventListener('pointermove', beweeg);
+    strook.addEventListener('pointerup', klaar);
+    strook.addEventListener('pointercancel', klaar);
+    strook.setPointerCapture(e.pointerId);
+  }
+  const naarVolgendeHoek = () => bewaar({
+    boxSizePlace: { hoek: volgendeHoek(leesPlaats(state.preferences.boxSizePlace).hoek), dx: 0, dy: 0 },
+  });
+
   // Select the field's text on the focusing click so a new value can be typed
   // immediately. WebView2/Chromium otherwise collapses the selection on mouseup;
   // guard the first click, while later clicks still place the caret normally.
@@ -164,6 +238,10 @@ export default function BoxSizeOverlay() {
     background: 'var(--theme-bg, #fff)',
     color: 'var(--theme-text, #000)',
   };
+  const keuzeStijl = {
+    flex: '1 1 0', width: 0, 'font-size': '11px', height: '20px', padding: '0 1px',
+    border: '1px solid #888', background: 'var(--theme-bg, #fff)', color: 'var(--theme-text, #000)',
+  };
   // Bij een imperiale schaal staat erbij dat voet en inch ook mogen.
   const hint = () => {
     const basis = t('boxSizeHint', 'Type a value + Enter — or click away to apply');
@@ -172,7 +250,11 @@ export default function BoxSizeOverlay() {
 
   return (
     <Show when={selectedBox() && pos()}>
-      <div data-maat-badge style={{
+      <div data-maat-badge ref={badgeRef}
+        onPointerEnter={() => setAangewezen(true)} onPointerLeave={() => setAangewezen(false)}
+        onFocusIn={() => setInFocus(true)}
+        onFocusOut={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setInFocus(false); }}
+        style={{
         position: 'fixed',
         left: `${pos().x}px`,
         top: `${pos().y}px`,
@@ -180,12 +262,27 @@ export default function BoxSizeOverlay() {
         background: 'var(--theme-panel-bg, #f5f5f5)',
         border: '1px solid #7a7a7a',
         'box-shadow': '2px 2px 6px rgba(0,0,0,0.25)',
-        padding: '6px 8px',
+        padding: '0 8px 6px',
         display: 'flex',
         'flex-direction': 'column',
         gap: '4px',
         'font-size': '12px',
       }}>
+        <div style={{ display: 'flex', 'align-items': 'stretch', height: '16px', margin: '0 -8px' }}>
+          <div data-maat-sleep title={t('boxSizeDrag')} onPointerDown={startSlepen}
+            style={{ flex: 1, 'touch-action': 'none', display: 'flex', 'align-items': 'center', 'justify-content': 'center' }}>
+            <svg width="24" height="6" viewBox="0 0 24 6" fill="currentColor" opacity="0.6" aria-hidden="true">
+              <path d="M0 0h24v1H0zM0 3h24v1H0z" />
+            </svg>
+          </div>
+          <button type="button" data-maat-hoek title={t('boxSizeCorner')} aria-label={t('boxSizeCorner')} onClick={naarVolgendeHoek}
+            style={{ width: '20px', padding: 0, border: 'none', background: 'transparent', color: 'inherit', cursor: 'default' }}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true">
+              <path d="M1.5 3.5h9v7h-9z" stroke-dasharray="1.5 1.5" />
+              <path d={{ tr: 'M8 1h3v3', br: 'M11 8v3H8', bl: 'M4 11H1V8', tl: 'M1 4V1h3' }[leesPlaats(state.preferences.boxSizePlace).hoek]} stroke-width="2" />
+            </svg>
+          </button>
+        </div>
         <div style={{ display: 'flex', 'align-items': 'center', gap: '4px' }}>
           <span style={{ width: '14px', 'font-weight': 600 }}>{t('boxWidthAbbr')}</span>
           <input style={inputStyle} value={wVal()} title={hint()}
@@ -211,6 +308,24 @@ export default function BoxSizeOverlay() {
             }}
             onBlur={() => { if (hDirty()) commit('height', hVal()); }} />
           <span>{unit()}</span>
+        </div>
+        <div data-maat-keuzes style={{
+          display: aangewezen() || inFocus() ? 'flex' : 'none', gap: '4px', position: 'absolute', left: '-1px', right: '-1px',
+          // Below the box, or above it when the window ends there.
+          ...(pos().y + (badgeRef?.offsetHeight || 78) + 30 > window.innerHeight ? { bottom: '100%', top: 'auto' } : { top: '100%', bottom: 'auto' }),
+          background: 'var(--theme-panel-bg, #f5f5f5)', border: '1px solid #7a7a7a', padding: '3px 8px',
+        }}>
+          <select data-maat-eenheid style={keuzeStijl} title={tProperties('measurement.unit')}
+            value={state.preferences.boxSizeUnit || ''} onChange={(e) => bewaar({ boxSizeUnit: e.target.value })}>
+            <option value="">{`${tProperties('measurement.scaleAuto')} (${schaal()})`}</option>
+            <For each={MAATVAK_EENHEDEN}>{(u) => <option value={u}>{u}</option>}</For>
+          </select>
+          <select data-maat-decimalen style={keuzeStijl} title={tProperties('measurement.precision')}
+            value={state.preferences.boxSizeDecimals ?? ''}
+            onChange={(e) => bewaar({ boxSizeDecimals: e.target.value === '' ? null : Number(e.target.value) })}>
+            <option value="">{tProperties('measurement.auto')}</option>
+            <For each={[0, 1, 2, 3]}>{(n) => <option value={n}>{n}</option>}</For>
+          </select>
         </div>
       </div>
     </Show>

@@ -95,6 +95,8 @@
   "boxWidthAbbr": "ع",
   "boxHeightAbbr": "ا",
   "boxSizeHint": "اكتب قيمة + Enter — أو انقر خارجها للتطبيق",
+  "boxSizeDrag": "اسحب لنقل المربع",
+  "boxSizeCorner": "انقل إلى الزاوية التالية للشكل",
   "ocr": {
     "progress": {
       "starting": "جارٍ التعرف على النص...",

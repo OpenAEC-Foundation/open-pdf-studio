@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "\"{{command}}\" ใช้ไม่ได้ในขณะนี้: ตรวจสอบสิ่งที่เลือก",
   "annotation": {
     "openPopUpNote": "เปิดหมายเหตุป๊อปอัป",
     "hidePopUpNote": "ซ่อนหมายเหตุป๊อปอัป",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "แสดงความคิดเห็นต่อส่วนที่เลือก...",
     "highlightSelection": "เน้นข้อความที่เลือก",
     "strikethroughSelection": "ขีดฆ่าข้อความที่เลือก",
     "underlineSelection": "ขีดเส้นใต้ข้อความที่เลือก",

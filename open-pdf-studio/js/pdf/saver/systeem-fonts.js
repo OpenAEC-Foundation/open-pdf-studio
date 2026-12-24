@@ -107,10 +107,12 @@ export function maakSysteemFontKeten(pdfDocLib, {
   return {
     /**
      * Het ingebedde font voor deze familie en stijl, of null (dan het oude gedrag).
+     * Een standaardletter (Arial, Times, Courier) wordt niet ingebed, behalve met
+     * `ookStandaard`: voor tekens die de standaardletter zelf niet heeft (#1624).
      * @returns {Promise<null | { naam: string, font: import('pdf-lib').PDFFont, glyphs: any }>}
      */
-    async voor(familie, vet = false, cursief = false) {
-      if (!familie || familie === 'mixed' || isStandaardFamilie(familie)) return null;
+    async voor(familie, vet = false, cursief = false, { ookStandaard = false } = {}) {
+      if (!familie || familie === 'mixed' || (!ookStandaard && isStandaardFamilie(familie))) return null;
       const sleutel = `${String(familie).trim().toLowerCase()}|${vet ? 1 : 0}|${cursief ? 1 : 0}`;
       if (!perStijl.has(sleutel)) {
         perStijl.set(sleutel, (async () => {

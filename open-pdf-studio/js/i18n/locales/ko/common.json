@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "지워진 내용이 없습니다.",
   "ok": "확인",
   "cancel": "취소",
   "save": "저장",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "경고: 저장된 파일에 이미지를 포함하지 못했습니다",
   "vectorSnippet": {
     "copied": "스니펫이 복사되었습니다 — 다른 도면에 붙여넣으세요",
+    "copiedWithoutAnnotations": "조각을 복사했지만 주석을 포함할 수 없었습니다",
     "failed": "잘라내기에 실패했습니다",
     "clipboardEmpty": "클립보드에 스니펫이 없습니다"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "그리기 및 표시",
+    "marker": "마커",
+    "bookmarkedPages": "북마크한 페이지",
+    "noBookmarkedPages": "아직 북마크한 페이지가 없습니다",
+    "noMatches": "결과 없음",
+    "printPreparing": "인쇄 준비 중…",
+    "printFailed": "인쇄하지 못했습니다: {{error}}",
+    "printUnavailable": "이 기기에서는 인쇄할 수 없습니다."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

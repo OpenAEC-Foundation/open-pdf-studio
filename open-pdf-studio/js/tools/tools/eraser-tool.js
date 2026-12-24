@@ -95,6 +95,11 @@ export const eraserTool = {
     _eraseHitsAt(ctx, ctx.x, ctx.y, ctx.x, ctx.y);
   },
 
+  // Broken off by a two-finger gesture: what is already gone stays one undo step.
+  onAbort() {
+    _commitStroke(null);
+  },
+
   onPointerMove(ctx, e) {
     if (!_stroke) return;
     if (e.buttons === 0) { _commitStroke(ctx); return; }

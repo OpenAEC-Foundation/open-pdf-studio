@@ -80,7 +80,7 @@ function plaats(template, ctx, values, x, y, page) {
     height,
     dynamicStamp: ds,
     opacity: 1,
-    rotation: rechtopRotatie(),
+    rotation: (rechtopRotatie() + (ds.template.rotation || 0)) % 360,
   });
   applyDynamicStampToAnnotation(ann);
   doc.annotations.push(ann);

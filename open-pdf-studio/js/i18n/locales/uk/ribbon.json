@@ -110,6 +110,8 @@
     "cadExportTitle": "Експорт векторного креслення в DXF або DWG"
   },
   "comment": {
+    "eraseAreaHint": "Обведіть рамкою вміст сторінки, який потрібно стерти. Esc скасовує.",
+    "eraseArea": "Стерти область",
     "scaleRegion": "Область масштабу",
     "scaleRegionFullPage": "Область масштабу на сторінці",
     "scaleRegionFullPageTitle": "Розмістити область масштабу на всю сторінку",
@@ -721,6 +723,7 @@
     "modify": "Змінити",
     "edit": "Редагування",
     "clipboard": "Буфер обміну",
+    "snapGroup": "Прив'язка",
     "collection": "Колекція",
     "settings": "Налаштування",
     "selectAll": "Вибрати все",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Налаштування інтерфейсу",
+    "intro": "Зміни діють одразу, зберігаються після перезапуску та входять до профілю користувача.",
+    "ribbonGroups": "Групи стрічки",
+    "showFull": "Показувати повністю",
+    "collapse": "Згорнути в одну кнопку",
+    "panelTabs": "Вкладки лівої панелі",
+    "shown": "Показані",
+    "availableTools": "Доступні інструменти",
+    "separator": "Розділювальна лінія"
   },
   "workspace": {
     "button": "Workspace",

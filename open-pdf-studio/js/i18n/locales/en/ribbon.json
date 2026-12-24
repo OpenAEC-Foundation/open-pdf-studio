@@ -112,6 +112,8 @@
     "cadExportTitle": "Export the vector drawing to DXF or DWG"
   },
   "comment": {
+    "eraseAreaHint": "Drag a box around the page content to erase. Esc cancels.",
+    "eraseArea": "Erase Area",
     "scaleRegion": "Scale Region",
     "scaleRegionFullPage": "Scale region on page",
     "scaleRegionFullPageTitle": "Place a scale region covering the whole page",
@@ -1000,6 +1002,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Customize interface",
+    "intro": "Changes apply at once, are kept after a restart and are part of the user profile.",
+    "ribbonGroups": "Ribbon groups",
+    "showFull": "Show in full",
+    "collapse": "Collapse to one button",
+    "panelTabs": "Left panel tabs",
+    "shown": "Shown",
+    "availableTools": "Available tools",
+    "separator": "Separator line"
   },
   "workspace": {
     "button": "Workspace",

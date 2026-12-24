@@ -180,7 +180,7 @@ export function buildToolContext(e, coords) {
 
     // Annotation operations
     findAnnotationAt,
-    findHandleAt: (x, y, ann) => findHandleAt(x, y, ann, ctxScale),
+    findHandleAt: (x, y, ann) => findHandleAt(x, y, ann, ctxScale, { vinger: e?.pointerType === 'touch' }),
     // De cursor volgt de richting op het scherm: annotatierotatie plus de
     // weergaverotatie (#200).
     getCursorForHandle: (handle, rotation, ann) => getCursorForHandle(handle, (rotation || 0) + weergaveRotatie(ctxDoc), ann),

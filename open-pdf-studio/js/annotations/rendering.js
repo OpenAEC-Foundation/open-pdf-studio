@@ -4,6 +4,7 @@ import { veelhoekGrondvorm } from '../pdf/saver/veelhoek-grondvorm.js';
 import { leaderAnchor } from './linked-leaders.js';
 export { pickAnchorSide } from './linked-leaders.js';
 import { drawInk } from './rendering/ink.js';
+import { opgeslagenStand, tekenOpgeslagen } from './rendering/opgeslagen-uiterlijk.js';
 import { isKleurCel } from '../quantities/kleur-cel.js';
 import { drawGeometricLine } from './geometric-line-styles.js';
 import { tekenDocument as getActiveDocument } from './rendering/document-context.js';
@@ -13,6 +14,7 @@ import { annotationCanvas, annotationCtx, textHighlightCanvas, textHighlightCtx 
 import { updateStatusAnnotations } from '../ui/chrome/status-bar.js';
 import { updateAnnotationsList } from '../ui/panels/annotations-list.js';
 import { renderWatermarksBehind, renderWatermarksInFront } from '../watermark/watermark-renderer.js';
+import { drawPartHighlight } from '../quantities/part-highlight.js';
 
 // Import from sub-modules
 import { drawPolygonShape, drawCloudShape, buildPolygonPath, buildPolygonPointsPath, buildCloudPath, buildCloudPolylinePath, drawTextboxContent, isRTLText } from './rendering/shapes.js';
@@ -50,6 +52,8 @@ import { drawSysteemrasterGeom } from './rendering/systeemraster-draw.js';
 import { getSysteemSymbolImage, registerSysteemSymbolRedraw } from './rendering/systeem-symbol-cache.js';
 import { getAnnotationType } from '../plugins/annotation-type-registry.js';
 import { drawSelectionHandles } from './rendering/selection.js';
+import { groepsvak } from './groepsvak.js';
+import { tekenGroepsvak } from './rendering/groepsvak-tekenen.js';
 import { weergaveLagen } from './rendering/uitvoer-lagen.js';
 import { weergaveLijndikte, symboolOpdrachtLijndikte } from './rendering/lijndikte.js';
 import { drawImageCropOverlay, activeCropAnnotation } from './image-crop-overlay.js';
@@ -75,7 +79,7 @@ import { drawMoveInferenceOverlay } from '../tools/inference-overlay.js';
 import { drawImageAlignGuides } from '../tools/image-align-snap.js';
 import { getTemplate, bijTemplateDataGeladen } from '../symbols/registry.js';
 import { hasFill, hasStroke } from './fill-utils.js';
-import { eigenVulDekking } from './vul-dekking.js';
+import { eigenVulDekking, vlakVulDekking } from './vul-dekking.js';
 import { EDITABLE_NUMBER_COLOR, shouldHighlightNumbers } from './editable-numbers.js';
 // Side-effect: meldt de providers voor bewerkbare getallen aan
 // (stavenreeks, betonbalk, parametricSymbol).
@@ -577,6 +581,11 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
   const eigenVul = eigenVulDekking(annotation);
   const vormVulAlfa = eigenVul === null ? null
     : eigenVul * (_evHalftone ? (_evHalftone.opacity ?? 0.35) : 1);
+  // Een meetvlak of gevuld vlak (#1603): alleen de vulling, ook dekkender dan
+  // de lijn. Zonder eigen vulkleur blijft de standaardtint zoals hij was.
+  const eigenVlak = annotation.fillColor ? vlakVulDekking(annotation) : undefined;
+  const vlakAlfa = eigenVlak === undefined ? undefined
+    : eigenVlak * (_evHalftone ? (_evHalftone.opacity ?? 0.35) : 1);
   const annFill = vormVulAlfa !== null ? annotation.fillColor
     : withFillAlpha(annotation.fillColor, annotation.fillOpacity, baseOpacity);
   fillColor = vormVulAlfa !== null ? fillColor : withFillAlpha(fillColor, annotation.fillOpacity, baseOpacity);
@@ -592,6 +601,13 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
   ctx.globalAlpha = baseOpacity;
   // Alle zestien modi, met de canvasnamen (color-dodge, …) — #614.
   ctx.globalCompositeOperation = _zonderMengmodus ? 'source-over' : blendCanvasWaarde(effectiveBlendMode(annotation));
+
+  // Another program's markup that nobody changed: what the file holds (#1636).
+  const _uitBestand = !_evHalftone && !tekstInEditor(annotation) ? opgeslagenStand(annotation) : null;
+  if (_uitBestand && !_uitBestand.alleenDoos) {
+    tekenOpgeslagen(ctx, _uitBestand, thinLw);
+    return;
+  }
 
   function drawLinkedLeaders() {
     if (Array.isArray(annotation.leaders) && annotation.leaders.length > 0) {
@@ -1378,6 +1394,11 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
       for (const kop of [coLeider.eind, coLeider.begin]) {
         if (kop) drawArrowheadOnCanvas(ctx, kop.x, kop.y, kop.hoek, coKoppen.headSize, kop.stijl, { hol: coHol });
       }
+      // Only the line got a new course: the box stays as the file has it (#1637).
+      if (_uitBestand) {
+        tekenOpgeslagen(ctx, _uitBestand, thinLw);
+        break;
+      }
 
       ctx.save();
       if (annotation.rotation || annotation.flipX || annotation.flipY) {
@@ -1397,7 +1418,8 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
           buildCloudPath(ctx, annotation.x, annotation.y, coWidth, coHeight, coPuff);
           ctx.fill();
         } else {
-          ctx.fillRect(annotation.x, annotation.y, coWidth, coHeight);
+          bouwVakPad(ctx, annotation.x, annotation.y, coWidth, coHeight, vormVan(annotation));
+          ctx.fill();
         }
       }
 
@@ -1410,7 +1432,8 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
           buildCloudPath(ctx, annotation.x, annotation.y, coWidth, coHeight, coPuff);
           ctx.stroke();
         } else {
-          ctx.strokeRect(annotation.x, annotation.y, coWidth, coHeight);
+          bouwVakPad(ctx, annotation.x, annotation.y, coWidth, coHeight, vormVan(annotation));
+          ctx.stroke();
         }
         ctx.setLineDash([]);
       }
@@ -2202,7 +2225,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
       // (fillOpacity, bv. /ca 0.3 van een extern meetvlak) al verrekend, net als
       // bij de andere vormen. Met de kale hex kwam zo'n vlak dekkend over de
       // tekening en over het eigen maatlabel heen.
-      drawMeasureAreaShape(ctx, annotation.points, annotation.color || '#ff0000', annotation.lineWidth, annFill, annotation.borderStyle, annotation.holes, maHatch, undefined, annHasStroke);
+      drawMeasureAreaShape(ctx, annotation.points, annotation.color || '#ff0000', annotation.lineWidth, vlakAlfa === undefined ? annFill : annotation.fillColor, annotation.borderStyle, annotation.holes, maHatch, vlakAlfa, annHasStroke);
       // measureShowLabel === false: de oppervlakte staat elders (bijvoorbeeld
       // in de ruimtetag van een plattegrond) en het vlak toont geen eigen label.
       if (annotation.measureText && annotation.measureShowLabel !== false) {
@@ -2251,7 +2274,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
         annotation.borderStyle || 'solid',
         annotation.holes,
         faHatch,
-        undefined,
+        vlakAlfa,
         annHasStroke
       );
       break;
@@ -2297,7 +2320,14 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
       // Label
       ctx.font = '10px Arial';
       ctx.fillStyle = '#ff0000';
-      ctx.fillText('REDACT', annotation.x + 4, annotation.y + 14);
+      // The colour the area is covered with, when it is not black (#1443).
+      const dekKleur = annotation.overlayColor && !/^#0{6}$/.test(annotation.overlayColor) ? annotation.overlayColor : null;
+      ctx.fillText('REDACT', annotation.x + (dekKleur ? 17 : 4), annotation.y + 14);
+      if (dekKleur) {
+        ctx.fillStyle = dekKleur;
+        ctx.fillRect(annotation.x + 4, annotation.y + 5, 10, 10);
+        ctx.strokeRect(annotation.x + 4, annotation.y + 5, 10, 10);
+      }
       break;
     }
 
@@ -3395,6 +3425,7 @@ export function redrawAnnotations(lightweight = false) {
 
   // Draw watermarks in front of content
   renderWatermarksInFront(annotationCtx, curPage, wmMaat.w, wmMaat.h);
+  drawPartHighlight(annotationCtx, doc?.id, curPage, pixelsPerPoint);
 
   // Draw polar ray + tooltip when an active polar snap is engaged
   if (state.lastSnapResult && state.lastSnapResult.type === 'polar') {
@@ -3427,10 +3458,12 @@ export function redrawAnnotations(lightweight = false) {
   const _renderDoc = getActiveDocument();
   const selected = _renderDoc ? _renderDoc.selectedAnnotations : [];
   if (selected.length > 0) {
+    const groep = state._groepSleep?.vak || groepsvak(selected);
     for (const ann of selected) {
       if (ann.page !== curPage) continue;
-      drawSelectionHandles(annotationCtx, ann);
+      drawSelectionHandles(annotationCtx, ann, { grepen: !groep });
     }
+    if (groep?.page === curPage) tekenGroepsvak(annotationCtx, groep, schermSchaal(_renderDoc) || 1, state._groepSleep?.beweging);
   }
 
   // Interactive image-crop overlay (contextual "Afbeelding" tab → Croppen).
@@ -3610,16 +3643,20 @@ function tekenPaginaLagen(ctx, pageNum, width, height, overrideDpr, renderOffset
     _draw2DCursor(ctx, doc.cursor2D.x, doc.cursor2D.y, effectiveScale);
   }
 
+  if (lagen.bewerkhulp) drawPartHighlight(ctx, doc?.id, pageNum, effectiveScale);
+
   // Selectie-omranding en grippunten. Dit pad tekende ze niet, waardoor een
   // selectie in de doorlopende weergave onzichtbaar bleef: geen grippunten op
   // tekstblokken en geen visuele bevestiging na knippen/plakken. Zelfde bron
   // (selectedAnnotations) en zelfde volgorde als de enkelpagina-render.
   const selected = lagen.selectie && doc ? doc.selectedAnnotations : [];
   if (selected && selected.length > 0) {
+    const groep = state._groepSleep?.vak || groepsvak(selected);
     for (const ann of selected) {
       if (ann.page !== pageNum) continue;
-      drawSelectionHandles(ctx, ann);
+      drawSelectionHandles(ctx, ann, { grepen: !groep });
     }
+    if (groep?.page === pageNum) tekenGroepsvak(ctx, groep, schermSchaal(doc) || 1, state._groepSleep?.beweging);
   }
 
   // Move session (continuous): snap indicator and inference guides (#519) on

@@ -19,6 +19,7 @@
 
 import { greepOpScherm, greepPunt } from '../annotations/handles.js';
 import { twoPointEndpoints } from '../symbols/two-point.js';
+import { hoekpuntOpPagina, zijdeMidden, vakGreep } from '../annotations/contour-bewerken.js';
 
 // De acht maatgrepen staan in de lokale (ongedraaide) ruimte van de vorm en
 // worden om het midden gedraaid getekend (handles.js). Snap en meetlijn
@@ -47,6 +48,10 @@ function _tweepuntGreep(orig, h) {
  * rekent dan vanaf het punt waar hij begon.
  */
 export function greepOorsprong(orig, h, sjabloonOorsprong) {
+  // Een zijde (#1380): elk punt van de zijde voldoet, het midden dus ook. Een
+  // hoekpunt van een veelhoek: waar het getekend wordt, ook in een gedraaide.
+  const omtrek = zijdeMidden(orig, h) || (orig.type === 'polygon' ? hoekpuntOpPagina(orig, h) : null);
+  if (omtrek) return { x: omtrek.x, y: omtrek.y };
   let ox, oy;
   // Textbox leader tip/knee: pull origin from the matching leader on originalAnn
   if (typeof h === 'string' && (h.startsWith('leader_tip_') || h.startsWith('leader_knee_'))) {
@@ -160,7 +165,7 @@ export function greepOorsprong(orig, h, sjabloonOorsprong) {
 function _heeftMeetlijn(h) {
   if (typeof h !== 'string') return false;
   return _MAATGREPEN.has(h) || h === 'line_start' || h === 'line_end' || h === 'line_mid'
-    || h === 'rect_center' || h === 'circle_center'
+    || h === 'rect_center' || h === 'circle_center' || !!vakGreep(h)
     || (h.startsWith('polyline_node_') && !h.includes('hole'));
 }
 
@@ -169,6 +174,8 @@ function _heeftMeetlijn(h) {
  * sleep, of null voor grepen zonder meetlijn.
  */
 export function strekBasispunt(orig, h) {
+  const zijde = zijdeMidden(orig, h);
+  if (zijde) return { x: zijde.x, y: zijde.y };
   const tweepunt = _tweepuntGreep(orig, h);
   if (tweepunt) return tweepunt;
   if (!_heeftMeetlijn(h)) return null;

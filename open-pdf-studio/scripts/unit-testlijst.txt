@@ -1,6 +1,7 @@
 # Unit-tests voor npm run test:unit (scripts/draai-unit-tests.mjs).
 # Eén pad per regel, relatief aan open-pdf-studio/. Nieuwe tests hier toevoegen,
 # niet in package.json. Regels met # zijn commentaar.
+js/pdf/cover-page.test.mjs
 js/pdf/loader/extern-tekstvak-laden.test.mjs
 js/pdf/saver/typemachine.test.mjs
 js/pdf/typemachine-rondgang.test.mjs
@@ -55,6 +56,7 @@ js/pdf/export-path.test.mjs
 js/pdf/ocr-document.test.mjs
 js/pdf/office-export.test.mjs
 js/pdf/save-document.test.mjs
+js/core/house-style.test.mjs
 js/core/atomic-write.test.mjs
 js/core/temp-pdf.test.mjs
 scripts/test-nen-ifc-map.mjs
@@ -96,6 +98,7 @@ js/solid/components/dialogs/SignatureDialog.test.mjs
 js/annotations/signature-pad.test.mjs
 js/tools/aanraak-gebaar.test.mjs
 js/ui/panels/lagen-lijst.test.mjs
+js/ui/panels/lijst-bereik.test.mjs
 js/tools/symbool-snappunten.test.mjs
 js/tools/inference-engine.test.mjs
 js/tools/move-inference.test.mjs
@@ -159,6 +162,7 @@ js/annotations/link/link-paginas.test.mjs
 js/annotations/link/link-mcp.test.mjs
 js/help/previous-version.test.mjs
 js/help/virusscanner-melding.test.mjs
+js/quantities/drawing-parts.test.mjs
 js/quantities/engine.test.mjs
 js/quantities/staat-eenheden.test.mjs
 js/quantities/eenheid-omrekening.test.mjs
@@ -171,6 +175,7 @@ js/text/editor-dom-parse.test.mjs
 js/tools/embedded-image-parser.test.mjs
 js/tools/tools/eraser-hit.test.mjs
 ../mcp-stdio/brug.test.mjs
+scripts/mcp-release-wire.test.mjs
 ../mcpb/manifest.test.mjs
 ../python/scripts/generate-tools.test.mjs
 js/pdf/saver/geen-rand.test.mjs
@@ -203,10 +208,12 @@ js/tools/grip-lengte.test.mjs
 js/tools/voet-inch-toets.test.mjs
 js/tools/select-doorval.test.mjs
 js/pdf/handtekeningen/i18n-sleutels.test.mjs
+js/pdf/handtekeningen/batch-sign.test.mjs
 js/pdf/handtekeningen/weergave.test.mjs
 js/pdf/handtekeningen/opslaan.test.mjs
 js/pdf/handtekeningen/ondertekend-mupdf.test.mjs
 js/pdf/handtekeningen/ondertekenen-regels.test.mjs
+js/pdf/handtekeningen/pdf-appearance.test.mjs
 js/pdf/saver/ocr-text-layer.test.mjs
 js/pdf/saver/cjk-fonts.test.mjs
 js/pdf/saver/cff-subset-herstel.test.mjs
@@ -481,7 +488,7 @@ js/core/mcp-ui-boom.test.mjs
 js/core/mcp-lint-opdrachten.test.mjs
 js/pdf/wachtwoord-pdf.test.mjs
 js/pdf/pdf-viewport-page-transition.test.mjs
-js/mobile/mobiele-gereedschappen.test.mjs
+js/mobile/markeerstijl.test.mjs
 js/core/oude-webview.test.mjs
 scripts/oude-webview.test.mjs
 scripts/pdfjs-postscript-progress.test.mjs
@@ -677,6 +684,7 @@ js/pdf/lagen-render.test.mjs
 js/pdf/saver/annotatie-lagen-tekening.test.mjs
 js/annotations/laag-keuze.test.mjs
 js/pdf/vul-dekking-rondgang.test.mjs
+js/pdf/knipsel-annotaties.test.mjs
 js/symbols/profieltype.test.mjs
 js/tools/editor-ondergrond.test.mjs
 js/pdf/raster-export-plan.test.mjs
@@ -816,6 +824,7 @@ js/i18n/draagbaar-i18n.test.mjs
 scripts/draagbare-zip.test.mjs
 scripts/controleer-vc-runtime.test.mjs
 # Updateroute: beheerd, draagbaar of de eigen updater
+js/ui/chrome/update-bij-start.test.mjs
 js/ui/chrome/update-route.test.mjs
 js/pdf/annotatie-uitsnede.test.mjs
 js/solid/components/tool-palette-i18n.test.mjs
@@ -867,6 +876,11 @@ js/core/werkruimte.test.mjs
 js/plugins/extension-catalog.test.mjs
 js/pdf/delen-keuze.test.mjs
 js/mobile/mobiele-acties.test.mjs
+js/mobile/gebaar-regels.test.mjs
+js/mobile/schuifbalk-rekenen.test.mjs
+js/mobile/pagina-merken.test.mjs
+js/mobile/miniatuur-rij.test.mjs
+js/pdf/android-afdrukken.test.mjs
 js/mobile/foto.test.mjs
 js/tools/text-edit-esc.test.mjs
 js/pdf/pagina-uittreksel.test.mjs
@@ -891,6 +905,7 @@ js/tools/tools/lijn-snap.test.mjs
 js/solid/components/svg-icoon-maat.test.mjs
 js/solid/components/left-panel/panels/annotations-filter-thema.test.mjs
 js/core/keybindings/sequences.test.mjs
+js/core/keybindings/menu-commands.test.mjs
 js/annotations/document-scale-imperiaal.test.mjs
 js/annotations/scale-weergave.test.mjs
 js/annotations/schaal-stelsel.test.mjs
@@ -1095,6 +1110,8 @@ js/pdf/uitnemen-label-namen.test.mjs
 js/solid/stores/stijl-preset-tekst.test.mjs
 js/tools/tools/meetvlak-rechthoek.test.mjs
 js/annotations/dynamic-stamp-lettertype.test.mjs
+js/annotations/dynamic-stamp-rotatie.test.mjs
+js/annotations/vulkleur.test.mjs
 js/solid/components/ribbon/ribbon-stand.test.mjs
 js/text/blok-selectie.test.mjs
 
@@ -1148,6 +1165,7 @@ js/posten/bedrag.test.mjs
 js/posten/bedragen-op-pagina.test.mjs
 js/posten/postenlijst-formaat.test.mjs
 scripts/pdfjs-monitor-fixes.test.mjs
+scripts/pdfjs-text-fixes.test.mjs
 js/annotations/l-vorm.test.mjs
 js/plattegrond/constructie-standaarden.test.mjs
 js/plattegrond/ruimte-gesloten.test.mjs
@@ -1159,3 +1177,24 @@ js/text/run-opmaak.test.mjs
 js/annotations/boog-grepen.test.mjs
 js/annotations/measure-scale-weergave.test.mjs
 js/tools/vierkant-slepen.test.mjs
+js/pdf/bitmap-orchestrator-first-view.test.mjs
+js/pdf/first-view-preview.test.mjs
+js/pdf/page-objects.test.mjs
+js/plugins/document-folder.test.mjs
+js/plugins/page-objects-api.test.mjs
+js/core/interface-layout.test.mjs
+js/core/palet-items.test.mjs
+js/solid/components/ribbon/lint-groepen.test.mjs
+js/solid/data/leftPanelTabs.test.mjs
+js/annotations/randstijl.test.mjs
+js/annotations/maatvak.test.mjs
+js/tools/sleep-as.test.mjs
+js/tools/sleep-volgen.test.mjs
+js/annotations/contour-bewerken.test.mjs
+js/tools/hoekpunt-selectie.test.mjs
+js/annotations/figuur-transform.test.mjs
+js/annotations/groepsvak.test.mjs
+js/pdf/bewerkte-vormen-rondgang.test.mjs
+js/solid/stores/verzameling-draaien.test.mjs
+js/pdf/servische-tekst-rondgang.test.mjs
+js/pdf/opgeslagen-uiterlijk-rondgang.test.mjs

@@ -1,5 +1,5 @@
-import { createSignal, Show, For, onMount, onCleanup } from 'solid-js';
-import { klemPaletPositie } from './palette-grenzen.js';
+import { createSignal, createMemo, createEffect, Show, For, onMount, onCleanup } from 'solid-js';
+import { klemPaletPositie, houdMenuInBeeld } from './palette-grenzen.js';
 import { startPaletteDrag, DockLiveIcon, DockTargetIcons } from './palette-dock.jsx';
 import { state, noPdf } from '../../core/state.js';
 import { setTool } from '../../tools/manager.js';
@@ -19,6 +19,12 @@ import { savePreferences } from '../../core/preferences.js';
 import { registerPaletteDock, unregisterPaletteDock } from '../stores/paletteOrder.js';
 import { leesOpslag, schrijfOpslag } from '../../core/opslag.js';
 import { uiSchaalFactor, UI_SCHAAL_EVENT } from '../../core/ui-scale.js';
+import { SCHEIDING, paletLijst, metPalet, zichtbaarPalet } from '../../core/interface-layout.js';
+import { KLEMBORD, standaardPalet, paletHoogte } from '../../core/palet-items.js';
+import { voerSneltoetsUit } from '../../core/keybindings/app-shortcuts.js';
+import { inrichting, zetInrichting } from '../stores/interfaceLayoutStore.js';
+import { zoekPaletItem } from '../stores/paletItemsStore.js';
+import { openDialog } from '../stores/dialogStore.js';
 
 const handIcon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/></svg>`;
 const selectIcon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"/></svg>`;
@@ -168,10 +174,15 @@ function PaletteContextMenu() {
   const { t } = useTranslation('ribbon');
   onMount(ensureCtxListeners);
 
+  // Het klembordvenster hoort bij de app, niet bij één palet: het palet kan ook
+  // als tabblad in het linkerpaneel staan.
   return (
+    <>
+    <ClipboardWindow />
     <Show when={paletteCtxMenu()}>
       <div
         class="tp-ctx-menu"
+        ref={(el) => requestAnimationFrame(() => houdMenuInBeeld(el))}
         style={{ left: `${paletteCtxMenu().x}px`, top: `${paletteCtxMenu().y}px` }}
         onContextMenu={(e) => e.preventDefault()}
       >
@@ -189,8 +200,15 @@ function PaletteContextMenu() {
           <span class="tp-ctx-check">{paletteIconSize() === 'large' ? '\u2713' : ''}</span>
           <span>{t('palette.largeIcons')}</span>
         </div>
+        <div class="tp-ctx-menu-sep" role="separator" />
+        <div class="tp-ctx-menu-item" data-customize="palette"
+          onClick={() => { setPaletteCtxMenu(null); openDialog('customize-interface', { tab: 'palette' }); }}>
+          <span class="tp-ctx-check" />
+          <span>{t('preferences:keyboardShortcuts.customize')}</span>
+        </div>
       </div>
     </Show>
+    </>
   );
 }
 
@@ -221,43 +239,74 @@ function ToolBtn(props) {
   );
 }
 
-function ToolList() {
-  const { t } = useTranslation('ribbon');
-  let lastGroup = -1;
+// Een knop uit het lint of van een extensie (#1615, paletItemsStore.js). De
+// lintknop zelf wordt aangeklikt, ook als zijn groep verborgen is.
+function ExtraBtn(props) {
+  const item = () => props.item;
+  const uit = () => !!item().uit || (item().soort === 'palet' || item().needs === 'edit'
+    ? noPdf() || isPdfAReadOnly()
+    : item().needs === 'document' && noPdf());
+  const zelfdeKeuze = () => JSON.stringify(state.toolOverrides || null) === JSON.stringify(item().overrides || null);
+  const actief = () => !!item().actief || (!!item().tool && state.currentTool === item().tool && zelfdeKeuze());
+  const kies = () => {
+    if (item().soort !== 'palet') { voerSneltoetsUit(item().opdrachtId); return; }
+    setTool(item().tool);
+    if (item().overrides) state.toolOverrides = item().overrides;
+  };
   return (
-    <>
-      <For each={tools}>
-        {(item) => {
-          const showSep = lastGroup !== -1 && lastGroup !== item.group;
-          lastGroup = item.group;
-          return (
-            <>
-              {showSep && <div class="tp-sep" />}
-              <ToolBtn tool={item.tool} title={t(item.key)} icon={item.icon}
-                areaTitle={`${t('comment.areaHighlight')}: ${t('comment.areaHighlightTitle')}`}
-                textTitle={`${t('comment.textHighlight')}: ${t('comment.textHighlightTitle')}`}
-                switchTip={t('comment.highlightSwitchTip')} />
-            </>
-          );
-        }}
-      </For>
-      {/* Klembord (#929): de kopieen van deze sessie in een venster naast de palet. */}
-      <div class="tp-sep" />
-      <button
-        class={`tp-btn ${clipboardWindowOpen() ? 'active' : ''}`}
-        id="tp-clipboard"
-        title={`${t('clipboardPalette.title')}\n${t('clipboardPalette.tip')}`}
-        onClick={(e) => toggleClipboardWindow(e.currentTarget)}
-        innerHTML={clipboardIcon}
-      />
-      <ClipboardWindow />
-    </>
+    <button class={`tp-btn ${actief() ? 'active' : ''}`} data-item={item().id}
+      disabled={uit()} onClick={kies} title={item().naam} innerHTML={item().icon} />
   );
 }
 
-// Height needed for all tools in a single column
-const SINGLE_COL_HEIGHT_SMALL = 702;  // 22 btns × 30px + 6 seps × 7px
-const SINGLE_COL_HEIGHT_LARGE = 1010; // 22 btns × 44px + 6 seps × 7px
+const PER_TOOL = new Map(tools.map((item) => [item.tool, item]));
+const STANDAARD_LIJST = standaardPalet(tools);
+
+// De keuze van de gebruiker (#1615). Een knop die er nu niet is, bijvoorbeeld
+// van een uitgeschakelde extensie, blijft bewaard maar wordt niet getekend.
+export { tools as PALETTE_TOOLS };
+export const paletteItems = () => paletLijst(inrichting(), STANDAARD_LIJST);
+export const setPaletteItems = (lijst) => zetInrichting(metPalet(inrichting(), lijst, STANDAARD_LIJST));
+
+const [getekend, setGetekend] = createSignal(STANDAARD_LIJST);
+
+/** @param {{ inTab?: boolean }} props inTab: als tabblad van het linkerpaneel (#1395) */
+export function ToolList(props) {
+  const { t, language } = useTranslation('ribbon');
+  const extra = (id) => zoekPaletItem(id, t, language());
+  const lijst = createMemo(() => zichtbaarPalet(paletteItems(), (id) => PER_TOOL.has(id) || id === KLEMBORD || !!extra(id)));
+  createEffect(() => setGetekend(lijst()));
+  return (
+    <For each={lijst()}>
+      {(id) => {
+        if (id === SCHEIDING) return <div class="tp-sep" />;
+        // Klembord (#929): de kopieen van deze sessie in een venster naast de palet.
+        if (id === KLEMBORD) {
+          return (
+            <button
+              class={`tp-btn ${clipboardWindowOpen() ? 'active' : ''}`}
+              id={props.inTab ? undefined : 'tp-clipboard'}
+              title={`${t('clipboardPalette.title')}\n${t('clipboardPalette.tip')}`}
+              onClick={(e) => toggleClipboardWindow(e.currentTarget)}
+              innerHTML={clipboardIcon}
+            />
+          );
+        }
+        const item = PER_TOOL.get(id);
+        if (!item) {
+          const gevonden = createMemo(() => extra(id));
+          return <Show when={gevonden()}><ExtraBtn item={gevonden()} /></Show>;
+        }
+        return (
+          <ToolBtn tool={item.tool} title={t(item.key)} icon={item.icon}
+            areaTitle={`${t('comment.areaHighlight')}: ${t('comment.areaHighlightTitle')}`}
+            textTitle={`${t('comment.textHighlight')}: ${t('comment.textHighlightTitle')}`}
+            switchTip={t('comment.highlightSwitchTip')} />
+        );
+      }}
+    </For>
+  );
+}
 
 // Docked strip — sits in the flex layout
 export function DockedToolPalette(props) {
@@ -274,9 +323,11 @@ export function DockedToolPalette(props) {
     if (side() === 'top' || side() === 'bottom') { setTwoCol(false); return; }
     const schaal = uiSchaalFactor();
     const available = paletteEl.clientHeight - 46 * schaal;
-    const threshold = (paletteIconSize() === 'large' ? SINGLE_COL_HEIGHT_LARGE : SINGLE_COL_HEIGHT_SMALL) * schaal;
+    // Hoogte van alle knoppen in één kolom; volgt de eigen keuze (#1615).
+    const threshold = paletHoogte(getekend(), paletteIconSize() === 'large') * schaal;
     setTwoCol(available < threshold);
   }
+  createEffect(() => { getekend(); paletteIconSize(); updateColumns(); });
   window.addEventListener(UI_SCHAAL_EVENT, updateColumns);
   onCleanup(() => window.removeEventListener(UI_SCHAAL_EVENT, updateColumns));
 

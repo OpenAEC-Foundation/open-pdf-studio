@@ -5,6 +5,7 @@ import { lintStand, wijzigingVoorStand } from '../ribbon/ribbon-stand.js';
 
 export default function BehaviorTab(props) {
   const { t } = useTranslation('preferences');
+  const { t: tRibbon } = useTranslation('ribbon');
   const p = props.prefs;
   return (
     <>
@@ -177,6 +178,18 @@ export default function BehaviorTab(props) {
         </div>
         <div class="pref-row pref-checkbox-row">
           <label class="pref-checkbox-label">
+            <input type="checkbox" checked={p.clickAddsToSelection[0]()} onChange={e => p.clickAddsToSelection[1](e.target.checked)} />
+            <span>{t('behavior.clickAddsToSelection')}</span>
+          </label>
+        </div>
+        <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
+            <input type="checkbox" checked={p.snippetWithAnnotations[0]()} onChange={e => p.snippetWithAnnotations[1](e.target.checked)} />
+            <span>{t('behavior.snippetWithAnnotations')}</span>
+          </label>
+        </div>
+        <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
             <input type="checkbox"
               checked={p.dynamicMarkupScaling[0]()}
               onChange={e => p.dynamicMarkupScaling[1](e.target.checked)} />
@@ -279,6 +292,12 @@ export default function BehaviorTab(props) {
           <label class="pref-checkbox-label">
             <input type="checkbox" id="pref-ribbon-wheel-tabs" checked={p.ribbonWheelSwitchesTabs[0]()} onChange={e => p.ribbonWheelSwitchesTabs[1](e.target.checked)} />
             <span>{t('behavior.ribbonWheelSwitchesTabs')}</span>
+          </label>
+        </div>
+        <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
+            <input type="checkbox" id="pref-ribbon-switch-on-selection" checked={p.ribbonSwitchOnSelection[0]()} onChange={e => p.ribbonSwitchOnSelection[1](e.target.checked)} />
+            <span>{t('behavior.ribbonSwitchOnSelection', { tab: tRibbon('tabs.format') })}</span>
           </label>
         </div>
         <div class="pref-row pref-checkbox-row">

@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Hiçbir şey silinmedi.",
   "ok": "Tamam",
   "cancel": "İptal",
   "save": "Kaydet",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Uyarı: bir görüntü kaydedilen dosyaya gömülemedi",
   "vectorSnippet": {
     "copied": "Kesit kopyalandı — başka bir çizime yapıştırın",
+    "copiedWithoutAnnotations": "Kesit kopyalandı, ancak ek açıklamalar eklenemedi",
     "failed": "Kesme başarısız oldu",
     "clipboardEmpty": "Panoda kesit yok"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Çiz ve işaretle",
+    "marker": "Keçeli kalem",
+    "bookmarkedPages": "Yer imli sayfalar",
+    "noBookmarkedPages": "Henüz yer imli sayfa yok",
+    "noMatches": "Sonuç yok",
+    "printPreparing": "Yazdırma hazırlanıyor…",
+    "printFailed": "Yazdırma başarısız: {{error}}",
+    "printUnavailable": "Bu cihazda yazdırma kullanılamıyor."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

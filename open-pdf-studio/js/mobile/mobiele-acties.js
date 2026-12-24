@@ -1,23 +1,59 @@
-// Het menu "Meer" van de mobiele werkbalk (#953): de dagelijkse functies die
-// op het bureaublad in het lint en het contextmenu staan, maar op mobiel
-// (zonder toetsenbord en rechtermuisknop) niet te bereiken waren: delen,
-// een afbeelding of foto invoegen, een link invoegen, een document scannen
-// met de camera, en markeringen kopiëren, plakken en verwijderen.
+// Het ene menu van de mobiele weergave (#1504), in groepen. Tot dan stonden de
+// functies verdeeld over de lade (☰) en een menu "Meer" (⋮, #953), deels
+// dubbel.
 //
-// Elk item heeft een eigen handler in MobileApp.jsx en een label in
-// common.json van elke taal; mobiele-acties.test.mjs bewaakt beide. Wanneer
-// een item uit staat, is puur en ook daar getest.
+// Elk item heeft een eigen handler in MobileApp.jsx en een label
+// ("naamruimte:sleutel") in elke taal; mobiele-acties.test.mjs bewaakt beide.
+// Wanneer een item uit staat, is puur en ook daar getest.
 
-export const MOBIELE_ACTIES = Object.freeze([
-  Object.freeze({ id: 'share', label: 'share.share' }),
-  Object.freeze({ id: 'insertImage', label: 'mobileMore.insertImage' }),
-  // Een hyperlink invoegen (#953): uit de tekstselectie of een getrokken vak.
-  Object.freeze({ id: 'insertLink', label: 'mobileMore.insertLink' }),
-  Object.freeze({ id: 'takePhoto', label: 'mobileMore.takePhoto' }),
-  Object.freeze({ id: 'scanDocument', label: 'mobileMore.scanDocument' }),
-  Object.freeze({ id: 'copyMarkup', label: 'mobileMore.copyMarkup' }),
-  Object.freeze({ id: 'pasteMarkup', label: 'mobileMore.pasteMarkup' }),
-  Object.freeze({ id: 'deleteMarkup', label: 'mobileMore.deleteMarkup' }),
+const groep = (id, label, acties) => Object.freeze({
+  id, label, acties: Object.freeze(acties.map(([a, l]) => Object.freeze({ id: a, label: l }))),
+});
+
+export const MOBIELE_GROEPEN = Object.freeze([
+  groep('file', 'ribbon:tabs.file', [
+    ['open', 'common:open'],
+    ['save', 'common:save'],
+    ['saveAs', 'common:saveAs'],
+    ['share', 'common:share.share'],
+    ['print', 'common:print'],
+    ['scanDocument', 'common:mobileMore.scanDocument'],
+  ]),
+  groep('insert', 'ribbon:organize.insert', [
+    ['text', 'ribbon:home.addText'],
+    ['comment', 'ribbon:comment.note'],
+    ['signature', 'ribbon:comment.signature'],
+    ['insertImage', 'common:mobileMore.insertImage'],
+    ['takePhoto', 'common:mobileMore.takePhoto'],
+    // Een hyperlink invoegen (#953): uit de tekstselectie of een getrokken vak.
+    ['insertLink', 'common:mobileMore.insertLink'],
+  ]),
+  groep('markup', 'preferences:tabs.markup', [
+    ['markup', 'common:mobileMore.drawMarkup'],
+    ['copyMarkup', 'common:mobileMore.copyMarkup'],
+    ['pasteMarkup', 'common:mobileMore.pasteMarkup'],
+    ['deleteMarkup', 'common:mobileMore.deleteMarkup'],
+  ]),
+  groep('view', 'ribbon:tabs.view', [
+    ['find', 'common:find'],
+    ['pageOverview', 'properties:leftPanel.thumbnails'],
+    ['outline', 'properties:leftPanel.bookmarks'],
+    ['viewMode', 'ribbon:view.continuous'],
+    ['rotateLeft', 'ribbon:home.rotateLeft'],
+    ['rotateRight', 'ribbon:home.rotateRight'],
+    ['fullscreen', 'ribbon:view.fullscreen'],
+    ['darkMode', 'ribbon:theme.dark'],
+  ]),
+]);
+
+export const MOBIELE_ACTIES = Object.freeze(MOBIELE_GROEPEN.flatMap((g) => g.acties));
+
+/** Acties die ook zonder open document iets doen. */
+const ZONDER_DOCUMENT = new Set(['open', 'scanDocument', 'darkMode']);
+/** Acties die het document wijzigen: uit bij een alleen-lezen (PDF/A) document. */
+const WIJZIGT = new Set([
+  'text', 'comment', 'signature', 'insertImage', 'takePhoto', 'insertLink',
+  'markup', 'pasteMarkup', 'deleteMarkup', 'rotateLeft', 'rotateRight',
 ]);
 
 /** De geselecteerde markeringen van een document (meervoudig of enkel). */
@@ -36,11 +72,12 @@ export function heeftKlembord(state) {
 /**
  * Staat een actie uit?
  * @param {string} id
- * @param {{ doc: object|null, state: object }} o
+ * @param {{ doc: object|null, state: object, alleenLezen?: boolean }} o
  */
-export function actieUit(id, { doc, state }) {
-  if (id === 'scanDocument') return false; // maakt zo nodig een nieuw document
+export function actieUit(id, { doc, state, alleenLezen = false }) {
+  if (ZONDER_DOCUMENT.has(id)) return false;
   if (!doc?.pdfDoc) return true;
+  if (alleenLezen && WIJZIGT.has(id)) return true;
   if (id === 'copyMarkup') return geselecteerdeMarkeringen(doc).length === 0;
   if (id === 'deleteMarkup') {
     const sel = geselecteerdeMarkeringen(doc);

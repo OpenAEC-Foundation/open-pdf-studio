@@ -95,6 +95,8 @@
   "boxWidthAbbr": "U",
   "boxHeightAbbr": "K",
   "boxSizeHint": "Andika thamani + Enter — au bofya nje ili kutekeleza",
+  "boxSizeDrag": "Buruta ili kusogeza kisanduku",
+  "boxSizeCorner": "Sogeza kwenye kona inayofuata ya umbo",
   "ocr": {
     "progress": {
       "starting": "Inatambua maandishi...",

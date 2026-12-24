@@ -1,4 +1,5 @@
 {
+  "eraseNothing": "Ништа није обрисано.",
   "ok": "OK",
   "cancel": "Откажи",
   "save": "Сачувај",
@@ -282,6 +283,7 @@
   "saveImageEmbedFailed": "Упозорење: слику није било могуће уградити у сачувану датотеку",
   "vectorSnippet": {
     "copied": "Исечак је копиран — налепите га у други цртеж",
+    "copiedWithoutAnnotations": "Исечак је копиран, али белешке није било могуће укључити",
     "failed": "Исецање није успело",
     "clipboardEmpty": "Нема исечка у остави"
   },
@@ -374,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Цртање и означавање",
+    "marker": "Маркер",
+    "bookmarkedPages": "Обележене странице",
+    "noBookmarkedPages": "Још нема обележених страница",
+    "noMatches": "Нема резултата",
+    "printPreparing": "Припрема штампања…",
+    "printFailed": "Штампање није успело: {{error}}",
+    "printUnavailable": "Штампање није доступно на овом уређају."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

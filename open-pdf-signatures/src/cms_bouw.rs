@@ -1,7 +1,7 @@
 //! CMS SignedData bouwen voor een PDF-handtekening (RFC 5652, ETSI EN 319 122-1
 //! CAdES-BES / PAdES B-B): detached, met de ondertekende attributen
 //! `contentType`, `messageDigest` en `signingCertificateV2`, de certificaatketen
-//! uit het .p12 en optioneel een RFC 3161-tijdstempel als onondertekend
+//! van de ondertekenaar en optioneel een RFC 3161-tijdstempel als onondertekend
 //! attribuut `signatureTimeStampToken`.
 //!
 //! PAdES (ETSI EN 319 142-1 §5.2.1, `ETSI.CAdES.detached`): geen `signingTime`
@@ -60,7 +60,7 @@ struct SigningCertificateV2 {
 pub enum CmsBouwFout {
     /// De privésleutel is geen (leesbare) RSA-sleutel.
     SleutelNietOndersteund(String),
-    /// Een certificaat uit het .p12 is niet te decoderen.
+    /// Een certificaat is niet te decoderen.
     Certificaat(String),
     Ondertekenen(String),
     Tijdstempel(String),
@@ -90,12 +90,7 @@ impl Ondertekenaar {
     pub fn nieuw(sleutel_pkcs8: &[u8], certificaat_der: &[u8], keten_der: &[&[u8]]) -> Result<Ondertekenaar, CmsBouwFout> {
         let sleutel = RsaPrivateKey::from_pkcs8_der(sleutel_pkcs8)
             .map_err(|e| CmsBouwFout::SleutelNietOndersteund(e.to_string()))?;
-        let certificaat =
-            Certificate::from_der(certificaat_der).map_err(|e| CmsBouwFout::Certificaat(e.to_string()))?;
-        let keten = keten_der
-            .iter()
-            .map(|d| Certificate::from_der(d).map_err(|e| CmsBouwFout::Certificaat(e.to_string())))
-            .collect::<Result<Vec<_>, _>>()?;
+        let (certificaat, keten) = lees_certificaten(certificaat_der, keten_der)?;
         Ok(Ondertekenaar { sleutel, certificaat, keten })
     }
 
@@ -107,12 +102,21 @@ impl Ondertekenaar {
 
     /// Geschatte grootte van de CMS zonder tijdstempel, ruim genomen.
     pub fn geschatte_cms_grootte(&self) -> usize {
-        let certs: usize = std::iter::once(&self.certificaat)
-            .chain(&self.keten)
-            .map(|c| c.to_der().map(|d| d.len()).unwrap_or(4096))
-            .sum();
-        certs + 2 * self.handtekeninglengte() + 1500
+        geschatte_cms_grootte(&self.certificaat, &self.keten, self.handtekeninglengte())
     }
+}
+
+pub(crate) fn lees_certificaten(certificaat_der: &[u8], keten_der: &[&[u8]]) -> Result<(Certificate, Vec<Certificate>), CmsBouwFout> {
+    let lees = |d: &[u8]| Certificate::from_der(d).map_err(|e| CmsBouwFout::Certificaat(e.to_string()));
+    Ok((lees(certificaat_der)?, keten_der.iter().copied().map(lees).collect::<Result<_, _>>()?))
+}
+
+pub(crate) fn geschatte_cms_grootte(certificaat: &Certificate, keten: &[Certificate], handtekeninglengte: usize) -> usize {
+    let certs: usize = std::iter::once(certificaat)
+        .chain(keten)
+        .map(|c| c.to_der().map(|d| d.len()).unwrap_or(4096))
+        .sum();
+    certs + 2 * handtekeninglengte + 1500
 }
 
 fn alg(oid: ObjectIdentifier, null_parameters: bool) -> AlgorithmIdentifierOwned {
@@ -139,9 +143,25 @@ pub fn bouw_cms(
     ondertekentijd: Option<std::time::SystemTime>,
     tijdstempel: Option<&mut dyn FnMut(&[u8]) -> Result<Vec<u8>, String>>,
 ) -> Result<Vec<u8>, CmsBouwFout> {
+    bouw_cms_met(&o.certificaat, &o.keten, digest, ondertekentijd, tijdstempel, |hash| {
+        o.sleutel
+            .sign_with_rng(&mut rand::thread_rng(), Pkcs1v15Sign::new::<Sha256>(), hash)
+            .map_err(|e| CmsBouwFout::Ondertekenen(e.to_string()))
+    })
+}
+
+/// Geef fouten van de sleutelprovider ongewijzigd door aan de aanroeper.
+pub(crate) fn bouw_cms_met<E: From<CmsBouwFout>>(
+    certificaat: &Certificate,
+    keten: &[Certificate],
+    digest: &[u8],
+    ondertekentijd: Option<std::time::SystemTime>,
+    tijdstempel: Option<&mut dyn FnMut(&[u8]) -> Result<Vec<u8>, String>>,
+    teken: impl FnOnce(&[u8; 32]) -> Result<Vec<u8>, E>,
+) -> Result<Vec<u8>, E> {
     let fout = |e: der::Error| CmsBouwFout::Ondertekenen(e.to_string());
-    let cert_der = o.certificaat.to_der().map_err(fout)?;
-    let tbs = &o.certificaat.tbs_certificate;
+    let cert_der = certificaat.to_der().map_err(fout)?;
+    let tbs = &certificaat.tbs_certificate;
 
     let ess = SigningCertificateV2 {
         certs: vec![EssCertIdV2 {
@@ -165,11 +185,8 @@ pub fn bouw_cms(
 
     // De handtekening gaat over de DER van de attributen als SET OF (RFC 5652 §5.4).
     let te_ondertekenen = attrs.to_der().map_err(fout)?;
-    let hash = Sha256::digest(&te_ondertekenen);
-    let handtekening = o
-        .sleutel
-        .sign_with_rng(&mut rand::thread_rng(), Pkcs1v15Sign::new::<Sha256>(), &hash)
-        .map_err(|e| CmsBouwFout::Ondertekenen(e.to_string()))?;
+    let hash: [u8; 32] = Sha256::digest(&te_ondertekenen).into();
+    let handtekening = teken(&hash)?;
 
     let unsigned_attrs = match tijdstempel {
         Some(haal) => {
@@ -197,8 +214,8 @@ pub fn bouw_cms(
 
     let mut digest_algs = SetOfVec::new();
     digest_algs.insert(alg(ID_SHA256, false)).map_err(fout)?;
-    let certificaten: Vec<CertificateChoices> = std::iter::once(&o.certificaat)
-        .chain(&o.keten)
+    let certificaten: Vec<CertificateChoices> = std::iter::once(certificaat)
+        .chain(keten)
         .map(|c| CertificateChoices::Certificate(c.clone()))
         .collect();
     let signed_data = SignedData {
@@ -210,5 +227,5 @@ pub fn bouw_cms(
         signer_infos: SignerInfos(SetOfVec::try_from(vec![signer]).map_err(fout)?),
     };
     let info = ContentInfo { content_type: ID_SIGNED_DATA, content: als_any(&signed_data)? };
-    info.to_der().map_err(fout)
+    Ok(info.to_der().map_err(fout)?)
 }

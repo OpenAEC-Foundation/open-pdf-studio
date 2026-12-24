@@ -2,17 +2,20 @@ import { areaVertexHit, AREA_VERTEX_HIT_PX } from '../annotations/area-vertices.
 import { puntHerstel } from './punt-stappen.js';
 import { applyAreaVertexEdit } from './area-vertex-editing.js';
 import { batch } from 'solid-js';
-import { state, getActiveDocument } from '../core/state.js';
+import { state, getActiveDocument, removeFromSelection } from '../core/state.js';
 import { resolvePointerCoords, buildToolContext, isModalOpen, applyToolTransform, getEffectiveScale } from './tool-context.js';
 import { zetRechtopRond } from '../pdf/weergave-ruimte.js';
 import { getTool } from './tool-registry.js';
 import { noteerAanwijzer } from './tools/draw-tool.js';
 import { eindEventBijAfbreken } from './aanraak-gebaar.js';
 import { cloneAnnotation } from '../annotations/factory.js';
-import { applyResize, applyMove, applyRotation } from '../annotations/transforms.js';
+import { applyResize, applyMove, applyRotation, applyFiguur } from '../annotations/transforms.js';
+import { zetTerug } from '../annotations/figuur-transform.js';
+import { groepBeweging, isGroepGreep } from '../annotations/groepsvak.js';
+import { isTextAnchored } from '../annotations/corrections/model.js';
 import { kanDraaipunt, heeftEigenDraaipunt, draaipuntVoorPunt, draaiOmDraaipunt, houdDraaipuntVast, schaalDeltaOmDraaipunt } from '../annotations/draaipunt.js';
 import { redrawAnnotations, redrawContinuous, snapToGrid } from '../annotations/rendering.js';
-import { showProperties, showMultiSelectionProperties } from '../ui/panels/properties-panel.js';
+import { showProperties, hideProperties, showMultiSelectionProperties } from '../ui/panels/properties-panel.js';
 import { startTextEditing, finishTextEditing } from './text-editing.js';
 import { openStickyPopup } from '../bridge.js';
 import { findAnnotationAt } from '../annotations/geometry.js';
@@ -21,7 +24,7 @@ import { performSnap, drawSnapIndicator, drawAlignmentGuides, setPolarAnchor, cl
 import { collectImageAlignRefs, snapImageMove, snapImageResize, drawImageAlignGuides } from './image-align-snap.js';
 import { createAnnotationDragSnap } from './annotation-drag-snap.js';
 import { buildInferenceOverlay, publishInferenceOverlay } from './move-inference.js';
-import { weergaveRotatie } from '../pdf/weergave-ruimte.js';
+import { weergaveRotatie, paginaVectorNaarWeergave, weergaveVectorNaarPagina } from '../pdf/weergave-ruimte.js';
 import { isKwartslag } from '../pdf/weergave-rotatie.js';
 import {
   recordAdd,
@@ -51,11 +54,15 @@ import { recalculateAllMeasurements, getMeasureScale, findMeasureScale } from '.
 import { parseCoordBuffer } from './coord-invoer.js';
 import {
   gripLengteEindpunten,
+  gripVerplaatsPunten,
   pixelsPerEenheidVoor,
   eenheidVoor,
   nieuwEindpuntVoorInvoer,
   isGripLengteStartToets,
 } from './grip-lengte.js';
+import { gekozenHoekpunten, wisselHoekpunt, wisHoekpunten } from './hoekpunt-selectie.js';
+import { herhaalEvent, gebaarBezig, volgtAanwijzer } from './sleep-volgen.js';
+import { rechteVerplaatsing, verplaatstHeleVorm } from './sleep-as.js';
 import { greepOorsprong, strekBasispunt, strekLengteTekst } from './greep-strek.js';
 import { isBewerkbareVeelhoek, veelhoekPuntenOpScherm, veelhoekDeelBij, voegVeelhoekHoekpuntIn, pasVeelhoekToe } from '../annotations/veelhoek-punten.js';
 import {
@@ -120,11 +127,25 @@ function _enkeleSelectie() {
   return sel.length === 1 ? sel[0] : null;
 }
 
-/** Opent de lengte-invoer als er een eindpunt-handvat gesleept wordt. */
+// De hoekpunten die met de gepakte greep meegaan (#1381): alle aangewezen, als
+// de gepakte er een van is. Een enkel hoekpunt houdt zijn gewone sleep.
+function _meeKnopen(ann, h) {
+  const gekozen = gekozenHoekpunten(ann);
+  return gekozen.length > 1 && gekozen.includes(h) ? gekozen : null;
+}
+
+// Vast en bewegend punt van de sleep, voor de getypte lengte: een eindpunt, of
+// de verschuiving van een zijde of van meer hoekpunten.
+function _gripPunten(orig, ann, h) {
+  if (typeof h === 'string' && (h.startsWith('edge_move_') || _meeKnopen(orig, h))) return gripVerplaatsPunten(orig, ann, h);
+  return gripLengteEindpunten(ann, h);
+}
+
+/** Opent de lengte-invoer als er een eindpunt-handvat, een zijde of een groep hoekpunten gesleept wordt. */
 export function startGripLengteInvoer(key) {
   if (typeLengthActive() || !isGripLengteStartToets(key)) return false;
   if (!state.isResizing || !state.originalAnnotation || !_enkeleSelectie()) return false;
-  const orig = gripLengteEindpunten(state.originalAnnotation, state.activeHandle);
+  const orig = _gripPunten(state.originalAnnotation, state.originalAnnotation, state.activeHandle);
   if (!orig) return false;
   enterTypeLengthMode(orig.vast.x, orig.vast.y);
   _gripLengte.actief = true;
@@ -150,8 +171,8 @@ export function stopGripLengteInvoer() {
 function _pasGripLengteToe(ann) {
   const orig = state.originalAnnotation;
   const h = state.activeHandle;
-  const o = gripLengteEindpunten(orig, h);
-  const nu = gripLengteEindpunten(ann, h);
+  const o = _gripPunten(orig, orig, h);
+  const nu = _gripPunten(orig, ann, h);
   if (!o || !nu) return;
   if (!_gripLengte.actief || !typeLengthHasBuffer()) {
     _gripLengte.laatste = nu.beweeg;
@@ -163,12 +184,13 @@ function _pasGripLengteToe(ann) {
   const px = pixelsPerEenheidVoor(orig, terPlaatse.pixelsPerUnit);
   // Met de eenheid mag de lengte ook een voet-inchmaat zijn (#1145).
   const eenheid = eenheidVoor(orig, terPlaatse.unit);
-  let doel = nieuwEindpuntVoorInvoer(buffer, o.vast, _gripLengte.richting || nu.beweeg, px, o.beweeg, eenheid);
+  let doel = nieuwEindpuntVoorInvoer(buffer, o.vast, _gripLengte.richting || nu.beweeg, px, o.terugval || o.beweeg, eenheid);
   if (!doel) return;
   const herhaal = parseCoordBuffer(buffer, eenheid).kind === 'length' ? 2 : 1;
   for (let i = 0; i < herhaal; i++) {
     Object.assign(ann, cloneAnnotation(orig));
-    applyResize(ann, h, doel.x - o.beweeg.x, doel.y - o.beweeg.y, orig, false, false);
+    applyResize(ann, h, doel.x - o.beweeg.x, doel.y - o.beweeg.y, orig, false, false, { knopen: _meeKnopen(orig, h) });
+    if (o.terugval) break;
     // Uitlijn-snap van de maatlijn kan het punt een fractie verzetten; leg
     // de lengte dan opnieuw langs de zo ontstane richting.
     const na = gripLengteEindpunten(ann, h);
@@ -212,10 +234,81 @@ function redraw() {
 }
 
 /**
+ * Haal een annotatie uit de selectie, met de rest van haar groep: een groep
+ * wordt als één geheel geselecteerd.
+ */
+export function haalUitSelectie(doc, ann) {
+  const leden = ann.groupId && doc
+    ? doc.annotations.filter(a => a.groupId === ann.groupId)
+    : [ann];
+  for (const a of leden) removeFromSelection(a);
+}
+
+/**
  * Main pointer-down handler (replaces handleMouseDown + handleContinuousMouseDown)
  */
+// Een aanraakgebaar met twee vingers (knijpen, schuiven) neemt een lopend
+// eenvingergebaar over (#1501): dat vervalt zonder iets achter te laten, en
+// tot alle vingers los zijn, gaat er niets naar het gereedschap.
+let _gebaarGestopt = false;
+
+export function breekGebaarAf() {
+  if (_moveRafId) cancelAnimationFrame(_moveRafId);
+  _moveRafId = 0;
+  _wachtendeMove = null;
+  _uitgesteldeTik = null;
+  _gebaarGestopt = true;
+  stopGripLengteInvoer();
+  _zetSleepTerug();
+  getTool(state.currentTool)?.onAbort?.(state);
+  state.isDrawing = false;
+  state.isRubberBanding = false;
+  state.currentPath = [];
+  state.lastSnapResult = null;
+  redraw();
+}
+
+export function hervatGebaren() {
+  _gebaarGestopt = false;
+}
+
+// Verslepen of vergroten ongedaan zonder ongedaan-stap: de vorm staat weer
+// zoals bij het begin van het gebaar.
+function _zetSleepTerug() {
+  if (!state.isDragging && !state.isResizing) return;
+  const doc = getActiveDocument();
+  const voor = state.originalAnnotations?.length
+    ? state.originalAnnotations
+    : [state.originalAnnotation].filter(Boolean);
+  for (const oud of voor) {
+    const ann = (doc?.annotations || []).find((a) => a.id === oud.id);
+    if (ann) zetTerug(ann, cloneAnnotation(oud));
+  }
+  herstelStramienMeeslepen();
+  hostingTijdensSleep(doc);
+  state.isDragging = false;
+  state.isResizing = false;
+  state.activeHandle = null;
+  state.originalAnnotation = null;
+  state.originalAnnotations = [];
+  state._ctrlDragCopy = false;
+  state._ctrlCopiesCreated = false;
+  state._shiftKlikOp = null;
+  state._shiftKnoopOp = null;
+  state._groepSleep = null;
+  state.dragCursor = null;
+}
+
+// Een gereedschap dat bij het neerzetten meteen iets plaatst of een venster
+// opent (`tapOnRelease`), wacht bij een vinger op het loslaten: anders zette de
+// eerste vinger van een knijpgebaar al een notitie neer.
+let _uitgesteldeTik = null;
+const TIK_SPELING_PX = 12;
+
 export function handlePointerDown(e) {
+  if (_gebaarGestopt) return;
   flushWachtendeMove();
+  _laatsteBeweging = e;
   if (!getActiveDocument()?.pdfDoc) return;
   if (isModalOpen()) return;
   // Middelknop: de pan loopt via de centrale middelmuis-pan
@@ -247,7 +340,9 @@ export function handlePointerDown(e) {
 
   // Safety: reset stuck drag/resize state
   if (state.isDragging || state.isResizing) {
-    console.warn('[dispatcher] pointerdown with stuck state — resetting');
+    // Een tweede vinger tijdens het verslepen: de vorm gaat eerst terug.
+    if (e.pointerType === 'touch') _zetSleepTerug();
+    else console.warn('[dispatcher] pointerdown with stuck state — resetting');
     stopGripLengteInvoer();
     state.isDragging = false;
     state.isResizing = false;
@@ -256,6 +351,8 @@ export function handlePointerDown(e) {
     state.originalAnnotations = [];
     state._ctrlDragCopy = false;
     state._ctrlCopiesCreated = false;
+    state._shiftKlikOp = null;
+    state._shiftKnoopOp = null;
     _stramienMee = null;
   }
 
@@ -357,6 +454,11 @@ export function handlePointerDown(e) {
     try { coords.canvas.setPointerCapture(e.pointerId); } catch (_) {}
   }
 
+  if (e.pointerType === 'touch' && tool.tapOnRelease) {
+    _uitgesteldeTik = { tool, ctx, e };
+    return;
+  }
+
   if (tool.onPointerDown) tool.onPointerDown(ctx, e);
 }
 
@@ -391,7 +493,45 @@ function flushWachtendeMove() {
 // De laatste echte beweging, om een afgebroken gebaar mee af te ronden.
 let _laatsteBeweging = null;
 
+// In de doorlopende weergave hoort een gebaar bij de pagina waarop het begon.
+// Scrolt die pagina weg, dan kan haar canvas verdwijnen of ligt er een andere
+// pagina onder de aanwijzer; de coordinaten blijven dan toch die van de
+// beginpagina, zodat het gesleepte object niet verspringt.
+function _opGebaarPagina(e) {
+  if (getActiveDocument()?.viewMode !== 'continuous' || !gebaarBezig(state)) return e;
+  const pagina = state.activeContinuousPage;
+  if (!pagina) return e;
+  const houder = document.querySelector(
+    `#continuous-container .page-wrapper[data-page="${pagina}"] .canvas-container-cont`);
+  if (!houder || (e.target && houder.contains(e.target))) return e;
+  return herhaalEvent(e, { target: houder });
+}
+
+/**
+ * Herhaal de laatste beweging van de aanwijzer, omdat de weergave eronder
+ * verschoof of zoomde (#1594) of omdat er een toets bij kwam (`wijziging`,
+ * bijv. { shiftKey: true }). `direct`: meteen, anders in het komende frame.
+ * Zonder lopend gebaar gebeurt er niets.
+ */
+export function herhaalLaatsteBeweging({ direct = false, wijziging = null } = {}) {
+  if (!_laatsteBeweging || !volgtAanwijzer(state)) return;
+  if (wijziging) {
+    _laatsteBeweging = herhaalEvent(_laatsteBeweging, wijziging);
+    _wachtendeMove = _laatsteBeweging;
+  }
+  if (direct) {
+    if (_moveRafId) { flushWachtendeMove(); return; }
+    batch(() => _handlePointerMoveNu(_laatsteBeweging));
+    return;
+  }
+  if (!_moveRafId) {
+    _wachtendeMove = _laatsteBeweging;
+    _moveRafId = requestAnimationFrame(_verwerkWachtendeMove);
+  }
+}
+
 export function handlePointerMove(e) {
+  if (_gebaarGestopt) return;
   // Pen in de buurt (ook zwevend): de palmafwijzing van de vrije hand (#385).
   if (e.pointerType === 'pen') noteerAanwijzer(e);
   // Een gereedschap dat elke meting wil (de vrije hand: alle coalesced
@@ -410,12 +550,16 @@ export function handlePointerMove(e) {
   _handlePointerMoveNu(e);
 }
 
-function _handlePointerMoveNu(e) {
+function _handlePointerMoveNu(ruw) {
+  const e = _opGebaarPagina(ruw);
   if (!getActiveDocument()?.pdfDoc) return;
   if (isModalOpen()) return;
   if (state.isPanning) return;
 
   const coords = resolvePointerCoords(e);
+  // De beginpagina is weggescrold en heeft geen canvas meer: het voorbeeld van
+  // een tekengereedschap wacht tot ze terug is.
+  if (state.isDrawing && !coords.canvasCtx) return;
   const ctx = buildToolContext(e, coords);
 
   // 2D-cursor drag: while Shift+right stays down the cursor follows the
@@ -474,10 +618,32 @@ function _handlePointerMoveNu(e) {
 // #671): rond het lopende gebaar af zoals bij loslaten, op de laatste echte
 // beweging. Anders bleef een streek half getekend staan tot de volgende tik.
 export function handlePointerCancel(e) {
+  // De browser neemt de veeg over om te scrollen: dan was het geen verslepen,
+  // en blijft de aangeraakte vorm op zijn plaats.
+  if (e.pointerType === 'touch' && state.currentTool === 'select' && (state.isDragging || state.isResizing)) {
+    if (_moveRafId) cancelAnimationFrame(_moveRafId);
+    _moveRafId = 0;
+    _wachtendeMove = null;
+    stopGripLengteInvoer();
+    _zetSleepTerug();
+    redraw();
+    return;
+  }
+  _uitgesteldeTik = null;
   handlePointerUp(eindEventBijAfbreken(e, _laatsteBeweging));
 }
 
-export function handlePointerUp(e) {
+export function handlePointerUp(ruw) {
+  if (_gebaarGestopt) return;
+  const e = _opGebaarPagina(ruw);
+  if (_uitgesteldeTik) {
+    const tik = _uitgesteldeTik;
+    _uitgesteldeTik = null;
+    if (Math.hypot(e.clientX - tik.e.clientX, e.clientY - tik.e.clientY) <= TIK_SPELING_PX) {
+      tik.tool.onPointerDown(tik.ctx, tik.e);
+    }
+    return;
+  }
   flushWachtendeMove();
   if (!getActiveDocument()?.pdfDoc) return;
   if (isModalOpen()) return;
@@ -673,7 +839,32 @@ export function handleDblClick(e) {
 
 // --- Shared drag/resize/drawing logic ---
 
+// Slepen aan het gezamenlijke kader om een selectie (#1384, #1632): alle leden
+// krijgen dezelfde beweging, elke keer opnieuw vanuit hun origineel.
+function _sleepGroep(e, coords) {
+  const sleep = state._groepSleep;
+  const leden = getActiveDocument()?.selectedAnnotations || [];
+  if (!sleep?.vak || leden.length !== state.originalAnnotations.length) return;
+  if (!state._dragExitedDeadzone) {
+    const dz = 3 / (getEffectiveScale() || 1);
+    if (Math.hypot(coords.x - state.dragStartX, coords.y - state.dragStartY) < dz) return;
+    state._dragExitedDeadzone = true;
+  }
+  sleep.beweging = groepBeweging(sleep.vak, state.activeHandle,
+    { x: state.dragStartX, y: state.dragStartY }, coords, {
+      stap: e.shiftKey && state.preferences.enableAngleSnap ? Number(state.preferences.angleSnapDegrees) || 0 : 0,
+      // Ctrl schaalt vanuit het midden, zoals bij een enkele vorm (#1323).
+      vanuitMidden: !!(e.ctrlKey || e.metaKey) && state.preferences.cornerHandlesKeepRatio === true,
+    });
+  leden.forEach((ann, i) => {
+    zetTerug(ann, cloneAnnotation(state.originalAnnotations[i]));
+    if (!isTextAnchored(ann)) applyFiguur(ann, sleep.beweging);
+  });
+  redraw();
+}
+
 function _handleResize(ctx, e, coords) {
+  if (isGroepGreep(state.activeHandle)) { _sleepGroep(e, coords); return; }
   const _resDoc = getActiveDocument();
   const _selAnns = _resDoc ? _resDoc.selectedAnnotations : [];
   const ann = _selAnns.length === 1 ? _selAnns[0] : null;
@@ -728,6 +919,8 @@ function _handleResize(ctx, e, coords) {
   const skipResizeSnap = ((ann.type === 'textbox' || ann.type === 'callout') &&
     RECT_RESIZE_HANDLES.includes(state.activeHandle))
     || (typeof state.activeHandle === 'string' && state.activeHandle.startsWith('curve_'));
+  // Meer hoekpunten tegelijk (#1381).
+  const _knopen = _meeKnopen(state.originalAnnotation, state.activeHandle);
   // Meeschuivende stramienuiteinden zijn geen snapdoel: ze bewegen zelf met
   // de sleep mee en zouden de greep op hun vorige positie vasthouden.
   const _meeSessie = _stramienMeeSessie();
@@ -751,7 +944,7 @@ function _handleResize(ctx, e, coords) {
     if (dp) ann.draaipunt = dp;
     else delete ann.draaipunt;
     redraw();
-    if (state.lastSnapResult) {
+    if (state.lastSnapResult && canvasCtx) {
       canvasCtx.save();
       applyToolTransform(canvasCtx);
       drawSnapIndicator(canvasCtx, state.lastSnapResult, resizeScale);
@@ -774,6 +967,10 @@ function _handleResize(ctx, e, coords) {
     deltaX = coords.x - state.dragStartX;
     deltaY = coords.y - state.dragStartY;
   }
+  // De verplaatsgreep in het midden volgt met Shift één as (#1634).
+  if (e.shiftKey && (_knopen || verplaatstHeleVorm(state.activeHandle))) {
+    ({ dx: deltaX, dy: deltaY } = _rechteSleep(deltaX, deltaY));
+  }
 
   // Schalen met een eigen draaipunt (#826): de muis bepaalt hoe ver de
   // gesleepte greep van het draaipunt komt te staan; het vak schuift daarna
@@ -789,7 +986,7 @@ function _handleResize(ctx, e, coords) {
   // De zoom gaat mee: ondergrenzen die over het scherm gaan (schaalgebied,
   // viewport, schaalbalk) rekenen in schermpixels, niet in paginapunten.
   applyResize(ann, state.activeHandle, deltaX, deltaY, state.originalAnnotation, e.shiftKey, e.ctrlKey,
-    { schaal: resizeScale, alt: !!e.altKey });
+    { schaal: resizeScale, alt: !!e.altKey, knopen: _knopen });
   _pasGripLengteToe(ann);
   _sleepStramienMee(ann);
 
@@ -838,6 +1035,8 @@ function _handleResize(ctx, e, coords) {
   }
 
   redraw();
+  // De pagina van het gebaar is uit beeld gescrold: niets om op te tekenen.
+  if (!canvasCtx) return;
 
   if (state.lastSnapResult) {
     canvasCtx.save();
@@ -862,8 +1061,12 @@ function _handleResize(ctx, e, coords) {
     const basis = strekBasispunt(state.originalAnnotation, state.activeHandle);
     if (basis) {
       const bx = basis.x, by = basis.y;
-      const lx = state.lastSnapResult ? state.lastSnapResult.x : coords.x;
-      const ly = state.lastSnapResult ? state.lastSnapResult.y : coords.y;
+      // Een zijde of een groep hoekpunten: tot waar die nu ligt, zodat de
+      // lengte de verschuiving is; anders tot de cursor.
+      const _schuif = _knopen || state.activeHandle.startsWith('edge_move_')
+        ? gripVerplaatsPunten(state.originalAnnotation, ann, state.activeHandle)?.beweeg : null;
+      const lx = _schuif ? _schuif.x : state.lastSnapResult ? state.lastSnapResult.x : coords.x;
+      const ly = _schuif ? _schuif.y : state.lastSnapResult ? state.lastSnapResult.y : coords.y;
       const lineColor = ann.strokeColor || ann.color || ann.lineColor || '#0078d4';
       canvasCtx.save();
       applyToolTransform(canvasCtx);
@@ -906,7 +1109,7 @@ function _handleResize(ctx, e, coords) {
 
   // Draw alignment guides for polyline/polygon node dragging
   const h = state.activeHandle;
-  if (typeof h === 'string' && h.startsWith('polyline_node_') && !h.includes('hole') && ann.points) {
+  if (typeof h === 'string' && h.startsWith('polyline_node_') && !h.includes('hole') && !_knopen && ann.points) {
     const nodeIdx = parseInt(h.split('_').pop(), 10);
     if (!isNaN(nodeIdx) && nodeIdx < ann.points.length) {
       canvasCtx.save();
@@ -943,6 +1146,11 @@ function _handleResize(ctx, e, coords) {
       canvasCtx.restore();
     }
   }
+}
+
+// Shift tijdens verplaatsen: horizontaal of verticaal, gezien op het scherm.
+function _rechteSleep(dx, dy) {
+  return rechteVerplaatsing(dx, dy, paginaVectorNaarWeergave, weergaveVectorNaarPagina);
 }
 
 let _dragSnap = null;
@@ -984,6 +1192,9 @@ function _handleDrag(ctx, e, coords) {
   // edges/centres. Purely additive to the raw drag delta; falls through to the
   // unmodified delta when nothing is within tolerance.
   let adjDX = deltaX, adjDY = deltaY;
+  // Shift houdt de verplaatsing horizontaal of verticaal (#1634). De andere as
+  // blijft precies staan, dus daar mag ook geen snap overheen.
+  if (e.shiftKey) ({ dx: adjDX, dy: adjDY } = _rechteSleep(deltaX, deltaY));
   state.lastSnapResult = null;
   publishInferenceOverlay(null);
   state._imageAlignGuides = null;
@@ -1117,6 +1328,18 @@ function _finishDragResize(ctx, e, coords) {
   // op dezelfde plek, die meteen de selectie wordt. Ctrl+klik op een NIET
   // geselecteerd object blijft alleen aan de selectie toevoegen.
   let _fSelNa = _fSel;
+  // Shift+klik zonder slepen op een geselecteerde annotatie haalt haar uit de
+  // selectie; pas hier, zodat Shift+slepen haar kan verplaatsen (#1634).
+  // Shift+klik op een hoekpunt wijst het aan of af (#1381). Gesleept aan een
+  // hoekpunt dat niet aangewezen was: de aanwijzing vervalt.
+  const _knoopKlik = state._shiftKnoopOp;
+  state._shiftKnoopOp = null;
+  if (_knoopKlik && _fSel.length === 1) {
+    if (!state._dragExitedDeadzone) wisselHoekpunt(_fSel[0], _knoopKlik);
+    else if (!gekozenHoekpunten(_fSel[0]).includes(_knoopKlik)) wisHoekpunten();
+  }
+  const _uitSelectie = state._shiftKlikOp && !state._dragExitedDeadzone ? state._shiftKlikOp : null;
+  state._shiftKlikOp = null;
   if (state._ctrlDragCopy && !state._ctrlCopiesCreated && state._ctrlClickOpGeselecteerd) {
     _maakCtrlKopieen(_fDoc, _fSel);
     if (state._ctrlCopiesCreated) {
@@ -1193,6 +1416,7 @@ function _finishDragResize(ctx, e, coords) {
   state.isDragging = false;
   state.isResizing = false;
   state.activeHandle = null;
+  state._groepSleep = null;
   state._dragExitedDeadzone = false;
   _clearDragSnap();
   _stramienMee = null;
@@ -1214,6 +1438,12 @@ function _finishDragResize(ctx, e, coords) {
   // is what draws them, so it is also what removes them).
   redraw();
 
+  if (_uitSelectie) {
+    haalUitSelectie(_fDoc, _uitSelectie);
+    _fSelNa = _fDoc ? _fDoc.selectedAnnotations : [];
+    redraw();
+    if (_fSelNa.length === 0) hideProperties();
+  }
   if (_fSelNa.length === 1) showProperties(_fSelNa[0]);
   else if (_fSelNa.length > 1) showMultiSelectionProperties();
 }

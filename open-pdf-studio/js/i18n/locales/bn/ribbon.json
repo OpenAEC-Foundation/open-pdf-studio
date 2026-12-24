@@ -110,6 +110,8 @@
     "cadExportTitle": "ভেক্টর অঙ্কন DXF বা DWG-তে রপ্তানি করুন"
   },
   "comment": {
+    "eraseAreaHint": "পৃষ্ঠার যে বিষয়বস্তু মুছতে চান তার চারপাশে একটি বাক্স টানুন। Esc বাতিল করে।",
+    "eraseArea": "এলাকা মুছুন",
     "scaleRegion": "স্কেল অঞ্চল",
     "scaleRegionFullPage": "পৃষ্ঠায় স্কেল অঞ্চল",
     "scaleRegionFullPageTitle": "পুরো পৃষ্ঠা জুড়ে একটি স্কেল অঞ্চল স্থাপন করুন",
@@ -721,6 +723,7 @@
     "modify": "পরিবর্তন",
     "edit": "সম্পাদনা",
     "clipboard": "ক্লিপবোর্ড",
+    "snapGroup": "স্ন্যাপিং",
     "collection": "সংগ্রহ",
     "settings": "সেটিংস",
     "selectAll": "সব নির্বাচন করুন",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "ইন্টারফেস কাস্টমাইজ করুন",
+    "intro": "পরিবর্তন সঙ্গে সঙ্গে কার্যকর হয়, পুনরায় চালু করার পরেও থাকে এবং ব্যবহারকারী প্রোফাইলের অংশ।",
+    "ribbonGroups": "রিবন গ্রুপ",
+    "showFull": "সম্পূর্ণ দেখান",
+    "collapse": "একটি বোতামে সঙ্কুচিত করুন",
+    "panelTabs": "বাম প্যানেলের ট্যাব",
+    "shown": "দেখানো হচ্ছে",
+    "availableTools": "উপলব্ধ টুল",
+    "separator": "বিভাজক রেখা"
   },
   "workspace": {
     "button": "Workspace",

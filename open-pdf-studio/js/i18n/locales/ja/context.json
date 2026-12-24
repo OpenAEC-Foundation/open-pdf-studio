@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "「{{command}}」は現在使用できません。選択内容を確認してください。",
   "annotation": {
     "openPopUpNote": "ポップアップノートを開く",
     "hidePopUpNote": "ポップアップノートを非表示",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "選択範囲にコメント...",
     "highlightSelection": "選択範囲をハイライト",
     "strikethroughSelection": "選択範囲に取り消し線",
     "underlineSelection": "選択範囲に下線",

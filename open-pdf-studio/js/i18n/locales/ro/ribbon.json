@@ -110,6 +110,8 @@
     "cadExportTitle": "Exportă desenul vectorial în DXF sau DWG"
   },
   "comment": {
+    "eraseAreaHint": "Trageți un cadru în jurul conținutului paginii de șters. Esc anulează.",
+    "eraseArea": "Șterge zona",
     "scaleRegion": "Regiune de scară",
     "scaleRegionFullPage": "Regiune de scară pe pagină",
     "scaleRegionFullPageTitle": "Plasează o regiune de scară care acoperă întreaga pagină",
@@ -721,6 +723,7 @@
     "modify": "Modificare",
     "edit": "Editare",
     "clipboard": "Clipboard",
+    "snapGroup": "Fixare",
     "collection": "Colecție",
     "settings": "Setări",
     "selectAll": "Selectare totală",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Personalizare interfață",
+    "intro": "Modificările se aplică imediat, se păstrează după repornire și fac parte din profilul utilizatorului.",
+    "ribbonGroups": "Grupuri din panglică",
+    "showFull": "Afișare completă",
+    "collapse": "Restrânge la un singur buton",
+    "panelTabs": "Filele panoului din stânga",
+    "shown": "Afișate",
+    "availableTools": "Instrumente disponibile",
+    "separator": "Linie de separare"
   },
   "workspace": {
     "button": "Workspace",

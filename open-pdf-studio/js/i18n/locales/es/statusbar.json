@@ -95,6 +95,8 @@
   "boxWidthAbbr": "A",
   "boxHeightAbbr": "Al",
   "boxSizeHint": "Escriba un valor + Enter — o haga clic fuera para aplicar",
+  "boxSizeDrag": "Arrastre para mover el cuadro",
+  "boxSizeCorner": "Mover a la siguiente esquina de la forma",
   "ocr": {
     "progress": {
       "starting": "Reconociendo texto...",

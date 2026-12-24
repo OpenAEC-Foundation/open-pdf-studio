@@ -110,6 +110,8 @@
     "cadExportTitle": "A vektoros rajz exportálása DXF vagy DWG formátumba"
   },
   "comment": {
+    "eraseAreaHint": "Húzzon keretet a törlendő oldaltartalom köré. Az Esc megszakítja.",
+    "eraseArea": "Terület törlése",
     "scaleRegion": "Méretarány-terület",
     "scaleRegionFullPage": "Méretarány-terület az oldalon",
     "scaleRegionFullPageTitle": "A teljes oldalt lefedő méretarány-terület elhelyezése",
@@ -721,6 +723,7 @@
     "modify": "Módosítás",
     "edit": "Szerkesztés",
     "clipboard": "Vágólap",
+    "snapGroup": "Bekötés",
     "collection": "Gyűjtemény",
     "settings": "Beállítások",
     "selectAll": "Összes kijelölése",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Felület testreszabása",
+    "intro": "A módosítások azonnal érvényesek, újraindítás után is megmaradnak, és a felhasználói profil részei.",
+    "ribbonGroups": "Menüszalag-csoportok",
+    "showFull": "Megjelenítés teljesen",
+    "collapse": "Összecsukás egyetlen gombbá",
+    "panelTabs": "A bal oldali panel lapjai",
+    "shown": "Megjelenítve",
+    "availableTools": "Elérhető eszközök",
+    "separator": "Elválasztó vonal"
   },
   "workspace": {
     "button": "Workspace",

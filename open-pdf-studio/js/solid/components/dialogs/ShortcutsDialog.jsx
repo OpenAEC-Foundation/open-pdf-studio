@@ -6,7 +6,7 @@ import { sneltoetsen, platform } from '../../../core/keybindings/app-shortcuts.j
 import { FIXED_SHORTCUTS } from '../../../core/keybindings/default-commands.js';
 import { bindingParts, isSequence } from '../../../core/keybindings/binding.js';
 import { commandLabel, categoryLabel, groupCommands } from '../../../core/keybindings/labels.js';
-import { sneltoetsVersie } from '../../stores/keybindingStore.js';
+import { sneltoetsVersie, laadToolSetOpdrachten } from '../../stores/keybindingStore.js';
 
 // The shortcuts overview (F1). It shows the CURRENT shortcuts from the
 // registry (#714): every command that has one, by category, then the keys
@@ -14,6 +14,7 @@ import { sneltoetsVersie } from '../../stores/keybindingStore.js';
 export default function ShortcutsDialog() {
   const close = () => closeDialog('shortcuts');
   const { t, language } = useTranslation('preferences');
+  void laadToolSetOpdrachten();
 
   const groepen = createMemo(() => {
     sneltoetsVersie();

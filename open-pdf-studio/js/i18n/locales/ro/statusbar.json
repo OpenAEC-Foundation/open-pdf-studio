@@ -95,6 +95,8 @@
   "boxWidthAbbr": "L",
   "boxHeightAbbr": "H",
   "boxSizeHint": "Tastați o valoare + Enter — sau faceți clic în afară pentru aplicare",
+  "boxSizeDrag": "Trageți pentru a muta caseta",
+  "boxSizeCorner": "Mută la colțul următor al formei",
   "ocr": {
     "progress": {
       "starting": "Se recunoaște textul...",

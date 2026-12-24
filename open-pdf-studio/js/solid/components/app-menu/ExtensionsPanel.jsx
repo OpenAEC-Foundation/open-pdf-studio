@@ -3,6 +3,7 @@ import { useTranslation } from '../../../i18n/useTranslation.js';
 import { levenscyclus, installPluginFromFile, reinstallPlugin } from '../../../plugins/plugin-manager.js';
 import { isTauri } from '../../../core/platform.js';
 import { state } from '../../../core/state.js';
+import { folderPermissions } from '../../../plugins/document-folder-app.js';
 import {
   catalogusDienst, catalogiUit, bronnenUit, bronSoort, STANDAARD_CATALOGUS, CATALOGUS_PAGINA,
 } from '../../../plugins/extension-catalog-app.js';
@@ -33,6 +34,12 @@ export default function ExtensionsPanel() {
   const [updates, setUpdates] = createSignal({}); // id -> nieuwste versie
   const [catalogi, setCatalogi] = createSignal(catalogiUit(state.preferences));
   const [bronnen, setBronnen] = createSignal(bronnenUit(state.preferences));
+
+  // The folders each extension may save files in (#1407); `folderVersion` makes
+  // the list read again after one is taken back.
+  const [folderVersion, setFolderVersion] = createSignal(0);
+  const foldersOf = (id) => { folderVersion(); return folderPermissions.folders(id); };
+  const revokeFolder = (id, folder) => { folderPermissions.revoke(id, folder); setFolderVersion((n) => n + 1); };
 
   const ververs = () => {
     setCatalogi(catalogiUit(state.preferences));
@@ -192,6 +199,7 @@ export default function ExtensionsPanel() {
       const r = await levenscyclus.verwijder(pluginId, { bron: 'ui' });
       if (!r.ok) throw new Error(`${r.code}: ${r.error}`);
       await catalogusDienst.vergeetBron(pluginId);
+      folderPermissions.revoke(pluginId);
       ververs();
       setUpdates((u) => { const rest = { ...u }; delete rest[pluginId]; return rest; });
       setMessage({ type: 'success', text: t('extensionsPanel.uninstallSuccess').replace('{{name}}', pluginName) });
@@ -283,6 +291,14 @@ export default function ExtensionsPanel() {
                   <Show when={plugin.author}>
                     <p class="ext-card-author">{t('extensionsPanel.by')} {plugin.author}</p>
                   </Show>
+                  <For each={foldersOf(plugin.id)}>
+                    {(folder) => (
+                      <p class="ext-card-author">
+                        {tr('folderAccess', { folder })}{' '}
+                        <button class="ext-action-btn" onClick={() => revokeFolder(plugin.id, folder)}>{tr('removeCatalog')}</button>
+                      </p>
+                    )}
+                  </For>
                   <Show when={!plugin.activated && plugin.error}>
                     <p class="ext-card-status">
                       {t('extensionsPanel.activationFailed').replace('{{error}}', `${plugin.error.code}: ${plugin.error.message}`)}

@@ -14,6 +14,7 @@
 export const CATEGORY_ORDER = Object.freeze([
   'file', 'edit', 'view', 'search', 'tools', 'drafting', 'panels', 'review', 'help',
   'ribbon:home', 'ribbon:view', 'ribbon:drawing', 'ribbon:comment', 'ribbon:organize', 'ribbon:arrange', 'ribbon:help',
+  'menu:annotation', 'menu:textSelection', 'menu:page', 'menu:bookmark', 'menu:thumbnail',
   'extensions',
 ]);
 

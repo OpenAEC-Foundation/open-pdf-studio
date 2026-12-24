@@ -1,5 +1,14 @@
-import { For, Show, Suspense, lazy, createMemo } from 'solid-js';
-import { activeTab, collapsed, toggleLeftPanelCollapsed } from '../../stores/leftPanelStore.js';
+import { For, Show, Suspense, lazy, createMemo, createSignal, onMount, onCleanup } from 'solid-js';
+import {
+  activeTab, collapsed, toggleLeftPanelCollapsed, getoondeTabs, alleTabs, isTabZichtbaar, zetTabZichtbaar,
+} from '../../stores/leftPanelStore.js';
+import { LEFT_PANEL_TABS } from '../../data/leftPanelTabs.js';
+import { propertiesIcon, toolPaletteIcon, annotationLayersIcon } from '../../data/ribbonIcons.js';
+import { openDialog } from '../../stores/dialogStore.js';
+import { houdMenuInBeeld } from '../palette-grenzen.js';
+import AnnotationLayersPanel from './AnnotationLayersPanel.jsx';
+import PropertiesPanel from '../properties-panel/PropertiesPanel.jsx';
+import { ToolList, showPaletteCtxMenu } from '../ToolPalette.jsx';
 import LeftPanelTab from './LeftPanelTab.jsx';
 import {
   thumbnailsIcon, bookmarksIcon, annotationsIcon, attachmentsIcon,
@@ -28,34 +37,64 @@ export default function LeftPanel() {
   const schedulesOpened = createMemo((seen) => seen || activeTab() === 'schedules', false);
   const { t } = useTranslation('properties');
 
-  const TABS = [
-    { panelId: 'thumbnails', title: () => t('leftPanel.thumbnails'), label: () => t('docInfo.pages'), icon: thumbnailsIcon },
-    { panelId: 'bookmarks', title: () => t('leftPanel.bookmarks'), label: () => t('leftPanel.bookmarks'), icon: bookmarksIcon },
-    { panelId: 'annotations', title: () => t('leftPanel.annotations'), label: () => t('leftPanel.annotations'), icon: annotationsIcon },
-    { panelId: 'attachments', title: () => t('leftPanel.attachments'), label: () => t('leftPanel.attachments'), icon: attachmentsIcon },
-    { panelId: 'signatures', title: () => t('leftPanel.signatures'), label: () => t('leftPanel.signatures'), icon: signaturesIcon },
-    { panelId: 'layers', title: () => t('leftPanel.layers'), label: () => t('leftPanel.layers'), icon: layersIcon },
-    { panelId: 'form-fields', title: () => t('leftPanel.formFields'), label: () => t('leftPanel.formFields'), icon: formFieldsIcon },
-    { panelId: 'destinations', title: () => t('leftPanel.destinations'), label: () => t('leftPanel.destinations'), icon: destinationsIcon },
-    { panelId: 'tags', title: () => t('leftPanel.tags'), label: () => t('leftPanel.tags'), icon: tagsIcon },
-    { panelId: 'links', title: () => t('leftPanel.links'), label: () => t('leftPanel.links'), icon: linksIcon },
-    { panelId: 'measurements', title: () => t('leftPanel.measurements') || 'Measurements', label: () => t('leftPanel.measurements') || 'Measurements', icon: measurementsIcon },
-    { panelId: 'schedules', title: () => t('leftPanel.schedules') || 'Schedules', label: () => t('leftPanel.schedules') || 'Schedules', icon: schedulesIcon },
-    { panelId: 'tool-sets', title: () => t('leftPanel.toolSets'), label: () => t('leftPanel.toolSets'), icon: toolSetsIcon },
-    { panelId: 'stamps', title: () => t('leftPanel.stamps'), label: () => t('leftPanel.stamps'), icon: stampsIcon },
-  ];
+  const ICONS = {
+    thumbnails: thumbnailsIcon, bookmarks: bookmarksIcon, annotations: annotationsIcon, attachments: attachmentsIcon,
+    signatures: signaturesIcon, layers: layersIcon, 'annotation-layers': annotationLayersIcon, 'form-fields': formFieldsIcon,
+    destinations: destinationsIcon, tags: tagsIcon, links: linksIcon, measurements: measurementsIcon, schedules: schedulesIcon,
+    'tool-sets': toolSetsIcon, stamps: stampsIcon, properties: propertiesIcon, 'drawing-tools': toolPaletteIcon,
+  };
+  const info = (id) => LEFT_PANEL_TABS.find((tab) => tab.id === id);
+  const naam = (id) => t(info(id).title);
+
+  // Rechtsklikken op de tabstrook (#1616): elk tabblad tonen of verbergen.
+  // De volgorde staat in het venster Interface aanpassen.
+  const [menu, setMenu] = createSignal(null);
+  const openMenu = (e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY }); };
+  onMount(() => {
+    const sluit = (e) => { if (menu() && !e.target.closest?.('.left-panel-menu')) setMenu(null); };
+    const esc = (e) => { if (e.key === 'Escape') setMenu(null); };
+    document.addEventListener('mousedown', sluit, true);
+    document.addEventListener('keydown', esc);
+    onCleanup(() => {
+      document.removeEventListener('mousedown', sluit, true);
+      document.removeEventListener('keydown', esc);
+    });
+  });
 
   return (
     <>
     <div class={`left-panel${collapsed() ? ' collapsed' : ''}`} id="left-panel">
-      <div class="left-panel-tabs">
-        <For each={TABS}>
-          {(tab) => (
+      <Show when={menu()}>
+        <div class="tp-ctx-menu left-panel-menu" role="menu"
+          style={{ left: `${menu().x}px`, top: `${menu().y}px` }}
+          ref={(el) => requestAnimationFrame(() => houdMenuInBeeld(el))}
+          onContextMenu={(e) => e.preventDefault()}>
+          <For each={alleTabs()}>
+            {(id) => (
+              <div class="tp-ctx-menu-item" role="menuitemcheckbox" data-panel-toggle={id}
+                aria-checked={isTabZichtbaar(id) ? 'true' : 'false'}
+                onClick={() => zetTabZichtbaar(id, !isTabZichtbaar(id))}>
+                <span class="tp-ctx-check">{isTabZichtbaar(id) ? '\u2713' : ''}</span>
+                <span>{naam(id)}</span>
+              </div>
+            )}
+          </For>
+          <div class="tp-ctx-menu-sep" role="separator" />
+          <div class="tp-ctx-menu-item" role="menuitem" data-customize="panels"
+            onClick={() => { setMenu(null); openDialog('customize-interface', { tab: 'panels' }); }}>
+            <span class="tp-ctx-check" />
+            <span>{t('preferences:keyboardShortcuts.customize')}</span>
+          </div>
+        </div>
+      </Show>
+      <div class="left-panel-tabs" onContextMenu={openMenu}>
+        <For each={getoondeTabs()}>
+          {(id) => (
             <LeftPanelTab
-              panelId={tab.panelId}
-              title={tab.title()}
-              label={tab.label()}
-              icon={tab.icon}
+              panelId={id}
+              title={naam(id)}
+              label={t(info(id).label || info(id).title)}
+              icon={ICONS[id]}
             />
           )}
         </For>
@@ -79,6 +118,19 @@ export default function LeftPanel() {
         </Show>
         <ToolSetsPanel />
         <StampsPanel />
+        <Show when={activeTab() === 'annotation-layers'}>
+          <div class="left-panel-content active"><AnnotationLayersPanel inTab /></div>
+        </Show>
+        {/* Standaard uit (#1395): de eigenschappen en de tekengereedschappen
+            ook als tabblad, zodat alles aan één kant kan staan. */}
+        <Show when={activeTab() === 'properties'}>
+          <div class="left-panel-content active" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+            <PropertiesPanel inTab />
+          </div>
+        </Show>
+        <Show when={activeTab() === 'drawing-tools'}>
+          <div class="left-panel-content active left-panel-tools" onContextMenu={showPaletteCtxMenu}><ToolList inTab /></div>
+        </Show>
       </div>
 
       <button class="left-panel-toggle" id="left-panel-toggle" title={t('leftPanel.togglePanel')} onClick={toggleLeftPanelCollapsed}>

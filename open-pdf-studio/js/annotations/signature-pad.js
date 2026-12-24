@@ -11,6 +11,19 @@
 
 export const SIGNATURE_LINE_WIDTH = 2;
 
+/**
+ * Pointer position in canvas pixels. A phone shows the pad narrower than its
+ * pixel width, so the position on screen is scaled (#1502).
+ */
+export function padCoordinates(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const left = rect.left + (canvas.clientLeft || 0);
+  const top = rect.top + (canvas.clientTop || 0);
+  const kx = canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+  const ky = canvas.clientHeight ? canvas.height / canvas.clientHeight : 1;
+  return [(e.clientX - left) * kx, (e.clientY - top) * ky];
+}
+
 export function createSignaturePad() {
   let canvas = null;
   let strokes = [];

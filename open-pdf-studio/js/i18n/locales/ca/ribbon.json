@@ -110,6 +110,8 @@
     "cadExportTitle": "Exporta el dibuix vectorial a DXF o DWG"
   },
   "comment": {
+    "eraseAreaHint": "Arrossega un requadre al voltant del contingut de la pàgina que vols esborrar. Esc cancel·la.",
+    "eraseArea": "Esborra l'àrea",
     "scaleRegion": "Regió d'escala",
     "scaleRegionFullPage": "Regió d'escala a la pàgina",
     "scaleRegionFullPageTitle": "Col·loca una regió d'escala que cobreixi tota la pàgina",
@@ -721,6 +723,7 @@
     "modify": "Modifica",
     "edit": "Edita",
     "clipboard": "Porta-retalls",
+    "snapGroup": "Ajust",
     "collection": "Col·lecció",
     "settings": "Configuració",
     "selectAll": "Selecciona-ho tot",
@@ -990,6 +993,17 @@
     "close": "Close",
     "markups": "{{count}} markups",
     "picked": "Copy is on the clipboard: press Ctrl+V on the sheet"
+  },
+  "customize": {
+    "title": "Personalitza la interfície",
+    "intro": "Els canvis s’apliquen a l’instant, es conserven després de reiniciar i formen part del perfil d’usuari.",
+    "ribbonGroups": "Grups de la cinta",
+    "showFull": "Mostra sencer",
+    "collapse": "Redueix a un sol botó",
+    "panelTabs": "Pestanyes del tauler esquerre",
+    "shown": "Es mostren",
+    "availableTools": "Eines disponibles",
+    "separator": "Línia separadora"
   },
   "workspace": {
     "button": "Workspace",

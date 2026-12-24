@@ -1,6 +1,6 @@
 import { preserveDashPattern } from '../../annotations/line-types.js';
 import { lijnkleurUitAp, vulkleurUitAp } from './ap-lijnkleur.js';
-import { apSom, apSomUitBestand, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
+import { apSomKomtOvereen, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
 import { isGeometricLineStyle } from '../../annotations/geometric-line-styles.js';
 import { parseEditorDom } from '../../text/editor-dom-parse.js';
 import { PDFName, PDFDict, PDFArray, PDFHexString, PDFString, PDFRef } from 'pdf-lib';
@@ -13,6 +13,7 @@ import { readPluginPdfAnnotation } from '../../plugins/plugin-pdf.js';
 import { laagVanOc } from '../saver/annotatie-lagen.js';
 import { leesRuweSleutels } from '../saver/ruwe-sleutels.js';
 import { dictVingerafdruk } from '../saver/bron-vingerafdruk.js';
+import { leesOpgeslagenUiterlijk } from './opgeslagen-uiterlijk.js';
 import { leesPlattegrondMeta } from './plattegrond-meta.js';
 import { wolkStreekUitAp } from './wolk-ap.js';
 import { verouderdeMeettekst, tekstenUitAp } from './meettekst-verouderd.js';
@@ -353,12 +354,19 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
     // weet de saver of het object nog is wat de lader las (saver/bron-behoud.js).
     const bronnen = new Map();
     colorMap.bronnen = bronnen;
+    // The appearance another program stored, on the same id (#1636).
+    const uiterlijken = new Map();
+    colorMap.uiterlijken = uiterlijken;
     for (let i = 0; i < annots.size(); i++) {
       const annotDict = context.lookup(annots.get(i));
       if (!annotDict) continue;
       const bronRef = annots.get(i);
+      let uiterlijk = null;
       if (Number.isInteger(bronRef?.objectNumber)) {
-        bronnen.set(`${bronRef.objectNumber}R${bronRef.generationNumber || ''}`, dictVingerafdruk(annotDict));
+        const bronId = `${bronRef.objectNumber}R${bronRef.generationNumber || ''}`;
+        bronnen.set(bronId, dictVingerafdruk(annotDict));
+        uiterlijk = leesOpgeslagenUiterlijk(context, annotDict);
+        if (uiterlijk) uiterlijken.set(bronId, uiterlijk);
       }
       const subtype = annotDict.get(PDFName.of('Subtype'));
       if (!subtype) continue;
@@ -372,6 +380,8 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       const key = `${pdfNum(rect.get(0))},${pdfNum(rect.get(1))},${pdfNum(rect.get(2))},${pdfNum(rect.get(3))}`;
 
       const colors = {};
+      if (uiterlijk?.kopmaat) colors.apKopmaat = uiterlijk.kopmaat;
+      if (uiterlijk?.apVak) colors.apVak = uiterlijk.apVak;
       // Links (#953): alleen een link van de app wordt een annotatie in het
       // model (loader/link-laden.js). Een link van een ander programma (een
       // inhoudsopgave met honderden) slaat de rest van het lezen over.
@@ -1830,6 +1840,9 @@ const result = {};
           colors.opsRotationKey = true;
         }
 
+        // Another program's callout around a number: a round box (#1637).
+        if (annotDict.get(PDFName.of('Shape'))?.toString() === '/Circle') colors.boxShape = 'ellipse';
+
         // De vorm van het vak (afgerond of ovaal), zie rendering/textbox-vorm.js.
         const opsVormRaw = annotDict.get(PDFName.of('OPS_BoxShape'));
         if (opsVormRaw) {
@@ -1996,9 +2009,9 @@ const result = {};
                 // standard keys once the user touches the annotation there.
                 const somRaw = annotDict.get(PDFName.of('OPS_APSum'));
                 if (somRaw !== undefined) {
-                  const som = apSomUitBestand(pdfNum(context.lookup(somRaw) || somRaw));
+                  const som = pdfNum(context.lookup(somRaw) || somRaw);
                   const apBytes = await apStreamBytes(nStream);
-                  colors.apVanApp = som !== null && !!apBytes && apSom(apBytes) === som;
+                  colors.apVanApp = apSomKomtOvereen(apBytes, som);
                   if (!colors.apVanApp) vergeetEigenSleutels(colors);
                 }
 

@@ -275,7 +275,7 @@ test('een kamer van 20 x 14 voet op de hartlijnen, met het gereedschap getekend:
 test('het lint toont de wandopties alleen bij het wandgereedschap', () => {
   const tab = lees('../../solid/components/ribbon/DrawingTab.jsx');
   assert.match(tab, /import WallRibbonControls from '\.\/WallRibbonControls\.jsx';/);
-  assert.match(tab, /<Show when=\{state\.currentTool === 'wall'\}>\s*<RibbonGroup label=\{tProperties\('quantities\.type\.wall'\)\}>\s*<WallRibbonControls \/>/);
+  assert.match(tab, /<Show when=\{state\.currentTool === 'wall'\}>\s*<RibbonGroup groupId="drawing\.wall-options" label=\{tProperties\('quantities\.type\.wall'\)\}>\s*<WallRibbonControls \/>/);
   const opties = lees('../../solid/components/ribbon/WallRibbonControls.jsx');
   // De diktelijst volgt het blad; de dikte gaat via toolOverrides, het kanaal
   // van de paletwand.

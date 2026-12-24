@@ -22,6 +22,7 @@ import { bestandsnaamUitPad } from '../core/bestandsnaam.js';
 import i18next from '../i18n/config.js';
 import { showMessage, refreshAnnotationLayers } from '../bridge.js';
 import { verifieerHandtekeningen } from './handtekeningen/verificatie.js';
+import { onthoudOpgeslagenVersie } from './handtekeningen/opgeslagen-versie.js';
 
 // Sub-module imports
 import { extractStampImagesHybrid } from './loader/image-extraction.js';
@@ -360,6 +361,16 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
         _skipPre = !!(state.preferences && state.preferences.progressiveRender)
           && await prog.isHeavyPage(filePath, 1);
         if (_skipPre) console.log('[prog-guard] zware pagina → cold-open pre-render overgeslagen');
+        // Ook onder de prog-drempel kan een whole-page render op 1.0 lang duren
+        // (veel clip-paden), en hij staat dan vóór de snelle eerste-weergave
+        // van de viewport op dezelfde worker (first-view-preview.js).
+        if (!_skipPre) {
+          const fv = await import('./first-view-preview.js');
+          if (fv.skipsColdOpenPreRender(await prog.pageContentBytes(filePath, 1))) {
+            _skipPre = true;
+            console.log('[prog-guard] grote content → cold-open pre-render overgeslagen');
+          }
+        }
       } catch {}
     }
     // The pre-render is an optimisation, not a requirement: when the PDFium
@@ -412,7 +423,6 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
     if (preloadedData) {
       // Use pre-loaded bytes (e.g. from virtual printer capture, or browser file input)
       typedArray = preloadedData instanceof Uint8Array ? preloadedData : new Uint8Array(preloadedData);
-      originalBytesCache.set(filePath, typedArray.slice());
     } else {
       // Bureaublad: Rust leest het bestand zelf (delen voor lezen, schrijven
       // en verwijderen, buiten de fs-scope om; een bestand dat alleen online
@@ -446,11 +456,11 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
       // gedeelde array geven (de bestandscache van de webversie) die pdf.js
       // anders zou overdragen en leegmaken: die kopiëren zoals altijd.
       typedArray = bureaublad ? data : new Uint8Array(data);
-
-      // Cache a copy of original bytes for saver (pdf.js transfers the buffer
-      // to a web worker, which detaches the original Uint8Array making it length 0)
-      originalBytesCache.set(filePath, typedArray.slice());
     }
+    // PDF.js draagt de invoerbuffer over aan de worker. Bewaar de eigen
+    // kopie van deze laadopdracht, ook als een ander tabblad het pad heropent.
+    const geladenBytes = typedArray.slice();
+    originalBytesCache.set(filePath, geladenBytes);
     console.log(`[PERF] File read done: ${(performance.now() - _t0).toFixed(0)}ms, size: ${typedArray.length} bytes`);
 
     // Load PDF using pdf.js (this transfers the buffer to a worker)
@@ -530,6 +540,7 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
     }
     doc.pdfDoc = pdfDoc;
     if (isClosed()) return;
+    if (!beveiligd) onthoudOpgeslagenVersie(doc, geladenBytes);
     console.log(`[PERF] PDF.js getDocument done: ${(performance.now() - _t0).toFixed(0)}ms, pages: ${doc.pdfDoc.numPages}`);
 
     // ─── PDF.js v5.4 multi-doc pagesMapper RECOVERY PATCH ─────────────────

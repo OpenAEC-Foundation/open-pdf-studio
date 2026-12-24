@@ -95,6 +95,8 @@
   "boxWidthAbbr": "ع",
   "boxHeightAbbr": "ا",
   "boxSizeHint": "یک مقدار وارد کنید + Enter — یا برای اعمال، بیرون کلیک کنید",
+  "boxSizeDrag": "برای جابه‌جایی کادر بکشید",
+  "boxSizeCorner": "انتقال به گوشهٔ بعدی شکل",
   "ocr": {
     "progress": {
       "starting": "در حال تشخیص متن...",

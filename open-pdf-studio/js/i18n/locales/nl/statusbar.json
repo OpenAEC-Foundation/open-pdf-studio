@@ -95,6 +95,8 @@
   "boxWidthAbbr": "B",
   "boxHeightAbbr": "H",
   "boxSizeHint": "Typ een waarde + Enter — of klik ernaast om toe te passen",
+  "boxSizeDrag": "Sleep om dit vak te verplaatsen",
+  "boxSizeCorner": "Naar de volgende hoek van de vorm",
   "ocr": {
     "progress": {
       "starting": "Tekst herkennen...",

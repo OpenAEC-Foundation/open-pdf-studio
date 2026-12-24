@@ -29,6 +29,7 @@ import { viewport } from '../../pdf/pdf-viewport.js';
 import { handlePointerMove } from '../tool-dispatcher.js';
 import { vlakOmhullende } from '../../annotations/vlak-ringen.js';
 import { randkleurenUitVoorkeur } from '../../annotations/fill-utils.js';
+import { vulDekkingUitVoorkeur } from '../../annotations/vul-dekking.js';
 import { zetRechtopRond } from '../../pdf/weergave-ruimte.js';
 import { zonderDubbelEindpunt } from './dubbelklik-afronden.js';
 import {
@@ -706,6 +707,7 @@ function _createFilledAreaAnnotation(ctx, points, holes) {
     lineWidth: prefs.filledAreaLineWidth ?? 1,
     borderStyle: prefs.filledAreaBorderStyle || 'solid',
     opacity: (prefs.filledAreaOpacity ?? 100) / 100,
+    ...vulDekkingUitVoorkeur(prefs, 'filledArea'),
     hatchPattern: prefs.filledAreaHatchPattern || 'none',
     hatchColor: prefs.filledAreaHatchColor || '#000000',
     hatchScale: prefs.filledAreaHatchScale ?? 100,

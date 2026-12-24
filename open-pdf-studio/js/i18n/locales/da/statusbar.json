@@ -95,6 +95,8 @@
   "boxWidthAbbr": "B",
   "boxHeightAbbr": "H",
   "boxSizeHint": "Skriv en værdi + Enter — eller klik udenfor for at anvende",
+  "boxSizeDrag": "Træk for at flytte feltet",
+  "boxSizeCorner": "Flyt til næste hjørne af figuren",
   "ocr": {
     "progress": {
       "starting": "Genkender tekst...",

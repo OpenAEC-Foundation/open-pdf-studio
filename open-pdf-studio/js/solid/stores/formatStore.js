@@ -17,7 +17,9 @@ import {
   zetGereedschapOpmaak, stijlTypeVanGereedschap, gereedschapKanZonderRand, geldigeLettergrootte,
 } from '../../tools/gereedschap-opmaak.js';
 import { heeftVulDekking, vulDekking } from '../../annotations/vul-dekking.js';
-import { kanZonderRand } from '../../annotations/fill-utils.js';
+import { kanZonderRand, hasStroke } from '../../annotations/fill-utils.js';
+import { GEEN_RAND, herstelRand } from '../../annotations/randstijl.js';
+import { canApplyLineStyle } from '../../annotations/geometric-line-styles.js';
 
 // Een symbool (SVG-stempel) wordt als raster getekend: kleur en lijndikte
 // moeten na de wijziging de SVG in, anders heeft de werkbalk geen effect (#398).
@@ -331,6 +333,22 @@ export function setFormatNoStroke() {
   if (!kanGeenRand()) return;
   zetOpmaak({ strokeColor: 'none' }, ann => {
     if (kanZonderRand(ann.type)) ann.strokeColor = 'none';
+  });
+}
+
+/**
+ * A choice from the border style list: a line type, or 'none' (#1626), which
+ * is the same as "no border" at the stroke colour. Choosing a line type for a
+ * shape without a border brings the border back in the same undo step.
+ */
+export function setFormatBorderStyle(stijl) {
+  if (stijl === GEEN_RAND) { setFormatNoStroke(); return; }
+  const patch = { borderStyle: stijl };
+  if (kanGeenRand() && !hasStroke(strokeColor())) patch.strokeColor = '#000000';
+  zetOpmaak(patch, ann => {
+    if (!canApplyLineStyle(ann.type, stijl)) return;
+    ann.borderStyle = stijl;
+    herstelRand(ann);
   });
 }
 
