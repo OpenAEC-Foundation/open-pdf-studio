@@ -33,7 +33,13 @@ export function placements(row, box) {
     const y = view.height - bottom - height;
     if (![x, y, right, bottom, width, height].every(Number.isFinite)
       || Math.min(right, bottom, x, y) < -0.0001 || width < 1 || height < 1) throw new Error('outsidePage');
-    const rechthoek = vakNaarPdf({ x, y, width, height }, (u, v) => view.convertToPdfPoint(u, v));
+    const vak = vakNaarPdf({ x, y, width, height }, (u, v) => view.convertToPdfPoint(u, v));
+    // Rounding to 0.01 pt can end just outside the page (595.276 -> 595.28).
+    // The native signer refuses that, so keep the edges on the page box.
+    const page = view.viewBox;
+    const rechthoek = page
+      ? vak.map((value, i) => Math.min(Math.max(value, page[i % 2]), page[i % 2 + 2]))
+      : vak;
     return { pagina, rechthoek };
   });
 }

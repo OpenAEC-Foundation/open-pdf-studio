@@ -31,6 +31,18 @@ test('fixed physical offsets, rotated CropBox and per-sheet override', async () 
   await assert.rejects(planBatch(rows, 'out', { ...box, right: 500 }, ok), /outsidePage/);
 });
 
+test('a mark on the page edge stays inside the page box after rounding', async () => {
+  const viewBox = [0.004, 0.006, 595.276, 841.888];
+  const [x0, y0, x1, y1] = viewBox;
+  const row = make('C:/edge.pdf');
+  row.pages = [{ width: x1 - x0, height: y1 - y0, viewBox, convertToPdfPoint: (x, y) => [x0 + x, y1 - y] }];
+  const place = async edge => (await planBatch([row], 'C:/out', edge, ok))[0].fields[0].rechthoek;
+  const low = await place({ width: 100, height: 50, right: 0, bottom: 0 });
+  assert.deepEqual([low[2], low[1]], [595.276, 0.01]);
+  const high = await place({ width: 100, height: 50, right: x1 - x0 - 100, bottom: y1 - y0 - 50 });
+  assert.deepEqual([high[0], high[3]], [0.004, 841.888]);
+});
+
 test('refuse duplicate destinations and collisions with inputs before signing', async () => {
   for (const path of ['C:/other/A.PDF', 'C:/out/a (signed).pdf']) {
     await assert.rejects(planBatch([rows[0], make(path)], 'C:/out', box, ok), /collision/);
