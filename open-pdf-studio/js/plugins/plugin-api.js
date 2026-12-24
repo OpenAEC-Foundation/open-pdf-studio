@@ -304,6 +304,25 @@ export function createPluginApi(pluginId) {
     }
   }
 
+  // The page objects calls, with what they need from the app (loaded on use).
+  async function pageObjects() {
+    scope.eisActief('pageObjects', pluginId);
+    const [{ maakPageObjectsApi }, pm, loader, { recordPageStructure }, wachtwoord] = await Promise.all([
+      import('./page-objects-api.js'), import('../pdf/page-manager.js'), import('../pdf/loader.js'),
+      import('../core/undo-manager.js'), import('../pdf/wachtwoord-pdf.js'),
+    ]);
+    return maakPageObjectsApi({
+      activeDocument: getActiveDocument,
+      revisionOf: documentRevisie,
+      rotationOf: getPageRotation,
+      bytesOf: () => loader.getCachedPdfBytes(pm.getCacheKey()),
+      readOnlyReason: (doc) => (loader.isPdfAReadOnly() ? 'The document is read-only (PDF/A)'
+        : wachtwoord.heeftBeveiligdeInhoud(doc) ? 'The document is protected' : null),
+      reloadFromBytes: pm.reloadFromBytes,
+      recordPageStructure,
+    });
+  }
+
   function emit(type, event) {
     for (const listener of documentListeners.get(type) || []) {
       try { listener(event); } catch (error) { console.warn(`[plugin] ${type} listener failed`, error); }
@@ -338,6 +357,7 @@ export function createPluginApi(pluginId) {
       drawingSets: true,
       sheetLinks: true,
       pdfLinks: true,
+      pageObjects: true,
       approvalRouting: true,
       ribbonTabs: true,
       structuredCommands: true,
@@ -347,6 +367,8 @@ export function createPluginApi(pluginId) {
       ocrEngines: true,
       assets: true,
       beforeSaveHook: true,
+      // serializeToPdf may return the annotation dictionary to put on the page.
+      serializeToPdfAnnotation: true,
     },
 
     // Runs `listener({ documentId, saveAs })` just before a save reads the
@@ -611,6 +633,34 @@ export function createPluginApi(pluginId) {
         doc, getCachedPdfBytes, getCacheKey: pm.getCacheKey, reloadFromBytes: pm.reloadFromBytes,
         recordPageStructure, rotatieVan: getPageRotation,
       });
+    },
+
+    /**
+     * The page's vector content as objects: every painted path (with its
+     * subpaths and segments) and every text run, with ids for this revision,
+     * in the space of readPageContent. Resolves to { revision, objects }. See
+     * docs/plugin-page-objects-api.md.
+     */
+    async readPageObjects(pageNum, options = {}) {
+      return (await pageObjects()).read(pageNum, options);
+    },
+
+    /**
+     * Remove objects, or single subpaths, from the page content: selection
+     * [{ id, subpaths? }]. One undo step; refused when options.revision no
+     * longer matches. Resolves to { paths, subpaths, texts, forms, revision }.
+     */
+    async removePageObjects(pageNum, selection, options = {}) {
+      return (await pageObjects()).remove(pageNum, selection, options);
+    },
+
+    /**
+     * Move whole objects in the page content: moves [{ id, dx, dy }] in
+     * annotation space (y down). One undo step. Resolves to
+     * { moved, forms, revision }.
+     */
+    async movePageObjects(pageNum, moves, options = {}) {
+      return (await pageObjects()).move(pageNum, moves, options);
     },
 
     readPageContent(pageNum, options = {}) {

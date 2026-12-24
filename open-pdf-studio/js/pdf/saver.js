@@ -813,6 +813,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
         });
 
         let annotDict;
+        let eigenPluginDict = false;
         // Een origineel dat ongewijzigd blijft staan in plaats van een nieuwe dict.
         let behoudenRef = null;
 
@@ -3497,13 +3498,23 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             };
             if (pluginHandler && typeof pluginHandler.serializeToPdf === 'function') {
               try {
-                await pluginHandler.serializeToPdf({
+                const eigen = await pluginHandler.serializeToPdf({
                   pdfDoc: pdfDocLib,
                   page,
                   annotation: ann,
                   convertX,
                   convertY,
                 });
+                // The extension may build the annotation itself (for example a
+                // /Square with OPS_PluginData and a vector /AP) and return its
+                // dictionary (#1596): it goes on the page like any other. Its
+                // appearance stays as the extension drew it.
+                if (eigen instanceof PDFDict) {
+                  const rect = context.lookup(eigen.get(PDFName.of('Rect')));
+                  if (!(rect instanceof PDFArray) || rect.size() !== 4) throw new Error('the returned annotation has no /Rect');
+                  annotDict = eigen;
+                  eigenPluginDict = true;
+                }
               } catch (err) {
                 // Een fout in een extensie mag geen markering van de gebruiker
                 // kosten (#621): bewaar haar gegevens zoals bij een extensie
@@ -3522,7 +3533,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
 
         // Generate appearance stream for better compatibility with other PDF viewers
         // Skip if AP was already set (e.g. image/signature with embedded image)
-        if (annotDict && !annotDict.get(PDFName.of('AP'))) {
+        if (annotDict && !eigenPluginDict && !annotDict.get(PDFName.of('AP'))) {
           // Arcering (#621): de hoek geldt op het scherm, de appearance staat
           // in de ongedraaide pagina.
           const apAnn = pageRot && ann.hatchPattern && ann.hatchPattern !== 'none'
@@ -3536,7 +3547,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
         }
         // Doorzichtigheid ook in de appearance (#512): PDFium en MuPDF negeren
         // /CA zodra er een /AP is.
-        if (annotDict && typeof annotDict.get === 'function') {
+        // Not for a dictionary an extension returned: several of its markups may
+        // share one appearance stream, which this would rewrite in place.
+        if (annotDict && !eigenPluginDict && typeof annotDict.get === 'function') {
           // Een pijl als geheel, zoals het scherm (overlap van schacht en kop).
           // Met de mengmodus (#614) in dezelfde graphics-state.
           // Een vorm met aparte dekking voor lijn en vulling (#685) krijgt /ca
