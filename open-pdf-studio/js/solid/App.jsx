@@ -29,7 +29,7 @@ import CompareView from './components/compare/CompareViewLazy.jsx';
 import SplitPane from './components/SplitPane.jsx';
 import { DockedToolPalette, FloatingToolPalette, DockTargets, PaletteContextMenu } from './components/ToolPalette.jsx';
 import { DockedExtPalette, FloatingExtPalette, ExtDockTargets } from './components/ExtensionToolPalette.jsx';
-import { DockedSymbolPalette, FloatingSymbolPalette, SymbolSettingsDialog } from './components/SymbolPalette.jsx';
+import { DockedSymbolPalette, FloatingSymbolPalette, SymbolSettingsDialog } from './components/SymbolPaletteLazy.jsx';
 import SchedulePanel from './components/SchedulePanel.jsx';
 import { editorOpen } from './stores/symbolEditStore.js';
 const SymbolTypeEditor = lazy(() => import('./components/symbol-edit/SymbolTypeEditor.jsx'));

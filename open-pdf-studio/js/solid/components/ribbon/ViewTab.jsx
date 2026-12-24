@@ -10,7 +10,7 @@ import SplitButton from './SplitButton.jsx';
 import { singlePageIcon, continuousIcon, bookViewIcon, facingPagesIcon, navigationIcon, propertiesIcon, annotationsListIcon, toolPaletteIcon, fullscreenIcon, fullscreenExitIcon, elementVisibilityIcon, annotationLayersIcon, rotateLeftIcon, rotateRightIcon } from '../../data/ribbonIcons.js';
 import { isFullscreen } from '../../stores/ribbonStore.js';
 import { toggleFullscreen } from '../../../ui/chrome/fullscreen.js';
-import { toggleSymbolPalette } from '../SymbolPalette.jsx';
+import { toggleSymbolPalette } from '../SymbolPaletteLazy.jsx';
 import { paletteVisible, toggleToolPalette } from '../ToolPalette.jsx';
 import { symbolPaletteVisible } from '../../stores/symbolStore.js';
 import { toggleKeystrokeOverlay, keystrokeOverlayVisible } from '../KeystrokeOverlay.jsx';
@@ -31,9 +31,15 @@ import { setReaderTracking } from '../../../pdf/reader-mode-view.js';
 import { compareActive, compareFocused, exitCompare } from '../../../compare/compare-store.js';
 import { status as readAloudStatus } from '../../stores/readAloudStore.js';
 import { activeTab as leftPanelTab } from '../../stores/leftPanelStore.js';
-import { splitsWeergave, hefSplitsingOp, zetSplitSync, openDocumentInSplit } from '../../../pdf/split-view/split-view.js';
 import { sneltoetsVoor } from '../../stores/keybindingStore.js';
 import { titleWithShortcut } from '../../../core/keybindings/labels.js';
+
+// Loaded on use, as elsewhere: the split view is not needed to start.
+const split = (opdracht) => import('../../../pdf/split-view/split-view.js').then(opdracht);
+const splitsWeergave = (richting) => split((m) => m.splitsWeergave(richting));
+const hefSplitsingOp = () => split((m) => m.hefSplitsingOp());
+const zetSplitSync = (aan) => split((m) => m.zetSplitSync(aan));
+const openDocumentInSplit = (index) => split((m) => m.openDocumentInSplit(index));
 
 export default function ViewTab() {
   const { t } = useTranslation('ribbon');

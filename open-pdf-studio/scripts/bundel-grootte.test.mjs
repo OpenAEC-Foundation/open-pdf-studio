@@ -67,8 +67,13 @@ const DIST = path.join(app, 'dist');
 // desktop 4298,6 KiB; daarvoor 4284,3. Erbij: het inklappen van lintgroepen, de
 // eigen lijst van het tekenpalet en de keuze van paneeltabbladen, die bij de
 // start al getekend worden. Het venster en de lijst met lintknoppen laden apart.
-export const BUDGET_KB = 4305;
-export const BUDGET_GZIP_KB = 1400;
+// 24-12-2026, round 48: desktop 4315,5 KiB (gzip 1415,8); main was 4284 (1397).
+// Added: moving edges, vertices and whole selections, stored appearances of
+// other programs, menu shortcuts and the arrangement of ribbon and panels, all
+// needed for the first draw or the first drag. The split view and the symbol
+// palette (50 KiB) now load on use to make room.
+export const BUDGET_KB = 4320;
+export const BUDGET_GZIP_KB = 1420;
 
 /** Het pad (relatief aan dist/) van het module-script in index.html. */
 export function entryUitIndex(html) {

@@ -704,15 +704,3 @@ export function SymbolSettingsDialog() {
     </Show>
   );
 }
-
-export function toggleSymbolPalette() {
-  const willBeVisible = !symbolPaletteVisible();
-  setSymbolPaletteVisible(willBeVisible);
-  const mode = symbolPaletteMode();
-  if (willBeVisible && mode.startsWith('docked-')) {
-    registerPaletteDock('symbols', mode.replace('docked-', ''));
-  } else {
-    unregisterPaletteDock('symbols');
-  }
-  saveSymbolPaletteState();
-}
