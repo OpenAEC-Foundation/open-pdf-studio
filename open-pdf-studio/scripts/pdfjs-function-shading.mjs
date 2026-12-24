@@ -1,6 +1,9 @@
 // Derived from Mozilla PDF.js, Copyright Mozilla Foundation, Apache-2.0.
 // https://www.apache.org/licenses/LICENSE-2.0
 // #1319: transform-aware bounded meshes. PDF.js #22618/#22628/#22629, adapted to synchronous 6.4.299 evaluator.
+// #1639: thin rules inside a function get a bounded raster of samples at the
+// device scale (sent by the display side, see pdfjs-function-samples.mjs). The
+// mesh stays for functions it already reproduces, so gradients do not change.
 import { exactBackport } from './pdfjs-exact-backport.mjs';
 
 const REPLACEMENTS = [
@@ -95,6 +98,9 @@ const REPLACEMENTS = [
 }`,
     `class FunctionBasedShading extends BaseShading {
   static MAX_STEP_COUNT = 512;
+  static MAX_FINE_AXIS = 8192;
+  static MAX_FINE_SAMPLES = 1 << 23;
+  static MESH_TOLERANCE = 8;
   constructor(dict, xref, resources, pdfFunctionFactory, globalColorSpaceCache, localColorSpaceCache) {
     super();
     this.bbox = lookupNormalRect(dict.getArray("BBox"), null);
@@ -125,7 +131,72 @@ const REPLACEMENTS = [
     const steps = (span, scale) => MathClamp(Math.ceil(Math.abs(span) * scale), 1, FunctionBasedShading.MAX_STEP_COUNT);
     return [steps(x1 - x0, Math.hypot(a, b)), steps(y1 - y0, Math.hypot(c, d))];
   }
-  getIR([stepsX, stepsY]) {
+  // #1639: samples at twice the device resolution, for correct rule widths.
+  // Null when the transform gives no usable size; capped grids are final.
+  getFineGrid(transform, scale) {
+    const [x0, x1, y0, y1] = this.domain;
+    const [a, b, c, d] = Util.transform(transform, this.matrix);
+    const width = Math.abs(x1 - x0) * Math.hypot(a, b) * scale * 2;
+    const height = Math.abs(y1 - y0) * Math.hypot(c, d) * scale * 2;
+    if (!(width > 0 && height > 0)) return null;
+    let nx = MathClamp(Math.ceil(width), 1, FunctionBasedShading.MAX_FINE_AXIS);
+    let ny = MathClamp(Math.ceil(height), 1, FunctionBasedShading.MAX_FINE_AXIS);
+    const shrink = Math.sqrt(FunctionBasedShading.MAX_FINE_SAMPLES / (nx * ny));
+    if (shrink < 1) {
+      nx = Math.floor(nx * shrink);
+      ny = Math.floor(ny * shrink);
+    }
+    return { nx, ny, capped: nx < width || ny < height };
+  }
+  // Returns the samples, or null when the mesh colors already describe them or
+  // when the work budget of the page is used up.
+  getFineSamples({ nx, ny }, stepsX, stepsY, meshColors, budget) {
+    if (nx * ny > budget.samples) return null;
+    budget.samples -= nx * ny;
+    const { cs, fn } = this;
+    const [x0, x1, y0, y1] = this.domain;
+    const samples = new Uint8ClampedArray(nx * ny * 4);
+    const comps = new Float32Array(nx * cs.numComps);
+    const xyBuf = new Float32Array(2);
+    // The last mesh vertex holds the color half a step inside the domain.
+    const locate = (i, count, steps) => {
+      const position = (i + 0.5) / count * steps;
+      const cell = Math.min(Math.floor(position), steps - 1);
+      return [cell, (position - cell) * (cell === steps - 1 ? 2 : 1)];
+    };
+    const cells = new Uint16Array(nx), weights = new Float32Array(nx);
+    for (let i = 0; i < nx; i++) [cells[i], weights[i]] = locate(i, nx, stepsX);
+    const start = Date.now();
+    let differs = false;
+    for (let j = 0; j < ny; j++) {
+      xyBuf[1] = y0 + (y1 - y0) * (j + 0.5) / ny;
+      for (let i = 0, offset = 0; i < nx; i++, offset += cs.numComps) {
+        xyBuf[0] = x0 + (x1 - x0) * (i + 0.5) / nx;
+        fn(xyBuf, 0, comps, offset);
+      }
+      const rowOffset = j * nx * 4;
+      cs.getRgbItems(comps, nx, samples, rowOffset, 1);
+      if (Date.now() - start > budget.time) {
+        budget.time = 0;
+        return null;
+      }
+      if (differs) continue;
+      const [row, wy] = locate(j, ny, stepsY);
+      const top = row * (stepsX + 1) * 4, bottom = top + (stepsX + 1) * 4;
+      for (let i = 0; i < nx && !differs; i++) {
+        const left = cells[i] * 4, wx = weights[i];
+        for (let k = 0; k < 3; k++) {
+          const upper = meshColors[top + left + k] * (1 - wx) + meshColors[top + left + 4 + k] * wx;
+          const lower = meshColors[bottom + left + k] * (1 - wx) + meshColors[bottom + left + 4 + k] * wx;
+          const color = MathClamp(upper * (1 - wy) + lower * wy, 0, 255);
+          if (Math.abs(color - samples[rowOffset + i * 4 + k]) > FunctionBasedShading.MESH_TOLERANCE) differs = true;
+        }
+      }
+    }
+    budget.time -= Date.now() - start;
+    return differs ? samples : null;
+  }
+  getIR([stepsX, stepsY], fineGrid = null, budget = null) {
     const { cs, fn, matrix } = this;
     const [x0, x1, y0, y1] = this.domain;
     const verticesPerRow = stepsX + 1;
@@ -169,6 +240,11 @@ const REPLACEMENTS = [
     if (batchCount > 0) {
       cs.getRgbItems(comps, batchCount, colors, colorOffset, 1);
     }
+    const refinable = !!fineGrid && !fineGrid.capped;
+    const samples = fineGrid && budget.time > 0 ? this.getFineSamples(fineGrid, stepsX, stepsY, colors, budget) : null;
+    if (samples) {
+      return ["FunctionSamples", samples, fineGrid.nx, fineGrid.ny, this.domain, matrix, this.bbox, this.background, refinable];
+    }
     const ps = new Uint32Array(totalVertices);
     for (let i = 0; i < totalVertices; i++) {
       ps[i] = i;
@@ -184,7 +260,7 @@ const REPLACEMENTS = [
       colData,
       vertexCount
     } = buildMeshVertexData(coords, colors, figures);
-    return ["Mesh", ShadingType.FUNCTION_BASED, posData, colData, vertexCount, this.bounds, this.bbox, this.background];
+    return ["Mesh", ShadingType.FUNCTION_BASED, posData, colData, vertexCount, this.bounds, this.bbox, this.background, refinable];
   }
 }`
   ],
@@ -239,10 +315,13 @@ const REPLACEMENTS = [
       }
       const entry = cached ?? { parsed, ids: new Map() };
       const grid = parsed.getSamplingGrid(transform);
-      const key = grid.join(",");
+      // A Type 3 glyph uses a binary form that only knows the mesh.
+      const sampling = this._functionSampling;
+      const fineGrid = this.parsingType3Font ? null : parsed.getFineGrid(transform, sampling.scale);
+      const key = [...grid, fineGrid?.nx, fineGrid?.ny].join(",");
       let id = entry.ids.get(key);
       if (!id) {
-        id = this._sendShadingPattern(parsed.getIR(grid));
+        id = this._sendShadingPattern(parsed.getIR(grid, fineGrid, sampling));
         // Bound lookup metadata; already-emitted meshes remain owned by the operator list.
         if (entry.ids.size >= 8) entry.ids.delete(entry.ids.keys().next().value);
         entry.ids.set(key, id);
@@ -259,13 +338,13 @@ const REPLACEMENTS = [
     }
   }
   _sendShadingPattern(patternIR) {
-    let id = \`pattern_\${this.idFactory.createObjId()}\`;
+    let id = \`pattern_fs\${this._functionSampling.scale}_\${this.idFactory.createObjId()}\`;
     if (this.parsingType3Font) {
       id = \`\${this.idFactory.getDocId()}_type3_\${id}\`;
       const buffer = compilePatternInfo(patternIR);
       this.handler.send("commonobj", [id, "Pattern", buffer], [buffer]);
     } else {
-      this.handler.send("obj", [id, this.pageProxyId, "Pattern", patternIR]);
+      this.handler.send("obj", [id, this.pageProxyId, "Pattern", patternIR], patternIR[0] === "FunctionSamples" ? [patternIR[1].buffer] : undefined);
     }
     return id;
   }`
@@ -360,6 +439,50 @@ const REPLACEMENTS = [
     `      fallbackFontDict: this._fallbackFontDict,
       initialState
     });`
+  ],
+  // #1639: device scale per operator list, and one sampling budget per page.
+  [
+    `    this.options = options || DefaultPartialEvaluatorOptions;`,
+    `    this.options = options || DefaultPartialEvaluatorOptions;
+    this._functionSampling = { scale: 2, samples: 1 << 24, time: 2000 };`
+  ],
+  [
+    `      cacheKey,
+      annotationStorage,
+      modifiedIds
+    }, sink) {`,
+    `      cacheKey,
+      annotationStorage,
+      modifiedIds,
+      functionScale
+    }, sink) {`
+  ],
+  [
+    `          modifiedIds,
+          pageIndex,
+          pageProxyId
+        }).then(() => {`,
+    `          modifiedIds,
+          functionScale,
+          pageIndex,
+          pageProxyId
+        }).then(() => {`
+  ],
+  [
+    `    annotationStorage = null,
+    modifiedIds = null
+  }) {
+    const contentStreamPromise = this.getContentStream();`,
+    `    annotationStorage = null,
+    modifiedIds = null,
+    functionScale = 2
+  }) {
+    const contentStreamPromise = this.getContentStream();`
+  ],
+  [
+    `    const partialEvaluator = this._createPartialEvaluator(handler, pageIndex, pageProxyId);`,
+    `    const partialEvaluator = this._createPartialEvaluator(handler, pageIndex, pageProxyId);
+    partialEvaluator._functionSampling.scale = functionScale;`
   ]
 ];
 
