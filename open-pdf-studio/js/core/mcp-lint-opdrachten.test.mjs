@@ -112,7 +112,7 @@ test('app_click_element meldt het geactiveerde tabblad, ook van een extensie', (
 
 test('app_list_commands: tabbladen eerst; extensietabbladen uit het register, DOM-tabbladen via de DOM', () => {
   const lijst = stuk('async function handleListCommands', 'async function handleRunCommand');
-  assert.match(lijst, /let alles = \[\.\.\.tabbladen, \.\.\.lint, \.\.\.gereedschap, \.\.\.extensie\];/);
+  assert.match(lijst, /let alles = \[\.\.\.tabbladen, \.\.\.lint, \.\.\.gereedschap, \.\.\.extensie, \.\.\.menus\];/);
   assert.match(lijst, /tabCommands: tabbladen\.length,/);
   const perTab = stuk('async function _lintKnoppenPerTab', '\n}\n');
   assert.match(perTab, /if \(soort === 'extension'\) continue;/);

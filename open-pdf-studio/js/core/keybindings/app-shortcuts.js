@@ -18,6 +18,7 @@ import { RIBBON_COMMANDS } from './ribbon-commands.generated.js';
 import { formatBinding, bindingParts, detectPlatform, eventFieldsFor } from './binding.js';
 import { customShortcutFor } from './dispatch.js';
 import { sequenceCommandTable } from './sequences.js';
+import { isToolSetOpdracht, itemVanOpdracht, heeftToolSetSneltoets } from './toolset-commands.js';
 import { MENU_COMMANDS, isMenuOpdracht, statusOpdrachten } from './menu-commands.js';
 import { extensieOpdrachten, voerExtensieOpdrachtUit } from '../../plugins/extension-commands.js';
 
@@ -123,9 +124,16 @@ let _menu = null;
 /** ContextMenuHost.jsx: how a menu item runs; reports itself why it cannot. */
 export function zetMenuOpdrachtUitvoerder(fn) { _menu = fn; }
 
+let _toolSet = null;
+/** toolSetsStore.js: how a tool set item is used, by its item id. */
+export function zetToolSetUitvoerder(fn) { _toolSet = fn; }
+/** Has the user given a tool set item a shortcut? Then the catalog must be loaded. */
+export const toolSetSneltoetsenNodig = () => heeftToolSetSneltoets(sneltoetsen.getOverrides());
+
 /** Run a command by its id. */
 export async function voerSneltoetsUit(id, e = null) {
   if (typeof id !== 'string') return false;
+  if (isToolSetOpdracht(id)) return _toolSet ? !!(await _toolSet(itemVanOpdracht(id))) : false;
   if (isMenuOpdracht(id)) return _menu ? !!(await _menu(id)) : false;
   if (id.startsWith('ext:')) {
     const r = await voerExtensieOpdrachtUit(id, { source: 'ui' });

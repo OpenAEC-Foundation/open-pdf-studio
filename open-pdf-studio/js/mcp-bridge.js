@@ -3243,6 +3243,7 @@ const _isRegisterOpdracht = (id) => /^(menu|toolset):/.test(id);
 async function _registerOpdrachten() {
   const { sneltoetsen, sneltoetsTekst } = await import('./core/keybindings/app-shortcuts.js');
   const { commandLabel } = await import('./core/keybindings/labels.js');
+  await (await import('./solid/stores/keybindingStore.js')).laadToolSetOpdrachten();
   const i18n = (await import('./i18n/config.js')).default;
   const t = i18n.t.bind(i18n);
   return sneltoetsen.commands().filter((c) => _isRegisterOpdracht(c.id)).map((c) => ({
@@ -3298,6 +3299,7 @@ async function handleRunCommand(params) {
 
   if (_isRegisterOpdracht(command)) {
     const { sneltoetsen, voerSneltoetsUit } = await import('./core/keybindings/app-shortcuts.js');
+    if (command.startsWith('toolset:')) await (await import('./solid/stores/keybindingStore.js')).laadToolSetOpdrachten();
     if (!sneltoetsen.has(command)) return { ok: false, error: `unknown command: ${command} — see app_list_commands` };
     return (await voerSneltoetsUit(command))
       ? { ok: true, command }

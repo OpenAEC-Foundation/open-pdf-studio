@@ -175,24 +175,24 @@ export default function AppMenu() {
                 binnenkort={SUPERCLOUD_OPSLAG_AAN ? undefined : t('comingSoon')} onClick={() => {}} />
             </Show>
             <MenuItem id="menu-save-as-ifcx" icon={ICONS.saveAs} label={ifcxOpslaanLabel(t('saveAs'))} disabled={!state.documents[state.activeDocumentIndex]} onClick={() => actionAndClose(opslaanAlsIfcx)} />
-            <MenuItem id="menu-pdfa" icon={ICONS.pdfa} label={t('pdfa')} cmd="menu:file.pdfa" disabled={!state.documents[state.activeDocumentIndex]} onClick={() => actionAndClose(() => openDialog('pdfa'))} />
+            <MenuItem cmd="menu:file.pdfa" id="menu-pdfa" icon={ICONS.pdfa} label={t('pdfa')} disabled={!state.documents[state.activeDocumentIndex]} onClick={() => actionAndClose(() => openDialog('pdfa'))} />
             <MenuItem id="menu-print" icon={ICONS.print} label={t('print')} shortcut={sneltoetsVoor('file.print')} onClick={() => actionAndClose(showPrintDialog)} />
-            <Show when={isTauri()}><MenuItem id="menu-print-area" icon={ICONS.print} label={t('dialogs:print.selectArea')} cmd="menu:file.printArea" disabled={!state.documents[state.activeDocumentIndex]?.pdfDoc} onClick={() => actionAndClose(selectPrintArea)} /></Show>
+            <Show when={isTauri()}><MenuItem cmd="menu:file.printArea" id="menu-print-area" icon={ICONS.print} label={t('dialogs:print.selectArea')} disabled={!state.documents[state.activeDocumentIndex]?.pdfDoc} onClick={() => actionAndClose(selectPrintArea)} /></Show>
             <Divider />
-            <MenuItem icon={ICONS.annotateScreenshot} label={t('annotateScreenshot')} cmd="menu:file.annotateScreenshot" onClick={() => actionAndClose(() => import('../../../tools/screenshot-annotate.js').then((m) => m.annotateClipboardScreenshot()))} />
+            <MenuItem cmd="menu:file.annotateScreenshot" icon={ICONS.annotateScreenshot} label={t('annotateScreenshot')} onClick={() => actionAndClose(() => import('../../../tools/screenshot-annotate.js').then((m) => m.annotateClipboardScreenshot()))} />
             <Divider />
-            <MenuItem icon={ICONS.import} label={t('import')} cmd="menu:file.import" active={getActivePanel() === 'import'} onClick={() => setActivePanel('import')} />
-            <MenuItem icon={ICONS.export} label={t('export')} cmd="menu:file.export" active={getActivePanel() === 'export'} onClick={() => setActivePanel('export')} />
+            <MenuItem cmd="menu:file.import" icon={ICONS.import} label={t('import')} active={getActivePanel() === 'import'} onClick={() => setActivePanel('import')} />
+            <MenuItem cmd="menu:file.export" icon={ICONS.export} label={t('export')} active={getActivePanel() === 'export'} onClick={() => setActivePanel('export')} />
             <Divider />
             <MenuItem id="menu-extensions" icon={ICONS.extensions} label={t('extensions')} onClick={() => { closeAppMenu(); openDialog('extensions'); }} />
             <Divider />
             <MenuItem icon={ICONS.docProperties} label={t('docProperties')} shortcut={sneltoetsVoor('file.properties')} onClick={() => actionAndClose(showDocPropertiesDialog)} />
-            <MenuItem icon={ICONS.workflows} label={t('workflows')} cmd="menu:file.workflows" onClick={() => actionAndClose(() => openDialog('document-workflows'))} />
-            <MenuItem icon={ICONS.drawingSets} label={t('drawingSets')} cmd="menu:file.drawingSets" onClick={() => actionAndClose(() => openDialog('drawing-sets'))} />
-            <MenuItem icon={ICONS.sheetLinks} label={t('sheetLinks')} cmd="menu:file.sheetLinks" onClick={() => actionAndClose(() => openDialog('sheet-links'))} />
-            <MenuItem icon={ICONS.approvalRouting} label={t('approvalRouting')} cmd="menu:file.approvalRouting" onClick={() => actionAndClose(() => openDialog('approval-routing'))} />
-            <MenuItem icon={ICONS.sharedReview} label={t('sharedReview')} cmd="menu:file.sharedReview" onClick={() => actionAndClose(() => openDialog('shared-review'))} />
-            <Show when={isTauri()}><MenuItem icon={ICONS.sharedReview} label={t('dialogs:centralReview.title')} cmd="menu:file.centralReview" onClick={() => actionAndClose(() => openDialog('central-review'))} /></Show>
+            <MenuItem cmd="menu:file.workflows" icon={ICONS.workflows} label={t('workflows')} onClick={() => actionAndClose(() => openDialog('document-workflows'))} />
+            <MenuItem cmd="menu:file.drawingSets" icon={ICONS.drawingSets} label={t('drawingSets')} onClick={() => actionAndClose(() => openDialog('drawing-sets'))} />
+            <MenuItem cmd="menu:file.sheetLinks" icon={ICONS.sheetLinks} label={t('sheetLinks')} onClick={() => actionAndClose(() => openDialog('sheet-links'))} />
+            <MenuItem cmd="menu:file.approvalRouting" icon={ICONS.approvalRouting} label={t('approvalRouting')} onClick={() => actionAndClose(() => openDialog('approval-routing'))} />
+            <MenuItem cmd="menu:file.sharedReview" icon={ICONS.sharedReview} label={t('sharedReview')} onClick={() => actionAndClose(() => openDialog('shared-review'))} />
+            <Show when={isTauri()}><MenuItem cmd="menu:file.centralReview" icon={ICONS.sharedReview} label={t('dialogs:centralReview.title')} onClick={() => actionAndClose(() => openDialog('central-review'))} /></Show>
             {/* Niet-opgeslagen werk dat nog bewaard is: hier terug te vinden nadat het venster is uitgesteld. */}
             <Show when={herstelAanbod().length > 0}>
               <MenuItem id="menu-recover-unsaved" icon={ICONS.about} label={t('dialogs:recovery.menu', { count: herstelAanbod().length })} onClick={() => actionAndClose(toonHerstelVenster)} />
@@ -200,8 +200,8 @@ export default function AppMenu() {
             <Divider />
             <MenuItem icon={ICONS.preferences} label={t('preferences')} shortcut={sneltoetsVoor('app.preferences')} onClick={() => actionAndClose(showPreferencesDialog)} />
             {/* User profile (#1358): settings, tool sets, layout and shortcuts in one file. */}
-            <MenuItem id="menu-export-profile" icon={ICONS.export} label={t('exportProfile')} cmd="menu:file.exportProfile" onClick={() => actionAndClose(() => openDialog('profile', { mode: 'export' }))} />
-            <MenuItem id="menu-import-profile" icon={ICONS.import} label={t('importProfile')} cmd="menu:file.importProfile" onClick={() => actionAndClose(() => openDialog('profile', { mode: 'import' }))} />
+            <MenuItem cmd="menu:file.exportProfile" id="menu-export-profile" icon={ICONS.export} label={t('exportProfile')} onClick={() => actionAndClose(() => openDialog('profile', { mode: 'export' }))} />
+            <MenuItem cmd="menu:file.importProfile" id="menu-import-profile" icon={ICONS.import} label={t('importProfile')} onClick={() => actionAndClose(() => openDialog('profile', { mode: 'import' }))} />
             <Divider />
             <MenuItem icon={ICONS.about} label={t('about')} onClick={() => actionAndClose(() => openDialog('about'))} />
             <MenuItem id="menu-whats-new" icon={ICONS.about} label={t('whatsNew.title')} onClick={() => actionAndClose(() => import('../../../help/whats-new-trigger.js').then(m => m.openWhatsNewManual()))} />

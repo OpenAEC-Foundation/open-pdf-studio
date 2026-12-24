@@ -13,7 +13,8 @@ import { menuDoelBij } from '../../ui/chrome/context-menus.js';
 import { updateStatusMessage } from '../../ui/chrome/status-bar.js';
 import { heeftTekstselectie } from '../../ui/panels/bladwijzer-plek.js';
 import { kiesbareStatussen, statusLijst, statusNaam } from '../../review/status-sets.js';
-import { sneltoetsen, zetStatusBron } from '../../core/keybindings/app-shortcuts.js';
+import { sneltoetsVersie, laadToolSetOpdrachten } from '../stores/keybindingStore.js';
+import { sneltoetsen, zetStatusBron, toolSetSneltoetsenNodig } from '../../core/keybindings/app-shortcuts.js';
 import i18next from '../../i18n/config.js';
 import { createEffect, untrack } from 'solid-js';
 import { zetMenuUitvoerder, zetMenuOmgeving, klikMenuItem, opdrachtNaam } from './menu-opdracht.js';
@@ -69,6 +70,9 @@ export async function voerContextmenuOpdrachtUit(id, menu, menuEl) {
   }
 }
 
+let _toolSets = null;
+const laadToolSets = () => { _toolSets ??= laadToolSetOpdrachten(); };
+
 /** ContextMenuHost (always mounted): connect the menus to the shortcuts. */
 export function koppelMenuOpdrachten(voer) {
   for (const menu of ['annotation', 'annotationMulti', 'page', 'textSelection', 'bookmark', 'thumbnail']) {
@@ -89,6 +93,8 @@ export function koppelMenuOpdrachten(voer) {
     const lijst = statusLijst(state.preferences);
     return kiesbareStatussen(lijst).map((s) => ({ key: s.key, naam: statusNaam(s.key, lijst, (k) => t(k, { ns: 'context' })) }));
   }));
+  // A shortcut for a tool set item works before the panel was ever open (#1592).
+  createEffect(() => { sneltoetsVersie(); if (untrack(toolSetSneltoetsenNodig)) laadToolSets(); });
   let vorige = null;
   createEffect(() => {
     const nu = JSON.stringify(statusLijst(state.preferences));

@@ -8,7 +8,7 @@ import { isReserved } from '../../../core/keybindings/dispatch.js';
 import { serializeShortcutsFile, parseShortcutsFile, FILE_EXTENSION } from '../../../core/keybindings/io.js';
 import { SHORTCUT_PRESETS, presetById, presetOverrides, vervangtEigenSneltoetsen } from '../../../core/keybindings/presets.js';
 import { commandLabel, categoryLabel, groupCommands, matchesSearch } from '../../../core/keybindings/labels.js';
-import { sneltoetsVersie } from '../../stores/keybindingStore.js';
+import { sneltoetsVersie, laadToolSetOpdrachten } from '../../stores/keybindingStore.js';
 import { openFileDialog, saveFileDialog, readBinaryFile, writeBinaryFile } from '../../../core/platform.js';
 import PrefSelect from './PrefSelect.jsx';
 
@@ -21,6 +21,8 @@ export default function KeyboardShortcutsTab(props) {
   const { t, language } = useTranslation('preferences');
   const [overrides, setOverrides] = props.prefs.keyboardShortcuts;
   const model = sneltoetsen.model;
+  // The items of the tool sets are commands too (#1592).
+  void laadToolSetOpdrachten();
 
   const [zoek, setZoek] = createSignal('');
   const [gekozen, setGekozen] = createSignal(null);

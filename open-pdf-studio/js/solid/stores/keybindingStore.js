@@ -15,6 +15,12 @@ sneltoetsen.subscribe(() => setVersie((v) => v + 1));
 zetTaalBron(() => i18next.language || 'en');
 i18next.on('languageChanged', () => sneltoetsen.refresh());
 
+/** Load the tool sets, so that their items are among the commands (#1592). */
+export function laadToolSetOpdrachten() {
+  return import('./toolSetsStore.js').then((m) => m.ensureToolSetsLoaded())
+    .catch((e) => console.warn('[shortcuts] tool sets not loaded:', e));
+}
+
 /** Changes whenever the shortcuts or the commands change. */
 export const sneltoetsVersie = versie;
 

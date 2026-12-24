@@ -63,6 +63,9 @@ export function categoryLabel(category, t) {
     const naam = t(`ribbon:tabs.${tab}`, { defaultValue: tab });
     return t('preferences:keyboardShortcuts.categories.ribbon', { tab: naam, defaultValue: `Ribbon: ${naam}` });
   }
+  if (typeof category === 'string' && category.startsWith('toolSets:')) {
+    return `${t('properties:toolSets.title', { defaultValue: 'Tool Sets' })}: ${category.slice('toolSets:'.length)}`;
+  }
   if (typeof category === 'string' && category.startsWith('menu:')) {
     const naam = MENU_NAMEN[category] ? t(MENU_NAMEN[category]) : category.slice('menu:'.length);
     return t('preferences:keyboardShortcuts.categories.menu', { menu: naam, defaultValue: `Context menu: ${naam}` });
