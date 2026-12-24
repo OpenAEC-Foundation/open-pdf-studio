@@ -5,7 +5,7 @@ import RibbonButton from './RibbonButton.jsx';
 import RibbonButtonStack from './RibbonButtonStack.jsx';
 import { state, getActiveDocument } from '../../../core/state.js';
 import { isPdfAReadOnly } from '../../../pdf/loader.js';
-import { bringToFront, sendToBack, bringForward, sendBackward, flipHorizontal, flipVertical, rotateAnnotation } from '../../../annotations/z-order.js';
+import { bringToFront, sendToBack, bringForward, sendBackward, flipHorizontal, flipVertical, rotateSelection } from '../../../annotations/z-order.js';
 import { cloneAnnotation } from '../../../annotations/factory.js';
 import { recordBulkModify } from '../../../core/undo-manager.js';
 import {
@@ -155,7 +155,7 @@ export default function ArrangeTab() {
               onClick={() => {
                 const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
                 const originals = anns.map(a => cloneAnnotation(a));
-                for (const ann of anns) rotateAnnotation(ann, -90);
+                rotateSelection(anns, -90);
                 recordBulkModify(anns, originals);
               }}>
               <span ref={el => { el.innerHTML = rotateCcwIcon; }} />
@@ -165,7 +165,7 @@ export default function ArrangeTab() {
               onClick={() => {
                 const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
                 const originals = anns.map(a => cloneAnnotation(a));
-                for (const ann of anns) rotateAnnotation(ann, 90);
+                rotateSelection(anns, 90);
                 recordBulkModify(anns, originals);
               }}>
               <span ref={el => { el.innerHTML = rotateCwIcon; }} />
@@ -175,7 +175,7 @@ export default function ArrangeTab() {
               onClick={() => {
                 const anns = [...(getActiveDocument()?.selectedAnnotations || [])];
                 const originals = anns.map(a => cloneAnnotation(a));
-                for (const ann of anns) rotateAnnotation(ann, 180);
+                rotateSelection(anns, 180);
                 recordBulkModify(anns, originals);
               }}>
               <span ref={el => { el.innerHTML = rotate180Icon; }} />

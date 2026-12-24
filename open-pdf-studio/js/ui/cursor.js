@@ -19,6 +19,7 @@ import { state, getActiveDocument } from '../core/state.js';
 import { interactionState } from '../core/stores/interaction-store.js';
 import { getAnnotationHoverCursor } from './cursors/annotation-cursors.js';
 import { getCursorForHandle } from '../annotations/handles.js';
+import { isGroepGreep } from '../annotations/groepsvak.js';
 import { getAnnotationType } from '../plugins/annotation-type-registry.js';
 import { aanraakActie } from '../tools/aanraak-gebaar.js';
 
@@ -68,7 +69,8 @@ const cursor = createMemo(() => {
 
   // 2. Resize handle being dragged → handle's directional cursor
   if (interactionState.isResizing && interactionState.activeHandle) {
-    const ann = interactionState.originalAnnotation;
+    // Het gezamenlijke kader (#1384) staat recht op de pagina.
+    const ann = isGroepGreep(interactionState.activeHandle) ? null : interactionState.originalAnnotation;
     return getCursorForHandle(interactionState.activeHandle, schermRotatie(ann), ann);
   }
 
@@ -86,6 +88,9 @@ const cursor = createMemo(() => {
   // 6. Hovering a resize handle on the (single) selected annotation
   if (interactionState.hoverHandle) {
     const sel = getActiveDocument()?.selectedAnnotations || [];
+    if (isGroepGreep(interactionState.hoverHandle)) {
+      return getCursorForHandle(interactionState.hoverHandle, schermRotatie(null), null);
+    }
     const hoverAnn = sel.length === 1 ? sel[0] : null;
     if (hoverAnn) {
       return getCursorForHandle(interactionState.hoverHandle, schermRotatie(hoverAnn), hoverAnn);

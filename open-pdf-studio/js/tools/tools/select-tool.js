@@ -29,6 +29,10 @@ const GEVEL_RAAK_PX = 6;
 import { inSelectieVak } from '../../plattegrond/ruimte-koppeling.js';
 import { verwerkSlotKlik, slotTooltip } from '../../annotations/stramien-slot.js';
 import { zijdeIndexUitGreep } from '../../annotations/vlak-zijden.js';
+import { VERPLAATS_GREPEN } from '../sleep-as.js';
+import { groepsvak, groepGreepBij } from '../../annotations/groepsvak.js';
+import { zijdeGreepBij, hoekpuntVanGreep, hoekpuntenInKader, alleHoekpunten, contourVan } from '../../annotations/contour-bewerken.js';
+import { gekozenHoekpunten, isHoekpuntGekozen, kiesHoekpunten, wisHoekpunten } from '../hoekpunt-selectie.js';
 import {
   isTextAnchored, correctionKind, expandCorrectionGroups, replaceParentOf,
 } from '../../annotations/corrections/model.js';
@@ -51,6 +55,22 @@ export function isNagebootsteDubbelklik(e) {
   return e?.detail === 2 && !(typeof Event !== 'undefined' && e instanceof Event);
 }
 
+// De greep van de rechte zijde onder de aanwijzer die evenwijdig te verschuiven
+// is (#1380), of null. Alleen als er geen andere annotatie bovenop ligt.
+function teVerschuivenZijde(ctx, e, ann, doc) {
+  if (!ann || ann.locked || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || ann.page !== doc?.currentPage) return null;
+  const zijde = zijdeGreepBij(ann, ctx.x, ctx.y, 5 / (getEffectiveScale() || 1));
+  if (!zijde) return null;
+  const boven = ctx.findAnnotationAt(ctx.x, ctx.y);
+  return !boven || boven === ann ? zijde : null;
+}
+
+// De greep van het gezamenlijke kader onder de aanwijzer, of null.
+function groepGreepOnder(selectie, ctx) {
+  const vak = groepsvak(selectie);
+  return vak && vak.page === ctx.pageNum ? groepGreepBij(vak, ctx.x, ctx.y, getEffectiveScale() || 1) : null;
+}
+
 export const selectTool = {
   name: 'select',
   cursor: 'default',
@@ -66,6 +86,19 @@ export const selectTool = {
     const selAnn = selAnns.length === 1 ? selAnns[0] : null;
     // A hole edge may fail the filled-area hit test. Preserve the selected
     // contour for its context menu and double-click gesture.
+    // Een selectie van meer annotaties heeft een gezamenlijk kader (#1384):
+    // zijn grepen gaan voor alles wat eronder ligt.
+    if (!pdfaLocked && selAnns.length > 1 && e.button === 0 && !isNagebootsteDubbelklik(e)) {
+      const greep = groepGreepOnder(selAnns, ctx);
+      if (greep) {
+        state.isResizing = true;
+        state.activeHandle = greep;
+        state.originalAnnotation = null;
+        state.originalAnnotations = selAnns.map(a => ctx.cloneAnnotation(a));
+        state._groepSleep = { vak: groepsvak(selAnns), beweging: null };
+        return;
+      }
+    }
     const areaHit = selAnn?.page === doc?.currentPage && isAnnotationPickableInView(selAnn)
       ? areaVertexHit(selAnn, x, y, AREA_VERTEX_HIT_PX / (getEffectiveScale() || 1)) : null;
     if (areaHit && e.button === 2) return;
@@ -86,7 +119,6 @@ export const selectTool = {
       // Het draaipunt (#826) staat standaard op de plek van de verplaatsgreep
       // in het midden; Ctrl+slepen daar blijft dus een kopie maken. Een
       // verplaatst draaipunt kan buiten de vorm liggen: daar blijft het slepen.
-      const VERPLAATS_GREPEN = ['rect_center', 'circle_center', 'line_mid', 'callout_move', 'label_move'];
       const verplaatsGreep = VERPLAATS_GREPEN.includes(handleType)
         || zijdeIndexUitGreep(handleType) !== null
         || (handleType === 'pivot' && !heeftEigenDraaipunt(selAnn));
@@ -204,6 +236,14 @@ export const selectTool = {
         state.isResizing = true;
         state.activeHandle = handleType;
         state.originalAnnotation = ctx.cloneAnnotation(selAnn);
+        // Hoekpunten aanwijzen (#1381): Shift+klik wisselt er een (bij het
+        // loslaten, tool-dispatcher _finishDragResize); een andere greep of
+        // een niet aangewezen hoekpunt laat de aanwijzing vervallen.
+        if (hoekpuntVanGreep(handleType) && e.shiftKey && !selAnn.locked && contourVan(selAnn)) {
+          state._shiftKnoopOp = handleType;
+        } else if (!isHoekpuntGekozen(selAnn, handleType)) {
+          if (wisHoekpunten()) ctx.redraw();
+        }
         return;
       }
     }
@@ -229,6 +269,26 @@ export const selectTool = {
     const armedMarquee = !!state.armedMarquee;
     if (armedMarquee) state.armedMarquee = false;
 
+    // Slepen aan een rechte zijde van de geselecteerde vorm (#1380): de zijde
+    // schuift evenwijdig op. Met Shift, Ctrl of Alt houdt de sleep zijn
+    // andere betekenis (recht verplaatsen, kopieren, buigen).
+    if (!armedMarquee && !pdfaLocked && e.button === 0 && !isNagebootsteDubbelklik(e)) {
+      const zijde = teVerschuivenZijde(ctx, e, selAnn, doc);
+      if (zijde) {
+        let getal = false;
+        try { getal = tryStartInlineNumberEdit(selAnn, x, y); }
+        catch (err) { console.error('[select] inline number edit error', err); }
+        if (!getal) {
+          wisHoekpunten();
+          state.isResizing = true;
+          state.activeHandle = zijde;
+          state.originalAnnotation = ctx.cloneAnnotation(selAnn);
+        }
+        ctx.redraw();
+        return;
+      }
+    }
+
     const clickedAnnotation = armedMarquee ? null : (ctx.findAnnotationAt(x, y)
       || (areaHit && !e.ctrlKey && !e.metaKey ? selAnn : null));
     // Auto-exit edit-contour mode when clicking outside the currently edited annotation
@@ -236,6 +296,7 @@ export const selectTool = {
       state.editingContour = null;
     }
     if (clickedAnnotation) {
+      wisHoekpunten();
       // Double-click to edit textbox/callout
       if (!pdfaLocked && e.detail === 2 && ['textbox', 'callout'].includes(clickedAnnotation.type)) {
         ctx.startTextEditing(clickedAnnotation);
@@ -301,10 +362,19 @@ export const selectTool = {
         }
         ctx.redraw();
       } else if (e.shiftKey || erbijKlikken) {
-        // Shift+click: toggles the annotation in the selection (no drag). A
-        // click on a selected one removes it, and with it the rest of its
-        // group (groupId), since a group is selected as one unit.
-        if (ctx.isSelected(clickedAnnotation)) {
+        // Shift+click, or any click with "successive clicks add" on (#1603):
+        // toggles the annotation in the selection. A click on a
+        // selected one removes it, and with it the rest of its group
+        // (groupId), since a group is selected as one unit. Shift+DRAG moves
+        // the selection horizontally or vertically (#1634), so taking a
+        // selected annotation out waits for the release (tool-dispatcher
+        // _finishDragResize) and only happens when nothing was dragged.
+        const magSlepen = !pdfaLocked && e.button === 0 && !isTextAnchored(clickedAnnotation)
+          && !isNagebootsteDubbelklik(e);
+        const wasGeselecteerd = ctx.isSelected(clickedAnnotation);
+        if (wasGeselecteerd && magSlepen) {
+          state._shiftKlikOp = clickedAnnotation;
+        } else if (wasGeselecteerd) {
           const uitTeHalen = clickedAnnotation.groupId && doc
             ? doc.annotations.filter(a => a.groupId === clickedAnnotation.groupId)
             : [clickedAnnotation];
@@ -319,6 +389,13 @@ export const selectTool = {
           }
           for (const a of erbij) if (a !== clickedAnnotation) ctx.addToSelection(a);
           ctx.addToSelection(clickedAnnotation);
+        }
+        if (magSlepen) {
+          const sleep = doc ? doc.selectedAnnotations : [];
+          state.isDragging = true;
+          state.originalAnnotations = sleep.map(a => ctx.cloneAnnotation(a));
+          state.originalAnnotation = sleep.length === 1 ? ctx.cloneAnnotation(sleep[0]) : null;
+          state.dragCursor = 'move';
         }
         const selAnnsNow = doc ? doc.selectedAnnotations : [];
         if (selAnnsNow.length === 1) {
@@ -453,7 +530,13 @@ export const selectTool = {
       state.rubberBandModifier = (e.shiftKey)
         ? 'add'
         : ((e.ctrlKey || e.metaKey) ? 'toggle' : 'replace');
-      if (state.rubberBandModifier === 'replace') {
+      // Een kader over de hoekpunten van de geselecteerde vorm wijst die aan
+      // (#1381): de selectie blijft dan staan tot het loslaten.
+      state._hoekpuntKaderVan = !pdfaLocked && selAnn && !selAnn.locked && selAnn.page === ctx.pageNum
+        && contourVan(selAnn) && (state.rubberBandModifier === 'replace'
+          || (state.rubberBandModifier === 'add' && gekozenHoekpunten(selAnn).length > 0)) ? selAnn.id : null;
+      if (state.rubberBandModifier === 'replace' && !state._hoekpuntKaderVan) {
+        wisHoekpunten();
         ctx.clearSelection();
         ctx.hideProperties();
       }
@@ -498,7 +581,10 @@ export const selectTool = {
     const hoverAnn = selAnns.length === 1 ? selAnns[0] : null;
     let hoverHandle = null;
     if (hoverAnn) {
-      hoverHandle = ctx.findHandleAt(x, y, hoverAnn);
+      hoverHandle = ctx.findHandleAt(x, y, hoverAnn)
+        || (ctx.isPdfAReadOnly() ? null : teVerschuivenZijde(ctx, e, hoverAnn, doc));
+    } else if (selAnns.length > 1 && !ctx.isPdfAReadOnly()) {
+      hoverHandle = groepGreepOnder(selAnns, ctx);
     }
     const vorigeHoverHandle = state.hoverHandle;
     state.hoverHandle = hoverHandle;
@@ -600,6 +686,14 @@ export const selectTool = {
       // Drempel in schermpixels (3 px / zoom): ingezoomd moet ook een klein
       // kader om een klein vormpje selecteren. Was 3 paginapunten.
       const rbMin = 3 / (ctx.scale > 0 ? ctx.scale : 1);
+      const kaderVan = state._hoekpuntKaderVan;
+      state._hoekpuntKaderVan = null;
+      if (kaderVan && !(rbW > rbMin || rbH > rbMin) && modifier === 'replace') {
+        // Een klik op een lege plek: niets meer geselecteerd.
+        wisHoekpunten();
+        ctx.clearSelection();
+        ctx.hideProperties();
+      }
       if (rbW > rbMin || rbH > rbMin) {
         const selected = [];
         const doc = state.documents[state.activeDocumentIndex];
@@ -617,7 +711,15 @@ export const selectTool = {
           const hit = inSelectieVak(ann, bounds, { x: rbX, y: rbY, width: rbW, height: rbH }, mode);
           if (hit) selected.push(ann);
         }
-        if (doc) {
+        // Alleen een deel van de hoekpunten van de geselecteerde vorm, en
+        // geen andere annotatie: die hoekpunten aanwijzen (#1381).
+        const vorm = kaderVan ? doc?.annotations.find(a => a.id === kaderVan) : null;
+        const punten = vorm && doc.selectedAnnotations.length === 1 && selected.every(a => a === vorm)
+          ? hoekpuntenInKader(vorm, { x: rbX, y: rbY, width: rbW, height: rbH }) : [];
+        const wijstAan = punten.length > 0 && punten.length < alleHoekpunten(vorm).length;
+        if (wijstAan) kiesHoekpunten(vorm, punten, { erbij: modifier === 'add' });
+        else wisHoekpunten();
+        if (doc && !wijstAan) {
           if (modifier === 'add') {
             for (const a of selected) {
               if (!doc.selectedAnnotations.includes(a)) doc.selectedAnnotations.push(a);

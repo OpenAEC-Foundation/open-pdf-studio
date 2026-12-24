@@ -12,7 +12,7 @@ import { showDocPropertiesDialog, showNewDocDialog, showPrintDialog } from '../u
 import { copyAnnotation, copyAnnotations, pasteAnnotation, pasteAnnotations, pasteNewestCopy, readSystemClipboardImage } from '../annotations/clipboard.js';
 import { imageFromPasteEvent } from '../annotations/paste-source.js';
 import { redrawAnnotations, redrawContinuous } from '../annotations/rendering.js';
-import { applyMove } from '../annotations/transforms.js';
+import { applyMove, applyResize } from '../annotations/transforms.js';
 import { cloneAnnotation } from '../annotations/factory.js';
 import { createMeasureAreaAnnotation, createMeasurePerimeterAnnotation } from './annotation-creators.js';
 import { openPDFFile, isPdfAReadOnly } from '../pdf/loader.js';
@@ -37,9 +37,11 @@ import { tryStartGMove, isGMoveModeActive } from './g-move-mode.js';
 import { tryStartGRotate, isGRotateModeActive } from './g-rotate-mode.js';
 import { toggleFullscreen, exitFullscreen, getFullscreenState } from '../ui/chrome/fullscreen.js';
 import { typeLengthActive, consumeKey as typeLengthConsumeKey, typeLengthCursor } from './type-length-input.js';
-import { startGripLengteInvoer, stopGripLengteInvoer, herstelStramienMeeslepen } from './tool-dispatcher.js';
+import { gekozenHoekpunten, wisHoekpunten } from './hoekpunt-selectie.js';
+import { herhaalLaatsteBeweging, startGripLengteInvoer, stopGripLengteInvoer, herstelStramienMeeslepen } from './tool-dispatcher.js';
 import { tabDoorOnderdelen, verwijderOnderdeel } from '../gevelelement/app-bewerking.js';
 import { hostingTijdensSleep } from '../plattegrond/hosting-haak.js';
+import { zetTerug } from '../annotations/figuur-transform.js';
 import { gevelPreset } from '../gevelelement/herkenning.js';
 import { isTextAnchored, expandCorrectionGroups, replaceParentOf } from '../annotations/corrections/model.js';
 import { deleteAnnotationsWithUndo, commitAnnotationMutation } from '../annotations/mutations.js';
@@ -915,7 +917,13 @@ async function voerStandaardToetsUit(e) {
       // weergave (#200) is dat op de pagina een andere richting.
       ({ x: dx, y: dy } = weergaveVectorNaarPagina(dx, dy, nudgeDoc));
 
-      if (movable.length > 1) {
+      // Aangewezen hoekpunten (#1381): alleen die schuiven.
+      const knopen = movable.length === 1 && !movable[0].locked ? gekozenHoekpunten(movable[0]) : [];
+      if (knopen?.length) {
+        const original = cloneAnnotation(movable[0]);
+        applyResize(movable[0], knopen[0], dx, dy, original, false, false, { knopen });
+        recordModify(movable[0].id, original, movable[0]);
+      } else if (movable.length > 1) {
         const originals = movable.map(a => ({ ...a }));
         for (const ann of movable) applyMove(ann, dx, dy);
         recordBulkModify(movable, originals);
@@ -1092,7 +1100,7 @@ async function voerStandaardToetsUit(e) {
     }
     // Cancel an in-progress grip-stretch / resize: restore the original
     // annotation snapshot and exit resize mode without recording undo.
-    if (state.isResizing && state.originalAnnotation) {
+    if (state.isResizing && (state.originalAnnotation || state._groepSleep)) {
       stopGripLengteInvoer();
       const _doc = getActiveDocument();
       const _sel = _doc ? _doc.selectedAnnotations : [];
@@ -1103,6 +1111,11 @@ async function voerStandaardToetsUit(e) {
         // Object.assign wist geen velden: een draaipunt dat pas tijdens deze
         // sleep ontstond (#826), moet er ook weer af.
         if (!Object.prototype.hasOwnProperty.call(state.originalAnnotation, 'draaipunt')) delete ann.draaipunt;
+      }
+      // Een sleep aan het gezamenlijke kader (#1384): alle leden terug.
+      if (state._groepSleep) {
+        _sel.forEach((a, i) => { if (state.originalAnnotations[i]) zetTerug(a, state.originalAnnotations[i]); });
+        state._groepSleep = null;
       }
       // Meegeschoven stramienuiteinden gaan ook terug.
       herstelStramienMeeslepen();
@@ -1146,6 +1159,16 @@ async function voerStandaardToetsUit(e) {
         escAnn.selectedSub = null;
         escAnn._hoverSub = null;
         showProperties(escAnn);
+        redraw();
+        return;
+      }
+    }
+    // Aangewezen hoekpunten (#1381): eerst die loslaten, de vorm blijft
+    // geselecteerd.
+    {
+      const knoopSel = getActiveDocument()?.selectedAnnotations || [];
+      if (knoopSel.length === 1 && gekozenHoekpunten(knoopSel[0])?.length > 0) {
+        wisHoekpunten();
         redraw();
         return;
       }
@@ -1367,6 +1390,13 @@ export function initKeyboardHandlers() {
   installProofreadingKeys();
   window.addEventListener('keydown', handleTabSneltoets, true);
   document.addEventListener('keydown', handleKeydown);
+  // Shift tijdens een sleep werkt meteen, zonder de muis te bewegen (#1634).
+  for (const soort of ['keydown', 'keyup']) {
+    document.addEventListener(soort, (e) => {
+      if (e.key !== 'Shift' || e.repeat || !(state.isDragging || state.isResizing)) return;
+      herhaalLaatsteBeweging({ wijziging: { shiftKey: soort === 'keydown' } });
+    }, true);
+  }
   document.addEventListener('paste', handlePaste);
   // Focusverlies bijhouden voor de plak-voorrangsregel (zie Ctrl+V hierboven).
   window.addEventListener('blur', () => { state._appBlurAt = Date.now(); });

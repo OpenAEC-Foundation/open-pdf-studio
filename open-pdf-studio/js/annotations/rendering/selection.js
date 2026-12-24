@@ -7,10 +7,18 @@ import { getAnnotationHandles } from '../handles.js';
 import { schermSchaal } from '../../pdf/split-view/paneel-weergave.js';
 import { getTemplate } from '../../symbols/registry.js';
 import { hasCurves, tracePath } from '../curve-path.js';
+import { gekozenHoekpunten } from '../../tools/hoekpunt-selectie.js';
+import { schaalVak, vakAfstand } from '../contour-bewerken.js';
 import { stuurpunten } from '../curve-shape.js';
 
-// Draw selection highlight and handles
-export function drawSelectionHandles(ctx, annotation) {
+// Soorten waarvan de schakelaar hieronder alleen het lijntje naar de eigen
+// draaigreep tekent.
+const DRAAILIJN = new Set(['circle', 'box', 'mask', 'polygon', 'cloud', 'highlight', 'redaction', 'textbox',
+  'image', 'stamp', 'signature', 'scaleBar', 'scheduleTable', 'parametricSymbol']);
+
+// Draw selection highlight and handles. Met `grepen: false` alleen de omtrek:
+// het gezamenlijke kader om de selectie (#1384) heeft dan de grepen.
+export function drawSelectionHandles(ctx, annotation, { grepen = true } = {}) {
   const doc = getActiveDocument();
   const sc = schermSchaal(doc) || 1;
   const isEditingContour = annotation && annotation.type === 'filledArea' &&
@@ -21,7 +29,7 @@ export function drawSelectionHandles(ctx, annotation) {
   ctx.setLineDash([]);
   ctx.lineWidth = 1 / sc;
 
-  switch (annotation.type) {
+  switch (grepen || !DRAAILIJN.has(annotation.type) ? annotation.type : null) {
     case 'textHighlight':
     case 'textStrikethrough':
     case 'textUnderline':
@@ -237,6 +245,17 @@ export function drawSelectionHandles(ctx, annotation) {
     }
     ctx.setLineDash([]);
     ctx.restore();
+  } else if (!grepen && usesGripOnlySelection && Number.isFinite(annotation.startX) && Number.isFinite(annotation.endX)) {
+    // Zonder grepen is aan een lijn niet te zien dat hij geselecteerd is.
+    ctx.save();
+    ctx.strokeStyle = '#0066cc';
+    ctx.lineWidth = 1 / sc;
+    ctx.setLineDash([3 / sc, 3 / sc]);
+    ctx.beginPath();
+    ctx.moveTo(annotation.startX, annotation.startY);
+    ctx.lineTo(annotation.endX, annotation.endY);
+    ctx.stroke();
+    ctx.restore();
   } else if (!usesGripOnlySelection) {
     const bounds = getAnnotationBounds(annotation);
     if (bounds) {
@@ -285,6 +304,8 @@ export function drawSelectionHandles(ctx, annotation) {
     }
   }
 
+  if (!grepen) return;
+
   // Draw resize/move handles (scale-independent size)
   const scale = schermSchaal(doc) || 1;
   const alleGrepen = getAnnotationHandles(annotation, scale);
@@ -315,9 +336,39 @@ export function drawSelectionHandles(ctx, annotation) {
     ctx.restore();
   }
 
+  // Schaalkader (#1383): een dun kader door de grepen buiten de vorm.
+  const kader = handles.some(h => h.isScaleBox) ? schaalVak(annotation) : null;
+  if (kader) {
+    const uit = vakAfstand(annotation, scale);
+    ctx.save();
+    ctx.translate(kader.x + kader.width / 2, kader.y + kader.height / 2);
+    ctx.rotate(kader.rotation * Math.PI / 180);
+    ctx.strokeStyle = 'rgba(0, 102, 204, 0.55)';
+    ctx.lineWidth = lw;
+    ctx.setLineDash([3 * lw, 3 * lw]);
+    ctx.strokeRect(-kader.width / 2 - uit, -kader.height / 2 - uit, kader.width + 2 * uit, kader.height + 2 * uit);
+    ctx.restore();
+  }
+
+  // Aangewezen hoekpunten (#1381): een gevuld blauw blok met witte rand.
+  const gekozen = new Set(enkel ? gekozenHoekpunten(annotation) : []);
+
   handles.forEach(handle => {
     const cx = handle.x + hs / 2;
     const cy = handle.y + hs / 2;
+
+    if (gekozen.size && handle.nodeIndex !== undefined && gekozen.has(`${handle.type}_${handle.nodeIndex}`)) {
+      const m = hs * 1.4;
+      ctx.save();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#0066cc';
+      ctx.fillRect(cx - m / 2, cy - m / 2, m, m);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = lw;
+      ctx.strokeRect(cx - m / 2, cy - m / 2, m, m);
+      ctx.restore();
+      return;
+    }
 
     // Stuurpunt van een kromme (#1169): een rondje, kleiner dan een knoop.
     if (handle.isCurveHandle) {
