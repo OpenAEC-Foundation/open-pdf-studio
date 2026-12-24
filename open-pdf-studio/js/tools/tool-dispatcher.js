@@ -214,7 +214,63 @@ function redraw() {
 /**
  * Main pointer-down handler (replaces handleMouseDown + handleContinuousMouseDown)
  */
+// Een aanraakgebaar met twee vingers (knijpen, schuiven) neemt een lopend
+// eenvingergebaar over (#1501): dat vervalt zonder iets achter te laten, en
+// tot alle vingers los zijn, gaat er niets naar het gereedschap.
+let _gebaarGestopt = false;
+
+export function breekGebaarAf() {
+  if (_moveRafId) cancelAnimationFrame(_moveRafId);
+  _moveRafId = 0;
+  _wachtendeMove = null;
+  _uitgesteldeTik = null;
+  _gebaarGestopt = true;
+  stopGripLengteInvoer();
+  _zetSleepTerug();
+  getTool(state.currentTool)?.onAbort?.(state);
+  state.isDrawing = false;
+  state.isRubberBanding = false;
+  state.currentPath = [];
+  state.lastSnapResult = null;
+  redraw();
+}
+
+export function hervatGebaren() {
+  _gebaarGestopt = false;
+}
+
+// Verslepen of vergroten ongedaan zonder ongedaan-stap: de vorm staat weer
+// zoals bij het begin van het gebaar.
+function _zetSleepTerug() {
+  if (!state.isDragging && !state.isResizing) return;
+  const doc = getActiveDocument();
+  const voor = state.originalAnnotations?.length
+    ? state.originalAnnotations
+    : [state.originalAnnotation].filter(Boolean);
+  for (const oud of voor) {
+    const ann = (doc?.annotations || []).find((a) => a.id === oud.id);
+    if (ann) Object.assign(ann, cloneAnnotation(oud));
+  }
+  herstelStramienMeeslepen();
+  hostingTijdensSleep(doc);
+  state.isDragging = false;
+  state.isResizing = false;
+  state.activeHandle = null;
+  state.originalAnnotation = null;
+  state.originalAnnotations = [];
+  state._ctrlDragCopy = false;
+  state._ctrlCopiesCreated = false;
+  state.dragCursor = null;
+}
+
+// Een gereedschap dat bij het neerzetten meteen iets plaatst of een venster
+// opent (`tapOnRelease`), wacht bij een vinger op het loslaten: anders zette de
+// eerste vinger van een knijpgebaar al een notitie neer.
+let _uitgesteldeTik = null;
+const TIK_SPELING_PX = 12;
+
 export function handlePointerDown(e) {
+  if (_gebaarGestopt) return;
   flushWachtendeMove();
   if (!getActiveDocument()?.pdfDoc) return;
   if (isModalOpen()) return;
@@ -247,7 +303,9 @@ export function handlePointerDown(e) {
 
   // Safety: reset stuck drag/resize state
   if (state.isDragging || state.isResizing) {
-    console.warn('[dispatcher] pointerdown with stuck state — resetting');
+    // Een tweede vinger tijdens het verslepen: de vorm gaat eerst terug.
+    if (e.pointerType === 'touch') _zetSleepTerug();
+    else console.warn('[dispatcher] pointerdown with stuck state — resetting');
     stopGripLengteInvoer();
     state.isDragging = false;
     state.isResizing = false;
@@ -357,6 +415,11 @@ export function handlePointerDown(e) {
     try { coords.canvas.setPointerCapture(e.pointerId); } catch (_) {}
   }
 
+  if (e.pointerType === 'touch' && tool.tapOnRelease) {
+    _uitgesteldeTik = { tool, ctx, e };
+    return;
+  }
+
   if (tool.onPointerDown) tool.onPointerDown(ctx, e);
 }
 
@@ -392,6 +455,7 @@ function flushWachtendeMove() {
 let _laatsteBeweging = null;
 
 export function handlePointerMove(e) {
+  if (_gebaarGestopt) return;
   // Pen in de buurt (ook zwevend): de palmafwijzing van de vrije hand (#385).
   if (e.pointerType === 'pen') noteerAanwijzer(e);
   // Een gereedschap dat elke meting wil (de vrije hand: alle coalesced
@@ -474,10 +538,31 @@ function _handlePointerMoveNu(e) {
 // #671): rond het lopende gebaar af zoals bij loslaten, op de laatste echte
 // beweging. Anders bleef een streek half getekend staan tot de volgende tik.
 export function handlePointerCancel(e) {
+  // De browser neemt de veeg over om te scrollen: dan was het geen verslepen,
+  // en blijft de aangeraakte vorm op zijn plaats.
+  if (e.pointerType === 'touch' && state.currentTool === 'select' && (state.isDragging || state.isResizing)) {
+    if (_moveRafId) cancelAnimationFrame(_moveRafId);
+    _moveRafId = 0;
+    _wachtendeMove = null;
+    stopGripLengteInvoer();
+    _zetSleepTerug();
+    redraw();
+    return;
+  }
+  _uitgesteldeTik = null;
   handlePointerUp(eindEventBijAfbreken(e, _laatsteBeweging));
 }
 
 export function handlePointerUp(e) {
+  if (_gebaarGestopt) return;
+  if (_uitgesteldeTik) {
+    const tik = _uitgesteldeTik;
+    _uitgesteldeTik = null;
+    if (Math.hypot(e.clientX - tik.e.clientX, e.clientY - tik.e.clientY) <= TIK_SPELING_PX) {
+      tik.tool.onPointerDown(tik.ctx, tik.e);
+    }
+    return;
+  }
   flushWachtendeMove();
   if (!getActiveDocument()?.pdfDoc) return;
   if (isModalOpen()) return;

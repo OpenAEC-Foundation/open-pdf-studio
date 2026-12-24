@@ -374,7 +374,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +386,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "Dibuixa i anota",
+    "marker": "Retolador",
+    "bookmarkedPages": "Pàgines marcades",
+    "noBookmarkedPages": "Encara no hi ha pàgines marcades",
+    "noMatches": "Cap resultat",
+    "printPreparing": "S’està preparant la impressió…",
+    "printFailed": "Ha fallat la impressió: {{error}}",
+    "printUnavailable": "La impressió no està disponible en aquest dispositiu."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

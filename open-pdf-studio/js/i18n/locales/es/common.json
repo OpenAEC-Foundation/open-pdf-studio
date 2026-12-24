@@ -380,7 +380,6 @@
     "attachManually": "Ningún programa de correo pudo adjuntar el archivo. Se ha abierto un borrador y el archivo se muestra en el administrador de archivos: arrástrelo al mensaje.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "Más",
     "insertImage": "Insertar imagen",
     "takePhoto": "Tomar foto",
     "scanDocument": "Escanear documento",
@@ -393,7 +392,15 @@
     "scanNewDocument": "Documento nuevo",
     "scanBusy": "Creando la página…",
     "scanFailed": "No se pudo crear una página a partir de la foto: {{error}}",
-    "insertLink": "Insertar enlace"
+    "insertLink": "Insertar enlace",
+    "drawMarkup": "Dibujar y anotar",
+    "marker": "Rotulador",
+    "bookmarkedPages": "Páginas marcadas",
+    "noBookmarkedPages": "Aún no hay páginas marcadas",
+    "noMatches": "Sin resultados",
+    "printPreparing": "Preparando la impresión…",
+    "printFailed": "Error al imprimir: {{error}}",
+    "printUnavailable": "La impresión no está disponible en este dispositivo."
   },
   "xfdfImportMerged": "{{count}} anotaciones importadas de XFDF ({{duplicates}} ya existían, {{replies}} respuestas nuevas)",
   "measureNoScale": "No hay escala definida: esta medición no es el tamaño real. Defina la escala con Dibujo > Calibrar.",

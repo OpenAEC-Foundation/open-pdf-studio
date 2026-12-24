@@ -374,7 +374,6 @@
     "attachManually": "Nessun programma di posta ha potuto allegare il file. È stata aperta una bozza e il file è mostrato nel gestore file: trascinalo nel messaggio.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "Altro",
     "insertImage": "Inserisci immagine",
     "takePhoto": "Scatta foto",
     "scanDocument": "Scansiona documento",
@@ -387,7 +386,15 @@
     "scanNewDocument": "Nuovo documento",
     "scanBusy": "Creazione della pagina…",
     "scanFailed": "Impossibile creare una pagina dalla foto: {{error}}",
-    "insertLink": "Inserisci collegamento"
+    "insertLink": "Inserisci collegamento",
+    "drawMarkup": "Disegna e annota",
+    "marker": "Pennarello",
+    "bookmarkedPages": "Pagine con segnalibro",
+    "noBookmarkedPages": "Ancora nessuna pagina con segnalibro",
+    "noMatches": "Nessun risultato",
+    "printPreparing": "Preparazione della stampa…",
+    "printFailed": "Stampa non riuscita: {{error}}",
+    "printUnavailable": "La stampa non è disponibile su questo dispositivo."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

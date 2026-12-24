@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSignaturePad, SIGNATURE_LINE_WIDTH } from './signature-pad.js';
+import { createSignaturePad, padCoordinates, SIGNATURE_LINE_WIDTH } from './signature-pad.js';
 
 // Stand-in for a <canvas>: `ink` lists the paths that are visible on it.
 // clearRect wipes it, getImageData/putImageData save and restore it, and each
@@ -139,4 +139,12 @@ test('without a canvas the pad ignores pointer input', () => {
   });
   assert.equal(pad.hasInk(), false);
   assert.equal(pad.canvas, null);
+});
+
+test('a pad shown narrower than its pixels keeps the ink under the pen (#1502)', () => {
+  const canvas = {
+    width: 430, height: 150, clientWidth: 215, clientHeight: 75, clientLeft: 1, clientTop: 1,
+    getBoundingClientRect: () => ({ left: 20, top: 100 }),
+  };
+  assert.deepEqual(padCoordinates({ clientX: 121, clientY: 151 }, canvas), [200, 100]);
 });

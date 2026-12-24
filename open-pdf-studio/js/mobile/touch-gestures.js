@@ -1,196 +1,193 @@
-import { setZoom, fitWidth, fitPage, goToPage } from '../pdf/renderer.js';
+// Aanraakgebaren op de pagina in de mobiele weergave: knijpen en schuiven met
+// twee vingers, vegen om te bladeren, dubbeltikken en een geselecteerde
+// markering met de vinger verslepen. De regels zelf staan in gebaar-regels.js.
+
+import { fitWidth, fitPage, goToPage, continuousZoomBy, zoomEnkelePaginaNaar } from '../pdf/renderer.js';
 import { state, getActiveDocument } from '../core/state.js';
+import { findHandleAt } from '../annotations/handles.js';
+import { findAnnotationAt } from '../annotations/geometry.js';
+import { resolvePointerCoords } from '../tools/tool-context.js';
+import { breekGebaarAf, hervatGebaren, handleDblClick } from '../tools/tool-dispatcher.js';
+import { bladerRichting, gereedschapNeemtVeeg, knijpSchaal, tweeVingers } from './gebaar-regels.js';
 
-/**
- * Initialize pinch-to-zoom on a container element.
- * Tracks two-finger touch events and applies zoom changes.
- */
-export function initPinchZoom(container) {
-  let initialDistance = 0;
-  let initialScale = 1;
-  let isPinching = false;
+const opPagina = (doel) => !!doel?.closest?.('#canvas-wrapper');
 
-  function getDistance(touches) {
-    const dx = touches[0].clientX - touches[1].clientX;
-    const dy = touches[0].clientY - touches[1].clientY;
-    return Math.sqrt(dx * dx + dy * dy);
+function schuifvak() {
+  return document.getElementById('pdf-container');
+}
+
+/** De markering onder een punt op het scherm: { ann, geselecteerd } of null. */
+function markeringOnder(e) {
+  const doc = getActiveDocument();
+  if (!doc?.pdfDoc || !opPagina(e.target)) return null;
+  const c = resolvePointerCoords(e);
+  if (!c.canvas) return null;
+  const sel = doc.selectedAnnotations || [];
+  if (sel.length === 1 && sel[0].page === c.pageNum
+      && findHandleAt(c.x, c.y, sel[0], doc.scale || 1, { vinger: true })) {
+    return { ann: sel[0], geselecteerd: true };
   }
-
-  // Get the scrollable PDF container
-  function getScrollContainer() {
-    return container.querySelector('#pdf-container') || container;
-  }
-
-  container.addEventListener('touchstart', (e) => {
-    if (e.touches.length === 2) {
-      isPinching = true;
-      initialDistance = getDistance(e.touches);
-      const doc = getActiveDocument();
-      initialScale = doc?.scale || 1.5;
-    }
-  }, { passive: true });
-
-  container.addEventListener('touchmove', (e) => {
-    if (!isPinching || e.touches.length !== 2) return;
-
-    const currentDistance = getDistance(e.touches);
-    const ratio = currentDistance / initialDistance;
-    let newScale = initialScale * ratio;
-
-    // Clamp between 0.25 and 5.0
-    newScale = Math.max(0.25, Math.min(5.0, newScale));
-
-    // Apply CSS transform for instant visual feedback
-    const canvasWrapper = container.querySelector('#canvas-wrapper');
-    if (canvasWrapper) {
-      const moveDoc = getActiveDocument();
-      const visualRatio = newScale / (moveDoc?.scale || 1.5);
-      canvasWrapper.style.transform = `scale(${visualRatio})`;
-      canvasWrapper.style.transformOrigin = 'center center';
-    }
-  }, { passive: true });
-
-  container.addEventListener('touchend', (e) => {
-    if (!isPinching) return;
-
-    if (e.touches.length < 2) {
-      isPinching = false;
-
-      // Calculate final scale
-      const canvasWrapper = container.querySelector('#canvas-wrapper');
-      if (canvasWrapper) {
-        const currentTransform = canvasWrapper.style.transform;
-        const match = currentTransform.match(/scale\(([\d.]+)\)/);
-        if (match) {
-          const endDoc = getActiveDocument();
-          const oldScale = endDoc?.scale || 1.5;
-          let newScale = oldScale * parseFloat(match[1]);
-          newScale = Math.max(0.25, Math.min(5.0, newScale));
-          const zoomRatio = newScale / oldScale;
-
-          // Record scroll center point before zoom
-          const sc = getScrollContainer();
-          const centerX = (sc.scrollLeft + sc.clientWidth / 2) / (sc.scrollWidth || 1);
-          const centerY = (sc.scrollTop + sc.clientHeight / 2) / (sc.scrollHeight || 1);
-
-          // Reset CSS transform
-          canvasWrapper.style.transform = '';
-          canvasWrapper.style.transformOrigin = '';
-
-          // Apply proper re-render at new scale
-          setZoom(newScale).then(() => {
-            // Restore scroll so the same content point stays centered
-            const newScrollWidth = sc.scrollWidth;
-            const newScrollHeight = sc.scrollHeight;
-            sc.scrollLeft = centerX * newScrollWidth - sc.clientWidth / 2;
-            sc.scrollTop = centerY * newScrollHeight - sc.clientHeight / 2;
-          });
-        } else {
-          canvasWrapper.style.transform = '';
-          canvasWrapper.style.transformOrigin = '';
-        }
-      }
-    }
-  }, { passive: true });
+  const ann = findAnnotationAt(c.x, c.y, c.pageNum);
+  return ann ? { ann, geselecteerd: sel.includes(ann) } : null;
 }
 
 /**
- * Initialize swipe left/right to change pages.
- * A horizontal single-finger swipe (>80px, mostly horizontal) triggers navigation.
- * Swipe left = next page, swipe right = previous page.
+ * Zet de gebaren op het hoofdvak van de mobiele weergave. Geeft een functie
+ * die ze er weer af haalt.
  */
-export function initSwipeNavigation(container) {
-  let startX = 0;
-  let startY = 0;
-  let startTime = 0;
-  let tracking = false;
+export function initAanraakgebaren(vak) {
+  let onder = null; // wat er onder de eerste vinger lag, vóór het gereedschap
+  let veeg = null; // { x, y, tijd, scrollLeft, maxScroll }
+  let knijp = null; // { begin, schaal, x, y, factor }
+  let vorigeTik = null;
+  let breedPassend = false;
 
-  container.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) return;
-    tracking = true;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    startTime = Date.now();
-  }, { passive: true });
+  // In de capture-fase: het gereedschap selecteert op pointerdown, en alleen
+  // een markering die al geselecteerd was, is met de vinger te verslepen.
+  const opPointerDown = (e) => {
+    if (e.pointerType === 'mouse' || !e.isPrimary) return;
+    onder = state.currentTool === 'select' ? markeringOnder(e) : null;
+  };
 
-  container.addEventListener('touchmove', (e) => {
-    // If two fingers appear, cancel swipe tracking (it's a pinch)
-    if (e.touches.length !== 1) {
-      tracking = false;
-    }
-  }, { passive: true });
-
-  container.addEventListener('touchend', (e) => {
-    if (!tracking) return;
-    tracking = false;
-
-    if (e.changedTouches.length !== 1) return;
-
-    const endX = e.changedTouches[0].clientX;
-    const endY = e.changedTouches[0].clientY;
-    const dx = endX - startX;
-    const dy = endY - startY;
-    const elapsed = Date.now() - startTime;
-
-    // Must be a quick gesture (<400ms), mostly horizontal, and >80px distance
-    if (elapsed > 400) return;
-    if (Math.abs(dx) < 80) return;
-    if (Math.abs(dy) > Math.abs(dx) * 0.6) return;
-
-    const numPages = getActiveDocument()?.pdfDoc?.numPages || 0;
-    if (!numPages) return;
-
-    // In RTL layout, swipe directions are reversed
-    const rtl = document.documentElement.getAttribute('dir') === 'rtl';
-    const nextSwipe = rtl ? dx > 0 : dx < 0;
-    const prevSwipe = rtl ? dx < 0 : dx > 0;
-
+  const beginKnijp = (e) => {
     const doc = getActiveDocument();
-    const curPage = doc ? doc.currentPage : 1;
-    if (nextSwipe && curPage < numPages) {
-      goToPage(curPage + 1);
-    } else if (prevSwipe && curPage > 1) {
-      goToPage(curPage - 1);
+    if (!doc?.pdfDoc) return;
+    if (gereedschapNeemtVeeg(state.currentTool) || state.isDragging || state.isResizing) breekGebaarAf();
+    const m = tweeVingers(e.touches[0], e.touches[1]);
+    knijp = { doc, begin: m, laatste: m, schaal: doc.scale || 1, factor: 1 };
+  };
+
+  const opTouchStart = (e) => {
+    if (!opPagina(e.target)) return;
+    if (e.touches.length === 2) {
+      veeg = null;
+      vorigeTik = null;
+      beginKnijp(e);
+      if (knijp && e.cancelable) e.preventDefault();
+      return;
     }
-  }, { passive: true });
-}
-
-/**
- * Initialize double-tap to fit width on a container element.
- * Detects two taps within 300ms in the same general area.
- * Toggles between fit-width and fit-page.
- */
-export function initDoubleTap(container) {
-  let lastTapTime = 0;
-  let lastTapX = 0;
-  let lastTapY = 0;
-  let isFitWidth = false;
-
-  container.addEventListener('touchend', (e) => {
-    // Only handle single-finger taps
-    if (e.changedTouches.length !== 1 || e.touches.length > 0) return;
-
-    const touch = e.changedTouches[0];
-    const now = Date.now();
-    const timeDiff = now - lastTapTime;
-    const dx = Math.abs(touch.clientX - lastTapX);
-    const dy = Math.abs(touch.clientY - lastTapY);
-
-    if (timeDiff < 300 && dx < 40 && dy < 40) {
-      // Double tap detected
+    if (e.touches.length !== 1) { veeg = null; return; }
+    const t = e.touches[0];
+    const sv = schuifvak();
+    veeg = {
+      x: t.clientX, y: t.clientY, tijd: Date.now(),
+      scrollLeft: sv?.scrollLeft || 0,
+      maxScroll: sv ? sv.scrollWidth - sv.clientWidth : 0,
+    };
+    // Verslepen of vergroten in plaats van scrollen.
+    if (onder?.geselecteerd && !onder.ann.locked && e.cancelable) {
+      veeg = null;
       e.preventDefault();
-      if (isFitWidth) {
-        fitPage();
-        isFitWidth = false;
-      } else {
-        fitWidth();
-        isFitWidth = true;
-      }
-      lastTapTime = 0;
-    } else {
-      lastTapTime = now;
-      lastTapX = touch.clientX;
-      lastTapY = touch.clientY;
     }
-  }, { passive: false });
+  };
+
+  const opTouchMove = (e) => {
+    if (!knijp || e.touches.length !== 2) return;
+    if (e.cancelable) e.preventDefault();
+    if (getActiveDocument() !== knijp.doc) return;
+    const m = tweeVingers(e.touches[0], e.touches[1]);
+    const schaal = knijpSchaal(knijp.schaal, knijp.begin.afstand, m.afstand);
+    if (knijp.doc.viewMode === 'continuous') {
+      const sv = schuifvak();
+      const r = sv.getBoundingClientRect();
+      sv.scrollLeft -= m.x - knijp.laatste.x;
+      sv.scrollTop -= m.y - knijp.laatste.y;
+      const factor = schaal / knijp.doc.scale;
+      if (Math.abs(factor - 1) > 0.01) continuousZoomBy(factor, m.y - r.top, m.x - r.left);
+    } else {
+      // Tijdens het gebaar alleen een CSS-vervorming om het punt tussen de
+      // vingers; bij het loslaten tekent de pagina één keer scherp.
+      const w = document.getElementById('canvas-wrapper');
+      const r = knijp.rect || (knijp.rect = w.getBoundingClientRect());
+      w.style.transformOrigin = `${knijp.begin.x - r.left}px ${knijp.begin.y - r.top}px`;
+      w.style.transform = `translate(${m.x - knijp.begin.x}px, ${m.y - knijp.begin.y}px) scale(${schaal / knijp.schaal})`;
+    }
+    knijp.factor = schaal / knijp.schaal;
+    knijp.laatste = m;
+  };
+
+  const eindKnijp = async () => {
+    const k = knijp;
+    knijp = null;
+    const w = document.getElementById('canvas-wrapper');
+    if (w) { w.style.transform = ''; w.style.transformOrigin = ''; }
+    if (!k || k.doc.viewMode === 'continuous' || getActiveDocument() !== k.doc) return;
+    if (Math.abs(k.factor - 1) > 0.01) {
+      await zoomEnkelePaginaNaar(k.schaal * k.factor, { x: k.begin.x, y: k.begin.y });
+    }
+    const sv = schuifvak();
+    if (!sv) return;
+    sv.scrollLeft -= k.laatste.x - k.begin.x;
+    sv.scrollTop -= k.laatste.y - k.begin.y;
+  };
+
+  const opTouchEnd = (e) => {
+    if (knijp && e.touches.length < 2) eindKnijp();
+    if (e.touches.length > 0) return;
+    hervatGebaren();
+    const start = veeg;
+    veeg = null;
+    if (!opPagina(e.target)) return;
+    // Zonder dit volgen er nog nagebootste muisgebeurtenissen op dezelfde
+    // plek: die raken dan het venster of de notitie die net openging.
+    const gereedschap = gereedschapNeemtVeeg(state.currentTool);
+    if ((gereedschap || onder) && e.cancelable) e.preventDefault();
+    if (!start && !onder) return;
+
+    const t = e.changedTouches[0];
+    if (start) {
+      const doc = getActiveDocument();
+      const richting = window.getSelection?.()?.toString() ? 0 : bladerRichting({
+        dx: t.clientX - start.x, dy: t.clientY - start.y, duur: Date.now() - start.tijd,
+        tool: state.currentTool, viewMode: doc?.viewMode,
+        rtl: document.documentElement.getAttribute('dir') === 'rtl',
+        scrollLeft: start.scrollLeft, maxScroll: start.maxScroll,
+      });
+      const doel = (doc?.currentPage || 1) + richting;
+      if (richting && doel >= 1 && doel <= (doc?.pdfDoc?.numPages || 0)) {
+        vorigeTik = null;
+        goToPage(doel);
+        return;
+      }
+      if (Math.hypot(t.clientX - start.x, t.clientY - start.y) > 12) { vorigeTik = null; return; }
+    }
+    if (gereedschap) return;
+
+    // Dubbeltik: een tekstvak, link of notitie bewerken, anders passend maken.
+    const nu = Date.now();
+    if (vorigeTik && nu - vorigeTik.tijd < 300
+        && Math.abs(t.clientX - vorigeTik.x) < 40 && Math.abs(t.clientY - vorigeTik.y) < 40) {
+      vorigeTik = null;
+      if (e.cancelable) e.preventDefault();
+      if (onder) {
+        handleDblClick({ clientX: t.clientX, clientY: t.clientY, target: e.target });
+        return;
+      }
+      breedPassend = !breedPassend;
+      if (breedPassend) fitWidth();
+      else fitPage();
+      return;
+    }
+    vorigeTik = { tijd: nu, x: t.clientX, y: t.clientY };
+  };
+
+  const opTouchCancel = () => {
+    if (knijp) eindKnijp();
+    veeg = null;
+    hervatGebaren();
+  };
+
+  const actief = { passive: false };
+  vak.addEventListener('pointerdown', opPointerDown, true);
+  vak.addEventListener('touchstart', opTouchStart, actief);
+  vak.addEventListener('touchmove', opTouchMove, actief);
+  vak.addEventListener('touchend', opTouchEnd, actief);
+  vak.addEventListener('touchcancel', opTouchCancel);
+  return () => {
+    vak.removeEventListener('pointerdown', opPointerDown, true);
+    vak.removeEventListener('touchstart', opTouchStart, actief);
+    vak.removeEventListener('touchmove', opTouchMove, actief);
+    vak.removeEventListener('touchend', opTouchEnd, actief);
+    vak.removeEventListener('touchcancel', opTouchCancel);
+  };
 }

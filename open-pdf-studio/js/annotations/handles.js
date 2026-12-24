@@ -842,12 +842,13 @@ export function getAnnotationHandles(annotation, scale = 1) {
 // Find which handle is at the given coordinates
 // Uses an expanded hit area (larger than visual handle) so handles are easy to grab.
 // When multiple handles overlap in the expanded zone, the nearest one wins.
-export function findHandleAt(x, y, annotation, scale = 1) {
+export function findHandleAt(x, y, annotation, scale = 1, { vinger = false } = {}) {
   if (!annotation) return null;
   const handles = getAnnotationHandles(annotation, scale);
   const hs = HANDLE_SIZE / scale;
   // Hit tolerance: expand clickable area by this much on each side of the handle
-  const hitPad = 4 / scale;
+  // Een vinger is veel breder dan de cursor (#1502).
+  const hitPad = (vinger ? 16 : 4) / scale;
 
   // Dichtstbijzijnde greepmidden wint; bij gelijke afstand de verplaatsgreep
   // (verplaatsen vervormt niets). De regel staat in greep-keuze.js en is daar

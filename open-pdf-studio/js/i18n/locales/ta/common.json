@@ -374,7 +374,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -387,7 +386,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "வரைந்து குறியிடு",
+    "marker": "மார்க்கர்",
+    "bookmarkedPages": "புத்தகக்குறியிட்ட பக்கங்கள்",
+    "noBookmarkedPages": "புத்தகக்குறியிட்ட பக்கங்கள் இன்னும் இல்லை",
+    "noMatches": "முடிவுகள் இல்லை",
+    "printPreparing": "அச்சிடத் தயாராகிறது…",
+    "printFailed": "அச்சிடல் தோல்வியடைந்தது: {{error}}",
+    "printUnavailable": "இந்தச் சாதனத்தில் அச்சிடல் கிடைக்கவில்லை."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

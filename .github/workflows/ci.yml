@@ -285,6 +285,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-tab-view-mode-browser.mjs
 
+      - name: Test the mobile interface with touch (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-mobile-interface-browser.mjs
+
       - name: Test in the browser - preferences dropdown typography (Linux)
         if: runner.os == 'Linux'
         run: node scripts/test-preferences-select-font-browser.mjs
