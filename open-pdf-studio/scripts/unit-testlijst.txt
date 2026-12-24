@@ -1189,3 +1189,5 @@ js/annotations/figuur-transform.test.mjs
 js/annotations/groepsvak.test.mjs
 js/pdf/bewerkte-vormen-rondgang.test.mjs
 js/solid/stores/verzameling-draaien.test.mjs
+js/pdf/servische-tekst-rondgang.test.mjs
+js/pdf/opgeslagen-uiterlijk-rondgang.test.mjs

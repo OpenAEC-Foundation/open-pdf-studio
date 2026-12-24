@@ -56,6 +56,8 @@ import { verzamelSchaalBronnen } from '../annotations/schaal-op-punt.js';
 import { attachVectorAP } from './saver/vector-ap.js';
 import { isGladdeInkt, inktAppearanceInhoud } from '../annotations/pressure-ink.js';
 import { inktSleutels } from './saver/inkt-sleutels.js';
+import { houdCalloutVak } from './saver/callout-vak-behoud.js';
+import { opgeslagenStand, vergeetUiterlijk } from '../annotations/rendering/opgeslagen-uiterlijk.js';
 import { MODEL_ID_SLEUTEL } from './flatten-bytes.js';
 import { schaalgebiedAppearance } from './saver/scale-region-ap.js';
 import { bytesVan as knipselBytesVan } from '../annotations/vector-snippet-store.js';
@@ -594,6 +596,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
     // Wat deze save per model schreef, om daarna pdfBron bij te werken
     // (saver/bron-behoud.js).
     const geschreven = [];
+    // Annotations whose stored appearance this save replaces with a drawing of
+    // the app: after it the screen draws them from their settings too (#1636).
+    const nieuwGetekend = [];
 
     // Group annotations by page
     const annotationsByPage = {};
@@ -733,6 +738,35 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
           standaardLaag: ocVoorAnnotatie(laagOcgs, {}),
           ruw: kaalModel,
         });
+      // Flattening and printing: what the screen shows as the file has it goes
+      // onto the page as the file has it (#1636).
+      const vlakPlannen = alleenAnnotaties && !appRotation && pageAnnotations.some(opgeslagenStand)
+        ? planBronnen(context, pageAnnotations.filter(opgeslagenStand), new Set(verwijderdeRefs.map((r) => r.tag)), { ruw: kaalModel })
+        : new Map();
+      // The shift in PDF points of an annotation that only moved, or null.
+      const pdfVerschuiving = (ann) => {
+        const schuif = zuivereVerschuiving(ann);
+        const anker = ann.pdfBron?.anker;
+        if (!schuif || !anker) return null;
+        const a = puntNaarPdf(anker.x, anker.y);
+        const b = puntNaarPdf(anker.x + schuif.dx, anker.y + schuif.dy);
+        return { pdx: b.x - a.x, pdy: b.y - a.y };
+      };
+      // A callout of another program of which only the line changed course: the
+      // text box in the file stays as it was drawn there (#1637).
+      const houdVak = (ann, dict, nieuw, lijn, dekking) => {
+        const stand = opgeslagenStand(ann);
+        const anker = ann.pdfBron?.anker;
+        if (!stand?.alleenDoos || !anker || ann.blendMode) return false;
+        const a = puntNaarPdf(anker.x, anker.y);
+        const b = puntNaarPdf(ann.x, ann.y);
+        const c = puntNaarPdf(ann.x - stand.dx, ann.y - stand.dy);
+        const mee = ([x0, y0, x1, y1]) => [x0 + b.x - c.x, y0 + b.y - c.y, x1 + b.x - c.x, y1 + b.y - c.y];
+        return houdCalloutVak(context, dict, nieuw, {
+          lijn, dekking, schuif: { pdx: b.x - a.x, pdy: b.y - a.y },
+          doos: { knip: mee(stand.doos.knip), vak: mee(stand.doos.vak) },
+        });
+      };
       const blijftStaan = new Set(); // ref.tag van wat ongewijzigd in het bestand blijft
       const vasteDicts = new Set(); // woordenboeken die deze save niet aanraakt
       const ouderDicts = new Map(); // model-id -> zo'n woordenboek, alleen om te lezen
@@ -815,6 +849,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
 
         let annotDict;
         let eigenPluginDict = false;
+        let calloutLijnOps = ''; // the line of a callout, without its box
         // Een origineel dat ongewijzigd blijft staan in plaats van een nieuwe dict.
         let behoudenRef = null;
 
@@ -1878,7 +1913,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                 // Catmull-Rom spline (cubic Bézier `c` operators) through the
                 // same points. Points in app space; convertX/convertY map them.
                 const clKoppen = koppenVan(ann);
-                ftStreamContent += calloutLeiderOps({
+                calloutLijnOps = calloutLeiderOps({
                   arm: { x: ann.armOriginX !== undefined ? ann.armOriginX : ann.x, y: ann.armOriginY !== undefined ? ann.armOriginY : ann.y + ftH / 2 },
                   knie: { x: ann.kneeX !== undefined ? ann.kneeX : ann.arrowX, y: ann.kneeY !== undefined ? ann.kneeY : ann.arrowY },
                   tip: { x: ann.arrowX, y: ann.arrowY },
@@ -1888,6 +1923,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                   hol: ann.headFill === false, gebogen: ann.leaderStyle === 'curved',
                   X: convertX, Y: convertY, strokeRgb: [sr, sg, sb], dash: dashOp,
                 });
+                ftStreamContent += calloutLijnOps;
               }
 
               // Draw text box fill + stroke (absolute coords)
@@ -1961,7 +1997,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // baseline), so other viewers break + place lines identically and
               // long labels no longer overflow the box.
               const ftUsedFonts = new Set();
-              const ftCjkFonts = new Set();
+              const ftUitwijkFonts = new Map();
               const ftIngebedFonts = new Map();
               if (ann.text) {
                 const ftFontSize = ann.fontSize || 14;
@@ -1975,9 +2011,23 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                 // ingebed CJK-font de appearance in, anders staan er vraagtekens.
                 // Zonder CJK-font (bestand ontbreekt) blijft het de WinAnsi-
                 // appearance van vroeger; de keten waarschuwt dan.
-                const cjkTekst = heeftNietWinAnsi(ann.text) && await cjkKeten.beschikbaar();
+                const cjkTekst = heeftNietWinAnsi(ann.text) && await cjkKeten.beschikbaar(ann.text);
                 // Een ingebed lettertype (#1020) toont zelf wat WinAnsi niet kan.
                 const ftIngebed = await systeemFonts.voor(ann.fontFamily, !!ann.fontBold, !!ann.fontItalic);
+                // Tekst met tekens buiten WinAnsi (#1624): in het gekozen
+                // lettertype zelf als dat op deze computer staat, anders in de
+                // gebundelde fonts (saver/cjk-fonts.js).
+                const uitwijkRuns = async (tekst, vet, cursief) => {
+                  const stijl = { vet: !!vet, cursief: !!cursief };
+                  const eigen = await systeemFonts.voor(ann.fontFamily, stijl.vet, stijl.cursief, { ookStandaard: true });
+                  if (!eigen) return cjkKeten.runs(tekst, stijl);
+                  const uit = [];
+                  for (const deel of splitsOpDekking(tekst, (cp) => eigen.glyphs.hasGlyphForCodePoint(cp))) {
+                    if (deel.ingebed) uit.push({ tekst: deel.tekst, naam: eigen.naam, font: eigen.font });
+                    else uit.push(...await cjkKeten.runs(deel.tekst, stijl));
+                  }
+                  return uit;
+                };
                 const apTekstvak = (cjkTekst || ftIngebed) ? ann : winAnsiTekstvak(ann);
                 const layout = layoutTextboxForExport(
                   pageSwapsDims ? { ...apTekstvak, width: visW, height: visH } : apTekstvak);
@@ -2049,10 +2099,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                           if (ingebed.naam !== huidigFont) { ftStreamContent += `/${ingebed.naam} ${runSize} Tf\n`; huidigFont = ingebed.naam; }
                           ftStreamContent += `${ingebed.font.encodeText(deel.tekst).toString()} Tj\n`;
                         } else if (cjkTekst && heeftNietWinAnsi(deel.tekst)) {
-                          for (const run of await cjkKeten.runs(deel.tekst)) {
+                          for (const run of await uitwijkRuns(deel.tekst, c.bold, c.italic)) {
                             if (run.naam !== huidigFont) { ftStreamContent += `/${run.naam} ${runSize} Tf\n`; huidigFont = run.naam; }
                             ftStreamContent += `${run.font.encodeText(run.tekst).toString()} Tj\n`;
-                            ftCjkFonts.add(run.naam);
+                            ftUitwijkFonts.set(run.naam, run.font);
                           }
                         } else {
                           const f = mapFontToPdfName(ann.fontFamily, c.bold, c.italic);
@@ -2064,11 +2114,11 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                       continue;
                     }
                     if (cjkTekst && heeftNietWinAnsi(c.text)) {
-                      // Per teken het eerste CJK-font dat het heeft (TC, dan SC).
-                      for (const run of await cjkKeten.runs(c.text)) {
+                      // Per teken het eerste font dat het heeft.
+                      for (const run of await uitwijkRuns(c.text, c.bold, c.italic)) {
                         if (run.naam !== huidigFont) { ftStreamContent += `/${run.naam} ${runSize} Tf\n`; huidigFont = run.naam; }
                         ftStreamContent += `${run.font.encodeText(run.tekst).toString()} Tj\n`;
-                        ftCjkFonts.add(run.naam);
+                        ftUitwijkFonts.set(run.naam, run.font);
                       }
                       continue;
                     }
@@ -2103,7 +2153,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               for (const f of ftUsedFonts) {
                 ftFontResources[f] = tekstvakFontDict(context, f);
               }
-              for (const naam of ftCjkFonts) ftFontResources[naam] = cjkKeten.ref(naam);
+              for (const [naam, font] of ftUitwijkFonts) ftFontResources[naam] = font.ref;
               for (const [naam, font] of ftIngebedFonts) ftFontResources[naam] = font.ref;
 
               // Use absolute BBox (same as Rect) with Matrix to translate origin
@@ -3613,6 +3663,11 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
           schrijfRuweSleutels(context, annotDict, annRaw.pdfRaw, annRaw);
           // Alles vlakken (#615): welke model-annotatie dit is; vlakken haalt
           // de sleutel weer weg (flatten-bytes.js).
+          const vlakPlan = vlakPlannen.get(annRaw.id);
+          if (vlakPlan && vlakPlan.staat !== 'anders' && !vlakPlan.apErbij) {
+            const verschuiving = vlakPlan.vorm ? pdfVerschuiving(annRaw) : null;
+            if (!vlakPlan.vorm || verschuiving || houdVak(kaalModel(annRaw), vlakPlan.dict, annotDict, calloutLijnOps, opacity)) annotDict = samenvoegen(context, vlakPlan.dict, annotDict, { vorm: vlakPlan.vorm, verschuiving });
+          }
           if (alleenAnnotaties && typeof annotDict.set === 'function') {
             annotDict.set(PDFName.of(MODEL_ID_SLEUTEL), PDFString.of(String(annRaw.id ?? '')));
           }
@@ -3621,14 +3676,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // Alleen de vorm of iets wat niet tekent veranderde: het
               // woordenboek uit het bestand met alleen dat nieuw. Een zuivere
               // verplaatsing schuift de getallen op en houdt de appearance.
-              const schuif = bronPlan.vorm ? zuivereVerschuiving(annRaw) : null;
-              const anker = annRaw.pdfBron?.anker;
-              let pdfSchuif = null;
-              if (schuif && anker) {
-                const a = puntNaarPdf(anker.x, anker.y);
-                const b = puntNaarPdf(anker.x + schuif.dx, anker.y + schuif.dy);
-                pdfSchuif = { pdx: b.x - a.x, pdy: b.y - a.y };
-              }
+              const pdfSchuif = bronPlan.vorm ? pdfVerschuiving(annRaw) : null;
+              if (bronPlan.vorm && !pdfSchuif && !houdVak(kaalModel(annRaw), bronPlan.dict, annotDict, calloutLijnOps, opacity)) nieuwGetekend.push(annRaw);
               annotDict = samenvoegen(context, bronPlan.dict, annotDict, {
                 vorm: bronPlan.vorm, verschuiving: pdfSchuif, metaSleutels: bronPlan.metaSleutels,
                 apErbij: bronPlan.apErbij, gewijzigd: bronPlan.gewijzigd.length > 0,
@@ -3639,6 +3688,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               if (!incrementeelPlan) werkOudeGedraaideVormBij(context, annotDict);
               vasteDicts.add(annotDict);
             } else {
+              nieuwGetekend.push(annRaw);
               // Herschreven: wat nooit verandert (aanmaakdatum, popup) blijft.
               bewaarBronSleutels(context, bronPlan.dict, annotDict, bronPlan.ref, bronPlan);
             }
@@ -3646,6 +3696,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             context.assign(bronPlan.ref, annotDict);
             parentAnnotRef = bronPlan.ref;
           } else {
+            nieuwGetekend.push(annRaw);
             parentAnnotRef = context.register(annotDict);
           }
           annotsArray.push(parentAnnotRef);
@@ -4018,6 +4069,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
     // per model een update van de state-store (bij 50.000 annotaties scheelt
     // dat seconden, #581).
     for (const [model, bron] of nieuweBronnen) kaalModel(model).pdfBron = bron;
+    nieuwGetekend.forEach(vergeetUiterlijk);
     // Lagen (#377): de bewaarde stand is nu de beginstand van het bestand, en
     // een weergavekopie volgt de nieuwe bytes.
     lagenNaOpslaan(activeDoc, { standBewaard: !!laagStandaard })

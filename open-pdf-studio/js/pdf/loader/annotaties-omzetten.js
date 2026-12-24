@@ -24,6 +24,7 @@ import { resolveGroupLinks } from './correction-load.js';
 import { koppelAntwoorden, eigenAntwoordUitAnnot } from './annotatie-algemeen.js';
 import { extraVoorAnnotatie } from './extra-sleutel.js';
 import { maakBron } from '../saver/bron-vingerafdruk.js';
+import { bewaarUiterlijken } from '../../annotations/rendering/opgeslagen-uiterlijk.js';
 import { herkoppelOpeningen } from '../../annotations/wand-openingen.js';
 
 /**
@@ -141,6 +142,20 @@ export async function zetPaginaAnnotatiesOm(annots, pageNum, viewport, stampImag
       const bron = maakBron(model, pdfIdVan.get(model), dfps, mee.get(model));
       if (bron) model.pdfBron = bron;
     }
+  }
+  // What another program drew is shown as it drew it, until the user changes
+  // the annotation (#1636). On the same terms as pdfBron: with a leader or
+  // another object merged into the model, the model says more than the file.
+  const uiterlijken = annotColorMap?.uiterlijken;
+  if (uiterlijken?.size) {
+    const paren = [];
+    for (const model of nieuw) {
+      // The strikeout of a replacement takes its colour from its caret (#508).
+      const eigenKleur = model.type === 'textStrikethrough' && model.inReplyTo != null;
+      const lijst = model.pdfBron && !model.pdfBron.mee?.leiders && !eigenKleur ? uiterlijken.get(model.pdfBron.ref) : null;
+      if (lijst && !(lijst.vast && viewport.rotation)) paren.push([model, lijst]);
+    }
+    bewaarUiterlijken(paren, viewport.transform);
   }
   return nieuw;
 }
