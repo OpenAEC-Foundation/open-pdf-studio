@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { snijRect, kaderFracties, paginasInBeeld, kadersVerschillen } from './zichtkader.js';
+import { snijRect, kaderFracties, paginasInBeeld, kadersVerschillen, isDeelInBeeld, middenNaSlepen, middenBijKlik } from './zichtkader.js';
 
 const bron = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const r = (left, top, width, height) => ({ left, top, width, height });
@@ -73,4 +73,32 @@ test('the thumbnails panel draws a frame per thumbnail and follows the view whil
   const css = bron('../../../styles/layout.css');
   assert.match(css, /\.thumbnail-beeld \{\s*position: relative;/);
   assert.match(css, /\.thumbnail-zichtkader \{\s*display: none;\s*position: absolute;[\s\S]*?pointer-events: none;/);
+});
+
+// ── Moving the view with the frame (#1591) ───────────────────────────────
+
+test('dragging the frame moves the view and keeps it on the page', () => {
+  const maat = { breedte: 1000, hoogte: 800 };
+  const zicht = { x: 0, y: 0, width: 200, height: 200 };
+  assert.deepEqual(middenNaSlepen(zicht, maat, 0.1, 0.25), { x: 200, y: 300 });
+  assert.deepEqual(middenNaSlepen(zicht, maat, 5, 5), { x: 900, y: 700 }, 'the bottom right corner');
+  assert.deepEqual(middenNaSlepen(zicht, maat, -1, -1), { x: 100, y: 100 });
+  // The view is wider than the page: only up and down.
+  assert.deepEqual(middenNaSlepen({ x: -100, y: 0, width: 1200, height: 200 }, maat, 0.3, 0.25), { x: 500, y: 300 });
+  // The view hangs over the edge: no jump at the start of the drag.
+  assert.deepEqual(middenNaSlepen({ x: -50, y: 0, width: 200, height: 200 }, maat, 0, 0), { x: 50, y: 100 });
+});
+
+test('a click puts that point in the middle, as far as the page goes', () => {
+  const maat = { breedte: 1000, hoogte: 800 };
+  const zicht = { x: 0, y: 0, width: 200, height: 200 };
+  const m = middenBijKlik(zicht, maat, 0.5, 0.5);
+  assert.ok(Math.abs(m.x - 500) < 1e-6 && Math.abs(m.y - 400) < 1e-6);
+  assert.deepEqual(middenBijKlik(zicht, maat, 0, 1), { x: 100, y: 700 });
+  assert.equal(isDeelInBeeld({ x: 0, y: 0, w: 1, h: 1 }), false);
+  assert.equal(isDeelInBeeld({ x: 0, y: 0, w: 1, h: 0.5 }), true);
+});
+
+test('a drag that starts on the frame does not move the page itself', () => {
+  assert.match(bron('../../solid/components/left-panel/panels/ThumbnailsPanel.jsx'), /select, a, \.thumbnail-zichtkader'\)\) return null/);
 });

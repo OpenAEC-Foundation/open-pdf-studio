@@ -34,7 +34,9 @@ export function renderBreedte(beeldCss, dpr = 1) {
 }
 
 // Renderbreedte direct uit de binnenbreedte van de miniaturenlijst.
-export function renderBreedteVoorLijst(beschikbaar, dpr = 1, keuze = 0) {
+export function renderBreedteVoorLijst(beschikbaar, dpr = 1, keuze = 0, maat = 0) {
+  const gekozen = indelingBijMaat(beschikbaar, maat);
+  if (gekozen) return renderBreedte(gekozen.breedte - ITEM_RAND, dpr);
   return renderBreedte(kolomBreedte(beschikbaar, MIN_KOLOM, KOLOM_GAP, keuze) - ITEM_RAND, dpr);
 }
 
@@ -75,4 +77,21 @@ export function dropPositie(rect, x, y, meerdereKolommen) {
 export function getoondeKolommen(beschikbaar, keuze = 0, min = MIN_KOLOM, gap = KOLOM_GAP) {
   const max = aantalKolommen(beschikbaar, min, gap);
   return Number.isSafeInteger(keuze) && keuze > 0 ? Math.min(keuze, max) : max;
+}
+
+// A size chosen with Ctrl + wheel (#1590): the width of a tile and the number
+// of columns that fit. A tile is never wider than the list.
+export function indelingBijMaat(beschikbaar, maat, min = MIN_KOLOM, gap = KOLOM_GAP) {
+  if (!(beschikbaar > 0) || !(maat > 0)) return null;
+  const breedte = Math.min(Math.max(min, maat), Math.max(min, beschikbaar));
+  return { breedte, kolommen: aantalKolommen(beschikbaar, breedte, gap) };
+}
+
+const STAP_PER_KLIK = 1.1;   // a mouse notch
+const DELTA_PER_KLIK = 100;  // its deltaY; a trackpad sends smaller ones
+/** The tile width after a wheel event, from the width shown now. */
+export function maatNaWiel(breedte, deltaY, deltaMode, beschikbaar, min = MIN_KOLOM) {
+  const px = (Number(deltaY) || 0) * (deltaMode === 1 ? DELTA_PER_KLIK / 3 : deltaMode === 2 ? DELTA_PER_KLIK : 1);
+  const klikken = Math.max(-3, Math.min(3, -px / DELTA_PER_KLIK));
+  return Math.min(Math.max(min, beschikbaar), Math.max(min, breedte * STAP_PER_KLIK ** klikken));
 }

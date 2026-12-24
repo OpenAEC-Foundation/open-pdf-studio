@@ -136,6 +136,86 @@ try {
   assert.equal(enkel.zichtbaar[0].page, enkel.huidig);
   assert.ok(enkel.zichtbaar[0].w < 0.9 || enkel.zichtbaar[0].h < 0.9, `zoomed in, the frame is part of the page: ${JSON.stringify(enkel.zichtbaar[0])}`);
 
+  // ── Moving the view with the frame (#1591) ──
+  const kader = (p) => page.evaluate((p) => {
+    const el = document.querySelector(`#thumbnails-container .thumbnail-item[data-page="${p}"] .thumbnail-zichtkader`);
+    const vak = el.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height, vak: { x: vak.left, y: vak.top, w: vak.width, h: vak.height } };
+  }, p);
+  const stand = () => page.evaluate(() => { const d = window.zk.getActiveDocument(); return { page: d.currentPage, scale: d.scale, zoom: window.__pdfViewport?.active ? window.__pdfViewport.zoom : null, pages: d.pdfDoc.numPages }; });
+  const wacht = () => page.waitForTimeout(400);
+  const sleepKader = async (p, wat) => {
+    await page.evaluate((p) => document.querySelector(`#thumbnails-container .thumbnail-item[data-page="${p}"]`).scrollIntoView({ block: 'nearest' }), p);
+    await wacht();
+    const voor = await stand();
+    for (const [naarX, naarY] of [[0, 0], [1, 1]]) {
+      const k = await kader(p);
+      await page.mouse.move(k.x + k.w / 2, k.y + k.h / 2);
+      await page.mouse.down();
+      await page.mouse.move(k.vak.x + k.vak.w / 2, k.vak.y + k.vak.h / 2, { steps: 5 });
+      await page.mouse.move(k.vak.x + naarX * k.vak.w * 1.2, k.vak.y + naarY * k.vak.h * 1.2, { steps: 8 });
+      await page.mouse.up();
+      await wacht();
+      const na = await kader(p);
+      const randX = naarX ? na.vak.x + na.vak.w - (na.x + na.w) : na.x - na.vak.x;
+      const randY = naarY ? na.vak.y + na.vak.h - (na.y + na.h) : na.y - na.vak.y;
+      assert.ok(Math.abs(randX) < 2 && Math.abs(randY) < 2, `${wat}: the corner ${naarX},${naarY} is in view (${randX}, ${randY})`);
+    }
+    assert.deepEqual(await stand(), voor, `${wat}: the same page and zoom`);
+  };
+  await sleepKader(enkel.huidig, 'single page');
+  // A click in the thumbnail: that point in the middle.
+  let k = await kader(enkel.huidig);
+  await page.mouse.click(k.vak.x + k.vak.w * 0.4, k.vak.y + k.vak.h * 0.45);
+  await wacht();
+  k = await kader(enkel.huidig);
+  assert.ok(Math.abs((k.x + k.w / 2 - k.vak.x) / k.vak.w - 0.4) < 0.03, 'the point is in the middle');
+  assert.ok(Math.abs((k.y + k.h / 2 - k.vak.y) / k.vak.h - 0.45) < 0.03);
+
+  await page.evaluate(async () => { await window.zk.renderer.setViewMode('continuous'); await window.zk.renderer.setZoom(3); });
+  await wacht();
+  const huidig = (await stand()).page;
+  await page.evaluate((p) => { const c = document.getElementById('pdf-container'); c.scrollTop = document.querySelector(`#continuous-container .page-wrapper[data-page="${p}"]`).offsetTop + 300; }, huidig);
+  await wacht();
+  await sleepKader(huidig, 'continuous');
+
+  // Dragging a thumbnail outside the frame still moves the page.
+  await page.evaluate(async () => { await window.zk.renderer.setViewMode('single'); });
+  await wacht();
+  const vakVan = (p) => page.evaluate((p) => { const r = document.querySelector(`#thumbnails-container .thumbnail-item[data-page="${p}"]`).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, p);
+  await page.evaluate(() => { document.getElementById('thumbnails-container').scrollTop = 0; });
+  const v1 = await vakVan(1), v2 = await vakVan(2);
+  await page.mouse.move(v1.x + v1.w / 2, v1.y + v1.h - 8);
+  await page.mouse.down();
+  await page.mouse.move(v2.x + v2.w - 4, v2.y + v2.h - 6, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(1500);
+  assert.match(await page.evaluate(async () => {
+    const p = await window.zk.getActiveDocument().pdfDoc.getPage(1);
+    return (await p.getTextContent()).items.map((i) => i.str).join('');
+  }), /Page 2/, 'page 1 moved behind page 2');
+
+  // ── Ctrl + wheel over the thumbnails: their size (#1590) ──
+  const tegel = () => page.evaluate(() => {
+    const el = document.querySelector('#thumbnails-container .thumbnail-item[data-page="3"]');
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height, kolommen: Number(document.getElementById('thumbnail-columns')?.value || 1) };
+  });
+  const zoomVoor = await stand();
+  const t0 = await tegel();
+  await page.mouse.move(t0.x + t0.w / 2, t0.y + t0.h / 2);
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await wacht();
+  const t1 = await tegel();
+  assert.ok(t1.w > t0.w * 1.25, `larger: ${t0.w} -> ${t1.w}`);
+  assert.ok(t1.kolommen < t0.kolommen, `fewer columns: ${t0.kolommen} -> ${t1.kolommen}, and the slider shows it`);
+  assert.deepEqual(await stand(), zoomVoor, 'the page did not zoom');
+  await page.mouse.wheel(0, 60);
+  await wacht();
+  assert.equal((await tegel()).w, t1.w, 'the plain wheel scrolls');
+
   if (process.env.OPDS_ZICHTKADER_SCREENSHOT) await page.screenshot({ path: process.env.OPDS_ZICHTKADER_SCREENSHOT });
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ straddle: Object.keys(over.getoond), further: Object.keys(verder.getoond), single: enkel.zichtbaar[0], viewport: enkel.viewport }));

@@ -606,6 +606,12 @@
   pointer-events: none;
 }
 
+/* Only a part of the page is in view: the frame can be dragged (#1591). */
+.thumbnail-zichtkader.versleepbaar {
+  pointer-events: auto;
+  touch-action: none;
+}
+
 .thumbnail-loading {
   display: flex;
   align-items: center;

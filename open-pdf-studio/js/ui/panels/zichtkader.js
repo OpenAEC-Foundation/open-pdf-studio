@@ -65,6 +65,42 @@ export function paginasInBeeld(aantal, huidig, vakVan, venster) {
   return uit.sort((a, b) => a - b);
 }
 
+// ── Moving the view with the frame (#1591) ───────────────────────────────
+
+const VOL = 0.999;
+
+/** Is only a part of the page in view, so that there is something to move? */
+export const isDeelInBeeld = (k) => !!k && (k.w < VOL || k.h < VOL);
+
+// One axis: the view is `lengte` of the page long and starts at `begin`
+// (fractions). A view as long as the page or longer stays where it is.
+function as(begin, lengte, gewenst) {
+  if (lengte >= VOL) return begin;
+  return Math.min(Math.max(1 - lengte, begin), Math.max(Math.min(0, begin), gewenst));
+}
+
+/**
+ * The view after moving the frame by (dx, dy), fractions of the page; it
+ * stays on the page. Returns the middle of the view in page space.
+ * @param {{x:number, y:number, width:number, height:number}} zicht the view in page space, not cut to the page
+ * @param {{breedte:number, hoogte:number}} maat the page size
+ */
+export function middenNaSlepen(zicht, maat, dx, dy) {
+  const x = zicht.x / maat.breedte;
+  const y = zicht.y / maat.hoogte;
+  return {
+    x: as(x, zicht.width / maat.breedte, x + dx) * maat.breedte + zicht.width / 2,
+    y: as(y, zicht.height / maat.hoogte, y + dy) * maat.hoogte + zicht.height / 2,
+  };
+}
+
+/** The same, for a click at (fx, fy) in the thumbnail: that point in the middle, as far as the page goes. */
+export function middenBijKlik(zicht, maat, fx, fy) {
+  const x = zicht.x / maat.breedte;
+  const y = zicht.y / maat.hoogte;
+  return middenNaSlepen(zicht, maat, fx - zicht.width / maat.breedte / 2 - x, fy - zicht.height / maat.hoogte / 2 - y);
+}
+
 /** Do two sets of frames differ by more than a hair (1/10000 of the page)? */
 export function kadersVerschillen(a, b) {
   if (a.size !== b.size) return true;

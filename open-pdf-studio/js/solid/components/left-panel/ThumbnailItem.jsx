@@ -3,6 +3,7 @@ import {
   activePage, thumbnailData, draggedPage, dropTarget, placeholderSize,
   selectedPages, selectPage, togglePageSelection, selectPageRange, isPageSelected
 } from '../../stores/panels/thumbnailStore.js';
+import { middenBijMiniatuurKlik } from '../../../ui/panels/zichtkader-live.js';
 import { showThumbnailMenu } from '../../stores/contextMenuStore.js';
 import { state } from '../../../core/state.js';
 import { labelVan, heeftEigenLabel } from '../../../pdf/pagina-labels.js';
@@ -115,6 +116,8 @@ export default function ThumbnailItem(props) {
       togglePageSelection(props.pageNum);
     } else {
       selectPage(props.pageNum);
+      // In the current page, zoomed in: go to that point (#1591).
+      if (isActive() && middenBijMiniatuurKlik(e, props.pageNum)) return;
       props.onNavigate(props.pageNum);
     }
   };
