@@ -95,6 +95,8 @@
   "boxWidthAbbr": "چ",
   "boxHeightAbbr": "ا",
   "boxSizeHint": "قدر ٹائپ کریں + Enter — یا لاگو کرنے کے لیے باہر کلک کریں",
+  "boxSizeDrag": "خانہ منتقل کرنے کے لیے گھسیٹیں",
+  "boxSizeCorner": "شکل کے اگلے کونے پر منتقل کریں",
   "ocr": {
     "progress": {
       "starting": "متن کی شناخت ہو رہی ہے...",

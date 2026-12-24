@@ -95,6 +95,8 @@
   "boxWidthAbbr": "ก",
   "boxHeightAbbr": "ส",
   "boxSizeHint": "พิมพ์ค่า + Enter — หรือคลิกที่อื่นเพื่อใช้",
+  "boxSizeDrag": "ลากเพื่อย้ายกล่องนี้",
+  "boxSizeCorner": "ย้ายไปมุมถัดไปของรูปร่าง",
   "ocr": {
     "progress": {
       "starting": "กำลังจดจำข้อความ...",

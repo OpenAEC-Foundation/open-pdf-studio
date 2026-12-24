@@ -357,6 +357,12 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaShowPerimeter: true,
   // Meetvlak als rechthoek in twee klikken (#1374); standaard uit (veelhoek).
   measureAreaRectangle: false,
+  // Size box next to a selected shape (#1614): the corner it stands at and how
+  // far it was dragged, its unit ('' follows the scale) and its decimals
+  // (null: as a dimension line in that unit).
+  boxSizePlace: { hoek: 'tr', dx: 0, dy: 0 },
+  boxSizeUnit: '',
+  boxSizeDecimals: null,
   // Weergave-eenheid van de oppervlakte (#1129): '' volgt de schaal (het
   // kwadraat van de lengte-eenheid), anders 'm²', 'ha', 'ft²' of 'ac'.
   measureAreaDisplayUnit: '',

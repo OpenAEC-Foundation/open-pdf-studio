@@ -95,6 +95,8 @@
   "boxWidthAbbr": "L",
   "boxHeightAbbr": "K",
   "boxSizeHint": "Kirjoita arvo + Enter — tai käytä napsauttamalla muualle",
+  "boxSizeDrag": "Siirrä ruutua vetämällä",
+  "boxSizeCorner": "Siirrä muodon seuraavaan kulmaan",
   "ocr": {
     "progress": {
       "starting": "Tunnistetaan tekstiä...",

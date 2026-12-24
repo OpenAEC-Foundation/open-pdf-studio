@@ -102,6 +102,40 @@ try {
   assert.equal(await page.locator('#prop-border-style option[value="none"]').count(), 0);
   assert.equal(await page.locator('#fmt-border-style option[value="none"]').count(), 0);
 
+  // ── Size box next to a rectangle (#1614) ─────────────────────────────────
+  await page.evaluate(async () => {
+    (await import('/js/core/state.ts')).getActiveDocument().measureScale = { pixelsPerUnit: 20, unit: 'm' };
+  });
+  await zet([{ id: 'rh', type: 'box', x: 200, y: 150, width: 108.0001, height: 72, color: '#000000', strokeColor: '#000000' }]);
+  const badge = page.locator('[data-maat-badge]');
+  const maten = () => badge.locator('input').evaluateAll((els) => els.map((el) => el.value));
+  assert.deepEqual(await maten(), ['5.40', '3.60']);
+  await badge.locator('[data-maat-eenheid]').selectOption('mm');
+  await badge.locator('[data-maat-decimalen]').selectOption('0');
+  assert.deepEqual(await maten(), ['5400', '3600']);
+  await shot(page, 'size-box');
+  // Enter without a change keeps the exact size; a typed size is in mm.
+  await badge.locator('input').first().press('Enter');
+  assert.equal((await model()).annotaties[0].width, 108.0001);
+  await badge.locator('input').first().fill('6000');
+  await badge.locator('input').first().press('Enter');
+  assert.ok(Math.abs((await model()).annotaties[0].width - 120) < 1e-6);
+  // Drag it away: it stays there, also for the next rectangle.
+  const voor = await badge.boundingBox();
+  const strook = await badge.locator('[data-maat-sleep]').boundingBox();
+  await page.mouse.move(strook.x + 20, strook.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(strook.x + 100, strook.y + 128, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  const na = await badge.boundingBox();
+  assert.deepEqual([Math.round(na.x - voor.x), Math.round(na.y - voor.y)], [80, 120]);
+  assert.deepEqual((await model()).selectie, ['rh']);
+  // The corner button puts it at the next corner, left of the shape in two steps.
+  await badge.locator('[data-maat-hoek]').click();
+  await badge.locator('[data-maat-hoek]').click();
+  assert.ok((await badge.boundingBox()).x + na.width < voor.x - 60, 'left of the rectangle');
+
   assert.deepEqual(errors, []);
   console.log('PASS: round 48 interface');
 } finally {

@@ -95,6 +95,8 @@
   "boxWidthAbbr": "L",
   "boxHeightAbbr": "T",
   "boxSizeHint": "Ketik nilai + Enter — atau klik di luar untuk menerapkan",
+  "boxSizeDrag": "Seret untuk memindahkan kotak ini",
+  "boxSizeCorner": "Pindahkan ke sudut bentuk berikutnya",
   "ocr": {
     "progress": {
       "starting": "Mengenali teks...",

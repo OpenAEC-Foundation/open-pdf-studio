@@ -95,6 +95,8 @@
   "boxWidthAbbr": "너",
   "boxHeightAbbr": "높",
   "boxSizeHint": "값 입력 + Enter — 또는 다른 곳을 클릭하여 적용",
+  "boxSizeDrag": "끌어서 상자 이동",
+  "boxSizeCorner": "도형의 다음 모서리로 이동",
   "ocr": {
     "progress": {
       "starting": "텍스트 인식 중...",

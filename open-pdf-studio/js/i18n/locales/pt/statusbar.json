@@ -95,6 +95,8 @@
   "boxWidthAbbr": "L",
   "boxHeightAbbr": "A",
   "boxSizeHint": "Digite um valor + Enter — ou clique fora para aplicar",
+  "boxSizeDrag": "Arraste para mover a caixa",
+  "boxSizeCorner": "Mover para o próximo canto da forma",
   "ocr": {
     "progress": {
       "starting": "Reconhecendo texto...",

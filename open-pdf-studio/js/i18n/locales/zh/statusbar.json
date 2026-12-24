@@ -95,6 +95,8 @@
   "boxWidthAbbr": "宽",
   "boxHeightAbbr": "高",
   "boxSizeHint": "输入数值 + Enter，或单击别处以应用",
+  "boxSizeDrag": "拖动以移动此框",
+  "boxSizeCorner": "移到形状的下一个角",
   "ocr": {
     "progress": {
       "starting": "正在識別文字...",

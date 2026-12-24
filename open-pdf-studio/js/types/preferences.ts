@@ -262,6 +262,9 @@ export interface Preferences {
   measureAreaEdgeFontSize: number;
   measureAreaShowPerimeter: boolean;
   measureAreaRectangle: boolean;
+  boxSizePlace: { hoek: 'tr' | 'br' | 'bl' | 'tl'; dx: number; dy: number };
+  boxSizeUnit: string;
+  boxSizeDecimals: number | null;
   measureAreaDisplayUnit: string;
 
   // Measure Perimeter defaults

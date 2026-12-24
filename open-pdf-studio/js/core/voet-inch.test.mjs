@@ -186,7 +186,7 @@ test('every length field goes through the one parser (#1145)', () => {
     '../solid/components/dialogs/ScaleCheckDialog.jsx',
     '../solid/components/dialogs/MeasuredLengthDialog.jsx',
     '../solid/components/dialogs/ViewportScaleDialog.jsx',
-    '../solid/components/BoxSizeOverlay.jsx',
+    '../annotations/maatvak.js',
     '../solid/stores/propertiesStore.js',
     '../tools/coord-invoer.js',
   ]) assert.match(bron(pad), leest, pad);

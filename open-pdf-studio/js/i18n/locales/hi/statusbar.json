@@ -95,6 +95,8 @@
   "boxWidthAbbr": "च",
   "boxHeightAbbr": "ऊ",
   "boxSizeHint": "मान टाइप करें + Enter — या लागू करने के लिए बाहर क्लिक करें",
+  "boxSizeDrag": "बॉक्स को ले जाने के लिए खींचें",
+  "boxSizeCorner": "आकृति के अगले कोने पर ले जाएँ",
   "ocr": {
     "progress": {
       "starting": "टेक्स्ट पहचाना जा रहा है...",

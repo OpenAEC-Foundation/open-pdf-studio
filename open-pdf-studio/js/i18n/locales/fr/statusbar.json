@@ -95,6 +95,8 @@
   "boxWidthAbbr": "L",
   "boxHeightAbbr": "H",
   "boxSizeHint": "Tapez une valeur + Enter — ou cliquez ailleurs pour appliquer",
+  "boxSizeDrag": "Faites glisser pour déplacer le cadre",
+  "boxSizeCorner": "Déplacer vers le coin suivant de la forme",
   "ocr": {
     "progress": {
       "starting": "Reconnaissance du texte...",
