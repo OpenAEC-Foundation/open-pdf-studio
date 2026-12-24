@@ -237,6 +237,7 @@
     "handClickZoom": "Nhấp bằng công cụ Bàn tay để phóng to",
     "handClickZoomHint": "Nhấp bằng công cụ Bàn tay sẽ phóng to một bước tại điểm được nhấp; Shift+nhấp thu nhỏ. Kéo vẫn di chuyển khung nhìn. Ctrl+nhấp và Ctrl+kéo (khung thu phóng) luôn hoạt động, kể cả khi tùy chọn này tắt.",
     "ribbonWheelSwitchesTabs": "Chuyển tab ribbon bằng con lăn chuột",
+    "ribbonSwitchOnSelection": "Chuyển sang thẻ {{tab}} khi chọn một đối tượng",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

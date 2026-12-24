@@ -413,6 +413,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   handClickZoom: false,
   // Muiswiel boven het lint wisselt van tabblad (#852).
   ribbonWheelSwitchesTabs: true,
+  // Bij een selectie naar het tabblad Opmaak (of Afbeelding) wisselen (#1611).
+  ribbonSwitchOnSelection: true,
   // Vloeiend (geanimeerd) scrollen, standaard uit (#1007, core/vloeiend-scrollen.js).
   smoothScrolling: false,
 

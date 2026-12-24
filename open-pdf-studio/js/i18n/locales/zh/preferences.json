@@ -237,6 +237,7 @@
     "handClickZoom": "使用手形工具单击可放大",
     "handClickZoomHint": "使用手形工具单击会在单击位置放大一级；Shift+单击缩小。拖动仍然平移视图。Ctrl+单击和 Ctrl+拖动（缩放框）始终可用，即使关闭此选项。",
     "ribbonWheelSwitchesTabs": "使用鼠标滚轮切换功能区选项卡",
+    "ribbonSwitchOnSelection": "选择对象时切换到“{{tab}}”选项卡",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

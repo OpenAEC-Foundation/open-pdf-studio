@@ -237,6 +237,7 @@
     "handClickZoom": "Клик алатком Рука увећава приказ",
     "handClickZoomHint": "Клик алатком Рука увећава приказ за један корак на кликнутом месту; Shift+клик умањује. Превлачење и даље помера приказ. Ctrl+клик и Ctrl+превлачење (правоугаоник зумирања) раде увек, и када је ова опција искључена.",
     "ribbonWheelSwitchesTabs": "Мењај картице траке точкићем миша",
+    "ribbonSwitchOnSelection": "Пређи на картицу {{tab}} када се нешто изабере",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

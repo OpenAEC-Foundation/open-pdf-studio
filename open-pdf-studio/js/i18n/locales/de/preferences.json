@@ -237,6 +237,7 @@
     "handClickZoom": "Klicken mit dem Hand-Werkzeug vergrößert",
     "handClickZoomHint": "Ein Klick mit dem Hand-Werkzeug vergrößert um eine Stufe an der angeklickten Stelle; Umschalt+Klick verkleinert. Ziehen verschiebt weiterhin. Strg+Klick und Strg+Ziehen (Zoomrechteck) zoomen immer, auch wenn dies aus ist.",
     "ribbonWheelSwitchesTabs": "Menüband-Registerkarten mit dem Mausrad wechseln",
+    "ribbonSwitchOnSelection": "Beim Auswählen zur Registerkarte {{tab}} wechseln",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

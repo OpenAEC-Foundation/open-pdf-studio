@@ -237,6 +237,7 @@
     "handClickZoom": "손 도구로 클릭하면 확대",
     "handClickZoomHint": "손 도구로 클릭하면 클릭한 지점을 기준으로 한 단계 확대되고, Shift+클릭은 축소합니다. 드래그는 그대로 화면을 이동합니다. Ctrl+클릭과 Ctrl+드래그(확대 영역)는 이 옵션이 꺼져 있어도 항상 동작합니다.",
     "ribbonWheelSwitchesTabs": "마우스 휠로 리본 탭 전환",
+    "ribbonSwitchOnSelection": "항목을 선택하면 {{tab}} 탭으로 전환",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

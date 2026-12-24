@@ -294,6 +294,7 @@ export interface Preferences {
   rightButtonDrag: 'menu' | 'pan';
   handClickZoom: boolean;
   ribbonWheelSwitchesTabs: boolean;
+  ribbonSwitchOnSelection: boolean;
   smoothScrolling: boolean;
 
   // Stempelkiezer: ingebouwde stempels verbergen als er eigen stempels zijn (#998)

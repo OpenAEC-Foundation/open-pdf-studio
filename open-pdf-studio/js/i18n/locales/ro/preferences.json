@@ -237,6 +237,7 @@
     "handClickZoom": "Clic cu instrumentul Mână pentru a mări",
     "handClickZoomHint": "Un clic cu instrumentul Mână mărește cu un pas în punctul apăsat; Shift+clic micșorează. Tragerea deplasează în continuare vizualizarea. Ctrl+clic și Ctrl+tragere (dreptunghi de zoom) funcționează mereu, chiar dacă această opțiune este dezactivată.",
     "ribbonWheelSwitchesTabs": "Comută filele panglicii cu rotița mouse-ului",
+    "ribbonSwitchOnSelection": "Comută la fila {{tab}} când se selectează ceva",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

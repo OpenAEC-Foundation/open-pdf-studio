@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { register } from 'node:module';
+import { readFileSync, readdirSync } from 'node:fs';
 
 register('../../core/app-test-hooks.mjs', import.meta.url);
 register('../../pdf/saver-test-hooks.mjs', import.meta.url);
@@ -109,6 +110,43 @@ test('een enkele afbeelding opent Afbeelding en keert ook terug', () => {
   assert.equal(lint.activeTab(), 'image');
   deselecteer(doc);
   assert.equal(lint.activeTab(), 'drawing');
+});
+
+test('voorkeur uit (#1611): het lint blijft bij een selectie op het eigen tabblad', () => {
+  state.preferences.ribbonSwitchOnSelection = false;
+  try {
+    const doc = openen();
+    updateContextualTabs();
+    lint.setActiveTab('drawing');
+    selecteer(doc, vak('u1'));
+    assert.equal(lint.contextualTabsVisible(), true, 'Opmaak is wel te kiezen');
+    assert.equal(lint.activeTab(), 'drawing');
+    selecteer(doc, { id: 'uimg', type: 'image', page: 1, x: 0, y: 0, width: 10, height: 10 });
+    assert.equal(lint.activeTab(), 'drawing');
+    // Zelf naar Opmaak: een volgende selectie blijft daar, deselecteren gaat terug.
+    lint.setActiveTab('arrange');
+    selecteer(doc, vak('u2'));
+    assert.equal(lint.activeTab(), 'arrange');
+    // Afbeelding bestaat niet bij een vak.
+    lint.setActiveTab('image');
+    selecteer(doc, vak('u3'));
+    assert.equal(lint.activeTab(), 'format');
+    deselecteer(doc);
+    assert.equal(lint.activeTab(), 'drawing');
+  } finally {
+    state.preferences.ribbonSwitchOnSelection = true;
+  }
+});
+
+test('de voorkeur staat standaard aan, is in te stellen en heeft in elke taal een tekst', () => {
+  const lees = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  assert.match(lees('../../core/constants.ts'), /ribbonSwitchOnSelection: true,/);
+  assert.match(lees('../../solid/components/preferences/BehaviorTab.jsx'), /p\.ribbonSwitchOnSelection\[1\]\(e\.target\.checked\)/);
+  const talen = new URL('../../i18n/locales/', import.meta.url);
+  for (const taal of readdirSync(talen)) {
+    const tekst = JSON.parse(readFileSync(new URL(`${taal}/preferences.json`, talen), 'utf8')).behavior.ribbonSwitchOnSelection;
+    assert.ok(tekst?.includes('{{tab}}'), taal);
+  }
 });
 
 test('wie zelf naar een gewoon tabblad ging, blijft daar na deselecteren', () => {
