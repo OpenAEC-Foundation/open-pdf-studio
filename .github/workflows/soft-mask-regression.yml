@@ -40,3 +40,6 @@ jobs:
       - name: Isolated pattern cells and cropped PNG export against MuPDF
         working-directory: open-pdf-studio
         run: node scripts/test-pdfjs-isolated-pattern-browser.mjs
+      - name: Thin rules in function shadings, display and raster export
+        working-directory: open-pdf-studio
+        run: node scripts/test-pdfjs-thin-rules-browser.mjs
