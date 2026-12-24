@@ -265,7 +265,10 @@
     "customWarning": "Extensions installed by link are not reviewed. Only install extensions from sources you trust.",
     "installFromLink": "Install from link",
     "linkHint": "A GitHub repository (the .oppx of its latest release is installed) or a direct https:// link to a .oppx file.",
-    "desktopOnly": "The extension catalogue is available in the desktop app."
+    "desktopOnly": "The extension catalogue is available in the desktop app.",
+    "folderAskTitle": "フォルダーへのアクセス",
+    "folderAskMessage": "拡張機能「{{name}}」が、この文書の場所の取得と、このフォルダーおよびサブフォルダーへのファイルの保存を求めています:\n{{folder}}\n\n許可しますか?",
+    "folderAccess": "保存できるフォルダー: {{folder}}"
   },
   "annotateScreenshot": "クリップボードのスクリーンショットに注釈を付ける",
   "workflows": "ドキュメントワークフロー",

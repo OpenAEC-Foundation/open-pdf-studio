@@ -265,7 +265,10 @@
     "customWarning": "Extensions installed by link are not reviewed. Only install extensions from sources you trust.",
     "installFromLink": "Install from link",
     "linkHint": "A GitHub repository (the .oppx of its latest release is installed) or a direct https:// link to a .oppx file.",
-    "desktopOnly": "The extension catalogue is available in the desktop app."
+    "desktopOnly": "The extension catalogue is available in the desktop app.",
+    "folderAskTitle": "கோப்புறை அணுகல்",
+    "folderAskMessage": "\"{{name}}\" நீட்டிப்பு இந்த ஆவணம் இருக்கும் இடத்தை அறியவும், இந்தக் கோப்புறையிலும் அதன் துணைக் கோப்புறைகளிலும் கோப்புகளைச் சேமிக்கவும் விரும்புகிறது:\n{{folder}}\n\nஅனுமதிக்கவா?",
+    "folderAccess": "{{folder}} இல் சேமிக்கலாம்"
   },
   "annotateScreenshot": "கிளிப்போர்டு திரைப்பிடிப்பில் குறிப்புரை சேர்",
   "workflows": "ஆவணப் பணிப்பாய்வுகள்",

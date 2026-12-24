@@ -41,6 +41,8 @@ import { createSystemInstanceApi } from './system-instance-api.js';
 import { systeemInstanceHost } from './system-instance-app.js';
 import { instancePanelen } from './system-instance-panels.js';
 import { agentTaken } from './agent-tasks.js';
+import { documentFolderApi } from './document-folder-app.js';
+import { suggestedPdfName } from './document-folder.js';
 
 // Een revisionContext.documentId van een extensieopdracht (#575) wijst naar een
 // open document; de revisie is die van de undo-geschiedenis.
@@ -304,6 +306,8 @@ export function createPluginApi(pluginId) {
     }
   }
 
+  const documentFolder = documentFolderApi(pluginId);
+
   // The page objects calls, with what they need from the app (loaded on use).
   async function pageObjects() {
     scope.eisActief('pageObjects', pluginId);
@@ -369,6 +373,8 @@ export function createPluginApi(pluginId) {
       beforeSaveHook: true,
       // serializeToPdf may return the annotation dictionary to put on the page.
       serializeToPdfAnnotation: true,
+      documentFolder: true,
+      saveDocumentAs: true,
     },
 
     // Runs `listener({ documentId, saveAs })` just before a save reads the
@@ -582,7 +588,31 @@ export function createPluginApi(pluginId) {
       // revision: verandert bij elke stap in de undo-geschiedenis; geef hem als
       // revisionContext.documentRevision mee aan een wijzigende opdracht (#575).
       return doc ? { id: doc.id, pageCount: doc.numPages || doc.pdfDoc?.numPages || 0, currentPage: doc.currentPage,
-        name: doc.fileName || null, revision: documentRevisie(doc), renderDiagnostics: readRenderDiagnostics(doc.filePath) } : null;
+        name: doc.fileName || null, ...documentFolder.info(doc), revision: documentRevisie(doc), renderDiagnostics: readRenderDiagnostics(doc.filePath) } : null;
+    },
+
+    // --- The folder of the document (#1407) ---
+    // The user is asked once per extension and folder; until then directory
+    // and filePath in getDocumentInfo() are null. These calls resolve to
+    // { ok: true, ... } or { ok: false, code, message }. See
+    // docs/plugin-document-folder-api.md.
+    requestDocumentFolder(options = {}) {
+      return featureCall('documentFolder', async () => documentFolder, (service) => service.request(options || {}));
+    },
+
+    saveFileNextToDocument(name, data) {
+      return featureCall('documentFolder', async () => documentFolder, (service) => service.save(name, data));
+    },
+
+    /** The Save As window with a suggested name; { saved: false } when cancelled. */
+    saveDocumentAs(options = {}) {
+      return featureCall('saveDocumentAs', () => import('../pdf/saver.js'), async (saver) => {
+        const suggestedName = suggestedPdfName(options?.suggestedName);
+        const doc = getActiveDocument();
+        if (!doc?.pdfDoc) throw Object.assign(new Error('no document is open'), { code: 'NO_DOCUMENT' });
+        const saved = await saver.savePDFAs(doc, null, suggestedName ? { suggestedName } : {});
+        return { saved: saved === true };
+      });
     },
 
     getPageInfo(pageNum, options = {}) {

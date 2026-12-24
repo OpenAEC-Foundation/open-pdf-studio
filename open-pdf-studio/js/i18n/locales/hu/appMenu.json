@@ -265,7 +265,10 @@
     "customWarning": "Extensions installed by link are not reviewed. Only install extensions from sources you trust.",
     "installFromLink": "Install from link",
     "linkHint": "A GitHub repository (the .oppx of its latest release is installed) or a direct https:// link to a .oppx file.",
-    "desktopOnly": "The extension catalogue is available in the desktop app."
+    "desktopOnly": "The extension catalogue is available in the desktop app.",
+    "folderAskTitle": "Hozzáférés a mappához",
+    "folderAskMessage": "A(z) \"{{name}}\" bővítmény tudni szeretné, hol található ez a dokumentum, és fájlokat mentene ebbe a mappába és almappáiba:\n{{folder}}\n\nEngedélyezi?",
+    "folderAccess": "Ide menthet: {{folder}}"
   },
   "annotateScreenshot": "Vágólapon lévő képernyőkép jegyzetelése",
   "workflows": "Dokumentum-munkafolyamatok",

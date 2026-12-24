@@ -1159,4 +1159,5 @@ js/annotations/boog-grepen.test.mjs
 js/annotations/measure-scale-weergave.test.mjs
 js/tools/vierkant-slepen.test.mjs
 js/pdf/page-objects.test.mjs
+js/plugins/document-folder.test.mjs
 js/plugins/page-objects-api.test.mjs

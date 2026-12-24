@@ -265,7 +265,10 @@
     "customWarning": "Las extensiones instaladas mediante enlace no se revisan. Instale solo extensiones de fuentes de confianza.",
     "installFromLink": "Instalar desde enlace",
     "linkHint": "Un repositorio de GitHub (se instala el .oppx de su última versión) o un enlace https:// directo a un archivo .oppx.",
-    "desktopOnly": "El catálogo de extensiones está disponible en la aplicación de escritorio."
+    "desktopOnly": "El catálogo de extensiones está disponible en la aplicación de escritorio.",
+    "folderAskTitle": "Acceso a la carpeta",
+    "folderAskMessage": "La extensión \"{{name}}\" quiere saber dónde está este documento y guardar archivos en esta carpeta y sus subcarpetas:\n{{folder}}\n\n¿Permitirlo?",
+    "folderAccess": "Puede guardar en {{folder}}"
   },
   "annotateScreenshot": "Anotar captura de pantalla del portapapeles",
   "workflows": "Flujos de trabajo de documentos",

@@ -265,7 +265,10 @@
     "customWarning": "Extensions installed by link are not reviewed. Only install extensions from sources you trust.",
     "installFromLink": "Install from link",
     "linkHint": "A GitHub repository (the .oppx of its latest release is installed) or a direct https:// link to a .oppx file.",
-    "desktopOnly": "The extension catalogue is available in the desktop app."
+    "desktopOnly": "The extension catalogue is available in the desktop app.",
+    "folderAskTitle": "Достъп до папка",
+    "folderAskMessage": "Разширението \"{{name}}\" иска да знае къде се намира този документ и да записва файлове в тази папка и подпапките ѝ:\n{{folder}}\n\nДа се разреши ли?",
+    "folderAccess": "Може да записва в {{folder}}"
   },
   "annotateScreenshot": "Анотиране на екранна снимка от клипборда",
   "workflows": "Работни процеси за документи",

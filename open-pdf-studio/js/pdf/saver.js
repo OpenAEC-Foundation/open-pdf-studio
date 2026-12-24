@@ -4318,6 +4318,8 @@ export async function savePDFAs(doc = getActiveDocument(), explicitPath = null, 
   if (!savePath) {
     const { opslaanAlsStandaardPad } = await import('./handtekeningen/opslaan.js');
     let defaultPath = opslaanAlsStandaardPad(doc, map);
+    // An extension may suggest the name (#1407); the folder stays the same.
+    if (opties.suggestedName) defaultPath = defaultPath.replace(/[^\\/]*$/, () => opties.suggestedName);
     // Een document van de site als nieuw bestand op de site (#726): standaard
     // "<naam> (copy).pdf", zodat het origineel niet ongemerkt een tweeling krijgt.
     if (hostKanOpslaanAls() && leesHostPad(doc.saveTargetPath || doc.filePath)) {
