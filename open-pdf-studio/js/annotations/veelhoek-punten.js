@@ -221,7 +221,8 @@ export function verplaatsVeelhoekHoekpunt(ann, index, dx, dy, opties = {}) {
   }
   let nx = p.x + ddx, ny = p.y + ddy;
   const tol = opties.uitlijnTol;
-  if (tol > 0 && !opties.shift) {
+  // Net als bij polylijnen: eerst de Shift-hoek, daarna exact uitlijnen.
+  if (tol > 0) {
     for (let i = 0; i < scherm.length; i++) {
       if (i === index) continue;
       if (Math.abs(nx - scherm[i].x) < tol) nx = scherm[i].x;

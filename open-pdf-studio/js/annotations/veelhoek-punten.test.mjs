@@ -128,6 +128,21 @@ test('verplaatsVeelhoekHoekpunt lijnt uit op een ander hoekpunt binnen de marge'
   assert.ok(bijna(veelhoekPunten(nieuw)[4].x, 100));
 });
 
+test('Shift aligns both polygon coordinates after choosing a diagonal (#1633)', () => {
+  const scherm = [{ x: 100, y: 100 }, { x: 200, y: 50 }, { x: 50, y: 200 }];
+  for (const rotation of [0, 37]) {
+    const v = { type: 'polygon', rotation, ...zetVeelhoekOpScherm({ rotation }, scherm) };
+    const nieuw = { ...v, ...verplaatsVeelhoekHoekpunt(v, 0, 99, 100, { shift: true, uitlijnTol: 3 }) };
+    puntenGelijk(veelhoekPuntenOpScherm(nieuw), [{ x: 200, y: 200 }, ...scherm.slice(1)], 1e-6);
+  }
+});
+
+test('Shift without a nearby polygon coordinate keeps its angle constraint (#1633)', () => {
+  const v = { type: 'polygon', ...veelhoekUitPunten(vijfhoek) };
+  const move = (opties) => veelhoekPuntenOpScherm({ ...v, ...verplaatsVeelhoekHoekpunt(v, 0, 37, 3, opties) });
+  puntenGelijk(move({ shift: true, uitlijnTol: 3 }), move({ shift: true }), 1e-6);
+});
+
 test('verwijderVeelhoekHoekpunt: weigert onder de drie hoekpunten', () => {
   const v = { type: 'polygon', ...veelhoekUitPunten(vijfhoek), rotation: 20 };
   const voor = veelhoekPuntenOpScherm(v);
