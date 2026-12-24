@@ -41,6 +41,9 @@
 
 !define OPDS_LICENSE_URL "https://github.com/OpenAEC-Foundation/OpenPDFStudio/blob/main/LICENSE.md"
 
+; The maker, on the welcome page and in the file properties.
+!define OPDS_MAKER "OpenAEC Foundation"
+
 ; Size the installed files take, for the options page. ESTIMATEDSIZE is in KB.
 !define /math OPDS_SIZE_MB ${ESTIMATEDSIZE} / 1024
 
@@ -385,6 +388,13 @@ Function OpdsWelcomeShow
   Pop $OpdsCtl
   SetCtlColors $OpdsCtl "${OPDS_COLOR_TEXT}" "${OPDS_COLOR_PAGE}"
 
+  ${NSD_CreateLabel} 120u 118u 190u 20u "$(opdsWelcomeCancel)"
+  Pop $OpdsCtl
+  SetCtlColors $OpdsCtl "${OPDS_COLOR_TEXT}" "${OPDS_COLOR_PAGE}"
+
+  ${NSD_CreateLabel} 120u 145u 190u 10u "$(opdsMaker)"
+  Pop $OpdsCtl
+  SetCtlColors $OpdsCtl "${OPDS_COLOR_MUTED}" "${OPDS_COLOR_PAGE}"
   ${NSD_CreateLabel} 120u 156u 190u 10u "$(opdsLicenseText)"
   Pop $OpdsCtl
   SetCtlColors $OpdsCtl "${OPDS_COLOR_MUTED}" "${OPDS_COLOR_PAGE}"
