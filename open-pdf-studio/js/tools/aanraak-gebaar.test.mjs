@@ -33,5 +33,5 @@ test('pointercancel rondt het gebaar af, in enkele pagina en in doorlopende weer
   assert.match(bron('../ui/setup.js'), /annotationCanvas\.addEventListener\('pointercancel', handlePointerCancel\);/);
   assert.match(bron('../pdf/renderer.js'), /cc\.addEventListener\('pointercancel', wrap\(handlePointerCancel\)\);/);
   const dispatcher = bron('./tool-dispatcher.js');
-  assert.match(dispatcher, /export function handlePointerCancel\(e\) \{\n {2}handlePointerUp\(eindEventBijAfbreken\(e, _laatsteBeweging\)\);/);
+  assert.match(dispatcher, /export function handlePointerCancel\(e\) \{[\s\S]*?\n {2}handlePointerUp\(eindEventBijAfbreken\(e, _laatsteBeweging\)\);\n\}/);
 });

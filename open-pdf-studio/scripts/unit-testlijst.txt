@@ -488,7 +488,7 @@ js/core/mcp-ui-boom.test.mjs
 js/core/mcp-lint-opdrachten.test.mjs
 js/pdf/wachtwoord-pdf.test.mjs
 js/pdf/pdf-viewport-page-transition.test.mjs
-js/mobile/mobiele-gereedschappen.test.mjs
+js/mobile/markeerstijl.test.mjs
 js/core/oude-webview.test.mjs
 scripts/oude-webview.test.mjs
 scripts/pdfjs-postscript-progress.test.mjs
@@ -875,6 +875,11 @@ js/core/werkruimte.test.mjs
 js/plugins/extension-catalog.test.mjs
 js/pdf/delen-keuze.test.mjs
 js/mobile/mobiele-acties.test.mjs
+js/mobile/gebaar-regels.test.mjs
+js/mobile/schuifbalk-rekenen.test.mjs
+js/mobile/pagina-merken.test.mjs
+js/mobile/miniatuur-rij.test.mjs
+js/pdf/android-afdrukken.test.mjs
 js/mobile/foto.test.mjs
 js/tools/text-edit-esc.test.mjs
 js/pdf/pagina-uittreksel.test.mjs

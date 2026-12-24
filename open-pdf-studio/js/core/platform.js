@@ -428,7 +428,7 @@ let _isMobile = null;
 export function isMobile() {
   if (_isMobile !== null) return _isMobile;
   // Allow forcing mobile mode via URL param for dev/testing
-  if (new URLSearchParams(window.location.search).has('mobile')) {
+  if (new URLSearchParams(window.location?.search).has('mobile')) {
     _isMobile = true;
     return _isMobile;
   }

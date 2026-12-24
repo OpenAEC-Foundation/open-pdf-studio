@@ -86,7 +86,7 @@ async function bestandsBytes(doc, pad) {
 }
 
 /** Zet de bytes in de verzendmap van de app (email.rs) en geef het pad. */
-async function schrijfVerzendkopie(naam, bytes) {
+export async function schrijfVerzendkopie(naam, bytes) {
   const android = osType() === 'android';
   // Android kent geen rauwe IPC-body (zelfde als write_file_atomic).
   return invoke('verzendkopie_schrijven', android ? { data: Array.from(bytes) } : bytes, {

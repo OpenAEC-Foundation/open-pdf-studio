@@ -136,6 +136,11 @@ export const drawTool = {
     state.currentPath = [{ x, y }];
   },
 
+  /** Afgebroken door een gebaar met twee vingers: de streek vervalt. */
+  onAbort() {
+    _streek = null;
+  },
+
   /** Elke ruwe pointermove, vóór de bundeling per beeldframe (alle coalesced monsters). */
   onRawPointerMove(e, state) {
     if (!state.isDrawing || !_streek || andereAanwijzer(e)) return;

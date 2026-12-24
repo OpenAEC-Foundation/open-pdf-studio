@@ -74,6 +74,20 @@ test('MainActivity houdt de webview vrij van de systeembalken en levert bestands
   assert.match(js, /\.displayName\(/);
 });
 
+test('de afdrukbrug drukt alleen kopieën uit de eigen cachemap af (#1505)', () => {
+  const kotlin = lees('src-tauri/android/MainActivity.kt').replace(/\r\n/g, '\n');
+  const begin = kotlin.search(/@JavascriptInterface\s+fun print\(path: String\?, title: String\?, pages: Int, landscape: Boolean\): String/);
+  assert.ok(begin > 0, 'print() is bereikbaar vanuit de webview');
+  const lichaam = kotlin.slice(begin, kotlin.indexOf('\n  }\n', begin));
+  assert.match(lichaam, /canonicalFile/);
+  assert.match(lichaam, /startsWith\(cache\.path \+ File\.separator\)/);
+  // Het afdrukvenster hoort op de UI-thread, het kopiëren erbuiten.
+  assert.match(lichaam, /runOnUiThread \{ manager\.print\(/);
+  assert.match(kotlin, /class PdfPrintAdapter[\s\S]*Thread \{/);
+  // De JS-kant geeft dezelfde argumenten in dezelfde volgorde.
+  assert.match(lees('js/pdf/android-afdrukken.js'), /brug\.print\(pad, naam, paginas, liggend\)/);
+});
+
 // De stappen van job build-android, in volgorde.
 function androidStappen() {
   const yml = readFileSync(new URL('../../.github/workflows/release.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');

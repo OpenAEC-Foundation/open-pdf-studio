@@ -49,6 +49,8 @@ function harness() {
     maakOpslagAnnulering, isOpslagGeannuleerd, GEEN_ANNULERING, updateStatusMessage() {},
     // Geen pagina's, dus geen annotaties om pdfBron van bij te werken (saver/bron-behoud.js).
     bronNaOpslaan: () => [],
+    // No annotations, so no stored appearance to forget (#1636).
+    vergeetUiterlijk() {},
     PDFName: { of: x => x }, KNIPSEL_CATALOGUS: 'snippets',
     getAnnotationStorage: doc => { owners.push(doc); return null; },
     getAnnotIdToFieldName: doc => { owners.push(doc); return new Map(); },

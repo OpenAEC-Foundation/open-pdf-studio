@@ -247,6 +247,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   drawPressureMinWidth: 30,
   drawSmoothing: 50,
   drawPenOnly: false,
+  mobilePen: 'pen',
+  mobilePenStyles: {},
 
   // Line defaults
   lineStrokeColor: '#FF0000',

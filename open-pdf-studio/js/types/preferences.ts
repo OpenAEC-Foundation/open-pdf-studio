@@ -152,6 +152,9 @@ export interface Preferences {
   drawPressureMinWidth: number;
   drawSmoothing: number;
   drawPenOnly: boolean;
+  // Which pen the phone's markup mode has in hand, and the style of the other one (#1501)
+  mobilePen: 'pen' | 'marker';
+  mobilePenStyles: Record<string, Record<string, unknown>>;
 
   // Line defaults
   lineStrokeColor: string;

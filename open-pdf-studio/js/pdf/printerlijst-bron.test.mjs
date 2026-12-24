@@ -106,7 +106,7 @@ test('opstarten: de printervragen starten op Windows geen proces meer', () => {
 test('opstarten: main.js vraagt de printers en de virtuele printer nog steeds op', () => {
   // De opvraging zelf blijft; alleen de weg in Rust verandert.
   const main = readFileSync(new URL('../main.js', import.meta.url), 'utf8');
-  assert.match(main, /import\('\.\/solid\/stores\/printQueueStore\.js'\)\s*\.then\(m => m\.startPrintQueueWatcher\(\)\)/);
+  assert.match(main, /import\('\.\/solid\/stores\/printQueueStore\.js'\)\s*\.then\(m => \{[\s\S]{0,900}?return m\.startPrintQueueWatcher\(\);/);
   assert.match(main, /import\('\.\/solid\/stores\/printerStore\.js'\)\s*\.then\(m => m\.loadPrinters\(\)\)/);
   const wachtrij = readFileSync(new URL('../solid/stores/printQueueStore.js', import.meta.url), 'utf8');
   assert.match(wachtrij, /_invoke\('is_virtual_printer_installed'\)/);

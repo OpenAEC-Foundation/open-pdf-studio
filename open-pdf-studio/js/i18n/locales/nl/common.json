@@ -382,7 +382,6 @@
     "attachManually": "Geen e-mailprogramma kon het bestand bijvoegen. Er is een concept geopend en het bestand staat in de bestandsbeheerder: sleep het in het bericht.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "Meer",
     "insertImage": "Afbeelding invoegen",
     "takePhoto": "Foto maken",
     "scanDocument": "Document scannen",
@@ -395,7 +394,15 @@
     "scanNewDocument": "Nieuw document",
     "scanBusy": "Pagina maken…",
     "scanFailed": "Van de foto kon geen pagina gemaakt worden: {{error}}",
-    "insertLink": "Link invoegen"
+    "insertLink": "Link invoegen",
+    "drawMarkup": "Tekenen en markeren",
+    "marker": "Stift",
+    "bookmarkedPages": "Pagina's met bladwijzer",
+    "noBookmarkedPages": "Nog geen pagina's met bladwijzer",
+    "noMatches": "Geen resultaten",
+    "printPreparing": "Afdrukken voorbereiden…",
+    "printFailed": "Afdrukken mislukt: {{error}}",
+    "printUnavailable": "Afdrukken is op dit apparaat niet beschikbaar."
   },
   "xfdfImportMerged": "{{count}} annotaties uit XFDF geïmporteerd ({{duplicates}} waren er al, {{replies}} nieuwe antwoorden)",
   "measureNoScale": "Geen schaal ingesteld: deze meting is niet de werkelijke maat. Stel de schaal in met Tekenen > Kalibreren.",

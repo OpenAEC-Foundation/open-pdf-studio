@@ -1,10 +1,14 @@
-// De mobiele weergave (#593): elk gereedschap en elke knop in de lade doet
-// iets, en elk label bestaat in alle talen.
+// De markeerstand en de lade van de mobiele weergave (#593, #1501): elk
+// gereedschap bestaat, elk label bestaat in alle talen, en pen en stift houden
+// elk hun eigen stijl.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 
-import { MOBIELE_GEREEDSCHAPPEN } from './mobiele-gereedschappen.js';
+import {
+  BREEDTES, KLEUREN, MARKEER_GEREEDSCHAPPEN, PENSOORTEN, huidigePen, kiesPen, stijlSleutels,
+} from './markeerstijl.js';
+import { DEFAULT_PREFERENCES } from '../core/constants.ts';
 
 const bron = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const LOCALES = new URL('../i18n/locales/', import.meta.url);
@@ -14,14 +18,13 @@ const waarde = (obj, sleutel) => sleutel.split('.').reduce((o, k) => (o == null 
 
 test('elk mobiel gereedschap staat in het gereedschapsregister', () => {
   const register = bron('../tools/tools/index.js');
-  assert.ok(MOBIELE_GEREEDSCHAPPEN.length > 0);
-  for (const { tool } of MOBIELE_GEREEDSCHAPPEN) {
+  for (const { tool } of MARKEER_GEREEDSCHAPPEN) {
     assert.match(register, new RegExp(`registerTool\\('${tool}',`), `${tool} is geen geregistreerd gereedschap`);
   }
 });
 
 test('geen dubbele gereedschappen in het menu', () => {
-  const namen = MOBIELE_GEREEDSCHAPPEN.map((g) => g.tool);
+  const namen = MARKEER_GEREEDSCHAPPEN.map((g) => g.id);
   assert.equal(new Set(namen).size, namen.length);
 });
 
@@ -29,10 +32,11 @@ test('elk label is vertaald in alle 40 talen', () => {
   assert.equal(talen.length, 40);
   for (const taal of talen) {
     const ribbon = json(taal, 'ribbon');
-    for (const { label } of MOBIELE_GEREEDSCHAPPEN) {
-      const tekst = waarde(ribbon, label);
-      assert.equal(typeof tekst, 'string', `${taal}: ribbon.${label} ontbreekt`);
-      assert.ok(tekst.trim().length > 0, `${taal}: ribbon.${label} is leeg`);
+    for (const { label } of MARKEER_GEREEDSCHAPPEN) {
+      const [ns, sleutel] = label.split(':');
+      const tekst = waarde(json(taal, ns), sleutel);
+      assert.equal(typeof tekst, 'string', `${taal}: ${label} ontbreekt`);
+      assert.ok(tekst.trim().length > 0, `${taal}: ${label} is leeg`);
     }
     for (const sleutel of ['help.about']) {
       assert.ok(waarde(ribbon, sleutel), `${taal}: ribbon.${sleutel} ontbreekt`);
@@ -49,7 +53,6 @@ test('MobileApp verstuurt geen events waar niemand naar luistert', () => {
   // 'set-tool', 'save-document', 'print-document', 'show-about': nooit
   // opgevangen, dus elke knop erachter deed niets.
   assert.doesNotMatch(mobiel, /dispatchEvent\(/);
-  assert.match(mobiel, /setTool\(tool\)/);
   assert.match(mobiel, /savePDF\(\)/);
   assert.match(mobiel, /savePDFAs\(\)/);
 });
@@ -67,15 +70,45 @@ test('feedback en "over" zijn op mobiel bereikbaar (#593)', () => {
   assert.match(host, /'about': AboutDialog,/);
 });
 
-test('de mobiele werkbalk krimpt mee in plaats van buiten beeld te vallen', () => {
+test('de onderbalk schuift zijwaarts, met knoppen die een vinger raakt (#1504)', () => {
   const css = bron('../../styles/mobile.css');
   const regel = (selector) => {
     const i = css.indexOf(`${selector} {`);
     assert.notEqual(i, -1, selector);
     return css.slice(i, css.indexOf('}', i));
   };
-  assert.match(regel('.mobile-toolbar-btn'), /flex: 1 1 0;/);
-  assert.match(regel('.mobile-toolbar-btn'), /min-width: 32px;/);
-  assert.doesNotMatch(regel('.mobile-toolbar-btn'), /min-width: 44px;/);
+  assert.match(regel('.mobile-toolbar-btn'), /flex: 0 0 44px;/);
   assert.match(regel('.mobile-toolbar-content'), /min-width: 0;/);
+  assert.match(regel('.mobile-toolbar-content'), /overflow-x: auto;/);
+});
+
+test('pen en stift bewaren elk hun kleur en breedte', () => {
+  const prefs = { ...PENSOORTEN.pen, drawStrokeColor: '#123456' };
+  assert.equal(huidigePen(prefs), 'pen');
+  kiesPen(prefs, 'marker');
+  assert.equal(prefs.drawOpacity, 45);
+  assert.equal(prefs.drawLineWidth, 14);
+  prefs.drawStrokeColor = '#00FF00';
+  kiesPen(prefs, 'pen');
+  assert.equal(prefs.drawStrokeColor, '#123456');
+  assert.equal(prefs.drawOpacity, 100);
+  kiesPen(prefs, 'marker');
+  assert.equal(prefs.drawStrokeColor, '#00FF00');
+  // Nogmaals dezelfde pen kiezen verandert niets.
+  const voor = JSON.stringify(prefs);
+  kiesPen(prefs, 'marker');
+  assert.equal(JSON.stringify(prefs), voor);
+});
+
+test('kleur en breedte zijn bestaande voorkeuren van het gereedschap', () => {
+  for (const { id } of MARKEER_GEREEDSCHAPPEN) {
+    const { kleur, breedte } = stijlSleutels(id);
+    for (const sleutel of [kleur, breedte].filter(Boolean)) {
+      assert.ok(sleutel in DEFAULT_PREFERENCES, `${id}: ${sleutel}`);
+    }
+    assert.equal(!!breedte, id in BREEDTES, id);
+  }
+  assert.deepEqual(stijlSleutels('pen'), { kleur: 'drawStrokeColor', breedte: 'drawLineWidth' });
+  assert.ok(stijlSleutels('highlight').kleur && stijlSleutels('cloud').kleur && stijlSleutels('textbox').kleur);
+  for (const k of KLEUREN) assert.match(k, /^#[0-9A-F]{6}$/);
 });

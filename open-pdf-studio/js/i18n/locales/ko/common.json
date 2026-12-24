@@ -376,7 +376,6 @@
     "attachManually": "No email program could attach the file. A draft has been opened and the file is shown in the file manager: drag it into the message.\n\n{{path}}"
   },
   "mobileMore": {
-    "more": "More",
     "insertImage": "Insert image",
     "takePhoto": "Take photo",
     "scanDocument": "Scan document",
@@ -389,7 +388,15 @@
     "scanNewDocument": "New document",
     "scanBusy": "Creating the page…",
     "scanFailed": "The photo could not be turned into a page: {{error}}",
-    "insertLink": "Insert link"
+    "insertLink": "Insert link",
+    "drawMarkup": "그리기 및 표시",
+    "marker": "마커",
+    "bookmarkedPages": "북마크한 페이지",
+    "noBookmarkedPages": "아직 북마크한 페이지가 없습니다",
+    "noMatches": "결과 없음",
+    "printPreparing": "인쇄 준비 중…",
+    "printFailed": "인쇄하지 못했습니다: {{error}}",
+    "printUnavailable": "이 기기에서는 인쇄할 수 없습니다."
   },
   "xfdfImportMerged": "Imported {{count}} annotations from XFDF ({{duplicates}} already present, {{replies}} new replies)",
   "measureNoScale": "No scale set: this measurement is not the real size. Set the scale with Drawing > Calibrate.",

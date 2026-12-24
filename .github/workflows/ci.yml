@@ -297,6 +297,14 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-tab-view-mode-browser.mjs
 
+      - name: Compile the Android bridge (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: bash scripts/check-android-kotlin.sh
+
+      - name: Test the mobile interface with touch (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-mobile-interface-browser.mjs
+
       - name: Test in the browser - preferences dropdown typography (Linux)
         if: runner.os == 'Linux'
         run: node scripts/test-preferences-select-font-browser.mjs
