@@ -20,6 +20,7 @@ import { systeemrasterFlatContour } from './systeemraster.js';
 import { getEffectiveScale } from '../tools/effective-scale.js';
 import { raakMarge, wolkUitstulping, schermPxNaarPt } from './minimummaat.js';
 import { puntInVlak } from './vlak-ringen.js';
+import { raaktVerschovenLabel } from './vlak-label.js';
 import { raakbaarBijKlik } from '../plattegrond/ruimte-koppeling.js';
 import { caretHit } from './corrections/geometry.js';
 import { raaktLink } from './link/link-model.js';
@@ -647,6 +648,8 @@ function raakInLijst(annotations, x, y, pageNum) {
           if ((ann.type === 'measureArea' || ann.type === 'filledArea') && ann.points.length >= 3) {
             if (puntInVlak(x, y, ann.points, ann.holes)) return ann;
           }
+          // Een label dat naast zijn vlak gezet is (#1443), zoals de maattekst hierboven.
+          if (raaktVerschovenLabel(ann, x, y, tol)) return ann;
         }
         break;
       case 'measureAngle':

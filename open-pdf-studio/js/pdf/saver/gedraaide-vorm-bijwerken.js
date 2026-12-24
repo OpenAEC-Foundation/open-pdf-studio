@@ -20,7 +20,9 @@
 //
 // Only a shape in exactly the form the app wrote: /OPS_Rotation, a /BBox at
 // the origin, a /Matrix that only rotates, and a /Rect that is the bounding
-// box of the rotated /BBox. Anything else is left alone.
+// box of the rotated /BBox. Anything else is left alone. So is a shape with
+// /Rotation: those versions did not write that key, so its appearance is of
+// a later version or of another editor, with the border already inside.
 //
 // Only pdf-lib: also testable in node.
 
@@ -44,6 +46,7 @@ export function werkOudeGedraaideVormBij(context, dict) {
   if (soort !== '/Square' && soort !== '/Circle') return false;
   // Only a shape the app rotated: it carries /OPS_Rotation.
   if (!(context.lookup(dict.get(N('OPS_Rotation'))) instanceof PDFNumber)) return false;
+  if (dict.get(N('Rotation')) !== undefined) return false;
 
   const bs = context.lookup(dict.get(N('BS')));
   const w = bs instanceof PDFDict ? context.lookup(bs.get(N('W'))) : null;

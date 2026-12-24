@@ -67,3 +67,18 @@ export function vlakLabelTekst(ann) {
   const omtrek = vlakOmtrekTekst(ann);
   return omtrek ? `${tekst}${OMTREK_SCHEIDING}${omtrek}` : tekst;
 }
+
+/**
+ * Ligt dit punt op het verschoven label van een meetvlak? Een label dat naast
+ * zijn vlak gezet is, selecteert het vlak zoals een versleepte maattekst haar
+ * maatlijn. Zelfde vak als drawCentroidLabel tekent, met een geschatte
+ * tekstbreedte (Arial, ongeveer een halve letterhoogte per teken).
+ */
+export function raaktVerschovenLabel(ann, x, y, marge = 0) {
+  if (ann?.type !== 'measureArea' || ann.labelX == null || ann.labelY == null
+    || !ann.measureText || ann.measureShowLabel === false) return false;
+  const naam = ann.measureName ? String(ann.measureName) : '';
+  const half = Math.max(vlakLabelTekst(ann).length * 5.5, naam.length * 6.5) / 2 + 3;
+  return Math.abs(x - ann.labelX) <= half + marge
+    && y >= ann.labelY - (naam ? 28 : 14) - marge && y <= ann.labelY + 5 + marge;
+}

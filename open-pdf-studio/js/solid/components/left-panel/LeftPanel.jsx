@@ -17,7 +17,6 @@ import {
 } from '../../data/leftPanelIcons.js';
 import ThumbnailsPanel from './panels/ThumbnailsPanel.jsx';
 import BookmarksPanel from './panels/BookmarksPanel.jsx';
-import AnnotationsPanel from './panels/AnnotationsPanel.jsx';
 import AttachmentsPanel from './panels/AttachmentsPanel.jsx';
 import SignaturesPanel from './panels/SignaturesPanel.jsx';
 import LayersPanel from './panels/LayersPanel.jsx';
@@ -30,11 +29,14 @@ import ToolSetsPanel from './panels/ToolSetsPanel.jsx';
 import StampsPanel from './panels/StampsPanel.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 
-// The schedules panel (with its wizard) loads when its tab is first opened.
+// The schedules panel (with its wizard) and the annotations list load when
+// their tab is first opened.
 const SchedulesPanel = lazy(() => import('./panels/SchedulesPanel.jsx'));
+const AnnotationsPanel = lazy(() => import('./panels/AnnotationsPanel.jsx'));
 
 export default function LeftPanel() {
   const schedulesOpened = createMemo((seen) => seen || activeTab() === 'schedules', false);
+  const annotationsOpened = createMemo((seen) => seen || activeTab() === 'annotations', false);
   const { t } = useTranslation('properties');
 
   const ICONS = {
@@ -104,7 +106,9 @@ export default function LeftPanel() {
         <ThumbnailsPanel />
 
         <BookmarksPanel />
-        <AnnotationsPanel />
+        <Show when={annotationsOpened()}>
+          <Suspense><AnnotationsPanel /></Suspense>
+        </Show>
         <AttachmentsPanel />
         <SignaturesPanel />
         <LayersPanel />

@@ -63,6 +63,10 @@ export const PRINT_STANDAARD = Object.freeze({
   bookletSides: 'both',
   bookletRotateBack: false,
   bookletCreep: 0,
+  // Tegenoverliggende pagina's (#1586, print-tegenover.js): de eerste pagina
+  // is een kaft, en de rug links of rechts.
+  facingCover: false,
+  facingBinding: 'left',
 });
 
 /** De toegestane waarden per keuzelijst van de printdialoog. */
@@ -73,11 +77,12 @@ export const PRINT_KEUZES = Object.freeze({
   scaling: ['fit', 'actual', 'shrink', 'custom-scale', 'poster'],
   content: ['doc-and-markups', 'doc-only', 'markups-only'],
   colorMode: [...KLEUR_MODI],
-  perSheet: ['1', '2', '4', '6', '9', '16', 'custom', 'flyer', 'booklet'],
+  perSheet: ['1', '2', '4', '6', '9', '16', 'custom', 'flyer', 'booklet', 'facing'],
   flyerCount: ['2', '4', '6', '8', '9', '16'],
   sheetOrder: ['horizontal', 'horizontal-reversed', 'vertical', 'vertical-reversed'],
   bookletBinding: [...BOEKJE_BINDINGEN],
   bookletSides: [...BOEKJE_KANTEN],
+  facingBinding: [...BOEKJE_BINDINGEN],
   posterFit: ['scale', 'sheets'],
 });
 
@@ -103,6 +108,7 @@ export function markeringenVoorInhoud(inhoud) {
 const SCHAKELAARS = [
   'collate', 'reverseOrder', 'autoRotate', 'autoCenter', 'asImage', 'sheetBorder',
   'posterCutMarks', 'posterLabels', 'posterOnlyLarge', 'flyerCutMarks', 'bookletRotateBack',
+  'facingCover',
 ];
 
 function geheelGetal(waarde, min, max, terugval) {
@@ -145,11 +151,12 @@ export function herstelPrintInstellingen(opgeslagen) {
 
 /**
  * De afdrukwijze (#607) bovenaan de printdialoog: gewoon (één pagina per
- * vel), meerdere pagina's per vel, folder, boekje of poster. Geen eigen
+ * vel), meerdere pagina's per vel, tegenoverliggende pagina's, folder, boekje
+ * of poster. Geen eigen
  * instelling: de wijze volgt uit de bewaarde schaalkeuze en het aantal per
  * vel, zodat oude voorkeuren gewoon blijven werken.
  */
-export const PRINT_MODI = Object.freeze(['normal', 'multiple', 'flyer', 'booklet', 'poster']);
+export const PRINT_MODI = Object.freeze(['normal', 'multiple', 'facing', 'flyer', 'booklet', 'poster']);
 
 /** De keuzes voor pagina's per vel bij de wijze "Meerdere". */
 export const MEER_PER_BLAD_KEUZES = Object.freeze(['2', '4', '6', '9', '16', 'custom']);
@@ -161,6 +168,7 @@ export function printModus({ scaling, perSheet } = {}) {
   if (scaling === 'poster') return 'poster';
   if (perSheet === 'booklet') return 'booklet';
   if (perSheet === 'flyer') return 'flyer';
+  if (perSheet === 'facing') return 'facing';
   if (MEER_PER_BLAD_KEUZES.includes(String(perSheet))) return 'multiple';
   return 'normal';
 }
@@ -179,6 +187,7 @@ export function naarModus(modus, { scaling, perSheet }, { meer = '2', schaling =
   if (modus === 'normal') return { scaling: gewoon, perSheet: '1' };
   if (modus === 'flyer') return { scaling: gewoon, perSheet: 'flyer' };
   if (modus === 'booklet') return { scaling: gewoon, perSheet: 'booklet' };
+  if (modus === 'facing') return { scaling: gewoon, perSheet: 'facing' };
   const raster = MEER_PER_BLAD_KEUZES.includes(String(perSheet)) ? String(perSheet)
     : MEER_PER_BLAD_KEUZES.includes(String(meer)) ? String(meer) : '2';
   return { scaling: gewoon, perSheet: raster };

@@ -358,6 +358,7 @@ js/pdf/printerlijst-afnemers.test.mjs
 js/pdf/wiel-scroll.test.mjs
 js/pdf/saver/text-markup-dict.test.mjs
 js/text/leesrichting.test.mjs
+js/text/selectie-in-invoer.test.mjs
 js/pdf/frame-planner.test.mjs
 js/pdf/pdf-viewport-heropenen.test.mjs
 js/pdf/pdf-viewport-lus.test.mjs
@@ -540,6 +541,7 @@ js/pdf/print-huidige-weergave.test.mjs
 js/pdf/print-flyer.test.mjs
 js/pdf/print-katern.test.mjs
 js/pdf/print-boekje-opties.test.mjs
+js/pdf/print-tegenover.test.mjs
 js/solid/stores/print-queue-model.test.mjs
 js/solid/stores/print-queue-startup.test.mjs
 js/solid/stores/print-queue-presented.test.mjs
@@ -1086,6 +1088,8 @@ js/pdf/form-layer/veld-ongedaan.test.mjs
 js/pdf/form-layer/veld-grootte.test.mjs
 js/pdf/saver/veld-opmaak.test.mjs
 js/pdf/gedraaide-vorm-bijwerken-rondgang.test.mjs
+js/pdf/draaiing-sleutel-rondgang.test.mjs
+js/pdf/elders-gedraaid-rondgang.test.mjs
 js/ui/panels/bookmark-theme-contrast.test.mjs
 
 js/solid/data/fit-view-icons.test.mjs
@@ -1166,6 +1170,7 @@ js/posten/bedragen-op-pagina.test.mjs
 js/posten/postenlijst-formaat.test.mjs
 scripts/pdfjs-monitor-fixes.test.mjs
 scripts/pdfjs-text-fixes.test.mjs
+scripts/pdfjs-thin-rules.test.mjs
 js/annotations/l-vorm.test.mjs
 js/plattegrond/constructie-standaarden.test.mjs
 js/plattegrond/ruimte-gesloten.test.mjs

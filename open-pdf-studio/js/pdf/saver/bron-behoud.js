@@ -254,6 +254,17 @@ export function samenvoegen(context, origineel, nieuw, { vorm = false, verschuiv
       // hij bij het heropenen een halve lijndikte groeien.
       if (v !== undefined && (origineel.get(N(k)) !== undefined || k === 'Rect' || k === 'AP' || k === 'RD')) uit.set(N(k), v);
     }
+    // De hoek voor andere programma's hoort bij de appearance, en die is nu van
+    // de app (draaiing-sleutel.js): de sleutel volgt het nieuwe woordenboek.
+    // Een tekstvak houdt hem: daar hoort hij bij /Rotate, dat hier ook blijft.
+    if (origineel.get(N('Subtype'))?.toString() !== '/FreeText') {
+      const hoek = nieuw.get(N('Rotation'));
+      if (hoek === undefined) uit.delete(N('Rotation'));
+      else uit.set(N('Rotation'), hoek);
+      // De gedraaide appearance van de app heeft geen inzet (/RD 0, dus geen
+      // sleutel): een oude /RD maakte de vorm bij opnieuw opbouwen kleiner.
+      if (hoek !== undefined && nieuw.get(N('RD')) === undefined) uit.delete(N('RD'));
+    }
     // De plaats van een verschoven label (#1600) volgt de nieuwe vorm, ook
     // als het bestand de sleutel nog niet had.
     const label = nieuw.get(N(LABEL_SLEUTEL));
@@ -272,7 +283,15 @@ export function samenvoegen(context, origineel, nieuw, { vorm = false, verschuiv
     uit.set(N('AP'), nieuw.get(N('AP')));
   }
   if (vorm && nieuw instanceof PDFDict) {
+    // Bij een verschuiving blijft de appearance, dus ook haar precieze hoek: het
+    // model kent hem afgerond op hele graden, en met een andere hoek dan de
+    // appearance leest de lader een andere maat terug.
+    const oudeHoek = context.lookup(origineel.get(N('OPS_Rotation')));
+    const nieuweHoek = context.lookup(nieuw.get(N('OPS_Rotation')));
+    const hoekBlijft = !!verschuiving && oudeHoek instanceof PDFNumber && nieuweHoek instanceof PDFNumber
+      && Math.abs(oudeHoek.asNumber() - nieuweHoek.asNumber()) <= 0.5;
     for (const [k, v] of nieuw.entries()) {
+      if (hoekBlijft && k === N('OPS_Rotation')) continue;
       if (k.decodeText().startsWith('OPS_') && origineel.get(k) !== undefined) uit.set(k, v);
     }
   }

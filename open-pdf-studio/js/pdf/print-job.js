@@ -20,6 +20,7 @@ import { markeringenVoorInhoud } from '../solid/stores/print-instellingen.js';
 import { maakMeerPerBlad, isMeerPerBlad, bronKeuzes } from './print-meerperblad.js';
 import { maakPoster } from './print-poster.js';
 import { maakBoekje } from './print-boekje.js';
+import { maakTegenover } from './print-tegenover.js';
 import { zetCanvasOm, beeldFormaatVoor, vectorMogelijk } from './print-kleur.js';
 import { uitsnedePxPerPt, uitsnedeRenderVak } from './print-huidige-weergave.js';
 import { heeftFormulierVelden, vlakAfdrukbareVelden } from './print-formulieren.js';
@@ -322,7 +323,9 @@ async function vectorOpdracht({ doc, pages, orientatie, vel, schaling, zoom, cen
  *   (print-plaatsing.js); poster = de tegelkeuzes van de posterafdruk
  *   (print-poster.js, posterOpties) of null; boekje: een geniet boekje
  *   (print-boekje.js), twee pagina's per liggend vel, eventueel in katernen
- *   ({ katern }); meerPerBlad: het raster (print-meerperblad.js), ook een
+ *   ({ katern }); tegenover: twee opeenvolgende pagina's naast elkaar op ware
+ *   grootte (print-tegenover.js, { kaft, binding, omgekeerd }) of null;
+ *   meerPerBlad: het raster (print-meerperblad.js), ook een
  *   folder ({ flyer, snijtekens }); openen: achter de knop "Openen" op de melding na
  *   afloop; afgebroken: wordt vlak vóór het schrijven gevraagd — zegt hij ja,
  *   dan komt er geen bestand (de MCP-opdracht `app_print_to_pdf` gebruikt dat
@@ -331,7 +334,7 @@ async function vectorOpdracht({ doc, pages, orientatie, vel, schaling, zoom, cen
  */
 export async function slaPrintOpAlsPdf({
   pages, pad, orientatie = 'auto', vel = null, schaling: schalingKeuze = 'fit', zoom: zoomKeuze = 100,
-  centreren: centrerenKeuze = true, meerPerBlad: meerPerBladKeuze = null, poster = null, boekje = false,
+  centreren: centrerenKeuze = true, meerPerBlad: meerPerBladKeuze = null, poster = null, boekje = false, tegenover = null,
   inhoud = 'doc-and-markups', kleur = 'color', openen = null, afgebroken = () => false, uitsneden = null, vectorArea = false, asImage = false,
   draaien = true,
 }) {
@@ -341,7 +344,7 @@ export async function slaPrintOpAlsPdf({
     vel: bronVel, meerPerBlad, schaling, zoom, centreren, orientatie: bronOrientatie,
   } = bronKeuzes({
     poster, vel, meerPerBlad: meerPerBladKeuze, schaling: schalingKeuze, zoom: zoomKeuze,
-    centreren: centrerenKeuze, boekje, orientatie,
+    centreren: centrerenKeuze, boekje, orientatie, tegenover,
   });
   // Automatisch draaien uit geldt voor één pagina per vel; in een raster, een
   // boekje of een poster heeft elke printpagina haar eigen stand.
@@ -381,6 +384,7 @@ export async function slaPrintOpAlsPdf({
 
     pdf = await metMeerPerBlad(pdf, meerPerBlad, vel, orientatie);
     pdf = await metBoekje(pdf, !poster && boekje, vel);
+    pdf = await metTegenover(pdf, !poster && tegenover, vel);
     pdf = await metPoster(pdf, poster, { vel, orientatie, pages, doc });
 
     updatePrintProgress(i18next.t('dialogs:print.progress.saving'), pages.length / total);
@@ -447,6 +451,16 @@ async function metBoekje(pdf, boekje, vel) {
   });
 }
 
+/**
+ * Tegenoverliggende pagina's (print-tegenover.js, #1586): twee opeenvolgende
+ * pagina's naast elkaar op één vel, op ware grootte. `tegenover` is null of
+ * { kaft, binding, omgekeerd } (zie maakTegenover).
+ */
+async function metTegenover(pdf, tegenover, vel) {
+  if (!tegenover) return pdf;
+  return maakTegenover(pdf, { ...tegenover, papier: vel && typeof vel === 'object' ? vel : null });
+}
+
 /** Het label van een tegel in de taal van de app (print-poster.js, posterLabel). */
 function posterVertaling(waarden) {
   return i18next.t('dialogs:print.posterLabelText', waarden);
@@ -483,6 +497,8 @@ async function metPoster(pdf, poster, { vel, orientatie, pages, doc }) {
  *   kleur: de kleurmodus (print-kleur.js); de paginabeelden worden omgezet
  *   voordat ze naar de spooler gaan, dus elke driver krijgt grijs of zwart-wit.
  *   boekje: een geniet boekje (print-boekje.js), twee pagina's per liggend vel.
+ *   tegenover: twee opeenvolgende pagina's naast elkaar op ware grootte
+ *   (print-tegenover.js, { kaft, binding, omgekeerd }) of null.
  *   poster: de tegelkeuzes van de posterafdruk (print-poster.js) of null; de
  *   vellen gaan dan altijd 1:1 naar de printer (plaatsing 'vel').
  *   afgebroken: wordt gevraagd vlak vóór het spoolen — zegt hij ja, dan gaat er
@@ -493,7 +509,7 @@ async function metPoster(pdf, poster, { vel, orientatie, pages, doc }) {
 export async function runPrintJob({
   pages, copies, printer, orientatie = 'auto', papier = 'printer', duplex = 'printer',
   vel = null, schaling: schalingKeuze = 'fit', zoom: zoomKeuze = 100, centreren: centrerenKeuze = true,
-  meerPerBlad: meerPerBladKeuze = null, poster = null, boekje = false, inhoud = 'doc-and-markups',
+  meerPerBlad: meerPerBladKeuze = null, poster = null, boekje = false, tegenover = null, inhoud = 'doc-and-markups',
   kleur = 'color', afgebroken = () => false, uitsneden = null, vectorArea = false,
   draaien = true,
 }) {
@@ -504,7 +520,7 @@ export async function runPrintJob({
     vel: bronVel, meerPerBlad, schaling, zoom, centreren, orientatie: bronOrientatie,
   } = bronKeuzes({
     poster, vel, meerPerBlad: meerPerBladKeuze, schaling: schalingKeuze, zoom: zoomKeuze,
-    centreren: centrerenKeuze, boekje, orientatie,
+    centreren: centrerenKeuze, boekje, orientatie, tegenover,
   });
   // Automatisch draaien uit geldt voor één pagina per vel; in een raster, een
   // boekje of een poster heeft elke printpagina haar eigen stand.
@@ -524,8 +540,9 @@ export async function runPrintJob({
       ),
     });
 
+    const vellenPdf = await metBoekje(await metMeerPerBlad(pagePdf, meerPerBlad, vel, orientatie), !poster && boekje, vel);
     const newPdf = await metPoster(
-      await metBoekje(await metMeerPerBlad(pagePdf, meerPerBlad, vel, orientatie), !poster && boekje, vel),
+      await metTegenover(vellenPdf, !poster && tegenover, vel),
       poster, { vel, orientatie, pages, doc },
     );
     // De vellen van een poster liggen 1:1 (de tegels moeten op schaal blijven

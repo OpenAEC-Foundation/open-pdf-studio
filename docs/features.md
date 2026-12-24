@@ -313,6 +313,8 @@ recognize English** (for example Dutch + English).
 - Print to scale (1:1 on the sheet), fit, shrink or a custom percentage, within
   the printable area.
 - A page perpendicular to the sheet is turned a quarter so that it fills the sheet.
+- Facing pages: two consecutive pages side by side on one sheet at 100 %, without a
+  gap (two A4 pages on one A3), with the first page as a cover if you like.
 - Page range, odd or even pages, the current view, reverse order, copies,
   collation and duplex binding.
 - Print a selected region as vectors, at actual size across several sheets.
