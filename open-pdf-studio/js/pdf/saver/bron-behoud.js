@@ -283,7 +283,15 @@ export function samenvoegen(context, origineel, nieuw, { vorm = false, verschuiv
     uit.set(N('AP'), nieuw.get(N('AP')));
   }
   if (vorm && nieuw instanceof PDFDict) {
+    // Bij een verschuiving blijft de appearance, dus ook haar precieze hoek: het
+    // model kent hem afgerond op hele graden, en met een andere hoek dan de
+    // appearance leest de lader een andere maat terug.
+    const oudeHoek = context.lookup(origineel.get(N('OPS_Rotation')));
+    const nieuweHoek = context.lookup(nieuw.get(N('OPS_Rotation')));
+    const hoekBlijft = !!verschuiving && oudeHoek instanceof PDFNumber && nieuweHoek instanceof PDFNumber
+      && Math.abs(oudeHoek.asNumber() - nieuweHoek.asNumber()) <= 0.5;
     for (const [k, v] of nieuw.entries()) {
+      if (hoekBlijft && k === N('OPS_Rotation')) continue;
       if (k.decodeText().startsWith('OPS_') && origineel.get(k) !== undefined) uit.set(k, v);
     }
   }

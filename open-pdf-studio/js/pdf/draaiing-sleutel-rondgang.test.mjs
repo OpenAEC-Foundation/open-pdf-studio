@@ -170,6 +170,19 @@ test('een gedraaide rechthoek van een eerdere versie krijgt de sleutel bij opsla
   assert.equal(dict.get(N('Rotation')), undefined);
 });
 
+test('alleen verplaatst: de appearance houdt haar precieze hoek, dus /OPS_Rotation ook, en de maat blijft', async () => {
+  for (const type of ['box', 'circle']) {
+    const bron = await opslaan(await leegBlad(), [{ ...VAK, type, rotation: 12.5 }]);
+    const [m] = await laad(bron);
+    const uit = await opslaan(bron, [{ ...m, x: m.x + 15 }]);
+    assert.equal((await woordenboeken(uit))[0].dict.get(N('OPS_Rotation')).asNumber(), 12.5, type);
+    const [na] = await laad(uit);
+    dichtbij(na.width, 160, 0.02, `${type}: breedte`);
+    dichtbij(na.height, 60, 0.02, `${type}: hoogte`);
+    dichtbij(na.x, m.x + 15, 0.02, `${type}: x`);
+  }
+});
+
 test('andere soorten: maskeervlak wel; ellips alleen als het bestand hem had; tekstvak en veelhoek niet', async () => {
   const bytes = await opslaan(await leegBlad(), [
     { ...VAK, id: 'm', type: 'mask', rotation: 30 },
