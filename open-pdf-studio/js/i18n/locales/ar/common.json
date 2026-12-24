@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "تحذير: تعذر تضمين صورة في الملف المحفوظ",
   "vectorSnippet": {
     "copied": "تم نسخ المقتطف — الصقه في رسم آخر",
+    "copiedWithoutAnnotations": "تم نسخ القصاصة، لكن تعذر تضمين التعليقات",
     "failed": "فشل الاقتطاع",
     "clipboardEmpty": "لا يوجد مقتطف في الحافظة"
   },

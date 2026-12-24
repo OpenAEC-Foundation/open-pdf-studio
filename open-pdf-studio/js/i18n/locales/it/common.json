@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Avviso: impossibile incorporare un'immagine nel file salvato",
   "vectorSnippet": {
     "copied": "Ritaglio copiato — incollalo in un altro disegno",
+    "copiedWithoutAnnotations": "Ritaglio copiato, ma non è stato possibile includere le annotazioni",
     "failed": "Ritaglio non riuscito",
     "clipboardEmpty": "Nessun ritaglio negli appunti"
   },

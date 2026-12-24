@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "هشدار: یک تصویر در فایل ذخیره‌شده جاسازی نشد",
   "vectorSnippet": {
     "copied": "برش کپی شد — آن را در نقشهٔ دیگری بچسبانید",
+    "copiedWithoutAnnotations": "برش کپی شد، اما یادداشت‌ها را نمی‌شد گنجاند",
     "failed": "برش ناموفق بود",
     "clipboardEmpty": "هیچ برشی در کلیپ‌بورد نیست"
   },

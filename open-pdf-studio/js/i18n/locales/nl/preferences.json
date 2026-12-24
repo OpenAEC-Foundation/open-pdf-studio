@@ -199,6 +199,7 @@
     "creation": "Aanmaken",
     "autoSelectAfterCreation": "Annotatie automatisch selecteren na aanmaken",
     "clickAddsToSelection": "Klikken op een andere annotatie voegt die toe aan de selectie (Shift+klik haalt eruit, Esc wist de selectie)",
+    "snippetWithAnnotations": "Een vectorknipsel neemt de annotaties in het gebied mee als vaste inhoud",
     "deletion": "Verwijderen",
     "confirmBeforeDeleting": "Bevestigen voordat annotaties worden verwijderd",
     "showReadOnlyNotice": "Melden als een bestand alleen-lezen wordt geopend",

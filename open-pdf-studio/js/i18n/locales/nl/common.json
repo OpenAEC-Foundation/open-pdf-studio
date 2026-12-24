@@ -289,6 +289,7 @@
   "saveImageEmbedFailed": "Let op: een afbeelding kon niet in het opgeslagen bestand worden ingebed",
   "vectorSnippet": {
     "copied": "Knipsel gekopieerd — plak het in een andere tekening",
+    "copiedWithoutAnnotations": "Knipsel gekopieerd, maar de annotaties konden niet mee",
     "failed": "Knippen mislukt",
     "clipboardEmpty": "Geen knipsel op het klembord"
   },

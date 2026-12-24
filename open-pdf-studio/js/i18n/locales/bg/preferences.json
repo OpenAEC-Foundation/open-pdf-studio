@@ -213,6 +213,7 @@
     "creation": "Създаване",
     "autoSelectAfterCreation": "Автоматичен избор на анотацията след създаване",
     "clickAddsToSelection": "Щракване върху друга анотация я добавя към избора (Shift+щракване я премахва, Esc изчиства избора)",
+    "snippetWithAnnotations": "Векторният фрагмент включва анотациите в областта си като фиксирано съдържание",
     "deletion": "Изтриване",
     "confirmBeforeDeleting": "Потвърждение преди изтриване на анотации",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

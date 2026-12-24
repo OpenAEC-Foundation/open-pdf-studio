@@ -213,6 +213,7 @@
     "creation": "Létrehozás",
     "autoSelectAfterCreation": "Annotáció automatikus kijelölése létrehozás után",
     "clickAddsToSelection": "Egy másik megjegyzésre kattintva az bekerül a kijelölésbe (Shift+kattintás kiveszi, Esc törli a kijelölést)",
+    "snippetWithAnnotations": "A vektoros kivágás a területén lévő megjegyzéseket is tartalmazza rögzített tartalomként",
     "deletion": "Törlés",
     "confirmBeforeDeleting": "Megerősítés annotációk törlése előtt",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

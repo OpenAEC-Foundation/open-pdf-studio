@@ -399,6 +399,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   autoSelectAfterCreate: true,
   // A plain click on another annotation adds it to the selection (#1603).
   clickAddsToSelection: false,
+  // A vector snippet takes the annotations in its area along as fixed content (#1402).
+  snippetWithAnnotations: true,
   dynamicMarkupScaling: true,
   confirmBeforeDelete: true,
   // Hoekgrepen behouden de verhouding (#1323): Shift vrij, Ctrl vanuit het midden.

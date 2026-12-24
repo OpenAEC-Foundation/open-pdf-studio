@@ -219,6 +219,7 @@
     "creation": "Criação",
     "autoSelectAfterCreation": "Selecionar automaticamente a anotação após a criação",
     "clickAddsToSelection": "Clicar em outra anotação a adiciona à seleção (Shift+clique remove, Esc limpa a seleção)",
+    "snippetWithAnnotations": "O recorte vetorial inclui as anotações da sua área como conteúdo fixo",
     "deletion": "Exclusão",
     "confirmBeforeDeleting": "Confirmar antes de excluir anotações",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

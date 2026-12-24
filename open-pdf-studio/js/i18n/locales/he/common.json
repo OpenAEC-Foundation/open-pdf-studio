@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "אזהרה: לא ניתן היה להטמיע תמונה בקובץ השמור",
   "vectorSnippet": {
     "copied": "הגזיר הועתק — הדבק אותו בשרטוט אחר",
+    "copiedWithoutAnnotations": "הגזיר הועתק, אך לא ניתן היה לכלול את ההערות",
     "failed": "הגזירה נכשלה",
     "clipboardEmpty": "אין גזיר בלוח"
   },

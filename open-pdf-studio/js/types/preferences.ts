@@ -285,6 +285,7 @@ export interface Preferences {
   // Behavior
   autoSelectAfterCreate: boolean;
   clickAddsToSelection: boolean;
+  snippetWithAnnotations: boolean;
   dynamicMarkupScaling: boolean;
   confirmBeforeDelete: boolean;
   cornerHandlesKeepRatio: boolean;

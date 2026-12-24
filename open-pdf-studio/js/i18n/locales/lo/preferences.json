@@ -274,6 +274,7 @@
     "creation": "ການສ້າງ",
     "autoSelectAfterCreation": "ເລືອກຄຳອະທິບາຍປະກອບໂດຍອັດຕະໂນມັດຫຼັງຈາກສ້າງ",
     "clickAddsToSelection": "ການຄລິກຄຳອະທິບາຍອື່ນຈະເພີ່ມມັນເຂົ້າໃນການເລືອກ (Shift+ຄລິກ ເອົາອອກ, Esc ລ້າງການເລືອກ)",
+    "snippetWithAnnotations": "ຊິ້ນສ່ວນເວັກເຕີລວມຄຳອະທິບາຍໃນພື້ນທີ່ຂອງມັນເປັນເນື້ອຫາຄົງທີ່",
     "deletion": "ການລຶບ",
     "confirmBeforeDeleting": "ຢືນຢັນກ່ອນລຶບຄຳອະທິບາຍປະກອບ",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

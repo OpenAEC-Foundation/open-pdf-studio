@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Upozornění: obrázek se nepodařilo vložit do uloženého souboru",
   "vectorSnippet": {
     "copied": "Výřez zkopírován — vložte jej do jiného výkresu",
+    "copiedWithoutAnnotations": "Výstřižek zkopírován, ale anotace se nepodařilo zahrnout",
     "failed": "Vyříznutí se nezdařilo",
     "clipboardEmpty": "Ve schránce není žádný výřez"
   },

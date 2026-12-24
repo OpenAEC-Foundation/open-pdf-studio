@@ -221,6 +221,7 @@
     "creation": "Création",
     "autoSelectAfterCreation": "Sélectionner automatiquement l'annotation après création",
     "clickAddsToSelection": "Un clic sur une autre annotation l'ajoute à la sélection (Maj+clic la retire, Échap annule la sélection)",
+    "snippetWithAnnotations": "L'extrait vectoriel inclut les annotations de sa zone comme contenu figé",
     "deletion": "Suppression",
     "confirmBeforeDeleting": "Confirmer avant de supprimer les annotations",
     "showReadOnlyNotice": "M'avertir lorsqu'un fichier est ouvert en lecture seule",

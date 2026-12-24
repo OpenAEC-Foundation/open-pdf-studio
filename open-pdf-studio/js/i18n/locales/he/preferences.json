@@ -213,6 +213,7 @@
     "creation": "יצירה",
     "autoSelectAfterCreation": "בחירה אוטומטית של הערה לאחר יצירה",
     "clickAddsToSelection": "לחיצה על הערה אחרת מוסיפה אותה לבחירה (Shift+לחיצה מסירה אותה, Esc מבטל את הבחירה)",
+    "snippetWithAnnotations": "הגזיר הווקטורי כולל את ההערות שבאזור שלו כתוכן קבוע",
     "deletion": "מחיקה",
     "confirmBeforeDeleting": "אישור לפני מחיקת הערות",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

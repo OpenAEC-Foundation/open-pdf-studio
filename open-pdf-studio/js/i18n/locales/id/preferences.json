@@ -213,6 +213,7 @@
     "creation": "Pembuatan",
     "autoSelectAfterCreation": "Pilih otomatis anotasi setelah pembuatan",
     "clickAddsToSelection": "Mengeklik anotasi lain menambahkannya ke pilihan (Shift+klik menghapusnya, Esc mengosongkan pilihan)",
+    "snippetWithAnnotations": "Cuplikan vektor menyertakan anotasi di areanya sebagai konten tetap",
     "deletion": "Penghapusan",
     "confirmBeforeDeleting": "Konfirmasi sebelum menghapus anotasi",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

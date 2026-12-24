@@ -219,6 +219,7 @@
     "creation": "الإنشاء",
     "autoSelectAfterCreation": "تحديد التعليق تلقائيًا بعد الإنشاء",
     "clickAddsToSelection": "النقر على تعليق آخر يضيفه إلى التحديد (Shift+نقر يزيله، Esc يلغي التحديد)",
+    "snippetWithAnnotations": "القصاصة المتجهة تأخذ التعليقات الموجودة في منطقتها كمحتوى ثابت",
     "deletion": "الحذف",
     "confirmBeforeDeleting": "التأكيد قبل حذف التعليقات",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

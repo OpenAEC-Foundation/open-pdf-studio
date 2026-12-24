@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Ostrzeżenie: nie udało się osadzić obrazu w zapisanym pliku",
   "vectorSnippet": {
     "copied": "Wycinek skopiowany — wklej go do innego rysunku",
+    "copiedWithoutAnnotations": "Wycinek skopiowano, ale nie udało się dołączyć adnotacji",
     "failed": "Wycinanie nie powiodło się",
     "clipboardEmpty": "Brak wycinka w schowku"
   },

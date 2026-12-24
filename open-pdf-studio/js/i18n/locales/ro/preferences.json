@@ -213,6 +213,7 @@
     "creation": "Creare",
     "autoSelectAfterCreation": "Selectare automata a adnotarii dupa creare",
     "clickAddsToSelection": "Un clic pe altă adnotare o adaugă la selecție (Shift+clic o elimină, Esc golește selecția)",
+    "snippetWithAnnotations": "Decupajul vectorial include adnotările din zona sa ca conținut fix",
     "deletion": "Stergere",
     "confirmBeforeDeleting": "Confirmare inainte de stergerea adnotarilor",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

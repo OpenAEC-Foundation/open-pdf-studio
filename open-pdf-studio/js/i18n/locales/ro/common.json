@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Avertisment: o imagine nu a putut fi încorporată în fișierul salvat",
   "vectorSnippet": {
     "copied": "Decupaj copiat — lipiți-l într-un alt desen",
+    "copiedWithoutAnnotations": "Decupajul a fost copiat, dar adnotările nu au putut fi incluse",
     "failed": "Decuparea a eșuat",
     "clipboardEmpty": "Niciun decupaj în clipboard"
   },

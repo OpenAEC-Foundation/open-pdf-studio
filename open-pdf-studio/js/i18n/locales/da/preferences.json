@@ -213,6 +213,7 @@
     "creation": "Oprettelse",
     "autoSelectAfterCreation": "Vælg annotation automatisk efter oprettelse",
     "clickAddsToSelection": "Et klik på en anden annotation føjer den til markeringen (Skift+klik fjerner den, Esc rydder markeringen)",
+    "snippetWithAnnotations": "Et vektorudklip tager annotationerne i sit område med som fast indhold",
     "deletion": "Sletning",
     "confirmBeforeDeleting": "Bekræft før sletning af annotationer",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

@@ -219,6 +219,7 @@
     "creation": "作成",
     "autoSelectAfterCreation": "作成後に注釈を自動選択する",
     "clickAddsToSelection": "別の注釈をクリックすると選択に追加します（Shift+クリックで除外、Esc で選択解除）",
+    "snippetWithAnnotations": "ベクター切り抜きに範囲内の注釈を固定の内容として含める",
     "deletion": "削除",
     "confirmBeforeDeleting": "注釈を削除する前に確認する",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

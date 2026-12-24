@@ -213,6 +213,7 @@
     "creation": "Uundaji",
     "autoSelectAfterCreation": "Chagua maoni kiotomatiki baada ya kuunda",
     "clickAddsToSelection": "Kubofya kidokezo kingine kunakiongeza kwenye uteuzi (Shift+bofya hukiondoa, Esc hufuta uteuzi)",
+    "snippetWithAnnotations": "Kipande cha vekta hujumuisha vidokezo vya eneo lake kama maudhui yasiyobadilika",
     "deletion": "Ufutaji",
     "confirmBeforeDeleting": "Thibitisha kabla ya kufuta maoni",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

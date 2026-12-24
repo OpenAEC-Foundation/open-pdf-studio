@@ -9,7 +9,7 @@
  * omrekening als de saver doet, inclusief de CropBox-verschuiving. Daarna staat
  * het knipsel op het klembord en kun je het in een ander tabblad plakken.
  */
-import { getActiveDocument, getPageRotation } from '../../core/state.js';
+import { state, getActiveDocument, getPageRotation } from '../../core/state.js';
 import { getCachedPdfBytes } from '../../pdf/loader.js';
 import { knipselAlsMiniPdf, appVakNaarPdfVak, paginaRotatie } from '../../pdf/vector-embed.js';
 import { bewaar } from '../../annotations/vector-snippet-store.js';
@@ -82,7 +82,22 @@ export async function knipselVanVak(vak, paginaNr) {
 
   // De bronpagina gaat mee op volle maat (srcBox blijft in haar coördinaten),
   // maar teruggesnoeid tot wat het vak raakt (#509). Zie js/pdf/vector-cull.js.
-  const mini = await knipselAlsMiniPdf(bronBytes, paginaNr - 1, appRotatie, bron, srcBox);
+  // Met annotaties (#1402, voorkeur): die van dit vak staan dan al in de
+  // inhoud van een kopie, waarin ook de draaiing van de app verwerkt is.
+  let metAnnotaties = null;
+  let annotatiesMislukt = false;
+  if (state.preferences?.snippetWithAnnotations !== false) {
+    try {
+      const { bronMetAnnotaties } = await import('../../pdf/knipsel-annotaties.js');
+      metAnnotaties = await bronMetAnnotaties(doc, paginaNr, vak);
+    } catch (e) {
+      console.warn('[knipsel] annotaties niet meegenomen:', e);
+      annotatiesMislukt = true;
+    }
+  }
+  const mini = metAnnotaties
+    ? await knipselAlsMiniPdf(metAnnotaties.bron, paginaNr - 1, 0, metAnnotaties.bron, srcBox)
+    : await knipselAlsMiniPdf(bronBytes, paginaNr - 1, appRotatie, bron, srcBox);
   const sleutel = bewaar(mini);
 
   return {
@@ -93,6 +108,8 @@ export async function knipselVanVak(vak, paginaNr) {
     // breedte van het PDF-vak.
     breedte: vak.width,
     hoogte: vak.height,
+    annotaties: metAnnotaties?.aantal || 0,
+    annotatiesMislukt,
   };
 }
 
@@ -131,7 +148,7 @@ export const vectorSnippetTool = {
         return;
       }
       zetKnipselOpKlembord(r);
-      updateStatusMessage(i18next.t('vectorSnippet.copied'));
+      updateStatusMessage(i18next.t(r.annotatiesMislukt ? 'vectorSnippet.copiedWithoutAnnotations' : 'vectorSnippet.copied'));
     }).catch((err) => {
       console.warn('[knipsel] knippen mislukt:', err);
       updateStatusMessage(i18next.t('vectorSnippet.failed'));

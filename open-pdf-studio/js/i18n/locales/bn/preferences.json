@@ -213,6 +213,7 @@
     "creation": "তৈরি",
     "autoSelectAfterCreation": "তৈরির পরে স্বয়ংক্রিয়ভাবে টীকা নির্বাচন করুন",
     "clickAddsToSelection": "অন্য টীকায় ক্লিক করলে তা নির্বাচনে যোগ হয় (Shift+ক্লিক সরায়, Esc নির্বাচন মুছে দেয়)",
+    "snippetWithAnnotations": "ভেক্টর স্নিপেট তার এলাকার টীকাগুলিও স্থায়ী বিষয়বস্তু হিসেবে নেয়",
     "deletion": "মুছে ফেলা",
     "confirmBeforeDeleting": "টীকা মুছে ফেলার আগে নিশ্চিত করুন",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

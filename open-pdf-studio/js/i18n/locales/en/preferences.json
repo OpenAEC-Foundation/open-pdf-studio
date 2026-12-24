@@ -278,6 +278,7 @@
     "creation": "Creation",
     "autoSelectAfterCreation": "Auto-select annotation after creation",
     "clickAddsToSelection": "Clicking another annotation adds it to the selection (Shift+click removes it, Esc clears the selection)",
+    "snippetWithAnnotations": "A vector snippet includes the annotations in its area as fixed content",
     "deletion": "Deletion",
     "confirmBeforeDeleting": "Confirm before deleting annotations",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

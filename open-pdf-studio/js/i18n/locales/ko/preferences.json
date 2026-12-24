@@ -219,6 +219,7 @@
     "creation": "생성",
     "autoSelectAfterCreation": "생성 후 주석 자동 선택",
     "clickAddsToSelection": "다른 주석을 클릭하면 선택에 추가합니다(Shift+클릭으로 제외, Esc로 선택 해제)",
+    "snippetWithAnnotations": "벡터 조각에 영역 안의 주석을 고정된 내용으로 포함",
     "deletion": "삭제",
     "confirmBeforeDeleting": "주석 삭제 전 확인",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

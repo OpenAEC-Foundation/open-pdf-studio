@@ -98,12 +98,16 @@ export async function huidigeBytes(doc) {
  * save haar annotaties kwijt zijn.
  */
 export async function laadAlleAnnotaties(doc) {
-  const { ensureAnnotationsForPage } = await import('./loader.js');
   const aantal = doc.pdfDoc?.numPages || 0;
-  for (let p = 1; p <= aantal; p++) await ensureAnnotationsForPage(p, doc);
+  return laadAnnotaties(doc, Array.from({ length: aantal }, (_, i) => i + 1));
+}
+
+/** Hetzelfde voor alleen deze pagina's. */
+export async function laadAnnotaties(doc, paginas) {
+  const { ensureAnnotationsForPage } = await import('./loader.js');
+  for (const p of paginas) await ensureAnnotationsForPage(p, doc);
   const start = Date.now();
-  const klaar = () => !doc._annotationPagesReady
-    || Array.from({ length: aantal }, (_, i) => i + 1).every((p) => doc._annotationPagesReady.has(p));
+  const klaar = () => !doc._annotationPagesReady || paginas.every((p) => doc._annotationPagesReady.has(p));
   while (!klaar()) {
     if (Date.now() - start > 30_000 || !state.documents.includes(doc)) return false;
     await new Promise((r) => setTimeout(r, 20));

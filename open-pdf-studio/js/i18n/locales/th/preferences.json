@@ -213,6 +213,7 @@
     "creation": "การสร้าง",
     "autoSelectAfterCreation": "เลือกคำอธิบายประกอบอัตโนมัติหลังสร้าง",
     "clickAddsToSelection": "การคลิกคำอธิบายประกอบอื่นจะเพิ่มเข้าในการเลือก (Shift+คลิกเพื่อเอาออก, Esc ล้างการเลือก)",
+    "snippetWithAnnotations": "ส่วนตัดเวกเตอร์รวมคำอธิบายประกอบในพื้นที่เป็นเนื้อหาคงที่",
     "deletion": "การลบ",
     "confirmBeforeDeleting": "ยืนยันก่อนลบคำอธิบายประกอบ",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

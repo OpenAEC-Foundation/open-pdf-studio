@@ -219,6 +219,7 @@
     "creation": "Erstellung",
     "autoSelectAfterCreation": "Anmerkung nach Erstellung automatisch auswählen",
     "clickAddsToSelection": "Ein Klick auf eine weitere Anmerkung nimmt sie in die Auswahl auf (Umschalt+Klick entfernt sie, Esc hebt die Auswahl auf)",
+    "snippetWithAnnotations": "Ein Vektorausschnitt nimmt die Anmerkungen in seinem Bereich als festen Inhalt mit",
     "deletion": "Löschen",
     "confirmBeforeDeleting": "Vor dem Löschen von Anmerkungen bestätigen",
     "showReadOnlyNotice": "Melden, wenn eine Datei schreibgeschützt geöffnet wird",

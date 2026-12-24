@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Avís: no s'ha pogut incrustar una imatge al fitxer desat",
   "vectorSnippet": {
     "copied": "Retall copiat — enganxa'l en un altre dibuix",
+    "copiedWithoutAnnotations": "S'ha copiat el retall, però no s'hi han pogut incloure les anotacions",
     "failed": "No s'ha pogut retallar",
     "clipboardEmpty": "No hi ha cap retall al porta-retalls"
   },

@@ -219,6 +219,7 @@
     "creation": "创建",
     "autoSelectAfterCreation": "创建后自动选择批注",
     "clickAddsToSelection": "单击另一个注释会将其加入所选内容（Shift+单击移除，Esc 清除选择）",
+    "snippetWithAnnotations": "矢量片段将其区域内的注释作为固定内容一并包含",
     "deletion": "删除",
     "confirmBeforeDeleting": "删除批注前确认",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

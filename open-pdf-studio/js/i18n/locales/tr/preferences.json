@@ -219,6 +219,7 @@
     "creation": "Oluşturma",
     "autoSelectAfterCreation": "Oluşturduktan sonra açıklamayı otomatik seç",
     "clickAddsToSelection": "Başka bir ek açıklamaya tıklamak onu seçime ekler (Shift+tıklama çıkarır, Esc seçimi temizler)",
+    "snippetWithAnnotations": "Vektör kesiti, alanındaki ek açıklamaları sabit içerik olarak içerir",
     "deletion": "Silme",
     "confirmBeforeDeleting": "Açıklamaları silmeden önce onayla",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

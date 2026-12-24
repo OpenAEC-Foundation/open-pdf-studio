@@ -288,6 +288,7 @@
   "saveImageEmbedFailed": "Advertencia: no se pudo incrustar una imagen en el archivo guardado",
   "vectorSnippet": {
     "copied": "Recorte copiado — pégalo en otro dibujo",
+    "copiedWithoutAnnotations": "Recorte copiado, pero no se pudieron incluir las anotaciones",
     "failed": "No se pudo recortar",
     "clipboardEmpty": "No hay ningún recorte en el portapapeles"
   },

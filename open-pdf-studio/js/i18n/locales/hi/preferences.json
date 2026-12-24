@@ -213,6 +213,7 @@
     "creation": "निर्माण",
     "autoSelectAfterCreation": "निर्माण के बाद एनोटेशन स्वतः चुनें",
     "clickAddsToSelection": "किसी अन्य टिप्पणी पर क्लिक करने से वह चयन में जुड़ती है (Shift+क्लिक उसे हटाता है, Esc चयन साफ़ करता है)",
+    "snippetWithAnnotations": "वेक्टर स्निपेट अपने क्षेत्र की टिप्पणियाँ भी स्थिर सामग्री के रूप में लेता है",
     "deletion": "हटाना",
     "confirmBeforeDeleting": "एनोटेशन हटाने से पहले पुष्टि करें",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

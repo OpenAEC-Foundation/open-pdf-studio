@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Peringatan: sebuah gambar tidak dapat disematkan ke berkas yang disimpan",
   "vectorSnippet": {
     "copied": "Potongan disalin — tempelkan ke gambar lain",
+    "copiedWithoutAnnotations": "Cuplikan disalin, tetapi anotasi tidak dapat disertakan",
     "failed": "Pemotongan gagal",
     "clipboardEmpty": "Tidak ada potongan di papan klip"
   },

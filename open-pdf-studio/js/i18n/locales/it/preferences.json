@@ -219,6 +219,7 @@
     "creation": "Creazione",
     "autoSelectAfterCreation": "Seleziona automaticamente l'annotazione dopo la creazione",
     "clickAddsToSelection": "Un clic su un'altra annotazione la aggiunge alla selezione (Maiusc+clic la toglie, Esc annulla la selezione)",
+    "snippetWithAnnotations": "Il ritaglio vettoriale include le annotazioni della sua area come contenuto fisso",
     "deletion": "Eliminazione",
     "confirmBeforeDeleting": "Conferma prima di eliminare le annotazioni",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

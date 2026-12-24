@@ -213,6 +213,7 @@
     "creation": "உருவாக்கம்",
     "autoSelectAfterCreation": "உருவாக்கிய பின் குறிப்புரையைத் தானாகத் தேர்வுசெய்",
     "clickAddsToSelection": "மற்றொரு குறிப்பைக் கிளிக் செய்தால் அது தேர்வில் சேரும் (Shift+கிளிக் நீக்கும், Esc தேர்வை அழிக்கும்)",
+    "snippetWithAnnotations": "வெக்டர் துண்டு அதன் பகுதியில் உள்ள குறிப்புகளை நிலையான உள்ளடக்கமாகச் சேர்க்கும்",
     "deletion": "நீக்கம்",
     "confirmBeforeDeleting": "குறிப்புரைகளை நீக்கும் முன் உறுதிப்படுத்து",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

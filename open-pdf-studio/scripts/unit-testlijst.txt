@@ -678,6 +678,7 @@ js/pdf/lagen-render.test.mjs
 js/pdf/saver/annotatie-lagen-tekening.test.mjs
 js/annotations/laag-keuze.test.mjs
 js/pdf/vul-dekking-rondgang.test.mjs
+js/pdf/knipsel-annotaties.test.mjs
 js/symbols/profieltype.test.mjs
 js/tools/editor-ondergrond.test.mjs
 js/pdf/raster-export-plan.test.mjs

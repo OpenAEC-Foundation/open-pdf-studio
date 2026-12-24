@@ -213,6 +213,7 @@
     "creation": "Креирање",
     "autoSelectAfterCreation": "Аутоматски изабери анотацију после креирања",
     "clickAddsToSelection": "Клик на другу белешку додаје је избору (Shift+клик је уклања, Esc поништава избор)",
+    "snippetWithAnnotations": "Векторски исечак укључује белешке у својој области као фиксан садржај",
     "deletion": "Брисање",
     "confirmBeforeDeleting": "Потврди пре брисања анотација",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

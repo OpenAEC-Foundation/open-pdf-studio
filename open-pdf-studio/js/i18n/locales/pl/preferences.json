@@ -219,6 +219,7 @@
     "creation": "Tworzenie",
     "autoSelectAfterCreation": "Automatycznie zaznacz adnotację po utworzeniu",
     "clickAddsToSelection": "Kliknięcie innej adnotacji dodaje ją do zaznaczenia (Shift+klik ją usuwa, Esc czyści zaznaczenie)",
+    "snippetWithAnnotations": "Wycinek wektorowy obejmuje adnotacje ze swojego obszaru jako stałą treść",
     "deletion": "Usuwanie",
     "confirmBeforeDeleting": "Potwierdzenie przed usunięciem adnotacji",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

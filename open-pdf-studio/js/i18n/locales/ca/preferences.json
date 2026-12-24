@@ -213,6 +213,7 @@
     "creation": "Creació",
     "autoSelectAfterCreation": "Selecciona automàticament l'anotació després de crear-la",
     "clickAddsToSelection": "Un clic en una altra anotació l'afegeix a la selecció (Maj+clic la treu, Esc anul·la la selecció)",
+    "snippetWithAnnotations": "El retall vectorial inclou les anotacions de la seva àrea com a contingut fix",
     "deletion": "Supressió",
     "confirmBeforeDeleting": "Confirma abans de suprimir anotacions",
     "showReadOnlyNotice": "Tell me when a file is opened read-only",

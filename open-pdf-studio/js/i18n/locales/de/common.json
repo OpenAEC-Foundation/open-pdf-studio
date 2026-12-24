@@ -282,6 +282,7 @@
   "saveImageEmbedFailed": "Warnung: Ein Bild konnte nicht in die gespeicherte Datei eingebettet werden",
   "vectorSnippet": {
     "copied": "Ausschnitt kopiert — in eine andere Zeichnung einfügen",
+    "copiedWithoutAnnotations": "Ausschnitt kopiert, aber die Anmerkungen konnten nicht mitgenommen werden",
     "failed": "Ausschneiden fehlgeschlagen",
     "clipboardEmpty": "Kein Ausschnitt in der Zwischenablage"
   },
