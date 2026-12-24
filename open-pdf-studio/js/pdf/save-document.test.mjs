@@ -8,6 +8,7 @@ import { isVersleuteld, beveiligingUitSessie } from './document-beveiliging.js';
 import { foutMelding } from './protect-pdf-regels.js';
 import { bestandsnaamUitPad } from '../core/bestandsnaam.js';
 import { opslaanVraagtOpslaanAls } from './handtekeningen/opslaan.js';
+import { onthoudOpgeslagenVersie, isOpgeslagenVersie } from './handtekeningen/opgeslagen-versie.js';
 import { opslaanNaarOpslaanAls } from './bestand-openen.js';
 import { isOntbrekendeGlyfenFout, tekensVoorMelding } from '../text/glyf-dekking.js';
 import { hostFoutMelding } from '../core/host-brug.js';
@@ -34,6 +35,7 @@ function harness() {
     state: { documents: [a, b] }, getActiveDocument: () => active,
     showLoading() {}, hideLoading() {}, updateTabBar() {}, updateWindowTitle() {},
     hasPageRotations, rotationRenderCopy,
+    onthoudOpgeslagenVersie,
     // Geen extensies in deze test: de hook voor het opslaan (#1530) doet niets.
     runBeforeSaveHooks: async () => {},
     getCachedPdfBytes: path => new TextEncoder().encode(path), setCachedPdfBytes() {}, rememberPreviousPdfBytes() {},
@@ -135,6 +137,8 @@ function harness() {
 
 test('tab switch during signature verification still saves A to the requested path', async () => {
   const h = harness(), gate = deferred(), entered = deferred();
+  let cached;
+  h.deps.setCachedPdfBytes = (_path, bytes) => { cached = bytes; };
   const original = h.deps.loadModule;
   h.deps.loadModule = async path => path.includes('verificatie')
     ? { bevestigOpslaanMetHandtekeningen: async () => { entered.resolve(); return gate.promise; } }
@@ -144,6 +148,8 @@ test('tab switch during signature verification still saves A to the requested pa
   h.switchToB(); gate.resolve(true);
   assert.equal(await saving, true);
   assert.deepEqual(h.writes, [{ path: 'copy-of-a.pdf', source: 'a.pdf' }]);
+  assert.equal(isOpgeslagenVersie(h.a, cached), true);
+  assert.equal(isOpgeslagenVersie(h.b, cached), false);
   assert.ok(h.owners.every(doc => doc === h.a));
   assert.equal(h.a.modified, false);
   assert.equal(h.b.modified, true);

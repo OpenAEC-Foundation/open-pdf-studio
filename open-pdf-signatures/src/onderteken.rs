@@ -1,4 +1,4 @@
-//! Een PDF ondertekenen met een certificaat uit een .p12/.pfx (spec §6): een
+//! Een PDF ondertekenen met een .p12/.pfx of een externe sleutel (spec §6): een
 //! incrementele toevoeging met een handtekeningveld, een `/Sig`-woordenboek met
 //! een vast gat voor `/Contents`, het berekende `/ByteRange` en een CMS
 //! SignedData (PAdES B-B, of `adbe.pkcs7.detached`) in het gat.
@@ -15,8 +15,8 @@ use lopdf::{Dictionary, Document, Object, ObjectId};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-use super::certificaat::certificaat_info;
-use super::cms_bouw::{bouw_cms, CmsBouwFout, Ondertekenaar};
+use super::certificaat::{certificaat_info, common_name};
+use super::cms_bouw::{bouw_cms, bouw_cms_met, geschatte_cms_grootte, lees_certificaten, CmsBouwFout, Ondertekenaar};
 use super::pdf_schrijven::{schrijf_getal, schrijf_toevoeging, tekststring, NieuwObject, Trailergegevens, XrefVorm};
 use super::pkcs12::{lees, ondertekenaar_index, Pkcs12Fout};
 use super::status::Integriteit;
@@ -82,6 +82,9 @@ pub struct Ondertekenopties {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "code", rename_all = "kebab-case")]
 pub enum OndertekenFout {
+    Afgebroken,
+    BronGewijzigd,
+    Sleutelprovider { detail: String },
     VerkeerdWachtwoord,
     GeenPriveSleutel,
     GeenCertificaat,
@@ -147,7 +150,8 @@ pub fn onderteken(
             Some(ref mut t) => Some(&mut **t),
             None => None,
         };
-        match onderteken_met_gat(bron, &ondertekenaar, opties, ts, gat)? {
+        let bouw = |digest: &[u8], tijd| Ok(bouw_cms(&ondertekenaar, digest, tijd, ts)?);
+        match onderteken_met_gat(bron, &ondertekenaar.certificaat, opties, gat, bouw)? {
             Some(uit) => {
                 controleer_uitkomst(&uit)?;
                 return Ok(uit);
@@ -155,7 +159,11 @@ pub fn onderteken(
             None => gat *= 2,
         }
     }
-    Err(OndertekenFout::Intern { detail: "de handtekening past niet in de gereserveerde ruimte".to_string() })
+    Err(gat_te_klein())
+}
+
+fn gat_te_klein() -> OndertekenFout {
+    OndertekenFout::Intern { detail: "de handtekening past niet in de gereserveerde ruimte".to_string() }
 }
 
 /// Ondertekent het bestand `bron_pad` naar `doel_pad`. Het doel wordt eerst als
@@ -176,6 +184,37 @@ pub fn onderteken_bestand(
     let bron = std::fs::read(bron_pad).map_err(onleesbaar)?;
     let p12 = std::fs::read(p12_pad).map_err(onleesbaar)?;
     let uit = onderteken(&bron, &p12, wachtwoord, opties, tijdstempel)?;
+    schrijf_atomair(doel_pad, &uit)
+}
+
+/// Ondertekent met een externe RSA-sleutel. `teken` ondertekent de SHA-256-hash
+/// van de DER-gecodeerde attributen met PKCS#1 v1.5, zonder opnieuw te hashen.
+/// `keten_der` bevat de overige certificaten, zonder de ondertekenaar.
+pub fn onderteken_bestand_extern(
+    bron_pad: &Path,
+    bron_hash: &[u8; 32],
+    doel_pad: &Path,
+    certificaat_der: &[u8],
+    keten_der: &[&[u8]],
+    teken: &dyn Fn(&[u8; 32]) -> Result<Vec<u8>, OndertekenFout>,
+    opties: &Ondertekenopties,
+    tijdstempel: Option<Tijdstempelaar<'_>>,
+) -> Result<(), OndertekenFout> {
+    if zelfde_bestand(bron_pad, doel_pad) {
+        return Err(OndertekenFout::ZelfdeBestand);
+    }
+    let bron = std::fs::read(bron_pad).map_err(|e| OndertekenFout::Onleesbaar { detail: e.to_string() })?;
+    // Gebruik precies de gecontroleerde bytes, ook na een mislukte tijdstempel.
+    if Sha256::digest(&bron)[..] != bron_hash[..] {
+        return Err(OndertekenFout::BronGewijzigd);
+    }
+    let lengte = controleer_certificaat(certificaat_der)?;
+    let (certificaat, keten) = lees_certificaten(certificaat_der, keten_der)?;
+    let gat = geschatte_cms_grootte(&certificaat, &keten, lengte) + if tijdstempel.is_some() { RUIMTE_TIJDSTEMPEL } else { 0 };
+    // Geen tweede poging bij ruimtegebrek: de provider mag maar één keer om toestemming vragen.
+    let bouw = |digest: &[u8], tijd| bouw_cms_met(&certificaat, &keten, digest, tijd, tijdstempel, teken);
+    let uit = onderteken_met_gat(&bron, &certificaat, opties, gat, bouw)?.ok_or_else(gat_te_klein)?;
+    controleer_uitkomst(&uit)?;
     schrijf_atomair(doel_pad, &uit)
 }
 
@@ -214,13 +253,7 @@ fn open_ondertekenaar(p12: &[u8], wachtwoord: &str) -> Result<Ondertekenaar, Ond
     let sleutel = inhoud.sleutel_pkcs8.as_ref().ok_or(OndertekenFout::GeenPriveSleutel)?;
     let index = ondertekenaar_index(&inhoud).ok_or(OndertekenFout::GeenCertificaat)?;
     let cert = &inhoud.certificaten[index];
-    let info = certificaat_info(&cert.der).map_err(|_| OndertekenFout::GeenCertificaat)?;
-    if !info.ondersteund {
-        return Err(OndertekenFout::SleutelNietOndersteund { detail: info.sleuteltype });
-    }
-    if info.sleutelgebruik_ondertekenen == Some(false) {
-        return Err(OndertekenFout::SleutelgebruikOngeschikt);
-    }
+    controleer_certificaat(&cert.der)?;
     let keten: Vec<&[u8]> = inhoud
         .certificaten
         .iter()
@@ -229,6 +262,16 @@ fn open_ondertekenaar(p12: &[u8], wachtwoord: &str) -> Result<Ondertekenaar, Ond
         .map(|(_, c)| c.der.as_slice())
         .collect();
     Ok(Ondertekenaar::nieuw(sleutel, &cert.der, &keten)?)
+}
+
+/// Controleert sleuteltype en -gebruik en geeft de handtekeninglengte in bytes.
+fn controleer_certificaat(der: &[u8]) -> Result<usize, OndertekenFout> {
+    let info = certificaat_info(der).map_err(|_| OndertekenFout::GeenCertificaat)?;
+    let bits = info.rsa_bits.ok_or(OndertekenFout::SleutelNietOndersteund { detail: info.sleuteltype })?;
+    if info.sleutelgebruik_ondertekenen == Some(false) {
+        return Err(OndertekenFout::SleutelgebruikOngeschikt);
+    }
+    Ok(bits.div_ceil(8))
 }
 
 /// De eigen verifier moet de nieuwe handtekening intact vinden, over het hele document.
@@ -291,10 +334,10 @@ fn vrije_veldnaam(doc: &Document, velden: &[Object]) -> String {
 /// `None` als de CMS niet in het gat van `gat` bytes past.
 fn onderteken_met_gat(
     bron: &[u8],
-    ondertekenaar: &Ondertekenaar,
+    certificaat: &x509_cert::Certificate,
     opties: &Ondertekenopties,
-    tijdstempel: Option<Tijdstempelaar<'_>>,
     gat: usize,
+    bouw: impl FnOnce(&[u8], Option<std::time::SystemTime>) -> Result<Vec<u8>, OndertekenFout>,
 ) -> Result<Option<Vec<u8>>, OndertekenFout> {
     let doc = laad(bron)?;
     if doc.trailer.get(b"Encrypt").is_ok() {
@@ -437,7 +480,7 @@ fn onderteken_met_gat(
     objecten.push(NieuwObject::van(widget_id, &Object::Dictionary(widget)));
 
     // Het handtekeningwoordenboek: met de hand, voor een vast gat en plaatshouder.
-    let naam = common_name_van(ondertekenaar);
+    let naam = common_name(&certificaat.tbs_certificate.subject);
     let tijdstip = opties.tijdstip.as_deref().filter(|t| is_pdf_datum(t)).map(str::to_string).unwrap_or_else(pdf_datum_utc);
     let mut sig = Vec::new();
     sig.extend_from_slice(b"<</Type /Sig/Filter /Adobe.PPKLite/SubFilter /");
@@ -487,7 +530,7 @@ fn onderteken_met_gat(
     hasher.update(&uit[b..]);
     let digest = hasher.finalize();
     let ondertekentijd = (opties.subfilter == Subfilter::Pkcs7Detached).then(std::time::SystemTime::now);
-    let cms = bouw_cms(ondertekenaar, &digest, ondertekentijd, tijdstempel)?;
+    let cms = bouw(&digest, ondertekentijd)?;
     if cms.len() > gat {
         return Ok(None);
     }
@@ -506,10 +549,6 @@ fn dedupliceer(objecten: &mut Vec<NieuwObject>) {
             objecten.remove(i);
         }
     }
-}
-
-fn common_name_van(o: &Ondertekenaar) -> String {
-    super::certificaat::common_name(&o.certificaat.tbs_certificate.subject)
 }
 
 struct Afbeelding {
@@ -670,6 +709,11 @@ mod tests {
 
     #[test]
     fn fouten_serialiseren_als_code() {
+        assert_eq!(serde_json::to_string(&OndertekenFout::Afgebroken).unwrap(), r#"{"code":"afgebroken"}"#);
+        assert_eq!(
+            serde_json::to_string(&OndertekenFout::Sleutelprovider { detail: "x".into() }).unwrap(),
+            r#"{"code":"sleutelprovider","detail":"x"}"#
+        );
         assert_eq!(serde_json::to_string(&OndertekenFout::VerkeerdWachtwoord).unwrap(), r#"{"code":"verkeerd-wachtwoord"}"#);
         assert_eq!(
             serde_json::to_string(&OndertekenFout::Tijdstempel { detail: "x".into() }).unwrap(),

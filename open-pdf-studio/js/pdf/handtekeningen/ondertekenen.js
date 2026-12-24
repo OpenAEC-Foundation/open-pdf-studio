@@ -1,6 +1,6 @@
 // "Digitaal ondertekenen" (#374, spec §3.1): het opgeslagen bestand
-// ondertekenen met een certificaat uit een .p12/.pfx. De cryptografie en de
-// incrementele toevoeging doet Rust (pdf_sign, crate open-pdf-signatures); hier
+// ondertekenen met een certificaat uit een .p12/.pfx of uit Windows.
+// De cryptografie en de incrementele toevoeging doet Rust. Hier
 // staan de stappen eromheen: eerst opslaan, vak kiezen, weergave tekenen,
 // doelbestand kiezen, ondertekenen en het resultaat openen.
 //
@@ -12,13 +12,15 @@
 export { getSavedSignatures as opgeslagenAfbeeldingen } from '../../annotations/signature-storage.js';
 import { getSavedSignatures as opgeslagenAfbeeldingen } from '../../annotations/signature-storage.js';
 import { getActiveDocument, state } from '../../core/state.js';
-import { invoke, isTauri, openFileDialog, saveFileDialog } from '../../core/platform.js';
+import { invoke, isMobile, isTauri, openFileDialog, saveFileDialog } from '../../core/platform.js';
 import { leesOpslagJson, schrijfOpslagJson } from '../../core/opslag.js';
 import i18next from '../../i18n/config.js';
 import { standaardDoelPad, doelIsGeopend } from '../print-doel.js';
 import { heeftBeveiligdeInhoud } from '../wachtwoord-pdf.js';
+import { isOpgeslagenVersie } from './opgeslagen-versie.js';
 import {
   pdfDatum, foutMelding, isTijdstempelFout, weergaveRegels, vakNaarPdf, weergaveMaat, normaliseerKeuzes,
+  bruikbaarWindowsCertificaat,
 } from './ondertekenen-regels.js';
 
 const OPSLAG = 'digitalSignOptions';
@@ -70,15 +72,16 @@ export async function startDigitaalOndertekenen() {
   }
   if (doc.modified || doc.isUntitled || !doc.filePath) {
     const { showConfirm } = await import('../../ui/chrome/confirm-dialog.js');
-    if (!(await showConfirm({ title: t('title'), message: t('saveFirst') }))) return;
+    if (getActiveDocument() !== doc || !(await showConfirm({ title: t('title'), message: t('saveFirst') }))) return;
     const { savePDF } = await import('../saver.js');
-    if (!(await savePDF())) return;
+    if (getActiveDocument() !== doc || !(await savePDF())) return;
   }
   if (!bronVoorOndertekenen(doc) || doc.modified) {
     await melding(t('notSaved'));
     return;
   }
   const { openDialog } = await import('../../solid/stores/dialogStore.js');
+  if (getActiveDocument() !== doc) return;
   openDialog('digital-sign', { docId: doc.id ?? null });
 }
 
@@ -91,6 +94,20 @@ export async function kiesCertificaatbestand() {
 /** Gegevens van het certificaat (pdf_certificate_info); gooit de foutcode van Rust. */
 export function leesCertificaat(pad, wachtwoord) {
   return invoke('pdf_certificate_info', { pad, wachtwoord });
+}
+
+export function heeftWindowsCertificaten() {
+  try {
+    return isTauri() && !isMobile() && window.__TAURI__?.os?.type?.() === 'windows';
+  } catch {
+    return false;
+  }
+}
+
+export async function leesWindowsCertificaten() {
+  if (!heeftWindowsCertificaten()) return [];
+  const lijst = await invoke('pdf_windows_certificates');
+  return lijst.filter(bruikbaarWindowsCertificaat);
 }
 
 function laadAfbeelding(url) {
@@ -164,20 +181,44 @@ async function vraag(bericht) {
 
 /**
  * Voert de ondertekening uit met de keuzes uit de dialoog.
- * @param {{ doc: object, keuzes: object, wachtwoord: string, certificaat: {naam:string} }} invoer
+ * @param {{ doc: object, keuzes: object, wachtwoord?: string, certificaat: object, windows?: boolean }} invoer
  * @returns {Promise<{ok:true, pad:string}|{ok:false, reden:'afgebroken'|'vak-afgebroken'|'fout', tekst?:string}>}
  */
-export async function voerOndertekeningUit({ doc, keuzes, wachtwoord, certificaat }) {
+export async function voerOndertekeningUit({ doc, keuzes, wachtwoord, certificaat, windows = false }) {
+  const afgebroken = { ok: false, reden: 'afgebroken' };
+  if (getActiveDocument() !== doc) return afgebroken;
+  if (windows && (!heeftWindowsCertificaten() || !bruikbaarWindowsCertificaat(certificaat))) {
+    return { ok: false, reden: 'fout', tekst: t('windowsChoose') };
+  }
   const bron = bronVoorOndertekenen(doc);
   if (!bron || doc.modified) return { ok: false, reden: 'fout', tekst: t('notSaved') };
+  const pdf = doc.pdfDoc;
+  const zelfdeDocument = () => getActiveDocument() === doc && doc.pdfDoc === pdf
+    && !doc.modified && bronVoorOndertekenen(doc) === bron;
+  // Bind beide pogingen aan de opgeslagen versie die in de app is geladen.
+  let bronHash;
+  let versieKlopt;
+  if (windows) {
+    const { getCachedPdfBytes } = await import('../loader.js');
+    const bytes = getCachedPdfBytes(bron);
+    versieKlopt = () => isOpgeslagenVersie(doc, bytes) && getCachedPdfBytes(bron) === bytes;
+    if (!versieKlopt()) return { ok: false, reden: 'fout', tekst: t('sourceChanged') };
+    try {
+      bronHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)));
+    } catch {
+      return { ok: false, reden: 'fout', tekst: t('sourceChanged') };
+    }
+  }
   const nu = new Date();
   let zichtbaar = null;
   if (keuzes.zichtbaar) {
     const { kiesLabelGebied } = await import('../../tools/tools/label-gebied-tool.js');
+    if (!zelfdeDocument()) return afgebroken;
     const keuze = await kiesLabelGebied(t('pickHint'));
+    if (!zelfdeDocument()) return afgebroken;
     if (!keuze) return { ok: false, reden: 'vak-afgebroken' };
-    if (getActiveDocument() !== doc) return { ok: false, reden: 'afgebroken' };
     const page = await doc.pdfDoc.getPage(keuze.page);
+    if (!zelfdeDocument()) return afgebroken;
     const extra = (((doc.pageRotations?.[keuze.page] || 0) % 360) + 360) % 360;
     const viewport = page.getViewport({ scale: 1, rotation: (page.rotate + extra) % 360 });
     const rechthoek = vakNaarPdf(keuze.rect, (x, y) => viewport.convertToPdfPoint(x, y));
@@ -205,13 +246,11 @@ export async function voerOndertekeningUit({ doc, keuzes, wachtwoord, certificaa
     zichtbaar = { pagina: keuze.page, rechthoek, weergaveBase64 };
   }
 
+  if (!zelfdeDocument()) return afgebroken;
   const doel = await saveFileDialog(standaardDoelPad(doc, null, ONDERTEKEND_ACHTERVOEGSEL), [
     { name: 'PDF', extensions: ['pdf'] },
   ]);
-  if (!doel) return { ok: false, reden: 'afgebroken' };
-  if (doelIsGeopend(doel, state.documents)) {
-    return { ok: false, reden: 'fout', tekst: i18next.t('dialogs:print.targetIsOpenFile') };
-  }
+  if (!doel) return afgebroken;
 
   const opties = {
     subfilter: keuzes.subfilter,
@@ -221,21 +260,30 @@ export async function voerOndertekeningUit({ doc, keuzes, wachtwoord, certificaa
     contact: keuzes.contact || null,
     tijdstip: pdfDatum(nu),
   };
-  const args = { bron, doel, p12: keuzes.p12, wachtwoord, opties, tijdstempelUrl: keuzes.tijdstempelUrl || null };
-  try {
-    await invoke('pdf_sign', args);
-  } catch (e) {
-    if (!isTijdstempelFout(e) || !args.tijdstempelUrl) {
-      const { sleutel, opties: o } = foutMelding(e);
-      console.warn('[handtekening] ondertekenen mislukt:', e);
-      return { ok: false, reden: 'fout', tekst: i18next.t(`dialogs:${sleutel}`, o) };
+  const sleutelgegevens = windows ? { vingerafdruk: certificaat.vingerafdruk, bronHash, taal: i18next.language || 'en' } : { p12: keuzes.p12, wachtwoord };
+  let tijdstempelUrl = keuzes.tijdstempelUrl || null;
+  for (;;) {
+    if (!zelfdeDocument()) return afgebroken;
+    if (windows && !versieKlopt()) return { ok: false, reden: 'fout', tekst: t('sourceChanged') };
+    if (doelIsGeopend(doel, state.documents)) {
+      return { ok: false, reden: 'fout', tekst: i18next.t('dialogs:print.targetIsOpenFile') };
     }
-    // Nooit stil zonder tijdstempel (spec §6.4): eerst vragen.
-    if (!(await vraag(t('timestampFailed', { detail: foutMelding(e).opties.detail })))) return { ok: false, reden: 'afgebroken' };
+    const args = { bron, doel, ...sleutelgegevens, opties, tijdstempelUrl };
     try {
-      await invoke('pdf_sign', { ...args, tijdstempelUrl: null });
-    } catch (e2) {
-      const { sleutel, opties: o } = foutMelding(e2);
+      if (windows) await invoke('pdf_sign_windows', args);
+      else await invoke('pdf_sign', args);
+      break;
+    } catch (e) {
+      if (e?.code === 'afgebroken') return afgebroken;
+      // Nooit stil zonder tijdstempel (spec §6.4): eerst vragen, hooguit één keer.
+      if (isTijdstempelFout(e) && tijdstempelUrl) {
+        if (!zelfdeDocument()) return afgebroken;
+        const toestemming = await vraag(t('timestampFailed', foutMelding(e).opties));
+        if (toestemming !== true) return afgebroken;
+        tijdstempelUrl = null;
+        continue;
+      }
+      const { sleutel, opties: o } = foutMelding(e);
       return { ok: false, reden: 'fout', tekst: i18next.t(`dialogs:${sleutel}`, o) };
     }
   }

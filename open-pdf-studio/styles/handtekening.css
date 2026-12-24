@@ -1,3 +1,30 @@
+/* Digitaal ondertekenen: ook lange certificaatnamen en vingerafdrukken moeten passen. */
+.modal-dialog.digital-sign-dialog {
+  width: 480px;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.digital-sign-dialog .modal-body {
+  overflow: auto;
+}
+
+.digital-sign-dialog .pref-fieldset,
+.digital-sign-dialog .crop-margins-input-wide {
+  min-width: 0;
+}
+
+.digital-sign-dialog .digital-sign-cert {
+  background: var(--theme-bg, #fafafa);
+  color: var(--theme-text, #333);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.digital-sign-cert .protect-pdf-hint {
+  color: inherit;
+}
+
 /* Handtekeningbalk boven de pagina (zelfde maatvoering als de PDF/A-balk) */
 .handtekening-bar {
   display: flex;

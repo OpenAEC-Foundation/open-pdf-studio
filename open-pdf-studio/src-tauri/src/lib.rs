@@ -3985,6 +3985,10 @@ pub fn run(opts: StartupOpts) {
             handtekening::pdf_signature_list,
             handtekening::pdf_signed_revision,
             handtekening::pdf_sign,
+            #[cfg(windows)]
+            handtekening::pdf_windows_certificates,
+            #[cfg(windows)]
+            handtekening::pdf_sign_windows,
             release_pdf_document,
             set_layer_view,
             clear_pdf_cache,
