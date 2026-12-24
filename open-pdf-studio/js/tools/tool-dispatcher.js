@@ -12,7 +12,6 @@ import { cloneAnnotation } from '../annotations/factory.js';
 import { applyResize, applyMove, applyRotation, applyFiguur } from '../annotations/transforms.js';
 import { zetTerug } from '../annotations/figuur-transform.js';
 import { groepBeweging, isGroepGreep } from '../annotations/groepsvak.js';
-import { zetTerug } from '../annotations/figuur-transform.js';
 import { isTextAnchored } from '../annotations/corrections/model.js';
 import { kanDraaipunt, heeftEigenDraaipunt, draaipuntVoorPunt, draaiOmDraaipunt, houdDraaipuntVast, schaalDeltaOmDraaipunt } from '../annotations/draaipunt.js';
 import { redrawAnnotations, redrawContinuous, snapToGrid } from '../annotations/rendering.js';
