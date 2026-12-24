@@ -540,6 +540,7 @@ js/pdf/print-huidige-weergave.test.mjs
 js/pdf/print-flyer.test.mjs
 js/pdf/print-katern.test.mjs
 js/pdf/print-boekje-opties.test.mjs
+js/pdf/print-tegenover.test.mjs
 js/solid/stores/print-queue-model.test.mjs
 js/solid/stores/print-queue-startup.test.mjs
 js/solid/stores/print-queue-presented.test.mjs

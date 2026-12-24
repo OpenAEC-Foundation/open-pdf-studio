@@ -18,6 +18,9 @@ import {
   isBoekje, voorbeeldBoekje, boekjeVolgorde, boekjeAfdrukZijden, kruipVoorVel, geldigeKruip, KRUIP_MAX_MM,
   geldigKatern, KATERN_KEUZES,
 } from '../../../pdf/print-boekje.js';
+import {
+  isTegenover, tegenoverVellen, tegenoverFormaat, voorbeeldTegenover,
+} from '../../../pdf/print-tegenover.js';
 import { savePreferences } from '../../../core/preferences.js';
 import {
   herstelPrintInstellingen, kiesStartPrinter, printModus, naarModus, MEER_PER_BLAD_KEUZES,
@@ -95,6 +98,7 @@ function VolgordeIcoon(props) {
 const MODUS_KNOPPEN = [
   { waarde: 'normal', label: 'print.modeNormal', uitleg: 'print.perSheetOne' },
   { waarde: 'multiple', label: 'print.modeMultiple', uitleg: 'print.pagesPerSheet' },
+  { waarde: 'facing', label: 'print.modeFacing', uitleg: 'print.facingNote' },
   { waarde: 'flyer', label: 'print.modeFlyer', uitleg: 'print.perSheetFlyer' },
   { waarde: 'booklet', label: 'print.perSheetBooklet', uitleg: 'print.perSheetBooklet' },
   { waarde: 'poster', label: 'print.modePoster', uitleg: 'print.poster' },
@@ -179,6 +183,8 @@ export default function PrintDialog(props) {
   const [bookletSides, setBookletSides] = createSignal(bewaard.bookletSides);
   const [bookletRotateBack, setBookletRotateBack] = createSignal(bewaard.bookletRotateBack);
   const [bookletCreep, setBookletCreep] = createSignal(bewaard.bookletCreep);
+  const [facingCover, setFacingCover] = createSignal(bewaard.facingCover);
+  const [facingBinding, setFacingBinding] = createSignal(bewaard.facingBinding);
   // De afdrukwijze (#607): volgt uit de schaalkeuze en het aantal per vel
   // (printModus); een klik op een wijze zet die twee (naarModus). Onthouden
   // wordt de laatste gewone schaal en het laatste raster, voor de terugweg.
@@ -237,6 +243,13 @@ export default function PrintDialog(props) {
   // Een keuze in "Pagina's per vel", dus nooit samen met meer per vel; de
   // poster gaat voor.
   const boekje = createMemo(() => !poster() && isBoekje(perSheet()));
+  // Tegenoverliggende pagina's (#1586, print-tegenover.js): twee opeenvolgende
+  // pagina's naast elkaar op ware grootte, of null. Omgekeerde volgorde draait
+  // de vellen om, niet de pagina's: de paren blijven.
+  const tegenover = createMemo(() => (!poster() && isTegenover(perSheet())
+    ? { kaft: facingCover(), binding: facingBinding(), omgekeerd: reverseOrder() }
+    : null), undefined, { equals: zelfdeKeuzes });
+  const isTegenoverModus = createMemo(() => !!tegenover());
   // Vellen per katern van een boekje (#607); 0 = één boekje.
   const katern = createMemo(() => (boekje() ? geldigKatern(bookletSheets()) : 0));
   // Folder (#607): kopieën van dezelfde pagina op elk vel, met dezelfde vel-
@@ -251,7 +264,7 @@ export default function PrintDialog(props) {
   // nooit. Een memo met waardevergelijking: het voorbeeld tekent alleen
   // opnieuw als de keuze echt verandert.
   const meerPerBlad = createMemo(() => {
-    if (poster() || boekje()) return null;
+    if (poster() || boekje() || tegenover()) return null;
     if (flyer()) {
       return {
         ...flyerRaster(flyerCount()), volgorde: 'horizontal', rand: false, snijtekens: flyerCutMarks(),
@@ -275,16 +288,21 @@ export default function PrintDialog(props) {
   const [previewPages, setPreviewPages] = createSignal([]);
   const [previewIndex, setPreviewIndex] = createSignal(0);
   // De getoonde maat (pt, met draaiing) van elke af te drukken pagina, in
-  // printvolgorde: de posterafdruk telt haar vellen per pagina. Alleen
-  // opgehaald bij een poster; null = nog onderweg.
+  // printvolgorde: de posterafdruk telt haar vellen per pagina, en
+  // tegenoverliggende pagina's bepalen er hun papier mee. Alleen dan
+  // opgehaald; null = nog onderweg. `matenVoor`: de paginalijst waar de maten
+  // bij horen.
   const posterAan = createMemo(() => !!poster());
+  const [matenVoor, setMatenVoor] = createSignal(null);
   let posterMatenBeurt = 0;
   // Hoeveel het voorbeeld er doorbladert: pagina's, vellen bij meerdere
-  // pagina's per vel, de zijden van een boekje of de vellen van de poster.
+  // pagina's per vel of tegenoverliggende pagina's, de zijden van een boekje
+  // of de vellen van de poster.
   // Een gewone functie (geen memo): posterVellenLijst staat verderop.
   const voorbeeldTotaal = () => {
     if (poster()) return posterVellenLijst().length;
     if (boekje()) return boekjeZijden().length;
+    if (tegenover()) return tegenoverLijst().length;
     return aantalVellen(previewPages().length, meerPerBlad());
   };
   // De zijden van het boekje zoals ze naar de printer gaan (#607): rug,
@@ -295,6 +313,10 @@ export default function PrintDialog(props) {
     ? boekjeAfdrukZijden(boekjeVolgorde(previewPages().length, katern(), { binding: bookletBinding() }), {
       kanten: bookletSides(), omgekeerd: reverseOrder(), draaiAchter: bookletRotateBack(),
     })
+    : []), undefined, { equals: zelfdeKeuzes });
+  // De vellen met tegenoverliggende pagina's; maakTegenover bouwt dezelfde lijst.
+  const tegenoverLijst = createMemo(() => (tegenover()
+    ? tegenoverVellen(previewPages().length, tegenover())
     : []), undefined, { equals: zelfdeKeuzes });
   // Maat van de getoonde voorbeeldpagina in pt (inclusief draaiing), of null.
   const [paginaMaat, setPaginaMaat] = createSignal(null);
@@ -360,8 +382,9 @@ export default function PrintDialog(props) {
     }
 
     // Bij een boekje draait Omgekeerde volgorde de vellen om (boekjeZijden),
-    // niet de pagina's: anders zou het boek achterstevoren gaan.
-    if (reverseOrder() && !boekje()) {
+    // niet de pagina's: anders zou het boek achterstevoren gaan. Bij
+    // tegenoverliggende pagina's net zo (tegenoverLijst).
+    if (reverseOrder() && !boekje() && !tegenover()) {
       pages.reverse();
     }
 
@@ -425,6 +448,10 @@ export default function PrintDialog(props) {
     }
     if (boekje()) {
       await renderBoekjeVoorbeeld(beurt, doc, pages, keuzes, markeringen, kleur);
+      return;
+    }
+    if (tegenover()) {
+      await renderTegenoverVoorbeeld(beurt, doc, pages, keuzes, markeringen, kleur);
       return;
     }
     const raster = meerPerBlad();
@@ -527,6 +554,31 @@ export default function PrintDialog(props) {
     }
   }
 
+  // Tegenoverliggende pagina's: het getoonde vel met de linker- en de
+  // rechterpagina (voorbeeldTegenover in print-tegenover.js, dezelfde regels
+  // als maakTegenover). Een lege helft blijft wit; de stippellijn is de rug.
+  async function renderTegenoverVoorbeeld(beurt, doc, pages, keuzes, markeringen, kleur) {
+    try {
+      const lijst = tegenoverLijst();
+      if (!lijst.length) return;
+      const opVel = lijst[Math.min(previewIndex(), lijst.length - 1)];
+      const maten = [];
+      for (const i of opVel) maten.push(i === null ? null : await printMaat(doc, pages[i]));
+      if (beurt !== voorbeeldBeurt) return;
+      const eenMaat = maten.find(Boolean);
+      zetPaginaMaat(eenMaat.breedtePt, eenMaat.hoogtePt);
+      const v = voorbeeldTegenover({ keuzes, paginas: maten });
+      setMeerVoorbeeld(v);
+      setAfsnijMelding(!v ? ''
+        : v.verkleind ? t('print.facingShrunk')
+          : v.buitenBedrukbaar ? t('print.pageOutsidePrintable') : '');
+      if (!v) return;
+      await tekenCellenVoorbeeld(beurt, v, (cel) => pages[opVel[cel.k]], markeringen, { aanwijzer: 'nummers', kleur });
+    } catch (e) {
+      console.error('Preview render error:', e);
+    }
+  }
+
   // Een vel met cellen (meerdere pagina's per vel, een folder of een boekje):
   // elke cel de printpagina van haar pagina, verkleind op haar plek. Eerst
   // alle beelden, dan in één keer tekenen: geen half vel in beeld. Dezelfde
@@ -586,7 +638,7 @@ export default function PrintDialog(props) {
       ctx.restore();
     }
     if (v.vouw) {
-      // De vouw van een boekje: een stippellijn, alleen in het voorbeeld.
+      // De vouw van een boekje of de rug tussen tegenoverliggende pagina's: een stippellijn, alleen in het voorbeeld.
       ctx.save();
       ctx.strokeStyle = 'rgba(0, 102, 204, 0.6)';
       ctx.lineWidth = Math.max(1, vak.dpr);
@@ -897,13 +949,29 @@ export default function PrintDialog(props) {
     e.target.value = String(geldig);
   }
 
+  // De Pagina-instelling waarmee het papier bepaald wordt. Tegenoverliggende
+  // pagina's (#1586) zonder een voor dit document bevestigde Pagina-instelling
+  // vragen de printer om het vel dat zo groot is als het paar: A3 bij twee
+  // A4's. "Opslaan als PDF" heeft dat niet nodig, daar is het vel het paar.
+  const papierInstelling = createMemo(() => {
+    paginaInstellingVersie();
+    const instelling = getPageSetupSettings();
+    const docId = getActiveDocument()?.id ?? null;
+    if (!tegenover() || pdfDoel() || instelling?.docId === docId) return instelling;
+    const maten = posterMaten();
+    const size = maten ? tegenoverFormaat(maten, tegenover()) : null;
+    return size ? { docId, size, orientation: 'landscape', handmatig: false } : instelling;
+  }, undefined, { equals: false });
+  // De maten van de af te drukken pagina's zijn nog onderweg terwijl het
+  // papier ervan afhangt: dan nog niet afdrukken.
+  const wachtOpMaten = () => !!tegenover() && !pdfDoel() && matenVoor() !== previewPages();
+
   // Het papier dat print_pdf nu naar de printer zou sturen ('printer' = het
   // papier aan de printer laten). Volgt de Pagina-instelling.
   const gevraagdPapier = createMemo(() => {
-    paginaInstellingVersie();
     return printArgumenten({
       autoRotate: autoRotate(),
-      paginaInstelling: getPageSetupSettings(),
+      paginaInstelling: papierInstelling(),
       docId: getActiveDocument()?.id ?? null,
     }).papier;
   });
@@ -967,10 +1035,11 @@ export default function PrintDialog(props) {
     eigenschappenOpen = true;
     const docId = getActiveDocument()?.id ?? null;
     const vooraf = eigenschappenVooraf({
-      paginaInstelling: getPageSetupSettings(),
+      paginaInstelling: papierInstelling(),
       docId,
-      autoRotate: autoRotate(),
-      pagina: paginaMaat(),
+      // Tegenoverliggende pagina's: het vel volgt het paar, niet de pagina.
+      autoRotate: autoRotate() || isTegenoverModus(),
+      pagina: tegenoverVelMaat() || paginaMaat(),
     });
     let antwoord = null;
     try {
@@ -1048,6 +1117,7 @@ export default function PrintDialog(props) {
   }
 
   async function executePrint() {
+    if (wachtOpMaten()) return;
     if (!selectedPrinter()) {
       setStatusMessage(t('print.noPrinterSelected'));
       setStatusType('error');
@@ -1102,12 +1172,15 @@ export default function PrintDialog(props) {
       bookletSides: bookletSides(),
       bookletRotateBack: bookletRotateBack(),
       bookletCreep: geldigeKruip(bookletCreep()),
+      facingCover: facingCover(),
+      facingBinding: facingBinding(),
     };
     // Schaal en plek zoals het voorbeeld ze toont (vóór close(): de keuzes
     // komen uit de signalen van deze dialoog).
     const keuzes = plaatsingKeuzes();
     const meerBlad = meerPerBlad();
     const posterKeuze = poster();
+    const tegenoverKeuze = tegenover();
     const boekjeKeuze = boekje()
       ? {
         katern: katern(),
@@ -1129,7 +1202,7 @@ export default function PrintDialog(props) {
     // print-pagina-instelling.js).
     const { papier } = printArgumenten({
       autoRotate: autoRotate(),
-      paginaInstelling: getPageSetupSettings(),
+      paginaInstelling: papierInstelling(),
       docId: getActiveDocument()?.id ?? null,
     });
     if (doelPad) {
@@ -1145,6 +1218,7 @@ export default function PrintDialog(props) {
         meerPerBlad: meerBlad,
         poster: posterKeuze,
         boekje: boekjeKeuze,
+        tegenover: tegenoverKeuze,
         inhoud: printContent(),
         kleur: geldigeKleurModus(colorMode()),
         openen: openOpgeslagen,
@@ -1168,6 +1242,7 @@ export default function PrintDialog(props) {
       meerPerBlad: meerBlad,
       poster: posterKeuze,
       boekje: boekjeKeuze,
+      tegenover: tegenoverKeuze,
       // "Afdrukken: Document" laat de markeringen ook echt weg.
       inhoud: printContent(),
       kleur: geldigeKleurModus(colorMode()),
@@ -1224,7 +1299,7 @@ export default function PrintDialog(props) {
     // Geen printer of nog niet opgehaald → undefined (nog niets tonen).
     const antwoord = printer && papiers.has(sleutel) ? papiers.get(sleutel) : undefined;
     return effectiefPapier({
-      paginaInstelling: getPageSetupSettings(),
+      paginaInstelling: papierInstelling(),
       docId: getActiveDocument()?.id ?? null,
       autoRotate: autoRotate(),
       // Het antwoord hoort bij het papier waarmee erom gevraagd is.
@@ -1246,10 +1321,11 @@ export default function PrintDialog(props) {
     const marges = printerMarges().get(papierVerzoekSleutel(selectedPrinter(), gevraagdPapier())) || null;
     return {
       papier: vel ? { ...vel, bedrukbaar: bedrukbaarMetMarges(marges, getPageSetupSettings()) } : (pdfDoel() ? 'pagina'
-        : activeRange() === 'area' && scaling() === 'actual' ? { breedteMm: 210, hoogteMm: 297 } : null),
+        : activeRange() === 'area' && scaling() === 'actual' && !tegenover() ? { breedteMm: 210, hoogteMm: 297 } : null),
       // Bij meerdere pagina's per vel of een folder geldt de in de
       // Pagina-instelling gekozen stand, ook met Automatisch draaien (#606).
-      orientatie: vellenStand({
+      // Bij tegenoverliggende pagina's volgt de stand uit het paar.
+      orientatie: tegenover() ? 'auto' : vellenStand({
         autoRotate: autoRotate(),
         paginaInstelling: getPageSetupSettings(),
         docId: getActiveDocument()?.id ?? null,
@@ -1378,6 +1454,23 @@ export default function PrintDialog(props) {
     return t('print.flyerNote', { count: raster.kolommen * raster.rijen, page: pagina });
   });
 
+  // De regel onder de kop bij tegenoverliggende pagina's: welke pagina's links
+  // en rechts op dit vel liggen.
+  const tegenoverNotitie = createMemo(() => {
+    const lijst = tegenoverLijst();
+    if (!lijst.length) return '';
+    const pages = previewPages();
+    const [links, rechts] = lijst[Math.min(previewIndex(), lijst.length - 1)]
+      .map((i) => (i === null ? t('print.bookletBlank') : String(pages[i])));
+    return `${t('print.pagesLabel')} ${links} | ${rechts}`;
+  });
+
+  // De maat (pt) van het getoonde vel bij tegenoverliggende pagina's, of null.
+  function tegenoverVelMaat() {
+    const vel = tegenover() && meerVoorbeeld()?.vel;
+    return vel ? { breedtePt: vel.breedteMm / MM_PER_PT, hoogtePt: vel.hoogteMm / MM_PER_PT } : null;
+  }
+
   // De plaatsing van de getoonde voorbeeldpagina: het vel zoals het uit de
   // printer komt of in het bestand komt te liggen (dezelfde regel als het
   // voorbeeld en de opdracht). Bij meerdere pagina's per vel het vel met het
@@ -1388,7 +1481,7 @@ export default function PrintDialog(props) {
       return posterVel ? posterVel.vel.plaatsing : null;
     }
     const meer = meerVoorbeeld();
-    if ((meerPerBlad() || boekje()) && meer) return meer;
+    if ((meerPerBlad() || boekje() || tegenover()) && meer) return meer;
     const maat = paginaMaat();
     return maat ? berekenPlaatsing({ ...plaatsingKeuzes(), pagina: maat }) : null;
   });
@@ -1408,7 +1501,7 @@ export default function PrintDialog(props) {
       // Een printer die nog niet geantwoord heeft: nog niets tonen. Bij
       // "Opslaan als PDF" zonder formaat is het vel de pagina zelf.
       if (!pdfDoel()) return '';
-      naam = velNaam(paginaMaat());
+      naam = velNaam(tegenoverVelMaat() || paginaMaat());
     } else if (e.bron === 'onbekend') {
       // Onbekend papier = de standaard van de printer (dezelfde tekst als in
       // de Pagina-instelling).
@@ -1434,7 +1527,7 @@ export default function PrintDialog(props) {
       paginaInstelling: getPageSetupSettings(),
       docId: getActiveDocument()?.id ?? null,
       pagina: paginaMaat(),
-      metIndeling: !!meerPerBlad(),
+      metIndeling: !!meerPerBlad() || !!tegenover(),
     });
     return stand ? t('print.autoRotateOverrides', { orientation: tCommon(stand) }) : '';
   });
@@ -1454,16 +1547,18 @@ export default function PrintDialog(props) {
   // of de pagina's per vel (aantal, raster, volgorde, rand).
   createEffect(on([
     previewPages, previewIndex, printContent, colorMode, plaatsingKeuzes, meerPerBlad, boekje, katern, boekjeZijden,
-    bookletCreep, posterVellenLijst,
+    bookletCreep, posterVellenLijst, tegenoverLijst,
   ], () => {
     renderPreview();
   }, { defer: true }));
 
   // De posterafdruk telt haar vellen per pagina: de maten van alle af te
   // drukken pagina's, zoals de print-PDF ze krijgt (getoond, met draaiing).
-  createEffect(on([previewPages, posterAan], async ([pages, isPoster]) => {
+  // Tegenoverliggende pagina's kiezen er hun papier mee (papierInstelling).
+  createEffect(on([previewPages, posterAan, isTegenoverModus], async ([pages, isPoster, naastElkaar]) => {
     const beurt = ++posterMatenBeurt;
-    if (!isPoster) {
+    if (!isPoster && !naastElkaar) {
+      setMatenVoor(null);
       setPosterMaten(null);
       return;
     }
@@ -1477,16 +1572,21 @@ export default function PrintDialog(props) {
         maten.push(maat);
       }
     } catch (e) {
-      console.error('Poster preview: page sizes failed:', e);
+      console.error('Print preview: page sizes failed:', e);
+      // Tegenoverliggende pagina's: dan het papier van de printer.
+      if (naastElkaar && beurt === posterMatenBeurt) batch(() => { setPosterMaten(null); setMatenVoor(pages); });
       return;
     }
-    if (beurt === posterMatenBeurt) setPosterMaten(maten);
+    if (beurt === posterMatenBeurt) batch(() => { setPosterMaten(maten); setMatenVoor(pages); });
   }));
 
   // Poster of boekje aan of uit: het voorbeeld begint weer bij het eerste vel.
   createEffect(on(posterAan, () => setPreviewIndex(0), { defer: true }));
   // Een boekje aan of uit verandert ook wat Omgekeerde volgorde omdraait.
   createEffect(on(boekje, () => updatePreviewPages(), { defer: true }));
+  // Tegenoverliggende pagina's net zo.
+  createEffect(on(isTegenoverModus, () => updatePreviewPages(), { defer: true }));
+  createEffect(on([facingCover, facingBinding], () => setPreviewIndex(0), { defer: true }));
   createEffect(on(katern, () => setPreviewIndex(0), { defer: true }));
   createEffect(on([bookletBinding, bookletSides], () => setPreviewIndex(0), { defer: true }));
   createEffect(on(flyer, () => setPreviewIndex(0), { defer: true }));
@@ -1525,7 +1625,7 @@ export default function PrintDialog(props) {
           {/* "Opslaan als PDF" heeft geen printer nodig en heet dan Opslaan. */}
           <button
             class="pref-btn pref-btn-primary"
-            disabled={printDisabled() && !pdfDoel()}
+            disabled={(printDisabled() && !pdfDoel()) || wachtOpMaten()}
             onClick={executePrint}
           >{pdfDoel() ? tCommon('save') : tCommon('print')}</button>
           <button class="pref-btn pref-btn-secondary" onClick={close}>{tCommon('cancel')}</button>
@@ -2007,15 +2107,44 @@ export default function PrintDialog(props) {
             </Show>
           </Show>
 
-          <div class="print-row print-checkbox-row">
-            <label class="print-checkbox-label">
-              <input
-                type="checkbox"
-                checked={autoRotate()}
-                onChange={(e) => setAutoRotate(e.target.checked)}
-              /> {t('print.autoRotate')}
-            </label>
-          </div>
+          <Show when={tegenover()}>
+            <div class="print-row">
+              <label class="print-label" for="print-facing-binding">{t('print.bookletBinding')}</label>
+              <select
+                id="print-facing-binding"
+                class="print-select"
+                value={facingBinding()}
+                onChange={(e) => setFacingBinding(e.target.value)}
+              >
+                <option value="left">{t('print.bookletBindingLeft')}</option>
+                <option value="right">{t('print.bookletBindingRight')}</option>
+              </select>
+            </div>
+            <div class="print-row print-checkbox-row">
+              <label class="print-checkbox-label">
+                <input
+                  type="checkbox"
+                  id="print-facing-cover"
+                  checked={facingCover()}
+                  onChange={(e) => setFacingCover(e.target.checked)}
+                /> {t('print.facingCover')}
+              </label>
+            </div>
+            <div class="print-row print-note">{t('print.facingNote')}</div>
+          </Show>
+
+          {/* Tegenoverliggende pagina's draaien nooit: elke pagina staat rechtop. */}
+          <Show when={modus() !== 'facing'}>
+            <div class="print-row print-checkbox-row">
+              <label class="print-checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={autoRotate()}
+                  onChange={(e) => setAutoRotate(e.target.checked)}
+                /> {t('print.autoRotate')}
+              </label>
+            </div>
+          </Show>
           <Show when={modus() === 'normal'}>
             <div class="print-row print-checkbox-row">
               <label class="print-checkbox-label">
@@ -2036,7 +2165,8 @@ export default function PrintDialog(props) {
               </label>
             </div>
             <div class="print-row print-note" id="print-poster-edge-crop-hint">{t('print.posterEdgeCropHint', { max: toonGetal(posterAfsnijding(), language()) })}</div>
-            <div class="print-row print-checkbox-row">
+            {/* Samen op één regel: de rij met afdrukwijzen neemt er soms twee. */}
+            <div class="print-row print-checkbox-row print-row-wrap">
               <label class="print-checkbox-label">
                 <input
                   type="checkbox"
@@ -2044,8 +2174,6 @@ export default function PrintDialog(props) {
                   onChange={(e) => setPosterCutMarks(e.target.checked)}
                 /> {t('print.posterCutMarks')}
               </label>
-            </div>
-            <div class="print-row print-checkbox-row">
               <label class="print-checkbox-label">
                 <input
                   type="checkbox"
@@ -2127,6 +2255,9 @@ export default function PrintDialog(props) {
           </Show>
           <Show when={boekjeNotitie()}>
             <div class="print-preview-note print-preview-booklet">{boekjeNotitie()}</div>
+          </Show>
+          <Show when={tegenoverNotitie()}>
+            <div class="print-preview-note print-preview-facing">{tegenoverNotitie()}</div>
           </Show>
           <Show when={flyerNotitie()}>
             <div class="print-preview-note print-preview-flyer">{flyerNotitie()}</div>

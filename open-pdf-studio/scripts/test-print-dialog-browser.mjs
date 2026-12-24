@@ -30,7 +30,7 @@ const PRINTERS = [
 ];
 const VIEWPORTS = [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }];
 const LANGUAGES = ['en', 'nl', 'fr'];
-const MODES = ['normal', 'multiple', 'flyer', 'booklet', 'poster'];
+const MODES = ['normal', 'multiple', 'facing', 'flyer', 'booklet', 'poster'];
 
 let browser;
 try {
@@ -53,11 +53,12 @@ try {
     await loadPDF('/print-dialog.pdf', tab.index, new Uint8Array(bytes));
     // The native side, answered on the page.
     window.printCalls = [];
+    window.tempPdf = null;
     window.__TAURI__ = { core: { invoke: async (cmd, args) => {
       if (cmd === 'get_printers') return JSON.stringify(printers);
-      if (cmd === 'write_temp_pdf') return 'print-dialog-output.pdf';
+      if (cmd === 'write_temp_pdf') { window.tempPdf = Array.from(args); return 'print-dialog-output.pdf'; }
       // One call per copy.
-      if (cmd === 'print_pdf') window.printCalls.push({ printer: args.printer, duplex: args.duplex });
+      if (cmd === 'print_pdf') window.printCalls.push({ printer: args.printer, duplex: args.duplex, papier: args.papier, orientatie: args.orientatie, plaatsing: args.plaatsing });
       return null;
     } } };
     const { state } = await import('/js/core/state.ts');
@@ -247,6 +248,53 @@ try {
   assert.deepEqual(await active(), ['All'], 'an old remembered range is ignored');
   assert.equal(await copiesField.inputValue(), '1', 'an old remembered number of copies is ignored');
   assert.equal(await pagesField.inputValue(), '');
+  await cancel();
+
+  // 6. Facing pages (#1586): the printer is asked for A3 for a pair of A4
+  // pages, the preview shows the pairs, and the job is 1:1 on that sheet. The
+  // choice is remembered.
+  await page.evaluate(async () => {
+    (await import('/js/core/state.ts')).state.preferences.printSettings = null;
+    window.printCalls = [];
+  });
+  await openPrint();
+  await page.locator('.print-mode-btns button').nth(MODES.indexOf('facing')).click();
+  await pagesField.click();
+  await page.keyboard.type('1-4');
+  const header = async (needle) => {
+    await page.waitForFunction((n) => document.querySelector('.print-preview-header').textContent.includes(n), needle);
+    return page.locator('.print-preview-header').textContent();
+  };
+  assert.match(await header('Pages: 1 | 2'), /A3 landscape \(420 × 297 mm\).*Scale: 100%/);
+  await page.locator('#print-facing-cover').check();
+  await header('Pages: blank | 1');
+  await page.locator('.print-preview-nav-btn').nth(2).click();
+  await header('Pages: 2 | 3');
+  await page.waitForTimeout(500);
+  if (shots) await page.locator('.print-dialog').screenshot({ path: path.join(shots, 'facing-cover-2-3.png') });
+  const printButton = page.locator('.print-footer-right .pref-btn-primary');
+  await page.waitForFunction(() => !document.querySelector('.print-footer-right .pref-btn-primary').disabled);
+  await printButton.click();
+  await page.waitForSelector('.print-dialog', { state: 'detached' });
+  await page.waitForFunction(() => window.printCalls.length >= 1);
+  const [facing] = await page.evaluate(() => window.printCalls);
+  assert.deepEqual([facing.papier, facing.orientatie, facing.plaatsing], ['a3', 'auto', 'vel']);
+  const sheets = (await PDFDocument.load(new Uint8Array(await page.evaluate(() => window.tempPdf)))).getPages();
+  assert.deepEqual(sheets.map((s) => [s.getWidth(), s.getHeight()].map((n) => Math.round((n * 25.4) / 72))), [[420, 297], [420, 297], [420, 297]]);
+  const keptFacing = await page.evaluate(async () => (await import('/js/core/state.ts')).state.preferences.printSettings);
+  assert.deepEqual([keptFacing.perSheet, keptFacing.facingCover, keptFacing.facingBinding], ['facing', true, 'left']);
+  // Remembered; paper chosen in Page Setup that is too small: scaled down, with a warning.
+  await page.evaluate(async () => {
+    const setup = await import('/js/solid/components/dialogs/PageSetupDialog.jsx');
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    setup.stelPaginaInstellingIn({ docId: getActiveDocument().id, size: 'a4', orientation: 'portrait', handmatig: true });
+  });
+  await openPrint();
+  assert.equal(await page.locator('#print-facing-cover').isChecked(), true, 'the cover is remembered');
+  assert.match(await header('A4 landscape'), /Scale: 71%/);
+  await page.waitForSelector('.print-preview-warning');
+  assert.match(await page.locator('.print-preview-warning').textContent(), /scaled down/);
+  if (shots) await page.locator('.print-dialog').screenshot({ path: path.join(shots, 'facing-too-small.png') });
   await cancel();
 
   assert.deepEqual(errors, [], 'no uncaught browser errors');
