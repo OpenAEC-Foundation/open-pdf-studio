@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Πεδία: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Κάθε άλλο όνομα σε άγκιστρα, π.χ. {Εγκρίθηκε από}, ζητείται κατά την τοποθέτηση· το {Όνομα:τιμή} ορίζει προεπιλεγμένη τιμή.",
     "color": "Χρώμα",
     "font": "Font",
+    "rotation": "Περιστροφή (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Φόντο",
     "border": "Περίγραμμα",

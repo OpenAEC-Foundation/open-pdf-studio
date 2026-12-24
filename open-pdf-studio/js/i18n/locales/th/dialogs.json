@@ -2291,6 +2291,7 @@
     "syntaxHelp": "ช่องข้อมูล: {date} {time} {datetime} {user} {page} {pages} {filename} {title} ชื่ออื่นใดในวงเล็บปีกกา เช่น {ผู้อนุมัติ} จะถูกถามเมื่อวาง; {ชื่อ:ค่า} กำหนดค่าเริ่มต้น",
     "color": "สี",
     "font": "Font",
+    "rotation": "การหมุน (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "พื้นหลัง",
     "border": "เส้นขอบ",

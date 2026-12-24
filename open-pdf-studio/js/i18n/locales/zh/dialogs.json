@@ -2291,6 +2291,7 @@
     "syntaxHelp": "字段：{date} {time} {datetime} {user} {page} {pages} {filename} {title}。花括号中的其他任何名称（如 {批准人}）会在放置时询问；{名称:值} 设置默认值。",
     "color": "颜色",
     "font": "Font",
+    "rotation": "旋转 (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "背景",
     "border": "边框",

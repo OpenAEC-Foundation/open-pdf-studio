@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Alanlar: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Süslü parantez içindeki diğer her ad, örneğin {Onaylayan}, yerleştirirken sorulur; {Ad:değer} varsayılan değer belirler.",
     "color": "Renk",
     "font": "Font",
+    "rotation": "Döndürme (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Arka plan",
     "border": "Kenarlık",

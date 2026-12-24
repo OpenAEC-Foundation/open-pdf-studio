@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Поља: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Сваки други назив у витичастим заградама, нпр. {Одобрио}, тражи се при постављању; {Назив:вредност} поставља подразумевану вредност.",
     "color": "Боја",
     "font": "Font",
+    "rotation": "Ротација (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Позадина",
     "border": "Оквир",

@@ -36,10 +36,13 @@ export default function StampTemplatePreview(props) {
     if (!t) return;
     const values = props.values || sampleValues(t);
     const nat = naturalStampSize(t, values);
-    const s = Math.min((W - 4) / nat.width, (H - 4) / nat.height, props.maxScale || 2);
+    // With a fixed rotation (#1472) the rotated stamp has to fit.
+    const hoek = (t.rotation || 0) * Math.PI / 180;
+    const cos = Math.abs(Math.cos(hoek)), sin = Math.abs(Math.sin(hoek));
+    const s = Math.min((W - 4) / (nat.width * cos + nat.height * sin), (H - 4) / (nat.width * sin + nat.height * cos), props.maxScale || 2);
     const w = nat.width * s, h = nat.height * s;
     drawDynamicStamp(ctx, {
-      x: (W - w) / 2, y: (H - h) / 2, width: w, height: h, rotation: 0,
+      x: (W - w) / 2, y: (H - h) / 2, width: w, height: h, rotation: t.rotation || 0,
       dynamicStamp: { template: t, values },
     }, { onImageLoad: draw });
   };

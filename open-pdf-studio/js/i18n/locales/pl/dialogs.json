@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Pola: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Każda inna nazwa w nawiasach klamrowych, np. {Zatwierdził}, jest pytana przy umieszczaniu; {Nazwa:wartość} ustala wartość domyślną.",
     "color": "Kolor",
     "font": "Font",
+    "rotation": "Obrót (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Tło",
     "border": "Obramowanie",

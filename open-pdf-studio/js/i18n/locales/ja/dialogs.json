@@ -2291,6 +2291,7 @@
     "syntaxHelp": "フィールド: {date} {time} {datetime} {user} {page} {pages} {filename} {title}。波かっこ内のその他の名前（例: {承認者}）は配置時に入力を求められます。{名前:値} で既定値を設定できます。",
     "color": "色",
     "font": "Font",
+    "rotation": "回転 (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "背景",
     "border": "枠線",

@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Kentät: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Mikä tahansa muu nimi aaltosulkeissa, kuten {Hyväksyjä}, kysytään sijoitettaessa; {Nimi:arvo} asettaa oletusarvon.",
     "color": "Väri",
     "font": "Font",
+    "rotation": "Kierto (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Tausta",
     "border": "Reunus",

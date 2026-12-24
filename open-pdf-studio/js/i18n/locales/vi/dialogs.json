@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Trường: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Mọi tên khác trong ngoặc nhọn, ví dụ {Người duyệt}, sẽ được hỏi khi đặt; {Tên:giá trị} đặt giá trị mặc định.",
     "color": "Màu",
     "font": "Font",
+    "rotation": "Xoay (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Nền",
     "border": "Viền",

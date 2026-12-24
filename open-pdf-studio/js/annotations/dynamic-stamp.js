@@ -369,6 +369,30 @@ export function newTemplateId() {
   return `tpl_${Date.now().toString(36)}${idCounter.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/** An angle in degrees as 0 (inclusive) to 360, to a tenth; anything else is 0. */
+export function normalizeStampRotation(v) {
+  const n = typeof v === 'number' || (typeof v === 'string' && v.trim()) ? Number(v) : 0;
+  if (!Number.isFinite(n)) return 0;
+  return (Math.round((((n % 360) + 360) % 360) * 10) / 10) % 360;
+}
+
+/**
+ * A stamp that is placed again from a saved group (#1472): the automatic
+ * fields (date, user, page) are those of now, the filled-in ones stay. A
+ * final stamp stays final.
+ */
+export function renewDynamicStamp(ann, ctx = {}) {
+  const ds = ann?.dynamicStamp;
+  if (!ds) return false;
+  const final = ds.locked || ds.template.lockOnPlace;
+  ds.locked = false;
+  refreshAutomaticValues(ann, ctx);
+  applyDynamicStampToAnnotation(ann);
+  ds.placedAt = (ctx.now instanceof Date ? ctx.now : new Date()).toISOString();
+  if (final) lockDynamicStamp(ann);
+  return true;
+}
+
 /**
  * Check and normalise a template. Unknown properties are dropped, numbers
  * clamped; structural errors make it invalid.
@@ -427,6 +451,9 @@ export function normalizeTemplate(raw) {
     fields,
   };
   if (fontFamily) t.fontFamily = fontFamily;
+  // Fixed rotation on placing (#1472), clockwise in degrees; no key without one.
+  const rotation = normalizeStampRotation(raw.rotation);
+  if (rotation) t.rotation = rotation;
   if (typeof raw.owner === 'string' && raw.owner) t.owner = raw.owner.slice(0, 120);
   return { template: t, errors: [] };
 }

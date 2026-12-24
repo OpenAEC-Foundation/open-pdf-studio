@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Campi: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Qualsiasi altro nome tra parentesi graffe, come {Approvato da}, viene chiesto al posizionamento; {Nome:valore} imposta un valore predefinito.",
     "color": "Colore",
     "font": "Font",
+    "rotation": "Rotazione (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Sfondo",
     "border": "Bordo",

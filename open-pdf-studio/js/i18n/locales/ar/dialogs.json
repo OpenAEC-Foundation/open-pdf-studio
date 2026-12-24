@@ -2296,6 +2296,7 @@
     "syntaxHelp": "الحقول: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. أي اسم آخر بين قوسين معقوفين، مثل {اعتمده}، يُطلب عند الوضع؛ و{الاسم:القيمة} يحدد قيمة افتراضية.",
     "color": "اللون",
     "font": "Font",
+    "rotation": "الدوران (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "الخلفية",
     "border": "الإطار",

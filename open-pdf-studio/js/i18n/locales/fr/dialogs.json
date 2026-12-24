@@ -2308,6 +2308,7 @@
     "syntaxHelp": "Champs : {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Tout autre nom entre accolades, comme {Approuvé par}, est demandé lors du placement ; {Nom:valeur} définit une valeur par défaut.",
     "color": "Couleur",
     "font": "Font",
+    "rotation": "Rotation (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Arrière-plan",
     "border": "Bordure",

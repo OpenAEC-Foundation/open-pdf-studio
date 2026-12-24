@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Fält: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Alla andra namn inom klammerparenteser, till exempel {Godkänd av}, efterfrågas vid placering; {Namn:värde} anger ett standardvärde.",
     "color": "Färg",
     "font": "Font",
+    "rotation": "Rotation (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Bakgrund",
     "border": "Kantlinje",

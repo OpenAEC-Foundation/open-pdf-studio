@@ -2291,6 +2291,7 @@
     "syntaxHelp": "שדות: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. כל שם אחר בסוגריים מסולסלים, כגון {אושר על ידי}, נשאל בעת ההצבה; {שם:ערך} קובע ערך ברירת מחדל.",
     "color": "צבע",
     "font": "Font",
+    "rotation": "סיבוב (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "רקע",
     "border": "מסגרת",

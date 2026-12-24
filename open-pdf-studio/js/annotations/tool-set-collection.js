@@ -1,6 +1,12 @@
 // Draagbare momentopname van losse markeringen (#1496). Geen PDF-objecten,
 // document-identiteit, scripts of verwijzingen naar het bronbestand bewaren.
-export const COLLECTION_VERSION = 3;
+import { normalizeDynamicStamp } from './dynamic-stamp.js';
+// Version 4: a collection with a dynamic stamp (date, user, …) in it (#1472).
+// Other collections stay version 3, so an older app still reads those.
+export const COLLECTION_VERSION = 4;
+export function collectionVersion(items) {
+  return items.some(i => i.members?.some(m => m.dynamicStamp)) ? COLLECTION_VERSION : 3;
+}
 export const COLLECTION_TYPES = new Set(['box', 'circle', 'line', 'arrow', 'polyline', 'polygon', 'cloud', 'filledArea', 'textbox', 'callout', 'comment', 'draw', 'image', 'stamp', 'signature']);
 const EXTRA = new Set(['type', 'x', 'y', 'width', 'height', 'startX', 'startY', 'endX', 'endY', 'rotation', 'points', 'holes', 'curves', 'strokes', 'pressures', 'text', 'textRuns', 'leaders', 'arrowX', 'arrowY', 'kneeX', 'kneeY', 'fontWeight', 'fontStyle', 'imageData', 'imageCrop', 'cropRect', 'flipX', 'flipY', 'stampText', 'stampColor', 'stampType', 'stampName', 'cropLeft', 'cropTop', 'cropRight', 'cropBottom', 'brightness', 'contrast', 'grayscale', 'tintColor']);
 export const isRasterData = value => typeof value === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(value);
@@ -31,7 +37,10 @@ export function normalizeCollection(raw, styleKeys) {
       const out = {};
       for (const [k,v] of Object.entries(a)) if (allowed.has(k) && v !== undefined) out[k] = plain(v);
       if (out.imageData !== undefined && !isRasterData(out.imageData)) throw Error('invalid image');
-      if (a.type === 'stamp' && a.dynamicStamp) throw Error('dynamic stamp unsupported');
+      if (a.type === 'stamp' && a.dynamicStamp) {
+        out.dynamicStamp = normalizeDynamicStamp(a.dynamicStamp);
+        if (!out.dynamicStamp) throw Error('invalid dynamic stamp');
+      }
       if ((['image','signature'].includes(a.type) || (a.type === 'stamp' && !out.stampText)) && !isRasterData(out.imageData)) throw Error('missing image');
       const finite = keys => keys.every(k => Number.isFinite(out[k]));
       if (['line','arrow'].includes(a.type)) { if (!finite(['startX','startY','endX','endY'])) throw Error('line geometry'); }

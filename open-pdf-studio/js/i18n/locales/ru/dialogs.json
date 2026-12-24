@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Поля: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Любое другое имя в фигурных скобках, например {Утвердил}, запрашивается при размещении; {Имя:значение} задаёт значение по умолчанию.",
     "color": "Цвет",
     "font": "Font",
+    "rotation": "Поворот (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Фон",
     "border": "Рамка",

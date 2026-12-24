@@ -208,6 +208,36 @@ try {
   await page.click('#update-notice .notification-bar-close');
   assert.equal(await page.locator('#update-notice').count(), 0);
 
+  // ── A group with a date stamp as one tool, fixed rotation (#1472) ────────
+  await zet([], 0);
+  const groep = await page.evaluate(async () => {
+    const doc = (await import('/js/core/state.ts')).getActiveDocument();
+    const { placeDynamicStamp } = await import('/js/annotations/dynamic-stamp-place.js');
+    const { createAnnotation } = await import('/js/annotations/factory.js');
+    const runtime = await import('/js/annotations/tool-set-collection-runtime.js');
+    const { undo } = await import('/js/core/undo-manager.js');
+    await placeDynamicStamp({ name: 'Date', rotation: 90, lines: [{ text: '{date:yyyy-MM-dd}', fontSize: 14 }] }, 300, 300);
+    const stempel = doc.annotations[0];
+    const hoek = stempel.rotation;
+    stempel.dynamicStamp.values['date:yyyy-MM-dd'] = '2020-01-01';
+    doc.annotations.push(createAnnotation({ type: 'box', page: 1, x: 250, y: 250, width: 100, height: 100, color: '#000000', strokeColor: '#000000' }));
+    const item = runtime.captureCollection([...doc.annotations], 'Seal');
+    const geplaatst = await runtime.placeCollection(item, 600, 300, 1);
+    const n = doc.annotations.length;
+    await undo();
+    const d = new Date();
+    const vandaag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return { hoek, hoek2: geplaatst[0].rotation, goed: geplaatst[0].stampText === vandaag, een: geplaatst[0].groupId === geplaatst[1].groupId, n, terug: doc.annotations.length };
+  });
+  assert.deepEqual(groep, { hoek: 90, hoek2: 90, goed: true, een: true, n: 4, terug: 2 });
+  await page.evaluate(async () => (await import('/js/solid/stores/dialogStore.js')).openDialog('stamp-templates'));
+  await page.waitForSelector('#stpl-rotation');
+  await page.locator('.stamp-templates-side-buttons button').first().click();
+  await page.fill('#stpl-rotation', '-90');
+  await page.press('#stpl-rotation', 'Tab');
+  assert.equal(await page.inputValue('#stpl-rotation'), '270');
+  await shot(page, 'stamp-rotation');
+
   assert.deepEqual(errors, []);
   console.log('PASS: round 48 interface');
 } finally {

@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Polia: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Akýkoľvek iný názov v zložených zátvorkách, napr. {Schválil}, sa zadáva pri umiestnení; {Názov:hodnota} nastaví predvolenú hodnotu.",
     "color": "Farba",
     "font": "Font",
+    "rotation": "Otočenie (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Pozadie",
     "border": "Orámovanie",

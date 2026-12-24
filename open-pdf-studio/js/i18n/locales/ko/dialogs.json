@@ -2291,6 +2291,7 @@
     "syntaxHelp": "필드: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. 중괄호 안의 다른 이름(예: {승인자})은 배치할 때 입력을 요청합니다. {이름:값}은 기본값을 지정합니다.",
     "color": "색",
     "font": "Font",
+    "rotation": "회전 (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "배경",
     "border": "테두리",

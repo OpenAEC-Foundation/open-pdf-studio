@@ -9,7 +9,7 @@ import { useTranslation } from '../../../i18n/useTranslation.js';
 import { stampTemplates } from '../../../annotations/stamp-template-backend.js';
 import {
   BUILTIN_FIELDS, DATE_FORMATS, BORDER_STYLES, ALIGNS, LIMITS, TEMPLATE_SET_EXTENSION,
-  customFields, formatStampDate, normalizeTemplate, newTemplateId,
+  customFields, formatStampDate, normalizeTemplate, newTemplateId, normalizeStampRotation,
 } from '../../../annotations/dynamic-stamp.js';
 import { showConfirm } from '../../../ui/chrome/confirm-dialog.js';
 import { leesGetal } from '../../../core/getal-invoer.js';
@@ -28,7 +28,7 @@ function emptyTemplate(name) {
       { text: '{user} · {date}', fontSize: 9, bold: false, align: 'center' },
     ],
     color: '#c00000', fillColor: null, border: 'rounded', borderWidth: 2,
-    dateFormat: 'short', customDateFormat: 'dd-MM-yyyy', image: null, lockOnPlace: false, fields: {},
+    dateFormat: 'short', customDateFormat: 'dd-MM-yyyy', image: null, lockOnPlace: false, rotation: 0, fields: {},
   };
 }
 
@@ -303,6 +303,15 @@ export default function StampTemplatesDialog() {
                 {(f) => <option value={f} selected={f === draft.fontFamily} style={{ 'font-family': `'${f}', sans-serif` }}>{f}</option>}
               </For>
             </select>
+            <label for="stpl-rotation">{tx('rotation')}</label>
+            <span class="stamp-templates-inline">
+              <input id="stpl-rotation" type="text" inputmode="decimal" data-getal class="stpl-line-size" value={draft.rotation || 0} disabled={readOnly()}
+                onChange={(e) => {
+                  const hoek = normalizeStampRotation(leesGetal(e.currentTarget.value));
+                  e.currentTarget.value = String(hoek);
+                  change('rotation', hoek);
+                }} />
+            </span>
             <label>{tx('fill')}</label>
             <span class="stamp-templates-inline">
               <input type="checkbox" checked={!!draft.fillColor} disabled={readOnly()}

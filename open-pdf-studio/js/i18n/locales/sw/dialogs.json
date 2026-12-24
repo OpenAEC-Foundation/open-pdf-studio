@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Sehemu: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Jina lingine lolote ndani ya mabano, kama {Imeidhinishwa na}, huulizwa wakati wa kuweka; {Jina:thamani} huweka thamani chaguomsingi.",
     "color": "Rangi",
     "font": "Font",
+    "rotation": "Mzunguko (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Mandharinyuma",
     "border": "Mpaka",

@@ -2291,6 +2291,7 @@
     "syntaxHelp": "Campuri: {date} {time} {datetime} {user} {page} {pages} {filename} {title}. Orice alt nume intre acolade, de exemplu {Aprobat de}, este cerut la plasare; {Nume:valoare} stabileste o valoare implicita.",
     "color": "Culoare",
     "font": "Font",
+    "rotation": "Rotire (°)",
     "fontDefault": "Default (Helvetica)",
     "fill": "Fundal",
     "border": "Chenar",
