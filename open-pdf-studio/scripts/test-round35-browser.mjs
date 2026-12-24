@@ -90,6 +90,32 @@ try {
   assert.deepEqual(zichtbaar, { fill: true, stroke: true }, 'a filled area with a rectangle shows fill and line colour');
   await shot('round35-multi.png');
 
+  // ── Line colour of one selected cloud or polygon (#1630) ──
+  for (const type of ['cloud', 'polygon']) {
+    const een = await page.evaluate(async (type) => {
+      const { getActiveDocument } = await import('/js/core/state.ts');
+      const { createAnnotation } = await import('/js/annotations/factory.js');
+      const { showProperties } = await import('/js/ui/panels/properties-panel.js');
+      const { sectionVis, updateAnnotProp } = await import('/js/solid/stores/propertiesStore.js');
+      const doc = getActiveDocument();
+      const voor = { annotations: [...doc.annotations], een: doc.selectedAnnotation, meer: [...doc.selectedAnnotations] };
+      doc.annotations = [...doc.annotations, createAnnotation({ type, page: 1, x: 300, y: 300, width: 90, height: 60, strokeColor: '#ff0000', color: '#ff0000', lineWidth: 2,
+        points: [{ x: 300, y: 300 }, { x: 390, y: 300 }, { x: 390, y: 360 }] })];
+      const ann = doc.annotations[doc.annotations.length - 1];
+      doc.selectedAnnotation = ann;
+      doc.selectedAnnotations = [ann];
+      showProperties(ann);
+      const zicht = { stroke: !!sectionVis.strokeColorGroup, color: !!sectionVis.colorGroup };
+      updateAnnotProp('strokeColor', '#00aa00');
+      const kleur = doc.annotations.find((x) => x.id === ann.id).strokeColor;
+      doc.annotations = voor.annotations;
+      doc.selectedAnnotation = voor.een;
+      doc.selectedAnnotations = voor.meer;
+      return { ...zicht, kleur };
+    }, type);
+    assert.deepEqual(een, { stroke: true, color: false, kleur: '#00aa00' }, `one selected ${type} shows and changes its line colour`);
+  }
+
   // ── Order and mirror buttons are ribbon commands (#1398) ──
   await page.click('.ribbon-tab[data-tab="arrange"]');
   await page.waitForSelector('#arr-bring-front');
@@ -135,6 +161,19 @@ try {
     return Object.entries(state.preferences).filter(([k, v]) => /BlendMode$/.test(k) && v === 'multiply').map(([k]) => k);
   });
   assert.ok(mengmodus.length >= 1, 'the blend mode is kept with the default style');
+
+  // ── Snapshot Tool in the page menu starts the area capture (#1627) ──
+  await page.evaluate(async () => (await import('/js/tools/manager.js')).setTool('select'));
+  const vel = await page.locator('#annotation-canvas').boundingBox();
+  await page.mouse.click(vel.x + vel.width * 0.5, vel.y + vel.height * 0.5, { button: 'right' });
+  await page.locator('.context-menu-item', { hasText: /Snapshot Tool|Momentopname/ }).click();
+  await page.waitForSelector('#screenshot-overlay-root');
+  await page.mouse.move(vel.x + vel.width / 2 - 60, vel.y + vel.height / 2 - 40);
+  await page.mouse.down();
+  await page.mouse.move(vel.x + vel.width / 2 + 60, vel.y + vel.height / 2 + 40, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForFunction(async () => (await import('/js/solid/stores/dialogStore.js')).getDialogs().some((d) => d.name === 'screenshot'), null, { timeout: 15000 });
+  await page.keyboard.press('Escape');
 
   assert.deepEqual(errors, [], 'no page errors');
   console.log('PASS: account button on one line; Polygon in the Drawing ribbon; order and mirror buttons are ribbon commands; fill and line colour for a filled area with a rectangle; hatch pattern field and list; blend mode in the default style');
