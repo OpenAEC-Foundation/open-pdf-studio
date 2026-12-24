@@ -450,6 +450,7 @@
     "fixedGroup": "Vaste toetsen",
     "applyHint": "Wijzigingen gelden zodra u op Opslaan klikt.",
     "categories": {
+      "menu": "Contextmenu: {{menu}}",
       "file": "Bestand",
       "edit": "Bewerken",
       "view": "Beeld",

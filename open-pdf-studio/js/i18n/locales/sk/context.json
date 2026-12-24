@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "„{{command}}“ teraz nie je k dispozícii: skontrolujte výber.",
   "annotation": {
     "openPopUpNote": "Otvoriť vyskakovaciu poznámku",
     "hidePopUpNote": "Skryť vyskakovaciu poznámku",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Komentovať výber...",
     "highlightSelection": "Zvýrazniť výber",
     "strikethroughSelection": "Prečiarknuť výber",
     "underlineSelection": "Podčiarknuť výber",

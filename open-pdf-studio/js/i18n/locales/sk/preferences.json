@@ -446,6 +446,7 @@
     "fixedGroup": "Pevné klávesy",
     "applyHint": "Zmeny sa prejavia po kliknutí na Uložiť.",
     "categories": {
+      "menu": "Kontextová ponuka: {{menu}}",
       "file": "Súbor",
       "edit": "Úpravy",
       "view": "Zobrazenie",

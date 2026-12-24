@@ -446,6 +446,7 @@
     "fixedGroup": "Tasti fissi",
     "applyHint": "Le modifiche hanno effetto quando fai clic su Salva.",
     "categories": {
+      "menu": "Menu contestuale: {{menu}}",
       "file": "File",
       "edit": "Modifica",
       "view": "Visualizza",

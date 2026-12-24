@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "„{{command}}“ ist jetzt nicht verfügbar: Auswahl prüfen.",
   "annotation": {
     "openPopUpNote": "Popup-Notiz öffnen",
     "hidePopUpNote": "Popup-Notiz ausblenden",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Kein Maßstab. Geben Sie 1:N oder N ein, zum Beispiel 1:100."
   },
   "textSelection": {
+    "commentSelection": "Auswahl kommentieren...",
     "highlightSelection": "Auswahl hervorheben",
     "strikethroughSelection": "Auswahl durchstreichen",
     "underlineSelection": "Auswahl unterstreichen",

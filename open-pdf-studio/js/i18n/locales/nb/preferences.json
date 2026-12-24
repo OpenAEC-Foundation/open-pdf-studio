@@ -446,6 +446,7 @@
     "fixedGroup": "Faste taster",
     "applyHint": "Endringene gjelder når du klikker Lagre.",
     "categories": {
+      "menu": "Hurtigmeny: {{menu}}",
       "file": "Fil",
       "edit": "Rediger",
       "view": "Vis",

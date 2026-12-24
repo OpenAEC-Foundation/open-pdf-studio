@@ -259,6 +259,7 @@ function normaliseer(def) {
     id: def.id,
     category: def.category || 'other',
     labelKey: def.labelKey || null,
+    ...(def.parentKey ? { parentKey: def.parentKey } : {}),
     label: def.label ?? def.id,
     defaults,
     allowInInput: def.allowInInput === true,

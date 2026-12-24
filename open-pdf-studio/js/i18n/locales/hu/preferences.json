@@ -446,6 +446,7 @@
     "fixedGroup": "Rögzített billentyűk",
     "applyHint": "A módosítások a Mentés gombra kattintva lépnek életbe.",
     "categories": {
+      "menu": "Helyi menü: {{menu}}",
       "file": "Fájl",
       "edit": "Szerkesztés",
       "view": "Nézet",

@@ -1,4 +1,5 @@
 {
+  "commandUnavailable": "Το «{{command}}» δεν είναι διαθέσιμο τώρα: ελέγξτε την επιλογή.",
   "annotation": {
     "openPopUpNote": "Άνοιγμα αναδυόμενης σημείωσης",
     "hidePopUpNote": "Απόκρυψη αναδυόμενης σημείωσης",
@@ -161,6 +162,7 @@
     "scaleInvalid": "Not a scale. Type 1:N or N, for example 1:100."
   },
   "textSelection": {
+    "commentSelection": "Σχόλιο στην επιλογή...",
     "highlightSelection": "Επισήμανση επιλογής",
     "strikethroughSelection": "Διαγράμμιση επιλογής",
     "underlineSelection": "Υπογράμμιση επιλογής",

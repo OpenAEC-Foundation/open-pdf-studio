@@ -5,6 +5,7 @@ import i18next from '../../i18n/config.js';
 import { invoke } from '../../core/platform.js';
 import { previewDock, receiveDock, requestDock } from '../../ui/chrome/tab-dock.js';
 import { hostVersieLabel } from '../../pdf/host-versies.js';
+import { zetMenuUitvoerder, klikMenuItem } from './menu-opdracht.js';
 import { tabItems, isActiefTabItem, heeftMeerWeergaven } from '../../ui/chrome/weergave-tabs-model.js';
 import { kanAllesSluiten, kanAndereSluiten } from '../../ui/chrome/tabs-sluiten-model.js';
 import {
@@ -283,6 +284,15 @@ function endMouseDrag() {
 // Hide the context menu when clicking anywhere else / pressing Escape.
 function hideCtxMenu() { setCtxMenu(null); }
 
+// A shortcut for an item of this menu (#1593) clicks that item for the open tab.
+zetMenuUitvoerder('tab', (id) => {
+  const item = tabItems(state.documents).find((i) => isActiefTabItem(i, state.documents, state.activeDocumentIndex));
+  setCtxMenu({ x: 0, y: 0, index: state.activeDocumentIndex, weergave: item?.weergave ?? null });
+  const uit = klikMenuItem(document.querySelector('.document-tab-ctxmenu'), id);
+  hideCtxMenu();
+  return uit;
+});
+
 function handleTabContextMenu(e, index, weergave = null) {
   e.preventDefault();
   e.stopPropagation();
@@ -490,14 +500,14 @@ export default function DocumentTabs() {
           onMouseLeave={hideCtxMenu}
         >
           <Show when={state.documents[ctxMenu().index]?.pdfDoc}>
-            <div
+            <div data-cmd="menu:tab.newTabForDocument"
               style={{ padding: '6px 14px', cursor: 'default' }}
               onMouseEnter={(e) => e.currentTarget.style.background = '#cce4f7'}
               onMouseLeave={(e) => e.currentTarget.style.background = ''}
               onClick={() => { const idx = ctxMenu().index; hideCtxMenu(); import('../../ui/chrome/weergave-tabs.js').then(m => m.openNieuweWeergave(idx)).catch(e => console.warn('[tabs] nieuw tabblad voor dit document mislukt:', e)); }}
             >{tCommon('tabs.newTabForDocument')}</div>
           </Show>
-          <div
+          <div data-cmd="menu:tab.openInSplitView"
             style={{ padding: '6px 14px', cursor: 'default' }}
             onMouseEnter={(e) => e.currentTarget.style.background = '#cce4f7'}
             onMouseLeave={(e) => e.currentTarget.style.background = ''}
@@ -505,7 +515,7 @@ export default function DocumentTabs() {
           >{tCommon('tabs.openInSplitView')}</div>
           {/* Losmaken neemt het hele document mee: niet bij meer tabbladen (#919). */}
           <Show when={!heeftMeerWeergaven(state.documents[ctxMenu().index])}>
-            <div
+            <div data-cmd="menu:tab.openInNewWindow"
               style={{ padding: '6px 14px', cursor: 'pointer' }}
               onMouseEnter={(e) => e.currentTarget.style.background = '#cce4f7'}
               onMouseLeave={(e) => e.currentTarget.style.background = ''}
@@ -535,7 +545,7 @@ export default function DocumentTabs() {
             onClick={() => { const { index: idx, weergave } = ctxMenu(); hideCtxMenu(); sluitTab(idx, weergave); }}
           >{tCommon('tabs.closeTab')}</div>
           {/* Andere / alle tabbladen sluiten (#1156); uit als het niets zou doen. */}
-          <div
+          <div data-cmd="menu:tab.closeOtherTabs"
             class="document-tab-ctxmenu-close-others"
             aria-disabled={!andereSluitenAan()}
             style={{ padding: '6px 14px', cursor: 'default', color: andereSluitenAan() ? '' : '#a0a0a0' }}

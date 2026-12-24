@@ -446,6 +446,7 @@
     "fixedGroup": "Tecles fixes",
     "applyHint": "Els canvis s’apliquen quan feu clic a Desa.",
     "categories": {
+      "menu": "Menú contextual: {{menu}}",
       "file": "Fitxer",
       "edit": "Edita",
       "view": "Visualitza",

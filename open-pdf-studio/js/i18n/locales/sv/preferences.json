@@ -446,6 +446,7 @@
     "fixedGroup": "Fasta tangenter",
     "applyHint": "Ändringarna gäller när du klickar på Spara.",
     "categories": {
+      "menu": "Snabbmeny: {{menu}}",
       "file": "Arkiv",
       "edit": "Redigera",
       "view": "Visa",

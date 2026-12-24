@@ -446,6 +446,7 @@
     "fixedGroup": "Feste Tasten",
     "applyHint": "Änderungen gelten, sobald Sie auf Speichern klicken.",
     "categories": {
+      "menu": "Kontextmenü: {{menu}}",
       "file": "Datei",
       "edit": "Bearbeiten",
       "view": "Ansicht",

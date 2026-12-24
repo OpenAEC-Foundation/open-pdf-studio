@@ -18,6 +18,7 @@ import { RIBBON_COMMANDS } from './ribbon-commands.generated.js';
 import { formatBinding, bindingParts, detectPlatform, eventFieldsFor } from './binding.js';
 import { customShortcutFor } from './dispatch.js';
 import { sequenceCommandTable } from './sequences.js';
+import { MENU_COMMANDS, isMenuOpdracht, statusOpdrachten } from './menu-commands.js';
 import { extensieOpdrachten, voerExtensieOpdrachtUit } from '../../plugins/extension-commands.js';
 
 export const sneltoetsen = createKeybindingRegistry();
@@ -32,6 +33,14 @@ sneltoetsen.addProvider(() => RIBBON_COMMANDS
     id: lintOpdrachtId(o.id), category: `ribbon:${o.tab}`, tab: o.tab,
     labelKey: o.labelKey || null, label: o.label || o.id, order: 1000 + i,
   })));
+
+// The items of the context menus, the File menu and the tab menu (#1593), and
+// one command per status the user can choose.
+let _statussen = () => [];
+/** Where the statuses come from: () => [{ key, naam }]; then call sneltoetsen.refresh() on a change. */
+export function zetStatusBron(fn) { _statussen = fn; sneltoetsen.refresh(); }
+sneltoetsen.addProvider(() => [...MENU_COMMANDS, ...statusOpdrachten(_statussen())]
+  .map((o, i) => ({ ...o, order: 3000 + i })));
 
 // Extension commands (ext:<extId>:<item>), as long as the extension is there.
 let _taal = () => 'en';
@@ -110,9 +119,14 @@ export function zetIngebouwdeUitvoerder(fn) { _ingebouwd = fn; }
 /** Ribbon.jsx: how a ribbon button is clicked, also when its tab is not open. */
 export function zetLintUitvoerder(fn) { _lint = fn; }
 
+let _menu = null;
+/** ContextMenuHost.jsx: how a menu item runs; reports itself why it cannot. */
+export function zetMenuOpdrachtUitvoerder(fn) { _menu = fn; }
+
 /** Run a command by its id. */
 export async function voerSneltoetsUit(id, e = null) {
   if (typeof id !== 'string') return false;
+  if (isMenuOpdracht(id)) return _menu ? !!(await _menu(id)) : false;
   if (id.startsWith('ext:')) {
     const r = await voerExtensieOpdrachtUit(id, { source: 'ui' });
     return r?.ok === true;

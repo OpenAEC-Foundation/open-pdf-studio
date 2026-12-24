@@ -450,6 +450,7 @@
     "fixedGroup": "Teclas fijas",
     "applyHint": "Los cambios se aplican al hacer clic en Guardar.",
     "categories": {
+      "menu": "Menú contextual: {{menu}}",
       "file": "Archivo",
       "edit": "Edición",
       "view": "Vista",
