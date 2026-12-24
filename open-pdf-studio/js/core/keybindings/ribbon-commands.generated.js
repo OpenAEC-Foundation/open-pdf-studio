@@ -139,6 +139,7 @@ export const RIBBON_COMMANDS = Object.freeze([
   {"id":"tool-parametric-symbol","tab":"comment","labelKey":"ribbon:comment.parametricSymbol"},
   {"id":"tool-redaction","tab":"comment","labelKey":"ribbon:comment.redact"},
   {"id":"btn-apply-redactions","tab":"comment","labelKey":"ribbon:comment.applyLabel"},
+  {"id":"btn-erase-area","tab":"comment","labelKey":"ribbon:comment.eraseArea"},
   {"id":"tool-clear","tab":"comment","labelKey":"ribbon:comment.clearPage"},
   {"id":"ribbon-clear-all","tab":"comment","labelKey":"ribbon:comment.clearAll"},
   {"id":"ribbon-flatten-all","tab":"comment","labelKey":"ribbon:comment.flattenAll"},

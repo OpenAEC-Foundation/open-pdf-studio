@@ -110,6 +110,8 @@
     "cadExportTitle": "Eksportuj rysunek wektorowy do DXF lub DWG"
   },
   "comment": {
+    "eraseAreaHint": "Przeciągnij ramkę wokół zawartości strony do wymazania. Esc anuluje.",
+    "eraseArea": "Wymaż obszar",
     "scaleRegion": "Obszar skali",
     "scaleRegionFullPage": "Obszar skali na stronie",
     "scaleRegionFullPageTitle": "Umieść obszar skali obejmujący całą stronę",

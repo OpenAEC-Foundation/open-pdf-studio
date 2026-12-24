@@ -110,6 +110,8 @@
     "cadExportTitle": "ベクター図面を DXF または DWG にエクスポート"
   },
   "comment": {
+    "eraseAreaHint": "消去するページ内容を囲むようにドラッグします。Escでキャンセルします。",
+    "eraseArea": "領域を消去",
     "scaleRegion": "縮尺領域",
     "scaleRegionFullPage": "ページ全体の縮尺領域",
     "scaleRegionFullPageTitle": "ページ全体を覆う縮尺領域を配置",

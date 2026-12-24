@@ -110,6 +110,8 @@
     "cadExportTitle": "将矢量图纸导出为 DXF 或 DWG"
   },
   "comment": {
+    "eraseAreaHint": "在要擦除的页面内容周围拖出一个框。按 Esc 取消。",
+    "eraseArea": "擦除区域",
     "scaleRegion": "比例区域",
     "scaleRegionFullPage": "整页比例区域",
     "scaleRegionFullPageTitle": "放置覆盖整个页面的比例区域",

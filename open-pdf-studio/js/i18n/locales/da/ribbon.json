@@ -110,6 +110,8 @@
     "cadExportTitle": "Eksportér vektortegningen til DXF eller DWG"
   },
   "comment": {
+    "eraseAreaHint": "Træk en ramme om det sideindhold, der skal slettes. Esc annullerer.",
+    "eraseArea": "Slet område",
     "scaleRegion": "Skalaområde",
     "scaleRegionFullPage": "Skalaområde på siden",
     "scaleRegionFullPageTitle": "Placér et skalaområde, der dækker hele siden",

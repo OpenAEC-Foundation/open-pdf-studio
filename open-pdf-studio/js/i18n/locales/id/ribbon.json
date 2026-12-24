@@ -110,6 +110,8 @@
     "cadExportTitle": "Ekspor gambar vektor ke DXF atau DWG"
   },
   "comment": {
+    "eraseAreaHint": "Seret kotak di sekitar isi halaman yang akan dihapus. Esc membatalkan.",
+    "eraseArea": "Hapus Area",
     "scaleRegion": "Wilayah Skala",
     "scaleRegionFullPage": "Wilayah skala satu halaman",
     "scaleRegionFullPageTitle": "Tempatkan wilayah skala yang mencakup seluruh halaman",

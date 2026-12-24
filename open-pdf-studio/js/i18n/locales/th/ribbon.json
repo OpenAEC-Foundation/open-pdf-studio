@@ -110,6 +110,8 @@
     "cadExportTitle": "ส่งออกแบบเวกเตอร์เป็น DXF หรือ DWG"
   },
   "comment": {
+    "eraseAreaHint": "ลากกรอบรอบเนื้อหาในหน้าที่ต้องการลบ กด Esc เพื่อยกเลิก",
+    "eraseArea": "ลบพื้นที่",
     "scaleRegion": "พื้นที่มาตราส่วน",
     "scaleRegionFullPage": "พื้นที่มาตราส่วนทั้งหน้า",
     "scaleRegionFullPageTitle": "วางพื้นที่มาตราส่วนที่ครอบคลุมทั้งหน้า",

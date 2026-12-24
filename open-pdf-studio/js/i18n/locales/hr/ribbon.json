@@ -110,6 +110,8 @@
     "cadExportTitle": "Izvezi vektorski crtež u DXF ili DWG"
   },
   "comment": {
+    "eraseAreaHint": "Povucite okvir oko sadržaja stranice koji želite izbrisati. Esc poništava.",
+    "eraseArea": "Izbriši područje",
     "scaleRegion": "Područje mjerila",
     "scaleRegionFullPage": "Područje mjerila na stranici",
     "scaleRegionFullPageTitle": "Postavi područje mjerila preko cijele stranice",

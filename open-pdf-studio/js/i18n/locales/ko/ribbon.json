@@ -110,6 +110,8 @@
     "cadExportTitle": "벡터 도면을 DXF 또는 DWG로 내보내기"
   },
   "comment": {
+    "eraseAreaHint": "지울 페이지 내용 주위로 상자를 끌어 그리세요. Esc를 누르면 취소됩니다.",
+    "eraseArea": "영역 지우기",
     "scaleRegion": "축척 영역",
     "scaleRegionFullPage": "페이지 전체 축척 영역",
     "scaleRegionFullPageTitle": "페이지 전체를 덮는 축척 영역 배치",

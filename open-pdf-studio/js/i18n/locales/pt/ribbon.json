@@ -110,6 +110,8 @@
     "cadExportTitle": "Exportar o desenho vetorial para DXF ou DWG"
   },
   "comment": {
+    "eraseAreaHint": "Arraste uma caixa em volta do conteúdo da página a apagar. Esc cancela.",
+    "eraseArea": "Apagar área",
     "scaleRegion": "Região de escala",
     "scaleRegionFullPage": "Região de escala na página",
     "scaleRegionFullPageTitle": "Colocar uma região de escala cobrindo a página inteira",

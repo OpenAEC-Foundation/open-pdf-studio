@@ -47,6 +47,9 @@ import { readObjects } from '../hidden-information-scan.js';
 export { RedactionError };
 /** Page-dictionary key: marks applied since the last save (re-applied by the saver). */
 export const PENDING_KEY = 'OPS_PendingRedactions';
+/** The same for erased areas (#1471): image pixels under them are white, not the mark colour. */
+export const PENDING_ERASE_KEY = 'OPS_PendingErasures';
+const WHITE = [1, 1, 1];
 
 /**
  * Validate marks: [{pageIndex, quad:[[x,y]×4], fill:[r,g,b]|null}] in default
@@ -231,9 +234,11 @@ function stripStructureText(pdf, pageRef, mcids, stats) {
  * @param {{overlay?:boolean, annotations?:boolean, pending?:boolean}} [opts]
  *   overlay: paint the fill colour (default true); annotations: remove
  *   annotations/fields under the marks (default true); pending: record the
- *   marks on the page so the app's saver re-applies them (default false).
+ *   marks on the page so the app's saver re-applies them (default false);
+ *   erase: no box is left (#1471): nothing is painted and the pixels of an
+ *   image that is partly under a mark become white (default false).
  */
-export async function redactDocument(pdf, marks, { overlay = true, annotations = true, pending = false } = {}) {
+export async function redactDocument(pdf, marks, { overlay = true, annotations = true, pending = false, erase = false } = {}) {
   const pages = pdf.getPages();
   const valid = validateMarks(marks, pages.length);
   const context = pdf.context;
@@ -245,7 +250,7 @@ export async function redactDocument(pdf, marks, { overlay = true, annotations =
   for (const [pageIndex, pageMarks] of [...byPage].sort((a, b) => a[0] - b[0])) {
     const page = pages[pageIndex];
     const regions = pageMarks.map((m) => m.quad);
-    const fill = (pageMarks.find((m) => m.fill)?.fill) || [0, 0, 0];
+    const fill = erase ? WHITE : (pageMarks.find((m) => m.fill)?.fill) || [0, 0, 0];
     const mb = page.getMediaBox();
     const env = {
       context, regions, fill, stats, mcids: new Set(), fontCache,
@@ -259,7 +264,7 @@ export async function redactDocument(pdf, marks, { overlay = true, annotations =
     const resources = page.node.Resources();
     const r = await rewriteContent(env, decoded, resources instanceof PDFDict ? resources : null, { ctm: IDENTITY.slice() });
     const refs = list.map((x, i) => (r.outputs[i] ? copyStream(context, x.stream, r.outputs[i]) : x.ref));
-    if (overlay && pageMarks.some((m) => m.fill)) {
+    if (overlay && !erase && pageMarks.some((m) => m.fill)) {
       refs.unshift(context.register(context.flateStream('q\n')));
       refs.push(context.register(context.flateStream('Q\n' + overlaySyntax(pageMarks))));
     }
@@ -268,10 +273,11 @@ export async function redactDocument(pdf, marks, { overlay = true, annotations =
     if (annotations) removeAnnotations(pdf, page, regions, removedAnnots, stats);
     stripStructureText(pdf, page.ref, env.mcids, stats);
     if (pending) {
-      const prev = get(context, page.node, PENDING_KEY);
+      const key = erase ? PENDING_ERASE_KEY : PENDING_KEY;
+      const prev = get(context, page.node, key);
       const all = prev instanceof PDFArray ? prev.asArray().map((q) => numbers(context, q)).filter(Boolean) : [];
       for (const m of pageMarks) all.push(m.quad.flat());
-      page.node.set(N(PENDING_KEY), context.obj(all));
+      page.node.set(N(key), context.obj(all));
     }
     stats.pages++;
   }
@@ -288,10 +294,16 @@ export async function redactDocument(pdf, marks, { overlay = true, annotations =
  * after it wrote text edits, OCR text and watermarks into the pages.
  */
 export async function applyPendingRedactions(pdf, { keepRecord = false } = {}) {
+  const redacted = await applyRecorded(pdf, PENDING_KEY, false, keepRecord);
+  const erased = await applyRecorded(pdf, PENDING_ERASE_KEY, true, keepRecord);
+  return redacted || erased;
+}
+
+async function applyRecorded(pdf, key, erase, keepRecord) {
   const context = pdf.context;
   const marks = [];
   pdf.getPages().forEach((page, pageIndex) => {
-    const rec = get(context, page.node, PENDING_KEY);
+    const rec = get(context, page.node, key);
     if (!(rec instanceof PDFArray)) return;
     for (const q of rec.asArray()) {
       const n = numbers(context, q);
@@ -301,10 +313,10 @@ export async function applyPendingRedactions(pdf, { keepRecord = false } = {}) {
         marks.push({ pageIndex, quad, fill: null });
       }
     }
-    if (!keepRecord) page.node.delete(N(PENDING_KEY));
+    if (!keepRecord) page.node.delete(N(key));
   });
   if (!marks.length) return null;
-  return redactDocument(pdf, marks, { overlay: false, annotations: false });
+  return redactDocument(pdf, marks, { overlay: false, annotations: false, erase });
 }
 
 /** Unreferenced objects in written bytes (independent parse). */
