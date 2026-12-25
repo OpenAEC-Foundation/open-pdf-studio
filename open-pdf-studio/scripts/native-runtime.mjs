@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { downloadBytes } from './download-with-retry.mjs';
 
 export const PDFIUM_RUNTIME = Object.freeze({
   version: '8076',
@@ -44,12 +45,7 @@ async function sha256(filePath) {
 }
 
 async function download(url, destination) {
-  const response = await fetch(url, { redirect: 'follow' });
-  if (!response.ok || !response.body) {
-    throw new Error(`Download failed (${response.status} ${response.statusText})`);
-  }
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  await writeFile(destination, bytes);
+  await writeFile(destination, await downloadBytes(url, { name: path.basename(destination) }));
 }
 
 async function run(command, args, cwd) {
