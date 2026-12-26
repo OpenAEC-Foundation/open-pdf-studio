@@ -43,6 +43,40 @@ export function schaalVanPagina(doc, pageNum) {
 }
 
 /**
+ * The scale regions of a page, as far as the status bar shows them (#1647).
+ * A scale region goes before the page and the document scale for every
+ * measurement inside it, so the field has to say so.
+ *  - null: the page has no scale region;
+ *  - heel true: measurements anywhere on the page use one region scale
+ *    (`ratio`, `unit`). Probed at the middle and near the four corners; the
+ *    innermost region wins at each point, as it does when measuring;
+ *  - heel false: regions cover part of the page, or differ. `schalen` lists
+ *    their scales.
+ * @param {Array<{x:number, y:number, width:number, height:number, scaleString?:string, units?:string}>} gebieden
+ * @param {{breedte:number, hoogte:number} | null} maat  page size in page units
+ * @returns {{heel:boolean, ratio:string|null, unit:string|null, schalen:string[]} | null}
+ */
+export function schaalgebiedVanPagina(gebieden, maat) {
+  const lijst = (gebieden || []).filter((g) => g && g.width > 0 && g.height > 0);
+  if (!lijst.length) return null;
+  const ratioVan = (g) => normaliseerSchaal(g.scaleString || '1:100') || String(g.scaleString || '');
+  const schalen = [...new Set(lijst.map(ratioVan))];
+  const deels = { heel: false, ratio: null, unit: null, schalen };
+  if (!(maat?.breedte > 0 && maat?.hoogte > 0)) return deels;
+  const kleinsteEerst = [...lijst].sort((a, b) => (a.width * a.height) - (b.width * b.height));
+  const op = (fx, fy) => {
+    const x = fx * maat.breedte, y = fy * maat.hoogte;
+    return kleinsteEerst.find((g) => x >= g.x && x <= g.x + g.width && y >= g.y && y <= g.y + g.height) || null;
+  };
+  const proef = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].map(([fx, fy]) => op(fx, fy));
+  const eerste = proef[0];
+  if (!eerste) return deels;
+  const zelfde = (g) => g && ratioVan(g) === ratioVan(eerste) && (g.units || 'mm') === (eerste.units || 'mm');
+  if (!proef.every(zelfde)) return deels;
+  return { heel: true, ratio: ratioVan(eerste), unit: eerste.units || 'mm', schalen };
+}
+
+/**
  * The scale as the field shows it: `1:50`, or `1/4" = 1'-0"` for an imperial
  * unit. '' when there is no ratio.
  */

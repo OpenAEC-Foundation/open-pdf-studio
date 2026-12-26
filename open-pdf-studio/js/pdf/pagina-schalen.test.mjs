@@ -146,3 +146,24 @@ test('besluitSchaalInvoer: Enter sets the whole selection, never clears it unask
   // Invalid text on Enter: an error, the editor stays open.
   assert.deepEqual(besluitSchaalInvoer({ ...basis, begin: '1:100', waarde: '1/4', via: 'enter' }), { actie: 'fout' });
 });
+
+// #1646: Detect Page Scales reads feet-and-inch scales.
+test('kiesPaginaSchaal reads an imperial scale and gives feet as its unit', async () => {
+  const { kiesPaginaSchaal, schaalEnEenheidUitGebied, schaalUitGebied } = await import('./pagina-schalen.js');
+  assert.deepEqual(kiesPaginaSchaal([{ text: `SCALE: 1/2" = 1'-0"` }]), { ratio: 24, scaleText: '1:24', alle: ['1:24'], unit: 'ft' });
+  assert.equal(kiesPaginaSchaal([{ text: `3/8" = 1'-0"` }]).ratio, 32);
+  // Split over text items, as PDF text often is.
+  assert.equal(kiesPaginaSchaal([{ text: 'SCALE' }, { text: '1/4"' }, { text: '=' }, { text: `1'-0"` }]).ratio, 48);
+  // The plan next to SCALE wins over a detail scale that occurs more often.
+  const blad = kiesPaginaSchaal([{ text: `DETAIL 3" = 1'-0"  DETAIL 3" = 1'-0"  SCALE: 1/8" = 1'-0"` }]);
+  assert.equal(blad.ratio, 96);
+  assert.equal(blad.unit, 'ft');
+  assert.deepEqual(blad.alle, ['1:4', '1:96']);
+  // A metric sheet has no unit, as before.
+  assert.equal(kiesPaginaSchaal([{ text: 'SCALE 1:100' }]).unit, undefined);
+  assert.deepEqual(schaalEnEenheidUitGebied(`1/2" = 1'-0"`), { ratio: '1:24', unit: 'ft' });
+  assert.deepEqual(schaalEnEenheidUitGebied('1:50'), { ratio: '1:50' });
+  assert.equal(schaalUitGebied(`1/2" = 1'-0"`), '1:24');
+  // No scale stays no scale.
+  assert.equal(kiesPaginaSchaal([{ text: `SCALE: NTS  1/2" = 1'-0"` }]), null);
+});

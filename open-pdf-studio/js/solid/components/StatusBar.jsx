@@ -18,9 +18,10 @@ import { mcpTooltip } from '../../core/mcp-signaal.js';
 import { activeCountCategory } from '../stores/countStore.js';
 import { selectedPages } from '../stores/panels/thumbnailStore.js';
 import {
-  schaalVanPagina, schaalWeergave, statusSchaalOpties, doelPaginas, besluitStatusSchaal,
+  schaalVanPagina, schaalgebiedVanPagina, schaalWeergave, statusSchaalOpties, doelPaginas, besluitStatusSchaal,
   KEUZE_HUIDIG, KEUZE_WIS, KEUZE_KALIBREER,
 } from '../../pdf/pagina-schaal-statusbalk.js';
+import { paginaMaat } from '../../pdf/weergave-ruimte.js';
 
 // All page navigation goes through goToPage() so the side effects
 // (active thumbnail update, hide properties, fire events) happen in one
@@ -206,18 +207,39 @@ function PaginaSchaalVeld(props) {
   const pagina = () => doc()?.currentPage || 1;
   const stand = () => schaalVanPagina(doc(), pagina());
   const opties = () => { state.preferences?.scaleUnitSystem; return statusSchaalOpties(stand()); };
-  const waarde = () => (stand().bron === 'page' ? stand().ratio : KEUZE_HUIDIG);
+  // Scale regions go before the page and the document scale (#1647).
+  const gebied = () => {
+    const d = doc();
+    const p = pagina();
+    const gebieden = (d?.annotations || []).filter((a) => a.type === 'scaleRegion' && a.page === p);
+    return gebieden.length ? schaalgebiedVanPagina(gebieden, paginaMaat(p, d)) : null;
+  };
+  const toonHuidig = () => !!gebied() || stand().bron !== 'page';
+  const waarde = () => (stand().bron === 'page' && !gebied() ? stand().ratio : KEUZE_HUIDIG);
   const doel = () => doelPaginas({ pageNum: pagina(), selectie: selectedPages(), numPages: doc()?.pdfDoc?.numPages || 0 });
-  const huidigLabel = () => {
+  const basisLabel = () => {
     const s = stand();
+    if (s.bron === 'page') return schaalWeergave(s) || s.ratio;
     if (s.bron !== 'document') return t('pageScale.notSet');
     return t('pageScale.document', { scale: s.ratio ? schaalWeergave(s) : t('pageScale.calibrated') });
+  };
+  const huidigLabel = () => {
+    const g = gebied();
+    if (!g) return basisLabel();
+    if (g.heel) return t('pageScale.region', { scale: schaalWeergave(g) || g.ratio });
+    return t('pageScale.withRegions', { scale: basisLabel() });
   };
   const titel = () => {
     const s = stand();
     const basis = s.bron === 'page' ? t('pageScale.titlePage', { page: pagina(), scale: s.ratio })
       : s.bron === 'document' ? t('pageScale.titleDocument', { page: pagina(), scale: s.ratio || t('pageScale.calibrated') })
         : t('pageScale.titleNone', { page: pagina() });
+    const g = gebied();
+    if (g) {
+      const regio = g.heel ? t('pageScale.titleRegion', { page: pagina(), scale: schaalWeergave(g) || g.ratio })
+        : t('pageScale.titleRegions', { scales: g.schalen.join(', ') });
+      return `${regio} ${basis}`;
+    }
     return doel().length > 1 ? `${basis} ${t('pageScale.selectionHint', { count: doel().length })}` : basis;
   };
   const kies = async (e) => {
@@ -245,9 +267,9 @@ function PaginaSchaalVeld(props) {
     <div class="status-item status-page-scale" id="status-page-scale" title={titel()}>
       <span class="status-item-label">{t('pageScale.label')}</span>
       <select class="status-scale-select" id="status-scale-select" tabIndex={-1}
-        classList={{ 'status-scale-own': stand().bron === 'page', 'status-scale-none': !stand().bron }}
+        classList={{ 'status-scale-own': stand().bron === 'page' || !!gebied()?.heel, 'status-scale-none': !stand().bron && !gebied()?.heel }}
         aria-label={t('pageScale.label')} onChange={kies}>
-        <Show when={stand().bron !== 'page'}>
+        <Show when={toonHuidig()}>
           <option value={KEUZE_HUIDIG} selected={waarde() === KEUZE_HUIDIG}>{huidigLabel()}</option>
         </Show>
         <Show when={doel().length > 1}>

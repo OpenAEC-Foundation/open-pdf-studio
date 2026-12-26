@@ -51,6 +51,32 @@ const rondRatio = (r) => {
   return Math.abs(r - heel) < 1e-6 ? heel : Number(r.toPrecision(6));
 };
 
+function imperiaalUitTreffer(m) {
+  const papier = m[4] != null ? breuk(null, m[4], m[5]) : breuk(m[1], m[2], m[3]);
+  const voet = parseFloat(m[6]);
+  const inch = m[7] != null ? breuk(m[7], m[8], m[9]) : 0;
+  const echt = voet * 12 + inch;
+  if (!(papier > 0 && echt > 0 && Number.isFinite(papier) && Number.isFinite(echt))) return null;
+  const ratio = rondRatio(echt / papier);
+  if (!(ratio >= 1 && ratio <= MAX_IMPERIAAL)) return null;
+  return { ratio, unit: ratio === 1 ? 'in' : 'ft', scaleText: m[0].trim() };
+}
+
+/**
+ * Every imperial scale in a text, in reading order, each with its place:
+ * [{ ratio, unit, scaleText, begin, eind }]. For a sheet with several scales
+ * (the plan and its details), where the caller picks one (#1646).
+ * @param {string} text
+ */
+export function alleImperialeSchalen(text) {
+  const uit = [];
+  for (const m of String(text || '').matchAll(new RegExp(IMPERIAAL.source, 'gi'))) {
+    const s = imperiaalUitTreffer(m);
+    if (s) uit.push({ ...s, begin: m.index, eind: m.index + m[0].length });
+  }
+  return uit;
+}
+
 /**
  * Een imperiale schaal in een tekst: { ratio, unit, scaleText } of null.
  * unit is 'ft', behalve bij ware grootte (1:1, dan 'in').
@@ -60,16 +86,8 @@ export function matchImperialScale(text) {
   const str = String(text || '');
   const m = str.match(IMPERIAAL);
   if (m) {
-    const papier = m[4] != null ? breuk(null, m[4], m[5]) : breuk(m[1], m[2], m[3]);
-    const voet = parseFloat(m[6]);
-    const inch = m[7] != null ? breuk(m[7], m[8], m[9]) : 0;
-    const echt = voet * 12 + inch;
-    if (papier > 0 && echt > 0 && Number.isFinite(papier) && Number.isFinite(echt)) {
-      const ratio = rondRatio(echt / papier);
-      if (ratio >= 1 && ratio <= MAX_IMPERIAAL) {
-        return { ratio, unit: ratio === 1 ? 'in' : 'ft', scaleText: m[0].trim() };
-      }
-    }
+    const s = imperiaalUitTreffer(m);
+    if (s) return s;
   }
   const vol = str.match(VOL_FORMAAT);
   if (vol) {

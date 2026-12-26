@@ -8,12 +8,14 @@
 // Saved per page as a full-sheet /VP viewport with /OPS_Bron /Page
 // (schaal-in-pdf.js), so other readers measure with it too.
 //
-// Only metric ratios 1:N. Imperial scales (1/4" = 1'-0") are out of scope:
-// they are not read, and typed they are refused rather than taken as 1:4.
+// Detection reads metric ratios 1:N and imperial scales (1/4" = 1'-0", which
+// is 1:48 and measures in feet, #1646). Typed in the scale editor only 1:N is
+// taken: an imperial scale is refused there rather than taken as 1:4.
 //
 // Pure functions only: no app state, so node can test them.
 
 import { leesGetal } from '../core/getal-invoer.js';
+import { alleImperialeSchalen } from '../annotations/document-scale.js';
 
 /**
  * '1:100', '100', '1 : 50', '1:2,5' -> '1:100', '1:100', '1:50', '1:2.5';
@@ -130,7 +132,10 @@ function geldigeNoemer(n, naastWoord) {
  * right next to NOT TO SCALE or DO NOT SCALE does not count, unless it is
  * next to a real SCALE label ("DO NOT SCALE FROM DRAWING ... SCALE 1:100").
  *
- * Returns { ratio, scaleText, alle: ['1:100', '1:20'] } or null.
+ * An imperial scale (`1/2" = 1'-0"`) counts like a ratio and brings its unit.
+ *
+ * Returns { ratio, scaleText, alle: ['1:100', '1:20'], unit? } or null; unit
+ * ('ft' or 'in') only when the chosen scale is written as an imperial one.
  * `regels`: [{ text }] or pdf.js items [{ str }], one per item or OCR word.
  */
 export function kiesPaginaSchaal(regels) {
@@ -145,10 +150,13 @@ export function kiesPaginaSchaal(regels) {
   // SCALE: NTS / AS SHOWN: the sheet has no single scale.
   if (woordPlekken.some(([, b]) => GEEN_WAARDE.test(tekst.slice(b, b + 24)))) return null;
   const tellers = new Map();
+  const eenheden = new Map();
   let naastWoord = null, naastAfstand = Infinity;
-  for (const m of tekst.matchAll(VERHOUDING)) {
-    const n = noemer(m[1]);
-    const begin = m.index, eind = m.index + m[0].length;
+  const kandidaten = [
+    ...[...tekst.matchAll(VERHOUDING)].map((m) => ({ n: noemer(m[1]), begin: m.index, eind: m.index + m[0].length })),
+    ...alleImperialeSchalen(tekst).map((s) => ({ n: s.ratio, begin: s.begin, eind: s.eind, unit: s.unit })),
+  ];
+  for (const { n, begin, eind, unit } of kandidaten) {
     // Distance to the nearest SCALE word; a ratio after the word ("SCALE
     // 1:100") goes before one just before it (a detail's "1:20 SCALE").
     let afstand = Infinity, score = Infinity;
@@ -159,14 +167,16 @@ export function kiesPaginaSchaal(regels) {
     }
     const bijWoord = afstand <= NABIJ;
     if (!bijWoord && geenPlekken.some((plek) => afstandTot(begin, eind, plek) <= NABIJ)) continue;
-    if (!geldigeNoemer(n, bijWoord)) continue;
+    if (!geldigeNoemer(n, bijWoord || !!unit)) continue;
     tellers.set(n, (tellers.get(n) || 0) + 1);
+    if (unit) eenheden.set(n, unit);
     if (bijWoord && score < naastAfstand) { naastWoord = n; naastAfstand = score; }
   }
   if (!tellers.size) return null;
   const gesorteerd = [...tellers.entries()].sort((a, b) => b[1] - a[1]);
   const gekozen = naastWoord ?? gesorteerd[0][0];
-  return { ratio: gekozen, scaleText: `1:${gekozen}`, alle: gesorteerd.map(([n]) => `1:${n}`) };
+  const uit = { ratio: gekozen, scaleText: `1:${gekozen}`, alle: gesorteerd.map(([n]) => `1:${n}`) };
+  return eenheden.has(gekozen) ? { ...uit, unit: eenheden.get(gekozen) } : uit;
 }
 
 /**
@@ -175,10 +185,19 @@ export function kiesPaginaSchaal(regels) {
  * Returns '1:N' or null.
  */
 export function schaalUitGebied(tekst) {
+  return schaalEnEenheidUitGebied(tekst)?.ratio ?? null;
+}
+
+/**
+ * Like schaalUitGebied, with the unit of an imperial scale:
+ * { ratio: '1:N', unit?: 'ft' | 'in' } or null.
+ */
+export function schaalEnEenheidUitGebied(tekst) {
   const t = String(tekst ?? '').trim();
   if (!t) return null;
   const k = kiesPaginaSchaal([{ text: t }]);
-  if (k) return `1:${k.ratio}`;
+  if (k) return k.unit ? { ratio: `1:${k.ratio}`, unit: k.unit } : { ratio: `1:${k.ratio}` };
   const alleenGetal = t.replace(/^(SCALE|SCHAAL)\s*[:.]?\s*/i, '').match(/^(\d{1,5})(?:\s*@.*)?$/);
-  return alleenGetal ? normaliseerSchaal(alleenGetal[1]) : null;
+  const ratio = alleenGetal ? normaliseerSchaal(alleenGetal[1]) : null;
+  return ratio ? { ratio } : null;
 }
