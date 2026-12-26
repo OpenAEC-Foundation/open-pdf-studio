@@ -20,7 +20,7 @@ register('../core/app-test-hooks.mjs', import.meta.url);
 const { installeerBrowserStubs } = await import('../core/app-test-hooks.mjs');
 installeerBrowserStubs();
 
-const { annotatieUitsnede, naScrollen, UITSNEDE_MARGE_PX } = await import('./annotatie-uitsnede.js');
+const { annotatieUitsnede, naScrollen, houdVastePagina, SPRONG_DUUR_MS, UITSNEDE_MARGE_PX } = await import('./annotatie-uitsnede.js');
 const { weergaveNaarPagina, weergaveRotatie } = await import('./weergave-ruimte.js');
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -169,4 +169,15 @@ test('een klik op de rechterpagina van een spread landt in elke weergaverotatie 
     assert.ok(Math.abs(c.x - verwacht[rotatie].x) < 1e-9 && Math.abs(c.y - verwacht[rotatie].y) < 1e-9,
       `${rotatie}°: (${c.x}, ${c.y}) in plaats van (${verwacht[rotatie].x}, ${verwacht[rotatie].y})`);
   }
+});
+
+// #1645: the page box keeps the page the user went to while it is in the window.
+test('houdVastePagina: holds during the jump and while the page is in the window', () => {
+  const venster = { top: 100, bottom: 900 };
+  const inBeeld = { top: 100, bottom: 400 };
+  const uitBeeld = { top: -900, bottom: 50 };
+  assert.equal(houdVastePagina(0, SPRONG_DUUR_MS - 1, uitBeeld, venster), true, 'still scrolling towards it');
+  assert.equal(houdVastePagina(0, SPRONG_DUUR_MS + 1, inBeeld, venster), true, 'in the window');
+  assert.equal(houdVastePagina(0, SPRONG_DUUR_MS + 1, uitBeeld, venster), false, 'scrolled away');
+  assert.equal(houdVastePagina(0, SPRONG_DUUR_MS + 1, null, venster), false);
 });
