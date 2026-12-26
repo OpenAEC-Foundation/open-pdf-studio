@@ -43,7 +43,7 @@ import { werkelijkeGrootteZoom, kalibratieVoor } from './schermkalibratie.js';
 import { thinLinesKey, thinLinesOn } from './thin-lines.js';
 import { isRenderCancelled } from './render-queue.js';
 import { voerZoomAllesUit, centreerCorrectie } from './zoom-alles.js';
-import { annotatieUitsnede, naScrollen } from './annotatie-uitsnede.js';
+import { annotatieUitsnede, naScrollen, houdVastePagina } from './annotatie-uitsnede.js';
 import {
   scherpeUitsnedeNodig, zichtbaarDeel, scherpeUitsnede, uitsnedeVolstaat, uitsnedeAanvraag,
   draaiTransform, schaalUitsnede, beeldPastBijAanvraag, uitsnedeSleutel, achtergrondMaat, overlapOppervlak,
@@ -167,11 +167,15 @@ function setupContinuousAnnotationCanvas(canvas, width, height) {
   const u = (container && cc)
     ? annotatieUitsnede(container.getBoundingClientRect(), cc.getBoundingClientRect(), width, height)
     : { x: 0, y: 0, breedte: width, hoogte: height };
-  const clipX = u.x, clipY = u.y, clipW = u.breedte, clipH = u.hoogte;
+  // Whole device pixels for place and size, like the page canvas. A CSS size
+  // with a fraction stretched the canvas over its backing store, and blending
+  // a highlight against the page then resampled the text under it (#1656).
+  const clipX = Math.floor(u.x * dpr) / dpr, clipY = Math.floor(u.y * dpr) / dpr;
+  const clipW = u.breedte + (u.x - clipX), clipH = u.hoogte + (u.y - clipY);
   canvas.width = Math.max(1, Math.floor(clipW * dpr));
   canvas.height = Math.max(1, Math.floor(clipH * dpr));
-  canvas.style.width = clipW + 'px';
-  canvas.style.height = clipH + 'px';
+  canvas.style.width = (canvas.width / dpr) + 'px';
+  canvas.style.height = (canvas.height / dpr) + 'px';
   canvas.style.left = clipX + 'px';
   canvas.style.top = clipY + 'px';
   canvas.dataset.backingScale = dpr;
@@ -1713,6 +1717,9 @@ async function _renderContinuousPageImpl(pageNum) {
     undefined,
     weergaveTransform(pageNum),
   );
+  // Snap points of the drawing, as the single page render fetches them: a
+  // page that was only shown in the continuous view had none (#1644).
+  if (state.preferences.snapToPdfContent) prefetchPdfVectorGeometry(pageNum, doc);
   // (Een nieuwe pagina staat hierboven al op maat, met de voorvertoning erin;
   // die opnieuw op maat zetten wiste de voorvertoning weer.)
   if (!isNewPage && pdfCanvasEl.dataset.beeld !== 'uitsnede') {
@@ -2194,6 +2201,10 @@ function _bindContinuousScrollSync() {
   if (!container) return;
   _contScrollSyncBound = true;
   let pending = null;
+  // The user scrolling by hand ends the hold on the page they went to (#1645).
+  const laatLos = () => { _vastePagina = null; };
+  for (const soort of ['wheel', 'pointerdown', 'touchstart']) container.addEventListener(soort, laatLos, { passive: true });
+  window.addEventListener('keydown', laatLos, true);
   container.addEventListener('scroll', () => {
     // Facing toont één spread zonder scroll-navigatie; scroll mag currentPage
     // (het spread-anker) niet naar de rechterpagina verschuiven, anders breekt
@@ -2228,10 +2239,21 @@ function _bindContinuousScrollSync() {
   }
 }
 
+// The page the user went to by number, thumbnail or link. With several pages
+// in the window the page at the middle is often a later one, and the page box
+// then showed that one right after the jump (#1645).
+let _vastePagina = null;
+
 function _syncCurrentPageFromScroll(container) {
   const doc = getActiveDocument();
   if (!doc || doc.viewMode !== 'continuous' || doc.facingSpread) return;
   const box = container.getBoundingClientRect();
+  if (_vastePagina) {
+    const vast = _vastePagina.doc === doc && doc.currentPage === _vastePagina.pagina
+      ? container.querySelector(`#continuous-container .page-wrapper[data-page="${_vastePagina.pagina}"]`) : null;
+    if (vast && houdVastePagina(_vastePagina.sinds, performance.now(), vast.getBoundingClientRect(), box)) return;
+    _vastePagina = null;
+  }
   const mid = box.top + box.height / 2;
   const pages = container.querySelectorAll('#continuous-container .page-wrapper');
   const index = pickAnchorPageIndex(Array.from(pages, page => page.getBoundingClientRect()), mid);
@@ -2636,6 +2658,7 @@ export async function goToPage(pageNum, options = {}) {
     if (pageWrapper && !options.skipScroll) {
       // Een lopende wieluitloop zou deze vloeiende sprong afbreken (#522).
       stopAlleWielScrollers();
+      _vastePagina = { doc, pagina: pageNum, sinds: performance.now() };
       pageWrapper.scrollIntoView({ behavior: scrollGedrag(), block: 'start' });
     }
   }

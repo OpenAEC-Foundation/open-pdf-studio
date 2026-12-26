@@ -349,6 +349,10 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-highlight-blending-browser.mjs
 
+      - name: Test the continuous view (loaded markups, extension edits, whole pixels, page box) (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-continuous-view-fixes-browser.mjs
+
       - name: Test text highlight mode on running text (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-text-highlight-prose-browser.mjs

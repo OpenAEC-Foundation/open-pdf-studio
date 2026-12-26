@@ -20,7 +20,9 @@ import { setNativePanelHidden } from '../solid/stores/propertiesStore.js';
 import { state, getActiveDocument, getPageRotation, getAnnotationBounds } from '../core/state.js';
 import { setTool } from '../tools/manager.js';
 import { createAnnotation } from '../annotations/factory.js';
-import { redrawAnnotations } from '../annotations/rendering.js';
+// Redraw along the route of the current view: the continuous view has a
+// canvas per page, which the single page redraw does not touch (#1649).
+import { redrawForViewMode } from '../tools/preview-target.js';
 import { beginUndoTransaction, endUndoTransaction, recordAdd, recordModify, recordDelete, documentRevisie } from '../core/undo-manager.js';
 import { applyAnnotationBatch } from './annotation-batch.js';
 import { getPageInfoForDocument, readPageContentForDocument, renderPageTileForDocument } from './page-access.js';
@@ -102,7 +104,7 @@ function viewNavigationHost() {
       const ouder = leden.length > 1 ? m.model.replaceParentOf(leden, doc.annotations) : null;
       doc.selectedAnnotation = ouder || anns[0];
       doc.selectedAnnotations = leden;
-      redrawAnnotations();
+      redrawForViewMode();
       if (ouder) m.panel.showProperties(ouder);
       else if (leden.length > 1) m.panel.showMultiSelectionProperties();
       else m.panel.showProperties(anns[0]);
@@ -187,7 +189,7 @@ function agentTaakHost() {
       if (!doc || String(doc.id) !== String(documentId)) throw new Error('The task document is not the active document');
       return applyAnnotationBatch(doc, operations, {
         createAnnotation, beginUndoTransaction, endUndoTransaction,
-        recordAdd, recordModify, recordDelete, redraw: redrawAnnotations,
+        recordAdd, recordModify, recordDelete, redraw: redrawForViewMode,
       });
     },
   };
@@ -748,12 +750,12 @@ export function createPluginApi(pluginId) {
     applyAnnotationBatch(operations) {
       return applyAnnotationBatch(getActiveDocument(), operations, {
         createAnnotation, beginUndoTransaction, endUndoTransaction,
-        recordAdd, recordModify, recordDelete, redraw: redrawAnnotations,
+        recordAdd, recordModify, recordDelete, redraw: redrawForViewMode,
       });
     },
 
     redrawAnnotations() {
-      redrawAnnotations();
+      redrawForViewMode();
     },
 
     // --- System types (#567) ---

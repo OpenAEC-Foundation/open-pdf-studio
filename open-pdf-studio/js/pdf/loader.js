@@ -907,8 +907,13 @@ export async function loadPDF(filePath, docIndex, preloadedData = null) {
       // Redraw annotations on the current page now that background loading is done
       if (isActive() && doc.pdfDoc) {
         console.log(`[PERF-BG] redrawAnnotations after bg load START`);
-        const { redrawAnnotations } = await import('../annotations/rendering.js');
-        redrawAnnotations();
+        // The continuous view has a canvas per page: the single page redraw
+        // left markups that finished loading after the first paint invisible
+        // until the next zoom or scroll (#1653).
+        const { redrawAnnotations, redrawContinuous } = await import('../annotations/rendering.js');
+        if (doc.viewMode === 'continuous') redrawContinuous(); else redrawAnnotations();
+        const { werkAnnotatieTellingBij } = await import('../solid/stores/propertiesStore.js');
+        werkAnnotatieTellingBij(doc);
         console.log(`[PERF-BG] redrawAnnotations after bg load DONE`);
       }
     }).catch((e) => { console.error('[PERF-BG] loadExistingAnnotations error:', e); });

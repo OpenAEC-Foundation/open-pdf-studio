@@ -46,6 +46,24 @@ export function annotatieUitsnede(venster, pagina, breedte, hoogte, marge = UITS
   return { x: 0, y: 0, breedte: Math.min(breedte, 2), hoogte: Math.min(hoogte, 2) };
 }
 
+/** How long a jump to a page may take to scroll that page into view. */
+export const SPRONG_DUUR_MS = 1500;
+
+/**
+ * Whether the page box keeps showing the page the user went to. It does while
+ * that page is in the window, and during the scroll towards it; after that the
+ * page at the middle of the window takes over again.
+ * @param {number} sinds - time of the jump (ms)
+ * @param {number} nu - current time (ms)
+ * @param {{top: number, bottom: number}} pagina - rect of that page
+ * @param {{top: number, bottom: number}} venster - rect of the scroll container
+ * @returns {boolean}
+ */
+export function houdVastePagina(sinds, nu, pagina, venster) {
+  if (nu - sinds < SPRONG_DUUR_MS) return true;
+  return !!pagina && !!venster && pagina.bottom > venster.top && pagina.top < venster.bottom;
+}
+
 /**
  * Wat er na het scrollen moet gebeuren. De uitsnedes lopen in elke
  * doorlopende variant mee; de huidige pagina volgt het scrollen niet in de

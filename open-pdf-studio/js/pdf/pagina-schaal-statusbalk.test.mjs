@@ -112,3 +112,24 @@ test('every language has the status bar scale texts with the same placeholders',
   const bron = readFileSync(join(HIER, '../solid/components/StatusBar.jsx'), 'utf8');
   for (const [, sleutel] of bron.matchAll(/t\('pageScale\.(\w+)'/g)) assert.ok(en[sleutel], `pageScale.${sleutel}`);
 });
+
+// #1647: a scale region goes before the page and the document scale.
+test('schaalgebiedVanPagina: a region over the whole page gives its scale', async () => {
+  const { schaalgebiedVanPagina } = await import('./pagina-schaal-statusbalk.js');
+  const maat = { breedte: 1000, hoogte: 800 };
+  const heel = { x: 0, y: 0, width: 1000, height: 800, scaleString: '1:20', units: 'mm' };
+  assert.equal(schaalgebiedVanPagina([], maat), null);
+  assert.deepEqual(schaalgebiedVanPagina([heel], maat), { heel: true, ratio: '1:20', unit: 'mm', schalen: ['1:20'] });
+  // A detail region on part of the page does not set the scale of the page.
+  const detail = { x: 100, y: 100, width: 200, height: 150, scaleString: '1:5', units: 'mm' };
+  assert.deepEqual(schaalgebiedVanPagina([detail], maat), { heel: false, ratio: null, unit: null, schalen: ['1:5'] });
+  // Nor does a detail in the middle of a page-wide region: the innermost wins there.
+  const midden = { x: 400, y: 300, width: 200, height: 200, scaleString: '1:5', units: 'mm' };
+  const gemengd = schaalgebiedVanPagina([heel, midden], maat);
+  assert.equal(gemengd.heel, false);
+  assert.deepEqual(gemengd.schalen, ['1:20', '1:5']);
+  // Without a page size nothing is claimed for the whole page.
+  assert.equal(schaalgebiedVanPagina([heel], null).heel, false);
+  // Imperial regions keep their unit.
+  assert.equal(schaalgebiedVanPagina([{ ...heel, scaleString: '1:48', units: 'ft' }], maat).unit, 'ft');
+});
