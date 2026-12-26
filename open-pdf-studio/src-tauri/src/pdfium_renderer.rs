@@ -259,6 +259,11 @@ pub fn page_size_pt(doc: &PdfDocument<'static>, page_index: u32) -> Result<(f32,
 /// How many non-whitespace characters the page's text layer holds (also
 /// invisible OCR text). Batch OCR (#382) uses it to skip pages that already
 /// carry text.
+///
+/// Counted character by character. `all()` asks for the text inside the page
+/// size rectangle, which misses every character on a page with `/Rotate` or
+/// with a MediaBox that does not start at the origin; such a page then
+/// counted as having no text and was recognised again (#1654).
 pub fn page_text_chars(doc: &PdfDocument<'static>, page_index: u32) -> Result<u32, String> {
     let _guard = inproc_guard();
     let pages = doc.pages();
@@ -266,7 +271,12 @@ pub fn page_text_chars(doc: &PdfDocument<'static>, page_index: u32) -> Result<u3
         .get(page_index as i32)
         .map_err(|e| format!("Page {} not found: {}", page_index, e))?;
     let text = page.text().map_err(|e| format!("Page {} text: {}", page_index, e))?;
-    let count = text.all().chars().filter(|c| !c.is_whitespace()).count();
+    let count = text
+        .chars()
+        .iter()
+        .filter_map(|c| c.unicode_char())
+        .filter(|c| !c.is_whitespace())
+        .count();
     Ok(u32::try_from(count).unwrap_or(u32::MAX))
 }
 
