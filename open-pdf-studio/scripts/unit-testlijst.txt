@@ -373,6 +373,7 @@ js/annotations/kalibratie-schaal.test.mjs
 js/annotations/label-vooraf.test.mjs
 js/tools/tools/meting-documentschaal.test.mjs
 js/tools/tools/meting-blad-1-50.test.mjs
+js/tools/tools/maatlijn-afstand.test.mjs
 js/annotations/userunit-schaalbronnen.test.mjs
 js/annotations/userunit-gemengd-document.test.mjs
 js/annotations/dynamic-scaling-eenheid.test.mjs

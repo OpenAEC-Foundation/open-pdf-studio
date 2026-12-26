@@ -109,3 +109,13 @@ test('tekst: voet-inch per breuk, decimalen per eenheid, mm heel', () => {
   // Een breuk bij een metrische eenheid doet niets.
   assert.equal(maatTekst(1.2345, 'm', { fractie: 16 }), '1.23 m');
 });
+
+// #1651: with the feet-and-inches preference and Precision on Auto, a
+// dimension in inches shows inches; one in feet keeps feet and inches.
+test('maatTekst: Auto shows inches for a dimension in inches', () => {
+  const voorkeur = { formaat: 'feetInch', precisie: 16 };
+  assert.equal(maatTekst(34.0625, 'in', {}, { voorkeur }), `34 1/16"`);
+  assert.equal(maatTekst(34.0625 / 12, 'ft', {}, { voorkeur }), `2'-10 1/16"`);
+  // An explicit decimal choice still wins.
+  assert.equal(maatTekst(34.0625, 'in', { decimalen: 2 }, { voorkeur }), '34.06 in');
+});
