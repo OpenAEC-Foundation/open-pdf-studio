@@ -14,6 +14,7 @@ import { handmatigeSchaal } from '../../annotations/eenhedenstelsel.js';
 import { meldMetingZonderSchaal } from '../meting-zonder-schaal.js';
 import { zonderDubbelEindpunt } from './dubbelklik-afronden.js';
 import { herarmeerLengteInvoer } from '../punt-invoer.js';
+import { maatlijnAfstand } from './maatlijn-afstand.js';
 import {
   enterTypeLengthMode,
   exitTypeLengthMode,
@@ -106,23 +107,20 @@ export const measureDistanceTool = {
       let finalPt = { x: pt2X, y: pt2Y };
       if (e.ctrlKey) finalPt = ctx.snapDistanceTo10(state.dimPoints[0].x, state.dimPoints[0].y, pt2X, pt2Y);
       state.dimPoints.push(finalPt);
+      // The typed-length hint belongs between the first and the second point;
+      // only the typed route removed it, so it stayed after a mouse click (#1648).
+      exitTypeLengthMode();
+      state._typeLengthCommit = null;
     } else if (state.dimPoints.length === 2) {
-      // Click 3: picks WHICH SIDE of the element the dimension line goes.
-      // The offset distance itself is FIXED (standard drafting offset) so the
-      // dimension line stays anchored close to the measured element and the
-      // extension lines never grow long — regardless of where the user
-      // clicks. Configurable via preferences (measureDistFixedOffset, in
-      // PDF points).
+      // Click 3 places the dimension line: its side and its distance to the
+      // measured points (#1650). The preference measureDistFixedOffset (PDF
+      // points) keeps a fixed distance, with the click only picking the side.
       const p1 = state.dimPoints[0];
       const p2 = state.dimPoints[1];
       const lineAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
       const perpX = -Math.sin(lineAngle);
       const perpY = Math.cos(lineAngle);
-      const offDx = dimX - p1.x;
-      const offDy = dimY - p1.y;
-      const perpSide = (offDx * perpX + offDy * perpY) >= 0 ? 1 : -1;
-      const fixedOff = state.preferences?.measureDistFixedOffset ?? 18;
-      const perpDist = perpSide * fixedOff;
+      const perpDist = maatlijnAfstand(p1, p2, { x: dimX, y: dimY }, state.preferences?.measureDistFixedOffset);
       const startX = p1.x + perpDist * perpX;
       const startY = p1.y + perpDist * perpY;
       const endX = p2.x + perpDist * perpX;
@@ -130,7 +128,9 @@ export const measureDistanceTool = {
 
       const prefs = state.preferences;
       const currentPage = getActiveDocument()?.currentPage || 1;
-      const dist = ctx.calculateDistance(startX, startY, endX, endY, currentPage);
+      // Measured between the clicked points, where the scale source is looked
+      // up too: the dimension line can now stand outside a scale region.
+      const dist = ctx.calculateDistance(p1.x, p1.y, p2.x, p2.y, currentPage);
       // Schaal erven: heeft het document een schaalbron (schaalgebied,
       // schaalbalk, viewport, een viewport uit de PDF zelf of de
       // documentschaal uit de kalibratie, #554), dan neemt de maat haar schaal
@@ -291,13 +291,8 @@ export const measureDistanceTool = {
       const lineAngle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
       const perpX = -Math.sin(lineAngle);
       const perpY = Math.cos(lineAngle);
-      const offDx = dimSnapX - p1.x;
-      const offDy = dimSnapY - p1.y;
-      // Same fixed-offset rule as the click-3 commit: cursor picks the side,
-      // the distance is the standard offset — preview matches the result.
-      const perpSide = (offDx * perpX + offDy * perpY) >= 0 ? 1 : -1;
-      const fixedOff = prefs.measureDistFixedOffset ?? 18;
-      const perpDist = perpSide * fixedOff;
+      // Same rule as the click-3 commit, so the preview matches the result.
+      const perpDist = maatlijnAfstand(p1, p2, { x: dimSnapX, y: dimSnapY }, prefs.measureDistFixedOffset);
       const dStartX = p1.x + perpDist * perpX;
       const dStartY = p1.y + perpDist * perpY;
       const dEndX = p2.x + perpDist * perpX;
@@ -307,7 +302,7 @@ export const measureDistanceTool = {
         leaderStartX: p1.x, leaderStartY: p1.y, leaderEndX: p2.x, leaderEndY: p2.y,
         startHead: sHead, endHead: eHead, headSize: hSize, fontSize: fSize,
         extension: dimExt,
-        color: dimColor, measureText: dimMeasureText(dStartX, dStartY, dEndX, dEndY)
+        color: dimColor, measureText: dimMeasureText(p1.x, p1.y, p2.x, p2.y)
       });
     }
 

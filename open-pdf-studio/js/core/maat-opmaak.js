@@ -138,7 +138,8 @@ export function opmaakVanMaat(ann, viewportOpmaak = null, { eigenSchaal = true }
  * De tekst van een lengte.
  * - Voet-inch als de opmaak een breuk heeft (eenheid ft of in), of als de
  *   voorkeur voet-inch is en de opmaak niet decimaal is (geen decimalen en
- *   niet uitdrukkelijk decimaal, `decimaal: true`).
+ *   niet uitdrukkelijk decimaal, `decimaal: true`). Een maat in inches toont
+ *   dan alleen inches (34 1/16").
  * - Anders decimaal: de decimalen van de opmaak, of standaard per eenheid.
  *   Millimeters altijd hele getallen (de afspraak van de app) en op een
  *   maatlijn zonder 'mm'.
@@ -158,6 +159,9 @@ export function maatTekst(waarde, eenheid, opmaak = {}, { maatlijn = true, voork
     if (fractie && (opmaak.inch || unit === 'in')) return formatInchBreuk(n, unit, { precisie: fractie });
     if (fractie) return formatVoetInch(n, unit, { precisie: fractie });
     if (voorkeur.formaat === 'feetInch' && !opmaak.decimaal && geldigeDecimalen(opmaak.decimalen) === null) {
+      // A dimension in inches shows inches, as it does with a chosen fraction.
+      // Feet and inches for both units made the Unit list look broken (#1651).
+      if (unit === 'in') return formatInchBreuk(n, unit, { precisie: voorkeur.precisie });
       return formatVoetInch(n, unit, { precisie: voorkeur.precisie });
     }
   }

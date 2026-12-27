@@ -1199,6 +1199,15 @@ export async function populateDocInfo() {
     setDocInfo('editable', false);
   }
 
+  werkAnnotatieTellingBij(doc);
+}
+
+/**
+ * The annotation counts of the document info. Also called when the markups of
+ * a file have finished loading: the panel is filled when the file opens, and
+ * kept showing "Total 0" until something else refreshed it (#1653).
+ */
+export function werkAnnotatieTellingBij(doc = getActiveDocument()) {
   const docAnnotations = doc?.annotations || [];
   const total = docAnnotations.length;
   const docPage = doc ? doc.currentPage : 1;

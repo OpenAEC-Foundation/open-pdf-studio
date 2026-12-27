@@ -8,7 +8,7 @@
 // meanwhile is kept), and nothing is applied when the document was reloaded
 // (a page operation) or closed, or when the user cancelled.
 
-import { metPaginaSchaal, kiesPaginaSchaal, herschikSchalen, paginaSchaal, schaalUitGebied } from './pagina-schalen.js';
+import { metPaginaSchaal, kiesPaginaSchaal, herschikSchalen, paginaSchaal, schaalEnEenheidUitGebied } from './pagina-schalen.js';
 import { recordPageScales } from '../core/undo-manager.js';
 import { state, getActiveDocument } from '../core/state.js';
 import { recalculateAllMeasurements } from '../annotations/measurement.js';
@@ -72,7 +72,7 @@ function pasGevondenToe(doc, gevonden, overschrijf) {
   let schalen = { ...(oud || {}) };
   for (const [p, g] of gevonden) {
     if (!overschrijf && schalen[p]?.method === 'manual') continue;
-    schalen = metPaginaSchaal(schalen, [p], g.ratio, g.methode);
+    schalen = metPaginaSchaal(schalen, [p], g.ratio, g.methode, g.eenheid || 'mm');
     if (g.alle?.length) schalen[p].alternatives = g.alle;
   }
   zetEnRegistreer(doc, oud, ofNull(schalen));
@@ -108,7 +108,7 @@ export async function detecteerPaginaSchalen(doc, pages, { overschrijf = false, 
       if (gestopt()) return { ...uit, afgebroken: true };
       const k = kiesPaginaSchaal(regels);
       if (k) {
-        gevonden.set(p, { ratio: `1:${k.ratio}`, methode, alle: k.alle });
+        gevonden.set(p, { ratio: `1:${k.ratio}`, methode, alle: k.alle, eenheid: k.unit });
         uit.gevonden++;
         if (methode === 'ocr') uit.ocr++;
       } else uit.zonder.push(p);
@@ -143,9 +143,9 @@ export async function detecteerUitGebied(doc, hint, { bijVoortgang, isAfgebroken
   if (gestopt()) return { ...uit, afgebroken: true };
   const gevonden = new Map();
   for (const r of rijen || []) {
-    const ratio = schaalUitGebied(r.teksten?.[1]);
-    if (!ratio) { uit.zonder.push(r.page); continue; }
-    gevonden.set(r.page, { ratio, methode: r.ocr ? 'ocr' : 'auto-detect' });
+    const schaal = schaalEnEenheidUitGebied(r.teksten?.[1]);
+    if (!schaal) { uit.zonder.push(r.page); continue; }
+    gevonden.set(r.page, { ratio: schaal.ratio, methode: r.ocr ? 'ocr' : 'auto-detect', eenheid: schaal.unit });
     if (r.ocr) uit.ocr++;
     uit.gevonden++;
   }
