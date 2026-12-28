@@ -108,7 +108,7 @@ export function patchZeroInitialFont(source) {
 // pdfjs-form-xobject-cache.mjs). #1078: preserve RTL glyph boundaries (PDF.js #22521).
 // #1266: Currency Symbols have class ET (narrow subset of PDF.js #22593).
 // #1319/#1639/#1347/#1354: bounded shading grids, mapped spaces and shared PS values.
-// #1428/#1466: keep document-controlled ranges and stack counts bounded.
+// #1428/#1466/#1663: keep document-controlled ranges, stack counts and predictor rows bounded.
 // #1434: glyph names fill the gaps of a partial ToUnicode map (PDF.js #22721).
 // #1411: /Widths kept with the GBK fallback (PDF.js #22697). #1410: ActualText
 // replaces the drawn text (PDF.js #22686). #1462: overprinted spacing accents
@@ -147,7 +147,7 @@ export function pdfjsPostscriptProgress({ workerPath = 'legacy/build/pdf.worker.
       build = config.command === 'build';
       const require = createRequire(resolve(config.root, 'package.json'));
       const version = JSON.parse(readFileSync(require.resolve('pdfjs-dist/package.json'), 'utf8')).version;
-      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #636, #1319, #1347, #1354, #1372, #1410, #1411, #1434, #1462, #1639 and #637 / #1028 / #1521 / #1575 backports.`);
+      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #1663, #636, #1319, #1347, #1354, #1372, #1410, #1411, #1434, #1462, #1639 and #637 / #1028 / #1521 / #1575 backports.`);
       worker = patchPdfjsWorker(readFileSync(require.resolve(`pdfjs-dist/${workerPath}`), 'utf8'));
       devPath = `${config.base.startsWith('/') ? config.base : '/'}node_modules/pdfjs-dist/${workerPath}`;
     },
