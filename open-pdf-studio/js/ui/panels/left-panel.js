@@ -23,11 +23,12 @@ import { renderBreedteVoorLijst, halveerStappen, MIN_RENDER } from './miniatuur-
 import { scrollVoorItem } from './bladwijzer-zoeken.js';
 import { scrollGedrag } from '../../core/vloeiend-scrollen.js';
 import { releaseCanvas } from '../../pdf/canvas-budget.js';
+import { canvasNaarDataUrl } from '../../pdf/loader/image-extraction.js';
 
 // Een miniatuur is een dataURL; de tekencanvassen ervoor meteen teruggeven,
 // anders tellen ze op WebKit mee tot de garbage collector komt (#1247).
-function naarDataURL(canvas) {
-  const url = canvas.toDataURL('image/jpeg', 0.7);
+async function naarDataURL(canvas) {
+  const url = await canvasNaarDataUrl(canvas, 'image/jpeg', 0.7);
   releaseCanvas(canvas);
   return url;
 }
@@ -642,7 +643,7 @@ async function overlayAnnotationsOnDataURL(dataURL, pageNum, width, height, scal
       }
     });
     ctx.restore();
-    return naarDataURL(canvas);
+    return await naarDataURL(canvas);
   } catch (e) {
     console.warn(`[Thumbnails] overlay failed for page ${pageNum}:`, e);
     return dataURL;
@@ -711,7 +712,7 @@ async function renderMiniatuur(pdfDoc, pageNum, doc, doel) {
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, w, h);
           tekenVerkleind(ctx, best.bitmap, best.bitmap.width || best.w, best.bitmap.height || best.h, w, h);
-          const dataURL = naarDataURL(canvas);
+          const dataURL = await naarDataURL(canvas);
           const widthPt = doc.pageDims?.[pageNum]?.widthPt;
           const overlayScale = widthPt ? w / widthPt : null;
           if (overlayScale) {
@@ -762,7 +763,7 @@ async function renderMiniatuur(pdfDoc, pageNum, doc, doel) {
               ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
               tekenVerkleind(ctx, src, rw, rh, w, h);
               releaseCanvas(src);
-              const dataURL = naarDataURL(canvas);
+              const dataURL = await naarDataURL(canvas);
               const oScale = doc.pageDims?.[pageNum]?.widthPt ? w / doc.pageDims[pageNum].widthPt : null;
               if (oScale) {
                 try {
@@ -904,7 +905,7 @@ async function renderMiniatuur(pdfDoc, pageNum, doc, doel) {
       }
 
       return {
-        dataURL: naarDataURL(canvas),
+        dataURL: await naarDataURL(canvas),
         width: viewport.width,
         height: viewport.height
       };

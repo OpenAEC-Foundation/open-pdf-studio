@@ -175,6 +175,7 @@ js/text/editor-dom-parse.test.mjs
 js/tools/embedded-image-parser.test.mjs
 js/tools/tools/eraser-hit.test.mjs
 ../mcp-stdio/brug.test.mjs
+../mcp-stdio/http-post.test.mjs
 scripts/mcp-release-wire.test.mjs
 ../mcpb/manifest.test.mjs
 ../python/scripts/generate-tools.test.mjs
@@ -377,6 +378,7 @@ js/tools/tools/maatlijn-afstand.test.mjs
 js/annotations/userunit-schaalbronnen.test.mjs
 js/annotations/userunit-gemengd-document.test.mjs
 js/annotations/dynamic-scaling-eenheid.test.mjs
+js/annotations/bladmaat.test.mjs
 js/solid/components/dialogs/confirm-dialog-i18n.test.mjs
 js/annotations/vlak-zijden.test.mjs
 js/annotations/vlak-maat.test.mjs
@@ -1091,6 +1093,7 @@ js/pdf/form-layer/veld-grootte.test.mjs
 js/pdf/saver/veld-opmaak.test.mjs
 js/pdf/gedraaide-vorm-bijwerken-rondgang.test.mjs
 js/pdf/draaiing-sleutel-rondgang.test.mjs
+js/pdf/vorm-op-pagina-rondgang.test.mjs
 js/pdf/elders-gedraaid-rondgang.test.mjs
 js/ui/panels/bookmark-theme-contrast.test.mjs
 

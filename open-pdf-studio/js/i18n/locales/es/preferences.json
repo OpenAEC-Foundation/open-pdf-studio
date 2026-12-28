@@ -250,6 +250,8 @@
     "smoothScrolling": "Desplazamiento suave",
     "smoothScrollingHint": "Anima el desplazamiento con la rueda del ratón y los saltos a una página, que sigue deslizándose un momento. Desactivado: la página se detiene cuando se detiene la rueda. En Linux puede ser necesario reiniciar.",
     "dynamicScaling": "Escalar marcas automáticamente",
+    "matchSheetSize": "Ajustar el tamaño de las marcas nuevas a la hoja",
+    "matchSheetSizePercent": "Tamaño general de las marcas nuevas (%)",
     "snapToVertices": "Ajustar a vértices (nodos de polilínea)",
     "snapToStartPoints": "Ajustar a puntos iniciales"
   },

@@ -67,7 +67,16 @@ try {
     .filter((e) => !e.classList.contains('main-view'))
     .map((e) => { const r = e.getBoundingClientRect(); return { klasse: e.className, x: Math.round(r.x), w: Math.round(r.width), h: Math.round(r.height) }; }));
   const voorkeuren = () => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => /preferences|palette|panel/i.test(k)).sort().map((k) => [k, localStorage.getItem(k).replace(/"lastSeenReleaseVersion":"[^"]*"/, '')])));  // the app's own start-up note of the release version is not a panel setting
-  const panelenVoor = await panelen();
+  // The symbol panel is mounted last; on a slow machine well after the ribbon.
+  // Measure only once it is there and no panel has moved for a second.
+  await page.waitForSelector('.content > .sp-panel', { timeout: 30000 });
+  let panelenVoor = await panelen();
+  for (let gelijk = 0; gelijk < 5;) {
+    await page.waitForTimeout(200);
+    const nu = await panelen();
+    gelijk = JSON.stringify(nu) === JSON.stringify(panelenVoor) ? gelijk + 1 : 0;
+    panelenVoor = nu;
+  }
   const voorkeurenVoor = await voorkeuren();
   assert.ok(panelenVoor.some((p) => p.w > 0), 'the side panels are visible before a book is opened');
   const open = (naam, bytes) => page.evaluate(async ({ naam, bytes }) => {

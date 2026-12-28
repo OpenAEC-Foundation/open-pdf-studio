@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "پیمایش نرم",
     "smoothScrollingHint": "پیمایش با چرخ ماوس و پرش به یک صفحه را متحرک می‌کند تا صفحه کمی بیشتر بلغزد. خاموش: صفحه با ایستادن چرخ می‌ایستد. در Linux ممکن است راه‌اندازی دوباره لازم باشد.",
-    "dynamicScaling": "مقیاس خودکار نشانه‌گذاری‌ها"
+    "dynamicScaling": "مقیاس خودکار نشانه‌گذاری‌ها",
+    "matchSheetSize": "تنظیم اندازهٔ نشانه‌گذاری‌های جدید بر اساس برگه",
+    "matchSheetSizePercent": "اندازهٔ کلی نشانه‌گذاری‌های جدید (٪)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "برنامه PDF پیش‌فرض",

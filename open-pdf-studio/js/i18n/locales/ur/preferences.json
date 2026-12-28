@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "ہموار اسکرولنگ",
     "smoothScrollingHint": "ماؤس وہیل سے اسکرولنگ اور کسی صفحے پر جانے کو متحرک کرتا ہے، تاکہ صفحہ تھوڑی دیر مزید پھسلے۔ بند: وہیل رکتے ہی صفحہ رک جاتا ہے۔ Linux پر دوبارہ شروع کرنا پڑ سکتا ہے۔",
-    "dynamicScaling": "مارک اپس کو خودکار اسکیل کریں"
+    "dynamicScaling": "مارک اپس کو خودکار اسکیل کریں",
+    "matchSheetSize": "نئے مارک اپس کا سائز شیٹ کے مطابق رکھیں",
+    "matchSheetSizePercent": "نئے مارک اپس کا مجموعی سائز (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "پہلے سے طے شدہ PDF ایپلیکیشن",

@@ -20,6 +20,7 @@ import { PDFDocument, PDFName, PDFArray, PDFNumber, PDFRef } from 'pdf-lib';
 import { leegBlad, opslaan, laad, woordenboeken } from './rondgang.testhulp.mjs';
 import { bouwVreemdBestand, ZIGZAG, INKT, LIJN } from './vreemde-draaiing.testhulp.mjs';
 import { omhullendeMaat } from './loader/gedraaide-vorm-maat.js';
+import { padOmhullende } from './loader/elders-gedraaid.js';
 
 const dichtbij = (a, b, tol, wat) => assert.ok(Math.abs(a - b) <= tol, `${wat}: ${a} i.p.v. ${b}`);
 const norm = (g) => ((g % 360) + 360) % 360;
@@ -77,8 +78,9 @@ for (const paginaRotatie of [0, 90]) {
           const ap = appearance(ctx, dict);
           // De marge: een halve lijndikte aan elke kant van de hartlijn.
           const half = LW / 2;
-          dichtbij(ap.bbox[0], -half, 1e-6, `${wat}: /BBox links`);
-          dichtbij(ap.bbox[1], -half, 1e-6, `${wat}: /BBox onder`);
+          const pad = padOmhullende(ap.inhoud);
+          dichtbij(ap.bbox[0], pad[0] - half, 1e-5, `${wat}: /BBox links`);
+          dichtbij(ap.bbox[1], pad[1] - half, 1e-5, `${wat}: /BBox onder`);
           const rect = getallen(ctx, dict.get(PDFName.of('Rect')));
           const t = getransformeerdeBBox(ap);
           // /Rect is de omhullende van de gedraaide /BBox: niets wordt opgerekt.

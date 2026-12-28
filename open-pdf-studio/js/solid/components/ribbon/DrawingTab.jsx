@@ -32,6 +32,7 @@ import {
 } from '../../data/ribbonIcons.js';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { createFullPageScaleRegion, invalidateScaleRegionCache } from '../../../annotations/scale-region.js';
+import { schaalVanPagina } from '../../../pdf/pagina-schaal-statusbalk.js';
 import { redrawAnnotations, redrawContinuous } from '../../../annotations/rendering.js';
 import { openDialog } from '../../../bridge.js';
 import BewerkGroep from './BewerkGroep.jsx';
@@ -395,7 +396,10 @@ export function DrawingGroups() {
             label={t('comment.scaleRegionFullPage') || 'Schaalgebied op pagina'}
             disabled={ro()}
             onClick={() => {
-              const ann = createFullPageScaleRegion();
+              // Start from the scale the page already has (#1660), not from 1:100.
+              const actief = getActiveDocument();
+              const stand = schaalVanPagina(actief, actief?.currentPage || 1);
+              const ann = createFullPageScaleRegion(stand.ratio ? { scaleString: stand.ratio, units: stand.unit || 'mm' } : {});
               if (!ann) return;
               invalidateScaleRegionCache();
               const doc = getActiveDocument();

@@ -1,4 +1,5 @@
 import { areaVertexHit, AREA_VERTEX_HIT_PX } from '../annotations/area-vertices.js';
+import { bereidBladmaatVoor } from '../annotations/bladmaat-app.js';
 import { puntHerstel } from './punt-stappen.js';
 import { applyAreaVertexEdit } from './area-vertex-editing.js';
 import { batch } from 'solid-js';
@@ -394,6 +395,7 @@ export function handlePointerDown(e) {
     const __doc = getActiveDocument();
     if (__doc) __doc.currentPage = coords.pageNum;
   }
+  bereidBladmaatVoor();
 
   // Blender-style 2D cursor: Shift+RIGHT-click places (or moves) it —
   // regardless of the active tool. Hidden until first placed; drawn in the

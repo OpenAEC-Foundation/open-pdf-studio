@@ -306,7 +306,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Smooth scrolling",
     "smoothScrollingHint": "Animate mouse-wheel scrolling and jumps to a page, so the page glides on briefly. Off: the page stops when the wheel stops. On Linux a restart may be needed.",
-    "dynamicScaling": "Auto-scale markups"
+    "dynamicScaling": "Auto-scale markups",
+    "matchSheetSize": "Size new markups to match the sheet",
+    "matchSheetSizePercent": "Overall size of new markups (%)"
   },
   "pageDisplay": {
     "pageLayout": "Page layout",

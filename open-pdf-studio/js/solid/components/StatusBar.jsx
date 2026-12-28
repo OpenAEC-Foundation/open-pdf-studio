@@ -251,6 +251,7 @@ function PaginaSchaalVeld(props) {
       selectie: selectedPages(),
       schalen: d?.pageScales || null,
       numPages: d?.pdfDoc?.numPages || 0,
+      gebied: gebied(),
     });
     // De lijst toont altijd de schaal van de pagina, ook na een actie-item.
     el.value = waarde();
@@ -258,8 +259,10 @@ function PaginaSchaalVeld(props) {
       const { openDialog } = await import('../stores/dialogStore.js');
       openDialog('calibration', { referencePixelLength: null });
     } else if (besluit.actie === 'zet' && d?.pdfDoc) {
-      const { zetPaginaSchalen } = await import('../../pdf/pagina-schalen-app.js');
-      zetPaginaSchalen(d, besluit.paginas, besluit.ratio, besluit.unit);
+      const { zetPaginaSchalen, zetSchaalOpPaginasEnGebieden } = await import('../../pdf/pagina-schalen-app.js');
+      // A chosen scale also goes to the regions that scale a whole page (#1660).
+      if (besluit.ratio) zetSchaalOpPaginasEnGebieden(d, besluit.paginas, besluit.ratio, besluit.unit);
+      else zetPaginaSchalen(d, besluit.paginas, besluit.ratio, besluit.unit);
     }
     if (el.isConnected) el.value = waarde();
   };

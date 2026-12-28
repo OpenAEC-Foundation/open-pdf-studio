@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Mjuk rullning",
     "smoothScrollingHint": "Animerar rullning med mushjulet och hopp till en sida, så att sidan glider vidare en stund. Av: sidan stannar när hjulet stannar. På Linux kan en omstart behövas.",
-    "dynamicScaling": "Skala markeringar automatiskt"
+    "dynamicScaling": "Skala markeringar automatiskt",
+    "matchSheetSize": "Anpassa storleken på nya markeringar till bladet",
+    "matchSheetSizePercent": "Övergripande storlek på nya markeringar (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Standard-PDF-program",

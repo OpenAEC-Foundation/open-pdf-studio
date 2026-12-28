@@ -110,6 +110,25 @@ export function bboxInzet(bbox) {
 }
 
 /**
+ * Dezelfde marge voor een gedraaide vorm van de app in het bestand. Sinds #1439
+ * staat de /BBox in paginacoordinaten (saver/vorm-op-pagina.js), dus zegt zijn
+ * oorsprong niets meer: hij ligt om het midden van /Rect, en de marge is /RD
+ * (die schrijft alleen een ander programma) plus een halve lijndikte. Vanaf nul:
+ * [-m -m ...] met marge m, [0 0 w h] van voor #1330 zonder marge.
+ * @param {{bbox: number[]|null, rect: number[]|null, rd?: number[], lijndikte?: number}} p
+ */
+export function eigenBBoxInzet({ bbox, rect, rd, lijndikte }) {
+  if (!Array.isArray(bbox) || bbox.length < 4 || !bbox.every(Number.isFinite)) return 0;
+  const opPagina = (Number.isFinite(lijndikte) && lijndikte > 0 ? lijndikte / 2 : 0) + (geldigeRd(rd) ? rd[0] : 0);
+  const midden = Array.isArray(rect) && rect.length >= 4
+    && [0, 1].every((i) => Math.abs(bbox[i] + bbox[i + 2] - rect[i] - rect[i + 2]) < 0.1);
+  if (midden) return opPagina;
+  const marge = bboxInzet(bbox);
+  if (marge > 0 || (bbox[0] === 0 && bbox[1] === 0)) return marge;
+  return opPagina;
+}
+
+/**
  * De hartlijn uit de maat die de lader uit /Rect en /BBox van een gedraaide
  * vorm haalt: die maat bevat de marge (bboxInzet) aan elke kant.
  * @param {{x:number, y:number, width:number, height:number}} vak  om het midden

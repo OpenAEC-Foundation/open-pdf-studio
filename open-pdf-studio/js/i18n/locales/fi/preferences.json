@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Pehmeä vieritys",
     "smoothScrollingHint": "Animoi hiiren rullalla vierittämisen ja hypyt sivulle, jolloin sivu liukuu vielä hetken. Pois: sivu pysähtyy, kun rulla pysähtyy. Linuxissa uudelleenkäynnistys voi olla tarpeen.",
-    "dynamicScaling": "Skaalaa merkinnät automaattisesti"
+    "dynamicScaling": "Skaalaa merkinnät automaattisesti",
+    "matchSheetSize": "Sovita uusien merkintöjen koko arkkiin",
+    "matchSheetSizePercent": "Uusien merkintöjen kokonaiskoko (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Oletus-PDF-sovellus",

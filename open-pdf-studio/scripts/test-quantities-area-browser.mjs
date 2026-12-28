@@ -69,7 +69,14 @@ try {
   await page.evaluate(async () => (await import('/js/solid/stores/quantitiesStore.js')).setPropertiesVisible(false));
   for (const language of await readdir(path.join(root, 'js/i18n/locales'))) {
     const strings = JSON.parse(await readFile(path.join(root, 'js/i18n/locales', language, 'properties.json'), 'utf8'));
-    await page.evaluate(async lang => (await import('/js/i18n/useTranslation.js')).changeLanguage(lang), language);
+    // Also as the preference: a save of the preferences applies the language in
+    // there, and went back to English halfway through this loop.
+    await page.evaluate(async (lang) => {
+      (await import('/js/core/state.ts')).state.preferences.language = lang;
+      await (await import('/js/i18n/useTranslation.js')).changeLanguage(lang);
+      const { savePreferences } = await import('/js/core/preferences.js');
+      savePreferences();
+    }, language);
     const place = page.locator('.schedule-modeless').getByTitle(strings.quantities.placeOnPdf, { exact: true });
     assert.equal(await place.textContent(), strings.quantities.placeOnPdf, `${language}: visible placement label`);
     assert.equal(await place.getAttribute('title'), strings.quantities.placeOnPdf);
@@ -81,7 +88,10 @@ try {
     });
     assert.ok(fit.width && fit.height, `${language}: placement label fits its button`);
   }
-  await page.evaluate(async () => (await import('/js/i18n/useTranslation.js')).changeLanguage('en'));
+  await page.evaluate(async () => {
+    (await import('/js/core/state.ts')).state.preferences.language = 'en';
+    await (await import('/js/i18n/useTranslation.js')).changeLanguage('en');
+  });
   const downloads = []; page.on('download', d => downloads.push(d));
   await page.locator('.schedule-modeless').getByRole('button', { name: 'Place on PDF', exact: true }).click();
   const placed = await page.evaluate(async () => {

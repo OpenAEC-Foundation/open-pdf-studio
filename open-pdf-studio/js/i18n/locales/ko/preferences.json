@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "부드러운 스크롤",
     "smoothScrollingHint": "마우스 휠 스크롤과 페이지 이동에 애니메이션을 적용해 페이지가 잠시 더 미끄러집니다. 끄기: 휠이 멈추면 페이지도 멈춥니다. Linux에서는 다시 시작해야 할 수 있습니다.",
-    "dynamicScaling": "마크업 자동 크기 조정"
+    "dynamicScaling": "마크업 자동 크기 조정",
+    "matchSheetSize": "새 마크업 크기를 시트에 맞추기",
+    "matchSheetSizePercent": "새 마크업의 전체 크기 (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "기본 PDF 응용 프로그램",

@@ -84,6 +84,35 @@ try {
       }
     }
   }
+  // Reading the page once per redraw gives the same picture as reading it for
+  // every annotation, also where blended and plain annotations overlap.
+  const gelijk = await page.evaluate(async () => {
+    const m = await import('/js/annotations/rendering/mengen-tegen-pagina.js');
+    const maak = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.style.cssText = 'position:absolute;left:0;top:0;width:400px;height:300px'; document.body.append(c); return c; };
+    const pagina = maak(600, 450); const p = pagina.getContext('2d'); p.scale(0.75, 0.75);
+    p.fillStyle = '#fff'; p.fillRect(0, 0, 800, 600);
+    for (let i = 0; i < 400; i++) { p.fillStyle = `rgb(${i % 256},${(i * 7) % 256},${(i * 13) % 256})`; p.fillRect((i * 53) % 800, (i * 29) % 600, 40, 9); }
+    const modi = ['multiply', 'darken', 'screen', 'difference'];
+    const items = Array.from({ length: 24 }, (_, i) => ({ gewoon: i % 7 === 6, x: 20 + (i * 31) % 300, y: 10 + (i * 17) % 230, width: 90, height: 40, modus: modi[i % 4], kleur: `hsl(${i * 40} 90% 50%)`, alfa: i % 3 ? 1 : 0.4 }));
+    const teken = (c, it, normaal) => { c.save(); c.globalAlpha = it.alfa; if (!normaal && !it.gewoon) c.globalCompositeOperation = it.modus; c.fillStyle = it.kleur; c.fillRect(it.x + 0.3, it.y + 0.3, it.width, it.height); c.fillRect(it.x + it.width + 8, it.y, 12, 6); c.restore(); };
+    const run = (metDoorloop) => {
+      const o = maak(600, 450); const ctx = o.getContext('2d'); ctx.scale(1.5, 1.5); let lezingen = 0;
+      const d = metDoorloop ? m.maakMengDoorloop(() => items.filter((i) => !i.gewoon)) : null;
+      const echt = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function (bron, ...r) { if (bron === pagina) lezingen++; return echt.call(this, bron, ...r); };
+      try { for (const it of items) { if (it.gewoon) { m.mengDoorloopVerouderd(d); teken(ctx, it, true); } else if (!m.tekenGemengdTegenPagina(ctx, pagina, (c, n) => teken(c, it, n), it, { marge: 4, doorloop: d })) throw new Error('not blended'); } } finally { CanvasRenderingContext2D.prototype.drawImage = echt; }
+      const s = document.createElement('canvas'); s.width = 600; s.height = 450; const c = s.getContext('2d');
+      c.drawImage(pagina, 0, 0, 600, 450); c.drawImage(o, 0, 0); o.remove();
+      return { data: c.getImageData(0, 0, 600, 450).data, lezingen };
+    };
+    const los = run(false), samen = run(true); pagina.remove();
+    let grootste = 0, anders = 0;
+    for (let i = 0; i < los.data.length; i++) { const v = Math.abs(los.data[i] - samen.data[i]); if (v > grootste) grootste = v; if (v > 2) anders++; }
+    return { grootste, anders, los: los.lezingen, samen: samen.lezingen };
+  });
+  console.log('one read per redraw:', JSON.stringify(gelijk));
+  assert.ok(gelijk.samen <= gelijk.los / 2, 'far fewer reads of the page');
+  assert.ok(gelijk.anders === 0, 'the same picture');
   assert.deepEqual(errors, []);
   console.log('PASS: continuous and sharp text highlights preserve text, rects/quads, DPR 1/2, cropped overlay offsets');
 } catch (e) { console.error(e); process.exitCode = 1; } finally {

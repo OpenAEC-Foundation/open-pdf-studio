@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "स्मूद स्क्रॉलिंग",
     "smoothScrollingHint": "माउस व्हील से स्क्रॉल करने और किसी पृष्ठ पर जाने को एनिमेट करता है, जिससे पृष्ठ थोड़ी देर और खिसकता है। बंद: व्हील रुकते ही पृष्ठ रुक जाता है। Linux पर पुनः आरंभ आवश्यक हो सकता है।",
-    "dynamicScaling": "मार्कअप स्वतः स्केल करें"
+    "dynamicScaling": "मार्कअप स्वतः स्केल करें",
+    "matchSheetSize": "नए मार्कअप का आकार शीट के अनुसार रखें",
+    "matchSheetSizePercent": "नए मार्कअप का कुल आकार (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "डिफ़ॉल्ट PDF एप्लिकेशन",

@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Cuộn mượt",
     "smoothScrollingHint": "Tạo hiệu ứng khi cuộn bằng con lăn chuột và khi nhảy đến một trang, khiến trang trượt thêm một chút. Tắt: trang dừng ngay khi con lăn dừng. Trên Linux có thể cần khởi động lại.",
-    "dynamicScaling": "Tự động co giãn đánh dấu"
+    "dynamicScaling": "Tự động co giãn đánh dấu",
+    "matchSheetSize": "Chỉnh cỡ đánh dấu mới theo bản vẽ",
+    "matchSheetSizePercent": "Kích thước chung của đánh dấu mới (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Ứng dụng PDF Mặc định",

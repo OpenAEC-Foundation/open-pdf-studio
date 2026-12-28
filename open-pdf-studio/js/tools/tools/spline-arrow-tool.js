@@ -1,4 +1,5 @@
 import { state, getActiveDocument } from '../../core/state.js';
+import { metBladmaat } from '../../annotations/bladmaat-app.js';
 import { applyToolTransform } from '../tool-context.js';
 import { catmullRomToBezier, splineArrowEndTangent } from '../../annotations/spline-arrow-geometry.js';
 import { drawArrowheadOnCanvas } from '../../annotations/rendering/decorations.js';
@@ -84,10 +85,14 @@ export const splineArrowTool = {
     canvasCtx.save();
     applyToolTransform(canvasCtx);
     const strokeColor = prefs.arrowStrokeColor || prefs.lineStrokeColor || '#000000';
-    const headSize = prefs.arrowHeadSize || 8;
+    const { headSize, lineWidth } = metBladmaat({
+      type: 'splineArrow',
+      headSize: prefs.arrowHeadSize || 8,
+      lineWidth: prefs.arrowLineWidth || prefs.lineLineWidth || 2,
+    });
     canvasCtx.strokeStyle = strokeColor;
     canvasCtx.fillStyle = strokeColor;
-    canvasCtx.lineWidth = prefs.arrowLineWidth || prefs.lineLineWidth || 2;
+    canvasCtx.lineWidth = lineWidth;
     canvasCtx.lineCap = 'round';
     canvasCtx.lineJoin = 'round';
 
@@ -152,7 +157,7 @@ function _finishSplineArrow(ctx) {
     const prefs = st.preferences;
     const pts = [...st.splineArrowPoints];
     const strokeColor = prefs.arrowStrokeColor || prefs.lineStrokeColor || '#000000';
-    const ann = ctx.createAnnotation({
+    const ann = ctx.createAnnotation(metBladmaat({
       type: 'splineArrow',
       page: getActiveDocument()?.currentPage || 1,
       points: pts,
@@ -164,7 +169,7 @@ function _finishSplineArrow(ctx) {
       endHead: prefs.arrowEndHead || 'open',
       headSize: prefs.arrowHeadSize || 8,
       opacity: (prefs.arrowOpacity ?? 100) / 100,
-    });
+    }));
     const doc = getActiveDocument();
     if (doc) {
       doc.annotations.push(ann);

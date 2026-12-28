@@ -15,11 +15,13 @@ import zlib from 'node:zlib';
 import { PDFDocument, PDFName, PDFArray, PDFNumber, PDFRef } from 'pdf-lib';
 import { opslaan, laad, woordenboeken } from './rondgang.testhulp.mjs';
 import { werkOudeGedraaideVormBij } from './saver/gedraaide-vorm-bijwerken.js';
+import { padOmhullende } from './loader/elders-gedraaid.js';
 
 const N = (n) => PDFName.of(n);
 const dichtbij = (a, b, tol, wat) => assert.ok(Math.abs(a - b) <= tol, `${wat}: ${a} instead of ${b}`);
 const LW = 6;
 const W = 160, H = 60, CX = 200, CY = 600;
+const OP_PAGINA = [CX - (W + LW) / 2, CY - (H + LW) / 2, CX + (W + LW) / 2, CY + (H + LW) / 2];
 
 function getallen(ctx, v) {
   const a = v instanceof PDFRef ? ctx.lookup(v) : v;
@@ -76,7 +78,8 @@ function toetsRuimte(ctx, dict, wat) {
   const rect = getallen(ctx, dict.get(N('Rect')));
   const half = LW / 2;
   // Every painted corner of the border, mitre included, lies within /BBox.
-  for (const [x, y] of hoeken([-half, -half, W + half, H + half])) {
+  const [x0, y0] = padOmhullende(ap.inhoud);
+  for (const [x, y] of hoeken([x0 - half, y0 - half, x0 + W + half, y0 + H + half])) {
     assert.ok(x >= ap.bbox[0] - 1e-9 && x <= ap.bbox[2] + 1e-9 && y >= ap.bbox[1] - 1e-9 && y <= ap.bbox[3] + 1e-9,
       `${wat}: painted corner (${x}, ${y}) within /BBox ${ap.bbox}`);
   }
@@ -103,10 +106,11 @@ for (const paginaRotatie of [0, 90]) {
         const eerste = await opslaan(bron, voor);
         const lijst = await woordenboeken(eerste);
         const { ap, rect } = toetsRuimte(lijst.doc.context, lijst[0].dict, 'first save');
-        assert.deepEqual(ap.bbox, [-LW / 2, -LW / 2, W + LW / 2, H + LW / 2]);
-        // What draws stays: the content and the /Matrix.
-        assert.equal(ap.inhoud, bronAp.inhoud);
-        assert.deepEqual(ap.matrix, bronAp.matrix);
+        // In page coordinates (#1439): the unrotated box around the centre.
+        assert.deepEqual(ap.bbox, OP_PAGINA);
+        // What draws stays: the same content at its new place, the same angle.
+        assert.equal(ap.inhoud, bronAp.inhoud.replace('0 0 160 60 re', `${CX - W / 2} ${CY - H / 2} 160 60 re`));
+        assert.deepEqual(ap.matrix.slice(0, 4), bronAp.matrix.slice(0, 4));
 
         const na = await laad(eerste);
         assert.equal(na.length, 1);
@@ -132,7 +136,7 @@ test('a rotated rectangle of before that is only moved gets the room as well', a
   const lijst = await woordenboeken(await opslaan(bron, verplaatst));
   const ctx = lijst.doc.context;
   const ap = appearance(ctx, lijst[0].dict);
-  assert.deepEqual(ap.bbox, [-LW / 2, -LW / 2, W + LW / 2, H + LW / 2]);
+  assert.deepEqual(ap.bbox, OP_PAGINA.map((v, i) => v + (i % 2 ? -25 : 40)));
   const rect = getallen(ctx, lijst[0].dict.get(N('Rect')));
   const t = omhullende(hoeken(ap.bbox).map((p) => door(ap.matrix, p)));
   dichtbij(rect[2] - rect[0], t[2] - t[0], 0.001, 'width of /Rect');

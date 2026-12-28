@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Yumuşak kaydırma",
     "smoothScrollingHint": "Fare tekerleğiyle kaydırmayı ve bir sayfaya atlamayı canlandırır; sayfa kısa bir süre kaymaya devam eder. Kapalı: tekerlek durduğunda sayfa da durur. Linux'ta yeniden başlatma gerekebilir.",
-    "dynamicScaling": "İşaretlemeleri otomatik ölçekle"
+    "dynamicScaling": "İşaretlemeleri otomatik ölçekle",
+    "matchSheetSize": "Yeni işaretlemelerin boyutunu paftaya uydur",
+    "matchSheetSizePercent": "Yeni işaretlemelerin genel boyutu (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Varsayılan PDF Uygulaması",

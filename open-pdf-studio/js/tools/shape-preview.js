@@ -2,6 +2,7 @@ import { state, getActiveDocument } from '../core/state.js';
 import { drawAnnotation } from '../annotations/rendering.js';
 import { drawSnapIndicator } from './snap-engine.js';
 import { buildAnnotationProps } from './annotation-creators.js';
+import { metBladmaat } from '../annotations/bladmaat-app.js';
 import { withSymbolInsertFormat } from '../symbols/symbol-insert-format-store.js';
 import { getAnnotationType } from '../plugins/annotation-type-registry.js';
 import { applyToolTransform } from './tool-transform.js';
@@ -27,7 +28,7 @@ export function drawShapePreview(currentX, currentY, e, doelCtx = null, tool = s
   state._isPreview = true;
   let tempAnn;
   try {
-    tempAnn = buildAnnotationProps(tool, state.startX, state.startY, currentX, currentY, e);
+    tempAnn = metBladmaat(buildAnnotationProps(tool, state.startX, state.startY, currentX, currentY, e));
     // Zelfde opmaak als de plaatsing (invoegsessie voor symbolen, #587).
     tempAnn = withSymbolInsertFormat(tool, tempAnn);
   } finally {

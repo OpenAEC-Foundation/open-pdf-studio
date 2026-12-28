@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "גלילה חלקה",
     "smoothScrollingHint": "הנפשת גלילה בגלגלת העכבר וקפיצות לעמוד, כך שהעמוד ממשיך לגלוש לרגע. כבוי: העמוד נעצר כשהגלגלת נעצרת. ב-Linux ייתכן שתידרש הפעלה מחדש.",
-    "dynamicScaling": "שינוי קנה מידה אוטומטי של סימונים"
+    "dynamicScaling": "שינוי קנה מידה אוטומטי של סימונים",
+    "matchSheetSize": "התאמת גודל סימונים חדשים לגיליון",
+    "matchSheetSizePercent": "גודל כללי של סימונים חדשים (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "יישום PDF ברירת מחדל",

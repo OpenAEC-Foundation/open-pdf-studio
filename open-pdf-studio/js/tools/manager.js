@@ -25,6 +25,7 @@ import {
 } from './select-doorval.js';
 import { isGMoveModeActive } from './g-move-mode.js';
 import { isGRotateModeActive } from './g-rotate-mode.js';
+import { bereidBladmaatVoor } from '../annotations/bladmaat-app.js';
 
 // Tools that are always allowed (view-only, non-modifying)
 const READONLY_ALLOWED_TOOLS = new Set(['select', 'hand']);
@@ -293,6 +294,8 @@ export function setTool(tool) {
   }
 
   state.currentTool = tool;
+  // Sizes from the sheet (#1652): read the page before the first markup.
+  if (tool !== 'select' && tool !== 'hand') bereidBladmaatVoor();
   const defaultsRequest = ++toolDefaultsRequestToken;
   const isCurrentDefaultsRequest = () =>
     defaultsRequest === toolDefaultsRequestToken && state.currentTool === tool;

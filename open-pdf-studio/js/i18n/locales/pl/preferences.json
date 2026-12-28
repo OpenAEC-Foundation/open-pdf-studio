@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Płynne przewijanie",
     "smoothScrollingHint": "Animuje przewijanie kółkiem myszy i skoki do strony, która jeszcze chwilę się przesuwa. Wyłączone: strona zatrzymuje się, gdy kółko się zatrzyma. W systemie Linux może być potrzebne ponowne uruchomienie.",
-    "dynamicScaling": "Automatyczne skalowanie adnotacji"
+    "dynamicScaling": "Automatyczne skalowanie adnotacji",
+    "matchSheetSize": "Dopasuj rozmiar nowych adnotacji do arkusza",
+    "matchSheetSizePercent": "Ogólny rozmiar nowych adnotacji (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Domyślna aplikacja PDF",

@@ -133,3 +133,28 @@ test('schaalgebiedVanPagina: a region over the whole page gives its scale', asyn
   // Imperial regions keep their unit.
   assert.equal(schaalgebiedVanPagina([{ ...heel, scaleString: '1:48', units: 'ft' }], maat).unit, 'ft');
 });
+
+test('a chosen scale goes to the regions that scale the whole page (#1660)', async () => {
+  const { gebiedenVoorHelePagina, schaalgebiedVanPagina, besluitStatusSchaal } = await import('./pagina-schaal-statusbalk.js');
+  const maat = { breedte: 1000, hoogte: 800 };
+  const heel = { x: 0, y: 0, width: 1000, height: 800, scaleString: '1:100', units: 'mm' };
+  const detail = { x: 400, y: 300, width: 100, height: 100, scaleString: '1:5', units: 'mm' };
+  assert.deepEqual(gebiedenVoorHelePagina([heel], maat), [heel]);
+  // A small detail region away from the probe points keeps its own scale.
+  assert.deepEqual(gebiedenVoorHelePagina([heel, { ...detail, x: 200, y: 150 }], maat), [heel]);
+  // A region over the middle only: the page has no single region scale.
+  assert.deepEqual(gebiedenVoorHelePagina([detail], maat), []);
+  assert.deepEqual(gebiedenVoorHelePagina([], maat), []);
+
+  const gebied = schaalgebiedVanPagina([heel], maat);
+  // The page scale already is 1:50, the region still says 1:100: the choice is carried out.
+  const schalen = { 1: { scaleRatio: '1:50', unit: 'mm' } };
+  assert.deepEqual(besluitStatusSchaal({ keuze: '1:50', pageNum: 1, schalen, gebied }),
+    { actie: 'zet', paginas: [1], ratio: '1:50', unit: 'mm' });
+  assert.deepEqual(besluitStatusSchaal({ keuze: '1:50', pageNum: 1, schalen }), { actie: 'niets' });
+  // Region and page scale both have it: nothing to do.
+  assert.deepEqual(besluitStatusSchaal({ keuze: '1:100', pageNum: 1, schalen: { 1: { scaleRatio: '1:100', unit: 'mm' } }, gebied }), { actie: 'niets' });
+  // The unit of the region is kept within its system.
+  const inCm = schaalgebiedVanPagina([{ ...heel, units: 'cm' }], maat);
+  assert.equal(besluitStatusSchaal({ keuze: '1:20', pageNum: 1, gebied: inCm }).unit, 'cm');
+});

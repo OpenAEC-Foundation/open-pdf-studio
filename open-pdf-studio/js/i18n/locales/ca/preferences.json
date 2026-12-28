@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Desplaçament suau",
     "smoothScrollingHint": "Anima el desplaçament amb la roda del ratolí i els salts a una pàgina, que continua lliscant un moment. Desactivat: la pàgina s'atura quan s'atura la roda. A Linux pot caldre reiniciar.",
-    "dynamicScaling": "Escala automàticament les marques"
+    "dynamicScaling": "Escala automàticament les marques",
+    "matchSheetSize": "Ajusta la mida de les marques noves al full",
+    "matchSheetSizePercent": "Mida general de les marques noves (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Aplicació PDF per defecte",

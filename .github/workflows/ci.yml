@@ -353,6 +353,14 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-continuous-view-fixes-browser.mjs
 
+      - name: Test the status bar scale with scale regions (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-status-scale-region-browser.mjs
+
+      - name: Test markups sized to the sheet (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-sheet-size-markups-browser.mjs
+
       - name: Test text highlight mode on running text (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-text-highlight-prose-browser.mjs

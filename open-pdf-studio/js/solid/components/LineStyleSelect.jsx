@@ -104,7 +104,14 @@ export default function LineStyleSelect(props) {
   createEffect(() => {
     if (!open()) return;
     const opKlik = (e) => { if (!lijstRef?.contains(e.target) && e.target !== selectRef) sluit(); };
-    const opScroll = (e) => { if (!lijstRef?.contains(e.target)) sluit(); };
+    // The event of a scroll from just before the click arrives after the list
+    // opened: only a list that no longer sits at the field closes.
+    const bij = selectRef.getBoundingClientRect();
+    const opScroll = (e) => {
+      if (lijstRef?.contains(e.target)) return;
+      const nu = selectRef.getBoundingClientRect();
+      if (Math.abs(nu.top - bij.top) > 1 || Math.abs(nu.left - bij.left) > 1) sluit();
+    };
     document.addEventListener('mousedown', opKlik, true);
     window.addEventListener('scroll', opScroll, true);
     window.addEventListener('resize', sluit);

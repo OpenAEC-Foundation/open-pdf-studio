@@ -8,6 +8,7 @@
  * nieuws nodig is in renderer of opslag.
  */
 import { state, getActiveDocument } from '../../core/state.js';
+import { metBladmaat } from '../../annotations/bladmaat-app.js';
 import { getMeasureScale } from '../../annotations/measurement.js';
 import { SPOT_COORD, spotCoordTekst } from '../../annotations/spot-coord.js';
 import { paginaNulpunt } from '../../annotations/coord-nulpunt.js';
@@ -50,7 +51,7 @@ export const spotCoordTool = {
     const off = _richting();
     const prefs = ctx.prefs || {};
 
-    const ann = ctx.createAnnotation({
+    const ann = ctx.createAnnotation(metBladmaat({
       type: 'measureDistance',
       // Coördinaten, geen lengte: herberekeningen bouwen het label opnieuw
       // op uit het beginpunt (spot-coord.js), en de saver bewaart dit merk.
@@ -69,7 +70,7 @@ export const spotCoordTool = {
       opacity: (prefs.measureDistOpacity || 100) / 100,
       measureText: text,
       measureUnit: unit,
-    });
+    }));
     if (doc) doc.annotations.push(ann);
     ctx.recordAdd(ann);
     ctx.redraw();
@@ -94,13 +95,20 @@ export const spotCoordTool = {
     canvasCtx.save();
     applyToolTransform(canvasCtx);
     canvasCtx.strokeStyle = ctx.prefs?.measureDistStrokeColor || '#FF0000';
-    canvasCtx.lineWidth = ctx.prefs?.measureDistLineWidth || 1;
+    const maat = metBladmaat({
+      type: 'measureDistance',
+      headSize: ctx.prefs?.measureDistHeadSize || 12,
+      fontSize: ctx.prefs?.measureDistFontSize || undefined,
+      lineWidth: ctx.prefs?.measureDistLineWidth || 1,
+    });
+    canvasCtx.lineWidth = maat.lineWidth;
     ctx.drawDimension(canvasCtx, {
       startX: px, startY: py,
       endX: px + off.dx, endY: py + off.dy,
       startHead: 'closed',
       endHead: 'none',
-      headSize: ctx.prefs?.measureDistHeadSize || 12,
+      headSize: maat.headSize,
+      fontSize: maat.fontSize,
       color: ctx.prefs?.measureDistStrokeColor || '#FF0000',
       measureText: text,
     });

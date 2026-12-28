@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Glatko pomicanje",
     "smoothScrollingHint": "Animira pomicanje kotačićem miša i skokove na stranicu, koja još malo klizi. Isključeno: stranica staje kad stane kotačić. Na Linuxu može biti potrebno ponovno pokretanje.",
-    "dynamicScaling": "Automatski skaliraj oznake"
+    "dynamicScaling": "Automatski skaliraj oznake",
+    "matchSheetSize": "Prilagodi veličinu novih oznaka listu",
+    "matchSheetSizePercent": "Ukupna veličina novih oznaka (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Zadana PDF aplikacija",

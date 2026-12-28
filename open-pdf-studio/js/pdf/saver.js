@@ -35,6 +35,7 @@ import { tekstvakRotate, daKleuren, apSom, TEKSTVAK_RANDSLEUTEL } from './tekstv
 import { werkOudTekstvakBij } from './saver/tekstvak-bijwerken.js';
 import { werkOudeGedraaideVormBij } from './saver/gedraaide-vorm-bijwerken.js';
 import { zetDraaiSleutel, vulDraaiSleutelAan } from './saver/draaiing-sleutel.js';
+import { zetVormOpPagina, zetGedraaideVormOpPagina } from './saver/vorm-op-pagina.js';
 import { bouwKnipselAppearance, tekenKnipselInPagina, alInBasis, markeerGebakken, ruimKnipselRestenOp, CATALOGUS_SLEUTEL as KNIPSEL_CATALOGUS } from './saver/vector-snippet.js';
 import { ruimOngebruikteObjectenOpMetPauzes } from './saver/objecten-opruimen.js';
 import { deelResourcesWeer } from './saver/gedeelde-resources.js';
@@ -812,11 +813,12 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
           // may not allow a change to an annotation at all.
           // A rotated shape of an earlier version gets room for its border in
           // the /BBox of its appearance (saver/gedraaide-vorm-bijwerken.js).
-          // And a rotated rectangle gets the angle in the key other editors
-          // read (saver/draaiing-sleutel.js).
+          // It is also drawn in page coordinates (saver/vorm-op-pagina.js) and
+          // gets its angle in the key other editors read (saver/draaiing-sleutel.js).
           const bijgewerkt = !incrementeelPlan && [
             werkOudTekstvakBij(context, bronPlan.dict, pageRot),
             werkOudeGedraaideVormBij(context, bronPlan.dict),
+            zetGedraaideVormOpPagina(context, bronPlan.dict),
             vulDraaiSleutelAan(context, bronPlan.dict),
           ].some(Boolean);
           geschreven.push({
@@ -3672,8 +3674,10 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
           schrijfAlgemeneSleutels(annotDict, ann, gebruikteNm);
           // Sleutels uit het bestand die het model niet kent (#621): ruw terug.
           schrijfRuweSleutels(context, annotDict, annRaw.pdfRaw, annRaw);
-          // De hoek van een gedraaide rechthoek voor andere programma's (#1439).
-          if (!eigenPluginDict) zetDraaiSleutel(context, annotDict, ann.rotation, bronPlan?.dict);
+          // Een rechthoek of ellips in paginacoördinaten, en de hoek van een
+          // gedraaide, voor andere programma's (#1439).
+          if (!eigenPluginDict && ['box', 'mask', 'circle'].includes(ann.type)) zetVormOpPagina(context, annotDict);
+          if (!eigenPluginDict) zetDraaiSleutel(context, annotDict, ann.rotation);
           // Alles vlakken (#615): welke model-annotatie dit is; vlakken haalt
           // de sleutel weer weg (flatten-bytes.js).
           const vlakPlan = vlakPlannen.get(annRaw.id);
@@ -3700,6 +3704,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // A rotated shape of an earlier version: likewise.
               if (!incrementeelPlan) {
                 werkOudeGedraaideVormBij(context, annotDict);
+                zetGedraaideVormOpPagina(context, annotDict);
                 vulDraaiSleutelAan(context, annotDict);
               }
               vasteDicts.add(annotDict);

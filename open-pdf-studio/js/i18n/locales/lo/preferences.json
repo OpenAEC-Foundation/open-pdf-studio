@@ -302,7 +302,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "ການເລື່ອນແບບລຽບ",
     "smoothScrollingHint": "ສະແດງການເຄື່ອນໄຫວເມື່ອເລື່ອນດ້ວຍລໍ້ເມົາ ແລະ ເມື່ອໂດດໄປຫາໜ້າ ເຮັດໃຫ້ໜ້າເລື່ອນຕໍ່ອີກໜ້ອຍໜຶ່ງ. ປິດ: ໜ້າຢຸດທັນທີທີ່ລໍ້ຢຸດ. ໃນ Linux ອາດຕ້ອງເລີ່ມໃໝ່.",
-    "dynamicScaling": "ປັບຂະໜາດເຄື່ອງໝາຍອັດຕະໂນມັດ"
+    "dynamicScaling": "ປັບຂະໜາດເຄື່ອງໝາຍອັດຕະໂນມັດ",
+    "matchSheetSize": "ປັບຂະໜາດເຄື່ອງໝາຍໃໝ່ໃຫ້ເໝາະກັບແຜ່ນ",
+    "matchSheetSizePercent": "ຂະໜາດລວມຂອງເຄື່ອງໝາຍໃໝ່ (%)"
   },
   "pageDisplay": {
     "pageLayout": "Page layout",

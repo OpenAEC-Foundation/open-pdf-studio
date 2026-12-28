@@ -250,6 +250,8 @@
     "smoothScrolling": "Défilement fluide",
     "smoothScrollingHint": "Anime le défilement à la molette et les sauts vers une page, qui glisse encore un instant. Désactivé : la page s'arrête dès que la molette s'arrête. Sous Linux, un redémarrage peut être nécessaire.",
     "dynamicScaling": "Mise à l'échelle automatique des annotations",
+    "matchSheetSize": "Adapter la taille des nouvelles annotations à la feuille",
+    "matchSheetSizePercent": "Taille générale des nouvelles annotations (%)",
     "snapToVertices": "Accrocher aux sommets (nœuds de polyligne)",
     "snapToStartPoints": "Accrocher aux points de départ"
   },

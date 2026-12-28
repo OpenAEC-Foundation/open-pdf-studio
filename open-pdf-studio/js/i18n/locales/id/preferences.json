@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Gulir halus",
     "smoothScrollingHint": "Menganimasikan pengguliran dengan roda tetikus dan lompatan ke halaman, sehingga halaman masih meluncur sebentar. Mati: halaman berhenti saat roda berhenti. Di Linux mungkin perlu memulai ulang.",
-    "dynamicScaling": "Skalakan markup otomatis"
+    "dynamicScaling": "Skalakan markup otomatis",
+    "matchSheetSize": "Sesuaikan ukuran markup baru dengan lembar",
+    "matchSheetSizePercent": "Ukuran keseluruhan markup baru (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Aplikasi PDF Bawaan",

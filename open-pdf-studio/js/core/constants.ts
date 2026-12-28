@@ -404,6 +404,9 @@ export const DEFAULT_PREFERENCES: Preferences = {
   // A vector snippet takes the annotations in its area along as fixed content (#1402).
   snippetWithAnnotations: true,
   dynamicMarkupScaling: true,
+  // Text, arrowheads and line width of new markups from the sheet (#1652).
+  matchSheetSize: false,
+  matchSheetSizePercent: 100,
   confirmBeforeDelete: true,
   // Hoekgrepen behouden de verhouding (#1323): Shift vrij, Ctrl vanuit het midden.
   cornerHandlesKeepRatio: false,
