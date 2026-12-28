@@ -10,6 +10,7 @@ import { createReadStream } from 'node:fs';
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { downloadBytes } from './download-with-retry.mjs';
 
 const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TESSDATA_DIR = path.join(PROJECT_DIR, 'src-tauri', 'resources', 'tessdata');
@@ -58,11 +59,7 @@ async function isAssetReady(asset) {
 }
 
 async function downloadAsset(asset) {
-  const response = await fetch(asset.url, { redirect: 'follow' });
-  if (!response.ok || !response.body) {
-    throw new Error(`Download failed for ${asset.name} (${response.status} ${response.statusText})`);
-  }
-  const bytes = new Uint8Array(await response.arrayBuffer());
+  const bytes = await downloadBytes(asset.url, { name: asset.name });
   const actual = createHash('sha256').update(bytes).digest('hex');
   if (actual !== asset.sha256) {
     throw new Error(`${asset.name}: SHA-256 mismatch (expected ${asset.sha256}, got ${actual})`);
