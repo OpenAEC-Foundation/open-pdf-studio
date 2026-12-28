@@ -20,9 +20,8 @@
 //   alleen de sleutel ontbrak.
 //
 // Welke soorten:
-// - /Square: ja.
-// - /Circle: alleen als het bestand de sleutel op deze ellips al had. In de
-//   gemeten bestanden komt geen gedraaide ellips voor.
+// - /Square en /Circle: ja. Een ellips die daar gedraaid is, heeft dezelfde
+//   sleutel met dezelfde /Matrix (gemeten aan het bestand van #1439).
 // - /FreeText: nooit. Daar telt /Rotation OP bij /Rotate en is ook hij de hoek
 //   van de /Matrix. De app draait een tekstvak in de inhoud, met een /Matrix
 //   zonder draaiing, en geeft de hoek al in /Rotate: met /Rotation erbij zou
@@ -39,6 +38,7 @@ import { PDFName, PDFDict, PDFArray, PDFNumber, PDFStream } from 'pdf-lib';
 
 const N = (n) => PDFName.of(n);
 const SLEUTEL = N('Rotation');
+const VORMEN = new Set(['/Square', '/Circle']);
 const soortVan = (dict) => dict.get(N('Subtype'))?.toString();
 
 /** Een hoek als waarde voor /Rotation: [0, 360), op 1e-4 graad; 0 = geen sleutel. */
@@ -71,14 +71,11 @@ const zelfdeHoek = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180) < 0.0
  * @param {import('pdf-lib').PDFContext} context
  * @param {PDFDict} dict  het nieuwe woordenboek, met zijn /AP
  * @param {number|undefined} rotatie  graden met de klok mee, uit het model
- * @param {PDFDict|null} [bron]  het woordenboek waar de annotatie uit komt
  */
-export function zetDraaiSleutel(context, dict, rotatie, bron = null) {
+export function zetDraaiSleutel(context, dict, rotatie) {
   if (!(dict instanceof PDFDict)) return;
   const soort = soortVan(dict);
-  const mag = soort === '/Square'
-    || (soort === '/Circle' && bron instanceof PDFDict && soortVan(bron) === soort && bron.get(SLEUTEL) !== undefined);
-  const waarde = mag ? draaiSleutelWaarde(rotatie) : 0;
+  const waarde = VORMEN.has(soort) ? draaiSleutelWaarde(rotatie) : 0;
   const getekend = waarde ? matrixDraaiing(context, dict) : null;
   if (getekend !== null && zelfdeHoek(getekend, waarde)) dict.set(SLEUTEL, PDFNumber.of(waarde));
   else dict.delete(SLEUTEL);
@@ -92,7 +89,7 @@ export function zetDraaiSleutel(context, dict, rotatie, bron = null) {
  * @returns {boolean} of het woordenboek veranderde
  */
 export function vulDraaiSleutelAan(context, dict) {
-  if (!(dict instanceof PDFDict) || soortVan(dict) !== '/Square' || dict.get(SLEUTEL) !== undefined) return false;
+  if (!(dict instanceof PDFDict) || !VORMEN.has(soortVan(dict)) || dict.get(SLEUTEL) !== undefined) return false;
   const eigen = context.lookup(dict.get(N('OPS_Rotation')));
   if (!(eigen instanceof PDFNumber)) return false;
   zetDraaiSleutel(context, dict, eigen.asNumber());

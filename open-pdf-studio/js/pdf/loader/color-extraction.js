@@ -24,7 +24,7 @@ import { getalopmaakReeks } from '../pdf-viewports.js';
 import { opmaakUitGetalopmaken, maatEenheid } from '../../core/maat-opmaak.js';
 import { blendUitPdf } from '../../annotations/blend-modes.js';
 import { leesStempelAp } from './stempel-ap.js';
-import { bboxInzet } from '../vorm-rand-inzet.js';
+import { eigenBBoxInzet } from '../vorm-rand-inzet.js';
 import { eldersGedraaid, getekendeInzet } from './elders-gedraaid.js';
 import { appearanceNaarPagina, beginCm, kiesGeometrieDraaiing } from './vreemde-draaiing.js';
 import { readDynamicStamp } from './dynamic-stamp-load.js';
@@ -227,6 +227,20 @@ async function leesVreemdeDraaiing(context, annotDict, subtypeName, rectArr) {
     });
   }
   return kiesGeometrieDraaiing({ punten, rect, ap, rotate, lijndikte: lijndikte ?? 1 });
+}
+
+// Een gedraaide veelhoek van de app die een ander programma verder draaide:
+// dat laat /Vertices staan en zet zijn eigen hoek in /Rotation en de /Matrix
+// van de appearance. De app schrijft /Rotation nooit op een veelhoek. Met
+// eigen knopen en stuurpunten (#1169) blijft de vorm zoals hij was.
+function eldersVerderGedraaid(context, annotDict, subtypeName) {
+  if (subtypeName !== '/Polygon' || annotDict.get(PDFName.of('OPS_CurveNodes')) !== undefined) return false;
+  const r = pdfNum(context.lookup(annotDict.get(PDFName.of('Rotation'))));
+  const ap = context.lookup(annotDict.get(PDFName.of('AP')));
+  const vorm = ap instanceof PDFDict ? context.lookup(ap.get(PDFName.of('N')))?.dict : null;
+  const m = vorm ? getallenUit(context, vorm.get(PDFName.of('Matrix'))) : null;
+  if (!Number.isFinite(r) || !m || m.length !== 6) return false;
+  return Math.abs((((-Math.atan2(m[1], m[0]) * 180 / Math.PI - r) % 360) + 540) % 360 - 180) < 0.05;
 }
 
 // Decode an appearance stream to text (handles /FlateDecode).
@@ -2233,7 +2247,10 @@ const result = {};
                     // Gedraaide rechthoek of ellips van de app (#1330): de
                     // halve rand om de hartlijn, zie vorm-rand-inzet.js.
                     if ((subtypeName === '/Square' || subtypeName === '/Circle') && colors.rotation !== undefined) {
-                      const inzet = bboxInzet([0, 1, 2, 3].map((j) => pdfNum(bbox2.get(j))));
+                      const inzet = eigenBBoxInzet({
+                        bbox: [0, 1, 2, 3].map((j) => pdfNum(bbox2.get(j))), rect: getallenUit(context, rect),
+                        rd: colors.vormRd, lijndikte: colors.borderWidth,
+                      });
                       if (inzet > 0) colors.vormBBoxInzet = inzet;
                     }
                   }
@@ -2250,13 +2267,16 @@ const result = {};
       // Een lijn, polylijn, veelhoek of inktstreek die een ander programma
       // draaide zonder de punten te draaien (#1330): de transformatie naar
       // waar de appearance ze tekent (loader/vreemde-draaiing.js). Niet bij
-      // een eigen draaiing (/OPS_Rotation): die punten staan al goed.
-      if (['/Polygon', '/PolyLine', '/Ink', '/Line'].includes(subtypeName) && colors.rotation === undefined) {
+      // een eigen draaiing (/OPS_Rotation): die punten staan al goed, behalve
+      // van een veelhoek die daarna elders verder gedraaid is (#1439).
+      if (['/Polygon', '/PolyLine', '/Ink', '/Line'].includes(subtypeName) && (colors.rotation === undefined || eldersVerderGedraaid(context, annotDict, subtypeName))) {
         try {
           const draaiing = await leesVreemdeDraaiing(context, annotDict, subtypeName, rect);
           if (draaiing) {
             colors.geometrieTransform = draaiing.matrix;
-            colors.vreemdeHoek = draaiing.hoek;
+            // Met de klok mee, bovenop de hoek die de punten al hadden.
+            if (colors.rotation !== undefined) colors.rotation = (((Math.round((colors.rotation - draaiing.hoek) * 100) / 100) % 360) + 360) % 360;
+            else colors.vreemdeHoek = draaiing.hoek;
           }
         } catch (_) { /* geen draaiing */ }
       }

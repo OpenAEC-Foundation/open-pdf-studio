@@ -1093,6 +1093,7 @@ js/pdf/form-layer/veld-grootte.test.mjs
 js/pdf/saver/veld-opmaak.test.mjs
 js/pdf/gedraaide-vorm-bijwerken-rondgang.test.mjs
 js/pdf/draaiing-sleutel-rondgang.test.mjs
+js/pdf/vorm-op-pagina-rondgang.test.mjs
 js/pdf/elders-gedraaid-rondgang.test.mjs
 js/ui/panels/bookmark-theme-contrast.test.mjs
 

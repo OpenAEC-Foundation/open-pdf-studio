@@ -146,7 +146,7 @@ test('lijn- en vul-dekking staan in de appearance en komen terug na heropenen', 
   assert.equal(per.zone.ca, 0.25);
   assert.deepEqual(per.zone.gso, { CA: 1, ca: 0.25 });
   assert.deepEqual(per.zone.gsv, { CA: 0.25, ca: 0.25 });
-  assert.match(per.zone.inhoud, /^\/GSo gs\n/);
+  assert.match(per.zone.inhoud, /^(1 0 0 1 [-\d. ]+ cm\n)?\/GSo gs\n/);
   assert.match(per.zone.inhoud, /q\n\/GSv gs\n/);
   // Ellips: rand 40 %, vulling dekkend.
   assert.deepEqual(per.ovaal.gso, { CA: 0.4, ca: 1 });

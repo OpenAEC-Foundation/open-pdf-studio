@@ -183,7 +183,7 @@ test('alleen verplaatst: de appearance houdt haar precieze hoek, dus /OPS_Rotati
   }
 });
 
-test('andere soorten: maskeervlak wel; ellips alleen als het bestand hem had; tekstvak en veelhoek niet', async () => {
+test('andere soorten: maskeervlak en ellips wel; tekstvak en veelhoek niet', async () => {
   const bytes = await opslaan(await leegBlad(), [
     { ...VAK, id: 'm', type: 'mask', rotation: 30 },
     { ...VAK, id: 'e', type: 'circle', y: 300, rotation: 30 },
@@ -191,7 +191,8 @@ test('andere soorten: maskeervlak wel; ellips alleen als het bestand hem had; te
     { ...basis, id: 't', type: 'textbox', x: 100, y: 600, width: 150, height: 40, text: 'Tekst', fontSize: 12, rotation: 30 },
   ]);
   assert.equal((await lees(bytes))[0].sleutel, 30, 'maskeervlak');
-  for (const soort of ['/Circle', '/Polygon', '/FreeText']) {
+  toetsVorm((await lees(bytes, '/Circle'))[0], 30, { w: VAK.width, h: VAK.height }, 'ellips');
+  for (const soort of ['/Polygon', '/FreeText']) {
     const [v] = await lees(bytes, soort);
     assert.ok(v, soort);
     assert.equal(v.sleutel, undefined, soort);

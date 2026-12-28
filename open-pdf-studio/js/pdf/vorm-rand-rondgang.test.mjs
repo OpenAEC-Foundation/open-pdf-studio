@@ -191,7 +191,7 @@ test('eigen rechthoek en ellips: rand binnen /Rect, /RD 0, en heropenen geeft de
   const doc = await PDFDocument.load(bytes);
   const n = doc.context.lookup(doc.context.lookup(doc.context.lookup(
     doc.getPages()[0].node.Annots().get(0)).get(PDFName.of('AP'))).get(PDFName.of('N')));
-  assert.deepEqual(n.dict.get(PDFName.of('BBox')).asArray().map((v) => v.asNumber()), [-1.5, -1.5, 121.5, 61.5]);
+  assert.deepEqual(n.dict.get(PDFName.of('BBox')).asArray().map((v) => v.asNumber()), [98.5, 630.5, 221.5, 693.5], 'in page coordinates (#1439)');
 
   // Twee keer heropenen en opslaan: de maat blijft gelijk.
   let huidige = bytes;
