@@ -58,8 +58,12 @@ try {
   // ── Border style: samples and None ───────────────────────────────────────
   const vak = { id: 'tb', type: 'textbox', x: 100, y: 100, width: 160, height: 50, text: 'Text', color: '#cc0000', strokeColor: '#cc0000', lineWidth: 2, borderStyle: 'dashed' };
   await zet([vak]);
-  await page.click('#prop-border-style');
-  await page.waitForSelector('.line-style-list');
+  // The panel may still settle after the selection: a scroll or resize closes the list.
+  for (let poging = 0; poging < 5 && !(await page.locator('.line-style-list').count()); poging++) {
+    await page.click('#prop-border-style');
+    await page.waitForSelector('.line-style-list', { timeout: 3000 }).catch(() => {});
+  }
+  await page.waitForSelector('.line-style-list', { timeout: 3000 });
   await shot(page, 'border-style-properties');
   const opties = await page.$$eval('.line-style-option', (els) => els.map((el) => ({
     v: el.dataset.value, tekst: el.textContent.trim(), d: !!el.querySelector('path'), actief: el.classList.contains('actief'),
