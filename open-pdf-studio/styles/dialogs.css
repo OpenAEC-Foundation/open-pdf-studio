@@ -3058,6 +3058,8 @@
 
 .print-preview-container {
   flex: 1;
+  overflow: hidden;
+  user-select: none;
   display: flex;
   align-items: center;
   justify-content: center;

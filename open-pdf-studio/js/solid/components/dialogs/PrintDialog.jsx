@@ -2,6 +2,7 @@ import { createSignal, createMemo, createEffect, on, onMount, onCleanup, batch, 
 import Dialog from '../Dialog.jsx';
 import NumberStepper from '../NumberStepper.jsx';
 import PosterOverview from './PosterOverview.jsx';
+import { createPreviewZoom } from './print-preview-zoom.js';
 import { posterSheetOverlaps } from '../../../pdf/print-poster-grid.js';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { state, getActiveDocument, getPageRotation } from '../../../core/state.js';
@@ -337,6 +338,8 @@ export default function PrintDialog(props) {
   let eigenschappenOpen = false;
 
   let canvasRef;
+  const previewZoom = createPreviewZoom(() => canvasRef, renderPreview);
+  onCleanup(previewZoom.reset);
 
   const close = () => closeDialog('print');
 
@@ -810,7 +813,7 @@ export default function PrintDialog(props) {
   // pixeldichtheid van het scherm.
   function canvasVak(vel) {
     const cssPerMm = Math.min(VOORBEELD_BREEDTE / vel.breedteMm, VOORBEELD_HOOGTE / vel.hoogteMm);
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = previewZoom.density(window.devicePixelRatio || 1);
     const cssBreedte = Math.max(1, Math.round(vel.breedteMm * cssPerMm));
     const cssHoogte = Math.max(1, Math.round(vel.hoogteMm * cssPerMm));
     const breedte = Math.max(1, Math.round(cssBreedte * dpr));
@@ -1549,6 +1552,7 @@ export default function PrintDialog(props) {
     previewPages, previewIndex, printContent, colorMode, plaatsingKeuzes, meerPerBlad, boekje, katern, boekjeZijden,
     bookletCreep, posterVellenLijst, tegenoverLijst,
   ], () => {
+    previewZoom.reset();
     renderPreview();
   }, { defer: true }));
 
@@ -2275,7 +2279,12 @@ export default function PrintDialog(props) {
             setPreviewIndex(first + index);
           }}
         />}</Show>
-        <div class="print-preview-container">
+        <div class="print-preview-container"
+          on:wheel={previewZoom.wheel}
+          on:pointerdown={previewZoom.start}
+          on:pointermove={previewZoom.pan}
+          on:lostpointercapture={previewZoom.stop}
+          on:dblclick={previewZoom.fit}>
           <canvas ref={canvasRef} id="print-preview-canvas" />
         </div>
         <Show when={afsnijMelding()}>

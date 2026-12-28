@@ -125,6 +125,52 @@ try {
   const inside = (inner, outer) => inner.left >= outer.left - 0.5 && inner.top >= outer.top - 0.5
     && inner.right <= outer.right + 0.5 && inner.bottom <= outer.bottom + 0.5;
 
+  // Inspect the sheet, not the print scale (#1672). A larger backing bitmap
+  // distinguishes a fresh render from merely stretching the fitted image.
+  const preview = page.locator('#print-preview-canvas');
+  const zoomPreview = async () => {
+    await page.waitForFunction(() => document.querySelector('#print-preview-canvas')?.style.width);
+    const fit = await preview.boundingBox();
+    const pixels = await preview.evaluate(c => c.width);
+    const x = fit.x + fit.width * 0.65, y = fit.y + fit.height * 0.4;
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, -500);
+    await page.waitForFunction(w => document.querySelector('#print-preview-canvas').width >= w * 2, pixels, { timeout: 10000 });
+    const enlarged = await preview.boundingBox();
+    assert.ok(enlarged.width > fit.width);
+    assert.ok(Math.abs(enlarged.x + enlarged.width * 0.65 - x) < 1, 'horizontal cursor anchor');
+    assert.ok(Math.abs(enlarged.y + enlarged.height * 0.4 - y) < 1, 'vertical cursor anchor');
+    return { fit, pixels, enlarged, x, y };
+  };
+  const inspectPreview = async (mode) => {
+    const values = () => page.locator('.print-zoom-row input').evaluateAll(inputs => inputs.map(i => i.value));
+    const before = await values();
+    const { fit, pixels, enlarged, x, y } = await zoomPreview();
+    for (const button of ['left', 'middle']) {
+      await page.mouse.move(x, y);
+      await page.mouse.down({ button });
+      await page.mouse.move(x + 12, y - 10);
+      await page.mouse.up({ button });
+    }
+    const moved = await preview.boundingBox();
+    assert.ok(Math.abs(moved.x - enlarged.x - 24) < 1 && Math.abs(moved.y - enlarged.y + 20) < 1, mode + ': both buttons pan');
+    await page.mouse.down();
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+    const edge = await preview.boundingBox();
+    assert.ok(edge.x + edge.width >= fit.x + fit.width - 1 && edge.y + edge.height >= fit.y + fit.height - 1, 'bounded pan');
+    assert.deepEqual(await values(), before, mode + ': print settings stay unchanged');
+    await page.mouse.dblclick(x, y);
+    await page.waitForFunction(w => document.querySelector('#print-preview-canvas').width === w, pixels);
+    assert.deepEqual(await preview.boundingBox(), fit, mode + ': double-click fits the sheet');
+    if (mode === 'normal') {
+      await zoomPreview();
+      await page.mouse.wheel(0, 1000);
+      await page.waitForFunction(w => document.querySelector('#print-preview-canvas').width === w, pixels);
+      assert.deepEqual(await preview.boundingBox(), fit, 'wheel zoom stops at fit');
+    }
+  };
+
   // 1. Nothing scrolls and nothing is clipped, in every print mode.
   // OPDS_UI_SCREENSHOT_DIR: a folder that gets one picture per case.
   const shots = process.env.OPDS_UI_SCREENSHOT_DIR;
@@ -139,6 +185,7 @@ try {
         // The poster overview is drawn once the page sizes are known.
         if (MODES[i] === 'poster') await page.waitForSelector('.print-dialog .poster-overview');
         await page.waitForTimeout(150);
+        if (viewport === VIEWPORTS[0] && language === 'en') await inspectPreview(MODES[i]);
         const m = await measure();
         const where = `${viewport.width}x${viewport.height} ${language} ${MODES[i]}`;
         if (shots) await page.locator('.print-dialog').screenshot({ path: path.join(shots, `${viewport.width}-${language}-${MODES[i]}.png`) });
@@ -274,6 +321,7 @@ try {
   if (shots) await page.locator('.print-dialog').screenshot({ path: path.join(shots, 'facing-cover-2-3.png') });
   const printButton = page.locator('.print-footer-right .pref-btn-primary');
   await page.waitForFunction(() => !document.querySelector('.print-footer-right .pref-btn-primary').disabled);
+  await zoomPreview(); // Print while zoomed and check the actual sheet sizes below.
   await printButton.click();
   await page.waitForSelector('.print-dialog', { state: 'detached' });
   await page.waitForFunction(() => window.printCalls.length >= 1);
