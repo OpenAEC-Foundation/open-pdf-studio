@@ -11,6 +11,13 @@
 // #1466: `copy`, `index` and `roll` in a Type 4 function take their count from
 // the stack. A count that is not a whole number between zero and the number of
 // values on the stack is an error in PostScript; the operator is then skipped.
+//
+// #1663: a predictor takes the size of a row from /Colors, /Columns and
+// /BitsPerComponent, and works through that size even when the stream holds one
+// byte. Sizes that cannot be a row (not whole and positive, or over 64 MiB,
+// which also covers the 32-bit overflow) make the filter invalid, like an
+// unknown predictor. An incomplete row of more than 4 MiB ends the stream;
+// a smaller one is still filled up as before.
 
 const WIDTHS_BEFORE = `            for (let j = start; j <= code; j++) {
               glyphsWidths[j] = width;
@@ -55,12 +62,53 @@ const ROLL_AFTER = `          if (n > 1 && n <= this.#sp && Number.isFinite(j) &
             const mod = (j % n + n) % n;
 `;
 
+const PREDICTOR_SIZE_BEFORE = `    this.pixBytes = colors * bits + 7 >> 3;
+    this.rowBytes = columns * colors * bits + 7 >> 3;
+    return this;
+`;
+const PREDICTOR_SIZE_AFTER = `    if (![colors, bits, columns].every(n => Number.isInteger(n) && n > 0) || bits > 16 || columns * colors * bits > 0x20000000) {
+      throw new FormatError("Invalid predictor row size");
+    }
+    this.pixBytes = Math.ceil(colors * bits / 8);
+    this.rowBytes = Math.ceil(columns * colors * bits / 8);
+    return this;
+`;
+const TIFF_ROW_BEFORE = `    const buffer = this.ensureBuffer(bufferLength + rowBytes);
+    const bits = this.bits;
+    const colors = this.colors;
+    const rawBytes = this.stream.getBytes(rowBytes);
+    this.eof = !rawBytes.length;
+    if (this.eof) {
+      return;
+    }
+`;
+const TIFF_ROW_AFTER = `    const bits = this.bits;
+    const colors = this.colors;
+    const rawBytes = this.stream.getBytes(rowBytes);
+    this.eof = !rawBytes.length || rowBytes > 0x400000 && rawBytes.length < rowBytes;
+    if (this.eof) {
+      return;
+    }
+    const buffer = this.ensureBuffer(bufferLength + rowBytes);
+`;
+const PNG_ROW_BEFORE = `    const predictor = this.stream.getByte();
+    const rawBytes = this.stream.getBytes(rowBytes);
+    this.eof = !rawBytes.length;
+`;
+const PNG_ROW_AFTER = `    const predictor = this.stream.getByte();
+    const rawBytes = this.stream.getBytes(rowBytes);
+    this.eof = !rawBytes.length || rowBytes > 0x400000 && rawBytes.length < rowBytes;
+`;
+
 const PATCHES = [
   ['/W range', '#1428', WIDTHS_BEFORE, WIDTHS_AFTER],
   ['/W2 range', '#1428', VMETRICS_BEFORE, VMETRICS_AFTER],
   ['copy', '#1466', COPY_BEFORE, COPY_AFTER],
   ['index', '#1466', INDEX_BEFORE, INDEX_AFTER],
   ['roll', '#1466', ROLL_BEFORE, ROLL_AFTER],
+  ['predictor row size', '#1663', PREDICTOR_SIZE_BEFORE, PREDICTOR_SIZE_AFTER],
+  ['TIFF predictor row', '#1663', TIFF_ROW_BEFORE, TIFF_ROW_AFTER],
+  ['PNG predictor row', '#1663', PNG_ROW_BEFORE, PNG_ROW_AFTER],
 ];
 
 export function patchBoundedLoops(source) {
