@@ -170,3 +170,19 @@ test('without any scale source the preference scale still applies to a new perim
     });
   });
 });
+
+test('a page scale alone overrides old tool preferences on that page only (#1668)', () => {
+  metVoorkeuren({ measureDistDimScale: 2, measureDistDimUnit: 'mm', measurePerimDimScale: 2 }, () => {
+    metDocument({ currentPage: 2, pageScales: { 2: { scaleRatio: '1:50', unit: 'mm' } } }, (doc) => {
+      const { voorvertoning, vastgelegd } = tekenMaatlijn();
+      assert.deepEqual(voorvertoning, ['1270', '1270']);
+      assert.equal(vastgelegd.measureText, '1270');
+      assert.equal(vastgelegd.measureScale, undefined);
+      const perimeter = createMeasurePerimeterAnnotation(OMTREK.map(p => ({ ...p })));
+      assert.equal(perimeter.measureText, '2540 mm');
+      assert.equal(perimeter.measureScale, undefined);
+      doc.currentPage = 1;
+      assert.equal(tekenMaatlijn().vastgelegd.measureScale, 2);
+    });
+  });
+});
