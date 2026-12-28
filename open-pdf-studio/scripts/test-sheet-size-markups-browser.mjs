@@ -57,6 +57,7 @@ try {
     const { state } = await import('/js/core/state.ts');
     if (state.preferences.matchSheetSize !== true) throw new Error('Save did not store the option');
     Object.assign(state.preferences, { enableObjectSnap: false, enableGridSnap: false, autoSelectAfterCreate: false });
+    Object.assign(state.preferences, { arrowHeadSize: 10, measureDistFontSize: 5 });
   });
 
   const teken = async (tool, punten) => {
@@ -89,12 +90,21 @@ try {
   const maat1 = await teken('measureDistance', maatpunten);
   const pijl1 = await teken('arrow', [[60, 140], [220, 140]]);
   assert.deepEqual([maat1.type, maat1.fontSize, maat1.headSize], ['measureDistance', 6.5, 6.5], 'as high as the printed dimensions');
-  assert.deepEqual([pijl1.type, pijl1.headSize], ['arrow', 5.9], 'an arrow keeps its proportion to a dimension');
+  assert.deepEqual([pijl1.type, pijl1.headSize], ['arrow', 10], 'the 6.5 pt reference sheet keeps the configured arrow size');
+
+  // Changing the dimension style alone must not resize new arrows (#1670).
+  await page.evaluate(async () => {
+    (await import('/js/core/state.ts')).state.preferences.measureDistFontSize = 8;
+  });
+  const pijlAnderFont = await teken('arrow', [[60, 190], [220, 190]]);
+  assert.equal(pijlAnderFont.headSize, pijl1.headSize, 'arrow size is independent of the dimension font');
 
   await page.evaluate(async () => (await import('/js/pdf/renderer.js')).goToPage(2));
   await page.waitForTimeout(500);
   const maat2 = await teken('measureDistance', maatpunten);
   assert.deepEqual([maat2.page, maat2.fontSize, maat2.headSize], [2, 9, 9], 'the larger sheet without dimensions goes by the paper');
+  const pijl2 = await teken('arrow', [[60, 140], [220, 140]]);
+  assert.deepEqual([pijl2.page, pijl2.headSize], [2, 13.8], 'the larger sheet scales the arrow by 9 / 6.5');
   const eerste = await page.evaluate(async () => (await import('/js/core/state.ts')).getActiveDocument().annotations[0].fontSize);
   assert.equal(eerste, 6.5, 'an existing markup is not changed');
 
