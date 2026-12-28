@@ -23,18 +23,33 @@ mode=${1:-lint}
 # settled; it is not a waiver for the submission itself.
 lint=(flatpak run --command=flatpak-builder-lint org.flatpak.Builder --exceptions --user-exceptions flatpak/lint-exceptions.json)
 
+# The metainfo checks fetch every screenshot. Try again when the server gave a
+# passing error (5xx); any other finding fails at once.
+with_screenshots() {
+  local attempt out status
+  for attempt in 1 2 3 4; do
+    status=0
+    out=$("$@" 2>&1) || status=$?
+    printf '%s\n' "$out"
+    if [ "$status" -eq 0 ]; then return 0; fi
+    if [ "$attempt" -eq 4 ] || ! grep -qE 'status code: 5[0-9][0-9]' <<<"$out"; then return "$status"; fi
+    echo "Screenshot server error, attempt $attempt; trying again in $((attempt * ${RETRY_SECONDS:-20})) s"
+    sleep $((attempt * ${RETRY_SECONDS:-20}))
+  done
+}
+
 node flatpak/generate-sources.mjs
 
 case "$mode" in
   lint)
     desktop-file-validate "flatpak/$app_id.desktop"
-    appstreamcli validate --pedantic --explain "flatpak/$app_id.metainfo.xml"
+    with_screenshots appstreamcli validate --pedantic --explain "flatpak/$app_id.metainfo.xml"
 
     version=$(node -p "require('./open-pdf-studio/package.json').version")
     commit=$(git rev-parse HEAD)
     rm -rf flathub-out
     node flatpak/flathub-manifest.mjs --tag "v$version" --commit "$commit" --out flathub-out
-    "${lint[@]}" appstream "flatpak/$app_id.metainfo.xml"
+    with_screenshots "${lint[@]}" appstream "flatpak/$app_id.metainfo.xml"
     "${lint[@]}" manifest "flathub-out/$app_id.yml"
     ;;
   build)
