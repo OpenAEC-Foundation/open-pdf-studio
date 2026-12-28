@@ -291,3 +291,14 @@ test('detection from a drawn box: progress after the box, Cancel applies nothing
   assert.deepEqual(ratios(doc), { 1: '1:100', 2: '1:50' });
   assert.equal(doc.pageScales[2].method, 'ocr');
 });
+
+test('Detect Page Scales respects empty end-of-line items and real mixed inches (#1669)', async () => {
+  const [doc] = openen(nieuwDoc(2));
+  doc.pdfDoc.getPage = async n => ({
+    getTextContent: async () => ({ items: [
+      { str: '1' }, { str: '', hasEOL: true }, { str: n === 1 ? '1/2" = 1\'-0"' : '1 1/2" = 1\'-0"' },
+    ] }),
+  });
+  await app.detecteerPaginaSchalen(doc, [1, 2]);
+  assert.deepEqual(ratios(doc), { 1: '1:24', 2: '1:8' });
+});

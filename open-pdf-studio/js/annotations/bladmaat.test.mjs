@@ -49,14 +49,14 @@ test('the overall size stays between 75 and 200 percent', () => {
   assert.deepEqual([50, 75, 120, 500, 'x', 0].map(bladmaatPercentage), [75, 75, 120, 200, 100, 100]);
 });
 
-test('a dimension takes the height, the rest keeps its proportion, other types stay as they are', () => {
+test('a dimension takes the height, text and arrows keep their size on the reference sheet', () => {
   const maat = pasBladmaatToe({ type: 'measureDistance', headSize: 12, fontSize: undefined, lineWidth: 2 }, 6.5);
   assert.deepEqual([maat.fontSize, maat.headSize, maat.lineWidth], [6.5, 6.5, 1.18]);
   const pijl = pasBladmaatToe({ type: 'arrow', headSize: 10, lineWidth: 2 }, 6.5, { pijlKop: 10 });
   const ballon = pasBladmaatToe({ type: 'callout', headSize: 7, fontSize: 14, lineWidth: 1 }, 6.5, { pijlKop: 10 });
-  assert.equal(pijl.headSize, 5.9);
+  assert.equal(pijl.headSize, 10);
   assert.equal(ballon.headSize, pijl.headSize, 'arrows and callouts have the same arrowhead');
-  assert.equal(ballon.fontSize, 8.5);
+  assert.equal(ballon.fontSize, 14);
   const vak = { type: 'box', lineWidth: 2 };
   assert.equal(pasBladmaatToe(vak, 6.5), vak);
 });
@@ -101,7 +101,7 @@ test('every page its own size, also through the drawing tools', () => metVoorkeu
   const pijl = createAnnotationFromTool('arrow', 10, 10, 200, 10);
   const ballon = createAnnotationFromTool('callout', 10, 10, 300, 200);
   assert.equal(pijl.headSize, ballon.headSize);
-  assert.ok(pijl.headSize < (state.preferences.arrowHeadSize || 8));
+  assert.equal(pijl.headSize, state.preferences.arrowHeadSize || 8);
   doc.currentPage = 2;
   assert.ok(createAnnotationFromTool('arrow', 10, 10, 200, 10).headSize > pijl.headSize);
   const vlak = createMeasureAreaAnnotation([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 50 }]);
@@ -125,3 +125,15 @@ test('a page that cannot be read falls back without an error', () => metVoorkeur
   try { await bereidBladmaatVoor(doc, 1).klaar; } finally { console.warn = warn; }
   assert.equal(bladTeksthoogte(doc, 1), 6.5);
 }));
+
+test('changing the dimension style leaves new sheet-sized text and arrows alone (#1670)', () => {
+  for (const maatHoogte of [5, 8, 11]) {
+    const stijl = { maatHoogte, pijlKop: 13 };
+    for (const type of ['arrow', 'splineArrow', 'textbox', 'callout']) {
+      const a = pasBladmaatToe({ type, headSize: 13, lineWidth: 1.3, fontSize: 13 }, 8, stijl);
+      assert.deepEqual([a.headSize, a.lineWidth, a.fontSize], [16, 1.6, 16], type);
+    }
+    const maat = pasBladmaatToe({ type: 'measureDistance', fontSize: maatHoogte }, 8, stijl);
+    assert.deepEqual([maat.fontSize, maat.headSize], [8, 8]);
+  }
+});

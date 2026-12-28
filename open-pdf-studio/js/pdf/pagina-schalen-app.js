@@ -101,11 +101,12 @@ export function zetSchaalOpPaginasEnGebieden(doc, pages, ratio, unit = 'mm') {
   }
 }
 
-/** Text items of a page as { text } lines. */
+/** Keep PDF.js positions and line endings, including empty line-break items. */
 async function paginaTekst(doc, pageNum) {
   const page = await doc.pdfDoc.getPage(pageNum);
   const inhoud = await page.getTextContent();
-  return (inhoud.items || []).map((i) => ({ text: i.str || '' })).filter((r) => r.text.trim());
+  const items = inhoud.items || [];
+  return items.some(i => i.str?.trim()) ? items : [];
 }
 
 /**
