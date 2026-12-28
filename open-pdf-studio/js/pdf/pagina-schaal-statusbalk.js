@@ -57,6 +57,12 @@ export function schaalVanPagina(doc, pageNum) {
  * @returns {{heel:boolean, ratio:string|null, unit:string|null, schalen:string[]} | null}
  */
 export function schaalgebiedVanPagina(gebieden, maat) {
+  const { gebieden: _raak, ...uit } = gebiedMetTreffers(gebieden, maat) || {};
+  return gebiedMetTreffers(gebieden, maat) ? uit : null;
+}
+
+// As schaalgebiedVanPagina, with `gebieden`: the regions hit at the probe points.
+function gebiedMetTreffers(gebieden, maat) {
   const lijst = (gebieden || []).filter((g) => g && g.width > 0 && g.height > 0);
   if (!lijst.length) return null;
   const ratioVan = (g) => normaliseerSchaal(g.scaleString || '1:100') || String(g.scaleString || '');
@@ -73,7 +79,20 @@ export function schaalgebiedVanPagina(gebieden, maat) {
   if (!eerste) return deels;
   const zelfde = (g) => g && ratioVan(g) === ratioVan(eerste) && (g.units || 'mm') === (eerste.units || 'mm');
   if (!proef.every(zelfde)) return deels;
-  return { heel: true, ratio: ratioVan(eerste), unit: eerste.units || 'mm', schalen };
+  return { heel: true, ratio: ratioVan(eerste), unit: eerste.units || 'mm', schalen, gebieden: [...new Set(proef)] };
+}
+
+/**
+ * The scale regions a scale chosen in the status bar is written to (#1660):
+ * the regions that give the whole page one scale. Choosing a scale there
+ * changes them, so the field and the "scale region on page" of the ribbon
+ * stay one setting. Empty when regions cover only part of the page: those
+ * are scales of a detail and keep their own value.
+ * @returns {object[]}
+ */
+export function gebiedenVoorHelePagina(gebieden, maat) {
+  const g = gebiedMetTreffers(gebieden, maat);
+  return g?.heel ? g.gebieden : [];
 }
 
 /**
@@ -131,10 +150,13 @@ export function eenheidVoorPreset(ratio, huidig) {
  *  - KEUZE_KALIBREER: open the calibration dialog;
  *  - KEUZE_WIS: clear the page scale of the pages that have one;
  *  - a scale: set it on the pages (doelPaginas), unless they all have it.
- * @param {{keuze:string, pageNum:number, selectie?:Iterable<number>, schalen?:object|null, numPages?:number}} invoer
+ *  A scale region that holds for the whole current page (`gebied`, from
+ *  schaalgebiedVanPagina) counts as the scale of that page: its unit is kept
+ *  and a choice that differs from it is carried out (#1660).
+ * @param {{keuze:string, pageNum:number, selectie?:Iterable<number>, schalen?:object|null, numPages?:number, gebied?:object|null}} invoer
  * @returns {{actie:'niets'} | {actie:'kalibreer'} | {actie:'zet', paginas:number[], ratio:string|null, unit?:string}}
  */
-export function besluitStatusSchaal({ keuze, pageNum, selectie = [], schalen = null, numPages = Infinity }) {
+export function besluitStatusSchaal({ keuze, pageNum, selectie = [], schalen = null, numPages = Infinity, gebied = null }) {
   const niets = { actie: 'niets' };
   if (keuze === KEUZE_KALIBREER) return { actie: 'kalibreer' };
   if (keuze == null || keuze === KEUZE_HUIDIG) return niets;
@@ -146,7 +168,9 @@ export function besluitStatusSchaal({ keuze, pageNum, selectie = [], schalen = n
   }
   const ratio = normaliseerSchaal(keuze);
   if (!ratio) return niets;
-  const unit = eenheidVoorPreset(ratio, schalen?.[pageNum]?.unit);
-  const alGezet = paginas.every((p) => schalen?.[p]?.scaleRatio === ratio && (schalen[p].unit || 'mm') === unit);
+  const heel = gebied?.heel ? gebied : null;
+  const unit = eenheidVoorPreset(ratio, heel ? heel.unit : schalen?.[pageNum]?.unit);
+  const gebiedGelijk = !heel || (heel.ratio === ratio && (heel.unit || 'mm') === unit);
+  const alGezet = gebiedGelijk && paginas.every((p) => schalen?.[p]?.scaleRatio === ratio && (schalen[p].unit || 'mm') === unit);
   return alGezet ? niets : { actie: 'zet', paginas, ratio, unit };
 }
