@@ -134,6 +134,7 @@ async function laadVormvoorbeeld(w, extra = {}) {
   return laadMetStubs('./shape-preview.js', {
     ...w.basis,
     buildAnnotationProps: (tool) => ({ type: tool }),
+    metBladmaat: (a) => a,
     withSymbolInsertFormat: (_t, a) => a,
     getAnnotationType: () => null,
     drawAnnotation, drawSnapIndicator,
