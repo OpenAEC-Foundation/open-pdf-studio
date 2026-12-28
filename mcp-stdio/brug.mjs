@@ -7,6 +7,8 @@
 // extensie in Claude Desktop niet leeg als Claude eerder start dan de app, en
 // werkt ze zodra de app draait.
 
+import { httpPost } from './http-post.mjs';
+
 export const NIET_BEREIKBAAR =
   'Open PDF Studio is not reachable. Start Open PDF Studio and check ' +
   'Settings > General > AI link (MCP) (on by default). The port there must match the port ' +
@@ -21,7 +23,7 @@ const fout = (id, code, message) => JSON.stringify({ jsonrpc: '2.0', id, error: 
  * @returns {(regel: string) => Promise<string|null>} verwerkt één regel, geeft
  *   de te schrijven antwoordregel of null (geen antwoord)
  */
-export function maakBrug({ endpoint, tools, versie, fetchFn = fetch }) {
+export function maakBrug({ endpoint, tools, versie, fetchFn = httpPost }) {
   async function stuurDoor(body) {
     const res = await fetchFn(endpoint, {
       method: 'POST',

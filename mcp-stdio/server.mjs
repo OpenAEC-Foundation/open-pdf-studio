@@ -34,6 +34,7 @@
 import readline from 'node:readline';
 import { readFileSync } from 'node:fs';
 import { maakBrug } from './brug.mjs';
+import { httpPost } from './http-post.mjs';
 
 const PORT = process.env.OPS_MCP_PORT || process.env.MCP_PORT || '9223';
 const HOST = process.env.OPS_MCP_HOST || '127.0.0.1';
@@ -53,7 +54,7 @@ const VERSIE = leesJson('package.json', {}).version || '0.0.0';
 // ── --probe: one-shot reachability check (writes to stderr, never stdout) ──
 if (process.argv.includes('--probe')) {
   try {
-    const res = await fetch(ENDPOINT, {
+    const res = await httpPost(ENDPOINT, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),

@@ -46,6 +46,7 @@ copyFileSync(join(MAP, 'icon.png'), join(BUILD, 'icon.png'));
 copyFileSync(join(MAP, 'README.md'), join(BUILD, 'README.md'));
 copyFileSync(join(BRUG, 'server.mjs'), join(BUILD, 'server', 'index.mjs'));
 copyFileSync(join(BRUG, 'brug.mjs'), join(BUILD, 'server', 'brug.mjs'));
+copyFileSync(join(BRUG, 'http-post.mjs'), join(BUILD, 'server', 'http-post.mjs'));
 copyFileSync(join(BRUG, 'tools.json'), join(BUILD, 'server', 'tools.json'));
 schrijfJson(join(BUILD, 'server', 'package.json'), {
   name: 'open-pdf-studio-mcpb-server',
