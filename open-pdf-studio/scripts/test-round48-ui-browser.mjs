@@ -58,12 +58,10 @@ try {
   // ── Border style: samples and None ───────────────────────────────────────
   const vak = { id: 'tb', type: 'textbox', x: 100, y: 100, width: 160, height: 50, text: 'Text', color: '#cc0000', strokeColor: '#cc0000', lineWidth: 2, borderStyle: 'dashed' };
   await zet([vak]);
-  // The panel may still settle after the selection: a scroll or resize closes the list.
-  for (let poging = 0; poging < 5 && !(await page.locator('.line-style-list').count()); poging++) {
-    await page.click('#prop-border-style');
-    await page.waitForSelector('.line-style-list', { timeout: 3000 }).catch(() => {});
-  }
-  await page.waitForSelector('.line-style-list', { timeout: 3000 });
+  await page.click('#prop-border-style');
+  // The click scrolls the panel first; that scroll must not close the list.
+  await page.waitForTimeout(300);
+  await page.waitForSelector('.line-style-list', { timeout: 5000 });
   await shot(page, 'border-style-properties');
   const opties = await page.$$eval('.line-style-option', (els) => els.map((el) => ({
     v: el.dataset.value, tekst: el.textContent.trim(), d: !!el.querySelector('path'), actief: el.classList.contains('actief'),
@@ -76,6 +74,15 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.line-style-list').count(), 0);
   assert.deepEqual((await model()).selectie, ['tb']);
+  // A scroll that moves the field away from the list closes it.
+  await page.click('#prop-border-style');
+  await page.waitForSelector('.line-style-list', { timeout: 5000 });
+  await page.evaluate(() => {
+    let el = document.querySelector('#prop-border-style');
+    while (el && el.scrollHeight <= el.clientHeight + 40) el = el.parentElement;
+    el.scrollTop += el.scrollTop > 40 ? -40 : 40;
+  });
+  await page.waitForSelector('.line-style-list', { state: 'detached', timeout: 5000 });
 
   await page.click('#prop-border-style');
   await page.click('.line-style-option[data-value="none"]');
