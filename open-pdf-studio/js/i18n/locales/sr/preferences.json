@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Глатко померање",
     "smoothScrollingHint": "Анимира померање точкићем миша и скокове на страницу, која још мало клизи. Искључено: страница стаје када стане точкић. На Linux-у може бити потребно поновно покретање.",
-    "dynamicScaling": "Аутоматски скалирај ознаке"
+    "dynamicScaling": "Аутоматски скалирај ознаке",
+    "matchSheetSize": "Прилагоди величину нових ознака листу",
+    "matchSheetSizePercent": "Укупна величина нових ознака (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Подразумевана PDF апликација",

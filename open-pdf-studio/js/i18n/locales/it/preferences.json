@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Scorrimento fluido",
     "smoothScrollingHint": "Anima lo scorrimento con la rotellina e i salti a una pagina, che continua a scorrere per un attimo. Disattivato: la pagina si ferma quando si ferma la rotellina. Su Linux può essere necessario un riavvio.",
-    "dynamicScaling": "Scala automatica delle annotazioni"
+    "dynamicScaling": "Scala automatica delle annotazioni",
+    "matchSheetSize": "Adatta la dimensione delle nuove annotazioni al foglio",
+    "matchSheetSizePercent": "Dimensione generale delle nuove annotazioni (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Applicazione PDF predefinita",

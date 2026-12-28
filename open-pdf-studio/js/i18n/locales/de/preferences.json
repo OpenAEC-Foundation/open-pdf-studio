@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Weiches Scrollen",
     "smoothScrollingHint": "Scrollen mit dem Mausrad und Sprünge zu einer Seite animieren, sodass die Seite kurz nachgleitet. Aus: Die Seite stoppt, sobald das Rad stoppt. Unter Linux kann ein Neustart nötig sein.",
-    "dynamicScaling": "Markierungen automatisch skalieren"
+    "dynamicScaling": "Markierungen automatisch skalieren",
+    "matchSheetSize": "Größe neuer Markierungen an das Blatt anpassen",
+    "matchSheetSizePercent": "Gesamtgröße neuer Markierungen (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Standard-PDF-Anwendung",

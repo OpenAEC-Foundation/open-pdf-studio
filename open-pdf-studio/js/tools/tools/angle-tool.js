@@ -1,4 +1,5 @@
 import { getActiveDocument } from '../../core/state.js';
+import { metBladmaat } from '../../annotations/bladmaat-app.js';
 import { applyToolTransform } from '../tool-context.js';
 import { zetRechtopRond } from '../../pdf/weergave-ruimte.js';
 
@@ -54,7 +55,7 @@ export const measureAngleTool = {
       if (angleDeg > 180) angleDeg = 360 - angleDeg;
 
       const prefs = state.preferences;
-      const ann = ctx.createAnnotation({
+      const ann = ctx.createAnnotation(metBladmaat({
         type: 'measureAngle',
         page: getActiveDocument()?.currentPage || 1,
         point1: { x: p1.x, y: p1.y },
@@ -67,7 +68,7 @@ export const measureAngleTool = {
         strokeColor: prefs.measureDistStrokeColor || '#ff0000',
         lineWidth: prefs.measureDistLineWidth || 1,
         opacity: (prefs.measureDistOpacity || 100) / 100,
-      });
+      }));
       const doc = state.documents[state.activeDocumentIndex];
       if (doc) doc.annotations.push(ann);
       ctx.recordAdd(ann);

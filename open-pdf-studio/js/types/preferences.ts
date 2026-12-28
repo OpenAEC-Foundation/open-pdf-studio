@@ -290,6 +290,8 @@ export interface Preferences {
   clickAddsToSelection: boolean;
   snippetWithAnnotations: boolean;
   dynamicMarkupScaling: boolean;
+  matchSheetSize: boolean;
+  matchSheetSizePercent: number;
   confirmBeforeDelete: boolean;
   cornerHandlesKeepRatio: boolean;
   showReadOnlyNotice: boolean;

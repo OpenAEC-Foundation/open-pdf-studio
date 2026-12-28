@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Плавная прокрутка",
     "smoothScrollingHint": "Анимирует прокрутку колесом мыши и переходы к странице, которая ещё немного скользит. Выкл.: страница останавливается вместе с колесом. В Linux может потребоваться перезапуск.",
-    "dynamicScaling": "Автомасштабирование пометок"
+    "dynamicScaling": "Автомасштабирование пометок",
+    "matchSheetSize": "Подбирать размер новых пометок по листу",
+    "matchSheetSizePercent": "Общий размер новых пометок (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Приложение PDF по умолчанию",

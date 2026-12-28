@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Плавно превъртане",
     "smoothScrollingHint": "Анимира превъртането с колелцето на мишката и скоковете към страница, която се плъзга още малко. Изключено: страницата спира, когато колелцето спре. В Linux може да е нужен рестарт.",
-    "dynamicScaling": "Автоматично мащабиране на маркировките"
+    "dynamicScaling": "Автоматично мащабиране на маркировките",
+    "matchSheetSize": "Размер на новите маркировки според листа",
+    "matchSheetSizePercent": "Общ размер на новите маркировки (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Програма по подразбиране за PDF",

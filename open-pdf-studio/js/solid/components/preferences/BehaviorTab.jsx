@@ -196,6 +196,16 @@ export default function BehaviorTab(props) {
             <span>{t('behavior.dynamicScaling') || t('measure.dynamicScaling') || 'Auto-scale markups'}</span>
           </label>
         </div>
+        <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
+            <input type="checkbox" checked={p.matchSheetSize[0]()} onChange={e => p.matchSheetSize[1](e.target.checked)} />
+            <span>{t('behavior.matchSheetSize')}</span>
+          </label>
+        </div>
+        <div class="pref-row">
+          <label>{t('behavior.matchSheetSizePercent')}</label>
+          <input type="text" inputmode="decimal" data-getal min="75" max="200" value={p.matchSheetSizePercent[0]()} onInput={e => p.matchSheetSizePercent[1](parseInt(e.target.value) || 100)} disabled={!p.matchSheetSize[0]()} />
+        </div>
       </fieldset>
 
       <fieldset class="pref-fieldset">

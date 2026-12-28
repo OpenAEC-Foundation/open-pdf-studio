@@ -1,4 +1,5 @@
 import { state, getActiveDocument } from '../../core/state.js';
+import { metBladmaat } from '../../annotations/bladmaat-app.js';
 import { cloneAnnotation } from '../../annotations/factory.js';
 import { recordModify } from '../../core/undo-manager.js';
 import { getMeasureScale, maatlijnTekst, expandArcPoints, herberekenVlakMaat, vlakMeting, vlakZijdeTeksten, vlakTekst } from '../../annotations/measurement.js';
@@ -156,7 +157,7 @@ export const measureDistanceTool = {
       } else {
         mText = maatlijnTekst(opmaakDrager, dist);
       }
-      const ann = ctx.createAnnotation({
+      const ann = ctx.createAnnotation(metBladmaat({
         type: 'measureDistance',
         page: currentPage,
         startX, startY, endX, endY,
@@ -179,7 +180,7 @@ export const measureDistanceTool = {
         measurePixels: dist.pixels,
         measureScale: dimScale || undefined,
         measurePrecision: dimPrecision,
-      });
+      }));
       const doc = state.documents[state.activeDocumentIndex];
       if (doc) doc.annotations.push(ann);
       ctx.recordAdd(ann);
@@ -251,8 +252,13 @@ export const measureDistanceTool = {
     const p1 = state.dimPoints[0];
     const sHead = prefs.measureDistStartHead || 'openCircle';
     const eHead = prefs.measureDistEndHead || 'openCircle';
-    const hSize = prefs.measureDistHeadSize || 12;
-    const fSize = prefs.measureDistFontSize || undefined;
+    const { headSize: hSize, fontSize: fSize, lineWidth: lijn } = metBladmaat({
+      type: 'measureDistance',
+      headSize: prefs.measureDistHeadSize || 12,
+      fontSize: prefs.measureDistFontSize || undefined,
+      lineWidth: prefs.measureDistLineWidth || 1,
+    });
+    canvasCtx.lineWidth = lijn;
     const dimExt = prefs.measureDistDimExtension !== false; // default ON
     // Zelfde regel als bij het vastleggen: elke schaalbron van het document,
     // ook de kalibratie en de viewports uit de PDF (#554), gaat voor de

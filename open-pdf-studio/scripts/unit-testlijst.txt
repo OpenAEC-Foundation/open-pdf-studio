@@ -377,6 +377,7 @@ js/tools/tools/maatlijn-afstand.test.mjs
 js/annotations/userunit-schaalbronnen.test.mjs
 js/annotations/userunit-gemengd-document.test.mjs
 js/annotations/dynamic-scaling-eenheid.test.mjs
+js/annotations/bladmaat.test.mjs
 js/solid/components/dialogs/confirm-dialog-i18n.test.mjs
 js/annotations/vlak-zijden.test.mjs
 js/annotations/vlak-maat.test.mjs

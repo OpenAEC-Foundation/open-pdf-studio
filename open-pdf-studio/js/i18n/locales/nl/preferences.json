@@ -251,7 +251,9 @@
     "ribbonLayoutCollapsed": "Ingeklapt lint (alleen de tabstrook)",
     "smoothScrolling": "Vloeiend scrollen",
     "smoothScrollingHint": "Scrollen met het muiswiel en sprongen naar een pagina animeren, zodat de pagina nog even doorglijdt. Uit: de pagina staat stil zodra het wiel stilstaat. Op Linux kan een herstart nodig zijn.",
-    "dynamicScaling": "Markeringen automatisch schalen"
+    "dynamicScaling": "Markeringen automatisch schalen",
+    "matchSheetSize": "Nieuwe markeringen afstemmen op het blad",
+    "matchSheetSizePercent": "Grootte van nieuwe markeringen (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Standaard PDF-toepassing",

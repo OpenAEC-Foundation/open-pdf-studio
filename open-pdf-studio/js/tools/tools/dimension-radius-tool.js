@@ -9,6 +9,7 @@
 //   * Diameter — click one side, then the opposite side. Arrowheads both ends.
 
 import { getActiveDocument } from '../../core/state.js';
+import { metBladmaat } from '../../annotations/bladmaat-app.js';
 import { applyToolTransform } from '../tool-context.js';
 
 // Shared 2-click flow. `kind` selects the label prefix + arrow styling.
@@ -44,7 +45,7 @@ function makeDimTool(name, kind) {
       const page = getActiveDocument()?.currentPage || 1;
       const dist = ctx.calculateDistance(p1.x, p1.y, p2.x, p2.y, page);
       const prefs = ctx.prefs;
-      const ann = ctx.createAnnotation({
+      const ann = ctx.createAnnotation(metBladmaat({
         type: 'measureDistance',
         page,
         startX: p1.x, startY: p1.y,
@@ -62,7 +63,7 @@ function makeDimTool(name, kind) {
         measureValue: dist.value,
         measureUnit: dist.unit,
         measurePixels: dist.pixels,
-      });
+      }));
       const doc = getActiveDocument();
       if (doc) doc.annotations.push(ann);
       ctx.recordAdd(ann);
@@ -86,12 +87,19 @@ function makeDimTool(name, kind) {
       canvasCtx.save();
       applyToolTransform(canvasCtx);
       canvasCtx.strokeStyle = ctx.prefs.measureDistStrokeColor || '#FF0000';
-      canvasCtx.lineWidth = ctx.prefs.measureDistLineWidth || 1;
+      const maat = metBladmaat({
+        type: 'measureDistance',
+        headSize: ctx.prefs.measureDistHeadSize || 12,
+        fontSize: ctx.prefs.measureDistFontSize || undefined,
+        lineWidth: ctx.prefs.measureDistLineWidth || 1,
+      });
+      canvasCtx.lineWidth = maat.lineWidth;
       ctx.drawDimension(canvasCtx, {
         startX: st.p1.x, startY: st.p1.y, endX: px, endY: py,
         startHead: kind === 'radius' ? 'none' : 'closed',
         endHead: 'closed',
-        headSize: ctx.prefs.measureDistHeadSize || 12,
+        headSize: maat.headSize,
+        fontSize: maat.fontSize,
         color: ctx.prefs.measureDistStrokeColor || '#FF0000',
         measureText: labelFor(ctx, dist),
       });

@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "মসৃণ স্ক্রলিং",
     "smoothScrollingHint": "মাউস হুইলে স্ক্রল ও কোনো পৃষ্ঠায় যাওয়া অ্যানিমেট করে, ফলে পৃষ্ঠা আরও একটু গড়িয়ে যায়। বন্ধ: হুইল থামলেই পৃষ্ঠা থামে। Linux-এ পুনরায় চালু করতে হতে পারে।",
-    "dynamicScaling": "মার্কআপ স্বয়ংক্রিয়ভাবে স্কেল করুন"
+    "dynamicScaling": "মার্কআপ স্বয়ংক্রিয়ভাবে স্কেল করুন",
+    "matchSheetSize": "নতুন মার্কআপের আকার শিটের সঙ্গে মেলান",
+    "matchSheetSizePercent": "নতুন মার্কআপের সামগ্রিক আকার (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "ডিফল্ট PDF অ্যাপ্লিকেশন",

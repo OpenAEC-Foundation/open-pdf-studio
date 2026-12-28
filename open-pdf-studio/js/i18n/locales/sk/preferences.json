@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Plynulé posúvanie",
     "smoothScrollingHint": "Animuje posúvanie kolieskom myši a skoky na stránku, ktorá potom chvíľu dobieha. Vypnuté: stránka sa zastaví, keď sa zastaví koliesko. V Linuxe môže byť potrebný reštart.",
-    "dynamicScaling": "Automaticky meniť mierku označení"
+    "dynamicScaling": "Automaticky meniť mierku označení",
+    "matchSheetSize": "Veľkosť nových označení podľa výkresu",
+    "matchSheetSizePercent": "Celková veľkosť nových označení (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Predvolená PDF aplikácia",

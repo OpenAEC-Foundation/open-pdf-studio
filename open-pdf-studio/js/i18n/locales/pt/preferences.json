@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Deslocamento suave",
     "smoothScrollingHint": "Anima o deslocamento com a roda do rato e os saltos para uma página, que continua a deslizar por instantes. Desligado: a página para quando a roda para. No Linux pode ser necessário reiniciar.",
-    "dynamicScaling": "Dimensionar marcações automaticamente"
+    "dynamicScaling": "Dimensionar marcações automaticamente",
+    "matchSheetSize": "Ajustar o tamanho das novas marcações à folha",
+    "matchSheetSizePercent": "Tamanho geral das novas marcações (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Aplicativo PDF padrão",

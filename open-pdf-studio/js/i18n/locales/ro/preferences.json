@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Derulare lină",
     "smoothScrollingHint": "Animează derularea cu rotița mouse-ului și salturile la o pagină, care mai alunecă puțin. Dezactivat: pagina se oprește când se oprește rotița. Pe Linux poate fi necesară o repornire.",
-    "dynamicScaling": "Scalare automată a marcajelor"
+    "dynamicScaling": "Scalare automată a marcajelor",
+    "matchSheetSize": "Potrivește dimensiunea marcajelor noi la planșă",
+    "matchSheetSizePercent": "Dimensiunea generală a marcajelor noi (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Aplicatie PDF implicita",

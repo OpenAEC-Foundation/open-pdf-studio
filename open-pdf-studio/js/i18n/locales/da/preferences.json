@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Blød rulning",
     "smoothScrollingHint": "Animerer rulning med musehjulet og spring til en side, så siden glider lidt videre. Fra: siden stopper, når hjulet stopper. På Linux kan en genstart være nødvendig.",
-    "dynamicScaling": "Skalér markeringer automatisk"
+    "dynamicScaling": "Skalér markeringer automatisk",
+    "matchSheetSize": "Tilpas størrelsen på nye markeringer til arket",
+    "matchSheetSizePercent": "Samlet størrelse på nye markeringer (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Standard PDF-program",

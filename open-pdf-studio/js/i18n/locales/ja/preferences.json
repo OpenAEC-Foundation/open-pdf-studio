@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "スムーズスクロール",
     "smoothScrollingHint": "マウスホイールでのスクロールとページへの移動をアニメーション表示し、ページが少し滑り続けます。オフ：ホイールが止まるとページも止まります。Linux では再起動が必要な場合があります。",
-    "dynamicScaling": "マークアップを自動スケーリング"
+    "dynamicScaling": "マークアップを自動スケーリング",
+    "matchSheetSize": "新しいマークアップのサイズを図面に合わせる",
+    "matchSheetSizePercent": "新しいマークアップの全体サイズ (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "既定の PDF アプリケーション",

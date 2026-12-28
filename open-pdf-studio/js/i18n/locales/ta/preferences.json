@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "மென்மையான உருட்டல்",
     "smoothScrollingHint": "மவுஸ் சக்கர உருட்டலையும் ஒரு பக்கத்துக்குத் தாவுவதையும் அசைவூட்டுகிறது; பக்கம் இன்னும் சிறிது நழுவும். அணைப்பு: சக்கரம் நின்றதும் பக்கம் நிற்கும். Linux-இல் மறுதொடக்கம் தேவைப்படலாம்.",
-    "dynamicScaling": "குறியீடுகளைத் தானாக அளவிடு"
+    "dynamicScaling": "குறியீடுகளைத் தானாக அளவிடு",
+    "matchSheetSize": "புதிய குறியீடுகளின் அளவைத் தாளுக்கு ஏற்ப அமை",
+    "matchSheetSizePercent": "புதிய குறியீடுகளின் மொத்த அளவு (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "இயல்புநிலை PDF பயன்பாடு",

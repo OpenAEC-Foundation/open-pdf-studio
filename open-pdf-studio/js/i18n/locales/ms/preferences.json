@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Tatal lancar",
     "smoothScrollingHint": "Menganimasikan tatal dengan roda tetikus dan lompatan ke halaman, supaya halaman masih meluncur seketika. Mati: halaman berhenti apabila roda berhenti. Di Linux mungkin perlu dimulakan semula.",
-    "dynamicScaling": "Skala automatik penanda"
+    "dynamicScaling": "Skala automatik penanda",
+    "matchSheetSize": "Padankan saiz penanda baharu dengan helaian",
+    "matchSheetSizePercent": "Saiz keseluruhan penanda baharu (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Aplikasi PDF Lalai",

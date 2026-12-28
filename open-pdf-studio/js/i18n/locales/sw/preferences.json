@@ -247,7 +247,9 @@
     "ribbonLayoutCollapsed": "Collapsed ribbon (tab strip only)",
     "smoothScrolling": "Kusogeza kwa ulaini",
     "smoothScrollingHint": "Huhuisha kusogeza kwa gurudumu la kipanya na kurukia ukurasa, hivyo ukurasa huteleza kidogo zaidi. Imezimwa: ukurasa husimama gurudumu likisimama. Kwenye Linux huenda ukahitaji kuanzisha upya.",
-    "dynamicScaling": "Badilisha ukubwa wa alama kiotomatiki"
+    "dynamicScaling": "Badilisha ukubwa wa alama kiotomatiki",
+    "matchSheetSize": "Linganisha ukubwa wa alama mpya na karatasi",
+    "matchSheetSizePercent": "Ukubwa wa jumla wa alama mpya (%)"
   },
   "fileAssoc": {
     "defaultPdfApplication": "Programu Chaguo-msingi ya PDF",

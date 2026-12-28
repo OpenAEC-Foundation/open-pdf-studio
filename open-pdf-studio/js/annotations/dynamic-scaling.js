@@ -12,6 +12,7 @@
 import { state, getActiveDocument } from '../core/state.js';
 import { getScaleForPoint } from './scale-bar.js';
 import { documentSchaalOpPagina } from './scale-region-scale.js';
+import { bladmaatAan, metBladmaat } from './bladmaat-app.js';
 import { MM_PER_UNIT } from './scale-from-measurement.js';
 
 /**
@@ -74,6 +75,9 @@ export function getViewportScaleFactor(pageNum, x, y) {
  * @returns {object} The same props object, scaled
  */
 export function applyDynamicScaling(props, pageNum, x, y) {
+  // Sizes from the sheet (#1652) take the place of the correction per viewport:
+  // the printed text is as high in a detail as on the rest of the sheet.
+  if (bladmaatAan()) return Object.assign(props, metBladmaat(props));
   if (!isDynamicScalingEnabled()) return props;
   const factor = getViewportScaleFactor(pageNum, x, y);
   if (factor === 1) return props;
