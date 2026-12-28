@@ -38,7 +38,7 @@ export const LIJN = [320, 420, 460, 420];
  * Bouw het bestand. `hoek` tegen de klok in.
  * @returns {Promise<{bytes: Uint8Array, verwacht: Record<string, number[]>}>}
  */
-export async function bouwVreemdBestand({ hoek = 45, vakHoek = 30, paginaRotatie = 0 } = {}) {
+export async function bouwVreemdBestand({ hoek = 45, vakHoek = 30, paginaRotatie = 0, vakSleutel = 'Rotate' } = {}) {
   const doc = await PDFDocument.create();
   const pagina = doc.addPage([595, 842]);
   if (paginaRotatie) pagina.node.set(PDFName.of('Rotate'), doc.context.obj(paginaRotatie));
@@ -89,7 +89,8 @@ export async function bouwVreemdBestand({ hoek = 45, vakHoek = 30, paginaRotatie
   voeg('inkt-matrix', 'Ink', INKT, 'InkList', { manier: 'matrix', inhoud: lijnInhoud(INKT) });
   voeg('lijn-matrix', 'Line', LIJN, 'L', { manier: 'matrix', inhoud: lijnInhoud(LIJN) });
 
-  // Rechthoek met de hoek alleen in /Rotate: /Rect is de omhullende.
+  // Rechthoek met de hoek alleen in /Rotate of /Rotation: /Rect is de
+  // omhullende.
   {
     const w = 120, h = 40, cx = 400, cy = 250;
     // Niet 45°: daar is de maat uit alleen de omhullende niet te bepalen.
@@ -97,10 +98,67 @@ export async function bouwVreemdBestand({ hoek = 45, vakHoek = 30, paginaRotatie
     const W = w * c + h * s, H = w * s + h * c;
     annots.push(ctx.register(ctx.obj({
       Type: 'Annot', Subtype: 'Square', NM: 'rechthoek-rotate', Rect: [cx - W / 2, cy - H / 2, cx + W / 2, cy + H / 2],
-      C: [1, 0, 0], F: 4, BS: ctx.obj({ W: 0 }), Rotate: vakHoek,
+      C: [1, 0, 0], F: 4, BS: ctx.obj({ W: 0 }), [vakSleutel]: vakHoek,
     })));
     verwacht['rechthoek-rotate'] = { w, h, cx, cy };
   }
   pagina.node.set(PDFName.of('Annots'), ctx.obj(annots));
   return { bytes: await doc.save(), verwacht };
+}
+
+/**
+ * Rechthoeken met de hoek alleen in /Rotation (#1456), een sleutel die andere
+ * programma's schrijven. De appearance is ongedraaid (/Matrix identiteit) of
+ * ontbreekt, zodat de /Rotation-sleutel de enige bron van de hoek is.
+ */
+export async function bouwRotatieSleutelVakken({ hoek = 45, hoekZonderBBox = 30 } = {}) {
+  const doc = await PDFDocument.create();
+  const pagina = doc.addPage([595, 842]);
+  const ctx = doc.context;
+  const annots = [];
+  const w = 120, h = 80;
+
+  // Met /BBox: de echte maat is bekend, ook bij 45°.
+  {
+    const c = Math.abs(Math.cos(hoek * GRAD)), s = Math.abs(Math.sin(hoek * GRAD));
+    const W = w * c + h * s, H = w * s + h * c;
+    const cx = 300, cy = 600;
+    annots.push(ctx.register(ctx.obj({
+      Type: 'Annot', Subtype: 'Square', NM: 'vak-rotation', C: [0, 0, 1], F: 4,
+      Rect: [cx - W / 2, cy - H / 2, cx + W / 2, cy + H / 2],
+      BS: ctx.obj({ W: 0 }), Rotation: hoek,
+      AP: ctx.obj({ N: ctx.register(ctx.stream('', {
+        Type: 'XObject', Subtype: 'Form', BBox: [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2],
+        Matrix: [1, 0, 0, 1, 0, 0],
+      })) }),
+    })));
+  }
+
+  // Zonder appearance en dus zonder /BBox: de maat komt uit de omhullende.
+  {
+    const bw = 120, bh = 40, cx = 300, cy = 400;
+    const c = Math.abs(Math.cos(hoekZonderBBox * GRAD)), s = Math.abs(Math.sin(hoekZonderBBox * GRAD));
+    const W = bw * c + bh * s, H = bw * s + bh * c;
+    annots.push(ctx.register(ctx.obj({
+      Type: 'Annot', Subtype: 'Square', NM: 'vak-rotation-zonder-bbox', C: [0, 0, 1], F: 4,
+      Rect: [cx - W / 2, cy - H / 2, cx + W / 2, cy + H / 2],
+      BS: ctx.obj({ W: 0 }), Rotation: hoekZonderBBox,
+    })));
+  }
+
+  // Controle: dezelfde rechthoek zonder enige draaiing.
+  {
+    annots.push(ctx.register(ctx.obj({
+      Type: 'Annot', Subtype: 'Square', NM: 'vak-controle', C: [0, 0, 1], F: 4,
+      Rect: [100, 100, 160, 140], BS: ctx.obj({ W: 0 }),
+    })));
+  }
+
+  pagina.node.set(PDFName.of('Annots'), ctx.obj(annots));
+  return {
+    bytes: await doc.save(),
+    vak: { hoek, width: w, height: h },
+    zonderBBox: { hoek: hoekZonderBBox, width: 120, height: 40 },
+    controle: { width: 60, height: 40 },
+  };
 }

@@ -18,7 +18,7 @@ import test from 'node:test';
 import zlib from 'node:zlib';
 import { PDFDocument, PDFName, PDFArray, PDFNumber, PDFRef } from 'pdf-lib';
 import { leegBlad, opslaan, laad, woordenboeken } from './rondgang.testhulp.mjs';
-import { bouwVreemdBestand, ZIGZAG, INKT, LIJN } from './vreemde-draaiing.testhulp.mjs';
+import { bouwVreemdBestand, bouwRotatieSleutelVakken, ZIGZAG, INKT, LIJN } from './vreemde-draaiing.testhulp.mjs';
 import { omhullendeMaat } from './loader/gedraaide-vorm-maat.js';
 
 const dichtbij = (a, b, tol, wat) => assert.ok(Math.abs(a - b) <= tol, `${wat}: ${a} i.p.v. ${b}`);
@@ -289,4 +289,75 @@ test('ander programma: inkt en lijn zonder draaiing blijven zoals ze zijn', asyn
   zelfdePunten(modellen.find((m) => m.type === 'draw').path, naarScherm(INKT, 0), 'inkt');
   const l = modellen.find((m) => m.type === 'line');
   zelfdePunten([{ x: l.startX, y: l.startY }, { x: l.endX, y: l.endY }], naarScherm(LIJN, 0), 'lijn');
+});
+
+// ── 3. /Rotation als enige bron van de hoek (#1456) ────────────────────────
+
+const nummer = (ctx, dict, naam) => {
+  const v = dict.get(PDFName.of(naam));
+  const n = v instanceof PDFRef ? ctx.lookup(v) : v;
+  return n instanceof PDFNumber ? n.asNumber() : null;
+};
+
+test('ander programma: /Rotation op een vorm met ongedraaide appearance laadt en blijft', async () => {
+  const { bytes, vak, zonderBBox, controle } = await bouwRotatieSleutelVakken();
+  const modellen = await laad(bytes);
+  const vakken = modellen.filter((m) => m.type === 'box');
+  assert.equal(vakken.length, 3, 'drie rechthoeken');
+  const midden = (m) => [m.x + m.width / 2, m.y + m.height / 2];
+  const bij = (cx, cy) => vakken.find((m) => {
+    const [x, y] = midden(m);
+    return Math.abs(x - cx) < 0.5 && Math.abs(y - cy) < 0.5;
+  });
+
+  const gedraaid = bij(300, 242);
+  assert.ok(gedraaid, 'de rechthoek met /Rotation terug');
+  dichtbij(gedraaid.rotation, vak.hoek, 0.01, 'hoek uit /Rotation');
+  // De maat komt uit de /BBox, niet uit de omhullende van /Rect.
+  dichtbij(gedraaid.width, vak.width, 0.02, 'breedte uit /BBox');
+  dichtbij(gedraaid.height, vak.height, 0.02, 'hoogte uit /BBox');
+
+  // Zonder appearance is er geen /BBox: de omhullende blijft bruikbaar.
+  const zonder = bij(300, 442);
+  assert.ok(zonder, 'de rechthoek zonder /BBox terug');
+  dichtbij(zonder.rotation, zonderBBox.hoek, 0.01, 'hoek zonder /BBox');
+  dichtbij(zonder.width, zonderBBox.width, 0.02, 'breedte zonder /BBox');
+  dichtbij(zonder.height, zonderBBox.height, 0.02, 'hoogte zonder /BBox');
+
+  // De controle zonder draaiing blijft rechtop en op zijn plek.
+  const recht = bij(130, 722);
+  assert.ok(recht, 'de controle terug');
+  dichtbij(norm(recht.rotation ?? 0), 0, 0.01, 'hoek van de controle');
+  dichtbij(recht.width, controle.width, 0.02, 'breedte van de controle');
+  dichtbij(recht.height, controle.height, 0.02, 'hoogte van de controle');
+
+  // Onaangeroerd opgeslagen: /Rotation blijft in het woordenboek staan, want
+  // dat is de enige sleutel waar een andere lezer de hoek uit haalt.
+  const onaangeroerd = await opslaan(bytes, modellen);
+  const lijst = await woordenboeken(onaangeroerd);
+  const ctx = lijst.doc.context;
+  const bewaard = lijst.find(({ dict }) => dict.get(PDFName.of('Subtype'))?.toString() === '/Square'
+    && dict.get(PDFName.of('AP')));
+  assert.ok(bewaard, 'het woordenboek met /Rotation terug');
+  assert.equal(nummer(ctx, bewaard.dict, 'Rotation'), 45, '/Rotation 45 bewaard');
+  assert.equal(nummer(ctx, bewaard.dict, 'Rotate'), null, 'geen /Rotate bijgeschreven');
+
+  // Heropend draait niets een tweede keer.
+  const terug = await laad(onaangeroerd);
+  const weer = terug.filter((m) => m.type === 'box').find((m) => {
+    const [x, y] = [m.x + m.width / 2, m.y + m.height / 2];
+    return Math.abs(x - 300) < 0.5 && Math.abs(y - 242) < 0.5;
+  });
+  assert.ok(weer, 'de rechthoek na heropenen terug');
+  dichtbij(weer.rotation, vak.hoek, 0.01, 'hoek na heropenen');
+  dichtbij(weer.width, vak.width, 0.02, 'breedte na heropenen');
+});
+
+test('ander programma: /Rotation in plaats van /Rotate, zonder appearance', async () => {
+  const { bytes } = await bouwVreemdBestand({ hoek: 45, paginaRotatie: 0, vakSleutel: 'Rotation' });
+  const [vak] = (await laad(bytes)).filter((m) => m.type === 'box');
+  assert.ok(vak, 'de rechthoek terug');
+  dichtbij(vak.rotation, 30, 0.01, 'hoek uit /Rotation');
+  dichtbij(vak.width, 120, 0.02, 'breedte uit de omhullende');
+  dichtbij(vak.height, 40, 0.02, 'hoogte uit de omhullende');
 });

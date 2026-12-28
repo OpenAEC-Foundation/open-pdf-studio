@@ -179,9 +179,10 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
   // Echte maat van een gedraaide vorm waarvan /Rect de assen-uitgelijnde
   // omhullende is (rechthoek, ellips, maskeervlak, parametrisch symbool).
   // Kandidaten: de eigen /OPS_Maat en de /BBox van de appearance, die de vorm
-  // ongedraaid tekent. Zie gedraaide-vorm-maat.js.
-  const echteVormMaat = (omhullende) => zonderBBoxInzet(maatVanGedraaideVorm({
-    rotatie: extraColors.rotation,
+  // ongedraaid tekent. Zie gedraaide-vorm-maat.js. De hoek is die van de vorm,
+  // die bij een vreemde /Rotation niet in extraColors.rotation staat (#1456).
+  const echteVormMaat = (omhullende, rotatie = extraColors.rotation) => zonderBBoxInzet(maatVanGedraaideVorm({
+    rotatie,
     omhullende,
     kandidaten: [
       extraColors.opsMaat || null,
@@ -594,6 +595,12 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         sqRotation = Math.round(extraColors.rotation);
         // /Rect is de omhullende van de gedraaide rechthoek, niet zijn maat.
         ({ x: sqX, y: sqY, width: sqW, height: sqH } = echteVormMaat(sqRect));
+      } else if (Number.isFinite(extraColors.vreemdeRotatie) && Math.abs(extraColors.vreemdeRotatie) > 1) {
+        // Hoek uit /Rotation van een ander programma (#1456): dezelfde
+        // beeldhoek als een gedraaide /Matrix, dus vóór matrixAngle, anders
+        // draait de vorm twee keer.
+        sqRotation = Math.round(extraColors.vreemdeRotatie);
+        ({ x: sqX, y: sqY, width: sqW, height: sqH } = echteVormMaat(sqRect, sqRotation));
       } else if (extraColors.matrixAngle !== undefined && Math.abs(extraColors.matrixAngle) > 1) {
         sqRotation = -Math.round(extraColors.matrixAngle);
         // Rect is the expanded axis-aligned bounding box; recover original size from BBox
@@ -655,6 +662,10 @@ async function converteerPdfAnnotatie(annot, pageNum, viewport, stampImageMap, a
         crRotation = Math.round(extraColors.rotation);
         // /Rect is de omhullende van de gedraaide ellips, niet zijn maat.
         ({ x: crX, y: crY, width: crW, height: crH } = echteVormMaat(crRect));
+      } else if (Number.isFinite(extraColors.vreemdeRotatie) && Math.abs(extraColors.vreemdeRotatie) > 1) {
+        // Hoek uit /Rotation: zie de rechthoek (#1456).
+        crRotation = Math.round(extraColors.vreemdeRotatie);
+        ({ x: crX, y: crY, width: crW, height: crH } = echteVormMaat(crRect, crRotation));
       } else if (extraColors.matrixAngle !== undefined && Math.abs(extraColors.matrixAngle) > 1) {
         crRotation = -Math.round(extraColors.matrixAngle);
         ({ x: crX, y: crY, width: crW, height: crH } = maatUitBBox(crRect));
