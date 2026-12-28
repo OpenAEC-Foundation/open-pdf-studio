@@ -82,3 +82,58 @@ test('zonder labels blijft alles bij paginanummers en wordt niets bewerkt', asyn
   assert.equal(o.doc.pageLabels, null);
   assert.equal(o.doc.pageLabelsDirty, false);
 });
+
+test('paste keeps selected labels and bookmark targets in clipboard order, including repeated pastes (#1674)', async () => {
+  const source = await opstelling(4, ['Cover', '2', 'Plan', 'Detail']);
+  source.doc.bookmarks = [
+    { id: 'a', title: 'Plan', page: 3, parentId: null, sortOrder: 0 },
+    { id: 'b', title: 'Cover', page: 1, parentId: 'a', sortOrder: 0, top: 70, bold: true },
+    { id: 'c', title: 'Excluded', page: 4, parentId: null, sortOrder: 1 },
+    { id: 'd', title: 'Notes', page: 2, parentId: 'c', sortOrder: 0 },
+  ];
+  await pm.copyPages([3, 1, 2]);
+  source.doc.pageLabels[2] = 'Changed';
+  source.doc.bookmarks[0].title = 'Changed';
+
+  const { doc, undo } = await opstelling(2, ['Start', 'End']);
+  const original = [{ id: 'a', title: 'End', page: 2, parentId: null, sortOrder: 0 }];
+  doc.bookmarks = original;
+  await pm.pastePage(1);
+  assert.deepEqual(doc.pageLabels, ['Start', 'Plan', 'Cover', '4', 'End']);
+  assert.equal(doc.bookmarks.length, 4);
+  const byTitle = title => doc.bookmarks.find(b => b.title === title);
+  assert.equal(byTitle('End').page, 5);
+  assert.equal(byTitle('Plan').page, 2);
+  assert.equal(byTitle('Notes').page, 4);
+  assert.equal(byTitle('Notes').parentId, null);
+  const child = byTitle('Cover');
+  assert.equal(child.page, 3);
+  assert.equal(child.parentId, byTitle('Plan').id);
+  assert.equal(child.top, 70);
+  assert.equal(child.bold, true);
+  assert.equal(undo.length, 1);
+  const step = undo[0];
+  const snapshot = structuredClone(doc.bookmarks);
+  await pm.restorePageState(...step.slice(0, 4), { bookmarks: step[8].bookmarks.old });
+  assert.deepEqual(doc.pageLabels, ['Start', 'End']);
+  assert.deepEqual(doc.bookmarks, original);
+  await pm.restorePageState(...step.slice(4, 8), { bookmarks: step[8].bookmarks.new });
+  assert.deepEqual(doc.pageLabels, ['Start', 'Plan', 'Cover', '4', 'End']);
+  assert.deepEqual(doc.bookmarks, snapshot);
+
+  await pm.pastePage(0);
+  assert.deepEqual(doc.pageLabels, ['Plan', 'Cover', '3', 'Start', 'Plan', 'Cover', '7', 'End']);
+  assert.equal(new Set(doc.bookmarks.map(b => b.id)).size, 7);
+  for (const b of doc.bookmarks.filter(b => b.title === 'Cover')) {
+    assert.equal(doc.bookmarks.find(p => p.id === b.parentId).page, b.page - 1);
+  }
+});
+
+test('pasting an unlabelled page shifts existing bookmarks without creating labels (#1674)', async () => {
+  const { doc } = await opstelling(2, null);
+  doc.bookmarks = [{ id: 'end', title: 'End', page: 2, parentId: null }];
+  await pm.copyPage(1);
+  await pm.pastePage(1);
+  assert.equal(doc.pageLabels, null);
+  assert.deepEqual(doc.bookmarks.map(b => b.page), [3]);
+});
