@@ -144,7 +144,7 @@ export async function extractStampImagesViaPdfJs(page, viewport, stampAnnots, { 
         const cropCtx = cropCanvas.getContext('2d');
         cropCtx.drawImage(tempCanvas, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
-        const dataUrl = cropCanvas.toDataURL('image/png');
+        const dataUrl = await canvasNaarDataUrl(cropCanvas);
         const key = stamp.id
           ? `id:${stamp.id}`
           : `rect:${rect[0]},${rect[1]},${rect[2]},${rect[3]}`;
@@ -292,7 +292,7 @@ async function renderStempel(pdfDoc, pageNum, source) {
     canvas.height = Math.max(1, Math.ceil(viewport.height));
     // Passing the context explicitly keeps PDF.js from requesting an opaque canvas.
     await page.render({ canvas: null, canvasContext: canvas.getContext('2d'), viewport, background: 'rgba(0,0,0,0)' }).promise;
-    return canvas.toDataURL('image/png');
+    return await canvasNaarDataUrl(canvas);
   } finally {
     await task.destroy();
   }
@@ -670,7 +670,7 @@ export async function decodeImageStream(context, streamObj) {
         px[j] = sMaskBytes[i];
       }
       ctx.putImageData(imgData, 0, 0);
-      return canvas.toDataURL('image/png');
+      return await canvasNaarDataUrl(canvas);
     }
 
     // JPEG2000
@@ -691,7 +691,7 @@ export async function decodeImageStream(context, streamObj) {
         px[j] = sMaskBytes[i];
       }
       ctx.putImageData(imgData, 0, 0);
-      return canvas.toDataURL('image/png');
+      return await canvasNaarDataUrl(canvas);
     }
 
     // FlateDecode - decompress (en maak een eventuele predictor ongedaan)
@@ -790,7 +790,7 @@ export async function decodeImageStream(context, streamObj) {
     }
 
     ctx.putImageData(imgData, 0, 0);
-    return canvas.toDataURL('image/png');
+    return await canvasNaarDataUrl(canvas);
   } catch (e) {
     console.warn('decodeImageStream error:', e);
     return null;
@@ -804,6 +804,20 @@ export function loadImage(src) {
     img.onerror = reject;
     img.src = src;
   });
+}
+
+/**
+ * As canvas.toDataURL(), without holding the interface while it encodes: one
+ * large stamp took up to a second. The pixels are the same.
+ */
+export async function canvasNaarDataUrl(canvas, type = 'image/png', kwaliteit) {
+  if (typeof canvas.toBlob === 'function') {
+    try {
+      const blob = await new Promise((klaar) => canvas.toBlob(klaar, type, kwaliteit));
+      if (blob) return await blobToDataUrl(blob);
+    } catch { /* below */ }
+  }
+  return canvas.toDataURL(type, kwaliteit);
 }
 
 export function blobToDataUrl(blob) {

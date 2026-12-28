@@ -68,7 +68,7 @@ import { drawLink } from './rendering/link.js';
 import { spatialIndex, annotationBounds } from './spatial-index.js';
 import { blendCanvasWaarde, effectiveBlendMode, isGemengd } from './blend-modes.js';
 
-import { tekenGemengdTegenPagina } from './rendering/mengen-tegen-pagina.js';
+import { tekenGemengdTegenPagina, maakMengDoorloop, mengDoorloopVerouderd } from './rendering/mengen-tegen-pagina.js';
 import { bitmapVoor, tekenSchermPreview, bijNieuweTegel, KNIPSEL_UITVOER_FOUT, gekleurdeTegel } from './vector-snippet-preview.js';
 import { invalidateScaleRegionCache, pixelsPerUnitFor, userUnitVanPagina, getRegionScaleFactor } from './scale-region.js';
 import { metSchaalBronnen } from './schaal-bronnen.js';
@@ -3176,7 +3176,7 @@ function _paginaOnder(canvas) {
 // Een annotatie met mengmodus (#614): op de doorzichtige overlay mengt
 // globalCompositeOperation met niets, dus mengen we met de pagina eronder
 // (rendering/mengen-tegen-pagina.js). Valt dat terug, dan gewoon tekenen.
-function _tekenGemengd(ctx, annotation, snippetBitmaps, tussenlagen, viewportDpr = 1) {
+function _tekenGemengd(ctx, annotation, snippetBitmaps, tussenlagen, viewportDpr = 1, doorloop = null) {
   const teken = (c, normaal) => {
     c.save();
     _zonderMengmodus = normaal;
@@ -3189,8 +3189,18 @@ function _tekenGemengd(ctx, annotation, snippetBitmaps, tussenlagen, viewportDpr
   };
   const gelukt = tekenGemengdTegenPagina(ctx, _paginaOnder(ctx.canvas), teken,
     annotationBounds(annotation, { goedkoop: true }),
-    { marge: Math.max(4, (annotation.lineWidth || 1) * 2), tussenlagen, viewportDpr });
-  if (!gelukt) teken(ctx, false);
+    { marge: Math.max(4, (annotation.lineWidth || 1) * 2), tussenlagen, viewportDpr, doorloop });
+  if (!gelukt) {
+    teken(ctx, false);
+    mengDoorloopVerouderd(doorloop);
+  }
+}
+
+// De omhullenden van de gemengde annotaties op een pagina die in beeld zijn:
+// zo groot leest een hertekening de achtergrond in één keer.
+function _gemengdeGrenzen(kaal, pageNum, x, y, w, h) {
+  return kaal.filter((k) => k.page === pageNum && isGemengd(effectiveBlendMode(k)) && !_buitenBeeld(k, x, y, w, h))
+    .map((k) => annotationBounds(k, { goedkoop: true }));
 }
 
 // Valt deze annotatie volledig buiten het (ruim genomen) zichtbare gebied?
@@ -3398,6 +3408,7 @@ export function redrawAnnotations(lightweight = false) {
   // objects (kale-lijst.js): that test runs for every annotation of the
   // document on every redraw. What is drawn is the store's own object.
   const kaal = kaleLijst(annotations);
+  const mengDoorloop = maakMengDoorloop(() => _gemengdeGrenzen(kaal, curPage, vpX, vpY, vpW, vpH));
   metSchaalBronnen(() => kaal.forEach((kandidaat, index) => {
     if (kandidaat.page !== curPage) return;
     if (kandidaat.cloudVertex != null) syncCloudNote(annotations[index], kaal);
@@ -3408,12 +3419,13 @@ export function redrawAnnotations(lightweight = false) {
     const gemengd = isGemengd(blendMode);
     if (gemengd && !(kandidaat.type === 'textHighlight' && textHighlightCtx && blendMode === 'multiply')) {
       _tekenGemengd(annotationCtx, annotations[index], null,
-        textHighlightCanvas ? [{ canvas: textHighlightCanvas, op: 'multiply' }] : [], useViewport ? dpr : 1);
+        textHighlightCanvas ? [{ canvas: textHighlightCanvas, op: 'multiply' }] : [], useViewport ? dpr : 1, mengDoorloop);
       return;
     }
     const targetCtx = (kandidaat.type === 'textHighlight' && blendMode === 'multiply' && textHighlightCtx)
       ? textHighlightCtx
       : annotationCtx;
+    mengDoorloopVerouderd(mengDoorloop);
     // Wrap each annotation in save/restore to prevent clip leaks between annotations
     targetCtx.save();
     drawAnnotation(targetCtx, tekenObject(annotations, kandidaat, index));
@@ -3624,14 +3636,16 @@ function tekenPaginaLagen(ctx, pageNum, width, height, overrideDpr, renderOffset
   }
 
   const kaal = kaleLijst(annotations);
+  const mengDoorloop = maakMengDoorloop(() => _gemengdeGrenzen(kaal, pageNum, cvX, cvY, cvW, cvH));
   metSchaalBronnen(() => kaal.forEach((kandidaat, index) => {
     if (kandidaat.page !== pageNum) return;
     if (kandidaat.cloudVertex != null) syncCloudNote(annotations[index], kaal);
     if (_buitenBeeld(kandidaat, cvX, cvY, cvW, cvH)) return;
     if (isGemengd(effectiveBlendMode(kandidaat)) && _paginaOnder(ctx.canvas)) {
-      _tekenGemengd(ctx, annotations[index], snippetBitmaps, []);
+      _tekenGemengd(ctx, annotations[index], snippetBitmaps, [], 1, mengDoorloop);
       return;
     }
+    mengDoorloopVerouderd(mengDoorloop);
     drawAnnotation(ctx, tekenObject(annotations, kandidaat, index), snippetBitmaps);
   }));
 
