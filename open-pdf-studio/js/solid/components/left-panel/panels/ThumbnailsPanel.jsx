@@ -210,9 +210,9 @@ export default function ThumbnailsPanel() {
         setDropTarget(null);
         setDraggedPage(null);
         if (e.cancelled || !current()) return;
-        const selected = getSelectedPagesArray();
         if (external) {
           if (!desktopDrop() || (e.shiftKey && isAlleenLezen(getActiveDocument()))) return;
+          const selected = getSelectedPagesArray();
           const pages = selected.includes(van) ? selected : [van];
           try {
             const target = await invoke('tab_drop_target', { x: e.clientX, y: e.clientY });
@@ -224,7 +224,7 @@ export default function ThumbnailsPanel() {
           return;
         }
         if (isAlleenLezen(getActiveDocument())) return;
-        const volgorde = volgordeNaDrop(pageCount(), selected, van, doel);
+        const volgorde = volgordeNaDrop(pageCount(), getSelectedPagesArray(), van, doel);
         if (!volgorde) return;
         const { reorderPages } = await import('../../../../pdf/page-manager.js');
         if (current() && !isAlleenLezen(getActiveDocument())) await reorderPages(volgorde);
