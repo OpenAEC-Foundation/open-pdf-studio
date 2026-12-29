@@ -2,6 +2,7 @@ import { state, getActiveDocument, getPageRotation } from '../core/state.js';
 import { isTauri, invoke } from '../core/platform.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import { resolveTextEditPageGeometry, textEditLineAnchor } from './text-edit-appearance.js';
+import { selectionContent } from './type3-selection.js';
 import { meetViewportVoorTekstlaag } from './tekstlaag-meetschaal.js';
 import { tekenafstandPerItem, lijktGespatieerd } from './tekenafstand.js';
 import { markeerWoordafstanden } from './tekstselectie-woordafstand.js';
@@ -273,6 +274,7 @@ export function ensureEndOfContent(textLayerDiv) {
  */
 export async function createTextLayer(page, viewport, container, pageNum) {
   const textContent = await page.getTextContent();
+  const selection = await selectionContent(textContent, page, operatorLijst);
 
   const textLayerDiv = document.createElement('div');
   textLayerDiv.className = 'textLayer';
@@ -292,7 +294,7 @@ export async function createTextLayer(page, viewport, container, pageNum) {
   let textLayer;
   try {
     textLayer = new pdfjsLib.TextLayer({
-      textContentSource: textContent,
+      textContentSource: selection,
       container: textLayerDiv,
       viewport: meetViewportVoorTekstlaag(viewport),
     });
@@ -339,7 +341,8 @@ export async function createTextLayer(page, viewport, container, pageNum) {
   // Insert <br> between horizontally-distant spans on the same baseline so the
   // browser doesn't merge separate columns/labels into one selection range
   // (prevents over-broad "weird" selections on drawings with scattered text).
-  insertColumnBreaks(textItems, textDivs);
+  const layoutItems = selection === textContent ? textItems : selection.items.filter(item => item.str !== undefined);
+  insertColumnBreaks(layoutItems, textDivs);
 
   // Neutraliseer selectie-achtergrond op lege/witruimte-only spans (spook-
   // selectie: losse streepjes in de marge en tussen kolommen).
