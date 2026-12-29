@@ -8,7 +8,7 @@ import test from 'node:test';
 import { register } from 'node:module';
 import { PDFDocument, StandardFonts, PDFName, PDFRawStream, decodePDFRawStream } from 'pdf-lib';
 import { zonderSpatieringsSpaties, lijktGespatieerd, tekenafstandPerItem } from './tekenafstand.js';
-import { textEditLineCharSpacing } from './text-edit-appearance.js';
+import { textEditLineCharSpacing, textEditLineScaleX, textEditScaleX } from './text-edit-appearance.js';
 import { interpretContentStreams } from './content-stream-text.js';
 
 register('../core/app-test-hooks.mjs', import.meta.url);
@@ -103,4 +103,40 @@ test('lineCharSpacing per regel; nieuwe regels erven de laatste', () => {
   assert.equal(textEditLineCharSpacing({ lineCharSpacing: [2, 0] }, 1), 0);
   assert.equal(textEditLineCharSpacing({ lineCharSpacing: [1.5] }, 3), 1.5);
   assert.equal(textEditLineCharSpacing({}, 0), 0);
+});
+
+test('horizontale schaal volgt de lokale assen en negeert scheve of ongeldige matrices', () => {
+  assert.equal(textEditScaleX([0, 12, -20, 0]), 0.6);
+  assert.equal(textEditScaleX([25, 0, 0, 20]), 1.25);
+  for (const matrix of [[12, 0, 0, 12], [12, 0, 3, 20], [-12, 0, 0, 20], [0, 0, 0, 0], []]) {
+    assert.equal(textEditScaleX(matrix), 1);
+  }
+  assert.equal(textEditLineScaleX({}, 0), 1);
+  assert.equal(textEditLineScaleX({ lineScaleX: [NaN] }, 0), 1);
+  assert.equal(textEditLineScaleX({ lineScaleX: [0.6, 1.25] }, 3), 1.25);
+});
+
+test('de opgeslagen vervanging houdt de breedte zonder de volgende regel te schalen', async () => {
+  const doc = await PDFDocument.load(await pdfMet(
+    'q BT /F1 22 Tf 60 Tz 75 650 Td (Width 200 DD) Tj ET Q\n' +
+    'BT /F1 22 Tf 75 610 Td (Normal) Tj ET\n'));
+  const edit = {
+    id: 'scale1', page: 1, originalText: 'Width 200 DD', newText: 'Width 200 DE',
+    pdfX: 75, pdfY: 650, pdfWidth: 71.54, fontSize: 22, lineSpacing: 26.4, numOriginalLines: 1,
+    fontFamily: 'Helvetica', loadedFontName: 'Helvetica', color: '#000000', textAngle: 0,
+    lineScaleX: [0.6],
+    originalLineInfo: [{ x: 75, y: 650, width: 71.54, fontSize: 22, angle: 0, text: 'Width 200 DD' }],
+    originalSpanTexts: [['Width 200 DD']],
+  };
+  await saveTextEditsToPages(doc, doc.getPages(), { textEdits: [edit] });
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const loaded = await pdfjs.getDocument({ data: await doc.save(), isEvalSupported: false, verbosity: 0 }).promise;
+  try {
+    const { items } = await (await loaded.getPage(1)).getTextContent();
+    const scale = text => textEditScaleX(items.find(it => it.str === text).transform);
+    assert.ok(Math.abs(scale('Width 200 DE') - 0.6) < 1e-6);
+    assert.equal(scale('Normal'), 1);
+  } finally {
+    await loaded.loadingTask.destroy();
+  }
 });

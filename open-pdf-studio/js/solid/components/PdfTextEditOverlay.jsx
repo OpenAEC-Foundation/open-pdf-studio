@@ -45,6 +45,11 @@ function buildInitialHtml(lines, plainText) {
     let st = '';
     if (style) {
       const parts = [];
+      const scaleX = Number.isFinite(style.scaleX) && style.scaleX > 0 ? style.scaleX : 1;
+      if (scaleX !== 1) {
+        parts.push(`transform: scaleX(${scaleX})`, 'transform-origin: left center', `--line-scale: ${scaleX}`);
+      }
+      if (Number.isFinite(style.spacingPx)) parts.push(`letter-spacing: ${style.spacingPx / scaleX}px`);
       if (style.fontFamily) parts.push(`font-family: ${String(style.fontFamily).replace(/"/g, '&quot;')}`);
       if (Number(style.fontSizePx) > 0) parts.push(`font-size: ${Number(style.fontSizePx)}px`);
       if (style.color) parts.push(`color: ${style.color}`);
@@ -90,7 +95,8 @@ export default function PdfTextEditOverlay() {
         doel = grid > 1 ? (Math.floor(x / grid) + 1) * grid : x + 24;
         sp.dataset.stop = String(Math.round(doel * 100) / 100);
       }
-      sp.style.width = `${Math.max(4, doel - x)}px`;
+      const scaleX = Number(lijn.style.getPropertyValue('--line-scale')) || 1;
+      sp.style.width = `${Math.max(4, doel - x) / scaleX}px`;
     }
   };
 

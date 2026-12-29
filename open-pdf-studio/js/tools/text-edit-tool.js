@@ -41,6 +41,8 @@ import {
   opmaakGewijzigd,
   tekstGewist,
   textEditLineCharSpacing,
+  textEditLineScaleX,
+  textEditScaleX,
   textEditScreenRotation,
 } from '../text/text-edit-appearance.js';
 import { parseEditorDom } from '../text/editor-dom-parse.js';
@@ -645,6 +647,7 @@ function getBlockGroups(layer, mode = 'strict') {
       // Baseline-richting (graden CCW) van de originele run — nodig om de
       // vervangtekst in dezelfde richting terug te schrijven (/Rotate-pagina's
       // en intrinsiek geroteerde labels).
+      scaleX: textEditScaleX(transform),
       angle: textEditAngleFromTransform(transform)
     };
   });
@@ -724,7 +727,11 @@ function getBlockGroups(layer, mode = 'strict') {
         })),
         lineItems[0].angle || 0,
       );
+      // Synthetic whitespace need not have the same transform as the glyphs.
+      const scales = lineItems.filter(it => it.span.textContent?.trim()).map(it => it.scaleX);
+      const uniform = scales.length && scales.every(x => Math.abs(x - scales[0]) < 1e-5);
       return {
+        scaleX: !rtl && uniform ? scales[0] : 1,
         text: lineSeg.text,
         segments: lineSeg.segments,
         // Stukken per bron-span (concat == text): basis voor de per-woord-
@@ -1086,6 +1093,8 @@ function startPdfTextEditing(span, pageNum, groupMode = 'strict') {
     } : {}),
     style: {
       fontFamily: lineEditorFontFamily(l),
+      scaleX: l.scaleX,
+      spacingPx: l.charSpacing * editorPxPerPt,
       fontSizePx: l.fontSize * (editorFontSize / fontSize),
       color: l.color || '#000000',
       pxPerPt: editorPxPerPt,
@@ -1375,7 +1384,7 @@ function finishPdfTextEditing() {
     const isPlainParagraph = !lineRtl && !newText.includes('\t')
       && !inlineFormattingChanged
       && numOriginalLines >= 2
-      && lineData.every(l => !l.segments)
+      && lineData.every(l => !l.segments && l.scaleX === lineData[0].scaleX)
       // Gemengde per-woord-opmaak (meerdere runs op een regel): niet
       // reflowen — het herverdelen van woorden over regels zou de
       // run-indeling verhaspelen (runs zijn per oorspronkelijke regel).
@@ -1387,7 +1396,7 @@ function finishPdfTextEditing() {
       const blockWidth = blockRight - blockLeft;
       const meet = (t) => measureTextWidthPt(
         t, lineEditorFontFamily(lineData[0]), finalSize, finalBold, finalItalic,
-      );
+      ) * lineData[0].scaleX;
       const reflow = reflowBlockLines(origLinesArr, newText.split('\n'), {
         maxWidth: blockWidth,
         measure: meet,
@@ -1472,7 +1481,7 @@ function finishPdfTextEditing() {
           measure: (t) => measureTextWidthPt(
             t, lineEditorFontFamily(ldRef), ldRef.fontSize || fontSize,
             ldRef.isBold, ldRef.isItalic,
-          ),
+          ) * ldRef.scaleX,
         });
         return withRuns(laid);
       }
@@ -1507,6 +1516,7 @@ function finishPdfTextEditing() {
       ...(lineStyles ? { lineStyles: lineRtl ? lineStyles.map(s => ({ ...s, loadedFontName: '' })) : lineStyles } : {}),
       // Tekenafstand per regel (#718): de vervanging houdt de Tc van het
       // origineel, ook op de terugvalroute en live.
+      ...(lineData.some(l => l.scaleX !== 1) ? { lineScaleX: lineData.map(l => l.scaleX) } : {}),
       ...(lineData.some(l => l.charSpacing > 0)
         ? { lineCharSpacing: lineData.map(l => l.charSpacing || 0) } : {}),
       ...(hasLineSegments ? { lineSegments } : {}),
@@ -2025,6 +2035,8 @@ export function startTextEditEditing(textEdit, pageNum, canvasEl) {
     const st = resolveTextEditLineStyle(textEdit, i);
     const rowStyle = {
       fontFamily: cssFamilyFor(st.fontFamily),
+      scaleX: textEditLineScaleX(textEdit, i),
+      spacingPx: textEditLineCharSpacing(textEdit, i) * editScale,
       fontSizePx: (st.fontSize || textEdit.fontSize || 12) * editScale,
       color: st.color || textEdit.color || '#000000',
       pxPerPt: editScale,
