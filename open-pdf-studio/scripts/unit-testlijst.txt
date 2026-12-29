@@ -773,6 +773,7 @@ js/accessibility/struct-model.test.mjs
 js/accessibility/report.test.mjs
 js/accessibility/speech.test.mjs
 js/accessibility/accessibility-i18n.test.mjs
+js/text/type3-selection.test.mjs
 js/text/type3-voorbeeld.test.mjs
 js/pdf/split-view/split-view.test.mjs
 js/pdf/page-bitmap-cache-getoond.test.mjs
