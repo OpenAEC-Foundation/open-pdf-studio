@@ -137,8 +137,7 @@ export const measureDistanceTool = {
       // documentschaal uit de kalibratie, #554), dan neemt de maat haar schaal
       // daaruit (calculateDistance zoekt de bron op het gemeten punt). De
       // handmatige voorkeursschaal geldt alleen zonder enige bron.
-      // In het imperiale stelsel telt de onaangeroerde standaard (1 per punt,
-      // mm) niet als handmatige schaal (#1158): dan de maat op papier in inches.
+      // Zonder eigen voorkeursschaal geldt de papiermaat in mm of inches.
       const hasScaleSource = documentHeeftSchaal(getActiveDocument());
       const handmatig = hasScaleSource ? null : handmatigeSchaal(prefs, 'measureDist');
       const dimScale = handmatig ? handmatig.scale : 0;

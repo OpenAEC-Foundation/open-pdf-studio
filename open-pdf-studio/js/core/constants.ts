@@ -334,7 +334,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureDistEndHead: 'openCircle',
   measureDistHeadSize: 12,
   measureDistDimSystem: true, // untouched defaults follow the unit system
-  measureDistDimScale: 1,
+  measureDistDimScale: 25.4 / 72,
   measureDistDimUnit: 'mm',
   measureDistDimPrecision: 0,
 
@@ -348,7 +348,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measureAreaOpacity: 100,
   measureAreaBlendMode: 'normal',
   measureAreaDimSystem: true, // untouched defaults follow the unit system
-  measureAreaDimScale: 1,
+  measureAreaDimScale: 25.4 / 72,
   measureAreaDimUnit: 'mm',
   measureAreaDimPrecision: 2,
   // Lengte van elke rechte zijde tonen (#536); standaard uit.
@@ -393,7 +393,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   measurePerimEndHead: 'none',
   measurePerimHeadSize: 12,
   measurePerimDimSystem: true, // untouched defaults follow the unit system
-  measurePerimDimScale: 1,
+  measurePerimDimScale: 25.4 / 72,
   measurePerimDimUnit: 'mm',
   measurePerimDimPrecision: 2,
 

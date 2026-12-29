@@ -382,6 +382,7 @@ test('tooltip-schaal: findMeasureScale geeft de documentschaal, of null zonder e
     schaalBronnen: (d) => verzamelSchaalBronnen(d),
     // De terugval zonder schaal volgt de voorkeur Eenheden (#1158); hier de
     // echte regel, met de standaard (metrisch).
+    userUnitVanPagina: (await import('../annotations/scale-region-scale.js')).userUnitVanPagina,
     standaardenVoorStelsel: (await import('../annotations/eenhedenstelsel.js')).standaardenVoorStelsel,
   });
   assert.equal(typeof meting.findMeasureScale, 'function', 'findMeasureScale ontbreekt');
@@ -396,7 +397,7 @@ test('tooltip-schaal: findMeasureScale geeft de documentschaal, of null zonder e
   assert.equal(meting.findMeasureScale(1, 10, 10), null);
   assert.equal(strekLengteTekst(50, meting.findMeasureScale(1, 10, 10), doc), '50.0 px');
   // getMeasureScale houdt zijn terugval voor de rest van de app.
-  assert.deepEqual(meting.getMeasureScale(1, 10, 10), { pixelsPerUnit: 1, unit: 'mm' });
+  assert.deepEqual(meting.getMeasureScale(1, 10, 10), { pixelsPerUnit: 72 / 25.4, unit: 'mm' });
 });
 
 // ── Koppeling in _handleResize ────────────────────────────────────────────

@@ -3,7 +3,7 @@
 //
 // Sinds #536 rekent een meetvlak met zijn EIGEN schaal (measureScale +
 // measureUnit) als die er is. De standaardstijl van een meetvlak nam de
-// maatlijn-instellingen mee (measureAreaDimScale/DimUnit, standaard 1 en
+// maatlijn-instellingen mee (measureAreaDimScale/DimUnit, standaard 25.4/72 en
 // 'mm'), terwijl een nieuw vlak die nooit gebruikt: het rekent met de schaal
 // van het document. 'Standaardstijl toepassen' gaf een bestaand vlak zo een
 // eigen schaal van 1 mm per punt, en het eerstvolgende verslepen maakte van
@@ -75,8 +75,8 @@ function versleepNul(ann) {
 }
 
 test('standaardstijl toepassen geeft een bestaand meetvlak geen eigen schaal', () => {
-  // De voorkeuren van een verse installatie: maatlijnschaal 1, eenheid mm.
-  assert.equal(state.preferences.measureAreaDimScale, 1);
+  // De voorkeuren van een verse installatie: papiermaat, eenheid mm.
+  assert.equal(state.preferences.measureAreaDimScale, 25.4 / 72);
   assert.equal(state.preferences.measureAreaDimUnit, 'mm');
   const ann = meetvlak();
   assert.equal(ann.measureText, '6.22 m²');
