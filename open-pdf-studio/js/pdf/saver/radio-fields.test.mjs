@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PDFDocument, PDFName, PDFString } from 'pdf-lib';
-import { radioWeergaveData, schrijfRadioWaarde } from './radio-fields.js';
+import { radioStanden, radioWeergaveData, schrijfRadioWaarde } from './radio-fields.js';
 
 async function fixture({ duplicate = false, noOpt = false } = {}) {
   const pdf = await PDFDocument.create();
@@ -138,4 +138,30 @@ test('een aanwezige /V blijft leidend boven de weergavestand (#1584)', async () 
   const { pdf, group } = await fixture();
   group.acroField.dict.set(PDFName.of('V'), PDFName.of('Off'));
   assert.deepEqual(getoond(pdf, group), [false, false, false]);
+});
+
+test('de groep herkent bij gelijke exportteksten de gekozen widget zonder /V', async () => {
+  const { pdf, group } = await fixture({ duplicate: true });
+  const widgets = group.acroField.getWidgets();
+  group.acroField.setValue(widgets[1].getOnValue());
+  group.acroField.dict.delete(PDFName.of('V'));
+  const standen = radioStanden(pdf, 'choice');
+  assert.deepEqual([...standen.values()], [false, true, false]);
+  assert.equal(standen.get(`${group.acroField.Kids().get(1).objectNumber}R`), true);
+  assert.equal(radioStanden(null, 'choice').size, 0);
+});
+
+test('alleen een volledig uitgeschakelde groep wist de eerder opgeslagen keuze', async () => {
+  const { group } = await fixture();
+  const ids = group.acroField.getWidgets().map((_, i) => `${group.acroField.Kids().get(i).objectNumber}R`);
+  const waarden = new Map([[ids[0], false], [ids[1], false]]);
+  const opslag = { getRawValue: id => ({ value: waarden.get(id) }) };
+  schrijfRadioWaarde(group, false, ids[0], opslag);
+  assert.equal(group.getSelected(), 'first', 'de derde knop is nog onbekend');
+  waarden.set(ids[2], true);
+  schrijfRadioWaarde(group, false, ids[0], opslag);
+  assert.equal(group.getSelected(), 'first', 'een buurknop staat aan');
+  waarden.set(ids[2], false);
+  schrijfRadioWaarde(group, false, ids[0], opslag);
+  assert.equal(group.getSelected(), undefined);
 });

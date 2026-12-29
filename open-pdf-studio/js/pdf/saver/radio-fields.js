@@ -2,7 +2,7 @@ import { PDFName, PDFRadioGroup, PDFRef } from 'pdf-lib';
 
 // PDF.js bewaart per radiowidget een boolean. pdf-lib.select verwacht juist
 // exporttekst; true doorgeven faalt, en exporttekst kan dubbel voorkomen.
-export function schrijfRadioWaarde(field, value, annotId) {
+export function schrijfRadioWaarde(field, value, annotId, opslag) {
   if (value === true) {
     const on = radioWidget(field, annotId)?.getOnValue();
     if (!on) return;
@@ -12,17 +12,38 @@ export function schrijfRadioWaarde(field, value, annotId) {
     if (value === 'Off') field.clear();
     else field.select(value);
   }
-  // false is een uitgeschakelde buurknop, geen opdracht om de groep te wissen.
+  // Eén uitgeschakelde buurknop mag de keuze niet wissen. Na ongedaan
+  // maken tot een lege groep staan alle widgets expliciet uit, ook wanneer
+  // de tussentijdse keuze al in de bron van de volgende save staat.
+  if (value === false && opslag && widgetId(field, 0) === annotId &&
+      field.acroField.getWidgets().every((_, i) => opslag.getRawValue(widgetId(field, i))?.value === false)) {
+    field.clear();
+  }
+}
+
+function widgetId(field, i) {
+  const kids = field.acroField.Kids();
+  const ref = kids ? kids.get(i) : field.ref;
+  return ref instanceof PDFRef ? `${ref.objectNumber}R${ref.generationNumber || ''}` : null;
 }
 
 function radioWidget(field, annotId) {
-  const widgets = field.acroField.getWidgets();
-  const kids = field.acroField.Kids();
-  const index = widgets.findIndex((_, i) => {
-    const ref = kids ? kids.get(i) : field.ref;
-    return ref instanceof PDFRef && `${ref.objectNumber}R${ref.generationNumber || ''}` === annotId;
-  });
-  return widgets[index];
+  return field.acroField.getWidgets().find((_, i) => widgetId(field, i) === annotId);
+}
+
+// Ook de oude keuze op een nog niet getoonde pagina hoort bij de groep.
+export function radioStanden(pdf, naam) {
+  const standen = new Map();
+  try {
+    const field = pdf?.getForm().getField(naam);
+    if (!(field instanceof PDFRadioGroup)) return standen;
+    const keuze = groepWaarde(field);
+    for (const [i, widget] of field.acroField.getWidgets().entries()) {
+      const id = widgetId(field, i);
+      if (id) standen.set(id, widget.getOnValue()?.decodeText() === keuze);
+    }
+  } catch { /* bij een onleesbaar veld blijven de zichtbare widgets bruikbaar */ }
+  return standen;
 }
 
 // De waarde die de groep toont. /V (ook geerfd) beslist. Ontbreekt /V, dan
