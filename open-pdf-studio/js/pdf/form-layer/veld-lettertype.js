@@ -57,7 +57,7 @@ export function lettertypenPerAnnotatie(opList, OPS) {
   return uit;
 }
 
-function wachtOpObject(commonObjs, naam, maxMs = 5000) {
+export function wachtOpObject(commonObjs, naam, maxMs = 5000) {
   return new Promise((klaar) => {
     const klok = setTimeout(() => klaar(null), maxMs);
     try {

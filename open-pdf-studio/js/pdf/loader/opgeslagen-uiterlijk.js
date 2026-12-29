@@ -167,7 +167,8 @@ function leesFont(o, fd) {
   const familie = family === 'zapfdingbats' ? '"Segoe UI Symbol", "Noto Sans Symbols 2", "Noto Sans Symbols", "Apple Symbols", sans-serif'
     : std ? CSS_FAMILIE[std]
       : `"${eigen}", "${eigen.replace(/([a-z])([A-Z])/g, '$1 $2')}", ${CSS_FAMILIE[vlaggen & 1 ? 'courier' : vlaggen & 2 ? 'timesroman' : 'helvetica']}`;
-  const uit = { bytes: 1, familie, vet: bold, cursief: italic };
+  const ingebed = ['FontFile', 'FontFile2', 'FontFile3'].some((k) => beschrijving?.get(N(k)) !== undefined);
+  const uit = { bytes: 1, familie, ingebed: ingebed && !std, vet: bold, cursief: italic };
 
   if (soort === 'Type0') {
     if (!tu || !nakomeling || !/^Identity-H$/.test(o.naam(fd.get(N('Encoding'))) || '')) return stop('font encoding');
@@ -181,7 +182,6 @@ function leesFont(o, fd) {
   const cod = o.zoek(fd.get(N('Encoding')));
   const basisNaam = cod instanceof PDFName ? cod.decodeText() : o.naam(o.dict(fd.get(N('Encoding')))?.get(N('BaseEncoding')));
   const verschillen = o.zoek(o.dict(fd.get(N('Encoding')))?.get?.(N('Differences')));
-  const ingebed = ['FontFile', 'FontFile2', 'FontFile3'].some((k) => beschrijving?.get(N(k)) !== undefined);
   // An embedded font without any encoding uses its own: unreadable here.
   if (ingebed && !tu && !cod) return stop('font encoding');
   const lijst = verschillen instanceof PDFArray
@@ -393,7 +393,7 @@ function voerUit(w, inhoud, bronnen, begin, basis, diepte) {
         const vul = s.tr === 0 || s.tr === 2;
         if ((vul && s.vulPatroon) || (lijn && s.lijnPatroon)) stop('text pattern');
         voeg({
-          s: 'x', m, t: tekst, b: breed, f: f.familie, ...(f.vet ? { vet: true } : {}), ...(f.cursief ? { cursief: true } : {}),
+          s: 'x', m, t: tekst, b: breed, f: f.familie, ...(f.ingebed ? { ingebed: true } : {}), ...(f.vet ? { vet: true } : {}), ...(f.cursief ? { cursief: true } : {}),
           ...(vul ? { v: s.vul, va: s.va } : {}),
           ...(lijn ? { ...lijnStijl(), w: s.maat ? s.w / Math.abs(s.maat) : 0 } : {}),
         }, vakDoor(m, [0, -0.25, breed, 0.95]));
