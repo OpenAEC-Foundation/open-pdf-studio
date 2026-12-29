@@ -1,5 +1,5 @@
 import { HANDLE_TYPES as H } from '../core/constants.js';
-import { calloutPunt, draaiPunt } from './callout-draaien.js';
+import { calloutLeider, calloutPunt, draaiPunt } from './callout-draaien.js';
 
 // Pick the textbox edge whose midpoint is closest to (kx, ky).
 // Returns { x, y, side } where side is 'top'|'right'|'bottom'|'left'.
@@ -63,4 +63,28 @@ export function newLinkedLeader(box, id, anchorNode) {
   const offset = (node ? 35 : 0) + 20 * count;
   return { id, ...(node && { anchorNode }), kneeX: x + 35 * direction, kneeY: y + offset / 2,
     tipX: x + 80 * direction, tipY: y + offset, endStyle: 'arrow' };
+}
+
+// Independent leaders follow their own tips, regardless of the main leader's
+// pinned side. Keep explicit branches and manually placed bends (#1601).
+function automaticKnee(box, tip) {
+  const { x, y, width, height, rotation } = box;
+  return calloutLeider({ x, y, width, height, rotation, arrowX: tip.tipX, arrowY: tip.tipY }, null);
+}
+
+export function routeExtraLeader(box, leader, originalBox, original) {
+  if (leader.anchorNode) return;
+  const near = (x, y) => Math.hypot(original.kneeX - x, original.kneeY - y) < 0.01;
+  const old = automaticKnee(originalBox, original);
+  if (!near(old.kneeX, old.kneeY)) {
+    // The + handle and Add Leader menu originally use a 35 pt arm and
+    // spread successive tips vertically, with half the offset at the knee.
+    const cy = originalBox.y + (originalBox.height || 50) / 2;
+    const left = original.tipX < originalBox.x + (originalBox.width || 150) / 2;
+    const edge = originalBox.x + (left ? 0 : originalBox.width || 150);
+    if (!near(edge + (left ? -35 : 35), (cy + original.tipY) / 2)) return;
+  }
+  const next = automaticKnee(box, leader);
+  leader.kneeX = next.kneeX;
+  leader.kneeY = next.kneeY;
 }
