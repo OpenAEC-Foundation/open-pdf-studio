@@ -183,6 +183,8 @@
     "convertToArc": "آرک میں تبدیل کریں",
     "convertToLine": "لکیر میں تبدیل کریں"
   },
+  "copyFilePath": "فائل کا راستہ کاپی کریں",
+  "copyFilePathFailed": "فائل کا راستہ کاپی نہیں ہو سکا۔",
   "revealInFileManager": {
     "windows": "Explorer میں دکھائیں",
     "mac": "Finder میں دکھائیں",

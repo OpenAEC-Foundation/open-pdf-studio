@@ -183,6 +183,8 @@
     "convertToArc": "Geuza kuwa tao",
     "convertToLine": "Geuza kuwa mstari"
   },
+  "copyFilePath": "Nakili njia ya faili",
+  "copyFilePathFailed": "Imeshindikana kunakili njia ya faili.",
   "revealInFileManager": {
     "windows": "Onyesha kwenye Explorer",
     "mac": "Onyesha kwenye Finder",

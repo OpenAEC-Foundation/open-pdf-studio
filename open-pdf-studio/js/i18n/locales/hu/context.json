@@ -183,6 +183,8 @@
     "convertToArc": "Átalakítás ívvé",
     "convertToLine": "Átalakítás vonallá"
   },
+  "copyFilePath": "Fájl elérési útjának másolása",
+  "copyFilePathFailed": "Nem sikerült másolni a fájl elérési útját.",
   "revealInFileManager": {
     "windows": "Megjelenítés az Intézőben",
     "mac": "Megjelenítés a Finderben",

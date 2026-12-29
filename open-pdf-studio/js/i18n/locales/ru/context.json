@@ -183,6 +183,8 @@
     "convertToArc": "Преобразовать в дугу",
     "convertToLine": "Преобразовать в линию"
   },
+  "copyFilePath": "Копировать путь к файлу",
+  "copyFilePathFailed": "Не удалось скопировать путь к файлу.",
   "revealInFileManager": {
     "windows": "Показать в Проводнике",
     "mac": "Показать в Finder",

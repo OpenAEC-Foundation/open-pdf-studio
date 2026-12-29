@@ -183,6 +183,8 @@
     "convertToArc": "Ubah menjadi busur",
     "convertToLine": "Ubah menjadi garis"
   },
+  "copyFilePath": "Salin jalur berkas",
+  "copyFilePathFailed": "Tidak dapat menyalin jalur berkas.",
   "revealInFileManager": {
     "windows": "Tampilkan di Explorer",
     "mac": "Tampilkan di Finder",

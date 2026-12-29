@@ -183,6 +183,8 @@
     "convertToArc": "تبدیل به کمان",
     "convertToLine": "تبدیل به خط"
   },
+  "copyFilePath": "کپی مسیر فایل",
+  "copyFilePathFailed": "کپی مسیر فایل ممکن نشد.",
   "revealInFileManager": {
     "windows": "نمایش در Explorer",
     "mac": "نمایش در Finder",

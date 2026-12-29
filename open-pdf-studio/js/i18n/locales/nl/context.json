@@ -193,6 +193,8 @@
     "confirmSingle": "Deze annotatie verwijderen?",
     "title": "Annotatie verwijderen"
   },
+  "copyFilePath": "Bestandspad kopiëren",
+  "copyFilePathFailed": "Het bestandspad kon niet worden gekopieerd.",
   "revealInFileManager": {
     "windows": "Tonen in Verkenner",
     "mac": "Tonen in Finder",

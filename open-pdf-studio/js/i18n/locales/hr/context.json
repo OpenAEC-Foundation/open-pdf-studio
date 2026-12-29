@@ -183,6 +183,8 @@
     "convertToArc": "Pretvori u luk",
     "convertToLine": "Pretvori u liniju"
   },
+  "copyFilePath": "Kopiraj putanju datoteke",
+  "copyFilePathFailed": "Putanju datoteke nije moguće kopirati.",
   "revealInFileManager": {
     "windows": "Prikaži u Eksploreru",
     "mac": "Prikaži u Finderu",

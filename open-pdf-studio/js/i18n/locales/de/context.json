@@ -183,6 +183,8 @@
     "convertToArc": "In Bogen umwandeln",
     "convertToLine": "In Linie umwandeln"
   },
+  "copyFilePath": "Dateipfad kopieren",
+  "copyFilePathFailed": "Der Dateipfad konnte nicht kopiert werden.",
   "revealInFileManager": {
     "windows": "Im Explorer anzeigen",
     "mac": "Im Finder anzeigen",
