@@ -4,6 +4,7 @@ import { withSymbolInsertFormat } from '../symbols/symbol-insert-format-store.js
 import { schaalVakOmMidden } from '../symbols/symbol-scale.js';
 import { state, getActiveDocument } from '../core/state.js';
 import { getColorPickerValue, getLineWidthValue } from '../bridge.js';
+import { zetCalloutLeider } from '../annotations/callout-draaien.js';
 import { createAnnotation } from '../annotations/factory.js';
 import { metLabelVooraf } from '../annotations/label-vooraf.js';
 import { snapAngle } from '../utils/helpers.js';
@@ -392,21 +393,13 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
       const defaultHeight = 60;
       const coX = endX - defaultWidth / 2;
       const coY = endY - defaultHeight / 2;
-      const boxCenterX = endX;
-      const isArrowLeft = startX < boxCenterX;
-      const armOriginX = isArrowLeft ? coX : coX + defaultWidth;
-      const armOriginY = Math.max(coY, Math.min(coY + defaultHeight, endY));
-      const armLength = Math.min(30, Math.abs(startX - armOriginX) * 0.4);
-      const kneeX = isArrowLeft ? armOriginX - armLength : armOriginX + armLength;
-      const kneeY = armOriginY;
-      return {
+      // Preview, drag and two-click placement share the same four sides.
+      return zetCalloutLeider({
         type: 'callout',
         page: getActiveDocument()?.currentPage || 1,
         x: coX, y: coY,
         width: defaultWidth, height: defaultHeight,
         arrowX: startX, arrowY: startY,
-        kneeX, kneeY,
-        armOriginX, armOriginY,
         text: '',
         ...randkleurenUitVoorkeur(prefs, 'callout', 'callout'),
         fillColor: prefs.calloutFillNone ? 'none' : prefs.calloutFillColor,
@@ -422,7 +415,7 @@ export function buildAnnotationProps(tool, startX, startY, endX, endY, e) {
         endHead: prefs.calloutEndHead || 'closed',
         headSize: prefs.calloutHeadSize || 7,
         opacity: (prefs.calloutOpacity || 100) / 100
-      };
+      }, null);
     }
 
     case 'redaction': {

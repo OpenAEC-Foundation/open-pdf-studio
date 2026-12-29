@@ -78,7 +78,8 @@ export function calloutLeider(ann, wasVertical = false) {
   if (zijde === 'auto') {
     const hDist = t.x < ann.x ? ann.x - t.x : t.x > ann.x + w ? t.x - (ann.x + w) : 0;
     const vDist = t.y < ann.y ? ann.y - t.y : t.y > ann.y + h ? t.y - (ann.y + h) : 0;
-    const drempel = 20;
+    // No previous side on placement. Even a tip just above the box faces up.
+    const drempel = wasVertical === null ? 0 : 20;
     vertical = wasVertical ? !(hDist > vDist + drempel) : vDist > hDist + drempel;
   } else {
     vertical = zijde === 'top' || zijde === 'bottom';
@@ -153,8 +154,8 @@ export function leiderAangepast(ann) {
 }
 
 /** Put the leader of the callout on its box (after a move, a resize or a turn). */
-export function zetCalloutLeider(ann) {
-  const l = calloutLeider(ann, ann._leaderVertical);
+export function zetCalloutLeider(ann, wasVertical = ann._leaderVertical) {
+  const l = calloutLeider(ann, wasVertical);
   ann._leaderVertical = l.vertical;
   ann.armOriginX = l.armOriginX;
   ann.armOriginY = l.armOriginY;
