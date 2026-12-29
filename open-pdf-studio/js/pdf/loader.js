@@ -8,6 +8,7 @@ import { setViewMode } from './renderer.js';
 import { indelingVan } from '../core/standaard-weergave.js';
 import { generateThumbnails, refreshActiveTab } from '../ui/panels/left-panel.js';
 import { createTab, closeTab, updateWindowTitle, markDocumentModified } from '../ui/chrome/tabs.js';
+import { bereidTekstvakFontsVoor } from './loader/tekstvak-lettertype.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorkerUrl from 'virtual:opds-pdfjs-worker-url';
 import { isTauri, isMobile, heeftRustRenderer, readBinaryFile, openFileDialog, lockFile, unlockFile, leesHostPad, invoke } from '../core/platform.js';
@@ -47,7 +48,18 @@ import { onthoudSessie } from './beveiliging-toepassen.js';
 // De hele reeks gaat pas aan het eind, in één keer, in doc.annotations (zie
 // annotaties-toevoegen.js): losse pushes lieten per annotatie alles opnieuw
 // rekenen wat de lijst leest.
-async function _convertAndPushAnnotations(annots, pageNum, viewport, stampImageMap, annotColorMap, doc) {
+async function _convertAndPushAnnotations(annots, pageNum, viewport, stampImageMap, annotColorMap, doc, page) {
+  if (annotColorMap?.uiterlijken?.size) {
+    const bron = doc.pdfDoc;
+    const loadId = doc._annotationLoadId;
+    const actueel = () => doc.pdfDoc === bron && doc._annotationLoadId === loadId && state.documents.includes(doc);
+    bereidTekstvakFontsVoor(page, annots, annotColorMap.uiterlijken, pdfjsLib, actueel, async () => {
+      const { redrawAnnotations, redrawContinuous } = await import('../annotations/rendering.js');
+      if (!actueel() || doc !== getActiveDocument()) return;
+      if (doc.viewMode === 'continuous') redrawContinuous();
+      else if (doc.currentPage === pageNum) redrawAnnotations();
+    });
+  }
   const eerder = doc.annotations.length;
   voegAnnotatiesToe(doc, await zetPaginaAnnotatiesOm(annots, pageNum, viewport, stampImageMap, annotColorMap));
   // Gehoste deuren en ramen (#1229): het meebewegen met de wand laadt pas
@@ -1312,7 +1324,7 @@ async function loadAnnotationsForSinglePage(doc, pageNum, waitForColors = false)
   }
 
   const _cv0 = performance.now();
-  await _convertAndPushAnnotations(annotations, pageNum, viewport, stampImageMap, annotColorMap, doc);
+  await _convertAndPushAnnotations(annotations, pageNum, viewport, stampImageMap, annotColorMap, doc, page);
   console.log(`[PERF] page ${pageNum}: convertAnnotations (${annotations.length}): ${(performance.now() - _cv0).toFixed(0)}ms`);
   console.log(`[PERF] page ${pageNum}: TOTAL: ${(performance.now() - _sp0).toFixed(0)}ms`);
 }
@@ -1449,7 +1461,7 @@ export async function loadExistingAnnotations(doc) {
         if (loadId !== doc._annotationLoadId || !state.documents.includes(doc)) return;
       }
 
-      await _convertAndPushAnnotations(annotations, pageNum, viewport, stampImageMap, annotColorMap, doc);
+      await _convertAndPushAnnotations(annotations, pageNum, viewport, stampImageMap, annotColorMap, doc, page);
       if (doc._annotationPagesReady) doc._annotationPagesReady.add(pageNum);
     }
   }
@@ -1497,7 +1509,7 @@ export async function loadExistingAnnotations(doc) {
           annotColorMap = await extractAnnotationColors(pageNum, pdfLibDoc);
         }
 
-        await _convertAndPushAnnotations(annotations, pageNum, viewport, stampImageMap, annotColorMap, doc);
+        await _convertAndPushAnnotations(annotations, pageNum, viewport, stampImageMap, annotColorMap, doc, page);
       }
       doc._pagesNeedingColorUpdate.clear();
     }
