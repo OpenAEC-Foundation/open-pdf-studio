@@ -5,10 +5,9 @@ import { roundingStep } from './measurement-rounding.js';
 import { state } from '../core/state.js';
 import { openDialog } from '../bridge.js';
 import { redrawAnnotations, redrawContinuous } from './rendering.js';
-import { savePreferences } from '../core/preferences.js';
 import { getScaleForPoint } from './scale-bar.js';
 import { getScaleFromRegion } from './scale-region.js';
-import { documentSchaalOpPagina } from './scale-region-scale.js';
+import { documentSchaalOpPagina, userUnitVanPagina } from './scale-region-scale.js';
 import { schaalBronnen, metSchaalBronnen } from './schaal-bronnen.js';
 import { cloneAnnotation } from './factory.js';
 import { leesOpslagJson, schrijfOpslagJson, verwijderOpslag } from '../core/opslag.js';
@@ -35,15 +34,18 @@ import {
 //          legacy global → default
 // The point-bound part of that order lives in schaal-op-punt.js (via
 // getScaleForPoint), shared with the light scale bridges.
-// Without any scale the default follows the Units preference (#1158): metric
-// counts points as millimetres (as it always did), imperial gives the size on
-// paper in inches.
+// Without any scale the default follows the Units preference (#1158): paper size
+// in millimetres or inches.
 export function getMeasureScale(pageNum, x, y) {
-  return findMeasureScale(pageNum, x, y) || { ...standaardenVoorStelsel().zonderSchaal };
+  const scale = findMeasureScale(pageNum, x, y);
+  if (scale) return scale;
+  const doc = getActiveDocument();
+  const { pixelsPerUnit, unit } = standaardenVoorStelsel().zonderSchaal;
+  return { pixelsPerUnit: pixelsPerUnit / userUnitVanPagina(doc, pageNum ?? doc?.currentPage), unit };
 }
 
 // Dezelfde opzoeking als getMeasureScale, maar null als er nergens een schaal
-// is in plaats van de terugval op 1 punt per mm. Voor wie dan gewoon punten
+// is in plaats van de terugval op de papiermaat. Voor wie dan gewoon punten
 // toont, zoals de lengte in de tooltip bij het slepen van een greep.
 export function findMeasureScale(pageNum, x, y) {
   // 1. Check scaleRegion (innermost) — highest priority when a point is given
@@ -374,19 +376,8 @@ export function setScaleFromLine(pixelLength, realValue, unit, sourceAnnotation)
     ...(oldMeasureScale?.overridePdfScale === true ? { overridePdfScale: true } : {}) };
   saveDocumentScale();
 
-  // Update default preferences so future measurements use this scale/unit
-  const scaleVal = realValue / pixelLength;
-  state.preferences.measureDistDimSystem = false;
-  state.preferences.measureDistDimScale = scaleVal;
-  state.preferences.measureDistDimUnit = unit;
-  state.preferences.measureAreaDimSystem = false;
-  state.preferences.measureAreaDimScale = scaleVal;
-  state.preferences.measureAreaDimUnit = unit;
-  state.preferences.measurePerimDimSystem = false;
-  state.preferences.measurePerimDimScale = scaleVal;
-  state.preferences.measurePerimDimUnit = unit;
-  savePreferences();
-
+  // The document owns this calibration. Tool defaults also apply to other
+  // documents and must only change when the user edits those preferences.
   // Update the source annotation's own scale/unit properties
   if (sourceAnnotation && sourceAnnotation.type === 'measureDistance') {
     sourceAnnotation.measureScale = realValue / pixelLength;

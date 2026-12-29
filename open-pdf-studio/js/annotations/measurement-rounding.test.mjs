@@ -50,8 +50,8 @@ test('system choices display units honestly and retain a saved increment', () =>
   assert.equal(metric.at(-1).label, '0.1 in');
 });
 
-const defaults = () => Object.fromEntries(['measureDist', 'measureArea', 'measurePerim'].flatMap(t => [
-  [`${t}DimScale`, 1], [`${t}DimUnit`, 'mm'],
+const defaults = (scale = 1) => Object.fromEntries(['measureDist', 'measureArea', 'measurePerim'].flatMap(t => [
+  [`${t}DimScale`, scale], [`${t}DimUnit`, 'mm'],
 ]));
 test('all untouched tool defaults follow the system and preserve the physical imperial fallback', () => {
   const original = { ...defaults(), scaleUnitSystem: 'metric' };
@@ -61,7 +61,7 @@ test('all untouched tool defaults follow the system and preserve the physical im
     assert.equal(patch[`${tool}DimScale`] * 72, 1);
   }
   assert.deepEqual(original, { ...defaults(), scaleUnitSystem: 'metric' }, 'input is immutable');
-  assert.deepEqual(toolDefaultsForSystem('metric', { ...original, ...patch, scaleUnitSystem: 'imperial' }), defaults());
+  assert.deepEqual(toolDefaultsForSystem('metric', { ...original, ...patch, scaleUnitSystem: 'imperial' }), defaults(25.4 / 72));
 });
 
 test('custom tool units/scales and explicit choices matching old defaults survive system changes', () => {
@@ -92,4 +92,17 @@ test('saving a manual dimension style marks its scale as explicit', () => {
   const prefs = { ...defaults() };
   writeStylePrefs({ type: 'measureDistance', measureScale: 1, measureUnit: 'mm' }, prefs);
   assert.equal(prefs.measureDistDimSystem, false);
+});
+
+test('legacy metric defaults migrate to paper units and explicit scales survive (#1681)', () => {
+  const loaded = { ...defaults(), scaleUnitSystem: 'metric', measureDistDimSystem: true,
+    measurePerimDimSystem: false };
+  migreerGeladenVoorkeuren(loaded);
+  assert.equal(loaded.measureDistDimScale, 25.4 / 72);
+  assert.equal(loaded.measureAreaDimScale, 25.4 / 72);
+  assert.equal(loaded.measurePerimDimScale, 1);
+  const once = structuredClone(loaded);
+  migreerGeladenVoorkeuren(loaded);
+  assert.deepEqual(loaded, once);
+  assert.equal(toolDefaultsForSystem('imperial', loaded).measureDistDimScale, 1 / 72);
 });

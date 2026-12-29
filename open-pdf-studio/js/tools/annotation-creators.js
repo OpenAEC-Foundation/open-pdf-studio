@@ -805,8 +805,7 @@ export function createMeasurePerimeterAnnotation(points) {
   // viewport uit de PDF zelf of de documentschaal uit de kalibratie, #554)
   // gaat voor de handmatige voorkeursschaal; dezelfde regel als de maatlijn.
   const hasScaleSource = documentHeeftSchaal(getActiveDocument());
-  // Imperiaal telt de onaangeroerde standaard (1 per punt, mm) niet als
-  // handmatige schaal (#1158): dan de maat op papier in inches.
+  // Zonder eigen voorkeursschaal geldt de papiermaat in mm of inches.
   const handmatig = hasScaleSource || typeof mPrefs.measurePerimDimScale !== 'number'
     ? null : handmatigeSchaal(mPrefs, 'measurePerim');
   if (handmatig) {

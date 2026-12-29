@@ -3,8 +3,7 @@
 // (doc.pdfViewports) zijn net zo goed een schaalbron als een schaalgebied,
 // schaalbalk of viewport-annotatie. Alleen zonder enige bron geldt de
 // handmatige voorkeursschaal van het gereedschap (measureDistDimScale /
-// measurePerimDimScale, standaard 1 in mm: één punt telt dan als één
-// millimeter). Voorheen las een nieuwe maat in een gekalibreerd document
+// measurePerimDimScale, standaard de lengte op papier). Voorheen las een nieuwe maat in een gekalibreerd document
 // "72" waar 2540 mm bedoeld was, terwijl de bestaande maten ernaast na het
 // kalibreren wel goed werden herrekend.
 //

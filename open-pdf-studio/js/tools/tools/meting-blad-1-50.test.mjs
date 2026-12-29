@@ -396,6 +396,14 @@ async function userUnitBlad(u, extra = {}) {
 }
 
 for (const u of [2, 0.882]) {
+  test(`/UserUnit ${u}: an uncalibrated page measures the same physical line (#1681)`, async () => {
+    const { blad, lijn } = await userUnitBlad(u);
+    const { vastgelegd } = meetLijn(blad, lijn);
+    assert.equal(vastgelegd.measureText, '24');
+    bijna(vastgelegd.measureValue, 24, 1e-6, 'unscaled paper length in mm');
+  });
+
+
   test(`/UserUnit ${u}: "Schaal 1:50" in the title block measures 1200 mm`, async () => {
     const { blad, lijn } = await userUnitBlad(u, { titelhoek: ['Schaal 1:50'] });
     assert.equal(blad.gevonden?.ratio, 50);
@@ -575,10 +583,38 @@ test('screen to page at any zoom and view rotation gives the same 1200 mm (no dp
 
 // ── Zonder schaalbron ───────────────────────────────────────────────────────
 
-test('without any scale source the dimension tool falls back to 1 pt = 1 mm (shows "68" for the 24 mm line)', async () => {
-  // Geen 13%-fout maar de voorkeursschaal (#554): 24 mm op papier is 68,03 pt.
+test('a fresh metric sheet measures the paper length before and after choosing 1:1 (#1681)', async () => {
   const blad = await leesBlad(await maakBlad({ lijn: LIJN }));
-  metVoorkeuren({ measureDistDimScale: 1, measureDistDimUnit: 'mm' }, () => {
+  const { voorvertoning, vastgelegd } = meetLijn(blad, LIJN);
+  assert.deepEqual(voorvertoning, ['24', '24']);
+  assert.equal(vastgelegd.measureText, '24');
+  bijna(vastgelegd.measureValue, 24, 1e-6, 'paper length in mm');
+  assert.equal(vastgelegd.measureScale, undefined);
+  blad.doc.measureScale = { pixelsPerUnit: 72 / 25.4, unit: 'mm', scaleRatio: '1:1' };
+  assert.equal(meetLijn(blad, LIJN).vastgelegd.measureText, '24');
+});
+
+test('quick calibration stays in its own document (#1681)', async () => {
+  const blad = await leesBlad(await maakBlad({ lijn: LIJN }));
+  const nieuw = await leesBlad(await maakBlad({ lijn: LIJN }));
+  const original = { ...state.preferences };
+  try {
+    metDocument(blad.doc, () => meting.setScaleFromLine(LIJN_PAPIER_PT, 1200, 'mm', null));
+    assert.equal(meetLijn(blad, LIJN).vastgelegd.measureText, '1200');
+    assert.equal(meetLijn(nieuw, LIJN).vastgelegd.measureText, '24');
+    for (const tool of ['measureDist', 'measureArea', 'measurePerim']) {
+      for (const key of ['DimScale', 'DimUnit', 'DimSystem']) {
+        assert.equal(state.preferences[tool + key], original[tool + key]);
+      }
+    }
+  } finally {
+    Object.assign(state.preferences, original);
+  }
+});
+
+test('a manual setting of one millimetre per point remains explicit', async () => {
+  const blad = await leesBlad(await maakBlad({ lijn: LIJN }));
+  metVoorkeuren({ measureDistDimSystem: false, measureDistDimScale: 1, measureDistDimUnit: 'mm' }, () => {
     const { vastgelegd } = meetLijn(blad, LIJN);
     assert.equal(vastgelegd.measureText, '68');
     assert.equal(vastgelegd.measureScale, 1);
