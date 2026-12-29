@@ -20,9 +20,26 @@ try{
   return {tab:bounds('.ribbon-tab'),bookmark:bounds('.bookmark-title'),row:bounds('.bookmark-item'),nav:bounds('.status-page-input'),canvas:bounds('#pdf-canvas'),scale:window.scaleTest.doc.scale};
  });
  const original=await metrics();
- for(const scale of [125,150,175,200,100]){
+ for(const scale of [110,125,150,175,200,100]){
   await page.evaluate(scale=>{window.scaleTest.state.preferences.uiScale=scale;},scale);
   await page.waitForFunction(scale=>getComputedStyle(document.querySelector('.ribbon-tab')).fontSize===`${12*scale/100}px`,scale);
+  if (scale > 100) {
+   await page.waitForFunction(() => !document.querySelector('.ribbon-tabs').getAnimations({subtree:true})
+     .some(animation => animation.playState === 'running' && animation instanceof CSSTransition));
+   const strip = page.locator('.ribbon-tabs');
+   const overflow = await strip.evaluate(el => el.scrollHeight - el.clientHeight);
+   assert.equal(overflow, 0, `no vertical scrollbar on ribbon tabs at ${scale}%`);
+   if (scale === 110) {
+    await page.setViewportSize({width: 480, height: 800});
+    const narrow = await strip.evaluate(el => {
+     el.scrollLeft = el.scrollWidth;
+     return { left: el.scrollLeft, extraHeight: el.scrollHeight - el.clientHeight };
+    });
+    assert.ok(narrow.left > 0, 'narrow ribbon can still scroll horizontally');
+    assert.equal(narrow.extraHeight, 0);
+    await page.setViewportSize({width: 1400, height: 1000});
+   }
+  }
   const m=await metrics();
   for(const key of ['tab','bookmark','nav']) assert.ok(Math.abs(m[key].font-original[key].font*scale/100)<.2,`${key} scales`);
   assert.equal(m.canvas.width,original.canvas.width,'PDF width unchanged');assert.equal(m.canvas.height,original.canvas.height,'PDF height unchanged');assert.equal(m.scale,original.scale);
