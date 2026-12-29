@@ -192,7 +192,7 @@ function applyFieldRestrictions(formLayerDiv, widgetAnnotations) {
     }
 
     const keuzelijst = section.querySelector('select');
-    if (keuzelijst && !keuzelijst.multiple) koppelOngedaan(keuzelijst, ann);
+    if (keuzelijst) koppelOngedaan(keuzelijst, ann);
 
     const input = section.querySelector('input[type="text"], input[type="password"], textarea');
     if (!input) continue;
@@ -261,11 +261,18 @@ function bevestigdeWaarden(doc = getActiveDocument()) {
 const isVinkje = (el) => el.type === 'checkbox';
 
 function leesInvoer(el) {
+  // Bij meerkeuze bevat el.value alleen de eerste geselecteerde exportwaarde.
+  if (el.type === 'select-multiple') return Array.from(el.selectedOptions, optie => optie.value);
   return isVinkje(el) ? el.checked : el.value;
 }
 
 /** Zet een waarde in een invoervak: opgemaakt zolang het geen focus heeft. */
 function toonInInvoer(el, waarde) {
+  if (el.type === 'select-multiple') {
+    const gekozen = new Set(Array.isArray(waarde) ? waarde : [waarde]);
+    for (const optie of el.options) optie.selected = gekozen.has(optie.value);
+    return;
+  }
   if (isVinkje(el)) {
     el.checked = !!waarde;
     return;
