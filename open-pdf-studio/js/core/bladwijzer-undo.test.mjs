@@ -58,3 +58,19 @@ test('setBookmarks bewaart kopieën: latere wijzigingen lekken niet in de stap',
   assert.equal(state.documents[0].bookmarks[0].italic, true);
   assert.equal(doc.undoStack.length, 1);
 });
+
+test('one bookmark table command restores page labels and hierarchy together (#1675)', async () => {
+  const initial = [bm('root', null, 0)];
+  const edited = [...initial, bm('child', 'root', 0)];
+  const doc = openen(kloon(edited));
+  doc.pageLabels = ['Site', '2', '3'];
+  undo.recordBookmarksChange(initial, edited, { old: null, new: doc.pageLabels });
+  assert.equal(doc.undoStack.length, 1);
+  await undo.undo();
+  assert.equal(doc.pageLabels, null);
+  assert.equal(doc.pageLabelsDirty, true, 'the next save must remove labels even after an intervening save');
+  assert.deepEqual(kloon(doc.bookmarks), initial);
+  await undo.redo();
+  assert.deepEqual(kloon(doc.pageLabels), ['Site', '2', '3']);
+  assert.deepEqual(kloon(doc.bookmarks), edited);
+});

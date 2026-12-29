@@ -1552,6 +1552,10 @@
     "queued": "Nog {{n}} tekening(en) in de wachtrij"
   },
   "pageLabels": {
+    "table": "Paginalabels en bladwijzers bewerken",
+    "level": "Niveau",
+    "checkRow": "Controleer rij {{row}}",
+    "tableError": "Het bestand of de geplakte cellen konden niet worden verwerkt.",
     "bookmarksFromText": "Bladwijzers uit tekst op de pagina's",
     "useFor": "Gebruik de namen voor:",
     "title": "Paginalabels",

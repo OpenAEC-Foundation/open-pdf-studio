@@ -1535,6 +1535,10 @@
     "queued": "Sırada {{n}} çizim daha var"
   },
   "pageLabels": {
+    "table": "Sayfa etiketlerini ve yer imlerini düzenle",
+    "level": "Düzey",
+    "checkRow": "{{row}}. satırı kontrol edin",
+    "tableError": "Dosya veya yapıştırılan hücreler işlenemedi.",
     "bookmarksFromText": "Sayfalardaki metinden yer işaretleri",
     "useFor": "Adların kullanılacağı yer:",
     "title": "Sayfa etiketleri",

@@ -1547,6 +1547,10 @@
     "queued": "{{n}} dibujo(s) más en la cola"
   },
   "pageLabels": {
+    "table": "Editar etiquetas de página y marcadores",
+    "level": "Nivel",
+    "checkRow": "Revise la fila {{row}}",
+    "tableError": "No se pudo procesar el archivo o las celdas pegadas.",
     "bookmarksFromText": "Marcadores a partir del texto de las páginas",
     "useFor": "Usar los nombres para:",
     "title": "Etiquetas de página",

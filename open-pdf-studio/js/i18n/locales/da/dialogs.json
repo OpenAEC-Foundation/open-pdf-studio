@@ -1535,6 +1535,10 @@
     "queued": "{{n}} tegning(er) mere i køen"
   },
   "pageLabels": {
+    "table": "Rediger sideetiketter og bogmærker",
+    "level": "Niveau",
+    "checkRow": "Kontrollér række {{row}}",
+    "tableError": "Filen eller de indsatte celler kunne ikke behandles.",
     "bookmarksFromText": "Bogmærker fra tekst på siderne",
     "useFor": "Brug navnene til:",
     "title": "Sideetiketter",

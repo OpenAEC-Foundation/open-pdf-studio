@@ -1535,6 +1535,10 @@
     "queued": "{{n}} tegning(er) til i køen"
   },
   "pageLabels": {
+    "table": "Rediger sideetiketter og bokmerker",
+    "level": "Nivå",
+    "checkRow": "Kontroller rad {{row}}",
+    "tableError": "Filen eller de innlimte cellene kunne ikke behandles.",
     "bookmarksFromText": "Bokmerker fra tekst på sidene",
     "useFor": "Bruk navnene til:",
     "title": "Sideetiketter",

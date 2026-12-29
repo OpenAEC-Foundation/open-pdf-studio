@@ -1535,6 +1535,10 @@
     "queued": "Noch {{n}} Zeichnung(en) in der Warteschlange"
   },
   "pageLabels": {
+    "table": "Seitenbeschriftungen und Lesezeichen bearbeiten",
+    "level": "Ebene",
+    "checkRow": "Zeile {{row}} prüfen",
+    "tableError": "Die Datei oder die eingefügten Zellen konnten nicht verarbeitet werden.",
     "bookmarksFromText": "Lesezeichen aus Text auf den Seiten",
     "useFor": "Namen verwenden für:",
     "title": "Seitenbeschriftungen",

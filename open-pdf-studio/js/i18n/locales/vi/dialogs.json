@@ -1535,6 +1535,10 @@
     "queued": "Còn {{n}} bản vẽ trong hàng đợi"
   },
   "pageLabels": {
+    "table": "Chỉnh sửa nhãn trang và dấu trang",
+    "level": "Cấp",
+    "checkRow": "Kiểm tra hàng {{row}}",
+    "tableError": "Không thể xử lý tệp hoặc các ô đã dán.",
     "bookmarksFromText": "Dấu trang từ văn bản trên các trang",
     "useFor": "Dùng tên cho:",
     "title": "Nhãn trang",
