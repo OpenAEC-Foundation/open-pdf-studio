@@ -183,6 +183,8 @@
     "convertToArc": "Konwertuj na łuk",
     "convertToLine": "Konwertuj na linię"
   },
+  "copyFilePath": "Kopiuj ścieżkę pliku",
+  "copyFilePathFailed": "Nie udało się skopiować ścieżki pliku.",
   "revealInFileManager": {
     "windows": "Pokaż w Eksploratorze",
     "mac": "Pokaż w Finderze",

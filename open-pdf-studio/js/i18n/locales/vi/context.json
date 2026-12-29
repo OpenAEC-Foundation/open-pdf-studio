@@ -183,6 +183,8 @@
     "convertToArc": "Chuyển thành cung tròn",
     "convertToLine": "Chuyển thành đường thẳng"
   },
+  "copyFilePath": "Sao chép đường dẫn tệp",
+  "copyFilePathFailed": "Không thể sao chép đường dẫn tệp.",
   "revealInFileManager": {
     "windows": "Hiển thị trong Explorer",
     "mac": "Hiển thị trong Finder",

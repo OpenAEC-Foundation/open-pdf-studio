@@ -183,6 +183,8 @@
     "convertToArc": "Converter em arco",
     "convertToLine": "Converter em linha"
   },
+  "copyFilePath": "Copiar caminho do arquivo",
+  "copyFilePathFailed": "Não foi possível copiar o caminho do arquivo.",
   "revealInFileManager": {
     "windows": "Mostrar no Explorer",
     "mac": "Mostrar no Finder",

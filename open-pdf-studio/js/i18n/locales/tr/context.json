@@ -183,6 +183,8 @@
     "convertToArc": "Yaya dönüştür",
     "convertToLine": "Çizgiye dönüştür"
   },
+  "copyFilePath": "Dosya yolunu kopyala",
+  "copyFilePathFailed": "Dosya yolu kopyalanamadı.",
   "revealInFileManager": {
     "windows": "Gezgin'de Göster",
     "mac": "Finder'da Göster",

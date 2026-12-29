@@ -183,6 +183,8 @@
     "confirmSingle": "ລຶບຄຳອະທິບາຍນີ້ແທ້ບໍ່?",
     "title": "ລຶບຄຳອະທິບາຍ"
   },
+  "copyFilePath": "ສຳເນົາເສັ້ນທາງໄຟລ໌",
+  "copyFilePathFailed": "ບໍ່ສາມາດສຳເນົາເສັ້ນທາງໄຟລ໌ໄດ້.",
   "revealInFileManager": {
     "windows": "ສະແດງໃນ Explorer",
     "mac": "ສະແດງໃນ Finder",

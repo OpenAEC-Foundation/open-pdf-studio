@@ -183,6 +183,8 @@
     "convertToArc": "Převést na oblouk",
     "convertToLine": "Převést na čáru"
   },
+  "copyFilePath": "Kopírovat cestu k souboru",
+  "copyFilePathFailed": "Cestu k souboru se nepodařilo zkopírovat.",
   "revealInFileManager": {
     "windows": "Zobrazit v Průzkumníkovi",
     "mac": "Zobrazit ve Finderu",

@@ -183,6 +183,8 @@
     "convertToArc": "Tukar kepada lengkok",
     "convertToLine": "Tukar kepada garisan"
   },
+  "copyFilePath": "Salin laluan fail",
+  "copyFilePathFailed": "Laluan fail tidak dapat disalin.",
   "revealInFileManager": {
     "windows": "Tunjukkan dalam Explorer",
     "mac": "Tunjukkan dalam Finder",

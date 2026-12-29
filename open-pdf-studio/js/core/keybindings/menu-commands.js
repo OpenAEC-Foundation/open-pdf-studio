@@ -89,7 +89,8 @@ const FILE = [
 ];
 const TAB = [
   ['newTabForDocument', 'common:tabs.newTabForDocument'], ['openInSplitView', 'common:tabs.openInSplitView'],
-  ['openInNewWindow', 'common:tabs.openInNewWindow'], ['closeOtherTabs', 'common:tabs.closeOtherTabs'],
+  ['openInNewWindow', 'common:tabs.openInNewWindow'], ['copyFilePath', 'copyFilePath'],
+  ['closeOtherTabs', 'common:tabs.closeOtherTabs'],
 ];
 
 const metNs = (sleutel) => (sleutel && !sleutel.includes(':') ? `context:${sleutel}` : sleutel);

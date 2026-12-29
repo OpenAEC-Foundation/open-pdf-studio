@@ -183,6 +183,8 @@
     "convertToArc": "চাপে রূপান্তর করুন",
     "convertToLine": "রেখায় রূপান্তর করুন"
   },
+  "copyFilePath": "ফাইলের পাথ কপি করুন",
+  "copyFilePathFailed": "ফাইলের পাথ কপি করা যায়নি।",
   "revealInFileManager": {
     "windows": "Explorer-এ দেখান",
     "mac": "Finder-এ দেখান",

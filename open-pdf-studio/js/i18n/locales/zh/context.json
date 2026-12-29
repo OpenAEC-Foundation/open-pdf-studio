@@ -183,6 +183,8 @@
     "convertToArc": "转换为圆弧",
     "convertToLine": "转换为直线"
   },
+  "copyFilePath": "复制文件路径",
+  "copyFilePathFailed": "无法复制文件路径。",
   "revealInFileManager": {
     "windows": "在资源管理器中显示",
     "mac": "在 Finder 中显示",

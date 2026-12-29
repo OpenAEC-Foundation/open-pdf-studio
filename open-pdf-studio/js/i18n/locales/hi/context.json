@@ -183,6 +183,8 @@
     "convertToArc": "चाप में बदलें",
     "convertToLine": "रेखा में बदलें"
   },
+  "copyFilePath": "फ़ाइल का पथ कॉपी करें",
+  "copyFilePathFailed": "फ़ाइल का पथ कॉपी नहीं किया जा सका।",
   "revealInFileManager": {
     "windows": "Explorer में दिखाएं",
     "mac": "Finder में दिखाएं",

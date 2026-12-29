@@ -193,6 +193,8 @@
     "confirmSingle": "Delete this annotation?",
     "title": "Delete Annotation"
   },
+  "copyFilePath": "Copy File Path",
+  "copyFilePathFailed": "Could not copy the file path.",
   "revealInFileManager": {
     "windows": "Show in Explorer",
     "mac": "Reveal in Finder",

@@ -183,6 +183,8 @@
     "convertToArc": "המרה לקשת",
     "convertToLine": "המרה לקו"
   },
+  "copyFilePath": "העתקת נתיב הקובץ",
+  "copyFilePathFailed": "לא ניתן להעתיק את נתיב הקובץ.",
   "revealInFileManager": {
     "windows": "הצגה בסייר",
     "mac": "הצגה ב-Finder",
