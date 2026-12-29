@@ -1535,6 +1535,10 @@
     "queued": "Altri {{n}} disegni in coda"
   },
   "pageLabels": {
+    "table": "Modifica etichette di pagina e segnalibri",
+    "level": "Livello",
+    "checkRow": "Controlla la riga {{row}}",
+    "tableError": "Impossibile elaborare il file o le celle incollate.",
     "bookmarksFromText": "Segnalibri dal testo delle pagine",
     "useFor": "Usa i nomi per:",
     "title": "Etichette di pagina",

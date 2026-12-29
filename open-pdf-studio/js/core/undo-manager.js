@@ -687,6 +687,10 @@ function applyUndo(cmd, lookup) {
       // Hele bladwijzerlijst terug (stijl, verplaatsen, nesten, meervoudig
       // verwijderen: één stap). Eén toewijzing: het document kopieert.
       doc.bookmarks = cmd.oldBookmarks.map(b => ({ ...b }));
+      if (cmd.labels) {
+        doc.pageLabels = cmd.labels.old?.slice() ?? null;
+        doc.pageLabelsDirty = true;
+      }
       break;
     }
     case 'setDocumentInfo': {
@@ -852,6 +856,10 @@ function applyRedo(cmd, lookup) {
     }
     case 'setBookmarks': {
       doc.bookmarks = cmd.newBookmarks.map(b => ({ ...b }));
+      if (cmd.labels) {
+        doc.pageLabels = cmd.labels.new?.slice() ?? null;
+        doc.pageLabelsDirty = true;
+      }
       break;
     }
     case 'setDocumentInfo': {
@@ -1315,9 +1323,10 @@ export function recordModifyBookmark(id, oldState, newState) {
 
 // Eén undo-stap voor een wijziging aan meerdere bladwijzers tegelijk: de hele
 // lijst ervoor en erna (#689 stijl op een selectie, #690 verplaatsen/nesten).
-export function recordBookmarksChange(oldBookmarks, newBookmarks) {
+export function recordBookmarksChange(oldBookmarks, newBookmarks, labels = null) {
   execute({
     type: 'setBookmarks',
+    ...(labels ? { labels: { old: labels.old?.slice() ?? null, new: labels.new?.slice() ?? null } } : {}),
     oldBookmarks: (oldBookmarks || []).map(b => ({ ...b })),
     newBookmarks: (newBookmarks || []).map(b => ({ ...b })),
   });

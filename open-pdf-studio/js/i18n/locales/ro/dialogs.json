@@ -1535,6 +1535,10 @@
     "queued": "Încă {{n}} desen(e) în coadă"
   },
   "pageLabels": {
+    "table": "Editează etichetele paginilor și marcajele",
+    "level": "Nivel",
+    "checkRow": "Verificați rândul {{row}}",
+    "tableError": "Nu s-au putut procesa fișierul sau celulele lipite.",
     "bookmarksFromText": "Marcaje din textul paginilor",
     "useFor": "Folosește numele pentru:",
     "title": "Etichete de pagină",

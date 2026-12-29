@@ -1535,6 +1535,10 @@
     "queued": "도면 {{n}}개 더 대기 중"
   },
   "pageLabels": {
+    "table": "페이지 레이블 및 책갈피 편집",
+    "level": "수준",
+    "checkRow": "{{row}}행을 확인하세요",
+    "tableError": "파일 또는 붙여넣은 셀을 처리할 수 없습니다.",
     "bookmarksFromText": "페이지 텍스트로 책갈피 만들기",
     "useFor": "이름 사용 대상:",
     "title": "페이지 레이블",

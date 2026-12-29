@@ -1535,6 +1535,10 @@
     "queued": "Jonossa vielä {{n}} piirustus(ta)"
   },
   "pageLabels": {
+    "table": "Muokkaa sivujen tunnisteita ja kirjanmerkkejä",
+    "level": "Taso",
+    "checkRow": "Tarkista rivi {{row}}",
+    "tableError": "Tiedostoa tai liitettyjä soluja ei voitu käsitellä.",
     "bookmarksFromText": "Kirjanmerkit sivujen tekstistä",
     "useFor": "Käytä nimiä kohteisiin:",
     "title": "Sivujen nimiöt",

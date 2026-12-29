@@ -1535,6 +1535,10 @@
     "queued": "Mais {{n}} desenho(s) em fila"
   },
   "pageLabels": {
+    "table": "Editar rótulos de página e marcadores",
+    "level": "Nível",
+    "checkRow": "Verifique a linha {{row}}",
+    "tableError": "Não foi possível processar o arquivo ou as células coladas.",
     "bookmarksFromText": "Marcadores a partir do texto das páginas",
     "useFor": "Usar os nomes para:",
     "title": "Rótulos de página",

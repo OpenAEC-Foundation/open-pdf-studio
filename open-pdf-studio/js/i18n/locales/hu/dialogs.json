@@ -1535,6 +1535,10 @@
     "queued": "Még {{n}} rajz a várólistán"
   },
   "pageLabels": {
+    "table": "Oldalcímkék és könyvjelzők szerkesztése",
+    "level": "Szint",
+    "checkRow": "Ellenőrizze a(z) {{row}}. sort",
+    "tableError": "A fájl vagy a beillesztett cellák feldolgozása sikertelen.",
     "bookmarksFromText": "Könyvjelzők az oldalak szövegéből",
     "useFor": "Nevek használata ehhez:",
     "title": "Oldalcímkék",

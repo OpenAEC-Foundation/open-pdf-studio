@@ -1535,6 +1535,10 @@
     "queued": "{{n}} lagi lukisan dalam giliran"
   },
   "pageLabels": {
+    "table": "Edit label halaman dan penanda buku",
+    "level": "Aras",
+    "checkRow": "Semak baris {{row}}",
+    "tableError": "Fail atau sel yang ditampal tidak dapat diproses.",
     "bookmarksFromText": "Penanda halaman daripada teks pada halaman",
     "useFor": "Gunakan nama untuk yang berikut:",
     "title": "Label halaman",

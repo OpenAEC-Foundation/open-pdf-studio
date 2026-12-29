@@ -1535,6 +1535,10 @@
     "queued": "{{n}} ritning(ar) till i kön"
   },
   "pageLabels": {
+    "table": "Redigera sidetiketter och bokmärken",
+    "level": "Nivå",
+    "checkRow": "Kontrollera rad {{row}}",
+    "tableError": "Det gick inte att bearbeta filen eller de inklistrade cellerna.",
     "bookmarksFromText": "Bokmärken från text på sidorna",
     "useFor": "Använd namnen för:",
     "title": "Sidetiketter",

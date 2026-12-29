@@ -1535,6 +1535,10 @@
     "queued": "Michoro {{n}} zaidi kwenye foleni"
   },
   "pageLabels": {
+    "table": "Hariri lebo za kurasa na vialamisho",
+    "level": "Kiwango",
+    "checkRow": "Angalia safu mlalo ya {{row}}",
+    "tableError": "Imeshindikana kuchakata faili au visanduku vilivyobandikwa.",
     "bookmarksFromText": "Alamisho kutoka maandishi ya kurasa",
     "useFor": "Tumia majina kwa:",
     "title": "Lebo za kurasa",

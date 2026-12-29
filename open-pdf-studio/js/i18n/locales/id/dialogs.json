@@ -1535,6 +1535,10 @@
     "queued": "{{n}} gambar lagi dalam antrean"
   },
   "pageLabels": {
+    "table": "Edit label halaman dan penanda",
+    "level": "Tingkat",
+    "checkRow": "Periksa baris {{row}}",
+    "tableError": "Berkas atau sel yang ditempel tidak dapat diproses.",
     "bookmarksFromText": "Bookmark dari teks di halaman",
     "useFor": "Gunakan nama untuk:",
     "title": "Label halaman",
