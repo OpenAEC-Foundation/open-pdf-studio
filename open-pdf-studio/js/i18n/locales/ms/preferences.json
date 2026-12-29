@@ -241,6 +241,7 @@
     "handClickZoomHint": "Klik dengan alat Tangan mengezum masuk satu langkah pada titik yang diklik; Shift+klik mengezum keluar. Menyeret masih menganjak paparan. Ctrl+klik dan Ctrl+seret (segi empat zum) sentiasa berfungsi, walaupun pilihan ini dimatikan.",
     "ribbonWheelSwitchesTabs": "Tukar tab reben dengan roda tetikus",
     "ribbonSwitchOnSelection": "Tukar ke tab {{tab}} apabila sesuatu dipilih",
+    "ribbonSwitchOnTool": "Beralih ke tab {{tab}} apabila alat anotasi dipilih",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

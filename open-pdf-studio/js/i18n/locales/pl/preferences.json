@@ -241,6 +241,7 @@
     "handClickZoomHint": "Kliknięcie narzędziem Rączka powiększa o jeden krok w klikniętym punkcie; Shift+kliknięcie pomniejsza. Przeciąganie nadal przesuwa widok. Ctrl+kliknięcie i Ctrl+przeciąganie (prostokąt powiększenia) działają zawsze, także gdy ta opcja jest wyłączona.",
     "ribbonWheelSwitchesTabs": "Przełączaj karty wstążki kółkiem myszy",
     "ribbonSwitchOnSelection": "Przełącz na kartę {{tab}} po zaznaczeniu obiektu",
+    "ribbonSwitchOnTool": "Przełącz na kartę {{tab}} po wybraniu narzędzia adnotacji",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

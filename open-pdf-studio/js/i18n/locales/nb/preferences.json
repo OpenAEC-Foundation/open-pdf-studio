@@ -241,6 +241,7 @@
     "handClickZoomHint": "Et klikk med håndverktøyet zoomer inn ett trinn på punktet du klikker; Skift+klikk zoomer ut. Dra panorerer fortsatt. Ctrl+klikk og Ctrl+dra (zoomrektangel) zoomer alltid, også når dette er av.",
     "ribbonWheelSwitchesTabs": "Bytt fane i båndet med musehjulet",
     "ribbonSwitchOnSelection": "Bytt til fanen {{tab}} når noe merkes",
+    "ribbonSwitchOnTool": "Bytt til fanen {{tab}} når et markeringsverktøy velges",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
