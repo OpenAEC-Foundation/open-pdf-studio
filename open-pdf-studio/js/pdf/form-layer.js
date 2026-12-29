@@ -1,5 +1,5 @@
 import { getSharedPdfLibDoc } from './loader.js';
-import { radioWeergaveData } from './saver/radio-fields.js';
+import { radioStanden, radioWeergaveData } from './saver/radio-fields.js';
 import { pdfjsRecord } from './pdfjs-record.js';
 import { state, getActiveDocument } from '../core/state.js';
 import { AnnotationLayer, AnnotationMode, OPS } from 'pdfjs-dist';
@@ -103,6 +103,14 @@ export async function createFormLayer(page, viewport, container, pageNum) {
     const pdf = await getSharedPdfLibDoc(doc).catch(() => null);
     if (isStale()) return null;
     displayAnnotations = widgetAnnotations.map(ann => radioWeergaveData(pdf, ann));
+    const bevestigd = bevestigdeWaarden(doc);
+    for (const ann of widgetAnnotations) {
+      if (!ann.radioButton || !ann.fieldName || bevestigd.has(ann.id)) continue;
+      for (const [id, aan] of radioStanden(pdf, ann.fieldName)) {
+        annotIdToFieldName.set(id, ann.fieldName);
+        bevestigd.set(id, getAnnotationStorage(doc)?.getRawValue(id)?.value ?? aan);
+      }
+    }
   }
 
   for (const ann of widgetAnnotations) {
@@ -185,6 +193,7 @@ function applyFieldRestrictions(formLayerDiv, widgetAnnotations) {
     const toggleInput = section.querySelector('input[type="checkbox"], input[type="radio"]');
     if (toggleInput) {
       if (toggleInput.type === 'checkbox') koppelOngedaan(toggleInput, ann);
+      else if (ann.fieldName) koppelRadioOngedaan(toggleInput, ann);
       if (ann.actions) {
         applyToggleActions(toggleInput, ann, formLayerDiv);
         continue;
@@ -295,6 +304,39 @@ function koppelOngedaan(el, ann) {
   });
 }
 
+// Alleen de nieuw gekozen knop krijgt een change. De vorige keuze kan
+// dezelfde exporttekst hebben, daarom bewaren we de widget-id.
+function koppelRadioOngedaan(el, ann) {
+  const doc = getActiveDocument();
+  const bevestigd = bevestigdeWaarden(doc);
+  if (!bevestigd.has(ann.id)) bevestigd.set(ann.id, el.checked);
+  el.addEventListener('change', () => {
+    if (!el.checked || doc !== getActiveDocument()) return;
+    const vorige = zetRadioKeuze(doc, ann.fieldName, ann.id);
+    recordVeldWijziging({
+      annotationId: ann.id, fieldName: ann.fieldName,
+      oldValue: { radioId: vorige }, newValue: { radioId: ann.id },
+    });
+  });
+}
+
+function zetRadioKeuze(doc, veld, keuze) {
+  const opslag = getAnnotationStorage(doc);
+  const bevestigd = bevestigdeWaarden(doc);
+  let vorige = null;
+  for (const [id, naam] of getAnnotIdToFieldName(doc)) {
+    if (naam !== veld) continue;
+    if (bevestigd.get(id) === true) vorige = id;
+    const aan = id === keuze;
+    bevestigd.set(id, aan);
+    opslag?.setValue(id, { value: aan });
+  }
+  for (const el of document.getElementsByName(veld)) {
+    if (el.matches('.formLayer input[type="radio"]')) el.checked = el.dataset.elementId === keuze;
+  }
+  return vorige;
+}
+
 function koppelTekstveld(input, ann) {
   koppelOngedaan(input, ann);
 
@@ -357,6 +399,10 @@ function pasLettergrootteToe(input, ann) {
 // invoervakken van het veld.
 zetVeldToepasser((annotationId, fieldName, waarde) => {
   const doc = getActiveDocument();
+  if (waarde && Object.hasOwn(waarde, 'radioId')) {
+    zetRadioKeuze(doc, fieldName, waarde.radioId);
+    return;
+  }
   bevestigdeWaarden(doc).set(annotationId, waarde);
   pasVeldWaardeToe({
     opslag: getAnnotationStorage(doc),

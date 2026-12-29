@@ -316,7 +316,7 @@ function schrijfFormulierWaarden(pdfDocLib, activeDoc, { weigerOntbrekend = fals
           } else if (field instanceof PDFDropdown) {
             if (storedValue.value != null) field.select(storedValue.value);
           } else if (field instanceof PDFRadioGroup) {
-            schrijfRadioWaarde(field, storedValue.value, annotId);
+            schrijfRadioWaarde(field, storedValue.value, annotId, storage);
           } else if (field instanceof PDFOptionList) {
             if (storedValue.value != null) {
               const vals = Array.isArray(storedValue.value) ? storedValue.value : [storedValue.value];

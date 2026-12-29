@@ -1213,7 +1213,7 @@ export async function getSharedPdfLibDoc(doc) {
   if (!doc) return null;
   if (doc._sharedPdfLibDoc) return doc._sharedPdfLibDoc;
   if (doc._sharedPdfLibDocPromise) return doc._sharedPdfLibDocPromise;
-  const pdfBytes = originalBytesCache.get(doc.filePath);
+  const pdfBytes = originalBytesCache.get(doc.filePath || `__memory__${doc.id}`);
   if (!pdfBytes) return null;
   const _pll0 = performance.now();
   console.log(`[PERF] PDFDocument.load START (${(pdfBytes.length / 1024 / 1024).toFixed(1)} MB)`);
