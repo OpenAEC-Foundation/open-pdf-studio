@@ -7,7 +7,9 @@ function setup() {
   const env = {
     doc: { pdfDoc: {}, currentPage: 2 }, selection: [1, 3], readOnly: false, enabled: true,
     manager: { copyPages: async pages => calls.push(['copy', pages]),
-      pastePage: async page => calls.push(['paste', page]), getPageClipboard: () => ({ bytes: [1] }) },
+      cutPages: async pages => calls.push(['cut', pages]),
+      pastePage: async page => { if (env.hasClipboard) calls.push(['paste', page]); } },
+    hasClipboard: true,
   };
   env.load = async () => env.manager;
   const handle = createThumbnailClipboardHandler({ getDocument: () => env.doc,
@@ -46,7 +48,7 @@ test('read-only destination, empty clipboard and repeated keys do not paste anno
   const { handle, calls, env } = setup();
   env.readOnly = true; const locked = event('v'); await handle(locked); assert.equal(locked.stopped, true);
   await handle(event('c'));
-  env.readOnly = false; env.manager.getPageClipboard = () => null;
+  env.readOnly = false; env.hasClipboard = false;
   const empty = event('v'); await handle(empty); assert.equal(empty.stopped, true);
   await handle(event('c', {repeat:true})); assert.deepEqual(calls, [['copy', [1, 3]]]);
 });
@@ -67,4 +69,14 @@ test('read-only is checked again after import and errors release the busy guard'
   await assert.rejects(handle(event('c')), /load failed/);
   env.load = async () => env.manager; await handle(event('c'));
   assert.deepEqual(calls, [['copy', [1, 3]]]);
+});
+
+test('Ctrl+X cuts the selected pages and is consumed even when read-only', async () => {
+  const { handle, calls, env } = setup();
+  await handle(event('x'));
+  env.readOnly = true;
+  const blocked = event('x');
+  await handle(blocked);
+  assert.equal(blocked.stopped, true);
+  assert.deepEqual(calls, [['cut', [1, 3]]]);
 });

@@ -38,15 +38,23 @@ fn write(stream: &mut TcpStream, value: &Value) -> Result<(), String> {
         .and_then(|_| stream.write_all(&bytes))
         .map_err(|_| "clipboard write failed".into())
 }
-fn valid(p: &Value) -> bool {
+fn valid(p: &Value, pages: bool) -> bool {
     p["version"] == 1
         && p["kind"] == "copy"
         && p["at"].as_f64().map(|x| x.is_finite()).unwrap_or(false)
         && p["id"].as_str().is_some()
-        && p["annotations"]
-            .as_array()
-            .map(|a| !a.is_empty() && a.iter().all(|v| v["type"].is_string()))
-            .unwrap_or(false)
+        && if pages {
+            p.get("received").is_none()
+                && p["data"]["bytes"].as_str().is_some_and(|s| !s.is_empty())
+                && p["data"]["paginas"]
+                    .as_array()
+                    .is_some_and(|v| !v.is_empty())
+        } else {
+            p["annotations"]
+                .as_array()
+                .map(|a| !a.is_empty() && a.iter().all(|v| v["type"].is_string()))
+                .unwrap_or(false)
+        }
 }
 fn newer(a: &Value, b: &Value) -> bool {
     let aa = a["at"].as_f64().unwrap_or(0.0);
@@ -55,10 +63,13 @@ fn newer(a: &Value, b: &Value) -> bool {
 }
 fn serve(listener: TcpListener, token: String) {
     let latest: Arc<Mutex<Option<Value>>> = Arc::new(Mutex::new(None));
+    // A thumbnail copy must never replace a markup or be sent to a markup poll.
+    let pages: Arc<Mutex<Option<Value>>> = Arc::new(Mutex::new(None));
     std::thread::spawn(move || {
         for stream in listener.incoming().flatten() {
             let token = token.clone();
             let latest = latest.clone();
+            let pages = pages.clone();
             std::thread::spawn(move || {
                 let mut stream = stream;
                 let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
@@ -68,18 +79,34 @@ fn serve(listener: TcpListener, token: String) {
                     if request["token"].as_str() != Some(token.as_str()) {
                         return Err("clipboard authentication failed".into());
                     }
-                    let mut guard = latest.lock().map_err(|_| "clipboard unavailable")?;
+                    let is_page = request["pages"] == true;
+                    let slot = if is_page { pages } else { latest };
+                    let mut guard = slot.lock().map_err(|_| "clipboard unavailable")?;
                     let candidate = &request["candidate"];
-                    if !candidate.is_null() {
-                        if !valid(candidate) {
-                            return Err("invalid annotation clipboard".into());
+                    if is_page && candidate["kind"] == "pasted" {
+                        // Only the destination that successfully inserted this cut can
+                        // acknowledge it. Never acknowledge a superseding clipboard.
+                        if let Some(current) = guard.as_mut() {
+                            if candidate["moveId"].is_string()
+                                && current["data"]["moveId"] == candidate["moveId"]
+                            {
+                                current["received"] = json!(true);
+                            }
+                        }
+                    } else if !candidate.is_null() {
+                        if !valid(candidate, is_page) {
+                            return Err("invalid clipboard payload".into());
                         }
                         if guard.as_ref().map(|p| newer(candidate, p)).unwrap_or(true) {
                             *guard = Some(candidate.clone());
                         }
                     }
                     let changed = guard.as_ref().filter(|p| p["id"] != request["known"]);
-                    Ok(json!({"latest":changed,"empty":guard.is_none()}))
+                    let received = guard
+                        .as_ref()
+                        .filter(|p| is_page && p["received"] == true)
+                        .map(|p| &p["data"]["moveId"]);
+                    Ok(json!({"latest":changed,"empty":guard.is_none(),"received":received}))
                 })()
                 .unwrap_or_else(|error| json!({"error":error}));
                 let _ = write(&mut stream, &response);
@@ -112,6 +139,21 @@ impl Broker {
         candidate: Option<Value>,
         known: Option<String>,
     ) -> Result<Value, String> {
+        self.exchange_slot(candidate, known, false)
+    }
+    pub fn exchange_pages(
+        &self,
+        candidate: Option<Value>,
+        known: Option<String>,
+    ) -> Result<Value, String> {
+        self.exchange_slot(candidate, known, true)
+    }
+    fn exchange_slot(
+        &self,
+        candidate: Option<Value>,
+        known: Option<String>,
+        pages: bool,
+    ) -> Result<Value, String> {
         // If the process hosting the broker closed, another member takes over
         // the same inherited endpoint. Clients reseed it from their memory copy.
         let mut stream = match TcpStream::connect_timeout(&self.address, Duration::from_secs(1)) {
@@ -128,7 +170,7 @@ impl Broker {
         let _ = stream.set_write_timeout(Some(Duration::from_secs(3)));
         write(
             &mut stream,
-            &json!({"token":self.token,"candidate":candidate,"known":known}),
+            &json!({"token":self.token,"candidate":candidate,"known":known,"pages":pages}),
         )?;
         let response = read(&mut stream)?;
         if let Some(error) = response["error"].as_str() {
@@ -142,6 +184,45 @@ mod tests {
     use super::*;
     fn packet(at: u32, id: &str) -> Value {
         json!({"version":1,"kind":"copy","at":at,"id":id,"annotations":[{"type":"line","startX":12}]})
+    }
+    #[test]
+    fn only_a_matching_paste_acknowledges_the_current_cut() {
+        let a = Broker::start("a".repeat(64)).unwrap();
+        let b = Broker::inherited(&a.address.to_string(), a.capability().into()).unwrap();
+        let page = json!({"version":1,"kind":"copy","id":"p","at":4,
+            "data":{"bytes":"JVBERg==","paginas":[1],"moveId":"cut"}});
+        let mut premature = page.clone();
+        premature["received"] = json!(true);
+        assert!(a.exchange_pages(Some(premature), None).is_err());
+        a.exchange_pages(Some(page), None).unwrap();
+        let ack = |id| {
+            b.exchange_pages(Some(json!({"kind":"pasted","moveId":id})), Some("p".into()))
+                .unwrap()
+        };
+        assert!(ack("old")["received"].is_null());
+        ack("cut");
+        let answer = a.exchange_pages(None, Some("p".into())).unwrap();
+        assert_eq!(answer["received"], "cut");
+        assert!(answer["latest"].is_null());
+    }
+    #[test]
+    fn page_copies_are_separate_and_never_resurrect_older_pages() {
+        let a = Broker::start("a".repeat(64)).unwrap();
+        let b = Broker::inherited(&a.address.to_string(), a.capability().into()).unwrap();
+        let page = json!({"version":1,"kind":"copy","id":"p","at":4,
+            "data":{"bytes":"JVBERg==","paginas":[1,3]}});
+        a.exchange(Some(packet(5, "line")), None).unwrap();
+        a.exchange_pages(Some(page.clone()), Some("p".into()))
+            .unwrap();
+        assert_eq!(b.exchange(None, None).unwrap()["latest"], packet(5, "line"));
+        assert_eq!(b.exchange_pages(None, None).unwrap()["latest"], page);
+        let mut old = page.clone();
+        old["at"] = json!(2);
+        old["id"] = json!("old");
+        assert_eq!(b.exchange_pages(Some(old), None).unwrap()["latest"], page);
+        assert!(a.exchange_pages(None, Some("p".into())).unwrap()["latest"].is_null());
+        assert!(a.exchange_pages(Some(packet(7, "line")), None).is_err());
+        assert!(b.exchange(Some(page), None).is_err());
     }
     #[test]
     fn independent_clients_share_latest_without_echo_or_stale_overwrite() {
