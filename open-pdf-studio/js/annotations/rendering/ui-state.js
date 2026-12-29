@@ -29,8 +29,8 @@ let _prevSelSig = null;
 // geplaatst (en automatisch geselecteerd) symbool.
 const SYMBOL_INSERT_SIG = 'symbol-insert';
 
-// Idem voor een actief tekengereedschap (#668). Dat kies je in het lint zelf:
-// het Opmaak-tabblad komt erbij, maar het lint springt er niet heen.
+// Alleen bij een nieuwe gereedschapskeuze naar Opmaak gaan (#1692).
+// Een handmatige tabwissel tijdens het tekenen blijft zo staan.
 const TOOL_FORMAT_SIG = 'tool-format';
 
 function selectionSignature(sel) {
@@ -77,7 +77,9 @@ export function updateContextualTabs() {
 // Only acts when the selection actually changed since the last call so it never
 // overrides a manual tab switch on subsequent redraws.
 function autoActivateContextualTab(sel, symbolInsert = false, toolFormat = false) {
+  const switchOnTool = toolFormat && state.preferences.ribbonSwitchOnTool === true;
   const sig = symbolInsert ? SYMBOL_INSERT_SIG
+    : switchOnTool ? `${TOOL_FORMAT_SIG}:${state.currentTool}`
     : (toolFormat ? TOOL_FORMAT_SIG : selectionSignature(sel));
   if (sig === _prevSelSig) return; // no real selection change → leave tabs alone
   _prevSelSig = sig;
@@ -98,7 +100,10 @@ function autoActivateContextualTab(sel, symbolInsert = false, toolFormat = false
   if (!CONTEXTUAL_TABS.has(cur)) {
     _lastNormalTab = cur;
   }
-  if (sig === TOOL_FORMAT_SIG) return;
+  if (toolFormat) {
+    if (switchOnTool) setRibbonActiveTab('format');
+    return;
+  }
 
   const isSingleImage = !symbolInsert && sel.length === 1 && sel[0].type === 'image';
   // Uitgezet in de voorkeuren (#1611): het lint blijft staan waar het stond. De
