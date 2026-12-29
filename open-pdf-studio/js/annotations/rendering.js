@@ -96,6 +96,7 @@ import {
   textEditLineAnchor,
   textEditCoverRects,
   textEditLineCharSpacing,
+  textEditLineScaleX,
   coverRectsFrameBounds,
   cssFamilyForFontName,
 } from '../text/text-edit-appearance.js';
@@ -2948,13 +2949,16 @@ function drawTextEdits(ctx, pageNum) {
       ctx.translate(anchor.x - offXPt, (offYPt + pageHeight) - anchor.y);
       if (angle) ctx.rotate(-angleRad);
 
+      const scaleX = heeftRtl(line) ? 1 : textEditLineScaleX(edit, i);
+      if (scaleX !== 1) ctx.scale(scaleX, 1);
+
       // Uitgevulde regel: dezelfde woordspatie-verdeling als de saver (Tw),
       // zodat het canvas toont wat er bij opslaan in het bestand komt.
       const jtw = Array.isArray(edit.lineJustifyTw) ? edit.lineJustifyTw[i] : null;
-      if (jtw != null && 'wordSpacing' in ctx) ctx.wordSpacing = `${jtw}px`;
+      if (jtw != null && 'wordSpacing' in ctx) ctx.wordSpacing = `${jtw / scaleX}px`;
       // Gespatieerde tekst (#718): de tekenafstand (Tc) van het origineel.
       const tc = textEditLineCharSpacing(edit, i);
-      if (tc > 0 && 'letterSpacing' in ctx) ctx.letterSpacing = `${tc}px`;
+      if (tc > 0 && 'letterSpacing' in ctx) ctx.letterSpacing = `${tc / scaleX}px`;
 
       const decorate = (fromX, toX, run = null) => {
         const onder = run ? !!run.underline && !edit.fontUnderline : !!edit.fontUnderline;
@@ -3009,7 +3013,7 @@ function drawTextEdits(ctx, pageNum) {
         // Kolom-segmenten: elk segment op zijn eigen x langs de baseline;
         // binnen een segment optioneel runs met eigen vet/cursief.
         for (const sg of segs) {
-          let penX = Number(sg.dx) || 0;
+          let penX = (Number(sg.dx) || 0) / scaleX;
           const segStart = penX;
           const chunks = (Array.isArray(sg.runs) && sg.runs.length)
             ? sg.runs
