@@ -120,3 +120,57 @@ test('undoing a multi-page OCR run restores every page at once', () => {
     assert.ok(body.includes(key), `${name} uses ${key}`);
   }
 });
+
+test('OCR uses the page and tab captured before loading the dialog action', async () => {
+  const h = harness();
+  const page = h.a.currentPage;
+  h.a.currentPage = 2;
+  h.switchTab();
+  await h.api.ocrCurrentPage('eng', h.a, page);
+  assert.deepEqual(Object.keys(h.a.ocrResults), ['1']);
+  assert.equal(h.a.currentPage, 2);
+  assert.equal(h.b.modified, false);
+  assert.equal(h.deps.getActiveDocument(), h.b);
+});
+
+test('selected OCR pages use their own indices, progress and one undo step', async () => {
+  const h = harness(), calls = [], progress = [];
+  h.a.pdfDoc.numPages = 5;
+  h.a.ocrResults[4] = [{ text: 'untouched' }];
+  h.deps.updatePrintProgress = (_, fraction) => progress.push(fraction);
+  h.deps.window.__TAURI__.core.invoke = async (_, args) => {
+    calls.push(args);
+    h.switchTab();
+    return [{ text: 'recognized' }];
+  };
+  await h.api.ocrAllPages('eng', h.a, [2, 3, 3, 5]);
+  assert.deepEqual(calls, [1, 2, 4].map(pageIndex => ({ path: 'a.pdf', pageIndex, lang: 'eng' })));
+  assert.deepEqual(progress, [0, 1 / 3, 2 / 3]);
+  assert.deepEqual(h.a.ocrResults[4], [{ text: 'untouched' }]);
+  assert.equal(h.b.modified, false);
+  assert.equal(h.records.length, 1);
+  assert.deepEqual(h.records[0].pages.map(p => p.page), [2, 3, 5]);
+});
+
+test('invalid or empty OCR selections never fall back to all pages', async () => {
+  const h = harness();
+  for (const pages of [[], [0], [1, 3], [1.5], [NaN]]) await h.api.ocrAllPages('auto', h.a, pages);
+  assert.deepEqual(h.a.ocrResults, {});
+  assert.equal(h.a.modified, false);
+  assert.equal(h.records.length, 0);
+});
+
+test('a replaced PDF never inherits partial OCR undo history', async () => {
+  const h = harness();
+  h.deps.window.__TAURI__.core.invoke = async (_, { pageIndex }) => {
+    if (pageIndex === 1) {
+      h.a.pdfDoc = { numPages: 2 };
+      h.a.ocrResults = {};
+    }
+    return [{ text: 'old document' }];
+  };
+  await h.api.ocrAllPages('auto', h.a, [1, 2]);
+  assert.equal(h.records.length, 0);
+  assert.deepEqual(h.a.ocrResults, {});
+  assert.equal(h.closed.length, 1);
+});

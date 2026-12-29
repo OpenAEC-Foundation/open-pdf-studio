@@ -18,16 +18,13 @@ async function ocrOnePage(doc, pageIndex, lang) {
   return await herkenPagina(doc, pageIndex + 1, { lang });
 }
 
-/** OCR the current page only. `lang`: a Tesseract language spec (e.g.
- *  'eng', 'chi_tra+eng') or 'auto' (default) to detect each page's script
- *  and pick automatically — see src-tauri/src/ocr.rs's detect_page_lang. */
-export async function ocrCurrentPage(lang = 'auto') {
-  const doc = getActiveDocument();
-  if (!doc || !doc.filePath || !doc.pdfDoc) return;
-  const pageIndex = doc.currentPage - 1;
+// Capture the document and page before an asynchronous dialog action can yield.
+export async function ocrCurrentPage(lang = 'auto', doc = getActiveDocument(), page = doc?.currentPage) {
+  if (!doc?.filePath || !doc.pdfDoc || !Number.isInteger(page) || page < 1 || page > doc.pdfDoc.numPages) return;
+  const pageIndex = page - 1;
   const pdf = doc.pdfDoc, path = doc.filePath;
 
-  startPrintProgress(i18next.t('ocr.progress.page', { ns: 'statusbar', page: doc.currentPage }) || `Recognizing text on page ${doc.currentPage}...`);
+  startPrintProgress(i18next.t('ocr.progress.page', { ns: 'statusbar', page }) || `Recognizing text on page ${page}...`);
   try {
     const words = await ocrOnePage(doc, pageIndex, lang);
     // A page/tab switch is harmless; replacing or closing the source is not.
@@ -46,14 +43,13 @@ export async function ocrCurrentPage(lang = 'auto') {
   }
 }
 
-/** OCR every page of the current document. `lang`: see ocrCurrentPage —
- *  'auto' (default) detects each page's script independently, so a
- *  document that mixes English-only and Chinese pages gets the right
- *  recognition model per page rather than one language for the whole run. */
-export async function ocrAllPages(lang = 'auto') {
-  const doc = getActiveDocument();
-  if (!doc || !doc.filePath || !doc.pdfDoc) return;
-  const total = doc.pdfDoc.numPages || 1;
+/** OCR an explicit set of 1-based pages, or the whole document when omitted. */
+export async function ocrAllPages(lang = 'auto', doc = getActiveDocument(), selection = null) {
+  if (!doc?.filePath || !doc.pdfDoc) return;
+  const count = doc.pdfDoc.numPages;
+  const pages = selection == null ? null : [...new Set(selection)];
+  if (pages && (!pages.length || pages.some(n => !Number.isInteger(n) || n < 1 || n > count))) return;
+  const total = pages?.length ?? count;
   const pdf = doc.pdfDoc, path = doc.filePath;
 
   startPrintProgress(i18next.t('ocr.progress.starting', { ns: 'statusbar' }) || 'Recognizing text...');
@@ -62,12 +58,12 @@ export async function ocrAllPages(lang = 'auto') {
   const changes = [];
   try {
     for (let i = 0; i < total; i++) {
-      const pageNum = i + 1;
+      const pageNum = pages ? pages[i] : i + 1;
       updatePrintProgress(
         i18next.t('ocr.progress.page', { ns: 'statusbar', page: pageNum }) || `Recognizing text on page ${pageNum}...`,
         i / total,
       );
-      const words = await ocrOnePage(doc, i, lang);
+      const words = await ocrOnePage(doc, pageNum - 1, lang);
       if (!state.documents.includes(doc) || doc.pdfDoc !== pdf || doc.filePath !== path) {
         sluitPrintProgress();
         return;
@@ -84,7 +80,9 @@ export async function ocrAllPages(lang = 'auto') {
     console.warn('OCR failed:', e);
     failPrintProgress(i18next.t('ocr.progress.failed', { ns: 'statusbar' }) || 'Text recognition failed');
   } finally {
-    if (changes.length) recordOcrPages(doc, changes);
+    if (changes.length && state.documents.includes(doc) && doc.pdfDoc === pdf && doc.filePath === path) {
+      recordOcrPages(doc, changes);
+    }
   }
 }
 
