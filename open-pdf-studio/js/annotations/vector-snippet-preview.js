@@ -431,3 +431,30 @@ export function gekleurdeTegel(bmp, kleur) {
   _gekleurd.set(bmp, { kleur, canvas });
   return canvas;
 }
+
+// Alleen een bewerkhulp. Het document en de geschiedenis blijven tot de klik intact.
+let plakVoorbeeld = null;
+
+export function heeftPlakVoorbeeld(doc) {
+  return !!plakVoorbeeld && plakVoorbeeld.docId === doc?.id;
+}
+
+export function zetPlakVoorbeeld(vak) {
+  const vorig = plakVoorbeeld;
+  plakVoorbeeld = vak;
+  return vorig;
+}
+
+export function tekenPlakVoorbeeld(ctx, doc, pagina, schaal) {
+  const v = plakVoorbeeld;
+  if (!heeftPlakVoorbeeld(doc) || v.page !== pagina) return;
+  const bmp = bitmapVoor(v, schaal);
+  ctx.save();
+  ctx.globalAlpha = 0.65;
+  if (bmp) ctx.drawImage(bmp, v.x, v.y, v.width, v.height);
+  ctx.strokeStyle = '#1565c0';
+  ctx.lineWidth = 1.5 / schaal;
+  ctx.setLineDash([6 / schaal, 4 / schaal]);
+  ctx.strokeRect(v.x, v.y, v.width, v.height);
+  ctx.restore();
+}

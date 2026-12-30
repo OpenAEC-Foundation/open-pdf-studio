@@ -13,7 +13,10 @@ import { state, getActiveDocument, getPageRotation } from '../../core/state.js';
 import { getCachedPdfBytes } from '../../pdf/loader.js';
 import { knipselAlsMiniPdf, appVakNaarPdfVak, paginaRotatie } from '../../pdf/vector-embed.js';
 import { bewaar } from '../../annotations/vector-snippet-store.js';
-import { zetKnipselOpKlembord } from '../../annotations/vector-snippet-clipboard.js';
+import { setTool } from '../manager.js';
+import { paginaMaat } from '../../pdf/weergave-ruimte.js';
+import { zetPlakVoorbeeld } from '../../annotations/vector-snippet-preview.js';
+import { zetKnipselOpKlembord, knipselOpKlembord, heeftKnipsel, plakKnipsel } from '../../annotations/vector-snippet-clipboard.js';
 import { updateStatusMessage } from '../../ui/chrome/status-bar.js';
 import i18next from '../../i18n/config.js';
 import { applyToolTransform } from '../tool-transform.js';
@@ -171,5 +174,65 @@ export const vectorSnippetTool = {
 
   onDeactivate() {
     _reset();
+  },
+};
+
+// Het voorbeeld en de klik gebruiken dezelfde plek in paginacoördinaten.
+// Houd het vak op het blad als het past. Schaal een groter knipsel nooit.
+function plakPlek({ x, y, pageNum }) {
+  if (!heeftKnipsel()) return null;
+  const k = knipselOpKlembord();
+  const maat = paginaMaat(pageNum);
+  if (maat && (x < 0 || y < 0 || x > maat.breedte || y > maat.hoogte)) return null;
+  const begin = (punt, lengte, blad) => lengte <= blad
+    ? Math.max(0, Math.min(blad - lengte, punt - lengte / 2)) : punt - lengte / 2;
+  return { page: pageNum, x: begin(x, k.breedte, maat?.breedte), y: begin(y, k.hoogte, maat?.hoogte) };
+}
+
+function verbergVoorbeeld() {
+  if (zetPlakVoorbeeld(null)) redrawForViewMode(true);
+}
+
+export const pasteVectorSnippetTool = {
+  name: 'pasteVectorSnippet',
+  cursor: 'crosshair',
+  tapOnRelease: true,
+
+  onActivate() {
+    document.getElementById('pdf-container')?.addEventListener('pointerleave', verbergVoorbeeld);
+    window.addEventListener('blur', verbergVoorbeeld);
+  },
+
+  onPointerMove(ctx) {
+    const plek = plakPlek(ctx);
+    if (!plek) return verbergVoorbeeld();
+    const k = knipselOpKlembord();
+    zetPlakVoorbeeld({ ...plek, docId: getActiveDocument().id, snippetKey: k.snippetKey,
+      srcBox: k.srcBox, width: k.breedte, height: k.hoogte });
+    redrawForViewMode(true);
+  },
+
+  onPointerDown(ctx, e) {
+    if (e.button === 2) {
+      e.preventDefault();
+      state._suppressNextContextmenu = true;
+      setTool('select');
+      return;
+    }
+    if (e.button !== 0) return;
+    const plek = plakPlek(ctx);
+    if (plek && plakKnipsel(plek)) {
+      // Escape bij een eerdere poging had het selectiekader klaargezet.
+      // Het net geplakte knipsel moet meteen te verslepen zijn.
+      state.armedMarquee = false;
+      setTool('select');
+    }
+  },
+
+  onDeactivate(ctx) {
+    document.getElementById('pdf-container')?.removeEventListener('pointerleave', verbergVoorbeeld);
+    window.removeEventListener('blur', verbergVoorbeeld);
+    zetPlakVoorbeeld(null);
+    ctx.redraw();
   },
 };

@@ -53,3 +53,20 @@ export function installeerSleepVolgen({ volgViewport, stand, container, herhaal 
   });
   container?.addEventListener('scroll', () => herhaal(false), { passive: true });
 }
+
+// Scroll per beeldframe sneller naarmate de aanwijzer dichter bij de rand
+// komt. Buiten het venster stopt het schuiven, ook bij pointer capture.
+export function randStap(punt, begin, einde) {
+  if (punt < begin || punt > einde || einde <= begin) return 0;
+  const marge = Math.min(32, (einde - begin) / 2);
+  if (punt < begin + marge) return -Math.ceil(16 * (1 - (punt - begin) / marge));
+  if (punt > einde - marge) return Math.ceil(16 * (1 - (einde - punt) / marge));
+  return 0;
+}
+
+// De vectorweergave kan vrij pannen. Schuif automatisch alleen tot de bladrand.
+export function begrensStap(stap, offset, blad, venster) {
+  if (blad <= venster) return 0;
+  return stap < 0 ? Math.max(stap, Math.min(0, offset))
+    : Math.min(stap, Math.max(0, offset + blad - venster));
+}

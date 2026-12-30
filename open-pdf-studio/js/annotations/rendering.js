@@ -69,7 +69,7 @@ import { spatialIndex, annotationBounds } from './spatial-index.js';
 import { blendCanvasWaarde, effectiveBlendMode, isGemengd } from './blend-modes.js';
 
 import { tekenGemengdTegenPagina, maakMengDoorloop, mengDoorloopVerouderd } from './rendering/mengen-tegen-pagina.js';
-import { bitmapVoor, tekenSchermPreview, bijNieuweTegel, KNIPSEL_UITVOER_FOUT, gekleurdeTegel } from './vector-snippet-preview.js';
+import { bitmapVoor, tekenPlakVoorbeeld, tekenSchermPreview, bijNieuweTegel, KNIPSEL_UITVOER_FOUT, gekleurdeTegel } from './vector-snippet-preview.js';
 import { invalidateScaleRegionCache, pixelsPerUnitFor, userUnitVanPagina, getRegionScaleFactor } from './scale-region.js';
 import { metSchaalBronnen } from './schaal-bronnen.js';
 import { drawSnapIndicator } from '../tools/snap-engine.js';
@@ -3491,6 +3491,7 @@ export function redrawAnnotations(lightweight = false) {
   // Embedded image-removal tool highlights (issue #184).
   drawEmbeddedImageOverlay(annotationCtx, curPage);
   drawScanTextOverlay(annotationCtx, curPage);
+  tekenPlakVoorbeeld(annotationCtx, _renderDoc, curPage, effectiveScale);
   tekenRuimteGaten(annotationCtx, _renderDoc, curPage, effectiveScale);
   // Text cursor and selection of the proofreading mode (#508).
   drawProofreadingOverlay(annotationCtx, curPage, _renderDoc?.id, effectiveScale);
@@ -3711,6 +3712,7 @@ function tekenPaginaLagen(ctx, pageNum, width, height, overrideDpr, renderOffset
     // Embedded image-removal tool highlights (issue #184).
     drawEmbeddedImageOverlay(ctx, pageNum);
     drawScanTextOverlay(ctx, pageNum);
+    tekenPlakVoorbeeld(ctx, doc, pageNum, effectiveScale);
     drawProofreadingOverlay(ctx, pageNum, doc?.id, effectiveScale);
   }
 
