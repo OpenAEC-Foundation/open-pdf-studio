@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 import { bewaar, leegmaken as wisBronnen } from './vector-snippet-store.js';
 import { readFileSync } from 'node:fs';
-import { bereidKnipselsVoorUitvoer, bitmapVoor, tekenSchermPreview, wachtOpKnipselPreviews, leegmaken, KNIPSEL_UITVOER_FOUT } from './vector-snippet-preview.js';
+import { zetPlakVoorbeeld, tekenPlakVoorbeeld, bereidKnipselsVoorUitvoer, bitmapVoor, tekenSchermPreview, wachtOpKnipselPreviews, leegmaken, KNIPSEL_UITVOER_FOUT } from './vector-snippet-preview.js';
 
 let calls = [], closed = 0, fail = false;
 // Zoals Tauri: schrijven mag alleen binnen de fs-scope, die allow_fs_scope zet.
@@ -152,4 +152,26 @@ test('detail failure keeps the overview and can retry; clearing drops pending ti
   assert.ok(closed>=5,'overview and all late detail bitmaps are closed');
   assert.equal(bitmapVoor(ann,64),null,'late results did not repopulate cache');
   await wachtOpKnipselPreviews([ann],64);
+});
+
+test('plakvoorbeeld toont het kader en dan de bitmap alleen op het bedoelde blad', async () => {
+  const ann = await annotation();
+  const kader = [], beeld = [];
+  const ctx = { save() {}, restore() {}, setLineDash() {},
+    strokeRect: (...args) => kader.push(args), drawImage: (...args) => beeld.push(args) };
+  const doc = { id: 'a' };
+  zetPlakVoorbeeld({ ...ann, docId: doc.id, page: 2, x: 23, y: 45 });
+  tekenPlakVoorbeeld(ctx, doc, 1, 2);
+  tekenPlakVoorbeeld(ctx, { id: 'b' }, 2, 2);
+  assert.equal(kader.length, 0);
+  tekenPlakVoorbeeld(ctx, doc, 2, 2);
+  assert.deepEqual(kader, [[23, 45, 100, 100]]);
+  assert.equal(beeld.length, 0);
+  await wachtOpKnipselPreviews([ann], 2);
+  tekenPlakVoorbeeld(ctx, doc, 2, 2);
+  assert.deepEqual(beeld[0].slice(1), kader[0]);
+  zetPlakVoorbeeld(null);
+  tekenPlakVoorbeeld(ctx, doc, 2, 2);
+  assert.equal(beeld.length, 1);
+  assert.equal(kader.length, 2);
 });

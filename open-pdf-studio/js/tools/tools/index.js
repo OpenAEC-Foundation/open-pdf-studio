@@ -25,7 +25,7 @@ import { labelGebiedTool, LABEL_GEBIED_TOOL } from './label-gebied-tool.js';
 import { pluginClickTool } from './plugin-tool.js';
 import { viewportTool } from './viewport-tool.js';
 import { scaleRegionTool } from './scale-region-tool.js';
-import { vectorSnippetTool } from './vector-snippet-tool.js';
+import { vectorSnippetTool, pasteVectorSnippetTool } from './vector-snippet-tool.js';
 import { scaleBarTool } from './scalebar-tool.js';
 import { trimTool } from './trim-tool.js';
 import { extendTool } from './extend-tool.js';
@@ -152,6 +152,7 @@ export function registerAllTools() {
   // Scale regions (per-region calibration)
   registerTool('scaleRegion', scaleRegionTool);
   registerTool('vectorSnippet', vectorSnippetTool);
+  registerTool('pasteVectorSnippet', pasteVectorSnippetTool);
 
   // Plugin fallback
   registerTool('_plugin_click', pluginClickTool);

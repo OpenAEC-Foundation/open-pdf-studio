@@ -355,19 +355,16 @@ export function DrawingGroups() {
             icon={knipselPlakIcon}
             label={t('drawing.vectorSnippetPaste') || 'Plak knipsel'}
             disabled={ro()}
+            active={state.currentTool === 'pasteVectorSnippet'}
             onClick={async () => {
-              const { plakKnipsel, heeftKnipsel } = await import('../../../annotations/vector-snippet-clipboard.js');
+              const { heeftKnipsel } = await import('../../../annotations/vector-snippet-clipboard.js');
               if (!heeftKnipsel()) {
                 const { default: i18next } = await import('../../../i18n/config.js');
                 const { updateStatusMessage } = await import('../../../ui/chrome/status-bar.js');
                 updateStatusMessage(i18next.t('vectorSnippet.clipboardEmpty'));
                 return;
               }
-              const ann = plakKnipsel({});
-              if (!ann) return;
-              const { redrawAnnotations, redrawContinuous } = await import('../../../annotations/rendering.js');
-              const doc = state.documents[state.activeDocumentIndex];
-              if (doc?.viewMode === 'continuous') redrawContinuous(); else redrawAnnotations();
+              setTool('pasteVectorSnippet');
             }} />
         </RibbonGroup>
 

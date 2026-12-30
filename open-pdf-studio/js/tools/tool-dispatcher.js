@@ -62,7 +62,9 @@ import {
   isGripLengteStartToets,
 } from './grip-lengte.js';
 import { gekozenHoekpunten, wisselHoekpunt, wisHoekpunten } from './hoekpunt-selectie.js';
-import { herhaalEvent, gebaarBezig, volgtAanwijzer } from './sleep-volgen.js';
+import { heeftPlakVoorbeeld } from '../annotations/vector-snippet-preview.js';
+import { viewport, schermPaginaMaat, viewportCanvasMaat, wielPanViewport } from '../pdf/pdf-viewport.js';
+import { herhaalEvent, gebaarBezig, volgtAanwijzer, randStap, begrensStap } from './sleep-volgen.js';
 import { rechteVerplaatsing, verplaatstHeleVorm } from './sleep-as.js';
 import { greepOorsprong, strekBasispunt, strekLengteTekst } from './greep-strek.js';
 import { isBewerkbareVeelhoek, veelhoekPuntenOpScherm, veelhoekDeelBij, voegVeelhoekHoekpuntIn, pasVeelhoekToe } from '../annotations/veelhoek-punten.js';
@@ -516,7 +518,15 @@ function _opGebaarPagina(e) {
  * Zonder lopend gebaar gebeurt er niets.
  */
 export function herhaalLaatsteBeweging({ direct = false, wijziging = null } = {}) {
-  if (!_laatsteBeweging || !volgtAanwijzer(state)) return;
+  if (!_laatsteBeweging) return;
+  if (state.currentTool === 'pasteVectorSnippet') {
+    if (!heeftPlakVoorbeeld(getActiveDocument())) return;
+    // Tijdens het plaatsen kan een andere pagina onder de aanwijzer schuiven.
+    const { clientX, clientY } = _laatsteBeweging;
+    const target = document.elementFromPoint(clientX, clientY);
+    if (!document.hasFocus() || !target?.closest('.canvas-container-cont, #annotation-canvas')) return;
+    _laatsteBeweging = herhaalEvent(_laatsteBeweging, { target });
+  } else if (!volgtAanwijzer(state)) return;
   if (wijziging) {
     _laatsteBeweging = herhaalEvent(_laatsteBeweging, wijziging);
     _wachtendeMove = _laatsteBeweging;
@@ -544,7 +554,7 @@ export function handlePointerMove(e) {
     if (_ruw?.onRawPointerMove) _ruw.onRawPointerMove(e, state);
   }
   _laatsteBeweging = e;
-  if (state.isDragging || state.isResizing || state.isDrawing || state.isRubberBanding) {
+  if (gebaarBezig(state) || state.currentTool === 'pasteVectorSnippet') {
     _wachtendeMove = e;
     if (!_moveRafId) _moveRafId = requestAnimationFrame(_verwerkWachtendeMove);
     return;
@@ -600,6 +610,7 @@ function _handlePointerMoveNu(ruw) {
   const tool = getTool(state.currentTool);
   if (tool && tool.onPointerMove) {
     tool.onPointerMove(ctx, e);
+    if (tool.name === 'pasteVectorSnippet' && heeftPlakVoorbeeld(getActiveDocument())) schuifBijKnipsel(e);
   } else {
     // Plugin tool fallback: drag/polyline-mode preview
     const typeHandler = getAnnotationType(state.currentTool);
@@ -1161,6 +1172,28 @@ function _clearDragSnap() {
   _dragSnap = null;
 }
 
+// Eén stap per beweging. De bestaande scroll- en viewportmeldingen herhalen
+// die beweging zolang het beeld verschuift, ook bij een stilstaande muis.
+function schuifBijKnipsel(e) {
+  const bak = document.getElementById('pdf-container');
+  if (!bak || !document.hasFocus() || e.pointerType === 'touch') return;
+  const r = bak.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+  let dx = randStap(e.clientX, r.left, r.right);
+  let dy = randStap(e.clientY, r.top, r.bottom);
+  if (!dx && !dy) return;
+  const doc = getActiveDocument();
+  if (doc.viewMode === 'continuous' || !viewport.active || !doc.filePath) {
+    bak.scrollBy(dx, dy);
+    return;
+  }
+  const { w, h } = schermPaginaMaat();
+  const { cssW, cssH } = viewportCanvasMaat();
+  dx = begrensStap(dx, viewport.offsetX, w * viewport.zoom, cssW);
+  dy = begrensStap(dy, viewport.offsetY, h * viewport.zoom, cssH);
+  if (dx || dy) wielPanViewport(dx, dy, false);
+}
+
 function _handleDrag(ctx, e, coords) {
   const deltaX = coords.x - state.dragStartX;
   const deltaY = coords.y - state.dragStartY;
@@ -1175,6 +1208,7 @@ function _handleDrag(ctx, e, coords) {
 
   const _dDoc = getActiveDocument();
   const _dSel = _dDoc ? _dDoc.selectedAnnotations : [];
+  if (_dSel.some(a => a.type === 'vectorSnippet')) schuifBijKnipsel(e);
 
   // Ctrl+drag copy: create clones on first meaningful move. Duplication
   // goes through the edit-ops primitive (cloneForInsert) — same identity

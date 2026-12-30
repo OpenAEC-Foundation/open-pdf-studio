@@ -384,6 +384,99 @@ try {
     console.log(`PASS ${mode}: edges, vertices and the scale box`);
     console.log(`PASS ${mode}: Shift moves straight, wheel during a drag`);
   }
+  for (const mode of ['single', 'continuous']) {
+    await page.evaluate(async (mode) => {
+      const t = window.sh;
+      await t.renderer.setViewMode(mode);
+      await t.renderer.setZoom(1.5);
+      t.setTool('select');
+      t.state.preferences.enableObjectSnap = false;
+      document.activeElement?.blur();
+      document.getElementById('pdf-container').scrollTop = 0;
+    }, mode);
+    await rust();
+    const tol = 2.5 / (await zoom());
+
+    // Paste Snippet follows the pointer without adding anything until a click (#1707).
+    await page.evaluate(async () => {
+      const { knipselVanVak } = await import('/js/tools/tools/vector-snippet-tool.js');
+      const { zetKnipselOpKlembord } = await import('/js/annotations/vector-snippet-clipboard.js');
+      const k = await knipselVanVak({ x: 25, y: 12, width: 140, height: 60 }, 1);
+      if (k.fout) throw Error(k.fout);
+      zetKnipselOpKlembord(k);
+    });
+    const plakken = async () => {
+      await page.locator('[data-tab="drawing"]').click();
+      await page.locator('#btn-vector-snippet-paste').click({ timeout: 5000 });
+      await rust();
+    };
+    const aantal = () => page.evaluate(() => window.sh.getActiveDocument().annotations.length);
+    await plakken();
+    assert.equal(await aantal(), 0, mode + ': wait for a click');
+    await naarScherm({ x: 240, y: 180 });
+    await toets('Escape');
+    assert.equal(await aantal(), 0, mode + ': cancel without inserting');
+    await plakken();
+    await naarScherm({ x: 350, y: 270 });
+    await page.mouse.down(); await page.mouse.up(); await rust();
+    assert.equal(await aantal(), 1);
+    const [id] = await selectie();
+    const a = await lees(id);
+    assert.equal(a.type, 'vectorSnippet');
+    bijna(a.x, 280, tol, mode + ': centred x');
+    bijna(a.y, 240, tol, mode + ': centred y');
+    assert.equal(a.page, 1);
+    assert.equal(await page.evaluate(() => window.sh.state.currentTool), 'select');
+    // Keep the pointer still near the lower edge. The document must keep
+    // scrolling and the centre of the snippet must stay under the pointer.
+    const r = await page.locator('#pdf-container').boundingBox();
+    const p = await naarClient(350, 270);
+    const y = r.y + r.height - 18;
+    const scroll = () => page.evaluate(() => {
+      const { view, getActiveDocument } = window.sh;
+      return view.viewport.active && getActiveDocument().viewMode !== 'continuous'
+        ? -view.viewport.offsetY : document.getElementById('pdf-container').scrollTop;
+    });
+    const voor = await scroll();
+    await pak({ x: 350, y: 270 });
+    await page.mouse.move(p.x, y);
+    await rust();
+    const na = await scroll();
+    assert.ok(na > voor + 10, mode + ': keep scrolling at the edge (' + voor + ' -> ' + na + ')');
+    await page.mouse.move(p.x, y - 100);
+    await rust();
+    await page.mouse.up();
+    const eind = await scroll();
+    await rust();
+    assert.equal(await scroll(), eind, mode + ': stopped');
+    const verplaatst = await lees(id);
+    const midden = await naarClient(verplaatst.x + 70, verplaatst.y + 30);
+    bijna(midden.y, y - 100, 3, mode + ': drag follows pan');
+    await toets('Control+z'); // drag
+    bijna((await lees(id)).y, 240, tol, mode + ': undo drag');
+    await toets('Control+z');
+    assert.equal(await aantal(), 0, mode + ': one undo');
+    await toets('Control+y');
+    assert.equal(await aantal(), 1);
+    await schoon();
+    if (mode === 'continuous') {
+      await plakken();
+      await page.evaluate(() => {
+        document.querySelector('#continuous-container .page-wrapper[data-page="2"]').scrollIntoView();
+      });
+      await rust();
+      const doel = await naarClient(250, 190, 2);
+      await page.mouse.move(doel.x, doel.y);
+      await page.mouse.click(doel.x, doel.y);
+      await rust();
+      const tweede = await lees((await selectie())[0]);
+      assert.equal(tweede.page, 2);
+      bijna(tweede.x, 180, tol, 'second page x');
+      bijna(tweede.y, 160, tol, 'second page y');
+      await schoon();
+    }
+    console.log('PASS ' + mode + ': vector snippet placement, edge pan and undo');
+  }
   assert.deepEqual(errors, []);
   console.log('PASS no browser errors');
 } finally { await browser?.close(); await server.close(); await rm(cache, { recursive: true, force: true }); }
