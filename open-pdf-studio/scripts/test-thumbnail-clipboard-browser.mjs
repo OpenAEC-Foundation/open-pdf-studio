@@ -34,17 +34,38 @@ try {
     window.testManager=await import('/js/pdf/page-manager.js');
     window.testTabs=[a.index,b.index]; await switchToTab(a.index);
     (await import('/js/solid/stores/leftPanelStore.js')).switchToLeftPanelTab('thumbnails');
+    const doc = window.testState.getActiveDocument();
+    doc.pageLabels = ['Cover', 'Skip', 'Détail'];
+    doc.pageLabelsDirty = true;
+    doc.bookmarks = [
+      { id: 'root', title: 'Cover', page: 1, parentId: null, sortOrder: 0 },
+      { id: 'child', title: 'Détail', page: 3, parentId: 'root', sortOrder: 0 },
+      { id: 'skip', title: 'Skip', page: 2, parentId: null, sortOrder: 1 },
+    ];
     window.clipboardBubbles=0;
     document.addEventListener('keydown', e=>{if(e.ctrlKey&&['c','v'].includes(e.key))window.clipboardBubbles++;});
   }, [await pdf([110,120,130]), await pdf([210,220])]);
   const thumb = n => page.locator(`#thumbnails-container .thumbnail-item[data-page="${n}"]`);
+  // The thumbnail click imports the renderer asynchronously. Let navigation
+  // finish before switching tabs or replacing the underlying PDF.js document.
+  const navigationDone = async () => {
+    await page.evaluate(async () => { await import('/js/pdf/renderer.js'); });
+    await page.waitForFunction(() => window.__pdfRenderInFlight === 0);
+  };
   await thumb(1).click(); await thumb(3).click({modifiers:['Control']});
+  await navigationDone();
   await page.keyboard.press('Control+c');
   await page.waitForFunction(()=>!!window.testManager.getPageClipboard(),null,{timeout:5000});
   assert.equal(await page.evaluate(()=>window.clipboardBubbles),0,'page copy must stop before annotation copy');
   await page.evaluate(async()=> (await import('/js/ui/chrome/tabs.js')).switchToTab(window.testTabs[1]));
+  await page.evaluate(() => {
+    const doc = window.testState.getActiveDocument();
+    doc.pageLabels = ['A', 'B'];
+    doc.pageLabelsDirty = true;
+    doc.bookmarks = [{ id: 'root', title: 'B', page: 2, parentId: null, sortOrder: 0 }];
+  });
   await thumb(1).click();
-  await page.waitForFunction(()=>window.__pdfRenderInFlight===0);
+  await navigationDone();
   await page.keyboard.press('Control+v');
   await page.waitForFunction(()=>window.testState.getActiveDocument()?.undoStack?.at(-1)?.type==='pageStructure');
   if(process.env.OPDS_CLIPBOARD_DEBUG) console.log(await page.evaluate(async()=>{const d=(await import('/js/core/state.ts')).getActiveDocument();return {id:d.id, pages:d.pdfDoc.numPages,getPage:String(d.pdfDoc.getPage),undo:d.undoStack.length};}));
@@ -55,10 +76,22 @@ try {
     return result;
   });
   assert.deepEqual(widths,[210,110,130,220]);
+  const metadata = () => page.evaluate(() => {
+    const { pageLabels, bookmarks } = window.testState.getActiveDocument();
+    return [pageLabels, bookmarks.map(b => [b.title, b.page, bookmarks.find(p => p.id === b.parentId)?.title ?? null])
+      .sort((a, b) => a[1] - b[1])];
+  });
+  const pasted = [['A', 'Cover', 'Détail', 'B'], [['Cover', 2, null], ['Détail', 3, 'Cover'], ['B', 4, null]]];
+  assert.deepEqual(await metadata(), pasted);
+  await page.evaluate(async () => {
+    const { bouwMomentopname } = await import('/js/pdf/saver.js');
+    window.savedPaste = await bouwMomentopname(window.testState.getActiveDocument());
+  });
   assert.equal(await page.evaluate(()=>window.clipboardBubbles),0,'page paste must stop before annotation paste');
   await page.waitForFunction(()=>window.__pdfRenderInFlight===0);
-  await page.evaluate(async()=> (await import('/js/core/undo-manager.js')).undo());
-  await page.waitForFunction(()=>window.testState.getActiveDocument()?.pdfDoc?.numPages===2);
+  await page.keyboard.press('Control+z');
+  await page.waitForFunction(()=>window.testState.getActiveDocument()?.pdfDoc?.numPages===2 && window.testState.getActiveDocument().pageLabels?.length === 2);
+  assert.deepEqual(await metadata(), [['A', 'B'], [['B', 2, null]]]);
   // Native listener must leave the delegated label editor's Ctrl+A/C alone.
   await thumb(1).locator('.thumbnail-label').dblclick();
   const editor=page.locator('.thumbnail-label-input'); await editor.fill('Destination');
@@ -68,8 +101,18 @@ try {
   await page.evaluate(async()=>{ (await import('/js/core/state.ts')).getActiveDocument().pdfaCompliance='PDF/A-2b'; });
   await thumb(1).click(); await page.keyboard.press('Control+v');
   assert.equal(await page.evaluate(async()=>(await import('/js/core/state.ts')).getActiveDocument().pdfDoc.numPages),2);
+  await navigationDone();
   await page.evaluate(async()=> (await import('/js/ui/chrome/tabs.js')).switchToTab(window.testTabs[0]));
   assert.equal(await page.evaluate(async()=>(await import('/js/core/state.ts')).getActiveDocument().pdfDoc.numPages),3);
+  await navigationDone();
+  await page.evaluate(async () => {
+    const { createTab } = await import('/js/ui/chrome/tabs.js');
+    const { loadPDF } = await import('/js/pdf/loader.js');
+    const tab = createTab('saved-paste.pdf');
+    await loadPDF('saved-paste.pdf', tab.index, new Uint8Array(window.savedPaste));
+  });
+  await page.waitForFunction(() => window.testState.getActiveDocument()?.bookmarks?.length === 3);
+  assert.deepEqual(await metadata(), pasted, 'saved PDF keeps labels and nested outline destinations');
   assert.deepEqual(errors.filter(e=>!e.startsWith('WebSocket closed without opened')),[]);
   console.log('PASS: Ctrl+C/V copies pages 1 and 3 between tabs in order; source unchanged; undo; read-only; label editing; no annotation shortcut bubbling');
 } finally {

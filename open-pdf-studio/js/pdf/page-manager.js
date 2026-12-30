@@ -25,6 +25,8 @@ import { nieuwMergeVerslag, REDEN_VOORBEELD, REDEN_GEEN_PAGINAS, REDEN_BEVEILIGD
 import { laadBronPdf, isBeveiligdFout } from './beveiligde-bron.js';
 import { pdfjsBronnen } from '../core/basis-url.js';
 import { zonderKopVoetStromen } from './saver/kopvoet.js';
+import { heeftEigenLabel } from './pagina-labels.js';
+import { bladwijzersNaSamenvoegen, openDocumentVoorPad } from './samenvoegen-model.js';
 import { labelsNaHerladen } from './pagina-labels-app.js';
 import { relinkZonesInPages, zoneIdsInPages, zoneIdsInAnnotations } from './spatial-zone-relink.js';
 import { isPageOrder, isIdentityOrder, pageMappingForOrder, remapBookmarkPages } from './page-order.js';
@@ -40,7 +42,7 @@ import { getLayers, findLayer, resolveLayer, addLayer, DEFAULT_LAYER_ID } from '
 import { verzamelLinkDoelen, zetLinkDoelen } from './pagina-kopie-links.js';
 
 // Page clipboard for cut/copy/paste
-let pageClipboard = null; // { bytes, cut, sourcePageNum, pageScales, layers, paginas, linkDoelen, pdfDoc }
+let pageClipboard = null; // { bytes, cut, sourcePageNum, pageScales, layers, paginas, linkDoelen, pdfDoc, labels, bookmarks }
 
 export function getPageClipboard() {
   return pageClipboard;
@@ -100,6 +102,20 @@ function geefKopieAntwoordenEigenId(annotations, paginas) {
   }
 }
 
+// Snapshot the current model, including unsaved edits. Clipboard page numbers
+// stay relative to the selection, even if a later paste moves the originals.
+function copiedPageMetadata(doc, pageNumbers) {
+  const pages = new Map(pageNumbers.map((p, i) => [p, i + 1]));
+  const labels = pageNumbers.map(p => heeftEigenLabel(doc.pageLabels, p) ? doc.pageLabels[p - 1] : null);
+  const selected = (doc.bookmarks || []).filter(b => pages.has(b.page));
+  const ids = new Set(selected.map(b => b.id));
+  const bookmarks = selected.map(b => ({
+    ...b, page: pages.get(b.page), parentId: ids.has(b.parentId) ? b.parentId : null,
+    ...(b.destArgs ? { destArgs: [...b.destArgs] } : {}),
+  }));
+  return { labels, bookmarks };
+}
+
 /**
  * Copy a page to the page clipboard.
  * Extracts the page as a standalone single-page PDF.
@@ -134,6 +150,7 @@ export async function copyPages(pageNumbers) {
     cut: false,
     sourcePageNum: pageNumbers[0],
     // What belongs to the pages but is not in their bytes (#1399).
+    ...copiedPageMetadata(doc, pageNumbers),
     pageScales: paginaSchalenVan(doc, pageNumbers),
     layers: lagenVan(doc, pageNumbers),
     // Links to a page of this document can only be pointed at it again while
@@ -180,6 +197,7 @@ export async function cutPages(pageNumbers) {
 export async function pastePage(afterPageNum) {
   if (!getActiveDocument()?.pdfDoc || !pageClipboard) return;
 
+  const klem = pageClipboard;
   const cacheKey = getCacheKey();
   const currentBytes = getCachedPdfBytes(cacheKey);
   if (!currentBytes) return;
@@ -188,12 +206,13 @@ export async function pastePage(afterPageNum) {
   const oldAnnotations = doc.annotations.map(a => ({ ...a }));
   const oldRotations = { ...doc.pageRotations };
   const oldPage = doc.currentPage;
+  const oldBookmarks = (doc.bookmarks || []).map(b => ({ ...b }));
 
   showLoading('Pasting page...');
   try {
     const destDoc = await PDFDocument.load(currentBytes, { ignoreEncryption: true });
     const oldNumPages = destDoc.getPageCount();
-    const srcDoc = await PDFDocument.load(pageClipboard.bytes, { ignoreEncryption: true });
+    const srcDoc = await PDFDocument.load(klem.bytes, { ignoreEncryption: true });
     const srcPageCount = srcDoc.getPageCount();
 
     const indices = [];
@@ -220,7 +239,6 @@ export async function pastePage(afterPageNum) {
     // Links to a page of this document: to the copy when the target was copied
     // too, otherwise to the page itself. Only in the document they were copied
     // from, as it still is; otherwise they stay as the copy has them.
-    const klem = pageClipboard;
     const zelfdeStructuur = !!klem.pdfDoc && klem.pdfDoc === doc.pdfDoc;
     if (zelfdeStructuur && klem.linkDoelen?.length) {
       const allePaginas = destDoc.getPages();
@@ -239,13 +257,28 @@ export async function pastePage(afterPageNum) {
 
     // Meetschalen van de ingevoegde pagina's komen uit die pagina's zelf (#400).
     const newViewports = viewportsVanPaginas(copiedPages, insertIdx + 1);
-    const inModel = await reloadFromBytes(newBytes, newAnnotations, newRotations, targetPage, { pageMapping, newViewports });
+    const ingevoegdeLabels = new Map();
+    klem.labels.forEach((label, i) => {
+      if (label) ingevoegdeLabels.set(insertIdx + i + 1, label);
+    });
+    const inModel = await reloadFromBytes(newBytes, newAnnotations, newRotations, targetPage, {
+      pageMapping, newViewports, ingevoegdeLabels,
+    });
+
+    // Merge all copied roots, without a wrapper for the source file. The
+    // merge helper assigns fresh ids and reconnects children on every paste.
+    const added = klem.bookmarks.map(b => ({ ...b, page: insertIdx + b.page }));
+    const newBookmarks = added.length ? bladwijzersNaSamenvoegen(oldBookmarks, added, {
+      groepIndexen: added.filter(b => !b.parentId).map((_, i) => i),
+      pageMapping, invoegIndex: insertIdx, positie: 'after',
+    }) : remapBookmarkPages(oldBookmarks, pageMapping);
+    doc.bookmarks = newBookmarks;
 
     // What the user saw on the copied pages that is not in their bytes: the page
     // scale, and the replies' ids. After the reload and before the undo step, so
     // undo and redo carry them.
     const nieuwePaginas = new Set(copiedPages.map((_, i) => insertIdx + 1 + i));
-    (pageClipboard.pageScales || []).forEach((schaal, i) => {
+    (klem.pageScales || []).forEach((schaal, i) => {
       if (!schaal) return;
       doc.pageScales = { ...(doc.pageScales || {}), [insertIdx + 1 + i]: { ...schaal } };
     });
@@ -258,7 +291,9 @@ export async function pastePage(afterPageNum) {
       klem.paginas = klem.paginas.map((p) => pageMapping[p]);
       klem.linkDoelen = klem.linkDoelen.map((l) => ({ ...l, doel: (pageMapping[l.doel + 1] || 1) - 1 }));
     }
-    recordPageStructure(currentBytes, oldAnnotations, oldRotations, oldPage, newBytes, inModel || newAnnotations, newRotations, targetPage);
+    recordPageStructure(currentBytes, oldAnnotations, oldRotations, oldPage, newBytes, inModel || newAnnotations, newRotations, targetPage,
+      { bookmarks: { old: oldBookmarks, new: newBookmarks } });
+    if (newBookmarks.length) await refreshBookmarksPanel();
   } finally {
     hideLoading();
   }
@@ -506,9 +541,8 @@ export async function reloadFromBytes(newBytes, annotations, rotations, targetPa
     for (let p = 1; p <= doc.pdfDoc.numPages; p++) if (!beeld.has(p)) nieuwePaginas.push(p);
   }
 
-  // Paginalabels verhuizen mee met hun pagina (#580). Samenvoegen schreef de
-  // labels van de ingevoegde pagina's in de bytes; die komen erbij.
-  let ingevoegdeLabels = null;
+  // Pasted labels come from the clipboard model. Merge writes them to the bytes.
+  let ingevoegdeLabels = viewportUpdate?.ingevoegdeLabels ?? null;
   if (viewportUpdate?.labelsUitBytes && nieuwePaginas.length) {
     try {
       const uitBytes = await doc.pdfDoc.getPageLabels();
@@ -1484,7 +1518,6 @@ async function bronBytesVoorSamenvoegen(filePath) {
   // In de browser is een "pad" alleen een bestandsnaam: een ander bestand
   // met dezelfde naam als een open document is daar niet van te
   // onderscheiden. Dan telt wat de gebruiker net koos.
-  const { openDocumentVoorPad } = await import('./samenvoegen-model.js');
   const open = isTauri() ? openDocumentVoorPad(state.documents, filePath) : null;
   if (open) {
     try {
@@ -1668,7 +1701,6 @@ export async function mergeFiles(filePaths, position) {
     // met de bladwijzers van dat bestand eronder.
     try {
       const { loadBookmarksFromPdf } = await import('./bladwijzers-lezen.js');
-      const { bladwijzersNaSamenvoegen } = await import('./samenvoegen-model.js');
       doc.bookmarks = bladwijzersNaSamenvoegen(oldBookmarks, await loadBookmarksFromPdf(doc.pdfDoc), {
         groepIndexen: samen.bladwijzerGroepen, pageMapping, invoegIndex: insertIdx, positie: position,
       });
