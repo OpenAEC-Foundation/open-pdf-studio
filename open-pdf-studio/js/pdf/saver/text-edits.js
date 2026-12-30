@@ -14,6 +14,7 @@ import {
   resolveTextEditLineStyle,
   textEditCoverRects,
   textEditLineCharSpacing,
+  textEditLineScaleX,
 } from '../../text/text-edit-appearance.js';
 import { applyInPlaceTextEdits } from './text-edit-inplace.js';
 import { embedMcpTextFont, gebundeldeFontKeten } from '../../text/mcp-text-font.js';
@@ -335,19 +336,31 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
     // gespatieerde kop blijft gespatieerd. In het originele font komt de Tc
     // uit de tekst-state van de run (enc.tc). Tc is tekst-state en geldt dus
     // ook binnen de q…Q van drawText. Geeft de extra breedte terug.
+    const scaleX = heeftRtl(newLines[i]) ? 1 : textEditLineScaleX(edit, i);
     const lijnTc = textEditLineCharSpacing(edit, i);
+    const adjustText = lijnTc > 0 || scaleX !== 1;
     const tekenTekst = (tekst, opties) => {
-      if (lijnTc) page.pushOperators(pushGraphicsState(), setCharacterSpacing(lijnTc));
+      if (adjustText) page.pushOperators(pushGraphicsState());
+      if (scaleX !== 1) page.pushOperators(setCharacterSqueeze(scaleX * 100));
+      if (lijnTc) page.pushOperators(setCharacterSpacing(lijnTc / scaleX));
       page.drawText(tekst, opties);
-      if (lijnTc) page.pushOperators(popGraphicsState());
+      if (adjustText) page.pushOperators(popGraphicsState());
       return lijnTc * [...tekst].length;
     };
 
     // Codeert tekst in het originele font van de regel (in-place-route), of
     // null als dat font een teken niet heeft.
-    const encodeOrigineel = (text, bold, italic) => (lineMayUseOriginalFont && text
-      ? inplace.encodeRun(text, i, maat, { bold, italic, baseBold, baseItalic })
-      : null);
+    const encodeOrigineel = (text, bold, italic) => {
+      if (!lineMayUseOriginalFont || !text) return null;
+      const enc = inplace.encodeRun(text, i, maat, { bold, italic, baseBold, baseItalic });
+      // The encoded advance already includes Tz. Replace that component
+      // with the combined scale when the source matrix also stretches text.
+      if (enc && scaleX !== 1 && enc.tz > 0) {
+        enc.width *= scaleX * 100 / enc.tz;
+        enc.tz = scaleX * 100;
+      }
+      return enc;
+    };
 
     // Tekst die geen enkel font in zijn geheel heeft (#717): per teken het
     // originele font (subset), het eerste gebundelde font met dat teken of,
@@ -381,7 +394,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
         } else if (bron === 'standaard') {
           const font = await getEditFont(standardFontVariant(familie, bold, italic));
           penX += tekenTekst(tekst, { x, y, size: maat, font, rotate: degrees(angle), color });
-          penX += font.widthOfTextAtSize(tekst, maat);
+          penX += font.widthOfTextAtSize(tekst, maat) * scaleX;
         } else {
           // Een reeks tekens die elk wel, maar samen niet te coderen is
           // (komt niet voor bij één font): dan het eerste gebundelde font.
@@ -389,7 +402,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
           if (index < 0) throw new OntbrekendeGlyfenFout([...tekst]);
           const { font } = await keten.embed(index);
           penX += tekenTekst(tekst, { x, y, size: maat, font, rotate: degrees(angle), color });
-          penX += font.widthOfTextAtSize(tekst, maat);
+          penX += font.widthOfTextAtSize(tekst, maat) * scaleX;
         }
         bakeLine.text += tekst;
       }
@@ -432,7 +445,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
             color,
           });
           bakeLine.text += cleaned;
-          return penX + extra + uniFont.widthOfTextAtSize(cleaned, maat);
+          return penX + extra + uniFont.widthOfTextAtSize(cleaned, maat) * scaleX;
         } catch (fontErr) {
           // Geen enkel font heeft alle tekens: per teken (of weigeren).
           return drawGemengd(cleaned, bold, italic, penX, color);
@@ -450,7 +463,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
         color
       });
       bakeLine.text += safe;
-      return penX + extra + font.widthOfTextAtSize(safe, maat);
+      return penX + extra + font.widthOfTextAtSize(safe, maat) * scaleX;
     };
 
     // Uniforme run-lus: kolom-segmenten op hun eigen dx langs de baseline;
@@ -516,15 +529,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
         maat = run.size || lineFontSize;
         familie = run.font || lineStyle.fontFamily;
         const runStart = penX;
-        let enc = null;
-        if (lineMayUseOriginalFont && cleanedRun && !run.font) {
-          enc = inplace.encodeRun(cleanedRun, i, maat, {
-            bold: !!run.bold,
-            italic: !!run.italic,
-            baseBold,
-            baseItalic,
-          });
-        }
+        const enc = run.font ? null : encodeOrigineel(cleanedRun, !!run.bold, !!run.italic);
         // Uitgevulde regel: verdeel de ontbrekende breedte over de
         // woordspaties (native via Tw). Alleen voor 1-byte-fonts; bij een
         // Standard-14-terugval of 2-byte-font blijft de regel links
@@ -535,7 +540,7 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
           if (spaties > 0 && Number(edit.justifyWidth) > enc.width) {
             const extra = (Number(edit.justifyWidth) - enc.width) / spaties;
             if (extra > 0 && extra < lineFontSize * 2) {
-              enc.tw = (enc.tw || 0) + extra;
+              enc.tw = (enc.tw || 0) + extra / scaleX;
               enc.width = Number(edit.justifyWidth);
             }
           }
@@ -546,10 +551,10 @@ async function saveOneTextEdit(pdfDocLib, pages, edit, getEditFont, inplace,
           const variant = standardFontVariant(familie, !!run.bold, !!run.italic);
           const jFont = await getEditFont(variant);
           const { text: safeLine } = sanitizeWinAnsiText(cleanedRun);
-          const natural = jFont.widthOfTextAtSize(safeLine, maat);
+          const natural = jFont.widthOfTextAtSize(safeLine, maat) * scaleX;
           const words = cleanedRun.split(' ').filter(w => w !== '');
           const spaces = Math.max(1, words.length - 1);
-          const spaceW = jFont.widthOfTextAtSize(' ', maat);
+          const spaceW = jFont.widthOfTextAtSize(' ', maat) * scaleX;
           const extra = (Number(edit.justifyWidth) - natural) / spaces;
           if (extra > 0 && extra < lineFontSize * 2) {
             for (const w of words) {

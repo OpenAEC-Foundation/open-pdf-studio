@@ -780,6 +780,24 @@ export function textEditLineCharSpacing(edit, lineIndex) {
   return Number.isFinite(tc) && tc > 0 ? tc : 0;
 }
 
+// PDF.js combines Tz and the text matrix. Compare the two axis lengths
+// so rotation and uniform font scaling cancel out. A horizontal stretch
+// cannot represent a sheared or reflected basis.
+export function textEditScaleX([a, b, c, d]) {
+  const x = Math.hypot(a, b);
+  const y = Math.hypot(c, d);
+  if (!(a * d - b * c > 0) || Math.abs(a * c + b * d) > 1e-5 * x * y) return 1;
+  const ratio = x / y;
+  return Number.isFinite(ratio) && ratio > 0 && Math.abs(ratio - 1) > 1e-5 ? ratio : 1;
+}
+
+export function textEditLineScaleX(edit, lineIndex) {
+  const scales = edit?.lineScaleX;
+  if (!Array.isArray(scales)) return 1;
+  const scale = scales[Math.min(lineIndex, scales.length - 1)];
+  return Number.isFinite(scale) && scale > 0 ? scale : 1;
+}
+
 export function restoreTextEditSnapshot(record, snapshot) {
   if (!record || !snapshot) return;
   for (const key of Object.keys(record)) {
