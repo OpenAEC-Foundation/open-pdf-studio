@@ -161,14 +161,14 @@ export async function registreerBron(doelDoc, sleutel, bytes) {
  * stempel met vectoriële appearance van te maken.
  *
  * @param {import('pdf-lib').PDFDocument} doelDoc
- * @param {{bronBytes: Uint8Array, srcBox: object, rect: number[], sleutel: string, paginaIndex?: number, paginaRot?: number, bewaarBron?: boolean}} opdracht
+ * @param {{bronBytes: Uint8Array, srcBox: object, rect: number[], sleutel: string, paginaIndex?: number, paginaRot?: number, bewaarBron?: boolean, witPapier?: boolean}} opdracht
  * @returns {Promise<{content: string, xobjects: object, breedte: number, hoogte: number, bronRef: object, ingebed: object, plaatsing: number[]}>}
  */
 export async function bouwKnipselAppearance(doelDoc, opdracht) {
   const { bronBytes, srcBox, rect, sleutel, paginaIndex = 0, paginaRot = 0, bewaarBron = true, opacity = 1, lijnKleur = null } = opdracht;
   if (!bronBytes) throw new Error(`geen bronbytes voor knipsel ${sleutel}`);
   const embed = await bedKnipselIn(doelDoc, bronBytes, srcBox, paginaIndex,
-    { alsGroep: Number.isFinite(opacity) && opacity < 1 });
+    { alsGroep: Number.isFinite(opacity) && opacity < 1, witPapier: opdracht.witPapier });
   const { breedte, hoogte } = embed;
   // Lijnwerk in één kleur (#1024): het knipsel wordt het masker van een vlak
   // in die kleur. Blijft vector; plaatsing en vastzetten werken ongewijzigd.

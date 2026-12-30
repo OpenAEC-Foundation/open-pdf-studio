@@ -63,6 +63,7 @@ import { houdNotitieIcoon } from './saver/notitie-behoud.js';
 import { opgeslagenStand, vergeetUiterlijk } from '../annotations/rendering/opgeslagen-uiterlijk.js';
 import { MODEL_ID_SLEUTEL } from './flatten-bytes.js';
 import { schaalgebiedAppearance } from './saver/scale-region-ap.js';
+import { isGemengd } from '../annotations/blend-modes.js';
 import { bytesVan as knipselBytesVan } from '../annotations/vector-snippet-store.js';
 import { schrijfRadioWaarde } from './saver/radio-fields.js';
 import { getAnnotationStorage, getAnnotIdToFieldName } from './form-layer.js';
@@ -1028,6 +1029,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
                 bewaarBron: !ann.flattened,
                 opacity,
                 lijnKleur: ann.lijnKleur || null,
+                witPapier: opacity === 1 && !isGemengd(ann.blendMode) && !ann.lijnKleur && !ann.belowContent,
               });
             } catch (err) {
               console.warn(`[saver] knipsel ${ann.id} kon niet worden ingebed:`, err.message);

@@ -242,10 +242,10 @@ export function knipselBronWortels(doelDoc) {
  * @param {number} [paginaIndex]
  * @returns {Promise<{ingebed:object, breedte:number, hoogte:number, rotatie:number}>}
  */
-export async function bedKnipselIn(doelDoc, bronBytes, srcBox, paginaIndex = 0, { alsGroep = false } = {}) {
+export async function bedKnipselIn(doelDoc, bronBytes, srcBox, paginaIndex = 0, { alsGroep = false, witPapier = false } = {}) {
   const vak = normaliseerVak(srcBox);
   if (!vak) throw new Error('vak te klein of ontaard');
-  const { PDFDocument, PDFPage, PDFName, drawObject } = await import('pdf-lib');
+  const { PDFDocument, PDFPage, PDFName, drawObject, rgb } = await import('pdf-lib');
   let bronnen = gedeeldeBronnen.get(doelDoc);
   if (!bronnen) gedeeldeBronnen.set(doelDoc, bronnen = new WeakMap());
   let bladen = bronnen.get(bronBytes);
@@ -272,15 +272,21 @@ export async function bedKnipselIn(doelDoc, bronBytes, srcBox, paginaIndex = 0, 
     laden.catch(() => bladen.delete(paginaIndex));
   }
   const bron = await bladen.get(paginaIndex);
-  // Een groep hoort alleen bij een doorzichtig knipsel (zie hieronder): een
-  // dekkend en een doorzichtig knipsel van hetzelfde vak delen geen wrapper.
-  const key = [vak.left, vak.bottom, vak.right, vak.top, alsGroep ? 'groep' : ''].join('|');
+  // Dezelfde bron mag voor een onderlegger en een dekkend knipsel dienen.
+  // Alleen uitsneden met dezelfde achtergrond en groep delen hun wrapper.
+  const key = [vak.left, vak.bottom, vak.right, vak.top, alsGroep, witPapier].join('|');
   if (!bron.vakken.has(key)) {
     const bouwen = (async () => {
       const { matrix, breedte, hoogte, rotatie } = knipselMatrix(vak, bron.rotatie);
       // Kleine Form-wrapper per uitsnede, met één gedeelde zware bron-Form.
       const wrapper = PDFPage.create(doelDoc);
       const naam = wrapper.node.newXObject('OPSbron', bron.bronForm.ref);
+      // PDF-papier is vaak onbeschilderd. Teken het wit van de voorvertoning
+      // achter de bron, in hetzelfde vak en met dezelfde draaiing (#1709).
+      if (witPapier) {
+        wrapper.drawRectangle({ x: vak.left, y: vak.bottom, width: vak.right - vak.left,
+          height: vak.top - vak.bottom, color: rgb(1, 1, 1) });
+      }
       wrapper.pushOperators(drawObject(naam));
       const ingebed = await doelDoc.embedPage(wrapper, vak, matrix);
       doelDoc.context.delete(wrapper.ref); // helperpagina hoort niet in de paginaboom
