@@ -18,6 +18,7 @@ import { patchEvenOddFill } from './pdfjs-even-odd-fill.mjs';
 import { patchSoftMaskBounds } from './pdfjs-soft-mask-bounds.mjs';
 import { patchPostscriptShared } from './pdfjs-postscript-shared.mjs';
 import { patchSpaceWidth } from './pdfjs-space-width.mjs';
+import { patchMeshWorker, patchMeshDisplay } from './pdfjs-mesh-colors.mjs';
 import { patchFunctionShading } from './pdfjs-function-shading.mjs';
 import { patchFunctionSamples } from './pdfjs-function-samples.mjs';
 import { patchAxialTransform } from './pdfjs-axial-transform.mjs';
@@ -116,7 +117,7 @@ export function patchZeroInitialFont(source) {
 export function patchPdfjsWorker(source) {
   const prior = patchBoundedLoops(patchBidiCurrency(patchBidiGlyphs(patchFormXObjectCache(patchBidiCombiningMarks(patchSampledFunction32(
     patchXrefStreamOffsets(patchZeroInitialFont(patchPostscriptProgress(source)))))))));
-  const monitored = patchFunctionShading(patchSpaceWidth(patchPostscriptShared(prior)));
+  const monitored = patchMeshWorker(patchFunctionShading(patchSpaceWidth(patchPostscriptShared(prior))));
   return patchOverprintedAccents(patchActualText(patchGbkWidths(patchType1Unicode(monitored))));
 }
 
@@ -129,7 +130,8 @@ export function patchPdfjsWorker(source) {
 // #1372: axial gradient bands follow the inverse-transpose transform.
 // #1639: function shadings with fine detail drawn from device-scale samples.
 export function patchPdfjsDisplay(source) {
-  return patchFunctionSamples(patchAxialTransform(patchIsolatedPatternCrop(patchEvenOddFill(patchSoftMaskBounds(patchKnockoutBounds(source))))));
+  const display = patchAxialTransform(patchIsolatedPatternCrop(patchEvenOddFill(patchSoftMaskBounds(patchKnockoutBounds(source)))));
+  return patchMeshDisplay(patchFunctionSamples(display));
 }
 
 // `workerPath` is the pdfjs-dist worker to patch: the app uses the legacy
@@ -147,7 +149,7 @@ export function pdfjsPostscriptProgress({ workerPath = 'legacy/build/pdf.worker.
       build = config.command === 'build';
       const require = createRequire(resolve(config.root, 'package.json'));
       const version = JSON.parse(readFileSync(require.resolve('pdfjs-dist/package.json'), 'utf8')).version;
-      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #1663, #636, #1319, #1347, #1354, #1372, #1410, #1411, #1434, #1462, #1639 and #637 / #1028 / #1521 / #1575 backports.`);
+      if (version !== '6.4.299') throw new Error(`Qualify PDF.js ${version} before removing the #839, #878, #638, #949, #957, #1078, #1266, #1428, #1466, #1663, #636, #1319, #1347, #1354, #1372, #1410, #1411, #1434, #1462, #1639, #1702 and #637 / #1028 / #1521 / #1575 backports.`);
       worker = patchPdfjsWorker(readFileSync(require.resolve(`pdfjs-dist/${workerPath}`), 'utf8'));
       devPath = `${config.base.startsWith('/') ? config.base : '/'}node_modules/pdfjs-dist/${workerPath}`;
     },

@@ -1,4 +1,4 @@
-// #1319/#1347/#1354/#1372: echte parsers, compilers en pixels; beide bundelroutes.
+// #1319/#1347/#1354/#1372/#1702: echte parsers, compilers en pixels; beide bundelroutes.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { patchPostscriptShared } from './pdfjs-postscript-shared.mjs';
 import { patchSpaceWidth } from './pdfjs-space-width.mjs';
+import { patchMeshWorker, patchMeshDisplay } from './pdfjs-mesh-colors.mjs';
 import { patchFunctionShading } from './pdfjs-function-shading.mjs';
 import { patchAxialTransform } from './pdfjs-axial-transform.mjs';
 import { patchPdfjsWorker, patchPdfjsDisplay } from './pdfjs-postscript-progress.mjs';
@@ -27,13 +28,13 @@ for (const build of ['legacy', 'modern']) {
   const worker = readFileSync(require.resolve(`pdfjs-dist/${prefix}build/pdf.worker.mjs`), 'utf8');
   const display = readFileSync(require.resolve(`pdfjs-dist/${prefix}build/pdf.mjs`), 'utf8');
   test(`${build}: complete patches are idempotent and reject partial/dependency drift`, () => {
-    for (const [patch, source] of [[patchPostscriptShared, worker], [patchSpaceWidth, worker], [patchFunctionShading, worker], [patchAxialTransform, display]]) {
+    for (const [patch, source] of [[patchPostscriptShared, worker], [patchSpaceWidth, worker], [patchFunctionShading, worker], [patchAxialTransform, display], [patchMeshWorker, worker], [patchMeshDisplay, display]]) {
       const fixed = patch(source);
       assert.notEqual(fixed, source); assert.equal(patch(fixed), fixed);
       assert.throws(() => patch(source + source), /no longer matches/);
       assert.throws(() => patch(''), /no longer matches/);
       // A deliberately incomplete application must not be accepted as idempotent.
-      assert.throws(() => patch(fixed.replace(/_hoistSharedNodes|_opdsMappedSpaceWidth|getSamplingGrid|const hx/, 'DRIFT')), /no longer matches/);
+      assert.throws(() => patch(fixed.replace(/_hoistSharedNodes|_opdsMappedSpaceWidth|getSamplingGrid|const hx|meshRamp/, 'DRIFT')), /no longer matches/);
     }
     for (const [patch, source] of [[patchPdfjsWorker, worker], [patchPdfjsDisplay, display]]) assert.equal(patch(patch(source)), patch(source));
   });
@@ -76,7 +77,7 @@ for (const build of ['legacy', 'modern']) {
     const f = Object.create(m.Font.prototype); f.toUnicode = new m.IdentityToUnicodeMap(0, 255); f.widths = {}; f.composite = false;
     assert.equal(f._opdsMappedSpaceWidth, 0, 'numeric identity map keeps legacy thresholds');
   });
-  test(`${build}: baseline reproduces all four issues; production render/extraction fixes agree with independent reference`, () => {
+  test(`${build}: baseline reproduces monitor issues; production render/extraction fixes agree with independent reference`, () => {
     const run = mode => {
       const p = spawnSync(process.execPath, [fileURLToPath(new URL('./pdfjs-monitor-probe.mjs', import.meta.url)), mode, build], { encoding: 'utf8', timeout: 120000, maxBuffer: 8 * 1024 * 1024 });
       assert.equal(p.status, 0, p.stdout + p.stderr);
@@ -87,6 +88,14 @@ for (const build of ['legacy', 'modern']) {
     assert.equal(before.text.tracked[0], 'T R A C K T A C K', '#1347 baseline');
     assert.equal(before.branch.pixels[0][0], 0, '#1354 baseline');
     assert.ok(Math.abs(before.axial.nonuniform.pixels[1][0] - before.axial.nonuniform.reference[1][0]) > 25, '#1372 baseline');
+    assert.deepEqual(before.mesh['4nonlinear'].pixels[1], [127, 0, 127, 255], '#1702 RGB interpolation baseline');
+    for (const [name, r] of Object.entries(after.mesh)) {
+      pixelsMatch(r, name, 3);
+      if (name.endsWith('rgb')) assert.deepEqual(r.pixels, before.mesh[name].pixels, name + ' ordinary RGB');
+      if (name.endsWith('clip')) {
+        for (const i of [0, 4]) assert.deepEqual(r.pixels[i], [255, 255, 255, 255], name + ' clipped');
+      }
+    }
     for (const [name, r] of Object.entries(after.shading)) pixelsMatch(r, name);
     for (const [name, r] of Object.entries(after.axial)) {
       if (name === 'bbox') [0, 2, 3, 5].forEach(i => assert.deepEqual(r.pixels[i], [255, 255, 255, 255], 'BBox clips outside shading bounds'));

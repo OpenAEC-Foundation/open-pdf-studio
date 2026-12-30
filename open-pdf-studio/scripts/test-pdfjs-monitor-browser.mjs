@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import { meshFixture } from './pdfjs-mesh-fixture.mjs';
 import { mappedSpaceFixture, functionShadingFixture, axialFixture, sharedBranchFixture } from './pdfjs-monitor-fixtures.mjs';
 import { ACTUAL_TEXT_CASES, ACCENT_CASES, TYPE1_CASES } from './pdfjs-text-fixtures.mjs';
 
@@ -106,6 +107,30 @@ try {
       }, { ...c, dpr });
       pixels.forEach((rgba, i) => assert.ok(Math.abs(rgba[0] - c.expected[i]) <= 4, `${c.name} DPR ${dpr}: ${rgba[0]} vs ${c.expected[i]}`));
       console.log(`PASS ${c.name}: production browser worker/render DPR ${dpr}`);
+    }
+    // #1702: real app canvas and the PDF.js path used by raster PDF export.
+    for (const type of [4, 5, 6, 7]) {
+      const samples = await page.evaluate(async ({ bytes, type }) => {
+        const { createTab } = await import('/js/ui/chrome/tabs.js');
+        const { loadPDF } = await import('/js/pdf/loader.js');
+        const { getActiveDocument } = await import('/js/core/state.ts');
+        const { setViewMode, setZoom } = await import('/js/pdf/renderer.js');
+        const { rasterPaginaCanvas } = await import('/js/pdf/exporter.js');
+        const name = 'mesh-' + type + '.pdf';
+        await loadPDF(name, createTab(name).index, new Uint8Array(bytes));
+        await setViewMode('single');
+        await setZoom(2);
+        const sample = canvas => [...canvas.getContext('2d').getImageData(
+          Math.floor(canvas.width / 2), Math.floor(canvas.height * 0.9), 1, 1).data];
+        const shown = sample(document.getElementById('pdf-canvas'));
+        const exported = await rasterPaginaCanvas(getActiveDocument(), 1, 2, { motor: 'pdfjs' });
+        return [shown, sample(exported.canvas)];
+      }, { bytes: [...meshFixture(type)], type });
+      for (const [r, g, b, a] of samples) {
+        assert.ok(Math.abs(r - 191) <= 4 && g === 0 && Math.abs(b - 64) <= 4 && a === 255,
+          `mesh ${type} DPR ${dpr}: ${JSON.stringify(samples)}`);
+      }
+      console.log(`PASS mesh ${type}: app page and raster export DPR ${dpr}`);
     }
     await context.close();
   }
