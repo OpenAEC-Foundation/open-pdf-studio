@@ -690,11 +690,9 @@ function AnnotationMenuContent() {
         }
       }} />
       <MenuItem cmd="menu:annotation.flatten" icon={flattenIcon} label={tCommon('flatten')} disabled={isPaarVergrendeld()} onClick={() => {
+        const doc = getActiveDocument();
         const a = ann();
-        if (a) {
-          commitAnnotationMutation(a, annotation => { annotation.flattened = true; });
-          redraw();
-        }
+        if (a) import('../../pdf/flatten-all.js').then(m => m.flattenMarkup(doc, a));
       }} />
 
       <Separator />

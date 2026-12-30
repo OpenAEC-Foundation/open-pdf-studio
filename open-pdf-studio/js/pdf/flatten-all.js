@@ -16,6 +16,7 @@
 import { getActiveDocument, state } from '../core/state.js';
 import i18next from '../i18n/config.js';
 import { showMessage } from '../bridge.js';
+import { expandCorrectionGroups } from '../annotations/corrections/model.js';
 
 /**
  * Een schaalgebied is een meethulp van de app, geen tekening: het blijft bij
@@ -140,21 +141,33 @@ async function meld(tekst) {
   } catch { /* geen statusbalk */ }
 }
 
+// De opdracht in het contextmenu geldt voor het aangeklikte object, ook
+// als de selectie intussen verandert. Een vervanging blijft één geheel.
+export function flattenMarkup(doc, target) {
+  if (!target?.id || !doc?.annotations.includes(target)) return { ok: false, reden: 'geen-markeringen' };
+  const groep = expandCorrectionGroups(doc.annotations, [target]);
+  if (groep.some(a => a.locked)) return { ok: false, reden: 'vergrendeld' };
+  const selectieIds = new Set(groep.map(a => String(a.id)));
+  return flattenAllMarkups({ doc, vragen: false, selectieIds });
+}
+
 /**
  * Alles vlakken.
  * @param {object} [opties]
+ * @param {Set<string>} [opties.selectieIds] alleen deze markeringen vlakken (#1711)
  * @param {boolean} [opties.herstelbaar=true] terughalen mogelijk houden (herstelkopie in het bestand)
  * @param {boolean} [opties.vragen=true] eerst het venster tonen (bevestigen en de keuze voor herstel)
  * @returns {Promise<{ok:boolean, reden?:string, gebakken?:number, zonderUiterlijk?:number, herstelbaar?:boolean}>}
  */
-export async function flattenAllMarkups({ herstelbaar = true, vragen = true, doc = getActiveDocument() } = {}) {
+export async function flattenAllMarkups({ herstelbaar = true, vragen = true, doc = getActiveDocument(), selectieIds = null } = {}) {
   if (!(await magBewerken(doc))) return { ok: false, reden: 'geen-document' };
   const { showLoading, hideLoading } = await import('../ui/chrome/dialogs.js');
   if (!(await laadAlleAnnotaties(doc))) {
     showMessage(t('flattenAll.notLoaded'));
     return { ok: false, reden: 'niet-geladen' };
   }
-  const teVlakken = vlakbareAnnotaties(doc.annotations);
+  const markeringen = vlakbareAnnotaties(doc.annotations);
+  const teVlakken = selectieIds ? markeringen.filter(a => selectieIds.has(String(a.id))) : markeringen;
   if (teVlakken.length === 0) {
     showMessage(t('flattenAll.nothing'));
     return { ok: false, reden: 'geen-markeringen' };
@@ -191,6 +204,8 @@ export async function flattenAllMarkups({ herstelbaar = true, vragen = true, doc
     // en een schaalgebied blijft meethulp (#611).
     const uitkomst = vlakDocument(pdfDocLib, {
       annotaties: teVlakken,
+      selectieIds,
+      onder: !!selectieIds && teVlakken.length === 1 && teVlakken[0].type === 'vectorSnippet' && teVlakken[0].belowContent === true,
       herstelbaar,
       isTeVlakken: teVlakkenNa(eersteNieuwObject),
     });
@@ -214,12 +229,12 @@ export async function flattenAllMarkups({ herstelbaar = true, vragen = true, doc
     // uiterlijk (een notitie) blijft markering. Een vastgezet knipsel stond
     // al in de inhoud (of kwam er bij deze bouw in) en gaat ook uit het model.
     const gebakken = new Set(uitkomst.gebakkenIds);
-    const nieuweAnnotaties = teVlakken.filter((a) => !gebakken.has(String(a.id)));
+    const nieuweAnnotaties = markeringen.filter((a) => !gebakken.has(String(a.id)));
     // De paginadraaiingen van de app staan nu in de bytes (/Rotate).
     const { reloadFromBytes } = await import('./page-manager.js');
     await reloadFromBytes(nieuweBytes, nieuweAnnotaties, {}, pagina, null, doc);
     const { recordPageStructure } = await import('../core/undo-manager.js');
-    recordPageStructure(oudeBytes, oudeAnnotaties, oudeRotaties, pagina, nieuweBytes, nieuweAnnotaties, {}, pagina);
+    recordPageStructure(oudeBytes, oudeAnnotaties, oudeRotaties, pagina, nieuweBytes, nieuweAnnotaties, {}, pagina, { doc });
 
     let tekst = t('flattenAll.done', { count: gebakken.size });
     if (blijven > 0) tekst += ' ' + t('flattenAll.kept', { count: blijven });

@@ -294,3 +294,31 @@ test('niet-ASCII-tekst in het model komt ongeschonden terug', async () => {
   const u = await unflattenBytes(bytes);
   assert.equal(u.annotaties[0].subject, 'Opmerking — ëéü 中文');
 });
+
+test('selectie vlakken laat de andere markering bewerkbaar en bewaart alleen de selectie (#1711)', async () => {
+  const doc = await blad();
+  const pagina = doc.getPage(0);
+  annotsVan(doc)[0].set(N(MODEL_ID_SLEUTEL), PDFString.of('bewaren'));
+  pagina.node.addAnnot(markering(doc.context, {
+    subtype: 'Stamp', extra: { [MODEL_ID_SLEUTEL]: PDFString.of('knipsel') },
+  }));
+  const r = vlakDocument(doc, {
+    annotaties: [{ id: 'bewaren' }, { id: 'knipsel', page: 1 }],
+    selectieIds: new Set(['knipsel']), onder: true,
+  });
+  assert.deepEqual(r.gebakkenIds, ['knipsel']);
+  const heropend = await PDFDocument.load(await doc.save());
+  assert.equal(annotsVan(heropend).length, 1);
+  assert.equal(annotsVan(heropend)[0].get(N(MODEL_ID_SLEUTEL)), undefined);
+  assert.deepEqual(leesFlattenSnapshot(heropend).batches[0].annotations, [{ id: 'knipsel', page: 1 }]);
+  assert.ok(inhoudStromen(heropend)[0].dict.has(N(BATCH_SLEUTEL)), 'onderlegger vóór bestaande inhoud');
+  assert.deepEqual(ontvlakDocument(heropend).annotaties.map(a => a.id), ['knipsel']);
+  assert.equal(annotsVan(heropend).length, 1);
+});
+
+test('lege selectie betekent nooit Alles vlakken', async () => {
+  const doc = await blad();
+  assert.equal(vlakDocument(doc, { selectieIds: new Set() }).gebakken, 0);
+  assert.equal(annotsVan(doc).length, 1);
+  assert.equal(gevlakteStromen(doc).length, 0);
+});
