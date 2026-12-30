@@ -460,7 +460,18 @@ try {
     assert.equal(await aantal(), 1);
     await schoon();
     if (mode === 'continuous') {
-      await plakken();
+      // The configurable drawing toolbar must follow the same placement tool.
+      await page.evaluate(async () => {
+        const { initToolPalette, setPaletteItems } = await import('/js/solid/components/ToolPalette.jsx');
+        Object.assign(window.sh.state.preferences, { toolPaletteVisible: true, toolPaletteMode: 'docked-left' });
+        initToolPalette();
+        setPaletteItems(['rib:btn-vector-snippet-paste']);
+      });
+      const paste = page.locator('.tp-docked-left:not(.tp-ext) [data-item="rib:btn-vector-snippet-paste"]');
+      await paste.click({ timeout: 10000 });
+      await page.waitForFunction(() => window.sh.state.currentTool === 'pasteVectorSnippet', null, { timeout: 5000 });
+      assert.match(await paste.getAttribute('class'), /\bactive\b/);
+      assert.equal(await aantal(), 0, 'toolbar waits for placement');
       await page.evaluate(() => {
         document.querySelector('#continuous-container .page-wrapper[data-page="2"]').scrollIntoView();
       });
@@ -471,6 +482,7 @@ try {
       await rust();
       const tweede = await lees((await selectie())[0]);
       assert.equal(tweede.page, 2);
+      assert.doesNotMatch(await paste.getAttribute('class'), /\bactive\b/);
       bijna(tweede.x, 180, tol, 'second page x');
       bijna(tweede.y, 160, tol, 'second page y');
       await schoon();
