@@ -3172,6 +3172,19 @@ async fn exchange_annotation_clipboard(
         .map_err(|_| "annotation clipboard task failed".to_string())?
 }
 
+// Uses the inherited, authenticated session broker across detached processes.
+#[tauri::command]
+async fn exchange_page_clipboard(
+    broker: tauri::State<'_, Option<annotation_clipboard::Broker>>,
+    candidate: Option<serde_json::Value>,
+    known: Option<String>,
+) -> Result<serde_json::Value, String> {
+    let broker = broker.inner().clone().ok_or("page clipboard unavailable")?;
+    tauri::async_runtime::spawn_blocking(move || broker.exchange_pages(candidate, known))
+        .await
+        .map_err(|_| "page clipboard task failed".to_string())?
+}
+
 // ─── Screenshot-annotate feature ────────────────────────────────────────────
 // Read the current clipboard bitmap and return it as PNG bytes. Used by the
 // "annotate clipboard screenshot" flow: Windows PrtScn (and the Snipping Tool)
@@ -4083,6 +4096,7 @@ pub fn run(opts: StartupOpts) {
             herstel::herstel_nood_klaar,
             herstel::herstel_test_paniek,
             exchange_annotation_clipboard,
+            exchange_page_clipboard,
             read_clipboard_image_png,
             write_clipboard_image_png,
             set_prtscn_hotkey,

@@ -335,6 +335,8 @@
     "facingNote": "Duas páginas consecutivas lado a lado numa folha a 100%, sem espaço: duas páginas A4 verticais formam uma A3 horizontal.",
     "facingShrunk": "As páginas lado a lado não cabem neste papel a 100% e são reduzidas.",
     "posterLabelText": "{{file}} - página {{page}} - bloco {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Ajustar o papel a cada página do PDF",
+    "paperJobs": "Cada mudança de tamanho de papel inicia um novo trabalho de impressão.",
     "autoRotate": "Girar automaticamente",
     "autoCenter": "Centralizar automaticamente",
     "advancedOptions": "Opções avançadas de impressão",
@@ -1535,6 +1537,10 @@
     "queued": "Mais {{n}} desenho(s) em fila"
   },
   "pageLabels": {
+    "table": "Editar rótulos de página e marcadores",
+    "level": "Nível",
+    "checkRow": "Verifique a linha {{row}}",
+    "tableError": "Não foi possível processar o arquivo ou as células coladas.",
     "bookmarksFromText": "Marcadores a partir do texto das páginas",
     "useFor": "Usar os nomes para:",
     "title": "Rótulos de página",

@@ -241,6 +241,7 @@
     "handClickZoomHint": "Klik dengan alat Tangan memperbesar satu langkah di titik yang diklik; Shift+klik memperkecil. Menyeret tetap menggeser tampilan. Ctrl+klik dan Ctrl+seret (persegi zoom) selalu berfungsi, juga saat opsi ini mati.",
     "ribbonWheelSwitchesTabs": "Ganti tab ribbon dengan roda mouse",
     "ribbonSwitchOnSelection": "Beralih ke tab {{tab}} saat sesuatu dipilih",
+    "ribbonSwitchOnTool": "Beralih ke tab {{tab}} saat alat anotasi dipilih",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

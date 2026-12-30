@@ -1260,7 +1260,9 @@ function _handleDrag(ctx, e, coords) {
     const ann = _dSel2[0];
     const orig = state.originalAnnotation || state.originalAnnotations[0];
     if (ann && orig) {
-      applyMove(ann, adjDX, adjDY, orig);
+      // Dragging a single callout by its box leaves the targets in place.
+      // The centre handle still moves the whole callout (#1254, #1691).
+      applyMove(ann, adjDX, adjDY, orig, { boxOnly: !state._ctrlCopiesCreated });
     }
   }
 

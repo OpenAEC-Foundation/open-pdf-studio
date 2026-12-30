@@ -773,6 +773,7 @@ js/accessibility/struct-model.test.mjs
 js/accessibility/report.test.mjs
 js/accessibility/speech.test.mjs
 js/accessibility/accessibility-i18n.test.mjs
+js/text/type3-selection.test.mjs
 js/text/type3-voorbeeld.test.mjs
 js/pdf/split-view/split-view.test.mjs
 js/pdf/page-bitmap-cache-getoond.test.mjs
@@ -1209,3 +1210,8 @@ js/pdf/bewerkte-vormen-rondgang.test.mjs
 js/solid/stores/verzameling-draaien.test.mjs
 js/pdf/servische-tekst-rondgang.test.mjs
 js/pdf/opgeslagen-uiterlijk-rondgang.test.mjs
+js/annotations/callout-routing.test.mjs
+js/pdf/loader/tekstvak-lettertype.test.mjs
+js/pdf/page-name-table.test.mjs
+js/pdf/window-page-clipboard.test.mjs
+js/ui/panels/window-page-drop.test.mjs

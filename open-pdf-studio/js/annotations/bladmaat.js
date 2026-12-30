@@ -52,11 +52,14 @@ export function gedrukteMaathoogte(teksten) {
   return kleinste(tel.inch, 2) ?? kleinste(tel.mm, Math.max(3, totaalMm / 10));
 }
 
+// Reference for text boxes, callouts and arrows, independent of the dimension style.
+const REFERENTIE_17_INCH = 6.5;
+
 /** Text height by the long side of the paper (points): 6.5 pt at 17 inch, 9 pt from 36 inch. */
 export function hoogteVoorPapier(langeZijde) {
-  if (!(langeZijde > 0)) return 6.5;
+  if (!(langeZijde > 0)) return REFERENTIE_17_INCH;
   const deel = Math.min(1, Math.max(0, (langeZijde / 72 - 17) / (36 - 17)));
-  return halveStap(6.5 + deel * 2.5);
+  return halveStap(REFERENTIE_17_INCH + deel * (9 - REFERENTIE_17_INCH));
 }
 
 /** The overall size setting in percent: 75 to 200, 100 when it is no number. */
@@ -77,8 +80,8 @@ export function volgtBlad(type) {
 
 /**
  * The properties of a new annotation, sized to the sheet. A dimension gets the
- * height itself for its text and arrowheads; everything else keeps its
- * proportion to a dimension in the default styles.
+ * height itself for its text and arrowheads. Text and arrows scale from
+ * the reference sheet, measurement strokes from the dimension style.
  * @param {object} props    properties with the sizes of the default style
  * @param {number} hoogte   text height for a dimension on this page
  * @param {{maatHoogte?: number, pijlKop?: number}} [standaard] dimension text
@@ -86,7 +89,10 @@ export function volgtBlad(type) {
  */
 export function pasBladmaatToe(props, hoogte, { maatHoogte = BASIS_TEKSTHOOGTE, pijlKop = 0 } = {}) {
   if (!props || !volgtBlad(props.type) || !(hoogte > 0)) return props;
-  const verhouding = hoogte / (maatHoogte > 0 ? maatHoogte : BASIS_TEKSTHOOGTE);
+  const basis = TEKST.has(props.type) || PIJL.has(props.type)
+    ? REFERENTIE_17_INCH
+    : (maatHoogte > 0 ? maatHoogte : BASIS_TEKSTHOOGTE);
+  const verhouding = hoogte / basis;
   const uit = { ...props };
   if (uit.lineWidth > 0) uit.lineWidth = Math.max(0.25, Math.round(uit.lineWidth * verhouding * 100) / 100);
   if (MAATLIJN.has(uit.type)) {

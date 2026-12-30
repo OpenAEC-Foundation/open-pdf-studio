@@ -2,6 +2,9 @@
    or transform is applied: client coordinates keep their normal pixel units. */
 html[data-ui-scaled] .ribbon-tabs { height: auto; min-height: calc(28px * var(--ui-scale)); overflow-x: auto; }
 html[data-ui-scaled] .ribbon-tab { flex-shrink: 0; }
+/* The active tab normally overlaps the bottom border by 1px. In a horizontal
+   scroll container that overlap would also create a vertical scrollbar. */
+html[data-ui-scaled] .ribbon-tab.active { margin-bottom: 0; }
 html[data-ui-scaled] .status-bar { height: auto; min-height: calc(22px * var(--ui-scale)); flex-wrap: wrap; }
 html[data-ui-scaled] .status-bar-center { max-width: 100%; overflow-x: auto; justify-content: flex-start; }
 html[data-ui-scaled] .status-bar-center > * { flex-shrink: 0; }
@@ -9,6 +12,11 @@ html[data-ui-scaled] .status-bar-left, html[data-ui-scaled] .status-bar-right { 
 html[data-ui-scaled] .modal-dialog { max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
 html[data-ui-scaled] .modal-header, html[data-ui-scaled] .modal-footer { flex-shrink: 0; }
 html[data-ui-scaled] .modal-body { min-height: 0; overflow: auto; }
+/* Keep the resize minimum within the same bounds as the dialog above. */
+html[data-ui-scaled] .preferences-dialog {
+  min-width: min(calc(600px * var(--ui-scale)), 100vw - 16px);
+  min-height: min(calc(520px * var(--ui-scale)), 100dvh - 16px);
+}
 html[data-ui-scaled] .preferences-body-wrapper { overflow: hidden; }
 html[data-ui-scaled] .pref-row { flex-wrap: wrap; }
 

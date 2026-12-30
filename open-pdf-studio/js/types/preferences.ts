@@ -305,6 +305,7 @@ export interface Preferences {
   handClickZoom: boolean;
   ribbonWheelSwitchesTabs: boolean;
   ribbonSwitchOnSelection: boolean;
+  ribbonSwitchOnTool: boolean;
   smoothScrolling: boolean;
 
   // Stempelkiezer: ingebouwde stempels verbergen als er eigen stempels zijn (#998)
@@ -462,6 +463,7 @@ export interface PrintSettings {
   scaling: 'fit' | 'actual' | 'shrink' | 'custom-scale';
   zoom: number;
   autoRotate: boolean;
+  matchPaper?: boolean;
   autoCenter: boolean;
   content: 'doc-and-markups' | 'doc-only';
   asImage: boolean;

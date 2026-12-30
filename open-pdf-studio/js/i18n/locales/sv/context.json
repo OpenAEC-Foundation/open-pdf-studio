@@ -183,6 +183,8 @@
     "convertToArc": "Konvertera till båge",
     "convertToLine": "Konvertera till linje"
   },
+  "copyFilePath": "Kopiera filsökväg",
+  "copyFilePathFailed": "Det gick inte att kopiera filsökvägen.",
   "revealInFileManager": {
     "windows": "Visa i Utforskaren",
     "mac": "Visa i Finder",

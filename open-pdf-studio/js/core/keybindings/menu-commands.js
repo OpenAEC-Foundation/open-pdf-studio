@@ -89,7 +89,8 @@ const FILE = [
 ];
 const TAB = [
   ['newTabForDocument', 'common:tabs.newTabForDocument'], ['openInSplitView', 'common:tabs.openInSplitView'],
-  ['openInNewWindow', 'common:tabs.openInNewWindow'], ['closeOtherTabs', 'common:tabs.closeOtherTabs'],
+  ['openInNewWindow', 'common:tabs.openInNewWindow'], ['copyFilePath', 'copyFilePath'],
+  ['closeOtherTabs', 'common:tabs.closeOtherTabs'],
 ];
 
 const metNs = (sleutel) => (sleutel && !sleutel.includes(':') ? `context:${sleutel}` : sleutel);
@@ -115,6 +116,8 @@ export const MENU_COMMANDS = Object.freeze([
   maak('page', 'revealInFileManager', 'revealInFileManager.linux'),
   ...BOOKMARK.map((naam) => maak('bookmark', naam, `bookmark.${naam}`)),
   ...BOOKMARK_COLORS.map((k) => maak('bookmark', `color.${k.toLowerCase()}`, `bookmark.color${k}`, { parentKey: 'bookmark.color' })),
+  maak('thumbnail', 'pageNameTable', 'dialogs:pageLabels.table'),
+  maak('bookmark', 'pageNameTable', 'dialogs:pageLabels.table'),
   maak('bookmark', 'fromText', 'dialogs:pageLabels.bookmarksFromText'),
   maak('bookmark', 'fromPageLabels', null, { label: 'Page labels to bookmarks...' }),
   maak('bookmark', 'toPageLabels', null, { label: 'Bookmarks to page labels...' }),

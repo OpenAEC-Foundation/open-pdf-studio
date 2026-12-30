@@ -26,7 +26,7 @@ const INCH = String.raw`(?:["″”]|''|\s*in\b\.?|\s*inch(?:es)?\b)`;
 const VOET = String.raw`(?:['′’]|\s*ft\b\.?|\s*feet\b|\s*foot\b)`;
 const GETAL = String.raw`\d+(?:\.\d+)?`;
 // Papierinches: "1/8", "1 1/2", "1-1/2", "3", "1.5".
-const PAPIER = String.raw`(?<![\d/.])(?:(${GETAL})(?:[\s-]+(\d+)\s*\/\s*(\d+))?|(\d+)\s*\/\s*(\d+))`;
+const PAPIER = String.raw`(?<![\d/.])(?:(${GETAL})(?:[ \t\u00a0-]+(\d+)\s*\/\s*(\d+))?|(\d+)\s*\/\s*(\d+))`;
 // Echte maat: "1'-0"", "1'", "20' 0"", "1 ft", "1'-6 1/2"".
 const ECHT = String.raw`(${GETAL})${VOET}(?:\s*-?\s*(${GETAL})(?:[\s-]+(\d+)\s*\/\s*(\d+))?${INCH})?`;
 const IMPERIAAL = new RegExp(PAPIER + INCH + String.raw`\s*=\s*` + ECHT, 'i');
@@ -114,6 +114,37 @@ function matchScale(text, voetInch = VOET_INCH_TEKST.test(text)) {
   return null;
 }
 
+// PDF.js sometimes puts the line break on an empty item. For drawings
+// without that marker, compare positions along and across the text baseline.
+function andereRegel(vorig, nu) {
+  const a = vorig.transform, b = nu.transform;
+  if (!a || !b) return false;
+  const h = Math.max(vorig.height, nu.height);
+  const lengte = Math.hypot(a[0], a[1]);
+  if (!(h > 0 && lengte > 0)) return false;
+  const dx = b[4] - a[4], dy = b[5] - a[5];
+  const dwars = (dy * a[0] - dx * a[1]) / lengte;
+  const langs = (dx * a[0] + dy * a[1]) / lengte;
+  return Math.abs(dwars) > h / 2 || langs - vorig.width > h;
+}
+
+/** Preserve line boundaries so a detail number cannot extend a fraction (#1669). */
+export function schaalTekst(items) {
+  let tekst = '', vorig = null, einde = false;
+  for (const item of items) {
+    const deel = String(item?.text ?? item?.str ?? '');
+    if (deel.trim()) {
+      if (vorig) tekst += einde || andereRegel(vorig, item) ? '\n' : ' ';
+      tekst += deel;
+      vorig = item;
+      einde = false;
+    }
+    if (item?.hasEOL || (!deel.trim() && /[\r\n]/.test(deel))) einde = true;
+  }
+  // Some producers put the label and scale in a single text run.
+  return tekst.replace(/\b((?:DETAIL|SECTION|ELEVATION|VIEW)[ \t]+\d+)[ \t]+(?=\d+\s*\/)/gi, '$1\n');
+}
+
 /**
  * Find a drawing scale such as "1:100", "SCHAAL 1:50", "SCALE: 1:200",
  * "M 1:500" or an imperial `1/8" = 1'-0"` (#999) in the text items of a page.
@@ -126,7 +157,7 @@ export function findScaleInText(items) {
   const list = Array.isArray(items) ? items : [];
 
   // First pass: check the concatenated text of all items
-  const alles = list.map(item => item.str).join(' ');
+  const alles = schaalTekst(list);
   const found = matchScale(alles);
   if (found) return found.geen ? null : found;
   // Voet-inchmaten ergens op het blad: dan is een losse "1/50" geen verhouding.

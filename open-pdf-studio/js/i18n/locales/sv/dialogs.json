@@ -335,6 +335,8 @@
     "facingNote": "Två på varandra följande sidor bredvid varandra på ett ark i 100 %, utan mellanrum: två stående A4-sidor blir ett liggande A3.",
     "facingShrunk": "Sidorna bredvid varandra får inte plats på det här papperet i 100 % och förminskas.",
     "posterLabelText": "{{file}} - sida {{page}} - ruta {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Anpassa papperet efter varje PDF-sida",
+    "paperJobs": "Varje byte av pappersstorlek startar ett nytt utskriftsjobb.",
     "autoRotate": "Autorotera",
     "autoCenter": "Autocentrera",
     "advancedOptions": "Avancerade utskriftsalternativ",
@@ -1535,6 +1537,10 @@
     "queued": "{{n}} ritning(ar) till i kön"
   },
   "pageLabels": {
+    "table": "Redigera sidetiketter och bokmärken",
+    "level": "Nivå",
+    "checkRow": "Kontrollera rad {{row}}",
+    "tableError": "Det gick inte att bearbeta filen eller de inklistrade cellerna.",
     "bookmarksFromText": "Bokmärken från text på sidorna",
     "useFor": "Använd namnen för:",
     "title": "Sidetiketter",

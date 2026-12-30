@@ -335,6 +335,8 @@
     "facingNote": "Dua halaman berurutan berdampingan pada satu lembar dengan ukuran 100%, tanpa celah: dua halaman A4 potret menjadi satu A3 lanskap.",
     "facingShrunk": "Halaman yang berdampingan tidak muat pada kertas ini dengan ukuran 100% dan diperkecil.",
     "posterLabelText": "{{file}} - halaman {{page}} - ubin {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Sesuaikan kertas per halaman PDF",
+    "paperJobs": "Setiap perubahan ukuran kertas memulai tugas cetak baru.",
     "autoRotate": "Putar Otomatis",
     "autoCenter": "Posisi Tengah Otomatis",
     "advancedOptions": "Opsi Cetak Lanjutan",
@@ -1535,6 +1537,10 @@
     "queued": "{{n}} gambar lagi dalam antrean"
   },
   "pageLabels": {
+    "table": "Edit label halaman dan penanda",
+    "level": "Tingkat",
+    "checkRow": "Periksa baris {{row}}",
+    "tableError": "Berkas atau sel yang ditempel tidak dapat diproses.",
     "bookmarksFromText": "Bookmark dari teks di halaman",
     "useFor": "Gunakan nama untuk:",
     "title": "Label halaman",

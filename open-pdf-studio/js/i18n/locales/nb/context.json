@@ -183,6 +183,8 @@
     "convertToArc": "Konverter til bue",
     "convertToLine": "Konverter til linje"
   },
+  "copyFilePath": "Kopier filbane",
+  "copyFilePathFailed": "Kunne ikke kopiere filbanen.",
   "revealInFileManager": {
     "windows": "Vis i Utforsker",
     "mac": "Vis i Finder",

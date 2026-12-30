@@ -340,6 +340,8 @@
     "facingNote": "Twee opeenvolgende pagina's naast elkaar op één vel op 100%, zonder tussenruimte: twee staande A4-pagina's worden één liggende A3.",
     "facingShrunk": "De pagina's naast elkaar passen niet op 100% op dit papier en worden verkleind.",
     "posterLabelText": "{{file}} - pagina {{page}} - tegel {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Papierformaat per PDF-pagina aanpassen",
+    "paperJobs": "Bij elke wisseling van papierformaat begint een nieuwe afdruktaak.",
     "autoRotate": "Automatisch draaien",
     "autoCenter": "Automatisch centreren",
     "advancedOptions": "Geavanceerde afdrukopties",
@@ -1552,6 +1554,10 @@
     "queued": "Nog {{n}} tekening(en) in de wachtrij"
   },
   "pageLabels": {
+    "table": "Paginalabels en bladwijzers bewerken",
+    "level": "Niveau",
+    "checkRow": "Controleer rij {{row}}",
+    "tableError": "Het bestand of de geplakte cellen konden niet worden verwerkt.",
     "bookmarksFromText": "Bladwijzers uit tekst op de pagina's",
     "useFor": "Gebruik de namen voor:",
     "title": "Paginalabels",

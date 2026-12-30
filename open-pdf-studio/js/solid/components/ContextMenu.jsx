@@ -1308,6 +1308,8 @@ function BookmarkMenuContent() {
         import('../../ui/panels/bookmarks.js').then(m => m.toggleBookmarkItalic());
       }} />
       <Separator />
+      <MenuItem cmd="menu:bookmark.pageNameTable" label={`${td('pageLabels.table')}…`}
+        disabled={isPdfAReadOnly()} onClick={() => openDialog('page-name-table')} />
       <MenuItem cmd="menu:bookmark.fromText" label={`${td('pageLabels.bookmarksFromText')}…`} disabled={uit().add}
         onClick={() => openDialog('page-labels', { voor: 'bookmarks' })} />
       <MenuItem cmd="menu:bookmark.fromPageLabels" label={`${td('pageLabels.title')} → ${tp('leftPanel.bookmarks')}…`} disabled={uit().add}
@@ -1326,6 +1328,7 @@ function BookmarkMenuContent() {
 }
 
 function ThumbnailMenuContent() {
+  const { t: td } = useTranslation('dialogs');
   const { t } = useTranslation('context');
   const { t: tCommon } = useTranslation('common');
   const pageNum = () => targetPage();
@@ -1363,7 +1366,7 @@ function ThumbnailMenuContent() {
     <>
       <MenuItem cmd="menu:thumbnail.cut" icon={thumbnailCutIcon}
         label={isMulti() ? t('thumbnail.cutPages', { count: count() }) : tCommon('cut')}
-        disabled={state.documents[state.activeDocumentIndex]?.pdfDoc?.numPages <= count()}
+        disabled={isPdfAReadOnly() || state.documents[state.activeDocumentIndex]?.pdfDoc?.numPages <= count()}
         onClick={async () => {
           const pm = await import('../../pdf/page-manager.js');
           if (isMulti()) {
@@ -1382,7 +1385,7 @@ function ThumbnailMenuContent() {
             await pm.copyPage(pages()[0]);
           }
         }} />
-      <MenuItem cmd="menu:thumbnail.paste" icon={thumbnailPasteIcon} label={tCommon('paste')} onClick={async () => {
+      <MenuItem cmd="menu:thumbnail.paste" disabled={isPdfAReadOnly()} icon={thumbnailPasteIcon} label={tCommon('paste')} onClick={async () => {
         const { pastePage } = await import('../../pdf/page-manager.js');
         await pastePage(pageNum());
       }} />
@@ -1463,6 +1466,8 @@ function ThumbnailMenuContent() {
 
       <Separator />
 
+      <MenuItem cmd="menu:thumbnail.pageNameTable" label={`${td('pageLabels.table')}…`}
+        disabled={isPdfAReadOnly()} onClick={() => openDialog('page-name-table')} />
       <MenuItem cmd="menu:thumbnail.pageLabels" label={t('thumbnail.pageLabels')} onClick={() => openDialog('page-labels', { voor: 'labels' })} />
       {/* Bladwijzers voor de geselecteerde pagina's, met de paginanaam als titel (#1243). */}
       <MenuItem cmd="menu:thumbnail.addBookmarks"

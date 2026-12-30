@@ -237,6 +237,14 @@ test('opslaan en heropenen: een oud bestand met UNP, gewisseld naar HEB, blijft 
   assert.equal(terug.params.maat, 'HEB 200');
   assert.equal(terug.params.toonLabel, true);
   assert.equal(terug.params.hartlijn, false);
-  bijna(terug.width, geladen.width, 'breedte');
-  bijna(terug.height, geladen.height, 'hoogte');
+  // 200 mm op papier geeft een niet-geheel aantal PDF-punten. Vergelijk
+  // de opgeslagen maat op de Float32-precisie van de PDF.js-rechthoek.
+  const punten = 200 * 72 / 25.4;
+  bijna(geladen.width, punten, 'breedte op papier');
+  bijna(geladen.height, punten, 'hoogte op papier');
+  // PDF.js rondt de twee begrenzingen apart af, met de PDF-oorsprong linksonder.
+  const rechts = Math.fround(geladen.x + punten);
+  const boven = Math.fround(842 - geladen.y);
+  bijna(terug.width, rechts - Math.fround(geladen.x), 'breedte na heropenen');
+  bijna(terug.height, boven - Math.fround(842 - geladen.y - punten), 'hoogte na heropenen');
 });

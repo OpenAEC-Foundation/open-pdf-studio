@@ -183,6 +183,8 @@
     "convertToArc": "Muunna kaareksi",
     "convertToLine": "Muunna viivaksi"
   },
+  "copyFilePath": "Kopioi tiedostopolku",
+  "copyFilePathFailed": "Tiedostopolun kopiointi epäonnistui.",
   "revealInFileManager": {
     "windows": "Näytä Resurssienhallinnassa",
     "mac": "Näytä Finderissa",

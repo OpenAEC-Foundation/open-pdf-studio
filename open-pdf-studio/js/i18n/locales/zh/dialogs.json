@@ -335,6 +335,8 @@
     "facingNote": "将连续两页以 100% 大小无间隙地并排放在一张纸上：两张纵向 A4 页面组成一张横向 A3。",
     "facingShrunk": "并排的页面以 100% 大小无法放入此纸张，将被缩小。",
     "posterLabelText": "{{file}} - 第 {{page}} 页 - 拼块 {{row}},{{col}}（{{rows}} × {{cols}}）",
+    "matchPaper": "根据每页 PDF 的尺寸选择纸张",
+    "paperJobs": "每次更改纸张尺寸都会开始一个新的打印任务。",
     "autoRotate": "自动旋转",
     "autoCenter": "自动居中",
     "advancedOptions": "高级打印选项",
@@ -1535,6 +1537,10 @@
     "queued": "队列中还有 {{n}} 张图纸"
   },
   "pageLabels": {
+    "table": "编辑页面标签和书签",
+    "level": "级别",
+    "checkRow": "请检查第 {{row}} 行",
+    "tableError": "无法处理文件或粘贴的单元格。",
     "bookmarksFromText": "从页面文本创建书签",
     "useFor": "将名称用于：",
     "title": "页面标签",

@@ -335,6 +335,8 @@
     "facingNote": "Kurasa mbili zinazofuatana kando kwa kando kwenye karatasi moja kwa 100%, bila nafasi: kurasa mbili za A4 za wima huunda A3 moja ya mlalo.",
     "facingShrunk": "Kurasa zilizo kando kwa kando hazitoshei kwenye karatasi hii kwa 100% na zinapunguzwa.",
     "posterLabelText": "{{file}} - ukurasa {{page}} - kigae {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Linganisha karatasi na kila ukurasa wa PDF",
+    "paperJobs": "Kila badiliko la ukubwa wa karatasi huanza kazi mpya ya uchapishaji.",
     "autoRotate": "Zungusha Kiotomatiki",
     "autoCenter": "Weka Katikati Kiotomatiki",
     "advancedOptions": "Chaguo za Kina za Uchapishaji",
@@ -1535,6 +1537,10 @@
     "queued": "Michoro {{n}} zaidi kwenye foleni"
   },
   "pageLabels": {
+    "table": "Hariri lebo za kurasa na vialamisho",
+    "level": "Kiwango",
+    "checkRow": "Angalia safu mlalo ya {{row}}",
+    "tableError": "Imeshindikana kuchakata faili au visanduku vilivyobandikwa.",
     "bookmarksFromText": "Alamisho kutoka maandishi ya kurasa",
     "useFor": "Tumia majina kwa:",
     "title": "Lebo za kurasa",

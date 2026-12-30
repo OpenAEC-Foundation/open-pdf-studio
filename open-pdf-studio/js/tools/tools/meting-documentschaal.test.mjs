@@ -3,8 +3,7 @@
 // (doc.pdfViewports) zijn net zo goed een schaalbron als een schaalgebied,
 // schaalbalk of viewport-annotatie. Alleen zonder enige bron geldt de
 // handmatige voorkeursschaal van het gereedschap (measureDistDimScale /
-// measurePerimDimScale, standaard 1 in mm: één punt telt dan als één
-// millimeter). Voorheen las een nieuwe maat in een gekalibreerd document
+// measurePerimDimScale, standaard de lengte op papier). Voorheen las een nieuwe maat in een gekalibreerd document
 // "72" waar 2540 mm bedoeld was, terwijl de bestaande maten ernaast na het
 // kalibreren wel goed werden herrekend.
 //
@@ -167,6 +166,22 @@ test('without any scale source the preference scale still applies to a new perim
       const ann = createMeasurePerimeterAnnotation(OMTREK.map((p) => ({ ...p })));
       assert.equal(ann.measureText, '288 mm');
       assert.equal(ann.measureScale, 2);
+    });
+  });
+});
+
+test('a page scale alone overrides old tool preferences on that page only (#1668)', () => {
+  metVoorkeuren({ measureDistDimScale: 2, measureDistDimUnit: 'mm', measurePerimDimScale: 2 }, () => {
+    metDocument({ currentPage: 2, pageScales: { 2: { scaleRatio: '1:50', unit: 'mm' } } }, (doc) => {
+      const { voorvertoning, vastgelegd } = tekenMaatlijn();
+      assert.deepEqual(voorvertoning, ['1270', '1270']);
+      assert.equal(vastgelegd.measureText, '1270');
+      assert.equal(vastgelegd.measureScale, undefined);
+      const perimeter = createMeasurePerimeterAnnotation(OMTREK.map(p => ({ ...p })));
+      assert.equal(perimeter.measureText, '2540 mm');
+      assert.equal(perimeter.measureScale, undefined);
+      doc.currentPage = 1;
+      assert.equal(tekenMaatlijn().vastgelegd.measureScale, 2);
     });
   });
 });

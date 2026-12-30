@@ -1,10 +1,12 @@
 // Echte PDF.js display/worker per proces: de fake worker cache mag de nulmeting niet besmetten.
+import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { patchPdfjsDisplay, patchPdfjsWorker } from './pdfjs-postscript-progress.mjs';
+import { meshFixture } from './pdfjs-mesh-fixture.mjs';
 import { functionShadingFixture, axialFixture, mappedSpaceFixture, sharedBranchFixture } from './pdfjs-monitor-fixtures.mjs';
 // Browser APIs absent in the Node 22 CI runtime; shims stay in this test process.
 Promise.try ??= function (fn, ...args) { return new Promise(resolve => resolve(fn(...args))); };
@@ -22,10 +24,12 @@ try {
   for (const k of ['DOMMatrix', 'Path2D', 'ImageData']) globalThis[k] = canvas[k];
   for (const [file, patch] of [['pdf.mjs', patchPdfjsDisplay], ['pdf.worker.mjs', patchPdfjsWorker]]) {
     const source = readFileSync(require.resolve(`pdfjs-dist/${prefix}build/${file}`), 'utf8');
-    writeFileSync(join(temp, file), mode === 'fixed' ? patch(source) : source);
+    const extra = file === 'pdf.mjs' ? 'PatternInfo' : 'compilePatternInfo';
+    writeFileSync(join(temp, file), (mode === 'fixed' ? patch(source) : source) + `\nexport { ${extra} };\n`);
   }
   const pdfjs = await import(pathToFileURL(join(temp, 'pdf.mjs')).href);
   pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(join(temp, 'pdf.worker.mjs')).href;
+  const { compilePatternInfo } = await import(pdfjs.GlobalWorkerOptions.workerSrc);
   const mupdf = await import('mupdf');
   const resourceRoot = dirname(require.resolve('pdfjs-dist/package.json'));
   const options = { isEvalSupported: false, standardFontDataUrl: resourceRoot + '/standard_fonts/' };
@@ -38,6 +42,17 @@ try {
     const pixels = points.map(([x, y]) => [...c.getContext('2d').getImageData(Math.floor(x * scale), Math.floor(y * scale), 1, 1).data]);
     const ops = await page.getOperatorList();
     const shadingIds = ops.fnArray.flatMap((op, i) => op === pdfjs.OPS.shadingFill ? [ops.argsArray[i][0]] : []);
+    for (const id of shadingIds) {
+      const ir = page.objs.get(id);
+      if (ir[0] !== 'Mesh' || ir[1] < 4 || mode !== 'fixed') continue;
+      const decoded = new pdfjs.PatternInfo(compilePatternInfo(ir)).getIR();
+      assert.deepEqual(decoded[8] && [...decoded[8]], ir[8] ? [...ir[8]] : null, 'Type 3 binary mesh round trip');
+      if (ir[8]) {
+        assert.equal(ir[8].length, 1025 * 3);
+        assert.deepEqual([...ir[8].slice(0, 3)].sort(), [0, 0, 255]);
+        assert.deepEqual([...ir[8].slice(-3)], [...ir[8].slice(0, 3)].reverse());
+      }
+    }
     await task.destroy(); task = null;
     const independent = mupdf.Document.openDocument(bytes, 'application/pdf');
     const mp = independent.loadPage(0), pix = mp.toPixmap([scale, 0, 0, scale, 0, 0], mupdf.ColorSpace.DeviceRGB, false);
@@ -46,7 +61,13 @@ try {
     pix.destroy(); mp.destroy(); independent.destroy();
     return { pixels, reference, shadingIds };
   }
-  const result = { shading: {}, axial: {}, text: {}, branch: null };
+  const result = { shading: {}, axial: {}, mesh: {}, text: {}, branch: null };
+  for (const type of [4, 5, 6, 7]) {
+    const points = [[25, 90], [50, 90], [75, 90]];
+    for (const [name, params] of Object.entries({ nonlinear: {}, linear: { power: 1 }, rgb: { power: 0 }, reverse: { reverse: true }, clip: { clip: true } })) {
+      result.mesh[type + name] = await render(meshFixture(type, params), params.clip ? [[10, 90], ...points, [90, 90]] : points, 2);
+    }
+  }
   for (const route of ['direct', 'matrix', 'form', 'pattern', 'tiling', 'annotation', 'reuse']) {
     result.shading[route] = await render(functionShadingFixture(route), [[10, 50], [50, 50], [90, 50]]);
   }

@@ -335,6 +335,8 @@
     "facingNote": "Dwie kolejne strony obok siebie na jednym arkuszu w skali 100%, bez odstępu: dwie pionowe strony A4 tworzą jeden poziomy arkusz A3.",
     "facingShrunk": "Strony obok siebie nie mieszczą się na tym papierze w skali 100% i zostaną zmniejszone.",
     "posterLabelText": "{{file}} - strona {{page}} - kafelek {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Dopasuj papier do każdej strony PDF",
+    "paperJobs": "Każda zmiana formatu papieru rozpoczyna nowe zadanie drukowania.",
     "autoRotate": "Automatyczny obrót",
     "autoCenter": "Automatyczne centrowanie",
     "advancedOptions": "Zaawansowane opcje drukowania",
@@ -1535,6 +1537,10 @@
     "queued": "Jeszcze {{n}} rysunek(-ów) w kolejce"
   },
   "pageLabels": {
+    "table": "Edytuj etykiety stron i zakładki",
+    "level": "Poziom",
+    "checkRow": "Sprawdź wiersz {{row}}",
+    "tableError": "Nie można przetworzyć pliku lub wklejonych komórek.",
     "bookmarksFromText": "Zakładki z tekstu na stronach",
     "useFor": "Użyj nazw dla:",
     "title": "Etykiety stron",

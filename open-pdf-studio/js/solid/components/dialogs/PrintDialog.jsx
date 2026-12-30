@@ -2,6 +2,7 @@ import { createSignal, createMemo, createEffect, on, onMount, onCleanup, batch, 
 import Dialog from '../Dialog.jsx';
 import NumberStepper from '../NumberStepper.jsx';
 import PosterOverview from './PosterOverview.jsx';
+import { createPreviewZoom } from './print-preview-zoom.js';
 import { posterSheetOverlaps } from '../../../pdf/print-poster-grid.js';
 import { closeDialog } from '../../stores/dialogStore.js';
 import { state, getActiveDocument, getPageRotation } from '../../../core/state.js';
@@ -25,7 +26,7 @@ import { savePreferences } from '../../../core/preferences.js';
 import {
   herstelPrintInstellingen, kiesStartPrinter, printModus, naarModus, MEER_PER_BLAD_KEUZES,
 } from '../../stores/print-instellingen.js';
-import { printArgumenten, overstemdeStand, vellenStand } from '../../../pdf/print-pagina-instelling.js';
+import { paginaFormaat, printArgumenten, overstemdeStand, vellenStand } from '../../../pdf/print-pagina-instelling.js';
 import { getPageSetupSettings, stelPaginaInstellingIn, paginaInstellingVersie } from './PageSetupDialog.jsx';
 import { viewportOpties } from '../../../pdf/getoonde-pagina.js';
 import { uitsnedenPerPagina } from '../../../pdf/print-huidige-weergave.js';
@@ -152,6 +153,7 @@ export default function PrintDialog(props) {
   const [scaling, setScaling] = createSignal(selectedArea && bewaard.scaling === 'poster' ? 'actual' : bewaard.scaling);
   const [zoom, setZoom] = createSignal(bewaard.zoom);
   const [autoRotate, setAutoRotate] = createSignal(selectedArea ? true : bewaard.autoRotate);
+  const [matchPaper, setMatchPaper] = createSignal(bewaard.matchPaper);
   const [autoCenter, setAutoCenter] = createSignal(selectedArea ? true : bewaard.autoCenter);
   const [printContent, setPrintContent] = createSignal(bewaard.content);
   const [printAsImage, setPrintAsImage] = createSignal(bewaard.asImage);
@@ -337,6 +339,8 @@ export default function PrintDialog(props) {
   let eigenschappenOpen = false;
 
   let canvasRef;
+  const previewZoom = createPreviewZoom(() => canvasRef, renderPreview);
+  onCleanup(previewZoom.reset);
 
   const close = () => closeDialog('print');
 
@@ -810,7 +814,7 @@ export default function PrintDialog(props) {
   // pixeldichtheid van het scherm.
   function canvasVak(vel) {
     const cssPerMm = Math.min(VOORBEELD_BREEDTE / vel.breedteMm, VOORBEELD_HOOGTE / vel.hoogteMm);
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = previewZoom.density(window.devicePixelRatio || 1);
     const cssBreedte = Math.max(1, Math.round(vel.breedteMm * cssPerMm));
     const cssHoogte = Math.max(1, Math.round(vel.hoogteMm * cssPerMm));
     const breedte = Math.max(1, Math.round(cssBreedte * dpr));
@@ -962,9 +966,74 @@ export default function PrintDialog(props) {
     const size = maten ? tegenoverFormaat(maten, tegenover()) : null;
     return size ? { docId, size, orientation: 'landscape', handmatig: false } : instelling;
   }, undefined, { equals: false });
+  // Alleen hele pagina's, één per vel. Bij een uitsnede of indeling heeft
+  // het bronformaat geen eenduidige relatie met het papier (#1704).
+  const kanPapierVolgen = () => modus() === 'normal' && !!selectedPrinter() && !pdfDoel() && !activeCrops();
+  const volgPapier = createMemo(() => kanPapierVolgen() && matchPaper());
+  const [papierPlan, setPapierPlan] = createSignal(null);
+  const voorbeeldPapier = () => volgPapier() && papierPlan()?.get(previewPages()[previewIndex()]);
+  const gemengdPapier = createMemo(() => {
+    const plan = papierPlan();
+    return plan && new Set([...plan.values()].map(v => v.papier)).size > 1;
+  });
+
+  // Vraag de printer één keer per formaat om het echte vel en de marges.
+  // Een antwoord voor een oude selectie of driverinstelling mag niet winnen.
+  const [driverVersie, setDriverVersie] = createSignal(0);
+  // Een ander bereik of een andere printer verandert de maat niet. Ook
+  // een kwartslag draaien levert dezelfde papiersleutel op.
+  const paginaPapier = new Map();
+  createEffect(on([volgPapier, previewPages, selectedPrinter, paginaInstellingVersie, driverVersie],
+    async ([aan, pages, printer]) => {
+      setPapierPlan(null);
+      const doc = getActiveDocument();
+      if (!aan || !printer || !doc?.pdfDoc) return;
+      let vervallen = false;
+      onCleanup(() => { vervallen = true; });
+      const achterhaald = () => vervallen || doc !== getActiveDocument() || doc.isClosed?.();
+      const plan = new Map();
+      const formaten = new Map();
+      const instelling = getPageSetupSettings();
+      try {
+        for (const page of new Set(pages)) {
+          if (!paginaPapier.has(page)) {
+            const maat = await printMaat(doc, page);
+            if (achterhaald()) return;
+            paginaPapier.set(page, paginaFormaat(maat.breedtePt, maat.hoogtePt));
+          }
+          const papier = paginaPapier.get(page);
+          if (!formaten.has(papier)) {
+            const sleutel = papierVerzoekSleutel(printer, papier);
+            if (!printerMarges().has(sleutel)) haalPrinterBedrukbaar(printer, papier);
+            if (!printerPapier().has(sleutel)) {
+              const antwoord = await invoke('printer_papier', { printer, papier }).catch(() => null);
+              if (achterhaald()) return;
+              zetPrinterPapier(printer, papier, normaliseerPapierInfo(antwoord));
+            }
+            const info = printerPapier().get(sleutel);
+            const effectief = effectiefPapier({
+              paginaInstelling: { docId: doc.id, size: papier, orientation: instelling.orientation },
+              docId: doc.id, autoRotate: true,
+              printerPapier: papier === 'printer' ? info : undefined,
+              opdrachtPapier: papier === 'printer' ? undefined : info,
+            });
+            formaten.set(papier, { papier, effectief });
+          }
+          plan.set(page, formaten.get(papier));
+        }
+        setPapierPlan(plan);
+      } catch (e) {
+        if (achterhaald()) return;
+        setMatchPaper(false);
+        setStatusMessage(t('print.progress.failed', { error: e?.message ?? e }));
+        setStatusType('error');
+      }
+    }));
+
   // De maten van de af te drukken pagina's zijn nog onderweg terwijl het
   // papier ervan afhangt: dan nog niet afdrukken.
-  const wachtOpMaten = () => !!tegenover() && !pdfDoel() && matenVoor() !== previewPages();
+  const wachtOpMaten = () => (volgPapier() && !papierPlan())
+    || (!!tegenover() && !pdfDoel() && matenVoor() !== previewPages());
 
   // Het papier dat print_pdf nu naar de printer zou sturen ('printer' = het
   // papier aan de printer laten). Volgt de Pagina-instelling.
@@ -1004,13 +1073,24 @@ export default function PrintDialog(props) {
   // de kop mag daar niet op wachten. Onbekend (nog onderweg, Linux/macOS, of
   // een driver die niets meldt) = marge 0, zoals vóór deze meting.
   async function haalPrinterBedrukbaar(printer, papier) {
+    const versie = driverVersie();
+    const sleutel = papierVerzoekSleutel(printer, papier);
+    // Ook een lopende meting delen bij een wijziging van het paginabereik.
+    setPrinterMarges((oud) => new Map(oud).set(sleutel, null));
     let marges = null;
     try {
       marges = await invoke('printer_bedrukbaar', { printer, papier });
     } catch (e) {
       console.warn('printer_bedrukbaar failed:', e);
     }
-    setPrinterMarges((oud) => new Map(oud).set(papierVerzoekSleutel(printer, papier), marges || null));
+    if (versie === driverVersie()) setPrinterMarges((oud) => new Map(oud).set(sleutel, marges || null));
+  }
+
+  function velMetMarges(papier, info) {
+    const vel = bekendVel(info);
+    if (!vel) return null;
+    const marges = printerMarges().get(papierVerzoekSleutel(selectedPrinter(), papier));
+    return { ...vel, bedrukbaar: bedrukbaarMetMarges(marges, getPageSetupSettings()) };
   }
 
   createEffect(on([selectedPrinter, gevraagdPapier], ([printer, papier]) => {
@@ -1041,6 +1121,7 @@ export default function PrintDialog(props) {
       autoRotate: autoRotate() || isTegenoverModus(),
       pagina: tegenoverVelMaat() || paginaMaat(),
     });
+    if (voorbeeldPapier()) vooraf.papier = voorbeeldPapier().papier;
     let antwoord = null;
     try {
       antwoord = await invoke('open_printer_properties', {
@@ -1059,6 +1140,7 @@ export default function PrintDialog(props) {
       return;
     }
     papierVerzoeken.vervallen();
+    setDriverVersie(v => v + 1);
     // Wat eerder voor deze printer is gemeld klopt niet meer: Rust bewaart nu
     // een andere DEVMODE. Het antwoord geldt voor het papier van de printer.
     setPrinterPapier((oud) => new Map(
@@ -1148,6 +1230,7 @@ export default function PrintDialog(props) {
       scaling: scaling(),
       zoom: zoom(),
       autoRotate: autoRotate(),
+      matchPaper: matchPaper(),
       autoCenter: autoCenter(),
       content: printContent(),
       asImage: printAsImage(),
@@ -1196,6 +1279,13 @@ export default function PrintDialog(props) {
     const orientatie = keuzes.orientatie;
     const uitsneden = activeCrops();
     const vectorArea = activeRange() === 'area' && !printAsImage();
+    // Leg de huidige marges vast vóór de dialoog sluit, net als in het voorbeeld.
+    const plan = volgPapier() ? new Map() : null;
+    if (plan) {
+      for (const [page, { papier, effectief }] of papierPlan()) {
+        plan.set(page, { papier, vel: velMetMarges(papier, effectief) });
+      }
+    }
     savePreferences();
     close();
     // Papier: de Pagina-instelling bereikt nu echt de printer (zie
@@ -1228,7 +1318,7 @@ export default function PrintDialog(props) {
       return;
     }
     runPrintJob({
-      pages,
+      pages, papierPlan: plan,
       copies: numCopies,
       duplex: duplex(),
       printer,
@@ -1291,6 +1381,7 @@ export default function PrintDialog(props) {
   // Pagina-instelling maakt dit reactief op OK daar en op een keuze uit
   // Eigenschappen.
   const effectief = createMemo(() => {
+    if (voorbeeldPapier()) return voorbeeldPapier().effectief;
     paginaInstellingVersie();
     const printer = selectedPrinter();
     const papiers = printerPapier();
@@ -1317,10 +1408,9 @@ export default function PrintDialog(props) {
   // haar eigen vel, in de gekozen stand (er is geen stuurprogramma dat inpast).
   const plaatsingKeuzes = createMemo(() => {
     paginaInstellingVersie();
-    const vel = bekendVel(effectief());
-    const marges = printerMarges().get(papierVerzoekSleutel(selectedPrinter(), gevraagdPapier())) || null;
+    const vel = velMetMarges(voorbeeldPapier()?.papier ?? gevraagdPapier(), effectief());
     return {
-      papier: vel ? { ...vel, bedrukbaar: bedrukbaarMetMarges(marges, getPageSetupSettings()) } : (pdfDoel() ? 'pagina'
+      papier: vel ?? (pdfDoel() ? 'pagina'
         : activeRange() === 'area' && scaling() === 'actual' && !tegenover() ? { breedteMm: 210, hoogteMm: 297 } : null),
       // Bij meerdere pagina's per vel of een folder geldt de in de
       // Pagina-instelling gekozen stand, ook met Automatisch draaien (#606).
@@ -1549,6 +1639,7 @@ export default function PrintDialog(props) {
     previewPages, previewIndex, printContent, colorMode, plaatsingKeuzes, meerPerBlad, boekje, katern, boekjeZijden,
     bookletCreep, posterVellenLijst, tegenoverLijst,
   ], () => {
+    previewZoom.reset();
     renderPreview();
   }, { defer: true }));
 
@@ -2135,7 +2226,7 @@ export default function PrintDialog(props) {
 
           {/* Tegenoverliggende pagina's draaien nooit: elke pagina staat rechtop. */}
           <Show when={modus() !== 'facing'}>
-            <div class="print-row print-checkbox-row">
+            <div class="print-row print-checkbox-row print-row-wrap">
               <label class="print-checkbox-label">
                 <input
                   type="checkbox"
@@ -2143,16 +2234,23 @@ export default function PrintDialog(props) {
                   onChange={(e) => setAutoRotate(e.target.checked)}
                 /> {t('print.autoRotate')}
               </label>
+              <Show when={modus() === 'normal'}>
+                <label class="print-checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={autoCenter()}
+                    onChange={(e) => setAutoCenter(e.target.checked)}
+                  /> {t('print.autoCenter')}
+                </label>
+              </Show>
             </div>
           </Show>
-          <Show when={modus() === 'normal'}>
+          <Show when={kanPapierVolgen()}>
             <div class="print-row print-checkbox-row">
               <label class="print-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={autoCenter()}
-                  onChange={(e) => setAutoCenter(e.target.checked)}
-                /> {t('print.autoCenter')}
+                <input id="print-match-paper" type="checkbox" checked={matchPaper()}
+                  onChange={(e) => setMatchPaper(e.target.checked)}
+                /> {t('print.matchPaper')}
               </label>
             </div>
           </Show>
@@ -2275,9 +2373,17 @@ export default function PrintDialog(props) {
             setPreviewIndex(first + index);
           }}
         />}</Show>
-        <div class="print-preview-container">
+        <div class="print-preview-container"
+          on:wheel={previewZoom.wheel}
+          on:pointerdown={previewZoom.start}
+          on:pointermove={previewZoom.pan}
+          on:lostpointercapture={previewZoom.stop}
+          on:dblclick={previewZoom.fit}>
           <canvas ref={canvasRef} id="print-preview-canvas" />
         </div>
+        <Show when={volgPapier() && (!papierPlan() || gemengdPapier())}>
+          <div class="print-preview-warning">{t(papierPlan() ? 'print.paperJobs' : 'print.progress.preparing')}</div>
+        </Show>
         <Show when={afsnijMelding()}>
           <div class="print-preview-warning">{afsnijMelding()}</div>
         </Show>

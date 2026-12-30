@@ -335,6 +335,8 @@
     "facingNote": "Dua halaman berturutan bersebelahan pada satu helaian pada saiz 100%, tanpa ruang: dua halaman A4 potret menjadi satu A3 landskap.",
     "facingShrunk": "Halaman yang bersebelahan tidak muat pada kertas ini pada saiz 100% dan dikecilkan.",
     "posterLabelText": "{{file}} - halaman {{page}} - jubin {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Padankan kertas dengan setiap halaman PDF",
+    "paperJobs": "Setiap perubahan saiz kertas memulakan tugas cetakan baharu.",
     "autoRotate": "Putar Automatik",
     "autoCenter": "Tengah Automatik",
     "advancedOptions": "Pilihan Cetakan Lanjutan",
@@ -1535,6 +1537,10 @@
     "queued": "{{n}} lagi lukisan dalam giliran"
   },
   "pageLabels": {
+    "table": "Edit label halaman dan penanda buku",
+    "level": "Aras",
+    "checkRow": "Semak baris {{row}}",
+    "tableError": "Fail atau sel yang ditampal tidak dapat diproses.",
     "bookmarksFromText": "Penanda halaman daripada teks pada halaman",
     "useFor": "Gunakan nama untuk yang berikut:",
     "title": "Label halaman",

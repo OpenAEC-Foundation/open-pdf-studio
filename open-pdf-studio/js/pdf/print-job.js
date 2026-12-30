@@ -11,6 +11,7 @@ import { invoke, isNietInBrowser, readBinaryFile, writeBinaryFile, writeTempPdf,
 import { meldingTekst } from '../core/webfuncties.js';
 import { renderUitvoerPagina, renderMarkeringenOffscreen, canvasToBytes } from './exporter.js';
 import { getCachedPdfBytes } from './loader.js';
+import { papierReeksen } from './print-papier.js';
 import { viewportOpties } from './getoonde-pagina.js';
 import {
   berekenPlaatsing, renderDeel, ongedraaidDeel, printPxPerPt, voegPrintPaginaToe,
@@ -488,6 +489,7 @@ async function metPoster(pdf, poster, { vel, orientatie, pages, doc }) {
  * choice: each page at its own size, fitted in by the printer.
  * @param {{ pages:number[], copies:number, printer:string,
  *           orientatie?:'auto'|'portrait'|'landscape', papier?:string, duplex?:string,
+ *           papierPlan?: Map<number, {papier:string, vel:object|null}>|null,
  *           vel?: {breedteMm:number, hoogteMm:number}|null,
  *           schaling?: string, zoom?: number, centreren?: boolean, inhoud?: string,
  *           poster?: object|null, boekje?: boolean|{katern?:number, binding?:string, kanten?:string, omgekeerd?:boolean, draaiAchter?:boolean, kruipMm?:number},
@@ -511,7 +513,7 @@ export async function runPrintJob({
   vel = null, schaling: schalingKeuze = 'fit', zoom: zoomKeuze = 100, centreren: centrerenKeuze = true,
   meerPerBlad: meerPerBladKeuze = null, poster = null, boekje = false, tegenover = null, inhoud = 'doc-and-markups',
   kleur = 'color', afgebroken = () => false, uitsneden = null, vectorArea = false,
-  draaien = true,
+  draaien = true, papierPlan = null,
 }) {
   // `orientatie` is de stand van het vel (en gaat zo naar print_pdf); de
   // printpagina's krijgen bij pagina's per vel en een boekje hun eigen stand
@@ -525,6 +527,7 @@ export async function runPrintJob({
   // Automatisch draaien uit geldt voor één pagina per vel; in een raster, een
   // boekje of een poster heeft elke printpagina haar eigen stand.
   const bronDraaien = poster || boekje || meerPerBlad ? true : draaien;
+  const bestanden = [];
   startPrintProgress(i18next.t('dialogs:print.progress.preparing'));
   try {
     const doc = getActiveDocument();
@@ -532,35 +535,45 @@ export async function runPrintJob({
     // Reserve the last slice of the bar for the spool step.
     const total = pages.length + 1;
     const bouw = vectorArea ? vectorOpdracht : bouwPrintPdf;
-    const { pdf: pagePdf, opVel: paginasOpVel } = await bouw({
-      doc, pages, orientatie: bronOrientatie, vel: bronVel, schaling, zoom, centreren, draaien: bronDraaien, inhoud, kleur, uitsneden,
-      voortgang: (i, pageNum) => updatePrintProgress(
-        i18next.t('dialogs:print.progress.renderingPage', { page: pageNum, current: i + 1, total: pages.length }),
-        i / total,
-      ),
-    });
+    // Maak alle bestanden klaar vóór de eerste afdruk. Bij een fout tijdens
+    // de voorbereiding komt er dan geen half document uit de printer.
+    const reeksen = papierPlan ? papierReeksen(pages, papierPlan) : [{ pages, papier, vel: bronVel }];
+    let vanaf = 0;
+    for (const reeks of reeksen) {
+      const { pdf: pagePdf, opVel: paginasOpVel } = await bouw({
+        doc, pages: reeks.pages, orientatie: bronOrientatie, vel: reeks.vel, schaling, zoom, centreren, draaien: bronDraaien, inhoud, kleur, uitsneden,
+        voortgang: (i, pageNum) => updatePrintProgress(
+          i18next.t('dialogs:print.progress.renderingPage', { page: pageNum, current: vanaf + i + 1, total: pages.length }),
+          (vanaf + i) / total,
+        ),
+      });
 
-    const vellenPdf = await metBoekje(await metMeerPerBlad(pagePdf, meerPerBlad, vel, orientatie), !poster && boekje, vel);
-    const newPdf = await metPoster(
-      await metTegenover(vellenPdf, !poster && tegenover, vel),
-      poster, { vel, orientatie, pages, doc },
-    );
-    // De vellen van een poster liggen 1:1 (de tegels moeten op schaal blijven
-    // en mogen niet opnieuw ingepast worden).
-    const opVel = paginasOpVel || !!poster;
+      const vellenPdf = await metBoekje(await metMeerPerBlad(pagePdf, meerPerBlad, vel, orientatie), !poster && boekje, vel);
+      const newPdf = await metPoster(
+        await metTegenover(vellenPdf, !poster && tegenover, vel),
+        poster, { vel, orientatie, pages, doc },
+      );
+      // De vellen van een poster liggen 1:1 (de tegels moeten op schaal blijven
+      // en mogen niet opnieuw ingepast worden).
+      const opVel = paginasOpVel || !!poster;
 
-    updatePrintProgress(i18next.t('dialogs:print.progress.saving'), pages.length / total);
-    // Afgebroken (de tijdgrens van een MCP-opdracht): niets spoolen.
-    if (afgebroken()) {
-      failPrintProgress(i18next.t('dialogs:print.progress.failed', { error: 'cancelled' }));
-      return { ok: false, afgebroken: true };
+      vanaf += reeks.pages.length;
+      updatePrintProgress(i18next.t('dialogs:print.progress.saving'), vanaf / total);
+      // Afgebroken (de tijdgrens van een MCP-opdracht): niets spoolen.
+      if (afgebroken()) {
+        failPrintProgress(i18next.t('dialogs:print.progress.failed', { error: 'cancelled' }));
+        return { ok: false, afgebroken: true };
+      }
+      const pdfBytes = await newPdf.save();
+      // Documentnaam meegeven: de spooler toont de bestandsnaam van het
+      // tempbestand als printjob-naam, dus die moet naar de pdf zelf heten.
+      const jobName = reeksen.length > 1
+        ? (bestanden.length + 1) + ' - ' + (documentNaam(doc) || 'document.pdf')
+        : documentNaam(doc) || null;
+      const tempPath = await writeTempPdf(pdfBytes, jobName);
+      if (!tempPath) throw new Error(i18next.t('dialogs:print.progress.errTempFile'));
+      bestanden.push({ tempPath, papier: reeks.papier, opVel });
     }
-    const pdfBytes = await newPdf.save();
-    // Documentnaam meegeven: de spooler toont de bestandsnaam van het
-    // tempbestand als printjob-naam, dus die moet naar de pdf zelf heten.
-    const jobName = documentNaam(doc) || null;
-    const tempPath = await writeTempPdf(pdfBytes, jobName);
-    if (!tempPath) throw new Error(i18next.t('dialogs:print.progress.errTempFile'));
 
     const numCopies = Math.max(1, copies);
     for (let c = 0; c < numCopies; c++) {
@@ -570,15 +583,15 @@ export async function runPrintJob({
           : i18next.t('dialogs:print.progress.sending'),
         (pages.length + c / numCopies) / total
       );
-      await invoke('print_pdf', {
-        path: tempPath, printer, orientatie, papier, ...(vectorArea ? { vector: true } : {}), ...(opVel ? { plaatsing: 'vel' } : {}),
-        ...(duplex !== 'printer' ? { duplex } : {}),
-      });
+      for (const { tempPath, papier, opVel } of bestanden) {
+        await invoke('print_pdf', {
+          path: tempPath, printer, orientatie, papier, ...(vectorArea ? { vector: true } : {}), ...(opVel ? { plaatsing: 'vel' } : {}),
+          ...(duplex !== 'printer' ? { duplex } : {}),
+        });
+      }
     }
 
     finishPrintProgress(i18next.t('dialogs:print.progress.sent'));
-    // delete_file (not delete_temp_file — that command does not exist).
-    setTimeout(async () => { try { await invoke('delete_file', { path: tempPath }); } catch (_) {} }, 30000);
     return { ok: true, copies: numCopies };
   } catch (e) {
     console.error('Print job failed:', e);
@@ -590,5 +603,9 @@ export async function runPrintJob({
     }
     failPrintProgress(i18next.t('dialogs:print.progress.failed', { error: e?.message ?? e }));
     return { ok: false, error: `${e?.message ?? e}` };
+  } finally {
+    for (const { tempPath } of bestanden) {
+      setTimeout(async () => { try { await invoke('delete_file', { path: tempPath }); } catch (_) {} }, 30000);
+    }
   }
 }

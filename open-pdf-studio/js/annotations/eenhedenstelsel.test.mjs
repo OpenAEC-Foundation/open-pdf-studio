@@ -31,14 +31,14 @@ test('imperiaal: voet als eenheid, een imperiale standaardschaal, papier in inch
   assert.deepEqual(s.zonderSchaal, { pixelsPerUnit: 72, unit: 'in' });
 });
 
-test('metrisch en beide: millimeters, 1:100, en zonder schaal zoals het was', () => {
+test('metrisch en beide: millimeters, 1:100, en zonder schaal de papiermaat', () => {
   for (const stelsel of ['metric', 'both']) {
     const s = standaardenVoorStelsel(stelsel);
     assert.equal(s.imperiaal, false);
     assert.equal(s.lengteEenheid, 'mm');
     assert.equal(s.schaal, '1:100');
     assert.equal(s.papierEenheid, 'mm');
-    assert.deepEqual(s.zonderSchaal, { pixelsPerUnit: 1, unit: 'mm' });
+    assert.deepEqual(s.zonderSchaal, { pixelsPerUnit: 72 / 25.4, unit: 'mm' });
   }
 });
 
@@ -85,10 +85,10 @@ test('de patch raakt geen schaal- of documentvoorkeur', () => {
   assert.deepEqual([...sleutels].sort(), ['imperialLengthFormat', 'paperSizeUnit']);
 });
 
-test('handmatige voorkeursschaal: de onaangeroerde standaard telt imperiaal niet', () => {
+test('handmatige voorkeursschaal: de onaangeroerde standaard volgt de papiermaat', () => {
   const standaard = { measureDistDimScale: 1, measureDistDimUnit: 'mm' };
-  assert.deepEqual(handmatigeSchaal(standaard, 'measureDist', 'metric'), { scale: 1, unit: 'mm' });
-  assert.deepEqual(handmatigeSchaal(standaard, 'measureDist', 'both'), { scale: 1, unit: 'mm' });
+  assert.equal(handmatigeSchaal(standaard, 'measureDist', 'metric'), null);
+  assert.equal(handmatigeSchaal(standaard, 'measureDist', 'both'), null);
   assert.equal(handmatigeSchaal(standaard, 'measureDist', 'imperial'), null);
   // Een eigen schaal of eenheid van de gebruiker blijft gelden.
   assert.deepEqual(handmatigeSchaal({ measureDistDimScale: 0.5, measureDistDimUnit: 'mm' }, 'measureDist', 'imperial'),

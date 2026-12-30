@@ -183,6 +183,8 @@
     "convertToArc": "Converteix en arc",
     "convertToLine": "Converteix en línia"
   },
+  "copyFilePath": "Copia el camí del fitxer",
+  "copyFilePathFailed": "No s’ha pogut copiar el camí del fitxer.",
   "revealInFileManager": {
     "windows": "Mostra a l'Explorador",
     "mac": "Mostra al Finder",

@@ -202,22 +202,25 @@ const LETTER = 100;
 function tekenTekst(ctx, item, o, schaal) {
   ctx.transform(...item.m);
   ctx.scale(1 / LETTER, -1 / LETTER);
-  ctx.font = `${item.cursief ? 'italic ' : ''}${item.vet ? 'bold ' : ''}${LETTER}px ${item.f}`;
+  item.laadLettertype?.();
+  const tekst = item.pdfFont?.tekst ?? item.t;
+  ctx.font = item.pdfFont ? `${LETTER}px "${item.pdfFont.familie}"`
+    : `${item.cursief ? 'italic ' : ''}${item.vet ? 'bold ' : ''}${LETTER}px ${item.f}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.direction = 'ltr';
   // The widths of the file hold, also when the system draws another font.
-  const gemeten = ctx.measureText(item.t).width;
+  const gemeten = ctx.measureText(tekst).width;
   const rek = gemeten > 0 && item.b > 0 ? (item.b * LETTER) / gemeten : 1;
   if (Math.abs(rek - 1) > 0.002 && rek > 0.4 && rek < 2.5) ctx.scale(rek, 1);
   if (item.v) {
     ctx.globalAlpha = item.va * o.alfa;
     ctx.fillStyle = item.v;
-    ctx.fillText(item.t, 0, 0);
+    ctx.fillText(tekst, 0, 0);
   }
   if (item.l) {
     zetLijn(ctx, { ...item, w: item.w * LETTER, dash: null }, o, (schaal * schaalVan(item.m)) / LETTER);
-    ctx.strokeText(item.t, 0, 0);
+    ctx.strokeText(tekst, 0, 0);
   }
 }
 

@@ -335,6 +335,8 @@
     "facingNote": "連続する 2 ページを 1 枚の用紙に 100% で隙間なく並べます。縦向きの A4 2 ページが横向きの A3 1 枚になります。",
     "facingShrunk": "並べたページは 100% ではこの用紙に収まらないため、縮小されます。",
     "posterLabelText": "{{file}} - {{page}} ページ - タイル {{row}},{{col}}（{{rows}} × {{cols}}）",
+    "matchPaper": "PDF の各ページに用紙サイズを合わせる",
+    "paperJobs": "用紙サイズが変わるたびに新しい印刷ジョブが開始されます。",
     "autoRotate": "自動回転",
     "autoCenter": "自動中央配置",
     "advancedOptions": "印刷の詳細オプション",
@@ -1535,6 +1537,10 @@
     "queued": "あと {{n}} 件の図面が待機中"
   },
   "pageLabels": {
+    "table": "ページラベルとしおりを編集",
+    "level": "階層",
+    "checkRow": "{{row}} 行目を確認してください",
+    "tableError": "ファイルまたは貼り付けたセルを処理できませんでした。",
     "bookmarksFromText": "ページ上のテキストからしおりを作成",
     "useFor": "名前の使用先:",
     "title": "ページラベル",

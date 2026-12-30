@@ -183,6 +183,8 @@
     "convertToArc": "円弧に変換",
     "convertToLine": "直線に変換"
   },
+  "copyFilePath": "ファイルのパスをコピー",
+  "copyFilePathFailed": "ファイルのパスをコピーできませんでした。",
   "revealInFileManager": {
     "windows": "エクスプローラーで表示",
     "mac": "Finder で表示",

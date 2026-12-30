@@ -15,7 +15,7 @@
 // Pure functions only: no app state, so node can test them.
 
 import { leesGetal } from '../core/getal-invoer.js';
-import { alleImperialeSchalen } from '../annotations/document-scale.js';
+import { alleImperialeSchalen, schaalTekst } from '../annotations/document-scale.js';
 
 /**
  * '1:100', '100', '1 : 50', '1:2,5' -> '1:100', '1:100', '1:50', '1:2.5';
@@ -139,8 +139,7 @@ function geldigeNoemer(n, naastWoord) {
  * `regels`: [{ text }] or pdf.js items [{ str }], one per item or OCR word.
  */
 export function kiesPaginaSchaal(regels) {
-  const tekst = (Array.isArray(regels) ? regels : [])
-    .map((r) => String(r?.text ?? r?.str ?? '')).filter((t) => t.trim()).join(' ');
+  const tekst = schaalTekst(Array.isArray(regels) ? regels : []);
   if (!tekst) return null;
   const geenPlekken = [...tekst.matchAll(GEEN_SCHAAL)].map((m) => [m.index, m.index + m[0].length]);
   const binnenGeen = (i) => geenPlekken.some(([a, b]) => i >= a && i < b);

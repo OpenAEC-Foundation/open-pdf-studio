@@ -335,6 +335,8 @@
     "facingNote": "Dues pàgines consecutives de costat en un full al 100 %, sense espai: dues pàgines A4 verticals formen un A3 apaïsat.",
     "facingShrunk": "Les pàgines de costat no caben en aquest paper al 100 % i es redueixen.",
     "posterLabelText": "{{file}} - pàgina {{page}} - tessel·la {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Ajusta el paper a cada pàgina PDF",
+    "paperJobs": "Cada canvi de mida del paper inicia una nova tasca d’impressió.",
     "autoRotate": "Gira automàticament",
     "autoCenter": "Centra automàticament",
     "advancedOptions": "Opcions d'impressió avançades",
@@ -1535,6 +1537,10 @@
     "queued": "{{n}} dibuix(os) més a la cua"
   },
   "pageLabels": {
+    "table": "Edita les etiquetes de pàgina i els marcadors",
+    "level": "Nivell",
+    "checkRow": "Comproveu la fila {{row}}",
+    "tableError": "No s’ha pogut processar el fitxer o les cel·les enganxades.",
     "bookmarksFromText": "Marcadors a partir del text de les pàgines",
     "useFor": "Fes servir els noms per a:",
     "title": "Etiquetes de pàgina",

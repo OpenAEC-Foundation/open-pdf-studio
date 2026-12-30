@@ -284,6 +284,36 @@ function endMouseDrag() {
 // Hide the context menu when clicking anywhere else / pressing Escape.
 function hideCtxMenu() { setCtxMenu(null); }
 
+// Use the same on-disk source as Open in New Window. A working or decrypted
+// copy may disappear when the tab closes.
+function tabFilePath(doc) {
+  const path = padVoorNieuweInstantie(doc);
+  if (!path || path.startsWith('__memory__') || (doc._renderTemp && path === doc.filePath)) return null;
+  return path;
+}
+
+async function copyFilePath(path) {
+  try {
+    await navigator.clipboard.writeText(path);
+    return true;
+  } catch {
+    // Older webviews may only support copying a selection.
+    const input = document.createElement('textarea');
+    input.value = path;
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.appendChild(input);
+    try {
+      input.select();
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      input.remove();
+    }
+  }
+}
+
 // A shortcut for an item of this menu (#1593) clicks that item for the open tab.
 zetMenuUitvoerder('tab', (id) => {
   const item = tabItems(state.documents).find((i) => isActiefTabItem(i, state.documents, state.activeDocumentIndex));
@@ -537,6 +567,18 @@ export default function DocumentTabs() {
                 if (doc?.filePath) revealInFileManager(doc.filePath);
               }}
             >{tCtx(revealInFileManagerLabelKey())}</div>
+            <Show when={tabFilePath(state.documents[ctxMenu().index])}>
+              <div data-cmd="menu:tab.copyFilePath"
+                style={{ padding: '6px 14px', cursor: 'default' }}
+                onMouseEnter={(e) => e.currentTarget.style.background = '#cce4f7'}
+                onMouseLeave={(e) => e.currentTarget.style.background = ''}
+                onClick={async () => {
+                  const path = tabFilePath(state.documents[ctxMenu().index]);
+                  hideCtxMenu();
+                  if (path && !await copyFilePath(path)) alert(tCtx('copyFilePathFailed'));
+                }}
+              >{tCtx('copyFilePath')}</div>
+            </Show>
           </Show>
           <div
             style={{ padding: '6px 14px', cursor: 'pointer', 'border-top': '1px solid #d4d4d4' }}

@@ -335,6 +335,8 @@
     "facingNote": "Dvě po sobě jdoucí stránky vedle sebe na jednom listu ve 100 %, bez mezery: dvě stránky A4 na výšku tvoří jeden list A3 na šířku.",
     "facingShrunk": "Stránky vedle sebe se na tento papír ve 100 % nevejdou a zmenší se.",
     "posterLabelText": "{{file}} - stránka {{page}} - dlaždice {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Papír podle každé stránky PDF",
+    "paperJobs": "Při změně formátu papíru začne nová tisková úloha.",
     "autoRotate": "Automatické otočení",
     "autoCenter": "Automatické vystředění",
     "advancedOptions": "Pokročilé možnosti tisku",
@@ -1535,6 +1537,10 @@
     "queued": "Ve frontě čeká ještě {{n}} výkres(ů)"
   },
   "pageLabels": {
+    "table": "Upravit popisky stránek a záložky",
+    "level": "Úroveň",
+    "checkRow": "Zkontrolujte řádek {{row}}",
+    "tableError": "Soubor nebo vložené buňky nelze zpracovat.",
     "bookmarksFromText": "Záložky z textu na stránkách",
     "useFor": "Použít názvy pro:",
     "title": "Popisky stránek",

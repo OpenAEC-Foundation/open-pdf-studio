@@ -25,12 +25,14 @@ import { nieuwMergeVerslag, REDEN_VOORBEELD, REDEN_GEEN_PAGINAS, REDEN_BEVEILIGD
 import { laadBronPdf, isBeveiligdFout } from './beveiligde-bron.js';
 import { pdfjsBronnen } from '../core/basis-url.js';
 import { zonderKopVoetStromen } from './saver/kopvoet.js';
+import { heeftEigenLabel } from './pagina-labels.js';
+import { bladwijzersNaSamenvoegen, openDocumentVoorPad } from './samenvoegen-model.js';
 import { labelsNaHerladen } from './pagina-labels-app.js';
 import { relinkZonesInPages, zoneIdsInPages, zoneIdsInAnnotations } from './spatial-zone-relink.js';
-import { isPageOrder, isIdentityOrder, pageMappingForOrder, remapBookmarkPages } from './page-order.js';
+import { identityOrder, moveGroupToGap, isPageOrder, isIdentityOrder, pageMappingForOrder, remapBookmarkPages } from './page-order.js';
 import { reorderPageTree } from './page-tree-reorder.js';
 import {
-  A4, normRotation, isValidPlan, isStructureUnchanged, treeOrderForPlan, pageMappingForPlan,
+  A4, createPlan, deleteEntries, normRotation, isValidPlan, isStructureUnchanged, treeOrderForPlan, pageMappingForPlan,
   remapBookmarksForPlan, blankSizeNeighbour, blankSizeFor, shownSize,
 } from './page-edit-plan.js';
 import { herschikControles } from '../annotations/schaalcontrole.js';
@@ -39,8 +41,14 @@ import { herschikLinkDoel } from '../annotations/link/link-model.js';
 import { getLayers, findLayer, resolveLayer, addLayer, DEFAULT_LAYER_ID } from '../annotations/annotatie-lagen.js';
 import { verzamelLinkDoelen, zetLinkDoelen } from './pagina-kopie-links.js';
 
+import { windowPageClipboard } from './window-page-clipboard.js';
+import { isAlleenLezen } from './wachtwoord-pdf.js';
+
 // Page clipboard for cut/copy/paste
-let pageClipboard = null; // { bytes, cut, sourcePageNum, pageScales, layers, paginas, linkDoelen, pdfDoc }
+let pageClipboard = null; // { bytes, cut, sourcePageNum, pageScales, layers, paginas, linkDoelen, pdfDoc, labels, bookmarks }
+
+let copySequence = 0;
+const sharedPages = windowPageClipboard(value => { ++copySequence; pageClipboard = value; });
 
 export function getPageClipboard() {
   return pageClipboard;
@@ -52,12 +60,13 @@ export function getPageClipboard() {
 // with changes is therefore copied from what saving would write now, which is
 // what the user sees; the file itself is not touched. When that cannot be
 // built (a document opened with a password) the cached bytes stay the source.
-async function bytesVoorPaginaKopie(doc, opgeslagen) {
+async function bytesVoorPaginaKopie(doc, opgeslagen, cut) {
   if (!doc?.modified) return opgeslagen;
   try {
     const { bouwMomentopname } = await import('./saver.js');
     return await bouwMomentopname(doc);
   } catch (e) {
+    if (cut) throw e; // A move must include unsaved edits or leave the source alone.
     console.warn('[page copy] the unsaved state could not be built, copying the saved pages', e?.message || e);
     return opgeslagen;
   }
@@ -100,6 +109,20 @@ function geefKopieAntwoordenEigenId(annotations, paginas) {
   }
 }
 
+// Snapshot the current model, including unsaved edits. Clipboard page numbers
+// stay relative to the selection, even if a later paste moves the originals.
+function copiedPageMetadata(doc, pageNumbers) {
+  const pages = new Map(pageNumbers.map((p, i) => [p, i + 1]));
+  const labels = pageNumbers.map(p => heeftEigenLabel(doc.pageLabels, p) ? doc.pageLabels[p - 1] : null);
+  const selected = (doc.bookmarks || []).filter(b => pages.has(b.page));
+  const ids = new Set(selected.map(b => b.id));
+  const bookmarks = selected.map(b => ({
+    ...b, page: pages.get(b.page), parentId: ids.has(b.parentId) ? b.parentId : null,
+    ...(b.destArgs ? { destArgs: [...b.destArgs] } : {}),
+  }));
+  return { labels, bookmarks };
+}
+
 /**
  * Copy a page to the page clipboard.
  * Extracts the page as a standalone single-page PDF.
@@ -111,14 +134,29 @@ export async function copyPage(pageNum) {
 /**
  * Copy multiple pages to the page clipboard.
  */
-export async function copyPages(pageNumbers) {
+export async function copyPages(pageNumbers, { cut = false } = {}) {
+  const sequence = ++copySequence;
+  const transfer = await preparePageTransfer(pageNumbers, { cut, current: () => sequence === copySequence });
+  if (!transfer || sequence !== copySequence) return;
+  const { copy, finish } = transfer;
+  pageClipboard = copy;
+  await sharedPages?.publish(copy, finish);
+  return copy;
+}
+
+// A drag has its own one-shot transfer. It never replaces a pending clipboard.
+export async function preparePageTransfer(pageNumbers, { cut = false, current = () => true } = {}) {
   const doc = getActiveDocument();
   if (!doc?.pdfDoc || !pageNumbers || pageNumbers.length === 0) return;
 
   const cacheKey = getCacheKey();
   const cachedBytes = getCachedPdfBytes(cacheKey);
   if (!cachedBytes) return;
-  const currentBytes = await bytesVoorPaginaKopie(doc, cachedBytes);
+  const pdf = doc.pdfDoc, revision = doc.inhoudRevisie;
+  const unchanged = () => doc.pdfDoc === pdf && doc.inhoudRevisie === revision
+    && getCachedPdfBytes(doc.filePath || `__memory__${doc.id}`) === cachedBytes;
+  if (cut && (isAlleenLezen(doc) || pageNumbers.length >= pdf.numPages)) return;
+  const currentBytes = await bytesVoorPaginaKopie(doc, cachedBytes, cut);
   if (getActiveDocument() !== doc) return;
 
   const srcDoc = await PDFDocument.load(currentBytes, { ignoreEncryption: true });
@@ -129,11 +167,15 @@ export async function copyPages(pageNumbers) {
   for (const page of copiedPages) newDoc.addPage(page);
   await postenNaarUittreksel(newDoc, [{ list: doc.postenlijst, pages: copiedPages }]);
 
-  pageClipboard = {
-    bytes: new Uint8Array(await newDoc.save()),
-    cut: false,
+  const bytes = new Uint8Array(await newDoc.save());
+  if (getActiveDocument() !== doc || !unchanged() || (cut && isAlleenLezen(doc))) return;
+  const copy = {
+    bytes,
+    cut,
+    moveId: cut ? crypto.randomUUID() : null,
     sourcePageNum: pageNumbers[0],
     // What belongs to the pages but is not in their bytes (#1399).
+    ...copiedPageMetadata(doc, pageNumbers),
     pageScales: paginaSchalenVan(doc, pageNumbers),
     layers: lagenVan(doc, pageNumbers),
     // Links to a page of this document can only be pointed at it again while
@@ -142,58 +184,63 @@ export async function copyPages(pageNumbers) {
     linkDoelen,
     pdfDoc: doc.pdfDoc,
   };
+
+  // A cut remains a copy until the destination has committed its undo entry.
+  // Never delete a replacement document or edits made after the snapshot.
+  const finish = async () => {
+    const safe = () => current() && unchanged() && !isAlleenLezen(doc)
+      && state.documents.includes(doc);
+    if (!safe()) return;
+    // Until the label/outline payload is available (#1678), never remove the
+    // only source of metadata the destination could not have received.
+    if ((doc.pageLabels && !copy.labels) || (doc.bookmarks?.length && !copy.bookmarks)) return;
+    const { plan, refused } = deleteEntries(createPlan(pdf.numPages), copy.paginas.map(n => `p${n}`));
+    if (!refused) await applyPageEdits(plan, { doc, safe });
+  };
+  return { copy, finish: cut ? finish : null };
 }
 
-/**
- * Cut a page (copy + delete).
- */
-export async function cutPage(pageNum) {
-  const activeDoc = getActiveDocument();
-  if (!activeDoc?.pdfDoc) return;
-  if (activeDoc.pdfDoc.numPages <= 1) return;
-
-  await copyPage(pageNum);
-  if (pageClipboard) {
-    pageClipboard.cut = true;
-    await deletePages([pageNum]);
-  }
+export function cutPage(pageNum) {
+  return cutPages([pageNum]);
 }
 
-/**
- * Cut multiple pages (copy + delete).
- */
-export async function cutPages(pageNumbers) {
-  const activeDoc = getActiveDocument();
-  if (!activeDoc?.pdfDoc || !pageNumbers || pageNumbers.length === 0) return;
-  if (activeDoc.pdfDoc.numPages <= pageNumbers.length) return;
-
-  await copyPages(pageNumbers);
-  if (pageClipboard) {
-    pageClipboard.cut = true;
-    await deletePages(pageNumbers);
-  }
+export function cutPages(pageNumbers) {
+  return copyPages(pageNumbers, { cut: true });
 }
 
 /**
  * Paste the page clipboard after the given page number.
  */
-export async function pastePage(afterPageNum) {
-  if (!getActiveDocument()?.pdfDoc || !pageClipboard) return;
+export async function pastePage(afterPageNum, dropped = null) {
+  const doc = getActiveDocument();
+  if (!doc?.pdfDoc || isAlleenLezen(doc)) return;
+  const pdf = doc.pdfDoc, revision = doc.inhoudRevisie;
+  if (!dropped) await sharedPages?.refresh();
+  const klem = dropped || pageClipboard;
+  const usable = () => getActiveDocument() === doc && doc.pdfDoc === pdf
+    && doc.inhoudRevisie === revision && !isAlleenLezen(doc);
+  if (!klem || !usable()) return;
+  if (klem.cut && klem.pdfDoc === pdf) {
+    const order = moveGroupToGap(identityOrder(pdf.numPages), klem.paginas, afterPageNum);
+    sharedPages?.cancel();
+    klem.cut = false;
+    return reorderPages(order);
+  }
 
   const cacheKey = getCacheKey();
   const currentBytes = getCachedPdfBytes(cacheKey);
   if (!currentBytes) return;
 
-  const doc = getActiveDocument();
   const oldAnnotations = doc.annotations.map(a => ({ ...a }));
   const oldRotations = { ...doc.pageRotations };
   const oldPage = doc.currentPage;
+  const oldBookmarks = (doc.bookmarks || []).map(b => ({ ...b }));
 
   showLoading('Pasting page...');
   try {
     const destDoc = await PDFDocument.load(currentBytes, { ignoreEncryption: true });
     const oldNumPages = destDoc.getPageCount();
-    const srcDoc = await PDFDocument.load(pageClipboard.bytes, { ignoreEncryption: true });
+    const srcDoc = await PDFDocument.load(klem.bytes, { ignoreEncryption: true });
     const srcPageCount = srcDoc.getPageCount();
 
     const indices = [];
@@ -204,6 +251,7 @@ export async function pastePage(afterPageNum) {
     for (let i = 0; i < copiedPages.length; i++) {
       destDoc.insertPage(insertIdx + i, copiedPages[i]);
     }
+    if (!usable()) return;
     relinkCopiedPageZones(destDoc, copiedPages, doc);
     await postenNaarDocument(doc, srcDoc, copiedPages);
 
@@ -220,7 +268,6 @@ export async function pastePage(afterPageNum) {
     // Links to a page of this document: to the copy when the target was copied
     // too, otherwise to the page itself. Only in the document they were copied
     // from, as it still is; otherwise they stay as the copy has them.
-    const klem = pageClipboard;
     const zelfdeStructuur = !!klem.pdfDoc && klem.pdfDoc === doc.pdfDoc;
     if (zelfdeStructuur && klem.linkDoelen?.length) {
       const allePaginas = destDoc.getPages();
@@ -239,13 +286,29 @@ export async function pastePage(afterPageNum) {
 
     // Meetschalen van de ingevoegde pagina's komen uit die pagina's zelf (#400).
     const newViewports = viewportsVanPaginas(copiedPages, insertIdx + 1);
-    const inModel = await reloadFromBytes(newBytes, newAnnotations, newRotations, targetPage, { pageMapping, newViewports });
+    if (!usable() || getCachedPdfBytes(cacheKey) !== currentBytes) return;
+    const ingevoegdeLabels = new Map();
+    (klem.labels || []).forEach((label, i) => {
+      if (label) ingevoegdeLabels.set(insertIdx + i + 1, label);
+    });
+    const inModel = await reloadFromBytes(newBytes, newAnnotations, newRotations, targetPage, {
+      pageMapping, newViewports, ingevoegdeLabels,
+    }, doc);
+
+    // Merge all copied roots, without a wrapper for the source file. The
+    // merge helper assigns fresh ids and reconnects children on every paste.
+    const added = (klem.bookmarks || []).map(b => ({ ...b, page: insertIdx + b.page }));
+    const newBookmarks = added.length ? bladwijzersNaSamenvoegen(oldBookmarks, added, {
+      groepIndexen: added.filter(b => !b.parentId).map((_, i) => i),
+      pageMapping, invoegIndex: insertIdx, positie: 'after',
+    }) : remapBookmarkPages(oldBookmarks, pageMapping);
+    doc.bookmarks = newBookmarks;
 
     // What the user saw on the copied pages that is not in their bytes: the page
     // scale, and the replies' ids. After the reload and before the undo step, so
     // undo and redo carry them.
     const nieuwePaginas = new Set(copiedPages.map((_, i) => insertIdx + 1 + i));
-    (pageClipboard.pageScales || []).forEach((schaal, i) => {
+    (klem.pageScales || []).forEach((schaal, i) => {
       if (!schaal) return;
       doc.pageScales = { ...(doc.pageScales || {}), [insertIdx + 1 + i]: { ...schaal } };
     });
@@ -258,7 +321,11 @@ export async function pastePage(afterPageNum) {
       klem.paginas = klem.paginas.map((p) => pageMapping[p]);
       klem.linkDoelen = klem.linkDoelen.map((l) => ({ ...l, doel: (pageMapping[l.doel + 1] || 1) - 1 }));
     }
-    recordPageStructure(currentBytes, oldAnnotations, oldRotations, oldPage, newBytes, inModel || newAnnotations, newRotations, targetPage);
+    recordPageStructure(currentBytes, oldAnnotations, oldRotations, oldPage, newBytes, inModel || newAnnotations, newRotations, targetPage,
+      { doc, bookmarks: { old: oldBookmarks, new: newBookmarks } });
+    if (newBookmarks.length) await refreshBookmarksPanel();
+    if (!dropped) await sharedPages?.pasted(klem.moveId);
+    return true;
   } finally {
     hideLoading();
   }
@@ -506,9 +573,8 @@ export async function reloadFromBytes(newBytes, annotations, rotations, targetPa
     for (let p = 1; p <= doc.pdfDoc.numPages; p++) if (!beeld.has(p)) nieuwePaginas.push(p);
   }
 
-  // Paginalabels verhuizen mee met hun pagina (#580). Samenvoegen schreef de
-  // labels van de ingevoegde pagina's in de bytes; die komen erbij.
-  let ingevoegdeLabels = null;
+  // Pasted labels come from the clipboard model. Merge writes them to the bytes.
+  let ingevoegdeLabels = viewportUpdate?.ingevoegdeLabels ?? null;
   if (viewportUpdate?.labelsUitBytes && nieuwePaginas.length) {
     try {
       const uitBytes = await doc.pdfDoc.getPageLabels();
@@ -1174,15 +1240,14 @@ function blankSize(plan, entry, oldPages, doc) {
  *   the PDFs the plan inserts pages from
  * @returns {Promise<boolean>} true when the document changed
  */
-export async function applyPageEdits(plan, { sources = {} } = {}) {
-  const doc = getActiveDocument();
+export async function applyPageEdits(plan, { sources = {}, doc = getActiveDocument(), safe = () => true } = {}) {
   if (!doc?.pdfDoc) return false;
   const numPages = doc.pdfDoc.numPages;
   const counts = Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, s?.pageCount]));
   if (!isValidPlan(plan, numPages, counts)) return false;
   if (isStructureUnchanged(plan, numPages)) return false;
 
-  const currentBytes = getCachedPdfBytes(getCacheKey());
+  const currentBytes = getCachedPdfBytes(doc.filePath || `__memory__${doc.id}`);
   if (!currentBytes) return false;
 
   const oldAnnotations = doc.annotations.map(a => ({ ...a }));
@@ -1248,13 +1313,14 @@ export async function applyPageEdits(plan, { sources = {} } = {}) {
 
     const newBytes = new Uint8Array(await pdfDoc.save({ updateFieldAppearances: veldenGezet > 0 }));
     const targetPage = pageMapping[doc.currentPage] || Math.min(doc.currentPage, plan.entries.length);
-    const inModel = await reloadFromBytes(newBytes, newAnnotations, newRotations, targetPage, { pageMapping, newViewports });
+    if (!safe()) return false;
+    const inModel = await reloadFromBytes(newBytes, newAnnotations, newRotations, targetPage, { pageMapping, newViewports }, doc);
 
     const newBookmarks = oldBookmarks ? remapBookmarksForPlan(oldBookmarks, pageMapping, numPages) : null;
     if (newBookmarks) doc.bookmarks = newBookmarks.map(b => ({ ...b }));
 
     recordPageStructure(currentBytes, oldAnnotations, oldRotations, oldPage, newBytes, inModel || newAnnotations, newRotations, targetPage,
-      newBookmarks ? { bookmarks: { old: oldBookmarks, new: newBookmarks } } : {});
+      { doc, bookmarks: newBookmarks ? { old: oldBookmarks, new: newBookmarks } : null });
     if (newBookmarks) await refreshBookmarksPanel();
     return true;
   } catch (err) {
@@ -1484,7 +1550,6 @@ async function bronBytesVoorSamenvoegen(filePath) {
   // In de browser is een "pad" alleen een bestandsnaam: een ander bestand
   // met dezelfde naam als een open document is daar niet van te
   // onderscheiden. Dan telt wat de gebruiker net koos.
-  const { openDocumentVoorPad } = await import('./samenvoegen-model.js');
   const open = isTauri() ? openDocumentVoorPad(state.documents, filePath) : null;
   if (open) {
     try {
@@ -1668,7 +1733,6 @@ export async function mergeFiles(filePaths, position) {
     // met de bladwijzers van dat bestand eronder.
     try {
       const { loadBookmarksFromPdf } = await import('./bladwijzers-lezen.js');
-      const { bladwijzersNaSamenvoegen } = await import('./samenvoegen-model.js');
       doc.bookmarks = bladwijzersNaSamenvoegen(oldBookmarks, await loadBookmarksFromPdf(doc.pdfDoc), {
         groepIndexen: samen.bladwijzerGroepen, pageMapping, invoegIndex: insertIdx, positie: position,
       });

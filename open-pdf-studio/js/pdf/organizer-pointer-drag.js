@@ -6,6 +6,7 @@ export function createOrganizerPointerDrag(element, { keyAt, start, move, finish
   let swallowClick = false;
 
   function removeListeners() {
+    doc.removeEventListener('keydown', escape, true);
     doc.removeEventListener('pointermove', pointerMove, true);
     doc.removeEventListener('pointerup', pointerUp, true);
     doc.removeEventListener('pointercancel', pointerCancel, true);
@@ -21,7 +22,7 @@ export function createOrganizerPointerDrag(element, { keyAt, start, move, finish
     swallowClick = true;
     event?.preventDefault();
     event?.stopPropagation();
-    finish({ clientX: event?.clientX ?? previous.x, clientY: event?.clientY ?? previous.y, cancelled });
+    finish({ clientX: event?.clientX ?? previous.x, clientY: event?.clientY ?? previous.y, shiftKey: !!event?.shiftKey, cancelled });
   }
   function pointerMove(event) {
     if (!gesture || gesture.id !== event.pointerId) return;
@@ -44,6 +45,9 @@ export function createOrganizerPointerDrag(element, { keyAt, start, move, finish
     if (gesture?.id === event.pointerId) end(event, true);
   }
   function cancel() { end(null, true); }
+  function escape(event) {
+    if (event.key === 'Escape' && gesture?.active) end(event, true);
+  }
   function pointerDown(event) {
     swallowClick = false;
     if (gesture?.active || event.button !== 0 || event.isPrimary === false || event.pointerType === 'touch') return;
@@ -53,6 +57,7 @@ export function createOrganizerPointerDrag(element, { keyAt, start, move, finish
     const key = keyAt(event.target);
     if (key == null) return;
     gesture = { id: event.pointerId, key, x: event.clientX, y: event.clientY, active: false };
+    doc.addEventListener('keydown', escape, true);
     doc.addEventListener('pointermove', pointerMove, true);
     doc.addEventListener('pointerup', pointerUp, true);
     doc.addEventListener('pointercancel', pointerCancel, true);

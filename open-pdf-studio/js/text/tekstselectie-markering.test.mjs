@@ -81,7 +81,8 @@ test('createTextLayer gives PDF.js the measurement viewport, the layer keeps its
   const tl = bron('./text-layer.js');
   assert.match(tl, /import \{ meetViewportVoorTekstlaag \} from '\.\/tekstlaag-meetschaal\.js';/);
   const blok = tl.slice(tl.indexOf('export async function createTextLayer('), tl.indexOf('export function injectSyntheticTextSpans('));
-  assert.match(blok, /new pdfjsLib\.TextLayer\(\{\s*textContentSource: textContent,\s*container: textLayerDiv,\s*viewport: meetViewportVoorTekstlaag\(viewport\),?\s*\}\)/);
+  assert.match(blok, /const selection = await selectionContent\(textContent, page, operatorLijst\)/);
+  assert.match(blok, /new pdfjsLib\.TextLayer\(\{\s*textContentSource: selection,\s*container: textLayerDiv,\s*viewport: meetViewportVoorTekstlaag\(viewport\),?\s*\}\)/);
   assert.match(blok, /container\.style\.setProperty\('--total-scale-factor', viewport\.scale\)/, 'de echte schaal blijft de laagmaat bepalen');
 });
 

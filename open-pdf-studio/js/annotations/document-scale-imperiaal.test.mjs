@@ -69,3 +69,23 @@ test('the title-block scale keeps the detected unit', () => {
   assert.equal(measureScaleFromTitleBlock({ ratio: 100 }).unit, 'mm');
   assert.equal(measureScaleFromTitleBlock({ ratio: 1, unit: 'in' }).unit, 'in');
 });
+
+test('a number above or far from a scale is not part of the fraction (#1669)', () => {
+  const half = '1/2" = 1\'-0"';
+  const stuk = (str, x, y) => ({ str, transform: [10, 0, 0, 10, x, y], width: 6, height: 10 });
+  const start = stuk('1', 10, 80);
+  for (const regels of [
+    [{ str: '1', hasEOL: true }, { str: half }],
+    [{ str: '1' }, { str: '', hasEOL: true }, { str: half }],
+    [start, stuk(half, 10, 65)],
+    [start, stuk(half, 100, 80)],
+    items('1\n' + half),
+    items('1', '\n', half),
+    ...['DETAIL', 'Section', 'ELEVATION', 'View'].map(label => items(label + ' 1 ' + half)),
+  ]) {
+    assert.deepEqual(findScaleInText(regels), { ratio: 24, unit: 'ft', scaleText: half });
+  }
+  assert.equal(findScaleInText([start, stuk(half, 19, 80)]).ratio, 8);
+  assert.equal(vind('DETAIL 3', '1', half).ratio, 8);
+  assert.equal(vind('1', '-', half).ratio, 8);
+});

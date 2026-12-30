@@ -311,6 +311,12 @@ export default function BehaviorTab(props) {
           </label>
         </div>
         <div class="pref-row pref-checkbox-row">
+          <label class="pref-checkbox-label">
+            <input type="checkbox" id="pref-ribbon-switch-on-tool" checked={p.ribbonSwitchOnTool[0]()} onChange={e => p.ribbonSwitchOnTool[1](e.target.checked)} />
+            <span>{t('behavior.ribbonSwitchOnTool', { tab: tRibbon('tabs.format') })}</span>
+          </label>
+        </div>
+        <div class="pref-row pref-checkbox-row">
           <label class="pref-checkbox-label" title={t('behavior.smoothScrollingHint')}>
             <input type="checkbox" id="pref-smooth-scrolling" checked={p.smoothScrolling[0]()} onChange={e => p.smoothScrolling[1](e.target.checked)} />
             <span>{t('behavior.smoothScrolling')}</span>

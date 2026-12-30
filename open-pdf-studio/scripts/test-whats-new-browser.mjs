@@ -156,6 +156,11 @@ try {
   assert.deepEqual(eerste, [...eerste].sort((a, b) => b.localeCompare(a, 'en', { numeric: true })), 'newest first');
   assert.deepEqual(verzoeken, [1], 'one request for the first page');
 
+  // The release list, not the title bar, absorbs the vertical constraint.
+  const titleHeight = await dialoog.locator('.modal-header').evaluate(el => el.getBoundingClientRect().height);
+  assert.equal(titleHeight, 30, 'long release notes must keep the standard dialog header height');
+  assert.ok(await lijst.evaluate(el => el.scrollHeight > el.clientHeight));
+
   // The statistic: v5.2.0 came out on 1 December in the user's time zone.
   assert.deepEqual(await maanden(), [
     ['2026-12', 'December 2026', '2 releases, 3 new or improved, 3 fixes'],

@@ -8,9 +8,10 @@ export function createThumbnailClipboardHandler({ getDocument, getSelection, loa
     if (e.defaultPrevented || e.isComposing || paginaToetsVoorInvoer(e.target)
         || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return false;
     const key = (e.key || '').toLowerCase();
-    if (key !== 'c' && key !== 'v') return false;
+    if (key !== 'c' && key !== 'v' && key !== 'x') return false;
     const copy = key === 'c';
-    if (shortcutEnabled(copy ? 'edit.copy' : 'edit.paste', copy ? 'Ctrl+C' : 'Ctrl+V') === false) return false;
+    const command = { c: 'edit.copy', x: 'edit.cut', v: 'edit.paste' }[key];
+    if (shortcutEnabled(command, 'Ctrl+' + key.toUpperCase()) === false) return false;
     const doc = getDocument();
     if (!doc?.pdfDoc) return false;
 
@@ -28,7 +29,9 @@ export function createThumbnailClipboardHandler({ getDocument, getSelection, loa
         if (getDocument() !== doc || !doc.pdfDoc) return;
         if (copy) {
           if (selected.length) await manager.copyPages(selected);
-        } else if (!isReadOnly() && manager.getPageClipboard()) {
+        } else if (key === 'x') {
+          if (selected.length && !isReadOnly()) await manager.cutPages(selected);
+        } else if (!isReadOnly()) {
           await manager.pastePage(afterPage);
         }
       } finally {

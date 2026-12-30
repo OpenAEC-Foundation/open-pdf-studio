@@ -165,3 +165,48 @@ test('het vangnet blijft: verbergen zonder updateContextualTabs valt terug op St
   lint.setContextualTabsVisible(false);
   assert.equal(lint.activeTab(), 'home');
 });
+
+test('gereedschap opent Opmaak eenmalig en onafhankelijk van selecteren (#1692)', () => {
+  const doc = openen();
+  const kies = tool => { state.currentTool = tool; updateContextualTabs(); };
+  kies('select');
+  lint.setActiveTab('home');
+  state.preferences.ribbonSwitchOnSelection = false;
+  state.preferences.ribbonSwitchOnTool = true;
+  try {
+    kies('callout');
+    assert.equal(lint.activeTab(), 'format');
+    kies('select');
+    assert.equal(lint.activeTab(), 'home');
+    lint.setActiveTab('drawing');
+    kies('callout');
+    assert.equal(lint.activeTab(), 'format');
+    lint.setActiveTab('view');
+    updateContextualTabs();
+    assert.equal(lint.activeTab(), 'view', 'hertekenen laat een handmatige keuze staan');
+    kies('line');
+    assert.equal(lint.activeTab(), 'format', 'ander tekengereedschap');
+    kies('select');
+    assert.equal(lint.activeTab(), 'view');
+    selecteer(doc, vak('zonder-wissel'));
+    assert.equal(lint.activeTab(), 'view');
+    deselecteer(doc);
+    kies('redaction');
+    assert.equal(lint.contextualTabsVisible(), false);
+  } finally {
+    state.preferences.ribbonSwitchOnSelection = true;
+    state.preferences.ribbonSwitchOnTool = false;
+    kies('select');
+  }
+});
+
+test('automatisch naar Opmaak bij gereedschap staat standaard uit en heeft overal een label', () => {
+  const lees = p => readFileSync(new URL(p, import.meta.url), 'utf8');
+  assert.match(lees('../../core/constants.ts'), /ribbonSwitchOnTool: false,/);
+  assert.match(lees('../../solid/components/preferences/BehaviorTab.jsx'), /p\.ribbonSwitchOnTool\[1\]\(e\.target\.checked\)/);
+  const talen = new URL('../../i18n/locales/', import.meta.url);
+  for (const taal of readdirSync(talen)) {
+    const tekst = JSON.parse(readFileSync(new URL(`${taal}/preferences.json`, talen), 'utf8')).behavior.ribbonSwitchOnTool;
+    assert.ok(tekst?.includes('{{tab}}'), taal);
+  }
+});

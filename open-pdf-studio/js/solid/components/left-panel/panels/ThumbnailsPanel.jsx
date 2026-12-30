@@ -11,6 +11,8 @@ import { useTranslation } from '../../../../i18n/useTranslation.js';
 import { volgendePaginaTreffer } from '../../../../ui/panels/miniatuur-zoeken.js';
 import { scrollVoorItem } from '../../../../ui/panels/bladwijzer-zoeken.js';
 import { state, getActiveDocument } from '../../../../core/state.js';
+import { invoke } from '../../../../core/platform.js';
+import { isAlleenLezen } from '../../../../pdf/wachtwoord-pdf.js';
 import { createThumbnailClipboardHandler } from '../../../../ui/panels/thumbnail-clipboard.js';
 import { paginaToetsVoorInvoer } from '../../../../pdf/pagina-sneltoets.js';
 import { isPdfAReadOnly } from '../../../../pdf/loader.js';
@@ -20,6 +22,9 @@ import { showMessage } from '../../../stores/dialogStore.js';
 import { gekozenKolommen, zetGekozenKolommen, gekozenMaat, zetGekozenMaat, bijKolomWijziging } from '../../../../ui/panels/miniatuur-kolommen.js';
 import { aantalKolommen, getoondeKolommen, kolomBreedte, indelingBijMaat, maatNaWiel, MIN_KOLOM } from '../../../../ui/panels/miniatuur-maat.js';
 import { startZichtkader, startKaderSlepen } from '../../../../ui/panels/zichtkader-live.js';
+
+// Only the desktop app moves pages between windows: load that on first use.
+const loadPageDrop = () => import('../../../../ui/panels/window-page-drop.js');
 
 export default function ThumbnailsPanel() {
   const { t } = useTranslation('properties');
@@ -66,6 +71,25 @@ export default function ThumbnailsPanel() {
   let sleepPagina = null;
   let sleepPunt = null;
   let scrollFrame = null;
+  let source, previewTimer;
+  const outside = (x, y) => x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight;
+  const desktopDrop = () => window.__TAURI__ && typeof BroadcastChannel !== 'undefined';
+  const pin = () => {
+    const doc = getActiveDocument();
+    const pdf = doc?.pdfDoc, revision = doc?.inhoudRevisie;
+    return () => !!pdf && doc === getActiveDocument() && pdf === doc.pdfDoc && revision === doc.inhoudRevisie;
+  };
+  const preview = async () => {
+    if (!sleepPunt || !outside(sleepPunt.x, sleepPunt.y) || !desktopDrop()) return;
+    const gesture = source;
+    try {
+      const target = await invoke('tab_drop_target', sleepPunt);
+      const { previewPageDrop } = await loadPageDrop();
+      if (gesture !== source || !sleepPunt || !outside(sleepPunt.x, sleepPunt.y)) return;
+      if (target) previewPageDrop(target);
+      previewTimer = setTimeout(preview, 80);
+    } catch { /* No native target available. */ }
+  };
 
   const meerdereKolommen = () => {
     const kolommen = containerRef ? getComputedStyle(containerRef).gridTemplateColumns || '' : '';
@@ -131,6 +155,25 @@ export default function ThumbnailsPanel() {
       observer.observe(containerRef);
       onCleanup(() => observer.disconnect());
     }
+    if (desktopDrop()) {
+      let disposed = false, stop;
+      Promise.all([invoke('instance_role'), loadPageDrop()]).then(([{ pid }, { receivePageDrop }]) => {
+        if (disposed || !pid) return;
+        stop = receivePageDrop(pid, {
+          locate(x, y) {
+            if (!containerRef.contains(document.elementFromPoint(x, y)) || isAlleenLezen(getActiveDocument())) return;
+            const gap = doelBij(x, y);
+            if (gap) return { gap, current: pin() };
+          },
+          highlight: setDropTarget,
+          async insert({ gap, current }, data) {
+            const { pastePage } = await import('../../../../pdf/page-manager.js');
+            if (current()) return pastePage(gap.page - (gap.position === 'before' ? 1 : 0), data);
+          },
+        });
+      }).catch(error => console.warn('Cannot receive page drops', error));
+      onCleanup(() => { disposed = true; stop?.(); });
+    }
     sleep = createOrganizerPointerDrag(containerRef, {
       keyAt(target) {
         if (target.closest?.('input, button, textarea, select, a, .thumbnail-zichtkader')) return null;
@@ -138,26 +181,56 @@ export default function ThumbnailsPanel() {
         return tegel && containerRef.contains(tegel) ? Number(tegel.dataset.page) : null;
       },
       start(pagina) {
+        source = pin();
         sleepPagina = pagina;
         setDraggedPage(pagina);
       },
       move(e) {
+        const external = outside(e.clientX, e.clientY);
         sleepPunt = { x: e.clientX, y: e.clientY };
+        if (external) {
+          stopScroll();
+          setDropTarget(null);
+          if (!previewTimer) previewTimer = setTimeout(preview, 0);
+          return;
+        }
+        clearTimeout(previewTimer);
+        previewTimer = null;
         setDropTarget(doelBij(e.clientX, e.clientY));
         if (scrollFrame == null) scrollFrame = requestAnimationFrame(scrollTijdensSlepen);
       },
       async finish(e) {
         stopScroll();
-        const doel = e.cancelled ? null : doelBij(e.clientX, e.clientY);
+        clearTimeout(previewTimer);
+        previewTimer = null;
+        const current = source;
+        source = null;
+        const external = outside(e.clientX, e.clientY);
+        const doel = e.cancelled || external ? null : doelBij(e.clientX, e.clientY);
         const van = sleepPagina;
         sleepPagina = null;
         sleepPunt = null;
         setDropTarget(null);
         setDraggedPage(null);
+        if (e.cancelled || !current()) return;
+        if (external) {
+          if (!desktopDrop() || (e.shiftKey && isAlleenLezen(getActiveDocument()))) return;
+          const selected = getSelectedPagesArray();
+          const pages = selected.includes(van) ? selected : [van];
+          try {
+            const target = await invoke('tab_drop_target', { x: e.clientX, y: e.clientY });
+            if (target) await (await loadPageDrop()).sendPageDrop(target, async () => {
+              const { preparePageTransfer } = await import('../../../../pdf/page-manager.js');
+              if (current()) return preparePageTransfer(pages, { cut: e.shiftKey });
+            });
+          } catch (error) { showMessage(String(error?.message || error)); }
+          return;
+        }
+        if (isAlleenLezen(getActiveDocument())) return;
         const volgorde = volgordeNaDrop(pageCount(), getSelectedPagesArray(), van, doel);
         if (!volgorde) return;
         const { reorderPages } = await import('../../../../pdf/page-manager.js');
-        await reorderPages(volgorde);
+        if (current() && !isAlleenLezen(getActiveDocument())) await reorderPages(volgorde);
       },
     });
   });

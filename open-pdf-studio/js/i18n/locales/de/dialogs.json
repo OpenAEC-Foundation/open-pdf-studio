@@ -335,6 +335,8 @@
     "facingNote": "Zwei aufeinanderfolgende Seiten nebeneinander auf einem Blatt bei 100 %, ohne Abstand: Zwei A4-Seiten im Hochformat ergeben ein A3-Blatt im Querformat.",
     "facingShrunk": "Die Seiten nebeneinander passen bei 100 % nicht auf dieses Papier und werden verkleinert.",
     "posterLabelText": "{{file}} - Seite {{page}} - Kachel {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Papierformat je PDF-Seite anpassen",
+    "paperJobs": "Bei jedem Formatwechsel beginnt ein neuer Druckauftrag.",
     "autoRotate": "Automatisch drehen",
     "autoCenter": "Automatisch zentrieren",
     "advancedOptions": "Erweiterte Druckoptionen",
@@ -1535,6 +1537,10 @@
     "queued": "Noch {{n}} Zeichnung(en) in der Warteschlange"
   },
   "pageLabels": {
+    "table": "Seitenbeschriftungen und Lesezeichen bearbeiten",
+    "level": "Ebene",
+    "checkRow": "Zeile {{row}} prüfen",
+    "tableError": "Die Datei oder die eingefügten Zellen konnten nicht verarbeitet werden.",
     "bookmarksFromText": "Lesezeichen aus Text auf den Seiten",
     "useFor": "Namen verwenden für:",
     "title": "Seitenbeschriftungen",
