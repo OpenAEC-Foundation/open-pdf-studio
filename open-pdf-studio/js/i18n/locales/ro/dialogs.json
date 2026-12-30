@@ -335,6 +335,8 @@
     "facingNote": "Două pagini consecutive una lângă alta pe o coală la 100%, fără spațiu: două pagini A4 în portret formează un A3 în peisaj.",
     "facingShrunk": "Paginile alăturate nu încap pe această hârtie la 100% și sunt micșorate.",
     "posterLabelText": "{{file}} - pagina {{page}} - placa {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Hârtie după fiecare pagină PDF",
+    "paperJobs": "La schimbarea formatului hârtiei începe o nouă lucrare de imprimare.",
     "autoRotate": "Rotire automata",
     "autoCenter": "Centrare automata",
     "advancedOptions": "Optiuni avansate de tiparire",

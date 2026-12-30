@@ -335,6 +335,8 @@
     "facingNote": "연속된 두 페이지를 한 장의 용지에 100% 크기로 간격 없이 나란히 배치합니다. 세로 A4 두 페이지가 가로 A3 한 장이 됩니다.",
     "facingShrunk": "나란히 놓인 페이지가 100% 크기로 이 용지에 맞지 않아 축소됩니다.",
     "posterLabelText": "{{file}} - {{page}} 페이지 - 타일 {{row}},{{col}} ({{rows}} × {{cols}})",
+    "matchPaper": "PDF 페이지별로 용지 크기 맞춤",
+    "paperJobs": "용지 크기가 바뀔 때마다 새 인쇄 작업이 시작됩니다.",
     "autoRotate": "자동 회전",
     "autoCenter": "자동 가운데 맞춤",
     "advancedOptions": "고급 인쇄 옵션",

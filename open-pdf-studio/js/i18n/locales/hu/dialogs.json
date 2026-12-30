@@ -335,6 +335,8 @@
     "facingNote": "Két egymást követő oldal egymás mellett egy lapon, 100%-os méretben, hézag nélkül: két álló A4-es oldal egy fekvő A3-ast ad.",
     "facingShrunk": "Az egymás melletti oldalak 100%-os méretben nem férnek el ezen a papíron, ezért kicsinyítve lesznek.",
     "posterLabelText": "{{file}} - {{page}}. oldal - {{row}},{{col}}. csempe ({{rows}} x {{cols}})",
+    "matchPaper": "Papírméret a PDF oldalai szerint",
+    "paperJobs": "Minden papírméretváltás új nyomtatási feladatot indít.",
     "autoRotate": "Automatikus forgatás",
     "autoCenter": "Automatikus középre igazítás",
     "advancedOptions": "Haladó nyomtatási beállítások",

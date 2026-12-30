@@ -335,6 +335,8 @@
     "facingNote": "Hai trang liên tiếp đặt cạnh nhau trên một tờ ở 100%, không có khoảng hở: hai trang A4 dọc tạo thành một tờ A3 ngang.",
     "facingShrunk": "Các trang đặt cạnh nhau không vừa khổ giấy này ở 100% nên được thu nhỏ.",
     "posterLabelText": "{{file}} - trang {{page}} - ô {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Khớp khổ giấy với từng trang PDF",
+    "paperJobs": "Mỗi lần đổi khổ giấy sẽ bắt đầu một lệnh in mới.",
     "autoRotate": "Tự động Xoay",
     "autoCenter": "Tự động Căn giữa",
     "advancedOptions": "Tùy chọn In Nâng cao",

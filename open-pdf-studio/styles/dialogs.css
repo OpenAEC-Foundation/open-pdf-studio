@@ -3109,6 +3109,7 @@
 @media (max-height: 800px) {
   /* Leave room for wrapped booklet labels with taller system fonts. */
   .print-settings .print-group { padding-block: 4px; }
+  .print-settings .print-row { margin-bottom: 3px; }
   .print-poster-preview .print-preview-container { min-height: 0; padding: 8px 12px; }
   .print-poster-preview #print-preview-canvas { width: auto !important; max-height: 250px; }
 }
@@ -5442,13 +5443,13 @@
   font-size: 10px;
   font-weight: 600;
 }
-.whats-new-dialog .wn-nr {
-  color: var(--theme-text-secondary, #888);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  margin-right: 2px;
-  user-select: none;
-}
+.whats-new-dialog .wn-nr {
+  color: var(--theme-text-secondary, #888);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  margin-right: 2px;
+  user-select: none;
+}
 .whats-new-dialog .wn-release-pending {
   color: var(--theme-text-secondary, #888);
   font-size: 11px;

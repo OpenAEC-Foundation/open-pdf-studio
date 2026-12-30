@@ -335,6 +335,8 @@
     "facingNote": "Kaksi peräkkäistä sivua vierekkäin yhdellä arkilla 100 %:n koossa ilman väliä: kaksi pystysuuntaista A4-sivua muodostaa yhden vaakasuuntaisen A3:n.",
     "facingShrunk": "Vierekkäiset sivut eivät mahdu tälle paperille 100 %:n koossa, joten ne pienennetään.",
     "posterLabelText": "{{file}} - sivu {{page}} - pala {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Paperikoko PDF-sivun mukaan",
+    "paperJobs": "Paperikoon vaihto aloittaa uuden tulostustyön.",
     "autoRotate": "Automaattinen kierto",
     "autoCenter": "Automaattinen keskitys",
     "advancedOptions": "Tulostuksen lisäasetukset",

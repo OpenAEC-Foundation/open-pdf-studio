@@ -203,7 +203,8 @@ impl Papier {
             Papier::Letter => Some((215.9, 279.4)),
             Papier::Legal => Some((215.9, 355.6)),
             Papier::Tabloid => Some((279.4, 431.8)),
-            p => us_vel(p).map(|v| (v.2 as f64 * 25.4, v.3 as f64 * 25.4)),
+            // Gebruik precies dezelfde tienden van een millimeter als de driver.
+            p => p.eigen_maat_tiende_mm().map(|(b, h)| (f64::from(b) / 10.0, f64::from(h) / 10.0)),
         }
     }
 }

@@ -26,6 +26,7 @@ test('alle gekozen instellingen komen terug', () => {
     scaling: 'custom-scale',
     zoom: 75,
     autoRotate: false,
+    matchPaper: true,
     autoCenter: false,
     content: 'doc-only',
     asImage: true,

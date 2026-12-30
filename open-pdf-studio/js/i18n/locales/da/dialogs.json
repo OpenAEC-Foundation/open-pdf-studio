@@ -335,6 +335,8 @@
     "facingNote": "To på hinanden følgende sider ved siden af hinanden på ét ark ved 100 %, uden mellemrum: To stående A4-sider bliver til ét liggende A3.",
     "facingShrunk": "Siderne ved siden af hinanden kan ikke være på dette papir ved 100 % og formindskes.",
     "posterLabelText": "{{file}} - side {{page}} - felt {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Tilpas papiret til hver PDF-side",
+    "paperJobs": "Et nyt papirformat starter et nyt udskriftsjob.",
     "autoRotate": "Auto-roter",
     "autoCenter": "Auto-centrer",
     "advancedOptions": "Avancerede udskriftsindstillinger",
