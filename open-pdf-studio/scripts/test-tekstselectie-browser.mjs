@@ -25,6 +25,7 @@
 //  - dezelfde overlap met een doorschijnende selectiekleur moet donkerder zijn;
 //  - zonder vlak op de woordafstanden moet de gatencontrole aanslaan.
 
+import { writeOcrTextLayer } from '../js/pdf/saver/ocr-text-layer.js';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const req = createRequire(path.join(APP, 'package.json'));
 const { chromium } = req('playwright');
-const { PDFDocument, StandardFonts } = req('pdf-lib');
+const { PDFDocument, PDFName, StandardFonts } = req('pdf-lib');
 const { PNG } = req('pngjs');
 const { createServer } = await import('vite');
 
@@ -66,6 +67,26 @@ async function maakBrief() {
     });
     y -= 14;
   });
+  return [...await doc.save()];
+}
+
+// #1700: 120 pt nominal size, but FontMatrix × FontBBox gives a 12 pt
+// line. The glyphs are 8.4 pt high, with consecutive baselines 18 pt apart.
+async function type3Lines() {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([300, 200]);
+  const ctx = doc.context;
+  const glyph = ctx.register(ctx.flateStream('700 0 d0 50 0 600 700 re f'));
+  const font = ctx.obj({
+    Type: 'Font', Subtype: 'Type3', FontBBox: [0, 0, 1000, 1000],
+    FontMatrix: [0.0001, 0, 0, 0.0001, 0, 0],
+    CharProcs: { A: glyph, B: glyph, C: glyph }, Resources: {},
+    Encoding: { Type: 'Encoding', Differences: [65, 'A', 'B', 'C'] },
+    FirstChar: 65, LastChar: 67, Widths: [700, 700, 700],
+  });
+  page.node.setFontDictionary(PDFName.of('F3'), ctx.register(font));
+  page.node.set(PDFName.of('Contents'), ctx.register(ctx.flateStream(
+    'BT /F3 120 Tf 72 120 Td (AAA) Tj 0 -18 Td (BBB) Tj 0 -18 Td (CCC) Tj ET')));
   return [...await doc.save()];
 }
 
@@ -234,6 +255,7 @@ try {
   await page.goto(`http://127.0.0.1:${adres.port}/`, { waitUntil: 'load', timeout: 180000 });
   await page.waitForSelector('#tool-select', { timeout: 180000 });
   const bytes = await maakBrief();
+  const type3 = await type3Lines();
 
   for (const opbouw of ['doorlopend', 'enkele-pagina']) {
     const m = await proef(page, bytes, opbouw);
@@ -277,6 +299,33 @@ try {
     + ' .textLayer > :not(.markedContent) { overflow-x: clip !important; }');
   console.log(`control, no word spaces: ${JSON.stringify(zonderAfstand)}`);
   eis(zonderAfstand.gaten > 0, 'control: unselected word spaces left no gaps; the gap check is blind');
+
+  for (const opbouw of ['doorlopend', 'enkele-pagina']) {
+    const { spans } = await bouwLaag(page, { bytes: type3, opbouw });
+    const [first, middle, last] = spans;
+    console.log(opbouw, 'Type3', spans);
+    eis(middle.tekst === 'BBB' && first.b < middle.t && middle.b < last.t, 'Type3 lines overlap');
+    eis(Math.abs(middle.b - middle.t - 12 * SCHAAL) < 1, 'Type3 selection height');
+    eis(Math.abs(middle.r - middle.l - 25.2 * SCHAAL) < 1, 'Type3 width changed');
+    const selected = await page.evaluate(scale => {
+      const target = document.elementFromPoint(80 * scale, 94 * scale);
+      if (target?.textContent !== 'BBB') return null;
+      getSelection().selectAllChildren(target);
+      return { text: getSelection().toString(), transform: JSON.parse(target.dataset.pdfTransform) };
+    }, SCHAAL);
+    eis(selected?.text === 'BBB' && selected.transform[3] === 120, 'Type3 hit test or original edit matrix');
+  }
+
+  // Saving OCR adds a second invisible layer. The original, oversized
+  // Type3 boxes must no longer intercept selection on adjacent lines.
+  const withOcr = await PDFDocument.load(new Uint8Array(type3));
+  writeOcrTextLayer(withOcr.getPage(0), [
+    { text: 'BBB', left: 72, top: 89, width: 25.2, height: 9, confidence: 99 },
+  ], await withOcr.embedFont(StandardFonts.Helvetica));
+  const saved = await bouwLaag(page, { bytes: [...await withOcr.save()], opbouw: 'doorlopend' });
+  const matches = saved.spans.filter(s => s.tekst === 'BBB');
+  eis(matches.length === 2 && matches.every(s => s.t > 80 * SCHAAL && s.b < 107 * SCHAAL),
+    'Type3 and OCR selections must both fit between the adjacent lines');
 
   eis(paginafouten.length === 0, `page errors: ${paginafouten.join(' | ')}`);
 } finally {
