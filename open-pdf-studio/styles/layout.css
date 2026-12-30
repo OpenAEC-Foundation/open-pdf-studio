@@ -859,6 +859,7 @@
 
 .split-host > .split-divider,
 .split-host > .split-pane,
+.split-host > .split-close,
 .split-host > .split-active-frame {
   display: none;
 }
@@ -1277,16 +1278,47 @@ body.pdf-cursor-override #canvas-container * {
   color: #ffffff;
 }
 
+/* Sluit de weergave, niet het document (#1713). */
+.split-host.split-aan > .split-close {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 36;
+  top: 4px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--theme-border);
+  border-radius: 0;
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  font-family: var(--ui-font);
+  font-size: 18px;
+  line-height: 1;
+  cursor: default;
+}
+.split-host.split-aan > .split-close:hover {
+  background: #e81123;
+  color: white;
+}
+.split-host.split-aan:not(.split-horizontaal) > .split-close[data-pane="0"] {
+  right: calc(100% * (1 - var(--split-ratio, .5)) + 7px);
+}
+.split-host.split-aan.split-horizontaal > .split-close[data-pane="1"] {
+  top: calc(100% * var(--split-ratio, .5) + 7px);
+}
+
 /* Bestandsnamen in een splitsing met twee documenten (#893). */
 .split-document-name {
   position: absolute; top: 2px; left: 4px; z-index: 3;
-  max-width: calc(100% * var(--split-ratio, .5) - 16px);
+  max-width: calc(100% * var(--split-ratio, .5) - 46px);
   padding: 3px 6px; font-size: 12px; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; pointer-events: none;
   color: var(--theme-text); background: var(--theme-bg); border: 1px solid var(--theme-border);
 }
-.split-document-name[data-pane="1"] { left: calc(100% * var(--split-ratio, .5) + 8px); max-width: calc(100% * (1 - var(--split-ratio, .5)) - 16px); }
-.split-horizontaal .split-document-name { max-width: calc(100% - 16px); }
+.split-document-name[data-pane="1"] { left: calc(100% * var(--split-ratio, .5) + 8px); max-width: calc(100% * (1 - var(--split-ratio, .5)) - 46px); }
+.split-horizontaal .split-document-name { max-width: calc(100% - 46px); }
 .split-horizontaal .split-document-name[data-pane="1"] { left: 4px; top: calc(100% * var(--split-ratio, .5) + 8px); }
 
 /* Presentation view (full screen): only the page, on a dark background.

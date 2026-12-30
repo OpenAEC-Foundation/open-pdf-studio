@@ -114,6 +114,53 @@ try {
  const savedB=await PDFDocument.load(await readFile(await savedDownload.path()));
  assert.equal(savedB.getPages()[0].node.Annots().size(),1);
  assert.equal(await active(),'A.pdf');assert.equal(await overview(),null);
+
+ // #1713: close a view without closing a tab, including unsaved edits.
+ const tabsState=()=>page.evaluate(()=>window.splitTest.state.documents.map(d=>[d.id,d.modified,d.annotations.length]));
+ await draw();
+ const preserved=await tabsState();
+ assert.equal(preserved[0][1],true);
+ for (const direction of ['vertical','horizontal']) {
+  for (const paired of [false,true]) {
+   for (const close of [0,1]) {
+    await page.evaluate(async ({direction,paired})=>{
+     const {tabs,split,renderer}=window.splitTest;
+     await tabs.switchToTab(0);
+     await renderer.goToPage(10);
+     await renderer.setZoom(1);
+     split.splitsWeergave(direction);
+     if (paired) await split.openDocumentInSplit(1);
+     split.zetSplitVerhouding(.35);
+     await renderer.goToPage(12);
+     await renderer.setZoom(1.25);
+    },{direction,paired});
+    if (direction==='horizontal') {
+     assert.equal(await page.evaluate(()=>window.splitTest.split.activeerAnderPaneel()),true);
+    }
+    const beforeClose=await overview();
+    assert.equal(beforeClose.richting,direction);
+    assert.equal(await page.locator('.split-close:visible').count(),2);
+    for (const index of [0,1]) {
+     const button=page.locator(`.split-close[data-pane="${index}"]`);
+     assert.equal(await button.getAttribute('aria-label'),`Close panel ${index+1}`);
+     const bounds=await button.boundingBox();
+     const pane=await page.locator(index===beforeClose.actief?'#pdf-container':'#split-pane').boundingBox();
+     assert.ok(Math.abs((pane.x+pane.width)-(bounds.x+bounds.width))<12 && Math.abs(pane.y-bounds.y)<12);
+    }
+    const keep=beforeClose.panelen[1-close];
+    await page.locator(`.split-close[data-pane="${close}"]`).click();
+    await page.waitForFunction(()=>!window.splitTest.split.splitOverzicht());
+    const survivor=await page.evaluate(()=>{
+     const d=window.splitTest.getActiveDocument();
+     return [d.id,d.currentPage,d.scale];
+    });
+    assert.deepEqual(survivor,[beforeClose.documentIds[1-close],keep.page,keep.scale]);
+    assert.deepEqual(await tabsState(),preserved);
+    assert.equal(await page.locator('.split-close:visible').count(),0);
+   }
+  }
+ }
+ console.log('PASS: both pane close buttons, both orientations, one and two documents, unsaved tabs');
  console.log('PASS: 305/307-page PDFs; independent pixels/pages/clouds/undo/save/measurement; sync zoom/scroll; third tab; same-PDF split; cancel/save/close with survivor view preserved');
 
 } finally {await browser.close();}
