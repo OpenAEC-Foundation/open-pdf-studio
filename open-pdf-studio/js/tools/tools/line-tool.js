@@ -48,7 +48,7 @@ function _verderVanaf(ctx, punt) {
   _lineState.lockDirY = null;
   _lineState.drawing = true;
   state.isDrawing = true;
-  herarmeerLengteInvoer([punt], () => _commitLine(ctx, {}));
+  herarmeerLengteInvoer([punt], () => _commitLine(ctx));
   if (ctx.setPolarAnchor) ctx.setPolarAnchor(punt.x, punt.y, ctx.pageNum);
 }
 
@@ -74,7 +74,7 @@ export const lineTool = {
       state.isDrawing = true;
       // Activate type-length capture: typing digits now will lock segment length
       enterTypeLengthMode(_lineState.startX, _lineState.startY);
-      state._typeLengthCommit = (length) => _commitLine(ctx, e);
+      state._typeLengthCommit = (length) => _commitLine(ctx);
       // Polar tracking anchor (used by snap-engine when polar is on)
       if (ctx.setPolarAnchor) ctx.setPolarAnchor(_lineState.startX, _lineState.startY, ctx.pageNum);
     } else {
@@ -97,7 +97,7 @@ export const lineTool = {
         endY = ep.y;
       }
 
-      _commitLineAt(ctx, e, endX, endY);
+      _commitLineAt(ctx, endX, endY);
     }
   },
 
@@ -156,7 +156,9 @@ export const lineTool = {
       _lineState.lastCursorY = ep.y;
       state.lastSnapResult = null;
     }
-    ctx.drawShapePreview(previewX, previewY, e);
+    // Het eindpunt ligt al vast. Geef Shift niet door aan buildAnnotationProps:
+    // een tweede hoekcorrectie zou het van de snapmarkering af trekken (#1712).
+    ctx.drawShapePreview(previewX, previewY, null);
 
     // Restore state.startX/Y (the dispatcher may have overwritten them)
     state.startX = savedStartX;
@@ -240,7 +242,7 @@ function _cancelLineDrawing(ctx) {
   return true;
 }
 
-function _commitLine(ctx, e) {
+function _commitLine(ctx) {
   // Commit using last known cursor direction + buffered length
   const ep = applyToEndpoint(
     _lineState.startX,
@@ -248,10 +250,10 @@ function _commitLine(ctx, e) {
     _lineState.lastCursorX,
     _lineState.lastCursorY,
   );
-  _commitLineAt(ctx, e, ep.x, ep.y);
+  _commitLineAt(ctx, ep.x, ep.y);
 }
 
-function _commitLineAt(ctx, e, endX, endY) {
+function _commitLineAt(ctx, endX, endY) {
   state.lastSnapResult = null;
   state.isDrawing = false;
   _lineState.drawing = false;
@@ -261,7 +263,8 @@ function _commitLineAt(ctx, e, endX, endY) {
 
   const tool = state.currentTool;
   const van = { x: _lineState.startX, y: _lineState.startY };
-  const ann = ctx.createAnnotationFromTool(tool, _lineState.startX, _lineState.startY, endX, endY, e);
+  // Gebruik hetzelfde berekende eindpunt als de voorvertoning, ook bij Shift.
+  const ann = ctx.createAnnotationFromTool(tool, _lineState.startX, _lineState.startY, endX, endY, null);
   if (ann) {
     const doc = state.documents[state.activeDocumentIndex];
     // A wall drawn on a face (#1230): where it starts or ends on the clicked
@@ -310,7 +313,7 @@ function _commitLineAt(ctx, e, endX, endY) {
     _lineState.drawing = true;
     state.isDrawing = true;
     enterTypeLengthMode(endX, endY);
-    state._typeLengthCommit = () => _commitLine(ctx, e);
+    state._typeLengthCommit = () => _commitLine(ctx);
     if (ctx.setPolarAnchor) ctx.setPolarAnchor(endX, endY, ctx.pageNum);
     ctx.redraw();
     return;

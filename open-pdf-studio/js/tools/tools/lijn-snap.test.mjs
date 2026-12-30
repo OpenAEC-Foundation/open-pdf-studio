@@ -21,6 +21,7 @@ installeerBrowserStubs();
 const { state } = await import('../../core/state.ts');
 const snapEngine = await import('../snap-engine.js');
 const { snapAngle } = await import('../../utils/helpers.js');
+const { buildAnnotationProps, createAnnotationFromTool } = await import('../annotation-creators.js');
 const { lineTool } = await import('./line-tool.js');
 
 const andere = { id: 'ander', type: 'line', page: 1, startX: 20, startY: 200, endX: 380, endY: 200 };
@@ -59,9 +60,11 @@ function ctxBij(x, y) {
     setPolarAnchor: snapEngine.setPolarAnchor,
     clearPolarAnchor: snapEngine.clearPolarAnchor,
     redraw() {}, drawSnapIndicator() {},
-    drawShapePreview: (px, py) => { preview = { x: px, y: py }; },
-    createAnnotationFromTool: (tool, sx, sy, ex, ey) =>
-      ({ id: `n${Math.random()}`, type: 'line', page: 1, startX: sx, startY: sy, endX: ex, endY: ey }),
+    drawShapePreview: (px, py, e) => {
+      const props = buildAnnotationProps(state.currentTool, state.startX, state.startY, px, py, e);
+      preview = { x: props.endX, y: props.endY };
+    },
+    createAnnotationFromTool,
     recordAdd() {},
   };
 }
@@ -134,16 +137,23 @@ test('Shift zonder snap: de klik legt het eindpunt op de getoonde hoek', () => {
   assert.ok(Math.abs(l.endX - preview.x) < 1e-9 && Math.abs(l.endY - preview.y) < 1e-9, 'klik = voorvertoning');
 });
 
-test('Shift met snap: de object-snap wint, voorvertoning en klik gelijk', () => {
-  voorkeuren({ snapToEdges: false, snapToPerpendicular: false });
-  openen();
-  klik(100, 60);
-  beweeg(377, 203, { shiftKey: true });
-  assert.equal(state.lastSnapResult?.type, 'endpoint');
-  klik(377, 203, { shiftKey: true });
-  const [l] = nieuweLijnen();
-  assert.deepEqual([l.endX, l.endY], [380, 200]);
-});
+for (const tool of ['line', 'arrow']) {
+  test(`${tool} met Shift: de object-snap wint in de voorvertoning en na de klik`, () => {
+    voorkeuren({ snapToEdges: false, snapToPerpendicular: false });
+    openen();
+    state.currentTool = tool;
+    klik(100, 60);
+    beweeg(377, 203, { shiftKey: true });
+    assert.equal(state.lastSnapResult?.type, 'endpoint');
+    const marker = [state.lastSnapResult.x, state.lastSnapResult.y];
+    assert.deepEqual(marker, [380, 200]);
+    klik(377, 203, { shiftKey: true });
+    const [l] = nieuweLijnen();
+    assert.equal(l.type, tool);
+    assert.deepEqual([l.endX, l.endY], marker);
+    assert.deepEqual([preview.x, preview.y], marker);
+  });
+}
 
 test('doorlopend tekenen: het beginpunt (eindpunt van het vorige segment) is geen doel', () => {
   voorkeuren({ lineContinue: true, snapToEdges: false });
