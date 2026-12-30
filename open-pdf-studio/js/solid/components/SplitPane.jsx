@@ -5,7 +5,7 @@
 // deze delen verborgen: de enkelvoudige weergave is ongewijzigd.
 
 import { onMount, createEffect, untrack } from 'solid-js';
-import { useTranslation } from '../../i18n/useTranslation.js';
+import { useTranslation, localizeNumber } from '../../i18n/useTranslation.js';
 import { compareActive, compareFocused } from '../../compare/compare-store.js';
 import { state } from '../../core/state.js';
 
@@ -40,6 +40,12 @@ export default function SplitPane() {
         <canvas class="split-pane-ann"></canvas>
       </div>
       <div id="split-active-frame" class="split-active-frame"></div>
+      {[0, 1].map(index => (
+        <button type="button" class="split-close" data-pane={index}
+          title={t('dialogs:epub.closePanel')}
+          aria-label={`${t('dialogs:epub.closePanel')} ${localizeNumber(index + 1)}`}
+          onClick={() => regelaar?.sluitPaneel(index)}>×</button>
+      ))}
     </>
   );
 }

@@ -405,8 +405,8 @@ test('zonder splitsing: #pdf-container met dezelfde ids, #split-host is display:
   assert.match(css, /\.split-host \{\s*display: contents;\s*\}/);
   assert.doesNotMatch(css, /\.main-view > #pdf-container/, 'kindselectors zouden in #split-host niet meer raken');
   assert.match(css, /\.main-view #pdf-container\.visible,\s*\n\.main-view > #placeholder \{\s*flex: 1;/);
-  // Het tweede paneel, de scheidingslijn en het kader zijn alleen zichtbaar met splitsing.
-  assert.match(css, /\.split-host > \.split-divider,\s*\n\.split-host > \.split-pane,\s*\n\.split-host > \.split-active-frame \{\s*display: none;/);
+  // Het tweede paneel, de scheidingslijn, de sluitknoppen en het kader zijn alleen zichtbaar met splitsing.
+  assert.match(css, /\.split-host > \.split-divider,\s*\n\.split-host > \.split-pane,\s*\n\.split-host > \.split-close,\s*\n\.split-host > \.split-active-frame \{\s*display: none;/);
 });
 
 test('de klikrouteerder staat vroeg in main.js, na de twee modules die per se eerst moeten', () => {

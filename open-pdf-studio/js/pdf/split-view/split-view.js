@@ -111,6 +111,20 @@ export function hefSplitsingOp() {
   return true;
 }
 
+/** Sluit alleen de weergave (#1713). Het andere paneel wordt de gewone
+ * viewer, met zijn eigen pagina en zoom. Beide documenten blijven open. */
+export async function sluitPaneel(index) {
+  const st = splitStaatVan();
+  if (!st || !_zichtbaar || _wisselBezig || gereedschapBezig()) return false;
+  const over = 1 - index;
+  const doc = st.actief === index ? anderDocument(getActiveDocument(), st) : getActiveDocument();
+  if (st.actief === index && !(await activeerAnderPaneel())) return false;
+  // De tabwissel kan asynchroon zijn. Laat een andere weergave met rust.
+  if (!doc || getActiveDocument() !== doc || splitStaatVan()?.actief !== over) return false;
+  if (liveViewportToont(doc)) markAnchored();
+  return hefSplitsingOp();
+}
+
 /** Sync aan/uit: scrollen en zoomen in het ene paneel beweegt het andere mee. */
 export function zetSplitSync(aan) {
   const doc = getActiveDocument();
