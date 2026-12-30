@@ -183,6 +183,8 @@
     "convertToArc": "Претвори у лук",
     "convertToLine": "Претвори у линију"
   },
+  "copyFilePath": "Копирај путању датотеке",
+  "copyFilePathFailed": "Копирање путање датотеке није успело.",
   "revealInFileManager": {
     "windows": "Прикажи у Истраживачу",
     "mac": "Прикажи у Finder-у",

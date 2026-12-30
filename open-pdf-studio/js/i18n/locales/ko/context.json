@@ -183,6 +183,8 @@
     "convertToArc": "호로 변환",
     "convertToLine": "선으로 변환"
   },
+  "copyFilePath": "파일 경로 복사",
+  "copyFilePathFailed": "파일 경로를 복사할 수 없습니다.",
   "revealInFileManager": {
     "windows": "탐색기에서 보기",
     "mac": "Finder에서 보기",

@@ -183,6 +183,8 @@
     "convertToArc": "تحويل إلى قوس",
     "convertToLine": "تحويل إلى خط"
   },
+  "copyFilePath": "نسخ مسار الملف",
+  "copyFilePathFailed": "تعذّر نسخ مسار الملف.",
   "revealInFileManager": {
     "windows": "إظهار في المستكشف",
     "mac": "إظهار في Finder",

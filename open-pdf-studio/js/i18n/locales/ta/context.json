@@ -183,6 +183,8 @@
     "convertToArc": "வில்லாக மாற்று",
     "convertToLine": "கோடாக மாற்று"
   },
+  "copyFilePath": "கோப்புப் பாதையை நகலெடு",
+  "copyFilePathFailed": "கோப்புப் பாதையை நகலெடுக்க முடியவில்லை.",
   "revealInFileManager": {
     "windows": "Explorer-இல் காட்டு",
     "mac": "Finder-இல் காட்டு",

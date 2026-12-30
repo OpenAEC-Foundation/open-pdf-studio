@@ -183,6 +183,8 @@
     "convertToArc": "Conversie în arc",
     "convertToLine": "Conversie în linie"
   },
+  "copyFilePath": "Copiază calea fișierului",
+  "copyFilePathFailed": "Nu s-a putut copia calea fișierului.",
   "revealInFileManager": {
     "windows": "Afișare în Explorer",
     "mac": "Afișare în Finder",

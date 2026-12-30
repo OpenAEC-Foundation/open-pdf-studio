@@ -183,6 +183,8 @@
     "convertToArc": "แปลงเป็นส่วนโค้ง",
     "convertToLine": "แปลงเป็นเส้นตรง"
   },
+  "copyFilePath": "คัดลอกเส้นทางไฟล์",
+  "copyFilePathFailed": "ไม่สามารถคัดลอกเส้นทางไฟล์ได้",
   "revealInFileManager": {
     "windows": "แสดงใน Explorer",
     "mac": "แสดงใน Finder",

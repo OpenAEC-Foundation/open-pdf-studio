@@ -183,6 +183,8 @@
     "convertToArc": "Konvertér til bue",
     "convertToLine": "Konvertér til linje"
   },
+  "copyFilePath": "Kopiér filsti",
+  "copyFilePathFailed": "Filstien kunne ikke kopieres.",
   "revealInFileManager": {
     "windows": "Vis i Stifinder",
     "mac": "Vis i Finder",

@@ -183,6 +183,8 @@
     "convertToArc": "Преобразуване в дъга",
     "convertToLine": "Преобразуване в линия"
   },
+  "copyFilePath": "Копиране на пътя до файла",
+  "copyFilePathFailed": "Пътят до файла не можа да бъде копиран.",
   "revealInFileManager": {
     "windows": "Показване във Файловия мениджър",
     "mac": "Показване във Finder",
