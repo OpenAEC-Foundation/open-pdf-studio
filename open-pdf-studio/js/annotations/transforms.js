@@ -1,3 +1,4 @@
+import { routeExtraLeader } from './linked-leaders.js';
 import { versleepKromPunt } from './boog-grepen.js';
 import { zetCalloutLeider, zetCalloutRotatie, calloutVerticaal, leiderAangepast } from './callout-draaien.js';
 import { HANDLE_TYPES } from '../core/constants.js';
@@ -361,6 +362,7 @@ export function applyResize(annotation, handleType, deltaX, deltaY, originalAnn,
       if (isTip) {
         newLeaders[idx].tipX = origLeaders[idx].tipX + dx;
         newLeaders[idx].tipY = origLeaders[idx].tipY + dy;
+        if (annotation.type === 'callout') routeExtraLeader(annotation, newLeaders[idx], originalAnn, origLeaders[idx]);
       } else {
         newLeaders[idx].kneeX = origLeaders[idx].kneeX + dx;
         newLeaders[idx].kneeY = origLeaders[idx].kneeY + dy;
@@ -1217,10 +1219,10 @@ export function applyMoveGeneric(annotation, dx, dy, source = annotation) {
 }
 
 // Apply move to annotation
-export function applyMove(annotation, deltaX, deltaY, source = annotation) {
+export function applyMove(annotation, deltaX, deltaY, source = annotation, { boxOnly = false } = {}) {
   if (annotation.locked) return;
 
-  if (annotation.type === 'callout' && annotation.leaders?.length) {
+  if (annotation.type === 'callout' && annotation.leaders?.length && !boxOnly) {
     applyMoveRigid(annotation, deltaX, deltaY, source);
   } else if (annotation.type === 'callout') {
     // Special semantics: moving a callout moves only the TEXT BOX — the
@@ -1228,6 +1230,13 @@ export function applyMove(annotation, deltaX, deltaY, source = annotation) {
     annotation.x = source.x + deltaX;
     annotation.y = source.y + deltaY;
     recalcCalloutLeader(annotation);
+    if (source.leaders?.length) {
+      annotation.leaders = source.leaders.map(original => {
+        const leader = { ...original };
+        routeExtraLeader(annotation, leader, source, original);
+        return leader;
+      });
+    }
   } else {
     applyMoveGeneric(annotation, deltaX, deltaY, source);
   }
