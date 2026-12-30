@@ -9,7 +9,7 @@ import {
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 import { state, clearSelection, getActiveDocument, getAnnotationBounds } from '../../../../core/state.js';
 import { kiesbareStatussen, filterStatussen, afgerondeStatussen, statusNaam, statusLijst, statusSleutelVan } from '../../../../review/status-sets.js';
-import { commitAnnotationMutation, deleteAnnotationsWithUndo } from '../../../../annotations/mutations.js';
+import { deleteAnnotationsWithUndo } from '../../../../annotations/mutations.js';
 import { expandCorrectionGroups } from '../../../../annotations/corrections/model.js';
 import {
   cutIcon, copyIcon, deleteIcon, flattenIcon, exportIcon, deselectIcon, propertiesIcon
@@ -289,10 +289,7 @@ export default function AnnotationsPanel() {
   const flattenSelected = () => {
     const doc = getActiveDocument();
     const ann = doc?.selectedAnnotation;
-    if (ann) {
-      commitAnnotationMutation(ann, annotation => { annotation.flattened = true; });
-      import('../../../../annotations/rendering.js').then(({ redrawAnnotations }) => redrawAnnotations());
-    }
+    if (ann) import('../../../../pdf/flatten-all.js').then(m => m.flattenMarkup(doc, ann));
   };
 
   const deselectAll = () => {

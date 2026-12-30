@@ -243,6 +243,8 @@ function uniekeNaam(dict, basis) {
  * @param {object} [opties]
  * @param {object[]} [opties.annotaties] het app-model van wat gevlakt wordt (voor de herstelkopie)
  * @param {boolean} [opties.herstelbaar=true] herstelkopie meeschrijven
+ * @param {Set<string>} [opties.selectieIds] beperk de bewerking tot deze model-id's
+ * @param {boolean} [opties.onder=false] plaats een geselecteerde onderlegger onder de pagina-inhoud
  * @param {string} [opties.batchId]
  * @param {(ref: PDFRef, dict: PDFDict, subtype: string) => boolean} [opties.isTeVlakken]
  *   welke /Annots-ingangen vlakken; standaard alles behalve formuliervelden,
@@ -257,6 +259,7 @@ function uniekeNaam(dict, basis) {
  */
 export function vlakDocument(pdfDoc, {
   annotaties = [], herstelbaar = true, batchId = nieuwBatchId(), isTeVlakken = null, nu = new Date(),
+  selectieIds = null, onder = false,
 } = {}) {
   const context = pdfDoc.context;
   const teVlakken = isTeVlakken || ((_ref, _dict, subtype) => subtype !== '/Popup');
@@ -285,6 +288,8 @@ export function vlakDocument(pdfDoc, {
       if (subtype === '/Popup') { blijft.push(ref); continue; }
       const modelId = tekstVan(context, dict.get(N(MODEL_ID_SLEUTEL)));
       if (modelId !== null) { idsGezien = true; dict.delete(N(MODEL_ID_SLEUTEL)); }
+      // Ook bij een niet-gekozen markering moet de tijdelijke modelsleutel weg.
+      if (selectieIds && !selectieIds.has(modelId)) { blijft.push(ref); continue; }
       const vlag = context.lookup(dict.get(N('F')));
       const f = vlag instanceof PDFNumber ? vlag.asNumber() : 0;
       if ((f & 2) || (f & 32)) { // Hidden of NoView: niets te tekenen
@@ -363,7 +368,10 @@ export function vlakDocument(pdfDoc, {
       [NAMEN_SLEUTEL]: xNamen,
       ...(ocNamen.length ? { [OC_NAMEN_SLEUTEL]: ocNamen } : {}),
     });
-    pagina.node.addContentStream(context.register(stroom));
+    const inhoudRef = context.register(stroom);
+    const bestaand = onder && pagina.node.normalizedEntries().Contents;
+    if (bestaand) bestaand.insert(0, inhoudRef);
+    else pagina.node.addContentStream(inhoudRef);
     uitkomst.paginas.push(index + 1);
   });
 
