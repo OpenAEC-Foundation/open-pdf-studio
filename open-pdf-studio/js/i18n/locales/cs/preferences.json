@@ -241,6 +241,7 @@
     "handClickZoomHint": "Kliknutí nástrojem Ruka přiblíží o jeden krok v místě kliknutí; Shift+kliknutí oddálí. Tažení dál posouvá zobrazení. Ctrl+kliknutí a Ctrl+tažení (obdélník přiblížení) fungují vždy, i když je tato volba vypnutá.",
     "ribbonWheelSwitchesTabs": "Přepínat karty pásu karet kolečkem myši",
     "ribbonSwitchOnSelection": "Při výběru objektu přepnout na kartu {{tab}}",
+    "ribbonSwitchOnTool": "Při výběru nástroje pro poznámky přepnout na kartu {{tab}}",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

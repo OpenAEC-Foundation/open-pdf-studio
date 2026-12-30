@@ -305,6 +305,7 @@ export interface Preferences {
   handClickZoom: boolean;
   ribbonWheelSwitchesTabs: boolean;
   ribbonSwitchOnSelection: boolean;
+  ribbonSwitchOnTool: boolean;
   smoothScrolling: boolean;
 
   // Stempelkiezer: ingebouwde stempels verbergen als er eigen stempels zijn (#998)

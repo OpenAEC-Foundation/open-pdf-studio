@@ -300,6 +300,7 @@
     "handClickZoomHint": "A click with the Hand tool zooms in one step at the clicked point; Shift+click zooms out. Dragging still pans. Ctrl+click and Ctrl+drag (zoom rectangle) always zoom, also when this is off.",
     "ribbonWheelSwitchesTabs": "Switch ribbon tabs with the mouse wheel",
     "ribbonSwitchOnSelection": "Switch to the {{tab}} tab when something is selected",
+    "ribbonSwitchOnTool": "Switch to the {{tab}} tab when a markup tool is selected",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",

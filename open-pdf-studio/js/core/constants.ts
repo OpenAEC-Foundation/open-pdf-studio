@@ -430,6 +430,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   ribbonWheelSwitchesTabs: true,
   // Bij een selectie naar het tabblad Opmaak (of Afbeelding) wisselen (#1611).
   ribbonSwitchOnSelection: true,
+  // Opmaak al openen bij het kiezen van een tekengereedschap (#1692).
+  ribbonSwitchOnTool: false,
   // Vloeiend (geanimeerd) scrollen, standaard uit (#1007, core/vloeiend-scrollen.js).
   smoothScrolling: false,
 

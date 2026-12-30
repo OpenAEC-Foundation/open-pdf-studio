@@ -241,6 +241,7 @@
     "handClickZoomHint": "Щракване с инструмента Ръка увеличава с една стъпка в щракнатата точка; Shift+щракване намалява. Плъзгането продължава да премества изгледа. Ctrl+щракване и Ctrl+плъзгане (правоъгълник за мащабиране) работят винаги, дори когато тази опция е изключена.",
     "ribbonWheelSwitchesTabs": "Превключване на разделите на лентата с колелцето на мишката",
     "ribbonSwitchOnSelection": "Превключване към раздела {{tab}} при избор на обект",
+    "ribbonSwitchOnTool": "Превключване към раздела {{tab}} при избор на инструмент за анотации",
     "ribbonLayout": "Ribbon layout",
     "ribbonLayoutNormal": "Full ribbon",
     "ribbonLayoutSingleRow": "Single-row ribbon (small icons, more room for the document)",
