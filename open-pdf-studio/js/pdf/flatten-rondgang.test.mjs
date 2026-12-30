@@ -232,3 +232,43 @@ test('voegTeruggehaaldToe: een id dat al bestaat krijgt een nieuw id', () => {
   const uit = voegTeruggehaaldToe([{ id: 'a' }], [{ id: 'a', type: 'box' }, { id: 'b' }], () => `nieuw${++n}`);
   assert.deepEqual(uit.map((a) => a.id), ['a', 'nieuw1', 'b']);
 });
+
+test('een dekkend vectorknipsel bedekt het blad ook na Alles vlakken (#1709)', async () => {
+  const { bewaar } = await import('../annotations/vector-snippet-store.js');
+  const mupdf = await import('mupdf');
+  // Het bronblad bevat zwarte inkt maar geen getekend papier. Het vak heeft
+  // een verschoven oorsprong en wordt op het doelblad twee keer zo groot.
+  const bron = await PDFDocument.create();
+  bron.addPage([200, 150]).drawRectangle({ x: 45, y: 35, width: 10, height: 10 });
+  const snippetKey = bewaar(await bron.save());
+  const doel = await PDFDocument.create();
+  doel.addPage([360, 140]).drawRectangle({ x: 0, y: 0, width: 360, height: 140 });
+  const bytes = await doel.save();
+  const knipsel = (x, y, extra = {}) => createAnnotation({
+    type: 'vectorSnippet', page: 1, x, y, width: 100, height: 60, opacity: 1,
+    snippetKey, srcBox: { left: 40, bottom: 30, right: 90, top: 60 }, ...extra,
+  });
+  const modellen = [
+    knipsel(10, 5, { blendMode: 'normal' }), knipsel(130, 5, { blendMode: 'multiply' }),
+    knipsel(250, 5, { lijnKleur: '#ff0000' }), knipsel(10, 75, { belowContent: true }),
+    knipsel(130, 75, { opacity: 0.5 }), knipsel(250, 75),
+  ];
+  const plat = await vlak(bytes, modellen);
+  assert.equal(plat.gebakken, modellen.length);
+  for (const pdf of [plat.bytes, await opslaan(bytes, modellen)]) {
+    const doc = mupdf.Document.openDocument(pdf, 'application/pdf');
+    const pagina = doc.loadPage(0);
+    const beeld = pagina.toPixmap(mupdf.Matrix.identity, mupdf.ColorSpace.DeviceGray, false, true);
+    const pixels = beeld.getPixels();
+    const grijs = (x, y) => pixels[y * beeld.getStride() + x];
+    assert.equal(grijs(80, 45), 255, 'wit papier dekt de oude inkt af');
+    assert.equal(grijs(30, 45), 0, 'de inkt van het knipsel blijft zichtbaar');
+    assert.equal(grijs(111, 45), 0, 'net buiten het knipsel verandert niets');
+    assert.equal(grijs(200, 45), 0, 'vermenigvuldigen');
+    assert.equal(grijs(320, 45), 0, 'gekleurd lijnwerk');
+    assert.equal(grijs(80, 115), 0, 'onderlegger');
+    assert.equal(grijs(200, 115), 0, 'transparant knipsel');
+    assert.equal(grijs(320, 115), 255, 'standaard mengmodus');
+    beeld.destroy(); pagina.destroy(); doc.destroy();
+  }
+});
