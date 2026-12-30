@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
-  isPapierFormaat, normaliseerPapierInfo, effectiefPapier, papierTekst,
+  papierReeksen, isPapierFormaat, normaliseerPapierInfo, effectiefPapier, papierTekst,
   paginaTekst, eigenschappenVooraf, instellingNaEigenschappen, maakPapierVerzoeken,
   papierVerzoekSleutel, bekendVel, velTekst, velNaam, schaalProcent,
 } from './print-papier.js';
@@ -659,4 +659,16 @@ test('velNaam: het formaat dat bij een vel op paginamaat past, anders niets', ()
   assert.equal(velNaam({ breedtePt: pt(1189), hoogtePt: pt(841) }), 'A0');
   assert.equal(velNaam({ breedtePt: pt(500), hoogtePt: pt(700) }), null);
   assert.equal(velNaam(null), null);
+});
+
+test('papier per pagina houdt herhalingen en volgorde bij elkaar tot het formaat wisselt (#1704)', () => {
+  const a4 = { papier: 'a4', vel: { breedteMm: 210, hoogteMm: 297 } };
+  const a3 = { papier: 'a3', vel: { breedteMm: 297, hoogteMm: 420 } };
+  const vrij = { papier: 'printer', vel: null };
+  const plan = new Map([[1, a4], [2, a3], [3, vrij], [4, a4]]);
+  assert.deepEqual(papierReeksen([4, 1, 1, 2, 1, 3], plan), [
+    { ...a4, pages: [4, 1, 1] }, { ...a3, pages: [2] },
+    { ...a4, pages: [1] }, { ...vrij, pages: [3] },
+  ]);
+  assert.deepEqual(papierReeksen([], plan), []);
 });

@@ -31,6 +31,7 @@ export const PRINT_STANDAARD = Object.freeze({
   scaling: 'fit',
   zoom: 100,
   autoRotate: true,
+  matchPaper: false,
   autoCenter: true,
   content: 'doc-and-markups',
   asImage: false,
@@ -106,7 +107,7 @@ export function markeringenVoorInhoud(inhoud) {
 }
 
 const SCHAKELAARS = [
-  'collate', 'reverseOrder', 'autoRotate', 'autoCenter', 'asImage', 'sheetBorder',
+  'collate', 'reverseOrder', 'autoRotate', 'matchPaper', 'autoCenter', 'asImage', 'sheetBorder',
   'posterCutMarks', 'posterLabels', 'posterOnlyLarge', 'flyerCutMarks', 'bookletRotateBack',
   'facingCover',
 ];
