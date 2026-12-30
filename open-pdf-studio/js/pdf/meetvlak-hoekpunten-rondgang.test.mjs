@@ -121,6 +121,8 @@ function meetvlak() {
 
 test('één bewerking is één ongedaan-stap; opnieuw zet punten en oppervlakte terug', async () => {
   const doc = openen([meetvlak()]);
+  // At paper size both areas round to 0.00 m². Use 1:10 to test the label too.
+  doc.measureScale = { pixelsPerUnit: 72 / 254, unit: 'mm' };
   const ann = doc.annotations[0];
   meas.herberekenVlakMaat(ann);
   const tekstVoor = ann.measureText;

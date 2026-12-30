@@ -1,9 +1,9 @@
 // De hoeveelhedenstaat na #491: alleen met het paneel open houdt een memo hem
 // bij, de schaalbronnen worden per herberekening één keer verzameld, en de
-// uitkomst moet precies blijven wat de oude code gaf (die per element de hele
-// annotatielijst doorzocht). De oude regel staat hieronder als referentie:
+// uitkomst moet overeenkomen met de referentie (die per element de hele
+// annotatielijst doorzoekt). Zonder schaal geldt nu de papiermaat (#1681):
 // meetschaal per punt = schaalgebied → viewport → schaalbalk op de pagina →
-// PDF-viewport → documentschaal → schaalbalk elders → voorkeur → 1 px/mm.
+// PDF-viewport → documentschaal → schaalbalk elders → voorkeur → papiermaat.
 //
 // Echte state-store, undo-manager en staat; Solid draait reactief zoals in de
 // app (zie ../../core/app-test-hooks.mjs).
@@ -74,7 +74,7 @@ function oudeMeetschaal(doc, page, x, y) {
   if (ds && ds.pixelsPerUnit > 0) return { pixelsPerUnit: ds.pixelsPerUnit, unit: ds.unit || 'mm' };
   const ms = state.preferences.measureScale;
   if (ms && ms.pixelsPerUnit > 0) return { pixelsPerUnit: ms.pixelsPerUnit, unit: ms.unit || 'mm' };
-  return { pixelsPerUnit: 1, unit: 'mm' };
+  return { pixelsPerUnit: PPU(1), unit: 'mm' };
 }
 
 const LENGTH_TYPES = new Set(['line', 'arrow', 'polyline', 'wall', 'spline', 'arc', 'draw']);
