@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createOrganizerPointerDrag } from './organizer-pointer-drag.js';
 
-function fixture() {
+function fixture(onEnd = () => {}) {
   const doc = new EventTarget();
   doc.defaultView = new EventTarget();
   const element = new EventTarget();
@@ -14,7 +14,7 @@ function fixture() {
   const calls = [];
   const controller = createOrganizerPointerDrag(element, {
     keyAt: () => 'p2', start: key => calls.push(['start', key]),
-    move: e => calls.push(['move', e.clientX]), finish: e => calls.push(['finish', e.cancelled]),
+    move: e => calls.push(['move', e.clientX]), finish: e => { onEnd(e); calls.push(['finish', e.cancelled]); },
   });
   const send = (type, props = {}) => {
     const e = new Event(type, { cancelable: true });
@@ -110,4 +110,17 @@ test('every gesture ending removes its document and window listeners', () => {
   }
   send(element, 'pointerdown'); send(doc, 'pointermove', { clientX: 9 }); controller.destroy();
   assert.equal(counts.get('doc') || 0, 0); assert.equal(counts.get('win') || 0, 0); assert.equal(counts.get('element') || 0, 0);
+});
+
+test('Shift is sampled at release and Escape cancels before the pointer comes up', () => {
+  const ends = [];
+  const f = fixture(e => ends.push(e));
+  f.send('pointerdown'); f.send('pointermove', { clientX: 9 });
+  f.send('pointerup', { shiftKey: true });
+  assert.equal(ends[0].shiftKey, true);
+  f.send('pointerdown'); f.send('pointermove', { clientX: 11 });
+  f.send('keydown', { key: 'Escape' }); f.send('pointerup', { shiftKey: true });
+  assert.equal(ends.length, 2);
+  assert.equal(ends[1].cancelled, true);
+  f.controller.destroy();
 });

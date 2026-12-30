@@ -1366,7 +1366,7 @@ function ThumbnailMenuContent() {
     <>
       <MenuItem cmd="menu:thumbnail.cut" icon={thumbnailCutIcon}
         label={isMulti() ? t('thumbnail.cutPages', { count: count() }) : tCommon('cut')}
-        disabled={state.documents[state.activeDocumentIndex]?.pdfDoc?.numPages <= count()}
+        disabled={isPdfAReadOnly() || state.documents[state.activeDocumentIndex]?.pdfDoc?.numPages <= count()}
         onClick={async () => {
           const pm = await import('../../pdf/page-manager.js');
           if (isMulti()) {
@@ -1385,7 +1385,7 @@ function ThumbnailMenuContent() {
             await pm.copyPage(pages()[0]);
           }
         }} />
-      <MenuItem cmd="menu:thumbnail.paste" icon={thumbnailPasteIcon} label={tCommon('paste')} onClick={async () => {
+      <MenuItem cmd="menu:thumbnail.paste" disabled={isPdfAReadOnly()} icon={thumbnailPasteIcon} label={tCommon('paste')} onClick={async () => {
         const { pastePage } = await import('../../pdf/page-manager.js');
         await pastePage(pageNum());
       }} />
