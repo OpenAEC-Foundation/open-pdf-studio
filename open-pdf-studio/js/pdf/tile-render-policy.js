@@ -67,3 +67,28 @@ export function tileSupportsZoom(renderScale, zoom, devicePixelRatio) {
   return Number.isFinite(renderScale)
     && renderScale + 0.001 >= zoom * devicePixelRatio;
 }
+
+// Match pdfium-worker/src/render_budget.rs: the 64 MiB shared mapping starts
+// with a 32-byte header. The worker multiplies in f32 before rounding up.
+export function fitsTileWorker(region, scale) {
+  const pixels = pt => Math.ceil(Math.fround(Math.fround(pt) * Math.fround(scale)));
+  return 4 * pixels(region.w) * pixels(region.h) <= 64 * 1024 * 1024 - 32;
+}
+
+// Only the optional pan buffer may shrink. If the visible area itself is
+// larger than the mapping, leave it intact for the existing native fallback.
+export function planVisibleTile(vis, page, scale) {
+  for (const margin of [0.25, 0.20, 0.15, 0.10, 0.05]) {
+    const dx = vis.w * margin;
+    const dy = vis.h * margin;
+    const x = Math.max(0, vis.x - dx);
+    const y = Math.max(0, vis.y - dy);
+    const region = {
+      x, y,
+      w: Math.min(page.w, vis.x + vis.w + dx) - x,
+      h: Math.min(page.h, vis.y + vis.h + dy) - y,
+    };
+    if (fitsTileWorker(region, scale)) return { region, margin };
+  }
+  return { region: vis, margin: 0 };
+}

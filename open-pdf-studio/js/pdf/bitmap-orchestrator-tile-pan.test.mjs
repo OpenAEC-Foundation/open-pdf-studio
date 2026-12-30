@@ -188,3 +188,58 @@ test('concurrent large tiles evict the least recently used bitmap at the byte li
     globalThis.createImageBitmap = original;
   }
 });
+
+for (const [label, width, height, dpr, zoom, x, y] of [
+  ['4K at 150%', 3840, 2160, 1.5, 4, 1500, 800],
+  ['wide screen', 5120, 2160, 2, 3.25, 1500, 800],
+  ['near the worker limit', 4096, 4095, 1, 6, 1500, 800],
+  ['top left', 1920, 1080, 1, 6, 0, 0],
+  ['bottom right', 1920, 1080, 1, 6, PAGE.pageW - 320, PAGE.pageH - 180],
+]) {
+  test(`new tile (${label}) keeps the whole visible area sharp without padding past the page or worker budget`, async () => {
+    tileCacheClearAll();
+    const calls = [];
+    globalThis.__nep = {
+      computeZoomBucket: (scale) => 2 ** Math.ceil(Math.log2(scale)),
+      invokeTileRegion: args => { calls.push(args); return tileBytes(); },
+      sharpenPageRgba: rgba => rgba,
+      isRenderCancelled: () => false,
+    };
+    Object.assign(viewport, {
+      active: true, pageType: 'raster', filePath: 'sheet.pdf', pageNum: 3, rotation: 0, viewRotation: 0,
+      ...PAGE, zoom, offsetX: -x * zoom, offsetY: -y * zoom, currentTile: null, currentTileMeta: null,
+    });
+    window.devicePixelRatio = dpr;
+    try {
+      await ensureTileForCurrentView({ width, height });
+      await ensureTileForCurrentView({ width, height });
+      assert.equal(calls.length, 1, 'a stationary view must not keep refreshing');
+      const tile = calls[0];
+      assert.equal(tile.scale, zoom * dpr);
+      assert.ok(tileCoversViewport(viewport.currentTileMeta, viewport, width / dpr, height / dpr, dpr));
+      const pixels = pt => Math.ceil(Math.fround(Math.fround(pt) * Math.fround(tile.scale)));
+      const bytes = 4 * pixels(tile.regionWPt) * pixels(tile.regionHPt);
+      assert.ok(bytes <= 64 * 1024 * 1024 - 32, `${bytes} exceeds the worker payload`);
+      assert.ok(tile.regionXPt + tile.regionWPt <= PAGE.pageW + 1e-6);
+      assert.ok(tile.regionYPt + tile.regionHPt <= PAGE.pageH + 1e-6);
+      if (x === 0) {
+        assert.equal(tile.regionWPt, 400);
+        assert.equal(tile.regionHPt, 225);
+      }
+    } finally {
+      window.devicePixelRatio = 1;
+    }
+  });
+}
+
+test('an oversized visible area retains its full bounds for the native fallback', async () => {
+  const { fitsTileWorker, planVisibleTile } = await import('./tile-render-policy.js');
+  const vis = { x: 100, y: 200, w: 1024, h: 1024 };
+  const page = { w: 3000, h: 2000 };
+  // 4096² RGBA pixels would fit without the shared memory header.
+  const plan = planVisibleTile(vis, page, 4);
+  assert.deepEqual(plan.region, vis);
+  assert.equal(plan.margin, 0);
+  assert.equal(fitsTileWorker(plan.region, 4), false);
+  assert.equal(fitsTileWorker({ w: 1024, h: 1023.75 }, 4), true);
+});
