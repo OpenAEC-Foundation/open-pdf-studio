@@ -1293,7 +1293,9 @@ body.pdf-cursor-override #canvas-container * {
   border-radius: 0;
   background: var(--theme-bg);
   color: var(--theme-text);
-  font: 18px/1 sans-serif;
+  font-family: var(--ui-font);
+  font-size: 18px;
+  line-height: 1;
   cursor: default;
 }
 .split-host.split-aan > .split-close:hover {
