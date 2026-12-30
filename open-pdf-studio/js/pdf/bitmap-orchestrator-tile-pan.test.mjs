@@ -15,7 +15,7 @@ globalThis.createImageBitmap = async (image) => ({ width: image.width, height: i
 const { viewport } = await import('./pdf-viewport.js');
 const { ensureTileForCurrentView } = await import('./bitmap-orchestrator.js');
 const { tileCoversViewport } = await import('./tile-coverage.js');
-const { tileCacheClearAll } = await import('./tile-cache.js');
+const { tileCacheClearAll, tileCacheGet, tileCacheSet } = await import('./tile-cache.js');
 
 // A large sheet (1609 x 841 mm) zoomed in so far that the visible part is much
 // smaller than a quarter of the page.
@@ -132,4 +132,59 @@ test('a tile that barely covers the view is replaced by a centred one in the bac
   await ensureTileForCurrentView(canvas);
 
   assert.equal(rendered.length, 2, 'a centred tile is prepared before the edge shows');
+});
+
+for (const [name, secondY, secondZoom] of [
+  ['a distant part of the same cell', 940, 6],
+  ['an overlapping tile with little margin', 700, 6],
+  ['another zoom in the same bucket', 660, 7],
+]) {
+  test(`returning from ${name} reuses both exact tiles`, async () => {
+    tileCacheClearAll();
+    let renders = 0;
+    globalThis.__nep = {
+      computeZoomBucket: (scale) => 2 ** Math.ceil(Math.log2(scale)),
+      invokeTileRegion: () => { renders++; return tileBytes(); },
+      sharpenPageRgba: (rgba) => rgba,
+      isRenderCancelled: () => false,
+    };
+    Object.assign(viewport, {
+      active: true, pageType: 'raster', filePath: 'sheet.pdf', pageNum: 3, rotation: 0, viewRotation: 0,
+      ...PAGE, currentBitmap: null, currentTile: null, currentTileMeta: null,
+    });
+    const firstPair = [];
+    for (let i = 0; i < 6; i++) {
+      const zoom = i % 2 ? secondZoom : ZOOM;
+      const y = i % 2 ? secondY : 660;
+      Object.assign(viewport, { zoom, offsetX: -2200 * zoom, offsetY: -y * zoom });
+      await ensureTileForCurrentView(canvas);
+      assert.ok(tileCoversViewport(viewport.currentTileMeta, viewport, canvas.width, canvas.height, 1));
+      assert.equal(viewport.currentTileMeta.renderScale, zoom);
+      if (i < 2) firstPair.push(viewport.currentTile);
+      else assert.equal(viewport.currentTile, firstPair[i % 2]);
+    }
+    assert.equal(renders, 2);
+  });
+}
+
+test('concurrent large tiles evict the least recently used bitmap at the byte limit', async () => {
+  tileCacheClearAll();
+  const closed = [];
+  const original = globalThis.createImageBitmap;
+  globalThis.createImageBitmap = async ({ id }) => ({ close: () => closed.push(id) });
+  const put = id => tileCacheSet('sheet.pdf', 3, 8, 0, id, { id, width: 4096, height: 4096 }, { thinLines: false });
+  const get = id => tileCacheGet('sheet.pdf', 3, 8, 0, id, false);
+  try {
+    await Promise.all([put('a'), put('b'), put('c')]);
+    assert.deepEqual(closed, ['a']);
+    assert.equal(get('a'), null);
+    assert.ok(get('b'));
+    await put('d');
+    assert.deepEqual(closed, ['a', 'c']);
+    assert.ok(get('b'));
+    assert.ok(get('d'));
+  } finally {
+    tileCacheClearAll();
+    globalThis.createImageBitmap = original;
+  }
 });

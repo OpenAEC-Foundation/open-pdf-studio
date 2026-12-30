@@ -380,7 +380,12 @@ export async function prewarmZoomTiles(filePath, pageNum) {
         const stepY = pag.h * TILE_BUFFER_FRACTION;
         const regionBucket = `${Math.round(Math.floor(region.x / stepX) * stepX * 100)},${Math.round(Math.floor(region.y / stepY) * stepY * 100)}`;
         const zoomBucket = computeZoomBucket(zoom * dpr);
-        const cached = tileCacheGet(filePath, pageNum, zoomBucket, viewport.rotation, regionBucket, thin);
+        // Interactive tiles use exact bounds, so also check their coverage
+        // before scheduling a speculative render for the same view.
+        const cached = tileCacheGet(filePath, pageNum, zoomBucket, viewport.rotation, regionBucket, thin)
+            || tileCacheFindCovering(filePath, pageNum, viewport.rotation, {
+                regionXpt: vis.x, regionYpt: vis.y, regionWpt: vis.w, regionHpt: vis.h, requiredScale: zoom * dpr,
+            }, thin);
         if (cached && tileSupportsZoom(cached.regionMeta?.renderScale, zoom, dpr)) continue;
 
         // The 150% and 200% views often share one power-of-two bucket. Render
@@ -520,6 +525,11 @@ export async function ensureTileForCurrentView(canvas) {
     const requestedZoom = viewport.zoom;
     const requestKey = `${filePath}|${pageNum}|${zoomBucket}|${rotation}|${regionBucket}|${thin ? 'thin' : 'true'}`;
 
+    // Keep the coarse key for coalescing in-flight work. Once rendered,
+    // different views in the same quarter-page cell must not evict each
+    // other, even when two exact scales share a zoom bucket.
+    const tileKey = [bufferedRegion.x, bufferedRegion.y, bufferedRegion.w, bufferedRegion.h, requestedZoom * dpr].join(',');
+
     // GIS-style tile-cover lookup: zoom buckets describe how a tile was
     // produced, not where it may be reused. A tile from another zoom level is
     // immediately valid when it covers the complete visible PDF region and
@@ -530,12 +540,8 @@ export async function ensureTileForCurrentView(canvas) {
         regionWpt: visRegion.w,
         regionHpt: visRegion.h,
         requiredScale: requestedZoom * dpr,
-    }, thin);
-    // Only a tile that covers the visible region counts. The cache key's
-    // region cell is a quarter of the page, far larger than one tile on a big
-    // sheet at high zoom: the tile stored under this key may lie elsewhere in
-    // the cell, and reusing it left the view on the stretched whole-page
-    // bitmap after every pan.
+    }, thin, meta => margeOk(meta) && !tileNeedsExactRender(meta.renderScale, requestedZoom, dpr));
+    // A hit must cover the visible region, even for prewarmed tiles.
     const candidate = covering?.bitmap ? covering : null;
     if (candidate) {
         viewport.currentTile = candidate.bitmap;
@@ -594,9 +600,9 @@ export async function ensureTileForCurrentView(canvas) {
             renderScale,
             thinLines: thin,
         };
-        await tileCacheSet(filePath, pageNum, zoomBucket, rotation, regionBucket, imageData, regionMeta);
+        await tileCacheSet(filePath, pageNum, zoomBucket, rotation, tileKey, imageData, regionMeta);
         if (!_tileRequests.isCurrent(requestToken)) return;
-        const cached = tileCacheGet(filePath, pageNum, zoomBucket, rotation, regionBucket, thin);
+        const cached = tileCacheGet(filePath, pageNum, zoomBucket, rotation, tileKey, thin);
         if (cached && cached.bitmap) {
             // Een tegel die landt nadat de gebruiker verder is geschoven mag
             // een tegel die het beeld wel dekt niet vervangen door een die het
