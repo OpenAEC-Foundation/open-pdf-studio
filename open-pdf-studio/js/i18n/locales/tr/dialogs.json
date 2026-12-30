@@ -335,6 +335,8 @@
     "facingNote": "Art arda gelen iki sayfa tek yaprakta yan yana, %100 boyutta ve boşluksuz: iki dikey A4 sayfası bir yatay A3 olur.",
     "facingShrunk": "Yan yana sayfalar bu kâğıda %100 boyutta sığmıyor ve küçültülüyor.",
     "posterLabelText": "{{file}} - sayfa {{page}} - parça {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Kâğıdı her PDF sayfasına uyarla",
+    "paperJobs": "Kâğıt boyutu değiştiğinde yeni bir yazdırma işi başlar.",
     "autoRotate": "Otomatik Döndür",
     "autoCenter": "Otomatik Ortala",
     "advancedOptions": "Gelişmiş Yazdırma Seçenekleri",

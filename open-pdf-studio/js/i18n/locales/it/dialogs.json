@@ -335,6 +335,8 @@
     "facingNote": "Due pagine consecutive affiancate su un foglio al 100%, senza spazio: due pagine A4 verticali formano un A3 orizzontale.",
     "facingShrunk": "Le pagine affiancate non entrano in questa carta al 100% e vengono ridotte.",
     "posterLabelText": "{{file}} - pagina {{page}} - riquadro {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Adatta la carta a ogni pagina del PDF",
+    "paperJobs": "Ogni cambio di formato avvia un nuovo processo di stampa.",
     "autoRotate": "Rotazione automatica",
     "autoCenter": "Centratura automatica",
     "advancedOptions": "Opzioni di stampa avanzate",

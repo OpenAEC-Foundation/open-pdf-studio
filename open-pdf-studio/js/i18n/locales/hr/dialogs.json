@@ -335,6 +335,8 @@
     "facingNote": "Dvije uzastopne stranice jedna do druge na jednom listu u 100 %, bez razmaka: dvije uspravne stranice A4 čine jedan vodoravni A3.",
     "facingShrunk": "Stranice jedna do druge ne stanu na ovaj papir u 100 % i smanjuju se.",
     "posterLabelText": "{{file}} - stranica {{page}} - pločica {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Veličina papira prema stranici PDF-a",
+    "paperJobs": "Promjena veličine papira pokreće novi zadatak ispisa.",
     "autoRotate": "Automatsko rotiranje",
     "autoCenter": "Automatsko centriranje",
     "advancedOptions": "Napredne opcije ispisa",

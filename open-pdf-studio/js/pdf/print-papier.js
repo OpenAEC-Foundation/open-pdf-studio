@@ -383,3 +383,15 @@ export function maakPapierVerzoeken() {
     },
   };
 }
+
+// print_pdf vraagt één papierformaat per opdracht. Alleen aansluitende
+// pagina's samenvoegen, anders veranderen volgorde en dubbelzijdige paren.
+export function papierReeksen(pages, plan) {
+  const reeksen = [];
+  for (const page of pages) {
+    const { papier, vel } = plan.get(page);
+    if (reeksen.at(-1)?.papier !== papier) reeksen.push({ papier, vel, pages: [] });
+    reeksen.at(-1).pages.push(page);
+  }
+  return reeksen;
+}

@@ -335,6 +335,8 @@
     "facingNote": "Dos páginas consecutivas una junto a otra en una hoja al 100 %, sin espacio: dos páginas A4 verticales forman un A3 horizontal.",
     "facingShrunk": "Las páginas una junto a otra no caben en este papel al 100 % y se reducen.",
     "posterLabelText": "{{file}} - página {{page}} - pieza {{row}},{{col}} ({{rows}} x {{cols}})",
+    "matchPaper": "Ajustar el papel a cada página del PDF",
+    "paperJobs": "Cada cambio de tamaño de papel inicia un nuevo trabajo de impresión.",
     "autoRotate": "Rotar automáticamente",
     "autoCenter": "Centrar automáticamente",
     "advancedOptions": "Opciones avanzadas de impresión",

@@ -3105,6 +3105,7 @@
    the dialog can be: the sheet detail is then drawn smaller, in proportion,
    so the preview does not need a scroll bar (#1360). */
 @media (max-height: 800px) {
+  .print-settings .print-row { margin-bottom: 3px; }
   .print-poster-preview .print-preview-container { min-height: 0; padding: 8px 12px; }
   .print-poster-preview #print-preview-canvas { width: auto !important; max-height: 250px; }
 }

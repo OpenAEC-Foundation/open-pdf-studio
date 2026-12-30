@@ -462,6 +462,7 @@ export interface PrintSettings {
   scaling: 'fit' | 'actual' | 'shrink' | 'custom-scale';
   zoom: number;
   autoRotate: boolean;
+  matchPaper?: boolean;
   autoCenter: boolean;
   content: 'doc-and-markups' | 'doc-only';
   asImage: boolean;
