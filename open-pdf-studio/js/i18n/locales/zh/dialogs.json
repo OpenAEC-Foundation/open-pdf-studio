@@ -1535,6 +1535,10 @@
     "queued": "队列中还有 {{n}} 张图纸"
   },
   "pageLabels": {
+    "table": "编辑页面标签和书签",
+    "level": "级别",
+    "checkRow": "请检查第 {{row}} 行",
+    "tableError": "无法处理文件或粘贴的单元格。",
     "bookmarksFromText": "从页面文本创建书签",
     "useFor": "将名称用于：",
     "title": "页面标签",

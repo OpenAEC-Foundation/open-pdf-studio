@@ -1535,6 +1535,10 @@
     "queued": "Još {{n}} crtež(a) u redu čekanja"
   },
   "pageLabels": {
+    "table": "Uredi oznake stranica i knjižne oznake",
+    "level": "Razina",
+    "checkRow": "Provjerite redak {{row}}",
+    "tableError": "Nije moguće obraditi datoteku ili zalijepljene ćelije.",
     "bookmarksFromText": "Knjižne oznake iz teksta na stranicama",
     "useFor": "Upotrijebi nazive za:",
     "title": "Oznake stranica",

@@ -1535,6 +1535,10 @@
     "queued": "あと {{n}} 件の図面が待機中"
   },
   "pageLabels": {
+    "table": "ページラベルとしおりを編集",
+    "level": "階層",
+    "checkRow": "{{row}} 行目を確認してください",
+    "tableError": "ファイルまたは貼り付けたセルを処理できませんでした。",
     "bookmarksFromText": "ページ上のテキストからしおりを作成",
     "useFor": "名前の使用先:",
     "title": "ページラベル",

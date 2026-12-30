@@ -52,28 +52,34 @@ function scheidingsteken(tekst) {
  * in een cel). Een BOM vooraan valt weg.
  * @returns {string[][]}
  */
-export function parseCsv(tekst) {
+export function parseCsv(tekst, { delimiter, strict = false, keepEmpty = false } = {}) {
   const s = String(tekst ?? '').replace(/^\uFEFF/, '');
-  const sep = scheidingsteken(s);
+  const sep = delimiter ?? scheidingsteken(s);
   const rijen = [];
   let rij = [], cel = '', inAanhaling = false;
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
     if (inAanhaling) {
       if (ch === '"') {
-        if (s[i + 1] === '"') { cel += '"'; i++; } else inAanhaling = false;
+        if (s[i + 1] === '"') { cel += '"'; i++; }
+        else {
+          inAanhaling = false;
+          if (strict && i + 1 < s.length && ![sep, '\r', '\n'].includes(s[i + 1])) throw new Error('Invalid quoted cell');
+        }
       } else cel += ch;
       continue;
     }
     if (ch === '"' && cel === '') inAanhaling = true;
+    else if (strict && ch === '"') throw new Error('Unexpected quote');
     else if (ch === sep) { rij.push(cel); cel = ''; }
     else if (ch === '\n' || ch === '\r') {
       if (ch === '\r' && s[i + 1] === '\n') i++;
       rij.push(cel); rijen.push(rij); rij = []; cel = '';
     } else cel += ch;
   }
-  if (cel !== '' || rij.length) { rij.push(cel); rijen.push(rij); }
-  return rijen.filter((r) => r.some((c) => c.trim() !== ''));
+  if (strict && inAanhaling) throw new Error('Unclosed quoted cell');
+  if (cel !== '' || rij.length || (keepEmpty && s && !/[\r\n]$/.test(s))) { rij.push(cel); rijen.push(rij); }
+  return keepEmpty ? rijen : rijen.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
 // De export zet een ' voor een cel die een rekenblad als formule zou lezen.

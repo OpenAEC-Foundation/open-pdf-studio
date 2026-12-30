@@ -1535,6 +1535,10 @@
     "queued": "V rade čaká ešte {{n}} výkres(ov)"
   },
   "pageLabels": {
+    "table": "Upraviť označenia strán a záložky",
+    "level": "Úroveň",
+    "checkRow": "Skontrolujte riadok {{row}}",
+    "tableError": "Súbor alebo prilepené bunky sa nepodarilo spracovať.",
     "bookmarksFromText": "Záložky z textu na stranách",
     "useFor": "Použiť názvy pre:",
     "title": "Menovky strán",

@@ -1552,6 +1552,10 @@
     "queued": "{{n}} dessin(s) de plus en attente"
   },
   "pageLabels": {
+    "table": "Modifier les étiquettes de page et les signets",
+    "level": "Niveau",
+    "checkRow": "Vérifiez la ligne {{row}}",
+    "tableError": "Impossible de traiter le fichier ou les cellules collées.",
     "bookmarksFromText": "Signets à partir du texte des pages",
     "useFor": "Utiliser les noms pour :",
     "title": "Étiquettes de page",

@@ -1535,6 +1535,10 @@
     "queued": "{{n}} dibuix(os) més a la cua"
   },
   "pageLabels": {
+    "table": "Edita les etiquetes de pàgina i els marcadors",
+    "level": "Nivell",
+    "checkRow": "Comproveu la fila {{row}}",
+    "tableError": "No s’ha pogut processar el fitxer o les cel·les enganxades.",
     "bookmarksFromText": "Marcadors a partir del text de les pàgines",
     "useFor": "Fes servir els noms per a:",
     "title": "Etiquetes de pàgina",

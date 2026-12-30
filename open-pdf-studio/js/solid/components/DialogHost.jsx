@@ -45,6 +45,7 @@ const TextAnnotationDialog = lazy(() => import('./dialogs/TextAnnotationDialog.j
 const UpdateDialog = lazy(() => import('./dialogs/UpdateDialog.jsx'));
 const BookmarkDialog = lazy(() => import('./dialogs/BookmarkDialog.jsx'));
 const PageLabelsDialog = lazy(() => import('./dialogs/PageLabelsDialog.jsx'));
+const PageNameTableDialog = lazy(() => import('./dialogs/PageNameTableDialog.jsx'));
 const BookmarkNamesDialog = lazy(() => import('./dialogs/BookmarkNamesDialog.jsx'));
 const FormValidationDialog = lazy(() => import('./dialogs/FormValidationDialog.jsx'));
 const StampPickerDialog = lazy(() => import('./dialogs/StampPickerDialog.jsx'));
@@ -163,6 +164,7 @@ const DIALOG_MAP = {
   'bookmark': BookmarkDialog,
   'page-labels': PageLabelsDialog,
   'bookmark-names': BookmarkNamesDialog,
+  'page-name-table': PageNameTableDialog,
   'form-validation': FormValidationDialog,
   'stamp-picker': StampPickerDialog,
   'stamp-templates': StampTemplatesDialog,
