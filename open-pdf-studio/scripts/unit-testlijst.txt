@@ -1210,3 +1210,8 @@ js/pdf/bewerkte-vormen-rondgang.test.mjs
 js/solid/stores/verzameling-draaien.test.mjs
 js/pdf/servische-tekst-rondgang.test.mjs
 js/pdf/opgeslagen-uiterlijk-rondgang.test.mjs
+js/annotations/callout-routing.test.mjs
+js/pdf/loader/tekstvak-lettertype.test.mjs
+js/pdf/page-name-table.test.mjs
+js/pdf/window-page-clipboard.test.mjs
+js/ui/panels/window-page-drop.test.mjs

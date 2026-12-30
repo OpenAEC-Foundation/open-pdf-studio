@@ -12,7 +12,6 @@ import { volgendePaginaTreffer } from '../../../../ui/panels/miniatuur-zoeken.js
 import { scrollVoorItem } from '../../../../ui/panels/bladwijzer-zoeken.js';
 import { state, getActiveDocument } from '../../../../core/state.js';
 import { invoke } from '../../../../core/platform.js';
-import { previewPageDrop, receivePageDrop, sendPageDrop } from '../../../../ui/panels/window-page-drop.js';
 import { isAlleenLezen } from '../../../../pdf/wachtwoord-pdf.js';
 import { createThumbnailClipboardHandler } from '../../../../ui/panels/thumbnail-clipboard.js';
 import { paginaToetsVoorInvoer } from '../../../../pdf/pagina-sneltoets.js';
@@ -23,6 +22,9 @@ import { showMessage } from '../../../stores/dialogStore.js';
 import { gekozenKolommen, zetGekozenKolommen, gekozenMaat, zetGekozenMaat, bijKolomWijziging } from '../../../../ui/panels/miniatuur-kolommen.js';
 import { aantalKolommen, getoondeKolommen, kolomBreedte, indelingBijMaat, maatNaWiel, MIN_KOLOM } from '../../../../ui/panels/miniatuur-maat.js';
 import { startZichtkader, startKaderSlepen } from '../../../../ui/panels/zichtkader-live.js';
+
+// Only the desktop app moves pages between windows: load that on first use.
+const loadPageDrop = () => import('../../../../ui/panels/window-page-drop.js');
 
 export default function ThumbnailsPanel() {
   const { t } = useTranslation('properties');
@@ -82,6 +84,7 @@ export default function ThumbnailsPanel() {
     const gesture = source;
     try {
       const target = await invoke('tab_drop_target', sleepPunt);
+      const { previewPageDrop } = await loadPageDrop();
       if (gesture !== source || !sleepPunt || !outside(sleepPunt.x, sleepPunt.y)) return;
       if (target) previewPageDrop(target);
       previewTimer = setTimeout(preview, 80);
@@ -154,7 +157,7 @@ export default function ThumbnailsPanel() {
     }
     if (desktopDrop()) {
       let disposed = false, stop;
-      invoke('instance_role').then(({ pid }) => {
+      Promise.all([invoke('instance_role'), loadPageDrop()]).then(([{ pid }, { receivePageDrop }]) => {
         if (disposed || !pid) return;
         stop = receivePageDrop(pid, {
           locate(x, y) {
@@ -216,7 +219,7 @@ export default function ThumbnailsPanel() {
           const pages = selected.includes(van) ? selected : [van];
           try {
             const target = await invoke('tab_drop_target', { x: e.clientX, y: e.clientY });
-            if (target) await sendPageDrop(target, async () => {
+            if (target) await (await loadPageDrop()).sendPageDrop(target, async () => {
               const { preparePageTransfer } = await import('../../../../pdf/page-manager.js');
               if (current()) return preparePageTransfer(pages, { cut: e.shiftKey });
             });

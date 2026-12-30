@@ -22,21 +22,23 @@ import SignaturesPanel from './panels/SignaturesPanel.jsx';
 import LayersPanel from './panels/LayersPanel.jsx';
 import FormFieldsPanel from './panels/FormFieldsPanel.jsx';
 import DestinationsPanel from './panels/DestinationsPanel.jsx';
-import TagsPanel from './panels/TagsPanel.jsx';
 import LinksPanel from './panels/LinksPanel.jsx';
-import MeasurementsPanel from './panels/MeasurementsPanel.jsx';
 import ToolSetsPanel from './panels/ToolSetsPanel.jsx';
 import StampsPanel from './panels/StampsPanel.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 
-// The schedules panel (with its wizard) and the annotations list load when
-// their tab is first opened.
+// The schedules panel (with its wizard), the annotations list, the measurements
+// and the tags load when their tab is first opened.
 const SchedulesPanel = lazy(() => import('./panels/SchedulesPanel.jsx'));
 const AnnotationsPanel = lazy(() => import('./panels/AnnotationsPanel.jsx'));
+const TagsPanel = lazy(() => import('./panels/TagsPanel.jsx'));
+const MeasurementsPanel = lazy(() => import('./panels/MeasurementsPanel.jsx'));
 
 export default function LeftPanel() {
   const schedulesOpened = createMemo((seen) => seen || activeTab() === 'schedules', false);
   const annotationsOpened = createMemo((seen) => seen || activeTab() === 'annotations', false);
+  const measurementsOpened = createMemo((seen) => seen || activeTab() === 'measurements', false);
+  const tagsOpened = createMemo((seen) => seen || activeTab() === 'tags', false);
   const { t } = useTranslation('properties');
 
   const ICONS = {
@@ -114,9 +116,13 @@ export default function LeftPanel() {
         <LayersPanel />
         <FormFieldsPanel />
         <DestinationsPanel />
-        <TagsPanel />
+        <Show when={tagsOpened()}>
+          <Suspense><TagsPanel /></Suspense>
+        </Show>
         <LinksPanel />
-        <MeasurementsPanel />
+        <Show when={measurementsOpened()}>
+          <Suspense><MeasurementsPanel /></Suspense>
+        </Show>
         <Show when={schedulesOpened()}>
           <Suspense><SchedulesPanel /></Suspense>
         </Show>

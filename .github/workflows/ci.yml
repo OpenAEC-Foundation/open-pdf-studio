@@ -564,6 +564,38 @@ jobs:
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-print-dialog-browser.mjs
 
+      - name: Test undo of multi-select lists in forms (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-meerkeuze-ongedaan-browser.mjs
+
+      - name: Test undo of radio groups in forms (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-radio-ongedaan-browser.mjs
+
+      - name: Test OCR of a page range (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-ocr-pages-browser.mjs
+
+      - name: Test the page label and bookmark table (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-page-name-table-browser.mjs
+
+      - name: Test copying the path of a document tab (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-tab-copy-path-browser.mjs
+
+      - name: Test moving pages between windows (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-window-page-clipboard.mjs
+
+      - name: Test the width of condensed text while editing (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-text-edit-width.mjs
+
+      - name: Test embedded fonts in imported text boxes (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: node scripts/test-freetext-embedded-font.mjs
+
       - name: Test tiling a page across sheets in the print dialog (Linux)
         if: matrix.platform == 'ubuntu-22.04'
         run: node scripts/test-print-tiles-browser.mjs
