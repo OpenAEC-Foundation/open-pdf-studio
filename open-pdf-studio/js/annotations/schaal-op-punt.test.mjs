@@ -267,3 +267,12 @@ test('explicit PDF scale override agrees with scale-check source and keeps local
   doc.measureScale.pixelsPerUnit = 0;
   assert.equal(schaalOpPunt(doc, 1, 600, 200).method, 'pdfViewport', 'invalid calibration cannot suppress a valid embedded scale');
 });
+
+test('only a valid scale on the measurement page suppresses the no-scale warning (#1668)', () => {
+  const doc = { currentPage: 1, pageScales: { 2: { scaleRatio: '1:16', unit: 'ft' }, 3: { scaleRatio: 'bad' } } };
+  assert.equal(documentHeeftSchaal(doc), false);
+  assert.equal(documentHeeftSchaal(doc, 2), true);
+  assert.equal(documentHeeftSchaal(doc, 3), false);
+  doc.currentPage = 2;
+  assert.equal(documentHeeftSchaal(doc), true);
+});

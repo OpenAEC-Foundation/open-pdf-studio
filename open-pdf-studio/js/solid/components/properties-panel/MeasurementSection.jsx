@@ -49,7 +49,7 @@ export default function MeasurementSection() {
     const standaarden = !ann || ann.id === '__tool-defaults__';
     if (!standaarden && Number(ann.measureScale) > 0) return false;
     return meetZonderSchaal({
-      heeftSchaalbron: documentHeeftSchaal(getActiveDocument()),
+      heeftSchaalbron: documentHeeftSchaal(getActiveDocument(), standaarden ? undefined : ann.page),
       legacySchaal: state.preferences?.measureScale,
     });
   };
