@@ -13,7 +13,7 @@ import { createSignal } from 'solid-js';
 import i18next from '../../i18n/config.js';
 import { getActiveDocument } from '../../core/state.js';
 import { openDialog } from './dialogStore.js';
-import { activeTab, collapsed, isTabZichtbaar, wisselTab } from './leftPanelStore.js';
+import { isTabOpen, isTabZichtbaar, wisselTab } from './leftPanelStore.js';
 import {
   DEFAULT_LAYER_ID,
   addLayer, renameLayer, updateLayer, moveLayer, deleteLayer,
@@ -33,7 +33,7 @@ export function refreshAnnotationLayers() {
 
 /** Staat het paneel open, als tabblad van het linkerpaneel of los ernaast? */
 export const annotationLayersShown = () => (isTabZichtbaar(TAB)
-  ? activeTab() === TAB && !collapsed()
+  ? isTabOpen(TAB)
   : panelVisible());
 
 // De knop opent het tabblad (#1616). Verborg de gebruiker dat tabblad, dan

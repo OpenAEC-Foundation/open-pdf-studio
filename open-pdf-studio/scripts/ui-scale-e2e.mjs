@@ -70,9 +70,9 @@ try{
  await page.waitForFunction(()=>window.scaleTest.doc.currentPage===2);
  await page.locator('.status-nav-btn[title="Previous Page"]').click();
  await page.waitForFunction(()=>window.scaleTest.doc.currentPage===1);
- const handle=page.locator('#left-panel-resize');const before=await page.locator('.left-panel').boundingBox();const h=await handle.boundingBox();
+ const handle=page.locator('#left-panel-resize');const before=await page.locator('#left-panel').boundingBox();const h=await handle.boundingBox();
  await page.mouse.move(h.x+h.width/2,h.y+80);await page.mouse.down();await page.mouse.move(h.x+h.width/2-40,h.y+80,{steps:6});await page.mouse.up();
- const after=await page.locator('.left-panel').boundingBox();assert.ok(Math.abs(after.width-before.width+40)<3,'panel resize follows screen pixels');
+ const after=await page.locator('#left-panel').boundingBox();assert.ok(Math.abs(after.width-before.width+40)<3,'panel resize follows screen pixels');
 
  await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-tab="view"]').waitFor({timeout:90000});
  assert.equal(await page.evaluate(async()=>(await import('/js/core/state.ts')).state.preferences.uiScale),200,'scale persists after reload');

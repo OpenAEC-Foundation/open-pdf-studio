@@ -20,7 +20,7 @@ import {
 } from '../../annotations/opmerkingen-overzicht.js';
 import { listFilter, setFilterOptions } from '../../solid/stores/panels/annotationsStore.js';
 import {
-  leftPanelCollapsed, leftPanelActiveTab as activeTab,
+  isPanelTabOpen, togglePanelTab, isPanelOnRight,
   setAnnotationItems as setItems, setAnnotationCountText as setCountText,
   setAnnotationEmptyMessage as setEmptyMessage, annotationSortMode as sortMode,
   annotationFilterMode as filterMode, setAnnotationFilterMode as setFilterMode,
@@ -35,15 +35,8 @@ const statusTitel = (status, label) => statusNaam(status, eigenStatusLijst(), tS
 
 // Toggle annotations list panel visibility
 export function toggleAnnotationsListPanel() {
-  const isAnnotationsActive = activeTab() === 'annotations';
-
-  if (isAnnotationsActive && !leftPanelCollapsed()) {
-    // Already showing annotations and panel is expanded - switch to thumbnails
-    switchLeftPanelTab('thumbnails');
-  } else {
-    // Switch to annotations tab (also expands if collapsed)
-    switchLeftPanelTab('annotations');
-  }
+  if (listVisible()) hideAnnotationsListPanel();
+  else showAnnotationsListPanel();
 }
 
 // Show annotations list panel
@@ -53,7 +46,12 @@ export function showAnnotationsListPanel() {
 
 // Hide annotations list panel
 export function hideAnnotationsListPanel() {
-  switchLeftPanelTab('thumbnails');
+  if (!listVisible()) return;
+  if (isPanelOnRight('annotations') || isPanelOnRight('thumbnails')) {
+    togglePanelTab('annotations');
+  } else {
+    switchLeftPanelTab('thumbnails');
+  }
 }
 
 // The list is only built while it can be seen (#491). Every full redraw calls
@@ -64,7 +62,7 @@ export function hideAnnotationsListPanel() {
 let listStale = false;
 
 function listVisible() {
-  return activeTab() === 'annotations' && !leftPanelCollapsed();
+  return isPanelTabOpen('annotations');
 }
 
 /** Rebuild the list if an update came in while it was hidden. */

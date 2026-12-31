@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import {
   items, countText, emptyMessage, canSetDefault, defaultPending,
 } from '../../../stores/panels/layersStore.js';
@@ -26,7 +26,7 @@ export default function LayersPanel() {
   };
 
   return (
-    <div class={`left-panel-content${activeTab() === 'layers' ? ' active' : ''}`} id="layers-panel">
+    <div class={`left-panel-content${isTabActive('layers') ? ' active' : ''}`} id="layers-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.layers')}</span>
       </div>

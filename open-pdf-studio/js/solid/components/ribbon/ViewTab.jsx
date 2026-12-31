@@ -30,7 +30,7 @@ import { readerTrackingPath } from '../../../core/reader-mode-tracking.js';
 import { setReaderTracking } from '../../../pdf/reader-mode-view.js';
 import { compareActive, compareFocused, exitCompare } from '../../../compare/compare-store.js';
 import { status as readAloudStatus } from '../../stores/readAloudStore.js';
-import { activeTab as leftPanelTab } from '../../stores/leftPanelStore.js';
+import { isTabOpen } from '../../stores/leftPanelStore.js';
 import { sneltoetsVoor } from '../../stores/keybindingStore.js';
 import { titleWithShortcut } from '../../../core/keybindings/labels.js';
 
@@ -223,7 +223,7 @@ export default function ViewTab() {
               icon={`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8" cy="8" r="1.5"/></svg>`}
               label={t('view.tagsPanel')}
               disabled={noPdf()}
-              active={!leftPanelCollapsed() && leftPanelTab() === 'tags'}
+              active={isTabOpen('tags')}
               onClick={() => import('../../../ui/panels/left-panel.js').then((m) => m.switchLeftPanelTab('tags'))} />
             <RibbonButton size="small" id="ribbon-accessibility-check" title={t('view.accessibilityCheckTitle')}
               icon={`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>`}

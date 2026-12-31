@@ -389,7 +389,13 @@ export interface Preferences {
   interfaceLayout: {
     ribbon: Record<string, 'collapsed' | 'hidden'>;
     palette: string[] | null;
-    panels: { order: string[]; visible: Record<string, boolean> };
+    panels: {
+      order: string[];
+      visible: Record<string, boolean>;
+      right?: string[];
+      rightTab?: string;
+      rightCollapsed?: boolean;
+    };
   };
 
   // Symbol palette

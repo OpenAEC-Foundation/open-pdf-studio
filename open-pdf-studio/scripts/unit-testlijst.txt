@@ -67,6 +67,7 @@ js/annotations/systeem-typen-editor.test.mjs
 js/annotations/systeem-typen-registry.test.mjs
 js/annotations/systeem-typen-mcp.test.mjs
 js/annotations/systeem-geometrie.test.mjs
+js/solid/stores/leftPanelStore.test.mjs
 js/solid/stores/systeemtypenEditorSessie.test.mjs
 js/pdf/loader/systeemraster-ifc-rondgang.test.mjs
 js/solid/components/dialogs/systeemtypen-dialoog-bedrading.test.mjs

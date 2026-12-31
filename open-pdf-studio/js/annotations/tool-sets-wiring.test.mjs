@@ -18,7 +18,7 @@ test('Tool Sets is a tab of the left sidebar, next to the other panels', () => {
   assert.match(source('../solid/data/leftPanelTabs.js'), /id: 'tool-sets', title: 'properties:leftPanel\.toolSets'/);
   assert.match(left, /<ToolSetsPanel \/>/);
   const panel = source('../solid/components/left-panel/panels/ToolSetsPanel.jsx');
-  assert.match(panel, /activeTab\(\) === 'tool-sets'/);
+  assert.match(panel, /isTabActive\('tool-sets'\)/);
   for (const action of ['createToolSet', 'renameToolSet', 'requestDeleteToolSet', 'renameToolSetItem',
     'deleteToolSetItem', 'moveToolSetItem', 'useToolSetItem', 'exportToolSet', 'importToolSetFromFile']) {
     assert.match(panel, new RegExp(`\\b${action}\\(`), action);

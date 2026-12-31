@@ -1,5 +1,5 @@
 import { For, Show, createSignal, createEffect, onMount } from 'solid-js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import { tree, countText, emptyMessage, selected, hasTree } from '../../../stores/panels/tagsStore.js';
 import { openDialog } from '../../../stores/dialogStore.js';
 import { noPdf } from '../../../../core/state.js';
@@ -111,7 +111,7 @@ export default function TagsPanel() {
   const canEdit = () => !!selected() && selected().kind === 'element';
 
   return (
-    <div class={`left-panel-content${activeTab() === 'tags' ? ' active' : ''}`} id="tags-panel">
+    <div class={`left-panel-content${isTabActive('tags') ? ' active' : ''}`} id="tags-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.tags')}</span>
       </div>

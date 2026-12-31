@@ -1,5 +1,5 @@
 import { For, Show, createSignal } from 'solid-js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import { groups, countText, emptyMessage, selectedIndex, toolbarDisabled } from '../../../stores/panels/linksStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 
@@ -12,7 +12,7 @@ export default function LinksPanel() {
   };
 
   return (
-    <div class={`left-panel-content${activeTab() === 'links' ? ' active' : ''}`} id="links-panel">
+    <div class={`left-panel-content${isTabActive('links') ? ' active' : ''}`} id="links-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.links')}</span>
         <div class="links-filter">

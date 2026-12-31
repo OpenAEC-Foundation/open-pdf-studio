@@ -71,11 +71,15 @@ function gesorteerd(object, geldig, max) {
 /** Een opgeslagen (dus onbetrouwbare) inrichting opschonen; altijd een kopie. */
 export function normaliseerInterfaceLayout(ruw) {
   if (!isObject(ruw)) return leegInterfaceLayout();
+  const right = uniekeIds(ruw.panels?.right, MAX_PANELEN);
   return {
     ribbon: gesorteerd(ruw.ribbon, (v) => GROEP_STANDEN.includes(v), MAX_GROEPEN),
     palette: schoonPalet(ruw.palette),
     panels: {
       order: uniekeIds(ruw.panels?.order, MAX_PANELEN),
+      ...(right.length && { right }),
+      ...(right.includes(ruw.panels?.rightTab) && { rightTab: ruw.panels.rightTab }),
+      ...(right.length && ruw.panels?.rightCollapsed === true && { rightCollapsed: true }),
       visible: gesorteerd(ruw.panels?.visible, (v) => typeof v === 'boolean', MAX_PANELEN),
     },
   };

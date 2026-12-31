@@ -1,7 +1,7 @@
 import { bindCollectionDrag } from '../../../../annotations/tool-set-collection-drag.js';
 import { For, Show, createSignal, onMount, onCleanup, lazy, Suspense } from 'solid-js';
 import { getActiveDocument } from '../../../../core/state.js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import {
   catalog, loaded, selectedSetId, selectedItemId, activeItemId,
   ensureToolSetsLoaded, selectSet, selectItem,
@@ -143,7 +143,7 @@ export default function ToolSetsPanel() {
   };
 
   return (
-    <div class={`left-panel-content${activeTab() === 'tool-sets' ? ' active' : ''}`} id="tool-sets-panel" ref={panel}
+    <div class={`left-panel-content${isTabActive('tool-sets') ? ' active' : ''}`} id="tool-sets-panel" ref={panel}
       tabIndex={-1} on:keydown={onKeyDown}>
       <div class="left-panel-header">
         <span>{t('leftPanel.toolSets')}</span>

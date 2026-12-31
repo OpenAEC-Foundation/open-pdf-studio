@@ -117,7 +117,8 @@ try {
   const reached = await page.evaluate(async () => (await import('/js/core/keybindings/app-shortcuts.js')).voerSneltoetsUit('ribbon:#dr-select'));
   assert.equal(reached, true);
 
-  const tabs = () => page.locator('.left-panel-tabs button').evaluateAll((els) => els.map((e) => e.dataset.panel));
+  const leftStrip = page.locator('#left-panel .left-panel-tabs');
+  const tabs = () => leftStrip.locator('button').evaluateAll((els) => els.map((e) => e.dataset.panel));
   const names = await tabs();
   assert.equal(names[3], 'annotation-layers', names.join(', '));
   assert.ok(!names.includes('stamps') && names.includes('properties'));
@@ -130,11 +131,18 @@ try {
   await page.locator('.left-panel #properties-panel').waitFor();
   assert.equal(await page.locator('#properties-panel').count(), 1, 'one properties panel');
   await shot('properties-tab');
-  await page.locator('.left-panel-tabs').click({ button: 'right', position: { x: 10, y: 10 } });
+  // Keep the other strip populated while customizing the left one.
+  await page.evaluate(async () => {
+    const { movePanelTab } = await import('/js/solid/stores/leftPanelStore.js');
+    movePanelTab('thumbnails', true);
+  });
+  await page.locator('#right-panel #thumbnails-panel.active').waitFor();
+  await leftStrip.click({ button: 'right', position: { x: 10, y: 10 } });
   await page.locator('[data-panel-toggle="properties"]').click();
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.left-panel #properties-panel'));
   assert.equal(await page.locator('#properties-panel').count(), 1, 'back on the right side');
+  assert.ok(await page.locator('#right-panel #thumbnails-panel.active').isVisible());
 
   // ── Extensions that come and go ────────────────────────────────────────
   const icon = '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg>';

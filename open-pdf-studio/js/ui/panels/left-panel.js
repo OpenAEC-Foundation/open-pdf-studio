@@ -11,7 +11,7 @@ import { updateLinksList } from './links.js';
 import { updateBookmarksList } from './bookmarks.js';
 import {
   switchToLeftPanelTab, toggleLeftPanelCollapsed,
-  leftPanelActiveTab as activeTab,
+  leftPanelActiveTab as activeTab, rightPanelActiveTab,
   setThumbnailPageCount as setPageCount, setThumbnailActivePage as setActivePage,
   setThumbnailPlaceholderSize as setPlaceholderSize,
   setThumbnailImage, clearAllThumbnails,
@@ -271,9 +271,8 @@ export function switchLeftPanelTab(panelId) {
 
 // Refresh whichever tab is currently active (call after loading a new document)
 export function refreshActiveTab() {
-  const panelId = activeTab();
-  if (panelId && panelId !== 'thumbnails') {
-    refreshTabContent(panelId);
+  for (const panelId of [activeTab(), rightPanelActiveTab()]) {
+    if (panelId && panelId !== 'thumbnails') refreshTabContent(panelId);
   }
 }
 

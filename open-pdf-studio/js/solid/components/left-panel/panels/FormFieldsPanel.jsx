@@ -1,6 +1,6 @@
 import { For, Show } from 'solid-js';
 import { openDialog } from '../../../stores/dialogStore.js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import { groups, countText, emptyMessage } from '../../../stores/panels/formFieldsStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 
@@ -17,7 +17,7 @@ export default function FormFieldsPanel() {
   const { t } = useTranslation('properties');
 
   return (
-    <div class={`left-panel-content${activeTab() === 'form-fields' ? ' active' : ''}`} id="form-fields-panel">
+    <div class={`left-panel-content${isTabActive('form-fields') ? ' active' : ''}`} id="form-fields-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.formFields')}</span>
       </div>

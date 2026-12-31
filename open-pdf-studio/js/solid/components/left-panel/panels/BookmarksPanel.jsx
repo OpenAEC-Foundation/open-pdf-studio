@@ -1,5 +1,5 @@
 import { For, Show, createSignal, createMemo, createEffect, on, onCleanup, onMount } from 'solid-js';
-import { activeTab, collapsed } from '../../../stores/leftPanelStore.js';
+import { isTabActive, isTabOpen } from '../../../stores/leftPanelStore.js';
 import { tree, countText, emptyMessage, selectedId, selectedIds, toolbarDisabled } from '../../../stores/panels/bookmarksStore.js';
 import { activePage } from '../../../stores/panels/thumbnailStore.js';
 import { showBookmarkMenu } from '../../../stores/contextMenuStore.js';
@@ -134,7 +134,7 @@ export default function BookmarksPanel() {
   // De bladwijzer van de pagina in beeld: zachte achtergrond, hoe er ook
   // genavigeerd wordt (zelfde activePage als de actieve miniatuur).
   const huidig = createMemo(() => huidigeBladwijzer(tree(), activePage()));
-  const paneelOpen = () => activeTab() === 'bookmarks' && !collapsed();
+  const paneelOpen = () => isTabOpen('bookmarks');
 
   // Schuif een bladwijzer in beeld binnen de lijst (niet de panelen eromheen).
   function scrollNaar(id, modus) {
@@ -266,7 +266,7 @@ export default function BookmarksPanel() {
   }
 
   return (
-    <div class={`left-panel-content${activeTab() === 'bookmarks' ? ' active' : ''}`} id="bookmarks-panel">
+    <div class={`left-panel-content${isTabActive('bookmarks') ? ' active' : ''}`} id="bookmarks-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.bookmarks')}</span>
         <input

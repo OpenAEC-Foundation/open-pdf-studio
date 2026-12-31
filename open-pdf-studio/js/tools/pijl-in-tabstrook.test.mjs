@@ -13,7 +13,7 @@ register('./keyboard-handlers-stubs.mjs', import.meta.url);
 const log = [];
 const ann = { id: 'a1', type: 'box', page: 1, x: 100, y: 100, width: 50, height: 20 };
 const doc = { pdfDoc: { numPages: 3 }, scale: 1, currentPage: 2, selectedAnnotations: [ann], annotations: [ann], viewMode: 'single' };
-let paneel = 'thumbnails';
+let openPanelen = ['thumbnails'];
 
 globalThis.__khStubs = {
   state: { currentTool: 'select', preferences: {}, search: {} },
@@ -32,7 +32,7 @@ globalThis.__khStubs = {
   tabDoorOnderdelen: () => false,
   // Het select-gereedschap heeft geen onKeyDown.
   getTool: () => ({}),
-  activeTab: () => paneel,
+  isTabOpen: (id) => openPanelen.includes(id),
 };
 
 const { handleKeydown } = await import('./keyboard-handlers.js');
@@ -79,7 +79,7 @@ test('ook als de tabstrook de toets al afhandelde (defaultPrevented) verschuift 
 
 test('pijl omlaag in de tabstrook bladert niet door het document', async () => {
   log.length = 0;
-  paneel = 'thumbnails';
+  openPanelen = ['thumbnails'];
   doc.selectedAnnotations = [];
   try {
     await handleKeydown(toets('ArrowDown', tabknop()));
@@ -88,6 +88,26 @@ test('pijl omlaag in de tabstrook bladert niet door het document', async () => {
     await handleKeydown(toets('ArrowDown', element([], 'CANVAS')));
     assert.deepEqual(log, ['goToPage 3']);
   } finally {
+    doc.selectedAnnotations = [ann];
+  }
+});
+
+test('pijlen bladeren alleen als miniaturen of bladwijzers in een van beide panelen open zijn', async () => {
+  doc.selectedAnnotations = [];
+  try {
+    for (const [panelen, verwacht] of [
+      [['annotations', 'bookmarks'], ['goToPage 3']],
+      [['thumbnails', 'bookmarks'], ['goToPage 3']],
+      [['annotations', 'layers'], []],
+      [[], []],
+    ]) {
+      log.length = 0;
+      openPanelen = panelen;
+      await handleKeydown(toets('ArrowDown', element([], 'CANVAS')));
+      assert.deepEqual(log, verwacht, panelen.join(', '));
+    }
+  } finally {
+    openPanelen = ['thumbnails'];
     doc.selectedAnnotations = [ann];
   }
 });

@@ -1382,3 +1382,24 @@ body.pdf-cursor-override #canvas-container * {
 .ev-content-view > .ev-content-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; }
 .ev-content-slider > span:first-child { grid-column: 1 / -1; }
 .ev-content-slider input[type="range"] { width: 100%; margin: 0; }
+
+/* Document panel tabs can occupy either edge of the content area. */
+.left-panel.panel-empty,
+.left-panel.panel-empty + .panel-resize-handle { display: none; }
+#right-panel {
+  order: 1;
+  flex-direction: row-reverse;
+  position: relative;
+  border-inline-start: 1px solid var(--theme-panel-border);
+}
+#right-panel .left-panel-toggle { left: auto; right: 6px; transform: rotate(180deg); }
+[dir="rtl"] #right-panel .left-panel-toggle { left: 6px; right: auto; }
+.left-panel-tabs { padding-bottom: 36px; }
+.left-panel-tab { touch-action: none; }
+.panel-drop-indicator {
+  position: fixed;
+  pointer-events: none;
+  background: var(--theme-panel-accent);
+  opacity: 0.8;
+  z-index: 10000;
+}

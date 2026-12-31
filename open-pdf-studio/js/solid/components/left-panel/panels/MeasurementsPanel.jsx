@@ -1,5 +1,5 @@
 import { For, Show, createMemo } from 'solid-js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import { state, getActiveDocument } from '../../../../core/state.js';
 import { getScaleForPoint } from '../../../../annotations/scale-bar.js';
 import { redrawAnnotations, redrawContinuous } from '../../../../annotations/rendering.js';
@@ -143,7 +143,7 @@ export default function MeasurementsPanel() {
   }
 
   return (
-    <div class={`left-panel-content${activeTab() === 'measurements' ? ' active' : ''}`} id="panel-measurements">
+    <div class={`left-panel-content${isTabActive('measurements') ? ' active' : ''}`} id="panel-measurements">
       <div class="left-panel-header">
         <span>{t('leftPanel.measurements') || 'Measurements'}</span>
       </div>

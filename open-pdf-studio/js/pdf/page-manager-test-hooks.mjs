@@ -31,7 +31,7 @@ const STUBS = {
   // Samenvoegen: de momentopname van een geopend bronbestand en de ingevulde
   // velden van het document komen uit de saver.
   'js/pdf/saver.js': ['bouwMomentopname', 'schrijfFormulierWaarden'],
-  'js/solid/stores/leftPanelStore.js': ['activeTab'],
+  'js/solid/stores/leftPanelStore.js': ['isTabActive'],
   'js/ui/panels/bookmarks.js': ['updateBookmarksList'],
 };
 

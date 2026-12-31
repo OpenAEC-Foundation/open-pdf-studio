@@ -41,7 +41,7 @@ test('elk tabblad heeft een pictogram, een inhoud en in elke taal een naam', () 
     }
   }
   for (const id of ['annotation-layers', 'properties', 'drawing-tools']) {
-    assert.match(paneel, new RegExp(`activeTab\\(\\) === '${id}'`), id);
+    assert.match(paneel, new RegExp(`isTabActive\\('${id}'\\)`), id);
   }
 });
 
