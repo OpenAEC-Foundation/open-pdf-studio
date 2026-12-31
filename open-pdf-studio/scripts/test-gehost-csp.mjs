@@ -124,7 +124,7 @@ async function opzetA({ browser, dist, html, werk, pdfPad, poort, eis }) {
       meld(`Control page: inline script ${tp.inline ? 'seen' : 'MISSED'}, eval in page ${tp.eval ? 'seen' : 'MISSED'}, eval in worker ${tp.worker ? 'seen' : 'MISSED'}`);
       eis(tp.inline && tp.eval && tp.worker, 'A control: a deliberate violation was not reported; the detector is blind');
     } finally {
-      await t.ctx.close();
+      await t.sluit();
     }
 
     const p = await nieuweContext(browser, server.origin, sriUrls(html, `${server.origin}${SUB}`), { acceptDownloads: true });
@@ -158,7 +158,7 @@ async function opzetA({ browser, dist, html, werk, pdfPad, poort, eis }) {
     meld(`4. ${overtredingen.length} violation event(s), ${p.consolefouten.filter(isCsp).length} CSP console report(s), ${p.consolefouten.length} console error(s)`);
     const buiten = server.verzoeken.filter((v) => !v.url.startsWith(SUB) && !v.url.startsWith(TEGENPROEF));
     eis(buiten.length === 0, `A: requests outside ${SUB}: ${buiten.map((v) => v.url).join(', ')}`);
-    await p.ctx.close();
+    await p.sluit();
   } finally {
     await server.sluit();
   }
@@ -188,7 +188,7 @@ async function opzetB({ browser, dist, html, werk, pdf, poort, eis }) {
       eis(origin === 'null', 'B control: the iframe has no opaque origin');
       eis(tp.inline && tp.eval && tp.worker, 'B control: a deliberate violation was not reported; the detector is blind');
     } finally {
-      await t.ctx.close();
+      await t.sluit();
     }
 
     const p = await nieuweContext(browser, werkplek.APP, sriUrls(html, werkplek.bundelUrl));
@@ -243,7 +243,7 @@ async function opzetB({ browser, dist, html, werk, pdf, poort, eis }) {
       .filter((v) => !v.pad.startsWith(APP_PAD));
     eis(buiten.length === 0, `B: requests outside ${APP_PAD}: ${buiten.map((v) => v.pad).join(', ')}`);
     eis(naarHost.length === 0, `B: the app made ${naarHost.length} request(s) to the host`);
-    await p.ctx.close();
+    await p.sluit();
   } finally {
     await werkplek.sluit();
   }

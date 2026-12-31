@@ -159,3 +159,24 @@ test('the plugin is in the vite config, and CI runs the CSP test', () => {
   const release = fs.readFileSync(path.join(APP, '..', '.github', 'workflows', 'release.yml'), 'utf8');
   assert.match(release, /npm run test:hosted-csp -- --dist "dist-webbundel\/open-pdf-studio-web-\$\{VERSION#v\}"/);
 });
+
+test('CSP teardown waits for intercepted scripts before closing the context', async () => {
+  const { nieuweContext } = await import('./werkplek-proef.mjs');
+  const pending = Promise.withResolvers();
+  let closed = false;
+  const ctx = {
+    addInitScript() {}, route() {}, newPage: () => ({ on() {} }),
+    unrouteAll({ behavior }) {
+      assert.equal(behavior, 'wait');
+      return pending.promise;
+    },
+    close() { closed = true; },
+  };
+  const probe = await nieuweContext({ newContext: () => ctx }, 'https://app.example', new Set());
+  const closing = probe.sluit();
+  await Promise.resolve();
+  assert.equal(closed, false);
+  pending.resolve();
+  await closing;
+  assert.equal(closed, true);
+});
