@@ -73,12 +73,18 @@ async function pdfTekst(bytes) {
 
 const gevonden = (tekst) => GEHEIM.filter((g) => tekst.includes(g));
 
+// The checks scan every byte, including UUIDs and timestamps. A random path
+// containing e.g. '3331' looks like a leaked price even in a clean export.
+// Fix the fixture metadata, keeping the complete content checks intact.
+const exportMetadata = { zaad: 'abcdef', tijd: '2026-10-31T12:00:00.000Z' };
+
 async function opgeslagen() {
   return opslaan(await leegBlad(), markeringen(), { document: { postenlijst: lijst() } });
 }
 
 async function exporteer(pdf, { prijzen, ingesloten }) {
   const { tekst } = await bouwIfcx(await PDFDocument.load(pdf), {
+    ...exportMetadata,
     annotaties: markeringen(),
     posten: { lijst: lijst(), regelsVoor: (l, a) => buildEstimate(l, a, { documentUnit: 'm' }).lines },
     pdfBytes: ingesloten,
@@ -119,6 +125,7 @@ test('without prices nothing of them remains, not in the data and not in the emb
 test('without prices is what you get when nothing is said', async () => {
   const pdf = await opgeslagen();
   const { tekst } = await bouwIfcx(await PDFDocument.load(pdf), {
+    ...exportMetadata,
     annotaties: markeringen(), posten: { lijst: lijst(), regelsVoor: (l, a) => buildEstimate(l, a, {}).lines },
   });
   assert.deepEqual(gevonden(tekst), []);
