@@ -13,7 +13,7 @@ let browser;
 try {
   await server.listen();
   browser = await chromium.launch({ headless: true });
-  for (const theme of ['light', 'dark']) {
+  for (const [theme, dropped] of [['light', false], ['dark', false], ['dark', true]]) {
     const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
     await page.addInitScript(theme => {
       window.startupTest = { events: [], errors: [] };
@@ -39,6 +39,10 @@ try {
           if (cmd === 'startup_diagnostic') { window.startupTest.events.push(args.phase); return; }
           if (cmd === 'startup_font_deadline') return new Promise(resolve => setTimeout(resolve, 2000));
           if (cmd === 'startup_window_ready') {
+            if (document.querySelector('[data-tauri-drag-region][role=status] progress')) {
+              window.startupTest.events.push('loading');
+              return;
+            }
             window.startupTest.events.push('show');
             const c = document.getElementById('app-root');
             window.startupTest.shown = {
@@ -58,7 +62,21 @@ try {
         } },
       };
     }, theme);
-    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { timeout: 120000 });
+    if (dropped) {
+      await page.addInitScript({ path: path.join(root, 'src-tauri/src/tab-loading.js') });
+      // Hold the application module so a reveal that waits for it cannot pass.
+      let resume;
+      const held = new Promise(resolve => { resume = resolve; });
+      await page.route('**/js/main.js*', async route => { await held; await route.continue(); });
+      try {
+        await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { waitUntil: 'commit' });
+        await page.waitForFunction(() => window.startupTest?.events.includes('loading'), null, { timeout: 10000 });
+        assert.ok(await page.locator('[data-tauri-drag-region][role=status] progress').isVisible());
+        assert.deepEqual(await page.evaluate(() => window.startupTest.events), ['loading']);
+      } finally {
+        resume();
+      }
+    } else await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/`, { timeout: 120000 });
     try {
       await page.waitForFunction(() => window.startupTest.events.includes('files'), null, { timeout: 120000 });
     } catch (e) {
@@ -66,6 +84,8 @@ try {
       throw e;
     }
     const result = await page.evaluate(() => window.startupTest);
+    assert.equal(result.events.includes('loading'), dropped);
+    assert.equal(await page.locator('[data-tauri-drag-region][role=status]').count(), 0);
     assert.ok(result.shown, 'shell must be revealed before command-line document loading');
     assert.equal(result.shown.theme, theme);
     assert.equal(result.shown.tool, true);
@@ -76,7 +96,7 @@ try {
     }
     assert.ok(result.events.indexOf('show') < result.events.indexOf('files'));
     assert.equal(result.events.filter(e => e === 'show').length, 1);
-    console.log(`PASS ${theme}: themed shell laid out and wired before reveal; document wait follows reveal`);
+    console.log(`PASS ${theme}${dropped ? ' (early preview)' : ''}: themed shell laid out and wired before reveal; document wait follows reveal`);
     await page.close();
   }
 } finally {

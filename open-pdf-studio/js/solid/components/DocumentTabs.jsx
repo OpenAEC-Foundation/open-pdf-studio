@@ -40,7 +40,7 @@ const [ctxMenu, setCtxMenu] = createSignal(null);
 // temporary working copy — and only then does the new instance open the file
 // from disk, so it always sees what the user chose to keep. If starting the
 // new instance fails, the document is reopened here.
-async function detachTabToNewWindow(index) {
+async function detachTabToNewWindow(index, dropPoint = null) {
   const doc = state.documents[index];
   const blokkade = losmaakBlokkade(doc);
   if (blokkade === 'geen-document') return;
@@ -58,7 +58,7 @@ async function detachTabToNewWindow(index) {
   const pdfPath = padVoorNieuweInstantie(doc);
   if (!pdfPath) return;
   try {
-    await invoke('spawn_window_with_pdf', { pdfPath });
+    await invoke('spawn_window_with_pdf', { pdfPath, dropPoint });
   } catch (e) {
     console.error('[detach] starting a new instance failed:', e);
     try {
@@ -198,6 +198,7 @@ function handleMouseDown(e, index) {
     started: false,
   };
 
+  window.addEventListener('blur', endMouseDrag);
   document.addEventListener('mousemove', onDocMouseMove);
   document.addEventListener('mouseup', onDocMouseUp);
 }
@@ -230,6 +231,8 @@ function onDocMouseMove(e) {
     heeftMeerWeergaven(state.documents[dragState.fromIndex]));
   dragState.buiten = buiten;
   dragState.losGewapend = losGewapend;
+  setTearOffPreview(losGewapend && (buiten || state.documents.length > 1)
+    && !losmaakBlokkade(dragState.document));
 
   // Find which tab the mouse is over (reorder)
   let targetIndex = -1;
@@ -270,8 +273,28 @@ async function checkDockTarget(gesture) {
   }
 }
 
+// Only signal transitions. The native preview follows the pointer outside
+// the webview without a stream of IPC requests or an OS drag loop.
+function setTearOffPreview(visible) {
+  if (!dragState || !!dragState.preview === visible || !window.__TAURI__) return;
+  dragState.preview = visible;
+  invoke('tab_drag_preview', { visible }).catch(() => {});
+}
+
+// screenX/Y can use different logical origins on mixed-DPI displays.
+// Capture the release event relative to the source before any save prompt.
+async function physicalDropPoint({ clientX, clientY }) {
+  const scale = window.devicePixelRatio;
+  try {
+    const origin = await window.__TAURI__.window.getCurrentWindow().innerPosition();
+    return [Math.round(origin.x + clientX * scale), Math.round(origin.y + clientY * scale)];
+  } catch { return null; } // Placement must never prevent a normal detach.
+}
+
 // Stop the in-WebView drag tracking and clear its visual state.
 function endMouseDrag() {
+  setTearOffPreview(false);
+  window.removeEventListener('blur', endMouseDrag);
   clearTimeout(dragState?.timer);
   document.removeEventListener('mousemove', onDocMouseMove);
   document.removeEventListener('mouseup', onDocMouseUp);
@@ -317,6 +340,7 @@ async function onDocMouseUp(event) {
 
   const besluit = besluitBijLoslaten({ losGewapend, aantalTabs: state.documents.length, buiten });
   if (besluit === 'losmaken') {
+    const point = physicalDropPoint(event);
     let destination;
     try {
       if (buiten && window.__TAURI__) destination = await invoke('tab_drop_target', { x: event.clientX, y: event.clientY });
@@ -333,8 +357,9 @@ async function onDocMouseUp(event) {
           await closeTab(index);
         }
       } else {
+        const dropPoint = await point;
         const index = state.documents.indexOf(doc);
-        if (index >= 0) await detachTabToNewWindow(index);
+        if (index >= 0) await detachTabToNewWindow(index, dropPoint);
       }
     } catch (error) {
       console.warn('[tabs] transfer failed', error);
@@ -387,7 +412,7 @@ export default function DocumentTabs() {
     if (e.target && e.target.closest && e.target.closest('.document-tab-ctxmenu')) return;
     setCtxMenu(null);
   };
-  const onDocKeyDown = (e) => { if (e.key === 'Escape') setCtxMenu(null); };
+  const onDocKeyDown = (e) => { if (e.key === 'Escape') { setCtxMenu(null); if (dragState) endMouseDrag(); } };
   document.addEventListener('mousedown', onDocClick, true);
   document.addEventListener('keydown', onDocKeyDown);
 
