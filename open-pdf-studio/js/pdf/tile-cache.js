@@ -36,6 +36,8 @@ export function tileCacheFindCovering(filePath, pageNum, rotation, request, thin
 
   for (const [key, entry] of CACHE) {
     if (key.startsWith(pagePrefix) && key.includes(rotationPart)) {
+      if (request.exactScaleOnly && (entry.regionMeta?.renderScale !== request.requiredScale
+          || !(entry.bitmap?.width > 0))) continue;
       candidates.push({ key, entry, regionMeta: entry.regionMeta });
     }
   }
