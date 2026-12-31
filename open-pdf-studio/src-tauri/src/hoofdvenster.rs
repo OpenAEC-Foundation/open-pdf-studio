@@ -37,7 +37,16 @@ pub fn maak(app: &tauri::AppHandle) -> tauri::Result<()> {
         return Ok(());
     };
     let handle = app.clone();
-    WebviewWindowBuilder::from_config(app, &config)?
+    let drop = if crate::headless::actief() {
+        None
+    } else {
+        crate::tab_drop::point(&std::env::args().collect::<Vec<_>>())
+    };
+    let mut builder = WebviewWindowBuilder::from_config(app, &config)?;
+    if drop.is_some() {
+        builder = builder.initialization_script(include_str!("tab-loading.js"));
+    }
+    let window = builder
         .on_new_window(move |url, features| {
             if url.as_str() != "about:blank" || handle.get_webview_window(POPUP_LABEL).is_some() {
                 return NewWindowResponse::Deny;
@@ -64,5 +73,10 @@ pub fn maak(app: &tauri::AppHandle) -> tauri::Result<()> {
             }
         })
         .build()?;
+    if let Some(point) = drop {
+        if let Err(error) = crate::tab_drop::place(&window, point) {
+            log::warn!("[tabs] could not position detached window: {error}");
+        }
+    }
     Ok(())
 }

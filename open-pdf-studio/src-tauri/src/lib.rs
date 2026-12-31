@@ -95,6 +95,7 @@ pub mod central_review;
 pub mod verkenner_acties;
 pub mod verkenner_miniaturen;
 pub mod window_mgmt;
+mod tab_drop;
 mod annotation_clipboard;
 pub mod startup_diagnostics;
 mod startup_visibility;
@@ -4045,6 +4046,7 @@ pub fn run(opts: StartupOpts) {
             email::email_pdf,
             email::verzendkopie_schrijven,
             window_mgmt::spawn_window_with_pdf,
+            window_mgmt::tab_drag_preview,
             window_mgmt::try_dock_pdf_at_screen,
             window_mgmt::close_window_by_label,
             window_mgmt::current_window_label,

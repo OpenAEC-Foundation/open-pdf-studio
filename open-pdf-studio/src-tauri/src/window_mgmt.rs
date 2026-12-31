@@ -61,8 +61,8 @@ const TAB_BAR_HEIGHT_CSS_PX: f64 = 48.0;
 ///   3. spawns its own PID-namespaced PDFium worker pool.
 #[tauri::command]
 pub fn spawn_window_with_pdf(
-    _app: AppHandle,
     pdf_path: String,
+    drop_point: Option<[i32; 2]>,
 ) -> Result<String, String> {
     if pdf_path.is_empty() {
         return Err("Cannot detach an unsaved document — save it first.".to_string());
@@ -80,6 +80,9 @@ pub fn spawn_window_with_pdf(
     let build_cmd = || {
         let mut c = std::process::Command::new(&exe);
         c.args(crate::instantie::nieuwe_instantie_args(&pdf_path));
+        if let Some(point) = drop_point {
+            c.arg(crate::tab_drop::argument(point));
+        }
         c.stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null());
@@ -273,4 +276,17 @@ pub fn drag_icon_path() -> Result<String, String> {
 #[tauri::command]
 pub fn exit_detached_process(app: AppHandle) {
     app.exit(0);
+}
+
+#[cfg(target_os = "windows")]
+mod preview;
+
+#[tauri::command]
+pub fn tab_drag_preview(window: tauri::WebviewWindow, visible: bool) {
+    #[cfg(target_os = "windows")]
+    if window.label() == "main" && !crate::headless::actief() {
+        let _ = window.run_on_main_thread(move || preview::set_visible(visible));
+    }
+    #[cfg(not(target_os = "windows"))]
+    let _ = (window, visible);
 }
