@@ -464,7 +464,13 @@ export async function nieuweContext(browser, appOrigin, metSri, opties = {}) {
     for (const f of page.frames()) uit.push(...await f.evaluate(() => window.__cspOvertredingen || []).catch(() => []));
     return uit;
   };
-  return { ctx, page, consolefouten, paginafouten, overtredingen };
+  // A lazy script may still be in route.fetch() after the last assertion.
+  // Let the handler finish before closing its context, without hiding errors.
+  const sluit = async () => {
+    await ctx.unrouteAll({ behavior: 'wait' });
+    await ctx.close();
+  };
+  return { ctx, page, consolefouten, paginafouten, overtredingen, sluit };
 }
 
 /** De URL's die index.html met integrity laadt, absoluut. */

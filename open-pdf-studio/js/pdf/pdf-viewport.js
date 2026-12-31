@@ -15,7 +15,8 @@ import {
   registreerGetoondeBitmaps,
   ruimUitgesteldOp,
 } from './page-bitmap-cache.js';
-import { tileCoversViewport } from './tile-coverage.js';
+import { tileCoversViewport, visiblePdfRegion } from './tile-coverage.js';
+import { tileCacheFindCovering } from './tile-cache.js';
 import { bepaalOverlayMaat, pasOverlayMaatToe } from './overlay-canvas-size.js';
 import { releaseCanvas } from './canvas-budget.js';
 import { maakWielScroller } from './wiel-scroll.js';
@@ -1413,25 +1414,31 @@ function _anchorAt(screenX, screenY, oldZoom, newZoom, strict = false) {
   const nextOffsetX = screenX - wx * newZoom;
   const nextOffsetY = screenY - wy * newZoom;
   const dpr = _getDpr();
-  const sharpTileReady =
-    viewport.pageType === 'raster'
-    && viewport.currentTile
-    && _canvas
-    && tileCoversViewport(
-      viewport.currentTileMeta,
-      {
-        pageW: viewport.pageW,
-        pageH: viewport.pageH,
-        rotation: viewport.rotation,
-        viewRotation: viewport.viewRotation,
-        zoom: newZoom,
-        offsetX: nextOffsetX,
-        offsetY: nextOffsetY,
-      },
-      _canvas.width / dpr,
-      _canvas.height / dpr,
-      dpr,
-    );
+  let sharpTileReady = false;
+  if (viewport.active && viewport.pageType === 'raster' && _canvas && viewport.filePath) {
+    const next = {
+      pageW: viewport.pageW, pageH: viewport.pageH,
+      rotation: viewport.rotation, viewRotation: viewport.viewRotation,
+      zoom: newZoom, offsetX: nextOffsetX, offsetY: nextOffsetY,
+    };
+    const width = _canvas.width / dpr;
+    const height = _canvas.height / dpr;
+    // Look up a previous view now. Only starting new renders needs the
+    // 150 ms delay. A miss must not promote an unrelated scale in the LRU.
+    const r = visiblePdfRegion(next, width, height);
+    const hit = tileCacheFindCovering(viewport.filePath, viewport.pageNum, viewport.rotation, {
+      regionXpt: r.x, regionYpt: r.y, regionWpt: r.w, regionHpt: r.h,
+      requiredScale: newZoom * dpr, exactScaleOnly: true,
+    });
+    if (hit) {
+      viewport.currentTile = hit.bitmap;
+      viewport.currentTileMeta = hit.regionMeta;
+      sharpTileReady = true;
+    } else {
+      sharpTileReady = viewport.currentTile?.width > 0
+        && tileCoversViewport(viewport.currentTileMeta, next, width, height, dpr);
+    }
+  }
 
   if (sharpTileReady) {
     if (_zoomFreezeTimer) clearTimeout(_zoomFreezeTimer);

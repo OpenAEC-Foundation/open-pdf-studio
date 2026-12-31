@@ -166,3 +166,67 @@ test('zonder lay-outwissel bewaart setPage de stand zelf, zoals altijd', () => {
   vp.setPage('a.pdf', 1, 600, 800, 0, 0, 0, 0);
   assert.deepEqual({ zoom: viewport.zoom, x: viewport.offsetX, y: viewport.offsetY }, voor);
 });
+
+class ZoomSnapshot {
+  width = 800;
+  height = 600;
+  getContext() { return { drawImage() {} }; }
+}
+
+// A wheel step around (200, 100) takes the visible rectangle from
+// (400, 350, 400, 300) to (450, 375, 200, 150) in PDF points.
+async function zoomWithCachedTile(t, overrides = {}) {
+  const { tileCacheSet, tileCacheClearAll } = await import('./tile-cache.js');
+  const bitmap = { width: 800, height: 600, close() { this.width = 0; } };
+  const previous = globalThis.createImageBitmap;
+  const previousCanvas = globalThis.OffscreenCanvas;
+  globalThis.OffscreenCanvas = ZoomSnapshot;
+  globalThis.createImageBitmap = async () => bitmap;
+  t.after(() => {
+    tileCacheClearAll();
+    globalThis.createImageBitmap = previous;
+    globalThis.OffscreenCanvas = previousCanvas;
+    vp.destroyViewport();
+  });
+  container.clientWidth = 800;
+  vp.initViewport(canvas, () => {});
+  Object.assign(viewport, {
+    active: true, filePath: 'detail.pdf', pageNum: 2, pageType: 'raster',
+    pageW: 2000, pageH: 1000, rotation: 0, viewRotation: 0,
+    zoom: 2, offsetX: -800, offsetY: -700,
+    currentTile: null, currentTileMeta: null, currentBitmap: null,
+  });
+  await tileCacheSet('detail.pdf', 2, 4, 0, 'detail', bitmap, {
+    regionXpt: 450, regionYpt: 375, regionWpt: 200, regionHpt: 150,
+    renderScale: 4, thinLines: false, ...overrides,
+  });
+  getekend.length = 0;
+  // Start a zoom burst with a miss. A hit must drop the snapshot even
+  // if the previous step's timer has not fired yet.
+  vp.zoomAtPoint(200, 100, 0.5);
+  draaiFrames();
+  assert.ok(getekend[0] instanceof ZoomSnapshot);
+  getekend.length = 0;
+  vp.zoomAtPoint(200, 100, 4);
+  draaiFrames();
+  return bitmap;
+}
+
+test('returning to a cached detail draws it before zoom settles (#1719)', async t => {
+  const bitmap = await zoomWithCachedTile(t);
+  assert.equal(getekend[0], bitmap);
+  assert.deepEqual([viewport.offsetX, viewport.offsetY], [-1800, -1500]);
+});
+
+for (const [label, overrides] of [
+  ['different line mode', { thinLines: true }],
+  ['partial coverage', { regionXpt: 460 }],
+  ['oversampled tile', { renderScale: 5 }],
+]) {
+  test('zoom keeps the fallback with ' + label, async t => {
+    const bitmap = await zoomWithCachedTile(t, overrides);
+    assert.ok(getekend[0] instanceof ZoomSnapshot);
+    assert.ok(!getekend.includes(bitmap));
+    assert.equal(viewport.currentTile, null);
+  });
+}
