@@ -86,7 +86,7 @@ export async function draaiVanafKnop(delta) {
   return draaiPaginas(delta, teDraaienPaginas({
     huidige: doc.currentPage || 1,
     selectie: miniaturen.getSelectedPagesArray(),
-    miniaturenZichtbaar: paneel.activeTab() === 'thumbnails' && !paneel.collapsed(),
+    miniaturenZichtbaar: paneel.isTabOpen('thumbnails'),
     aantal: doc.pdfDoc.numPages,
   }));
 }

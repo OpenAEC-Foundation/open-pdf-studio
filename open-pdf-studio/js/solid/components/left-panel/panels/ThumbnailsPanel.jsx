@@ -3,7 +3,7 @@ import {
   pageCount, selectAllPages, clearPageSelection, getSelectedPagesArray, formatPageRangeString, setContainerRef,
   setDraggedPage, setDropTarget, activePage,
 } from '../../../stores/panels/thumbnailStore.js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import ThumbnailItem from '../ThumbnailItem.jsx';
 import { createOrganizerPointerDrag } from '../../../../pdf/organizer-pointer-drag.js';
 import { dropDoelBijPunt, volgordeNaDrop, scrollStap } from '../../../../ui/panels/miniatuur-slepen.js';
@@ -253,7 +253,7 @@ export default function ThumbnailsPanel() {
   };
 
   return (
-    <div class={`left-panel-content${activeTab() === 'thumbnails' ? ' active' : ''}`} id="thumbnails-panel">
+    <div class={`left-panel-content${isTabActive('thumbnails') ? ' active' : ''}`} id="thumbnails-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.thumbnails')}</span>
         <input

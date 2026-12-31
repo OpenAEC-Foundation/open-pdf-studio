@@ -19,7 +19,7 @@ import { openPDFFile, isPdfAReadOnly } from '../pdf/loader.js';
 import { actualSize, fitWidth, fitPage, goToPage } from '../pdf/renderer.js';
 import { draaiVanafKnop } from '../pdf/pagina-draaien.js';
 import { weergaveVectorNaarPagina } from '../pdf/weergave-ruimte.js';
-import { activeTab } from '../solid/stores/leftPanelStore.js';
+import { isTabOpen } from '../solid/stores/leftPanelStore.js';
 import { startNewCount } from '../solid/stores/countStore.js';
 import { savePDF, savePDFAs } from '../pdf/save-commands.js';
 import { toggleAnnotationsListPanel } from '../ui/panels/annotations-list.js';
@@ -938,7 +938,7 @@ async function voerStandaardToetsUit(e) {
     // pagina door het document lopen i.p.v. de bladwijzerlijst te scrollen (GitHub #248).
     // Draait alleen als de nudge de toets niet al gebruikte (geen selectie) — ook read-only.
     if (!voorBesturing && !e.defaultPrevented && (e.key === 'ArrowDown' || e.key === 'ArrowUp')
-        && ['thumbnails', 'bookmarks'].includes(activeTab())
+        && (isTabOpen('thumbnails') || isTabOpen('bookmarks'))
         && !['INPUT', 'TEXTAREA'].includes(e.target?.tagName) && !e.target?.isContentEditable) {
       e.preventDefault();
       const navDoc = getActiveDocument();

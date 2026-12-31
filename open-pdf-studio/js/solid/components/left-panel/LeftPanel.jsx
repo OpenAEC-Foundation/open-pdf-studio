@@ -1,6 +1,9 @@
+import { Portal } from 'solid-js/web';
+import { panelDrag } from './panel-tab-drag.js';
 import { For, Show, Suspense, lazy, createMemo, createSignal, onMount, onCleanup } from 'solid-js';
 import {
-  activeTab, collapsed, toggleLeftPanelCollapsed, getoondeTabs, alleTabs, isTabZichtbaar, zetTabZichtbaar,
+  isTabActive, collapsed, toggleLeftPanelCollapsed, tabsOnSide, alleTabs, isTabZichtbaar, zetTabZichtbaar,
+  isRight, rightCollapsed, toggleRightPanelCollapsed,
 } from '../../stores/leftPanelStore.js';
 import { LEFT_PANEL_TABS } from '../../data/leftPanelTabs.js';
 import { propertiesIcon, toolPaletteIcon, annotationLayersIcon } from '../../data/ribbonIcons.js';
@@ -35,8 +38,8 @@ const SchedulesPanel = lazy(() => import('./panels/SchedulesPanel.jsx'));
 const AnnotationsPanel = lazy(() => import('./panels/AnnotationsPanel.jsx'));
 
 export default function LeftPanel() {
-  const schedulesOpened = createMemo((seen) => seen || activeTab() === 'schedules', false);
-  const annotationsOpened = createMemo((seen) => seen || activeTab() === 'annotations', false);
+  const schedulesOpened = createMemo((seen) => seen || isTabActive('schedules'), false);
+  const annotationsOpened = createMemo((seen) => seen || isTabActive('annotations'), false);
   const { t } = useTranslation('properties');
 
   const ICONS = {
@@ -63,9 +66,36 @@ export default function LeftPanel() {
     });
   });
 
+  const [indicator, setIndicator] = createSignal(null);
+  const drag = panelDrag(setIndicator);
+  onCleanup(drag.cancel);
+  let leftBody, rightBody;
+  // Portal keeps each panel instance and its document bindings alive on moves.
+  const Dock = props => {
+    const body = createMemo(() => isRight(props.id) ? rightBody : leftBody);
+    return (
+      <Portal mount={body()} ref={el => { el.style.display = 'contents'; }}>
+        {props.children}
+      </Portal>
+    );
+  };
+  const Strip = props => (
+    <div class="left-panel-tabs" id={props.right ? "right-panel-tabs" : undefined} onContextMenu={openMenu}>
+      <For each={tabsOnSide(props.right)}>
+        {(id) => (
+          <LeftPanelTab
+            panelId={id} drag={drag}
+            title={naam(id)}
+            label={t(info(id).label || info(id).title)}
+            icon={ICONS[id]}
+          />
+        )}
+      </For>
+    </div>
+  );
+
   return (
     <>
-    <div class={`left-panel${collapsed() ? ' collapsed' : ''}`} id="left-panel">
       <Show when={menu()}>
         <div class="tp-ctx-menu left-panel-menu" role="menu"
           style={{ left: `${menu().x}px`, top: `${menu().y}px` }}
@@ -89,59 +119,68 @@ export default function LeftPanel() {
           </div>
         </div>
       </Show>
-      <div class="left-panel-tabs" onContextMenu={openMenu}>
-        <For each={getoondeTabs()}>
-          {(id) => (
-            <LeftPanelTab
-              panelId={id}
-              title={naam(id)}
-              label={t(info(id).label || info(id).title)}
-              icon={ICONS[id]}
-            />
-          )}
-        </For>
-      </div>
-
-      <div class="left-panel-body">
-        <ThumbnailsPanel />
-
-        <BookmarksPanel />
-        <Show when={annotationsOpened()}>
-          <Suspense><AnnotationsPanel /></Suspense>
-        </Show>
-        <AttachmentsPanel />
-        <SignaturesPanel />
-        <LayersPanel />
-        <FormFieldsPanel />
-        <DestinationsPanel />
-        <TagsPanel />
-        <LinksPanel />
-        <MeasurementsPanel />
-        <Show when={schedulesOpened()}>
-          <Suspense><SchedulesPanel /></Suspense>
-        </Show>
-        <ToolSetsPanel />
-        <StampsPanel />
-        <Show when={activeTab() === 'annotation-layers'}>
-          <div class="left-panel-content active"><AnnotationLayersPanel inTab /></div>
-        </Show>
-        {/* Standaard uit (#1395): de eigenschappen en de tekengereedschappen
-            ook als tabblad, zodat alles aan één kant kan staan. */}
-        <Show when={activeTab() === 'properties'}>
-          <div class="left-panel-content active" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-            <PropertiesPanel inTab />
-          </div>
-        </Show>
-        <Show when={activeTab() === 'drawing-tools'}>
-          <div class="left-panel-content active left-panel-tools" onContextMenu={showPaletteCtxMenu}><ToolList inTab /></div>
-        </Show>
-      </div>
+    <div id="left-panel" class="left-panel"
+      classList={{ collapsed: collapsed(), 'panel-empty': !tabsOnSide(false).length }}>
+      <Strip right={false} />
+      <div class="left-panel-body" ref={leftBody} />
 
       <button class="left-panel-toggle" id="left-panel-toggle" title={t('leftPanel.togglePanel')} onClick={toggleLeftPanelCollapsed}>
         <span innerHTML={toggleIcon}></span>
       </button>
     </div>
     <div class="panel-resize-handle" id="left-panel-resize"></div>
+    <div id="right-panel" class="left-panel"
+      classList={{ collapsed: rightCollapsed(), 'panel-empty': !tabsOnSide(true).length }}>
+      <Strip right={true} />
+      <div class="left-panel-body" ref={rightBody} />
+      <button class="left-panel-toggle" title={t('leftPanel.togglePanel')} onClick={toggleRightPanelCollapsed}>
+        <span innerHTML={toggleIcon}></span>
+      </button>
+    </div>
+    <Show when={indicator()}>{pos => (
+      <div class="panel-drop-indicator" style={{
+        left: pos().left + 'px', top: pos().top + 'px', width: pos().width + 'px', height: pos().height + 'px',
+      }} />
+    )}</Show>
+      <Dock id="thumbnails"><ThumbnailsPanel /></Dock>
+      <Dock id="bookmarks"><BookmarksPanel /></Dock>
+      <Dock id="annotations">
+        <Show when={annotationsOpened()}>
+          <Suspense><AnnotationsPanel /></Suspense>
+        </Show>
+      </Dock>
+      <Dock id="attachments"><AttachmentsPanel /></Dock>
+      <Dock id="signatures"><SignaturesPanel /></Dock>
+      <Dock id="layers"><LayersPanel /></Dock>
+      <Dock id="form-fields"><FormFieldsPanel /></Dock>
+      <Dock id="destinations"><DestinationsPanel /></Dock>
+      <Dock id="tags"><TagsPanel /></Dock>
+      <Dock id="links"><LinksPanel /></Dock>
+      <Dock id="measurements"><MeasurementsPanel /></Dock>
+      <Dock id="schedules">
+        <Show when={schedulesOpened()}>
+          <Suspense><SchedulesPanel /></Suspense>
+        </Show>
+      </Dock>
+      <Dock id="tool-sets"><ToolSetsPanel /></Dock>
+      <Dock id="stamps"><StampsPanel /></Dock>
+      <Dock id="annotation-layers">
+        <Show when={isTabActive('annotation-layers')}>
+          <div class="left-panel-content active"><AnnotationLayersPanel inTab /></div>
+        </Show>
+      </Dock>
+      <Dock id="properties">
+        <Show when={isTabActive('properties')}>
+          <div class="left-panel-content active" onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+            <PropertiesPanel inTab />
+          </div>
+        </Show>
+      </Dock>
+      <Dock id="drawing-tools">
+        <Show when={isTabActive('drawing-tools')}>
+          <div class="left-panel-content active left-panel-tools" onContextMenu={showPaletteCtxMenu}><ToolList inTab /></div>
+        </Show>
+      </Dock>
     </>
   );
 }

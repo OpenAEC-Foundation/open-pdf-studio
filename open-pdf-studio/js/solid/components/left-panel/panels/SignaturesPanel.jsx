@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import { items, countText, emptyMessage } from '../../../stores/panels/signaturesStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 
@@ -33,7 +33,7 @@ export default function SignaturesPanel() {
   const { t: tCommon } = useTranslation('common');
 
   return (
-    <div class={`left-panel-content${activeTab() === 'signatures' ? ' active' : ''}`} id="signatures-panel">
+    <div class={`left-panel-content${isTabActive('signatures') ? ' active' : ''}`} id="signatures-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.signatures')}</span>
       </div>

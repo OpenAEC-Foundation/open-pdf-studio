@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import { items, countText, emptyMessage } from '../../../stores/panels/destinationsStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 
@@ -7,7 +7,7 @@ export default function DestinationsPanel() {
   const { t } = useTranslation('properties');
 
   return (
-    <div class={`left-panel-content${activeTab() === 'destinations' ? ' active' : ''}`} id="destinations-panel">
+    <div class={`left-panel-content${isTabActive('destinations') ? ' active' : ''}`} id="destinations-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.destinations')}</span>
       </div>

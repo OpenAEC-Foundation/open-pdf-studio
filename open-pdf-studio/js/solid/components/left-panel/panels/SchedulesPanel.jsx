@@ -1,6 +1,6 @@
 import { For, Show, onMount, onCleanup, createSignal, createMemo } from 'solid-js';
 import { openDialog, showMessage } from '../../../stores/dialogStore.js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 import {
   schedules, addScheduleFromTemplate, addBlankSchedule, renameSchedule, removeSchedule,
@@ -125,7 +125,7 @@ export default function SchedulesPanel() {
   }
 
   return (
-    <div class={`left-panel-content${activeTab() === 'schedules' ? ' active' : ''}`} id="panel-schedules">
+    <div class={`left-panel-content${isTabActive('schedules') ? ' active' : ''}`} id="panel-schedules">
       <div class="left-panel-header">
         <span>{t('schedules.title')}</span>
       </div>

@@ -1,5 +1,5 @@
 import { For, Show, createSignal, createEffect, onCleanup } from 'solid-js';
-import { activeTab, collapsed } from '../../../stores/leftPanelStore.js';
+import { isTabActive, isTabOpen } from '../../../stores/leftPanelStore.js';
 import {
   items, countText, emptyMessage, sortMode, setSortMode, filterMode, setFilterMode, hiddenStatuses, toggleHiddenStatus,
   setHiddenStatusSet, isHiddenStatusSet,
@@ -53,7 +53,7 @@ export default function AnnotationsPanel() {
   // bring it up to date the moment it is shown, whichever way that happens
   // (tab switch, expanding the panel, the ribbon).
   createEffect(() => {
-    if (activeTab() === 'annotations' && !collapsed()) {
+    if (isTabOpen('annotations')) {
       import('../../../../ui/panels/annotations-list.js').then(m => m.refreshAnnotationsListIfStale());
     }
   });
@@ -316,7 +316,7 @@ export default function AnnotationsPanel() {
   };
 
   return (
-    <div class={`left-panel-content${activeTab() === 'annotations' ? ' active' : ''}`} id="annotations-panel">
+    <div class={`left-panel-content${isTabActive('annotations') ? ' active' : ''}`} id="annotations-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.annotations')}</span>
       </div>

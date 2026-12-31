@@ -1,5 +1,5 @@
 import { For, Show, createSignal, createMemo, createEffect, onMount, onCleanup } from 'solid-js';
-import { activeTab, collapsed } from '../../../stores/leftPanelStore.js';
+import { isTabActive, isTabOpen } from '../../../stores/leftPanelStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 import { BUILT_IN_STAMPS, kiesUitPalet, kiesStempelAfbeelding } from '../../../../annotations/stamps.js';
 import { stampTemplates } from '../../../../annotations/stamp-template-backend.js';
@@ -18,7 +18,7 @@ export default function StampsPanel() {
   const { t } = useTranslation('dialogs');
   const { t: tp } = useTranslation('properties');
 
-  const zichtbaar = () => activeTab() === 'stamps' && !collapsed();
+  const zichtbaar = () => isTabOpen('stamps');
   createEffect(() => zetPaletZichtbaar(zichtbaar()));
   onCleanup(() => zetPaletZichtbaar(false));
 
@@ -58,7 +58,7 @@ export default function StampsPanel() {
   }
 
   return (
-    <div class={`left-panel-content${activeTab() === 'stamps' ? ' active' : ''}`} id="stamps-panel">
+    <div class={`left-panel-content${isTabActive('stamps') ? ' active' : ''}`} id="stamps-panel">
       <div class="left-panel-header">
         <span>{tp('leftPanel.stamps')}</span>
       </div>

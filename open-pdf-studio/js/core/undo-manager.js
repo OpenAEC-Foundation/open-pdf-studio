@@ -889,8 +889,8 @@ async function refresh() {
   updateQuickAccessButtons();
 
   // Refresh bookmarks panel if active
-  const { activeTab } = await import('../solid/stores/leftPanelStore.js');
-  if (activeTab() === 'bookmarks') {
+  const { isTabActive } = await import('../solid/stores/leftPanelStore.js');
+  if (isTabActive('bookmarks')) {
     const { updateBookmarksList } = await import('../ui/panels/bookmarks.js');
     updateBookmarksList();
   }

@@ -1,6 +1,6 @@
 import { For, Show, createSignal } from 'solid-js';
 import { openDialog } from '../../../stores/dialogStore.js';
-import { activeTab } from '../../../stores/leftPanelStore.js';
+import { isTabActive } from '../../../stores/leftPanelStore.js';
 import { items, countText, emptyMessage, selectedKey, toolbarDisabled } from '../../../stores/panels/attachmentsStore.js';
 import { useTranslation } from '../../../../i18n/useTranslation.js';
 
@@ -10,7 +10,7 @@ export default function AttachmentsPanel() {
   const disabled = () => toolbarDisabled();
 
   return (
-    <div class={`left-panel-content${activeTab() === 'attachments' ? ' active' : ''}`} id="attachments-panel">
+    <div class={`left-panel-content${isTabActive('attachments') ? ' active' : ''}`} id="attachments-panel">
       <div class="left-panel-header">
         <span>{t('leftPanel.attachments')}</span>
       </div>
