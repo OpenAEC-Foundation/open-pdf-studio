@@ -250,3 +250,22 @@ test('een meetvlak en een gevuld vlak: alleen de vulling is doorschijnend, het l
   assert.equal(vd.vlakVulDekking({ type: 'measureArea', opacity: 0.5 }), undefined);
   assert.equal(vd.vlakVulDekking({ type: 'measureArea', opacity: 0.5, fillOpacity: 1 }), 1);
 });
+
+test('meetvlak zonder vulling houdt rand en label bij opslaan en heropenen (#1733)', async () => {
+  const vlak = {
+    ...basis, id: 'leeg', type: 'measureArea', x: 60, y: 60, width: 120, height: 80,
+    points: [{ x: 60, y: 60 }, { x: 180, y: 60 }, { x: 180, y: 140 }, { x: 60, y: 140 }],
+    measureText: '12 m2', fillColor: null, fillOpacity: 0.3, opacity: 1, hatchPattern: 'none',
+  };
+  const bytes = await opslaan(await leegBlad(), [vlak]);
+  const [ap] = await inBestand(bytes);
+  // Het label heeft een eigen achtergrond. Controleer het vlak vóór de rand.
+  assert.doesNotMatch(ap.inhoud.split(/\bS\b/)[0], /\bf\*?\s/);
+  assert.match(ap.inhoud, /\bS\b/);
+  assert.match(ap.inhoud, /\bBT\b/);
+  const [terug] = await laad(bytes);
+  assert.equal(terug.type, 'measureArea');
+  assert.equal(terug.fillColor, 'none');
+  assert.equal(terug.hatchPattern, 'none');
+  assert.equal(terug.measureText, vlak.measureText);
+});

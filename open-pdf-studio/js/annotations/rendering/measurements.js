@@ -1,6 +1,7 @@
 import { drawDimensionLineEnding } from './decorations.js';
 import { isExtraLijntype, streepPatroon } from '../line-types.js';
 import { applyHatchFillPolygon } from './hatch-patterns.js';
+import { hasFill } from '../fill-utils.js';
 import { arcControlPoint } from '../arc-points.js';
 import { ringenRichten } from '../vlak-ringen.js';
 import { maatTekstMarge, leesbareHoek } from '../maat-label.js';
@@ -165,25 +166,14 @@ export function drawMeasureAreaShape(ctx, points, color, lineWidth, fillColor, b
   }
   ringen.forEach((ring, i) => _tracePolygonPath(ctx, ring.points, true, i === 0));
 
-  // Fill using the nonzero rule: parts add up, holes (opposite winding) cut out
-  const _doFill = () => {
-    if (fillColor && fillColor !== 'none' && fillColor !== 'transparent') {
-      ctx.fillStyle = fillColor;
-      ctx.fill('nonzero');
-    } else if (!fillColor) {
-      // No fill specified (created in this app) → semi-transparent default
-      ctx.fillStyle = color + '20';
-      ctx.fill('nonzero');
-    }
-    // fillColor === 'none' or 'transparent' → no fill
-  };
-  if (fillAlpha != null) {
-    const _prevAlpha = ctx.globalAlpha;
-    ctx.globalAlpha = fillAlpha;
-    _doFill();
-    ctx.globalAlpha = _prevAlpha;
-  } else {
-    _doFill();
+  // The picker clears the fill with null, while a PDF without /IC reopens
+  // with 'none'. Neither should paint a tint beneath the optional hatch.
+  if (hasFill(fillColor)) {
+    const previousAlpha = ctx.globalAlpha;
+    if (fillAlpha != null) ctx.globalAlpha = fillAlpha;
+    ctx.fillStyle = fillColor;
+    ctx.fill('nonzero');
+    if (fillAlpha != null) ctx.globalAlpha = previousAlpha;
   }
 
   // Apply hatch fill pattern (default: diagonal-left red at 45°)

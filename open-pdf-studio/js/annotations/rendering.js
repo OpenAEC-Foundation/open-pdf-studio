@@ -582,7 +582,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
   const vormVulAlfa = eigenVul === null ? null
     : eigenVul * (_evHalftone ? (_evHalftone.opacity ?? 0.35) : 1);
   // Een meetvlak of gevuld vlak (#1603): alleen de vulling, ook dekkender dan
-  // de lijn. Zonder eigen vulkleur blijft de standaardtint zoals hij was.
+  // de lijn. Zonder vulkleur blijft een eventuele arcering zichtbaar.
   const eigenVlak = annotation.fillColor ? vlakVulDekking(annotation) : undefined;
   const vlakAlfa = eigenVlak === undefined ? undefined
     : eigenVlak * (_evHalftone ? (_evHalftone.opacity ?? 0.35) : 1);
@@ -2266,17 +2266,12 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
             angle: annotation.hatchAngle ?? 0,
           }
         : null;
-      // Treat unset / null fillColor as no fill (we don't want measureArea's
-      // semi-transparent default for an explicit user-drawn fill annotation).
-      const faFill = annotation.fillColor && annotation.fillColor !== 'none' && annotation.fillColor !== 'transparent'
-        ? annotation.fillColor
-        : 'none';
       drawMeasureAreaShape(
         ctx,
         annotation.points,
         annotation.strokeColor || annotation.color || '#000000',
         annotation.lineWidth,
-        faFill,
+        annotation.fillColor,
         annotation.borderStyle || 'solid',
         annotation.holes,
         faHatch,
