@@ -152,3 +152,16 @@ test('te weinig punten: niets tekenen, en niet het vorige pad nog eens vullen', 
   drawMeasureAreaShape(ctx, [{ x: 0, y: 0 }, { x: 10, y: 0 }], '#ff0000', 1, '#00ff00', 'solid');
   assert.equal(ops.vullingen.length, 0);
 });
+
+test('meetvlak zonder vulkleur houdt alleen de omtrek, ook na een kleurwijziging (#1733)', () => {
+  const { ctx, ops } = maakRecorder();
+  let strokes = 0;
+  ctx.stroke = () => { strokes++; };
+  ctx.globalAlpha = 1;
+  for (const kleur of ['#00ff00', null, 'none', 'transparent', undefined]) {
+    drawMeasureAreaShape(ctx, GROOT, '#ff0000', 1, kleur, 'solid', undefined, null, 0.3);
+    assert.equal(ops.vullingen.length, 1, `onverwachte vulling bij ${kleur}`);
+    assert.equal(ctx.globalAlpha, 1);
+  }
+  assert.equal(strokes, 5);
+});
