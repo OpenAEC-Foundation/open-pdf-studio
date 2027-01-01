@@ -47,6 +47,8 @@ test('oudere backend: terugval op is_default_pdf_app; niets bereikbaar: onbekend
 test('de balk bij het opstarten alleen als het zeker en te verhelpen is', () => {
   assert.equal(moetBalkTonen({ isDefault: false, canSet: true }), true);
   assert.equal(moetBalkTonen({ isDefault: true, canSet: true }), false);
+  // Windows: instellingen blijven bereikbaar als de koppeling niet te lezen is.
+  assert.equal(moetBalkTonen({ isDefault: null, canSet: true, reason: null }), false);
   // Flatpak/Snap of geen xdg-mime: niet na te gaan, dus niet bij elke start vragen.
   assert.equal(moetBalkTonen({ isDefault: null, canSet: false, reason: 'flatpak' }), false);
   assert.equal(moetBalkTonen({ isDefault: null, canSet: false, reason: 'xdg-mime-missing' }), false);
