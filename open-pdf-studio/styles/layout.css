@@ -1382,3 +1382,29 @@ body.pdf-cursor-override #canvas-container * {
 .ev-content-view > .ev-content-slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; }
 .ev-content-slider > span:first-child { grid-column: 1 / -1; }
 .ev-content-slider input[type="range"] { width: 100%; margin: 0; }
+
+/* Nested PDF panes use a single live editor and one mirror per inactive view. */
+.split-host.split-nested > #pdf-container,
+.split-host.split-nested > .nested-mirror,
+.split-host.split-nested > .nested-divider,
+.split-host.split-nested > .nested-close {
+  position: absolute;
+  box-sizing: border-box;
+}
+.split-host.split-nested > #split-pane,
+.split-host.split-nested > #split-divider,
+.split-host.split-nested > .nested-mirror[hidden] { display: none; }
+.nested-divider { background: var(--theme-border, #b4b4b4); z-index: 36; touch-action: none; }
+.nested-divider::before { content: ''; position: absolute; inset: 0 -4px; }
+.nested-divider[data-direction="horizontal"]::before { inset: -4px 0; }
+.nested-divider:hover, .nested-divider:active { background: var(--theme-accent, #0078d4); }
+.nested-close {
+  color: var(--theme-text); background: var(--theme-bg);
+  border: 1px solid var(--theme-border); padding: 0; font-size: 15px; z-index: 35;
+}
+.nested-close:hover { background: #e81123; color: white; }
+.split-drop-hint {
+  position: fixed; pointer-events: none; z-index: 1000;
+  box-sizing: border-box; border: 2px solid var(--theme-accent, #0078d4);
+  background: color-mix(in srgb, var(--theme-accent, #0078d4) 15%, transparent);
+}

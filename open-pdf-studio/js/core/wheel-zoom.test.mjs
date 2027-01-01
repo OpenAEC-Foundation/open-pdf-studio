@@ -103,11 +103,10 @@ for (const reverse of [false, true]) {
     const wheel = vm.runInNewContext(src.slice(start, end) + '\nopWiel;', {
       ...WIEL, state: { preferences: { reverseWheelZoom: reverse } }, wheelZoomDelta, wheelZoomFactor,
       getActiveDocument: () => ({ pdfDoc: {}, currentPage: 1 }), splitStaatVan: () => ({ sync: true }), _zichtbaar: true,
-      byId: () => ({ clientWidth: 800, clientHeight: 600 }),
       wielDelta: e => ({ dx: 0, dy: e.deltaY, stap: true }), stuurNaarLive: (_, args) => calls.push(args),
     });
     for (const [deltaY, ctrlKey] of [[-100, true], [100, true], [0, true], [100, false]]) {
-      wheel({ deltaY, ctrlKey, preventDefault() {}, stopPropagation() {} });
+      wheel({ deltaY, ctrlKey, currentTarget: { clientWidth: 800, clientHeight: 600 }, preventDefault() {}, stopPropagation() {} });
     }
     assert.deepEqual(calls.map(c => c.richting).slice(0, 2), reverse ? [-1, 1] : [1, -1]);
     assert.equal(calls.length, 3); assert.equal(calls[2].zoomen, false); assert.equal(calls[2].dy, 100);
@@ -219,7 +218,6 @@ for (const native of [false, true]) test(`custom split wheel updates the indepen
   const wheel = vm.runInNewContext(block + '\nopWiel;', {
     ...WIEL, state: { preferences: { wheelZoomStep: 5 } }, wheelZoomDelta, wheelZoomFactor,
     getActiveDocument: () => ({ pdfDoc: {}, currentPage: 1 }), splitStaatVan: () => ({ sync: false }), _zichtbaar: true,
-    byId: () => ({ clientWidth: 800, clientHeight: 600, getBoundingClientRect: () => ({ left: 10, top: 20 }) }),
     wielDelta: e => ({ dx: 0, dy: e.deltaY, stap: true }), anderDocument: () => ({}), bijgewerkteStand: () => stand,
     bewaarStaat: (_, st) => { stand = st.stand; }, planTekenen() {},
     S: {
@@ -227,12 +225,33 @@ for (const native of [false, true]) test(`custom split wheel updates the indepen
       zoomLayoutStand: (s, factor, x, y) => { calls.push([factor, x, y]); return { scale: s.scale * factor }; },
     },
   });
-  const event = deltaY => ({ deltaY, ctrlKey: true, clientX: 70, clientY: 90, preventDefault() {}, stopPropagation() {} });
+  const currentTarget = { clientWidth: 800, clientHeight: 600, getBoundingClientRect: () => ({ left: 10, top: 20 }) };
+  const event = deltaY => ({ deltaY, currentTarget, ctrlKey: true, clientX: 70, clientY: 90, preventDefault() {}, stopPropagation() {} });
   wheel(event(-100)); assert.equal(stand.scale, 2.1);
   wheel(event(100)); assert.ok(Math.abs(stand.scale - 2) < 1e-12);
   assert.deepEqual(calls.map(c => c.slice(1)), [[60, 70], [60, 70]]);
   stand = native ? { vp: { zoom: 64 }, scale: 64 } : { scale: 24 };
   wheel(event(-100)); assert.equal(stand.scale, native ? 64 : 24);
+});
+
+test('wheel zoom affects only the nested pane under the pointer', () => {
+  const src = source('../pdf/split-view/split-view.js');
+  const block = src.slice(src.indexOf('function opWiel('), src.indexOf('function stuurNaarLive('));
+  const vakken = [1, 2, 3].map(id => ({ id, stand: { scale: id } }));
+  const wheel = vm.runInNewContext(block + '\nopWiel;', {
+    ...WIEL, state: { preferences: { wheelZoomStep: 5 } }, wheelZoomDelta, wheelZoomFactor,
+    getActiveDocument: () => ({ pdfDoc: {}, currentPage: 1 }), splitStaatVan: () => ({ sync: false, vakken }),
+    _zichtbaar: true, wielDelta: e => ({ dx: 0, dy: e.deltaY, stap: true }), documentById: id => ({ id }),
+    bijgewerkteStand: (doc, stand) => { assert.equal(doc.id, 3); return stand; }, planTekenen() {},
+    S: { zoomLayoutStand: (s, factor, x, y) => {
+      assert.deepEqual([x, y], [15, 25]);
+      return { scale: s.scale * factor };
+    } },
+  });
+  const currentTarget = { dataset: { leaf: '2' }, clientWidth: 400, clientHeight: 300,
+    getBoundingClientRect: () => ({ left: 410, top: 320 }) };
+  wheel({ currentTarget, deltaY: -100, ctrlKey: true, clientX: 425, clientY: 345, preventDefault() {}, stopPropagation() {} });
+  assert.deepEqual(vakken.map(v => v.stand.scale), [1, 2, 3 * 1.05]);
 });
 
 for (const native of [false, true]) test(`custom synchronized split forwards a 5% step to the live ${native ? 'viewport' : 'continuous view'}`, () => {
