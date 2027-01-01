@@ -1586,6 +1586,7 @@
     "jpegFiles": "Picha ya JPEG"
   },
   "recovery": {
+    "sizeLimit": "PDF hii ni kubwa mno kwa nakala za urejeshaji. Hifadhi mabadiliko mara kwa mara kupitia {{save}}.",
     "title": "Rejesha kazi ambayo haijahifadhiwa",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio haikufungwa kwa kawaida mara ya mwisho. Kazi ambayo haijahifadhiwa ya hati hizi imetunzwa:",

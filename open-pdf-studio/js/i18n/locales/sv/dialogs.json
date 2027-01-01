@@ -1586,6 +1586,7 @@
     "jpegFiles": "JPEG-bild"
   },
   "recovery": {
+    "sizeLimit": "Den här PDF-filen är för stor för återställningskopior. Spara regelbundet via {{save}}.",
     "title": "Återställ osparat arbete",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio avslutades inte normalt förra gången. Osparat arbete har bevarats för dessa dokument:",

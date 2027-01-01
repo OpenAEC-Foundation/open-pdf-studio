@@ -1586,6 +1586,7 @@
     "jpegFiles": "JPEG-kuva"
   },
   "recovery": {
+    "sizeLimit": "Tämä PDF on liian suuri palautuskopioille. Tallenna säännöllisesti valitsemalla {{save}}.",
     "title": "Palauta tallentamaton työ",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio ei sulkeutunut normaalisti viime kerralla. Näiden asiakirjojen tallentamaton työ on säilytetty:",

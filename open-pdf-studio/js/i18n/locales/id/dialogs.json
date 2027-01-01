@@ -1586,6 +1586,7 @@
     "jpegFiles": "Gambar JPEG"
   },
   "recovery": {
+    "sizeLimit": "PDF ini terlalu besar untuk salinan pemulihan. Simpan perubahan secara rutin melalui {{save}}.",
     "title": "Pulihkan pekerjaan yang belum disimpan",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio tidak ditutup dengan normal terakhir kali. Pekerjaan yang belum disimpan dari dokumen-dokumen ini telah disimpan sementara:",

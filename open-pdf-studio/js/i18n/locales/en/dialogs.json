@@ -1602,6 +1602,7 @@
     "jpegFiles": "JPEG image"
   },
   "recovery": {
+    "sizeLimit": "This PDF is too large for recovery copies. Save your changes regularly using {{save}}.",
     "title": "Recover unsaved work",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio did not close normally last time. Unsaved work was kept for these documents:",

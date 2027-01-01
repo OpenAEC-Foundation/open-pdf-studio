@@ -1586,6 +1586,7 @@
     "jpegFiles": "Imatge JPEG"
   },
   "recovery": {
+    "sizeLimit": "Aquest PDF és massa gran per crear còpies de recuperació. Deseu sovint amb {{save}}.",
     "title": "Recupera la feina no desada",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio no es va tancar correctament l'última vegada. S'ha conservat la feina no desada d'aquests documents:",

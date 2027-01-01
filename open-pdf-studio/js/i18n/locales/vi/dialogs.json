@@ -1586,6 +1586,7 @@
     "jpegFiles": "Ảnh JPEG"
   },
   "recovery": {
+    "sizeLimit": "Tệp PDF này quá lớn để tạo bản sao khôi phục. Hãy thường xuyên lưu thay đổi qua {{save}}.",
     "title": "Khôi phục công việc chưa lưu",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Lần trước Open PDF Studio không được đóng bình thường. Công việc chưa lưu của các tài liệu này đã được giữ lại:",

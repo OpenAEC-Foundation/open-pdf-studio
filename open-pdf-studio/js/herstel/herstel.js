@@ -28,7 +28,7 @@
 //    die komt niet buiten de tijdelijke werkkopie op schijf.
 //  * documenten waarvan de PDF groter is dan MAX_BRON_BYTES (64 MiB): een
 //    momentopname kost dan te veel tijd en geheugen. Dat staat één keer per
-//    document in het logboek.
+//    document in het logboek en is zichtbaar op het betrokken tabblad.
 
 import { createSignal } from 'solid-js';
 import { state } from '../core/state.js';
@@ -135,6 +135,7 @@ async function maakOpname(doc, r, reden) {
   if (doc.epub) return false;
   const grootte = await basisGrootte(doc);
   if (grootte > MAX_BRON_BYTES) {
+    doc._recoverySizeLimit = true;
     if (!r.teGrootGemeld) {
       r.teGrootGemeld = true;
       await logboek(`no recovery snapshot for "${doc.fileName}": ${Math.round(grootte / 1048576)} MiB is above the limit of ${MAX_BRON_BYTES / 1048576} MiB`);
@@ -172,6 +173,7 @@ async function maakOpname(doc, r, reden) {
     return false;
   }
   const duur = Math.round(performance.now() - t0);
+  doc._recoverySizeLimit = false;
   r.heeftOpname = true;
   r.plan = naOpname(r.plan, fp, Date.now(), duur);
   log(`snapshot "${doc.fileName}" (${reden}): ${bytes.length} bytes in ${duur} ms -> ${r.sleutel}`);
@@ -241,6 +243,7 @@ export function noodopslag(reden) {
 const ontvanger = {
   opgeslagen(doc) {
     if (!gestart || !doc?.id) return;
+    doc._recoverySizeLimit = false;
     if (doc.hersteld) doc.hersteld = false;
     inRij(() => verwijderEigen(doc.id, 'saved'));
   },

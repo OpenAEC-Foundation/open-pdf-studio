@@ -125,6 +125,8 @@ export interface DocumentState {
   selectedAnnotation: Annotation | null;
   selectedAnnotations: Annotation[];
   modified: boolean;
+  /** Recovery skipped a snapshot because the source PDF exceeded its size limit. */
+  _recoverySizeLimit?: boolean;
   scrollPosition: ScrollPosition;
   /** Reader Mode: the reading position of this document is tracked (js/core/reader-mode-tracking.js). */
   readerModeActive: boolean;

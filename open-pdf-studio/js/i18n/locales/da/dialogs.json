@@ -1586,6 +1586,7 @@
     "jpegFiles": "JPEG-billede"
   },
   "recovery": {
+    "sizeLimit": "Denne PDF er for stor til gendannelseskopier. Gem jævnligt via {{save}}.",
     "title": "Gendan ikke-gemt arbejde",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio blev ikke lukket normalt sidste gang. Ikke-gemt arbejde er bevaret for disse dokumenter:",

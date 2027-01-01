@@ -1586,6 +1586,7 @@
     "jpegFiles": "Imagine JPEG"
   },
   "recovery": {
+    "sizeLimit": "Acest PDF este prea mare pentru copii de recuperare. Salvați frecvent modificările folosind {{save}}.",
     "title": "Recuperează munca nesalvată",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio nu s-a închis normal data trecută. Munca nesalvată din aceste documente a fost păstrată:",

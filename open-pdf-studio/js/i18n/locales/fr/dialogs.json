@@ -1603,6 +1603,7 @@
     "jpegFiles": "Image JPEG"
   },
   "recovery": {
+    "sizeLimit": "Ce PDF est trop volumineux pour créer des copies de récupération. Enregistrez régulièrement via {{save}}.",
     "title": "Récupérer le travail non enregistré",
     "menu": "Récupérer le travail non enregistré ({{count}})…",
     "intro": "Open PDF Studio ne s'est pas fermé normalement la dernière fois. Le travail non enregistré de ces documents a été conservé :",
