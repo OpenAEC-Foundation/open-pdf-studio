@@ -9,9 +9,10 @@ import { spawnSync } from 'node:child_process';
 import { patchActualText } from './pdfjs-actual-text.mjs';
 import { patchOverprintedAccents } from './pdfjs-overprinted-accents.mjs';
 import { patchType1Unicode } from './pdfjs-type1-unicode.mjs';
+import { patchCidUnicode } from './pdfjs-cid-unicode.mjs';
 import { patchGbkWidths } from './pdfjs-gbk-widths.mjs';
 import { patchPdfjsWorker } from './pdfjs-postscript-progress.mjs';
-import { ACTUAL_TEXT_CASES, ACCENT_CASES, TYPE1_CASES, GBK_CASES } from './pdfjs-text-fixtures.mjs';
+import { ACTUAL_TEXT_CASES, ACCENT_CASES, TYPE1_CASES, CID_CASES, GBK_CASES } from './pdfjs-text-fixtures.mjs';
 
 const require = createRequire(import.meta.url);
 const near = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 0.05, `${message}: ${actual} != ${expected}`);
@@ -19,6 +20,7 @@ const PATCHES = [
   [patchActualText, 'function beginActualText(props) {'],
   [patchOverprintedAccents, 'lastGlyph.gap = gapBeforeGlyph;'],
   [patchType1Unicode, 'opdsFillToUnicodeFromGlyphNames(properties, mapping, font);'],
+  [patchCidUnicode, 'extractionMap.set(charCode, value.length > 1 ? value : unicodeCharCode);'],
   [patchGbkWidths, 'if (newProperties.opdsGbkFallback) {'],
 ];
 
@@ -47,6 +49,21 @@ for (const build of ['legacy', 'modern']) {
       return JSON.parse(p.stdout.trim().split('\n').filter(l => l.startsWith('{')).at(-1));
     };
     const before = run('original'), after = run('fixed');
+
+    // #1730: the PDF's own strings survive fallback. The glyphs still
+    // occupy the same space and draw the same pixels as before.
+    assert.equal(before.cid.arial.text, '36 1" f');
+    for (const [name, { text }] of Object.entries(CID_CASES)) {
+      const current = after.cid[name], original = before.cid[name];
+      assert.equal(current.raw, text, name);
+      assert.equal(current.text, text, name);
+      assert.equal(current.marked, text, name);
+      assert.equal(current.pixels, original.pixels, name);
+      assert.deepEqual(current.glyphs.map(g => g[1]), original.glyphs.map(g => g[1]), name);
+      near(current.items[0].width, original.items[0].width, name);
+    }
+    for (const name of ['plain', 'tahoma', 'embedded']) assert.deepEqual(after.cid[name], before.cid[name]);
+    assert.match(after.cid.arial.docx, /36 1\/2&quot; ffi/);
 
     // The reported failures exist without the patches.
     assert.equal(before.actual.outside.text, 'WRONG', '#1410 baseline');

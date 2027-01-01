@@ -22,6 +22,7 @@ import { patchFunctionShading } from './pdfjs-function-shading.mjs';
 import { patchFunctionSamples } from './pdfjs-function-samples.mjs';
 import { patchAxialTransform } from './pdfjs-axial-transform.mjs';
 import { patchType1Unicode } from './pdfjs-type1-unicode.mjs';
+import { patchCidUnicode } from './pdfjs-cid-unicode.mjs';
 import { patchGbkWidths } from './pdfjs-gbk-widths.mjs';
 import { patchActualText } from './pdfjs-actual-text.mjs';
 import { patchOverprintedAccents } from './pdfjs-overprinted-accents.mjs';
@@ -117,7 +118,7 @@ export function patchPdfjsWorker(source) {
   const prior = patchBoundedLoops(patchBidiCurrency(patchBidiGlyphs(patchFormXObjectCache(patchBidiCombiningMarks(patchSampledFunction32(
     patchXrefStreamOffsets(patchZeroInitialFont(patchPostscriptProgress(source)))))))));
   const monitored = patchFunctionShading(patchSpaceWidth(patchPostscriptShared(prior)));
-  return patchOverprintedAccents(patchActualText(patchGbkWidths(patchType1Unicode(monitored))));
+  return patchOverprintedAccents(patchActualText(patchCidUnicode(patchGbkWidths(patchType1Unicode(monitored)))));
 }
 
 // Every backport the display library (pdf.mjs, main thread) needs. #637:
