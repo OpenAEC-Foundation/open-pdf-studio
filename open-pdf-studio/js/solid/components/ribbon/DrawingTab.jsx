@@ -214,11 +214,8 @@ export function DrawingGroups() {
           </RibbonButtonStack>
         </RibbonGroup>
 
-        {/* DRAW — uniform grid of small icon-only buttons (CAD toolbar style).
-            All buttons are 26×26 size=small; the compact group's flex-wrap CSS
-            wraps them into rows. */}
+        {/* DRAW — three rows in both the compact and labelled layout. */}
         <RibbonGroup groupId="drawing.draw" label={t('drawing.draw')} compact>
-          {/* Row 1 */}
           <RibbonButton size="small" id="dr-line" title={t('comment.line')} icon={lineIcon}
             disabled={ro()} active={state.currentTool === 'line'} onClick={() => setTool('line')} />
           <RibbonButton size="small" id="dr-polyline" title={`${t('comment.polylineTitle')} — ${t('drawing.dimHint')}`} icon={polylineIcon}
@@ -255,7 +252,6 @@ export function DrawingGroups() {
             disabled={ro()} active={state.currentTool === 'textbox'} onClick={() => setTool('textbox')} />
           <RibbonButton size="small" id="dr-note" title={t('comment.note')} icon={noteIcon}
             disabled={ro()} active={state.currentTool === 'comment'} onClick={() => setTool('comment')} />
-          {/* Row 2 */}
           <RibbonButton size="small" id="dr-spline" title={t('comment.splineTitle')} icon={splineIcon}
             disabled={ro()} active={state.currentTool === 'spline'} onClick={() => setTool('spline')} />
           <RibbonButton size="small" id="dr-circle" title={`${t('format.circle') || 'Circle'} — ${t('drawing.dimHint')}`} icon={circleIcon}

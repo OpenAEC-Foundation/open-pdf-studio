@@ -1383,29 +1383,30 @@
    Used by RibbonGroup with compact={true}. Labels suppressed inside the group;
    full button name still shown via tooltip on hover. */
 .ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn-label { display: none; }
-.ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn {
+.ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn,
+.ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn.medium,
+.ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn.small {
   min-width: 26px;
   width: 26px;
-  height: 26px;
+  height: 23px;
   padding: 1px;
   margin: 0;
 }
-.ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn.medium,
-.ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn.small { width: 26px; height: 26px; min-width: 26px; padding: 1px; margin: 0; }
 .ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn-icon { width: 18px; height: 18px; }
 
-/* Compact CAD-style icon grid: 2 rows of 7 buttons (26×26 each ⇒ 7·26 = 182 px wide).
-   flex-wrap fills row 1 first, then row 2. Icons top-aligned so the group
-   label sits close under them (was align-content:center which centered the
-   icons and pushed the label visually too low).  */
-.ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-group-content {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
+/* Grow by columns, never into the caption. In icon mode the measurement
+   groups can share the same grid without gaps between short stacks (#1735). */
+.ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-group-content,
+.ribbon-group-smal:is([data-group="drawing.annotate"], [data-group="comment.measure"]) .ribbon-group-content {
+  display: grid;
+  grid-template-rows: repeat(3, max-content);
+  grid-auto-flow: column;
   gap: 0;
   padding: 0;
-  width: 182px;        /* 7 × 26 = exactly two rows of 7 */
-  align-content: flex-start;
+  align-content: start;
+}
+.ribbon-container:not(.ribbon-eenregel) .ribbon-group-smal:is([data-group="drawing.annotate"], [data-group="comment.measure"]) .ribbon-btn-stack {
+  display: contents;
 }
 .ribbon-group-compact:not(.ribbon-group-ruim) .ribbon-btn-stack { gap: 0; }
 .ribbon-group-compact:not(.ribbon-group-ruim) { padding: 0 4px; }
@@ -1429,7 +1430,7 @@
 .ribbon-groups-icon-only .ribbon-btn.medium {
   min-width: 26px;
   width: 26px;
-  height: 26px;
+  height: 23px;
   padding: 1px;
   gap: 0;
   justify-content: center;
@@ -1449,7 +1450,7 @@
 .ribbon-group-smal .ribbon-btn.medium {
   min-width: 26px;
   width: 26px;
-  height: 26px;
+  height: 23px;
   padding: 1px;
   gap: 0;
   justify-content: center;
