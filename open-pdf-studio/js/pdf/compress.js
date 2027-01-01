@@ -36,7 +36,8 @@ import i18next from '../i18n/config.js';
 export const COMPRESS_PRESETS = {
   low: { dpi: 100, quality: 0.55 },     // smallest file
   medium: { dpi: 150, quality: 0.72 },  // balanced (default)
-  high: { dpi: 200, quality: 0.85 },    // best quality
+  high: { dpi: 200, quality: 0.85 },
+  print: { dpi: 300, quality: 0.85 },   // same JPEG quality, more pixels for fine detail
 };
 
 /** Human-readable byte size (e.g. 24.8 MB). */
@@ -70,7 +71,7 @@ function getPdfBaseName() {
  * Compress the active document and write the result to a new file.
  *
  * @param {Object} options
- * @param {'low'|'medium'|'high'} [options.level='medium'] - Quality preset.
+ * @param {'low'|'medium'|'high'|'print'} [options.level='medium'] - Quality preset.
  * @param {number} [options.dpi] - Explicit target DPI (overrides the preset).
  * @param {number} [options.quality] - Explicit JPEG quality 0..1 (overrides preset).
  * @returns {Promise<null | {outputPath: string, origSize: number|null, newSize: number, dpi: number, quality: number, pages: number}>}

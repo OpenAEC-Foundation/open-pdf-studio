@@ -56,6 +56,7 @@ export default function CompressDialog(props) {
     { id: 'low', name: t('compress.low'), dpi: COMPRESS_PRESETS.low.dpi },
     { id: 'medium', name: t('compress.medium'), dpi: COMPRESS_PRESETS.medium.dpi },
     { id: 'high', name: t('compress.high'), dpi: COMPRESS_PRESETS.high.dpi },
+    { id: 'print', name: t('compress.high'), dpi: COMPRESS_PRESETS.print.dpi },
   ];
 
   const footer = (
