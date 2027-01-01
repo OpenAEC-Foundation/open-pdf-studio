@@ -7,7 +7,10 @@ import { join, dirname } from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { patchPdfjsDisplay, patchPdfjsWorker } from './pdfjs-postscript-progress.mjs';
-import { ACTUAL_TEXT_CASES, ACCENT_CASES, TYPE1_CASES, GBK_CASES } from './pdfjs-text-fixtures.mjs';
+import { textItemsToBoxes, recoverLayout } from '../js/pdf/office-layout.js';
+import { buildDocx } from '../js/pdf/office-files.js';
+import { unzip } from '../js/bcf/bcf-zip.js';
+import { ACTUAL_TEXT_CASES, ACCENT_CASES, TYPE1_CASES, CID_CASES, GBK_CASES } from './pdfjs-text-fixtures.mjs';
 // Browser APIs absent in the Node 22 CI runtime; shims stay in this process.
 Promise.try ??= function (fn, ...args) { return new Promise(resolve => resolve(fn(...args))); };
 Uint8Array.prototype.toHex ??= function () { return Buffer.from(this).toString('hex'); };
@@ -30,10 +33,11 @@ try {
   const pdfjs = await import(pathToFileURL(join(temp, 'pdf.mjs')).href);
   pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(join(temp, 'pdf.worker.mjs')).href;
   const result = {};
-  for (const [group, cases] of Object.entries({ actual: ACTUAL_TEXT_CASES, accent: ACCENT_CASES, type1: TYPE1_CASES, gbk: GBK_CASES })) {
+  for (const [group, cases] of Object.entries({ actual: ACTUAL_TEXT_CASES, accent: ACCENT_CASES, type1: TYPE1_CASES, gbk: GBK_CASES, cid: CID_CASES })) {
     result[group] = {};
     for (const [name, { pdf }] of Object.entries(cases)) {
       const task = pdfjs.getDocument({ data: pdf(), verbosity: 0, isEvalSupported: false,
+        ...(group === 'cid' ? { useSystemFonts: true, disableFontFace: false, stopAtErrors: true } : {}),
         standardFontDataUrl: `${root}/standard_fonts/`, cMapUrl: `${root}/cmaps/`, cMapPacked: true });
       const page = await (await task.promise).getPage(1);
       const { items } = await page.getTextContent();
@@ -52,6 +56,11 @@ try {
         items: items.map(i => ({ str: i.str, dir: i.dir, x: i.transform[4], y: i.transform[5], width: i.width, height: i.height })),
         glyphs, pixels: createHash('sha256').update(c.getContext('2d').getImageData(0, 0, c.width, c.height).data).digest('hex'),
       };
+      if (group === 'cid' && name === 'arial') {
+        const blocks = recoverLayout(textItemsToBoxes(items, viewport), { joinParagraphs: true });
+        const files = await unzip(buildDocx([{ number: 1, width: viewport.width, height: viewport.height, blocks }]));
+        result[group][name].docx = new TextDecoder().decode(files.get('word/document.xml'));
+      }
       await task.destroy();
     }
   }

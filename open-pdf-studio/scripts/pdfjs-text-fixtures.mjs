@@ -94,3 +94,27 @@ export const GBK_CASES = {
   noWidths: { pdf: () => gbkFontPdf({ widths: '' }), glyphs: [['A', 1000], ['\u4e2d', 1000], ['B', 1000]] },
   latinName: { pdf: () => gbkFontPdf({ name: 'SomeLatinFont' }), glyphs: [['A', 500], ['\u00d6', 0], ['\u00d0', 0], ['B', 600]] },
 };
+
+// #1730: a single CID can represent several characters. ArialMT takes the
+// standard-font fallback, Tahoma keeps the PDF's own map.
+function cidTextPdf(name, values) {
+  const codes = values.map((_, i) => (i + 1).toString(16).padStart(4, '0'));
+  const pairs = values.map((text, i) => `<${codes[i]}> <${utf16(text).slice(5)}`);
+  return textPdf(inText(`<${codes.join('')}> Tj`), {
+    fonts: `/F1 << /Type /Font /Subtype /Type0 /BaseFont /${name} /Encoding /Identity-H /DescendantFonts [5 0 R] /ToUnicode 6 0 R >>`,
+    extra: [
+      `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /DW 500 /CIDToGIDMap /Identity
+        /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >>
+        /FontDescriptor << /Type /FontDescriptor /FontName /${name} /Flags 32 /FontBBox [0 -200 1000 800] /Ascent 800 /Descent -200 >> >>`,
+      stream('', `1 begincodespacerange <0000> <FFFF> endcodespacerange ${pairs.length} beginbfchar ${pairs.join(' ')} endbfchar`),
+    ],
+  });
+}
+const measurement = ['3', '6', ' ', '1/2', '"', ' ', 'ffi'];
+export const CID_CASES = {
+  arial: { pdf: () => cidTextPdf('ArialMT', measurement), text: '36 1/2" ffi' },
+  tahoma: { pdf: () => cidTextPdf('Tahoma', measurement), text: '36 1/2" ffi' },
+  plain: { pdf: () => cidTextPdf('ArialMT', ['A', 'B']), text: 'AB' },
+  sequence: { pdf: () => cidTextPdf('ArialMT', ['e\u0301', '\u{1f600}', 'X']), text: 'e\u0301\u{1f600}X' },
+  embedded: { pdf: () => mathFontPdf('0001', ['<00> <006600660069>', '<01> <0031002F0032>']), text: 'ffi1/2' },
+};
