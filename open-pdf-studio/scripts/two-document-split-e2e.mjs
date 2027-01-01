@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { PDFDocument, rgb } from 'pdf-lib';
 const fixtures=[];
-for(const [name,color,count] of [['A',[1,.8,.8],305],['B',[.7,.8,1],307],['C',[.8,1,.8],3]]) {
+for(const [name,color,count] of [['A',[1,.8,.8],305],['B',[.7,.8,1],307],['C',[.8,1,.8],3],['D',[.9,.8,1],4]]) {
  const pdf=await PDFDocument.create();
  for(let i=0;i<count;i++) {const p=pdf.addPage([612,792]);p.drawRectangle({x:0,y:0,width:612,height:792,color:rgb(...color)});p.drawText(name+' '+(i+1),{x:50,y:720,size:32});}
  fixtures.push({name:name+'.pdf',bytes:[...await pdf.save()]});
@@ -76,6 +76,96 @@ try {
    const b=metPaneelStand(window.splitTest.state.documents[1],{schaal:1,rotatie:0},()=>getMeasureScale(1,100,100).pixelsPerUnit);
    return [a,b,window.splitTest.getActiveDocument().fileName];
  }),[2,4,'A.pdf']);
+ // A third PDF below B, then a fourth below A. Exercise real tab gestures.
+ const drop = async (index, selector, y) => {
+   const tab = await page.locator('.document-tab[data-index="' + index + '"]').boundingBox();
+   const area = await page.locator(selector).boundingBox();
+   await page.mouse.move(tab.x + 14, tab.y + 10);
+   await page.mouse.down();
+   await page.mouse.move(area.x + area.width / 2, area.y + area.height * y, { steps: 6 });
+   assert.equal(await page.locator('.split-drop-hint').count(), 1);
+   await page.mouse.up();
+ };
+ await drop(2, '#split-pane', 0.94);
+ await page.waitForSelector('.nested-name');
+ assert.deepEqual((await overview()).documentIds, ids.slice(0,3));
+ await drop(3, '#pdf-container', 0.94);
+ await page.waitForFunction(() => document.querySelectorAll('.nested-name').length === 4);
+ assert.deepEqual((await overview()).documentIds, [ids[0], ids[3], ids[1], ids[2]]);
+ const rects = () => page.evaluate(() => Array.from(document.querySelectorAll('.nested-mirror'), el => {
+   const pane = el.hidden ? document.querySelector('#pdf-container') : el;
+   const { x, y, width, height } = pane.getBoundingClientRect();
+   return { x, y, width, height };
+ }));
+ const grid = await rects();
+ assert.equal(grid[0].x, grid[1].x);
+ assert.equal(grid[0].y, grid[2].y);
+ assert.equal(grid[1].y, grid[3].y);
+ assert.ok(grid[0].width > 200 && grid[2].x > grid[0].x && grid[3].y > grid[2].y);
+ const divider = await page.locator('.nested-divider').nth(1).boundingBox();
+ await page.mouse.move(divider.x + 70, divider.y + 1);
+ await page.mouse.down();
+ await page.mouse.move(divider.x + 70, divider.y + 61, { steps: 3 });
+ await page.mouse.up();
+ const resized = await rects();
+ assert.ok(resized[0].height > grid[0].height + 50);
+ assert.deepEqual(resized[2], grid[2]);
+ const waitForView = () => page.evaluate(async () => {
+     const { meld } = await import('/js/pdf/split-view/split-haken.js');
+     const gate = {};
+     meld('wachtOpPaneel', gate);
+     await gate.wachten;
+   });
+ const activate = async i => {
+   await page.locator('.nested-mirror').nth(i).click({ position: { x: 80, y: 80 } });
+   await page.waitForFunction(i => window.splitTest.split.splitOverzicht()?.actief === i, i);
+   await waitForView();
+ };
+ await activate(3);
+ assert.equal(await active(), 'C.pdf');
+ await page.evaluate(async () => {
+   await window.splitTest.renderer.goToPage(2);
+   await window.splitTest.renderer.setZoom(0.75);
+ });
+ assert.equal((await overview()).panelen[3].scale, 0.75);
+ await draw();
+ assert.deepEqual(await page.evaluate(() => window.splitTest.state.documents.map(d => d.annotations.length)), [1,1,1,0]);
+ await page.keyboard.press('Control+z');
+ await page.waitForFunction(() => window.splitTest.state.documents[2].annotations.length === 0);
+ await draw();
+ const saveNested = page.waitForEvent('download');
+ await page.keyboard.press('Control+s');
+ const nestedDownload = await saveNested;
+ assert.equal(nestedDownload.suggestedFilename(), 'C.pdf');
+ const savedC = await PDFDocument.load(await readFile(await nestedDownload.path()));
+ assert.equal(savedC.getPages()[1].node.Annots().size(), 1);
+ await page.waitForFunction(() => !window.splitTest.state.documents[2].modified);
+ await activate(1);
+ assert.equal(await active(), 'D.pdf');
+ assert.equal((await overview()).panelen[3].page, 2);
+ assert.equal((await overview()).panelen[0].page, 200);
+ await drop(0, '.nested-mirror[data-leaf="2"]', 0.5);
+ await page.waitForFunction(() => window.splitTest.split.splitOverzicht().documentIds[2] === window.splitTest.state.documents[0].id);
+ await activate(2);
+ await page.evaluate(() => window.splitTest.renderer.goToPage(5));
+ assert.equal((await overview()).panelen[0].page, 200);
+ await activate(0);
+ assert.equal((await overview()).panelen[0].page, 200);
+ assert.equal((await overview()).panelen[2].page, 5);
+ await drop(1, '.nested-mirror[data-leaf="2"]', 0.5);
+ await page.waitForFunction(() => window.splitTest.split.splitOverzicht().documentIds[2] === window.splitTest.state.documents[1].id);
+ await page.locator('.nested-close').nth(1).click();
+ assert.deepEqual((await overview()).documentIds, ids.slice(0,3));
+ await activate(2);
+ assert.equal((await overview()).panelen[2].page, 2);
+ await page.locator('.nested-close').nth(2).click();
+ await page.waitForFunction(() => window.splitTest.getActiveDocument().fileName === 'B.pdf');
+ await waitForView();
+ assert.deepEqual((await overview()).documentIds, ids.slice(0,2));
+ assert.equal(await page.locator('.document-tab[data-index]').count(), 4);
+ await page.evaluate(() => window.splitTest.tabs.switchToTab(0));
+ assert.equal(await active(), 'A.pdf');
+ console.log('PASS: nested edge drops, 2x2, local divider, paging, markups, undo, same-PDF views, center replacement and closing');
  // Cancel closing B leaves both panes and its unsaved annotation in place.
  assert.equal(await page.evaluate(()=>window.splitTest.tabs.closeTab(1,false,'cancel')),false);
  assert.deepEqual((await overview()).documentIds,ids.slice(0,2));
@@ -116,4 +206,17 @@ try {
  assert.equal(await active(),'A.pdf');assert.equal(await overview(),null);
  console.log('PASS: 305/307-page PDFs; independent pixels/pages/clouds/undo/save/measurement; sync zoom/scroll; third tab; same-PDF split; cancel/save/close with survivor view preserved');
 
+ // Closing a PDF tab removes all its views but preserves other panes.
+ await drop(1, '#pdf-container', 0.95);
+ await page.waitForSelector('#split-pane');
+ await page.evaluate(() => window.splitTest.split.splitActive('right'));
+ assert.deepEqual((await overview()).documentIds, [ids[0], ids[0], ids[3]]);
+ await activate(2);
+ await page.evaluate(() => window.splitTest.tabs.closeTab(1, true));
+ assert.equal(await active(), 'A.pdf');
+ assert.deepEqual((await overview()).documentIds, [ids[0], ids[0]]);
+ await page.evaluate(() => window.splitTest.split.hefSplitsingOp());
+ assert.equal(await overview(), null);
+ assert.equal(await page.locator('.nested-mirror').count(), 0);
+ console.log('PASS: split active view and close a PDF tab while nested');
 } finally {await browser.close();}

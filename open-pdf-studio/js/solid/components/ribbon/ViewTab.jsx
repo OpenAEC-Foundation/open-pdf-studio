@@ -122,6 +122,16 @@ export default function ViewTab() {
               <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" width="14" height="14"><rect x="3" y="4" width="18" height="16"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
               {t('view.splitHorizontal')}
             </button>
+            <Show when={splitView()}>
+              <button class="ribbon-split-btn-menu-item" id="split-add-vertical"
+                onClick={() => split(m => m.splitActive('right'))}>
+                + {t('view.splitVertical')}
+              </button>
+              <button class="ribbon-split-btn-menu-item" id="split-add-horizontal"
+                onClick={() => split(m => m.splitActive('bottom'))}>
+                + {t('view.splitHorizontal')}
+              </button>
+            </Show>
             <button class="ribbon-split-btn-menu-item" id="split-menu-unsplit"
               title={titleWithShortcut(t('view.unsplit'), sneltoetsVoor('view.unsplit'))}
               disabled={!splitView()}

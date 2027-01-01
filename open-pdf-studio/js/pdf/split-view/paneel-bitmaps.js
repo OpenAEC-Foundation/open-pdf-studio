@@ -76,13 +76,15 @@ export function bucketVoor(p, pxPerPt, computeZoomBucket = paginaBitmaps.compute
  * @returns {{beeld: any, exact: boolean}[]}  per plaatsing; exact = er komt
  *   niets scherpers meer (pagina's buiten het budget wachten nergens op)
  */
-export function paneelBitmaps(plaatsingen, { filePath, dpr = 1, W, H, opKlaar, cache = paginaBitmaps, aanvragen = _aanvragen } = {}) {
-  const budget = kiesBudget(plaatsingen, W, H);
+export function paneelBitmaps(plaatsingen, { frame, filePath, dpr = 1, W, H, opKlaar, cache = paginaBitmaps, aanvragen = _aanvragen } = {}) {
+  const budget = kiesBudget(plaatsingen, W, H, frame?.budget);
   const buckets = plaatsingen.map((p) => bucketVoor(p, p.z * dpr, cache.computeZoomBucket));
   // Eerst claimen: wat straks binnenkomt, mag niet meteen weer verdrongen worden.
-  cache.claimBitmaps(PANEEL_EIGENAAR, plaatsingen
+  const keys = plaatsingen
     .map((p, i) => (budget.has(i) ? cache.bitmapSleutel(filePath, p.page, p.rotatie, buckets[i]) : null))
-    .filter(Boolean));
+    .filter(Boolean);
+  if (frame) frame.native.push(...keys);
+  else cache.claimBitmaps(PANEEL_EIGENAAR, keys);
   return plaatsingen.map((p, i) => {
     const bucket = buckets[i];
     const exact = cache.getCachedBitmap(filePath, p.page, p.rotatie, bucket);
@@ -106,6 +108,7 @@ export function paneelBitmaps(plaatsingen, { filePath, dpr = 1, W, H, opKlaar, c
 
 /** Het paneel toont niets meer (opgeheven, verborgen): claims los. */
 export function laatPaneelBitmapsLos(cache = paginaBitmaps) {
+  _pdfjsClaims.clear();
   try { cache.claimBitmaps(PANEEL_EIGENAAR, []); } catch { /* cache niet geladen */ }
 }
 
@@ -118,6 +121,15 @@ const _pdfjsAanvragen = new Set();
 // meer in de cache zet.
 const _generaties = new Map();
 let _pdfjsClaims = new Set();
+
+// Publish the union once per synchronous draw. Otherwise the last mirror
+// replaces its siblings' claims, causing repeated eviction and re-rendering.
+export function drawMirrors(count, draw, cache = paginaBitmaps) {
+  const frame = { native: [], pdfjs: [], budget: Math.max(1, Math.floor(PANEEL_BUDGET / count)) };
+  draw(frame);
+  cache.claimBitmaps(PANEEL_EIGENAAR, frame.native);
+  _pdfjsClaims = new Set(frame.pdfjs);
+}
 
 function generatie(docId) {
   return _generaties.get(docId) || 0;
@@ -154,10 +166,12 @@ function pdfjsBeperk(nieuw) {
  *   maakDoek?: () => any}} opties  maakDoek: voor de test
  * @returns {{beeld: any, exact: boolean}[]}
  */
-export function paneelPdfjsBeelden(doc, plaatsingen, { dpr = 1, W, H, opKlaar, maakDoek } = {}) {
-  const budget = kiesBudget(plaatsingen, W, H);
+export function paneelPdfjsBeelden(doc, plaatsingen, { frame, dpr = 1, W, H, opKlaar, maakDoek } = {}) {
+  const budget = kiesBudget(plaatsingen, W, H, frame?.budget);
   const sleutels = plaatsingen.map((p) => `${doc.id}|${p.page}|${p.rotatie}|${bucketVoor(p, p.z * dpr)}`);
-  _pdfjsClaims = new Set(sleutels.filter((_, i) => budget.has(i)));
+  const keys = sleutels.filter((_, i) => budget.has(i));
+  if (frame) frame.pdfjs.push(...keys);
+  else _pdfjsClaims = new Set(keys);
   return plaatsingen.map((p, i) => {
     const sleutel = sleutels[i];
     const klaar = _pdfjsBeelden.get(sleutel);

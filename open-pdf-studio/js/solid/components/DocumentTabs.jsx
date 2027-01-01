@@ -1,6 +1,7 @@
 import { For, Show, createSignal, onCleanup } from 'solid-js';
 import { state, findDocumentByPath } from '../../core/state.js';
 import { useTranslation } from '../../i18n/useTranslation.js';
+import { paneDropTarget, clearDropHint } from '../../pdf/split-view/paneel-drop.js';
 import i18next from '../../i18n/config.js';
 import { invoke } from '../../core/platform.js';
 import { previewDock, receiveDock, requestDock } from '../../ui/chrome/tab-dock.js';
@@ -198,6 +199,7 @@ function handleMouseDown(e, index) {
     started: false,
   };
 
+  window.addEventListener('blur', endMouseDrag);
   document.addEventListener('mousemove', onDocMouseMove);
   document.addEventListener('mouseup', onDocMouseUp);
 }
@@ -228,8 +230,9 @@ function onDocMouseMove(e) {
   const { buiten, losGewapend } = losmaakPositie(e.clientX, e.clientY,
     window.innerWidth, window.innerHeight, tabBarRect,
     heeftMeerWeergaven(state.documents[dragState.fromIndex]));
+  const drop = paneDropTarget(e.clientX, e.clientY, true);
   dragState.buiten = buiten;
-  dragState.losGewapend = losGewapend;
+  dragState.losGewapend = losGewapend && !drop;
 
   // Find which tab the mouse is over (reorder)
   let targetIndex = -1;
@@ -272,6 +275,8 @@ async function checkDockTarget(gesture) {
 
 // Stop the in-WebView drag tracking and clear its visual state.
 function endMouseDrag() {
+  clearDropHint();
+  window.removeEventListener('blur', endMouseDrag);
   clearTimeout(dragState?.timer);
   document.removeEventListener('mousemove', onDocMouseMove);
   document.removeEventListener('mouseup', onDocMouseUp);
@@ -314,6 +319,13 @@ async function onDocMouseUp(event) {
   endMouseDrag();
 
   if (!wasStarted || from < 0) return;
+
+  const drop = paneDropTarget(event.clientX, event.clientY);
+  if (drop) {
+    const split = await import('../../pdf/split-view/split-view.js');
+    await split.placeTab(doc, drop);
+    return;
+  }
 
   const besluit = besluitBijLoslaten({ losGewapend, aantalTabs: state.documents.length, buiten });
   if (besluit === 'losmaken') {
@@ -387,7 +399,7 @@ export default function DocumentTabs() {
     if (e.target && e.target.closest && e.target.closest('.document-tab-ctxmenu')) return;
     setCtxMenu(null);
   };
-  const onDocKeyDown = (e) => { if (e.key === 'Escape') setCtxMenu(null); };
+  const onDocKeyDown = (e) => { if (e.key === 'Escape') { setCtxMenu(null); if (dragState) endMouseDrag(); } };
   document.addEventListener('mousedown', onDocClick, true);
   document.addEventListener('keydown', onDocKeyDown);
 

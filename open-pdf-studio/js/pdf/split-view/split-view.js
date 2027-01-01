@@ -20,6 +20,8 @@ import { heeftRustRenderer } from '../../core/platform.js';
 import { nextScaleStep } from '../../core/zoom-display.js';
 import { op } from './split-haken.js';
 import * as S from './split-staat.js';
+import { insertView, leaves, neighbour, replaceLeaf } from './paneel-boom.js';
+import { mirror, nestedLayout } from './paneel-layout.js';
 import {
   viewport, volgViewport, leesAnkers, viewportCanvasMaat, pasViewportMaatAan,
   zetViewportStand, stopPanMomentum, wielPanViewport, zoomStepAtPoint, zoomAtPoint,
@@ -27,7 +29,7 @@ import {
 } from '../pdf-viewport.js';
 import { renderPage, renderContinuous, setViewMode, continuousZoomBy } from '../renderer.js';
 import { renderAnnotationsForPage } from '../../annotations/rendering.js';
-import { paneelBitmaps, paneelPdfjsBeelden, laatPaneelBitmapsLos, vergeetPaneelBeelden } from './paneel-bitmaps.js';
+import { drawMirrors, paneelBitmaps, paneelPdfjsBeelden, laatPaneelBitmapsLos, vergeetPaneelBeelden } from './paneel-bitmaps.js';
 import { metPaneelStand } from './paneel-weergave.js';
 import { viewportGeometrie, weergaveMatrix, weergaveMaat, vermenigvuldig } from '../weergave-rotatie.js';
 import { paginaMaat } from '../weergave-ruimte.js';
@@ -78,6 +80,11 @@ export function splitsWeergave(richting = 'vertical') {
   const doc = getActiveDocument();
   if (!doc?.pdfDoc) return false;
   const bestaand = splitStaatVan(doc);
+  if (bestaand?.boom) {
+    bestaand.boom.richting = richting;
+    installTree(doc, bestaand.boom, bestaand.vakken[bestaand.actief], bestaand.sync);
+    return true;
+  }
   if (bestaand) {
     if (bestaand.richting !== richting) {
       // Richting wisselen (#858): elk paneel houdt zijn pagina en zoom, ook
@@ -125,6 +132,7 @@ export function zetSplitVerhouding(v) {
   const doc = getActiveDocument();
   const st = splitStaatVan(doc);
   if (!st) return;
+  if (st.boom) { st.boom.verhouding = S.klemVerhouding(v); planTekenen(); }
   zetStaat(doc, { ...st, verhouding: S.klemVerhouding(v) });
   pasSplitLayoutToe();
 }
@@ -137,7 +145,11 @@ export function zetSplitVerhouding(v) {
 export function voerSplitOpdrachtUit(id) {
   const doc = getActiveDocument();
   if (!doc?.pdfDoc || vergelijkingVoor()) return false;
-  const actie = splitOpdrachtActie(id, splitStaatVan(doc));
+  const st = splitStaatVan(doc);
+  // Size shortcuts act on the root half containing the active view.
+  const actie = st?.boom
+    ? splitOpdrachtActie(id, { ...st, actief: st.actief < leaves(st.boom.first).length ? 0 : 1 })
+    : splitOpdrachtActie(id, splitStaatVan(doc));
   if (!actie) return false;
   if (actie.soort === 'opheffen') return hefSplitsingOp();
   if (actie.soort === 'splitsen') return splitsWeergave(actie.richting);
@@ -152,6 +164,7 @@ export async function activeerAnderPaneel() {
   const st = splitStaatVan(doc);
   if (!st || !_zichtbaar || !doc.pdfDoc) return false;
   if (gereedschapBezig()) return false;
+  if (st.boom) return focusView(st.boom, st.vakken[(st.actief + 1) % st.vakken.length]);
   if (st.documentIds) {
     const ander = anderDocument(doc, st);
     const index = state.documents.indexOf(ander);
@@ -221,7 +234,17 @@ export function pasSplitLayoutToe() {
   // frame later): wie hierna een stand terugzet, rekent met het juiste vak.
   // Alleen als de lay-out echt veranderde; zonder splitsing blijft alles bij
   // het oude (de ResizeObserver van de viewer doet dan wat hij altijd deed).
-  const sleutel = zichtbaar ? `${st.richting}|${st.actief}|${S.klemVerhouding(st.verhouding)}` : '';
+  const nested = nestedLayout(host, live, zichtbaar && st.boom ? st : null, {
+    name: id => documentById(id)?.fileName || '',
+    close: closeView, wheel: opWiel,
+    update: () => {
+      const current = splitStaatVan();
+      if (!current?.boom) return;
+      zetSplitVerhouding(current.boom.verhouding);
+      planTekenen();
+    },
+  });
+  const sleutel = nested || (zichtbaar ? `${st.richting}|${st.actief}|${S.klemVerhouding(st.verhouding)}` : '');
   if (sleutel !== _layoutSleutel) {
     _layoutSleutel = sleutel;
     // Tabwissel tussen een gesplitst en een niet-gesplitst document: de
@@ -230,7 +253,7 @@ export function pasSplitLayoutToe() {
     try { bewaarStandVoorLayoutwissel(doc?.filePath); } catch { /* geen viewport */ }
     try { pasViewportMaatAan(); } catch { /* geen viewport */ }
   }
-  plaatsNamen(doc,st);
+  plaatsNamen(doc,st?.boom ? null : st);
   plaatsKader();
   if (zichtbaar && (!was || oudeRichting !== (st.richting === 'horizontal'))) planTekenen();
 }
@@ -284,7 +307,16 @@ export function initSplitView() {
     pasSplitLayoutToe();
   });
   op('paginaStructuur', ({ doc, pageMapping, numPages } = {}) => naPaginaStructuur(doc, pageMapping, numPages));
-  op('spiegelKlik', () => {
+  op('spiegelKlik', e => {
+    const pane = e.target?.closest('.nested-mirror');
+    if (pane) {
+      const st = splitStaatVan();
+      const view = st?.vakken?.[Number(pane.dataset.leaf)];
+      if (view) setTimeout(() => {
+        if (splitStaatVan()?.boom === st.boom) focusView(st.boom, view);
+      }, 0);
+      return;
+    }
     // Na de huidige gebeurtenis: een open tekstbewerker krijgt eerst zijn
     // blur en legt de tekst vast.
     setTimeout(() => { activeerAnderPaneel(); }, 0);
@@ -301,6 +333,10 @@ export function initSplitView() {
 
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(() => { if (_zichtbaar) { plaatsKader(); planTekenen(); } });
+    const host = byId('split-host');
+    if (host) new ResizeObserver(() => {
+      if (_zichtbaar && splitStaatVan()?.boom) { pasSplitLayoutToe(); planTekenen(); }
+    }).observe(host);
     ro.observe(pane);
     ro.observe(live);
   }
@@ -319,6 +355,15 @@ function bewaarDocumentStand(doc, stand) {
 
 function zetStaat(doc, staat) {
   if (!doc) return;
+  if (_documentPaar?.boom) {
+    for (const view of _documentPaar.vakken) {
+      if (!staat?.documentIds?.includes(view.id)) {
+        const previous = documentById(view.id);
+        if (view.stand) bewaarDocumentStand(previous, view.stand);
+        vergeetPaneelBeelden(previous);
+      }
+    }
+  }
   const vorigAnder = _documentPaar && anderDocument(null, _documentPaar);
   if (vorigAnder && (!staat?.documentIds?.includes(vorigAnder.id))) {
     bewaarDocumentStand(vorigAnder, _documentPaar.stand);
@@ -352,6 +397,7 @@ function bewaarStaat(doc, staat) {
 }
 
 function anderDocument(doc, st = splitStaatVan(doc)) {
+  if (st?.boom) return null;
   return st?.documentIds
     ? state.documents.find(d => d.id === st.documentIds[1 - st.actief]) || null
     : doc;
@@ -364,9 +410,23 @@ export async function openDocumentInSplit(index) {
   if (!doc?.pdfDoc || !ander || _wisselBezig || gereedschapBezig()) return false;
   if (ander === doc) return splitsWeergave('vertical');
   if (_documentPaar?.documentIds.includes(ander.id)) return true;
+  if (splitStaatVan(doc)?.boom) return placeTab(ander, { index: splitStaatVan(doc).actief, side: 'right' });
+  const stand = await initialView(doc, ander);
+  if (!stand || getActiveDocument() !== doc || !state.documents.includes(ander)) return false;
+  const bestaand = splitStaatVan(doc);
+  const st = {...(bestaand || S.maakSplitStaat('vertical',stand)),stand};
+  st.documentIds = st.actief === 0 ? [doc.id,ander.id] : [ander.id,doc.id];
+  zetStaat(doc,st);
+  _syncBasis = waarnemingLive(doc);
+  pasSplitLayoutToe();
+  planTekenen();
+  return true;
+}
+
+async function initialView(doc, ander) {
   if (!ander.pdfDoc) {
     const { loadPDFIfNeeded } = await import('../loader.js');
-    await loadPDFIfNeeded(ander.filePath, index);
+    await loadPDFIfNeeded(ander.filePath, state.documents.indexOf(ander));
     if (getActiveDocument() !== doc || !state.documents.includes(ander) || !ander.pdfDoc) return false;
   }
   let stand = S.kopieerStand(_documentStanden.get(ander.id));
@@ -387,13 +447,110 @@ export async function openDocumentInSplit(index) {
         rotation:ander.pageRotations?.[page]||0,viewRotation:stand.viewRotation,verankerd:false,strikt:false};
     }
   }
-  const bestaand = splitStaatVan(doc);
-  const st = {...(bestaand || S.maakSplitStaat('vertical',stand)),stand};
-  st.documentIds = st.actief === 0 ? [doc.id,ander.id] : [ander.id,doc.id];
-  zetStaat(doc,st);
-  _syncBasis = waarnemingLive(doc);
+  return stand;
+}
+
+// Adapt the original pair only when inserting a third view. Returning to
+// two panes restores the original editor, shortcuts and divider.
+function asTree(doc, st) {
+  if (st?.boom) return st.boom;
+  if (!st) return { id: doc.id, stand: null };
+  const pane = i => ({ id: st.documentIds?.[i] ?? doc.id, stand: i === st.actief ? null : st.stand });
+  return { richting: st.richting, verhouding: st.verhouding, first: pane(0), second: pane(1) };
+}
+
+function treeState(root, active, sync) {
+  const vakken = leaves(root);
+  if (vakken.length < 2) return null;
+  const actief = vakken.indexOf(active);
+  const documentIds = vakken.map(p => p.id);
+  const base = { actief, richting: root.richting, verhouding: root.verhouding, sync: !!sync };
+  if (vakken.length === 2) {
+    if (documentIds[0] !== documentIds[1]) base.documentIds = documentIds;
+    return { ...base, stand: vakken[1 - actief].stand };
+  }
+  return { ...base, documentIds, boom: root, vakken };
+}
+
+const documentById = id => state.documents.find(d => d.id === id);
+
+function installTree(doc, root, active, sync) {
+  const st = treeState(root, active, sync);
+  if (!st?.documentIds && _documentPaar) zetStaat(getActiveDocument(), null);
+  zetStaat(doc, st);
   pasSplitLayoutToe();
+  _syncBasis = waarnemingLive(doc);
   planTekenen();
+}
+
+// Switching the real editor also switches the ribbon, selection, history,
+// save target and panels. No document is copied or closed by a pane action.
+async function focusView(root, active) {
+  const doc = documentById(active.id);
+  if (!doc?.pdfDoc || _wisselBezig || gereedschapBezig()) return false;
+  const old = getActiveDocument();
+  const st = splitStaatVan(old);
+  const next = active.stand;
+  _wisselBezig = true;
+  let done;
+  _wisselKlaar = new Promise(resolve => { done = resolve; });
+  try {
+    stopPanMomentum();
+    const previous = st?.vakken?.[st.actief];
+    if (previous && leaves(root).includes(previous)) previous.stand = leesLiveStand(old);
+    active.stand = null;
+    installTree(doc, root, active, st?.sync);
+    if (doc !== old) {
+      const { switchToTab } = await import('../../ui/chrome/tabs.js');
+      await switchToTab(state.documents.indexOf(doc), { bewaarPaneel: false });
+    }
+    if (getActiveDocument() !== doc) return false;
+    pasSplitLayoutToe();
+    if (next) await zetLiveStand(doc, next);
+    return true;
+  } finally {
+    _wisselBezig = false;
+    _wisselKlaar = null;
+    done();
+    _syncBasis = waarnemingLive(getActiveDocument());
+    _laatsteKenmerk = null;
+    planTekenen();
+  }
+}
+
+function closeView(index) {
+  const doc = getActiveDocument();
+  const st = splitStaatVan(doc);
+  if (!st?.boom || _wisselBezig || gereedschapBezig()) return;
+  const target = st.vakken[index];
+  const root = replaceLeaf(st.boom, target, null);
+  if (index === st.actief) return focusView(root, neighbour(st.boom, target));
+  installTree(doc, root, st.vakken[st.actief], st.sync);
+}
+
+export function splitActive(side) {
+  return placeTab(getActiveDocument(), { index: splitStaatVan()?.actief ?? 0, side });
+}
+
+export async function placeTab(ander, { index, side }) {
+  const doc = getActiveDocument();
+  const st = splitStaatVan(doc);
+  if (!doc?.pdfDoc || !ander || !state.documents.includes(ander) || _wisselBezig ||
+      gereedschapBezig() || vergelijkingVoor()) return false;
+  const root = asTree(doc, st);
+  const views = leaves(root);
+  const active = views[st?.actief ?? 0];
+  const target = views[index];
+  if (!target || (target.id === ander.id && side === 'center')) return false;
+  const source = views.find(p => p.id === ander.id);
+  const stand = ander === doc ? leesWeergaveStand(doc)
+    : source ? S.kopieerStand(source.stand) : await initialView(doc, ander);
+  if (!stand || getActiveDocument() !== doc || !state.documents.includes(ander) ||
+      splitStaatVan(doc) !== st || _wisselBezig || gereedschapBezig()) return false;
+  const view = { id: ander.id, stand };
+  const next = insertView(root, target, view, side);
+  if (target === active && side === 'center') return focusView(next, view);
+  installTree(doc, next, active, st?.sync);
   return true;
 }
 
@@ -411,7 +568,19 @@ function voorTabWissel(wissel) {
   let aankomst;
   try {
     stopPanMomentum();
-    if (naar.id === st.documentIds[1-st.actief]) {
+    if (st.boom) {
+      const current = st.vakken[st.actief];
+      const selected = st.vakken.find(v => v.id === naar.id);
+      if (selected) {
+        current.stand = leesLiveStand(van);
+        aankomst = selected.stand;
+        selected.stand = null;
+        zetStaat(naar, treeState(st.boom, selected, st.sync));
+      } else {
+        const view = { id: naar.id, stand: null };
+        zetStaat(naar, treeState(replaceLeaf(st.boom, current, view), view, st.sync));
+      }
+    } else if (naar.id === st.documentIds[1-st.actief]) {
       const swap = S.wisselActiefPaneel(st,leesLiveStand(van,{metBeeld:true}));
       aankomst = swap.aankomst;
       zetStaat(naar,swap.staat);
@@ -446,6 +615,23 @@ function voorTabWissel(wissel) {
 function voorDocumentSluiten(sluiting) {
   if (!_documentPaar?.documentIds.includes(sluiting.doc.id)) return;
   const st = _documentPaar;
+  if (st.boom) {
+    let root = st.boom;
+    for (const view of st.vakken.filter(v => v.id === sluiting.doc.id)) {
+      root = replaceLeaf(root, view, null);
+    }
+    const survivors = leaves(root);
+    const active = st.vakken[st.actief];
+    const next = survivors.includes(active) ? active : survivors[0];
+    if (!next) { zetStaat(sluiting.doc, null); return; }
+    sluiting.volgendId = next.id;
+    const doc = documentById(next.id);
+    const stand = next.stand || leesLiveStand(doc);
+    next.stand = null;
+    installTree(doc, root, next, st.sync);
+    sluiting.naRender = () => zetLiveStand(doc, stand);
+    return;
+  }
   sluiting.volgendId = st.documentIds.find(id => id !== sluiting.doc.id);
   const over = state.documents.find(d => d.id === sluiting.volgendId);
   // Als de echte editor sluit, krijgt het overblijvende document precies
@@ -722,7 +908,14 @@ function syncVanLive() {
   const nu = waarnemingLive(doc);
   if (st?.sync && _zichtbaar) {
     const delta = S.syncDelta(_syncBasis, nu);
-    if (delta) {
+    if (delta && st.boom) {
+      st.vakken.forEach((v, i) => {
+        if (i !== st.actief && v.stand) v.stand = S.pasSyncToe(v.stand, delta, {
+          cssW: mirror(i).clientWidth, cssH: mirror(i).clientHeight,
+        });
+      });
+      planTekenen();
+    } else if (delta) {
       const pane = byId('split-pane');
       const W = pane?.clientWidth || 0;
       const H = pane?.clientHeight || 0;
@@ -751,7 +944,7 @@ function opWiel(e) {
   e.stopPropagation();
   const doc = getActiveDocument();
   const st = splitStaatVan(doc);
-  const pane = byId('split-pane');
+  const pane = e.currentTarget;
   if (!st || !_zichtbaar || !pane || !doc?.pdfDoc) return;
   const W = pane.clientWidth;
   const H = pane.clientHeight;
@@ -771,8 +964,9 @@ function opWiel(e) {
   const r = pane.getBoundingClientRect();
   const px = e.clientX - r.left;
   const py = e.clientY - r.top;
-  const spiegelDoc = anderDocument(doc,st);
-  let s = bijgewerkteStand(spiegelDoc, st.stand, W, H);
+  const view = st.vakken?.[Number(pane.dataset.leaf)];
+  const spiegelDoc = view ? documentById(view.id) : anderDocument(doc,st);
+  let s = bijgewerkteStand(spiegelDoc, view ? view.stand : st.stand, W, H);
   if (zoomen) {
     if (!e.deltaY) return;
     const huidig = s.vp ? s.vp.zoom : s.scale;
@@ -794,7 +988,8 @@ function opWiel(e) {
   } else {
     s = { ...s, ...S.klemScroll(s.layout, (s.scrollLeft || 0) + dx, (s.scrollTop || 0) + dy, W, H) };
   }
-  bewaarStaat(doc, { ...st, stand: s });
+  if (view) view.stand = s;
+  else bewaarStaat(doc, { ...st, stand: s });
   planTekenen();
 }
 
@@ -875,9 +1070,31 @@ function koppelScheiding(scheiding) {
 
 function naPaginaStructuur(doc, pageMapping, numPages) {
   const st = splitStaatVan(doc);
-  if (st?.documentIds && anderDocument(getActiveDocument(),st) !== doc) return;
-  if (!st?.stand) return;
-  const s = S.kopieerStand(st.stand);
+  if (!st) return;
+  const changed = [];
+  if (st.boom) {
+    for (const view of st.vakken) {
+      if (view.id !== doc.id || !view.stand) continue;
+      view.stand = remapView(view.stand, pageMapping, numPages);
+      changed.push(view.stand);
+    }
+  } else {
+    if (st.documentIds && anderDocument(getActiveDocument(), st) !== doc) return;
+    if (!st.stand) return;
+    const stand = remapView(st.stand, pageMapping, numPages);
+    bewaarStaat(doc, { ...st, stand });
+    changed.push(stand);
+  }
+  if (!changed.length) return;
+  const paginas = changed.every(v => v.modus === 'single')
+    ? [...new Set(changed.map(v => v.page))]
+    : Array.from({ length: numPages || 0 }, (_, i) => i + 1);
+  vernieuwPaginaMaten(doc, paginas);
+  planTekenen();
+}
+
+function remapView(stand, pageMapping, numPages) {
+  const s = S.kopieerStand(stand);
   const oud = s.page;
   const nieuw = S.paginaNaStructuur(oud, pageMapping, numPages);
   s.page = nieuw;
@@ -897,11 +1114,7 @@ function naPaginaStructuur(doc, pageMapping, numPages) {
     s.layout = null;
     s.naarPagina = nieuw;
   }
-  bewaarStaat(doc, { ...st, stand: s });
-  // Paginamaten van pagina's die van plaats wisselden zijn verouderd.
-  const paginas = s.modus === 'single' ? [nieuw] : Array.from({ length: numPages || 0 }, (_, i) => i + 1);
-  vernieuwPaginaMaten(doc, paginas);
-  planTekenen();
+  return s;
 }
 
 function vernieuwPaginaMaten(doc, paginas) {
@@ -919,6 +1132,9 @@ function vernieuwPaginaMaten(doc, paginas) {
       } catch { /* pagina bestaat niet meer */ }
     }
     const st = splitStaatVan(doc);
+    for (const view of st?.vakken || []) {
+      if (view.id === doc.id && view.stand?.matenVerouderd) view.stand.matenVerouderd = false;
+    }
     if (st?.stand?.matenVerouderd) bewaarStaat(doc, { ...st, stand: { ...st.stand, matenVerouderd: false } });
     planTekenen();
   })();
@@ -1121,22 +1337,33 @@ function tekenSpiegelNu() {
   if (!_zichtbaar) return;
   const liveDoc = getActiveDocument();
   const st = splitStaatVan(liveDoc);
-  const doc = anderDocument(liveDoc,st);
-  const pane = byId('split-pane');
-  if (!st?.stand || !pane || !doc?.pdfDoc) return;
+  if (st?.boom) {
+    drawMirrors(st.vakken.length - 1, frame => {
+      st.vakken.forEach((view, i) => {
+        if (i !== st.actief) drawMirror(documentById(view.id), view.stand, mirror(i), stand => { view.stand = stand; }, frame);
+      });
+    });
+    return;
+  }
+  if (st) drawMirror(anderDocument(liveDoc, st), st.stand, byId('split-pane'),
+    stand => bewaarStaat(liveDoc, { ...st, stand }));
+}
+
+function drawMirror(doc, saved, pane, save, frame) {
+  if (!saved || !pane || !doc?.pdfDoc) return;
   const W = pane.clientWidth;
   const H = pane.clientHeight;
   if (!(W > 0 && H > 0)) return;
   const dpr = window.devicePixelRatio || 1;
   const doeken = canvassenVan(pane, W, H, dpr);
   if (!doeken) return;
-  const stand = bijgewerkteStand(doc, st.stand, W, H);
-  bewaarStaat(liveDoc, { ...st, stand });
+  const stand = bijgewerkteStand(doc, saved, W, H);
+  save(stand);
   const plaatsingen = plaatsingenVan(doc, stand, W, H);
   laadAnnotatiesVoor(doc, plaatsingen);
   _tekenBezig = true;
   try {
-    tekenPaginaLaag(doc, stand, plaatsingen, doeken.pdf, W, H, dpr);
+    tekenPaginaLaag(doc, stand, plaatsingen, doeken.pdf, W, H, dpr, frame);
     tekenAnnotatieLaag(doc, stand, plaatsingen, doeken.ann, W, H, dpr);
   } catch (e) {
     console.warn('[split-view] tekenen van het tweede paneel mislukt:', e);
@@ -1163,12 +1390,12 @@ function laadAnnotatiesVoor(doc, plaatsingen) {
 // Per plaatsing het beste paginabeeld (zie paneel-bitmaps.js: budget en
 // claims, zodat het paneel de bitmap van de viewer niet verdringt en niet in
 // een renderlus komt).
-function paginaBeelden(doc, plaatsingen, W, H, dpr) {
+function paginaBeelden(doc, plaatsingen, W, H, dpr, frame) {
   if (heeftRustRenderer() && doc.filePath) {
-    return paneelBitmaps(plaatsingen, { filePath: doc.filePath, dpr, W, H, opKlaar: planTekenen });
+    return paneelBitmaps(plaatsingen, { filePath: doc.filePath, frame, dpr, W, H, opKlaar: planTekenen });
   }
   // Webversie en documenten zonder pad: PDF.js tekent de pagina.
-  return paneelPdfjsBeelden(doc, plaatsingen, { dpr, W, H, opKlaar: planTekenen });
+  return paneelPdfjsBeelden(doc, plaatsingen, { frame, dpr, W, H, opKlaar: planTekenen });
 }
 
 // De kleur rond de pagina's in het tweede paneel: de eigen kleur van de
@@ -1179,12 +1406,12 @@ function paneelAchtergrond(s) {
   return eigenAchtergrond() || (s?.vp ? achtergrondKleur() : (s?.achtergrond || achtergrondKleur()));
 }
 
-function tekenPaginaLaag(doc, s, plaatsingen, doek, W, H, dpr) {
+function tekenPaginaLaag(doc, s, plaatsingen, doek, W, H, dpr, frame) {
   const ctx = doek.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // Per pagina de beste bitmap; zolang die er niet allemaal scherp zijn,
   // toont het paneel de bevroren opname van de wissel (als die nog klopt).
-  const beelden = paginaBeelden(doc, plaatsingen, W, H, dpr);
+  const beelden = paginaBeelden(doc, plaatsingen, W, H, dpr, frame);
   const allesScherp = beelden.every((b) => b.exact);
   const sleutel = S.beeldSleutel(s, { filePath: doc.filePath, cssW: W, cssH: H, extra: beeldExtra(doc) });
   if (s.bevroren && s.bevroren.sleutel === sleutel && !allesScherp) {
@@ -1269,6 +1496,13 @@ export function splitOverzicht(doc = getActiveDocument()) {
   const st = splitStaatVan(doc);
   if (!st) return null;
   const live = doc ? { page: doc.currentPage, scale: doc.scale, modus: S.modusVan(doc) } : null;
+  if (st.boom) return {
+    documentIds: st.documentIds, actief: st.actief, richting: st.richting,
+    verhouding: st.verhouding, sync: st.sync,
+    panelen: st.vakken.map(({ stand }, i) => i === st.actief ? live : {
+      page: stand.page, scale: stand.vp?.zoom ?? stand.scale, modus: stand.modus,
+    }),
+  };
   const ander = st.stand ? { page: st.stand.page, scale: st.stand.vp ? st.stand.vp.zoom : st.stand.scale, modus: st.stand.modus } : null;
   return {
     documentIds: st.documentIds || [doc.id,doc.id],

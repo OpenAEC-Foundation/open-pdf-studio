@@ -64,8 +64,8 @@ export const SPIEGEL_SELECTOR = '#split-pane';
  */
 export function paneelVoorDoel(el) {
   if (!el || typeof el.closest !== 'function') return null;
-  if (el.closest(SPIEGEL_SELECTOR)) return 'spiegel';
-  if (el.closest('#split-divider')) return 'scheiding';
+  if (el.closest(SPIEGEL_SELECTOR) || el.closest('.nested-mirror')) return 'spiegel';
+  if (el.closest('#split-divider') || el.closest('.nested-divider')) return 'scheiding';
   if (el.closest('#pdf-container')) return 'live';
   return null;
 }

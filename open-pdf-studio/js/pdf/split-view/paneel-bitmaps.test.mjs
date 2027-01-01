@@ -207,3 +207,16 @@ test('PDF.js: met veel zichtbare pagina\'s geen renderlus', async () => {
   assert.equal(renders, pb.PANEEL_BUDGET, `elke pagina binnen het budget één keer: ${renders}`);
   pb.vergeetPaneelBeelden(doc);
 });
+
+test('three mirrors share their budget and publish their claims together', () => {
+  const claims = [];
+  const cache = { ...pbc, claimBitmaps: (_, keys) => claims.push(keys),
+    getCachedBitmap: () => ({ bitmap: { width: 100 } }) };
+  pb.drawMirrors(3, frame => {
+    for (const filePath of ['a.pdf', 'b.pdf', 'c.pdf']) {
+      pb.paneelBitmaps(plaatsingen(4), { frame, filePath, W: 400, H: 600, cache });
+    }
+  }, cache);
+  assert.equal(claims.length, 1);
+  assert.equal(new Set(claims[0]).size, pb.PANEEL_BUDGET);
+});
