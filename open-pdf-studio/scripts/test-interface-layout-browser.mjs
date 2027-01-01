@@ -42,6 +42,37 @@ try {
   await tab('drawing');
   const snap = page.locator('.ribbon-group[data-group="drawing.snap"]');
   await snap.waitFor();
+  // Compact groups must fit all tools above their captions (#1735).
+  async function checkGrid(id, minimum) {
+    const group = page.locator(`.ribbon-group[data-group="${id}"]`);
+    await group.waitFor({ state: 'visible' });
+    await page.waitForFunction((key) => {
+      const el = document.querySelector(`.ribbon-group[data-group="${key}"]`);
+      return el?.matches('.ribbon-group-smal, .ribbon-group-compact:not(.ribbon-group-ruim)');
+    }, id);
+    const grid = await group.evaluate((el) => {
+      const label = el.querySelector('.ribbon-group-label').getBoundingClientRect();
+      const bounds = el.getBoundingClientRect();
+      const tools = [...el.querySelectorAll('.ribbon-btn')].map((btn) => btn.getBoundingClientRect());
+      return {
+        count: tools.length,
+        caption: label.height > 0 && Math.abs(label.bottom - bounds.bottom) <= 0.5,
+        inside: tools.every(b => b.width && b.height && b.top >= bounds.top - 0.5 && b.bottom <= label.top + 0.5),
+        columns: new Set(tools.map(b => b.left)).size,
+      };
+    });
+    assert.ok(grid.count >= minimum && grid.caption && grid.inside, `${id} clipped: ${JSON.stringify(grid)}`);
+    assert.equal(grid.columns, Math.ceil(grid.count / 3), `${id} packs three tools per column`);
+  }
+  // At 1500px the English Measure group may already show full text.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await checkGrid('drawing.draw', 23);
+  await checkGrid('drawing.annotate', 14);
+  await tab('comment');
+  await checkGrid('comment.measure', 6);
+  await page.setViewportSize({ width: 1500, height: 900 });
+  await tab('drawing');
+  await snap.waitFor();
   const wide = (await snap.boundingBox()).width;
   await snap.locator('.ribbon-group-label').click({ button: 'right' });
   await page.locator('[data-group-state="collapsed"]').click();
