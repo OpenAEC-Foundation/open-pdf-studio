@@ -608,6 +608,7 @@ js/annotations/stamp-keuze.test.mjs
 js/pdf/dynamic-stamp-rondgang.test.mjs
 js/i18n/dynamic-stamp-i18n.test.mjs
 js/herstel/planning.test.mjs
+js/herstel/groottegrens.test.mjs
 js/herstel/manifest.test.mjs
 js/herstel/opslag.test.mjs
 js/herstel/beleid.test.mjs

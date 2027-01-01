@@ -1586,6 +1586,7 @@
     "jpegFiles": "JPEG görüntüsü"
   },
   "recovery": {
+    "sizeLimit": "Bu PDF kurtarma kopyaları için çok büyük. Değişiklikleri {{save}} yoluyla düzenli olarak kaydedin.",
     "title": "Kaydedilmemiş çalışmayı kurtar",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio geçen sefer normal şekilde kapanmadı. Bu belgelerdeki kaydedilmemiş çalışma korundu:",

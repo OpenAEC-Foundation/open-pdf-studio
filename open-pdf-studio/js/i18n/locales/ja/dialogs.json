@@ -1586,6 +1586,7 @@
     "jpegFiles": "JPEG 画像"
   },
   "recovery": {
+    "sizeLimit": "この PDF はサイズが大きすぎるため、復元用コピーを作成できません。{{save}} でこまめに保存してください。",
     "title": "保存されていない作業の復元",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "前回、Open PDF Studio は正常に終了しませんでした。次のドキュメントの保存されていない作業が保持されています:",

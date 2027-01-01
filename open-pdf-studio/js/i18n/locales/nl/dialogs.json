@@ -1603,6 +1603,7 @@
     "jpegFiles": "JPEG-afbeelding"
   },
   "recovery": {
+    "sizeLimit": "Deze pdf is te groot voor herstelkopieën. Sla je wijzigingen regelmatig op via {{save}}.",
     "title": "Niet-opgeslagen werk herstellen",
     "menu": "Niet-opgeslagen werk herstellen ({{count}})…",
     "intro": "Open PDF Studio is de vorige keer niet normaal afgesloten. Van deze documenten is niet-opgeslagen werk bewaard:",

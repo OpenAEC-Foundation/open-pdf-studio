@@ -1586,6 +1586,7 @@
     "jpegFiles": "JPEG-bilde"
   },
   "recovery": {
+    "sizeLimit": "Denne PDF-filen er for stor for gjenopprettingskopier. Lagre jevnlig via {{save}}.",
     "title": "Gjenopprett ulagret arbeid",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio ble ikke avsluttet normalt forrige gang. Ulagret arbeid er tatt vare på for disse dokumentene:",

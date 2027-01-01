@@ -1586,6 +1586,7 @@
     "jpegFiles": "JPEG 图像"
   },
   "recovery": {
+    "sizeLimit": "此 PDF 过大，无法创建恢复副本。请定期通过“{{save}}”保存更改。",
     "title": "恢复未保存的工作",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio 上次没有正常关闭。已为以下文档保留未保存的工作：",

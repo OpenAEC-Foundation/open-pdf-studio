@@ -1598,6 +1598,7 @@
     "jpegFiles": "Imagen JPEG"
   },
   "recovery": {
+    "sizeLimit": "Este PDF es demasiado grande para crear copias de recuperación. Guarde los cambios con frecuencia mediante {{save}}.",
     "title": "Recuperar trabajo no guardado",
     "menu": "Recuperar trabajo no guardado ({{count}})…",
     "intro": "Open PDF Studio no se cerró correctamente la última vez. Se conservó el trabajo no guardado de estos documentos:",

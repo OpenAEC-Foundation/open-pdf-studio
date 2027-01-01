@@ -1586,6 +1586,7 @@
     "jpegFiles": "JPEG-kép"
   },
   "recovery": {
+    "sizeLimit": "Ez a PDF túl nagy a helyreállítási másolatokhoz. Mentse rendszeresen a módosításokat a {{save}} menüponttal.",
     "title": "Nem mentett munka helyreállítása",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Az Open PDF Studio legutóbb nem állt le szabályosan. Ezeknek a dokumentumoknak a nem mentett munkája megmaradt:",

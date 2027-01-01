@@ -1586,6 +1586,7 @@
     "jpegFiles": "Immagine JPEG"
   },
   "recovery": {
+    "sizeLimit": "Questo PDF è troppo grande per creare copie di ripristino. Salva regolarmente tramite {{save}}.",
     "title": "Recupera il lavoro non salvato",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "L'ultima volta Open PDF Studio non è stato chiuso normalmente. Il lavoro non salvato di questi documenti è stato conservato:",

@@ -1586,6 +1586,7 @@
     "jpegFiles": "Obraz JPEG"
   },
   "recovery": {
+    "sizeLimit": "Ten plik PDF jest za duży, aby tworzyć kopie do odzyskiwania. Regularnie zapisuj zmiany za pomocą {{save}}.",
     "title": "Odzyskaj niezapisaną pracę",
     "menu": "Recover unsaved work ({{count}})…",
     "intro": "Open PDF Studio nie został ostatnio zamknięty prawidłowo. Zachowano niezapisaną pracę z tych dokumentów:",
