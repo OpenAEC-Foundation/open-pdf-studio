@@ -536,25 +536,20 @@ fn standaard_app_status() -> standaard_app::StandaardAppStatus {
         let eigen_exe = std::env::current_exe()
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_default();
-        let prog_id = standaard_app::lees_tekst(
-            HKEY_CURRENT_USER,
-            r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.pdf\UserChoice",
-            Some("ProgId"),
-        );
-        let is_default = prog_id.as_deref().is_some_and(|prog_id| {
-            let open_opdracht = standaard_app::lees_tekst(
-                HKEY_CLASSES_ROOT,
-                &format!(r"{}\shell\open\command", prog_id.trim()),
-                None,
-            );
-            standaard_app::is_onze_pdf_app(prog_id, open_opdracht.as_deref(), &eigen_exe)
+        let prog_id = standaard_app::pdf_progid().or_else(|| {
+            standaard_app::lees_tekst(
+                HKEY_CURRENT_USER,
+                r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.pdf\UserChoice",
+                Some("ProgId"),
+            )
         });
-        standaard_app::StandaardAppStatus {
-            is_default: Some(is_default),
-            current: prog_id.map(|p| p.trim().to_string()).filter(|p| !p.is_empty()),
-            can_set: true,
-            reason: None,
-        }
+        standaard_app::windows_status(prog_id, &eigen_exe, |id| {
+            standaard_app::lees_tekst(
+                HKEY_CLASSES_ROOT,
+                &format!(r"{}\shell\open\command", id),
+                None,
+            )
+        })
     }
 
     #[cfg(target_os = "linux")]

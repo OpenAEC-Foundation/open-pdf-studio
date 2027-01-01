@@ -1,5 +1,5 @@
-//! Of Open PDF Studio de standaard-app voor .pdf is, uit het register (alleen
-//! lezen). Dit gebeurde met `reg.exe query`; een extra systeemproces kort na
+//! Of Open PDF Studio de standaard-app voor .pdf is, via Windows Shell en
+//! het register (alleen lezen). Dit gebeurde met `reg.exe query`; een extra systeemproces kort na
 //! de start laat beveiligingssoftware de app afsluiten (#524).
 //!
 //! Op Linux: de desktop-id die `xdg-mime query default application/pdf`
@@ -73,13 +73,56 @@ pub fn is_onze_pdf_app(prog_id: &str, open_opdracht: Option<&str>, eigen_exe: &s
     if prog.is_empty() {
         return false;
     }
-    if prog.contains("openpdfstudio") {
+    if prog.contains("openpdfstudio") || prog == r"applications\open-pdf-studio.exe" {
         return true;
     }
     let Some(opdracht) = open_opdracht else { return false };
     let opdracht = opdracht.to_lowercase();
     let exe = eigen_exe.trim().to_lowercase();
     opdracht.contains("openpdfstudio") || (!exe.is_empty() && opdracht.contains(&exe))
+}
+
+/// Vraag Windows naar de effectieve koppeling. De installer kan de klasse
+/// voor .pdf registreren zonder dat er een persoonlijke UserChoice bestaat.
+#[cfg(target_os = "windows")]
+pub fn pdf_progid() -> Option<String> {
+    use windows_sys::Win32::UI::Shell::{AssocQueryStringW, ASSOCF_NONE, ASSOCSTR_PROGID};
+    use windows_sys::Win32::Foundation::{S_FALSE, S_OK};
+
+    let ext = windows_sys::core::w!(".pdf");
+    let mut lengte = 0;
+    // SAFETY: de eerste aanroep vraagt de lengte inclusief de afsluitende nul.
+    let hr = unsafe {
+        AssocQueryStringW(ASSOCF_NONE, ASSOCSTR_PROGID, ext, std::ptr::null(), std::ptr::null_mut(), &mut lengte)
+    };
+    if hr != S_FALSE || lengte < 2 {
+        return None;
+    }
+    let mut buf = vec![0u16; lengte as usize];
+    // SAFETY: buf bevat het gevraagde aantal UTF-16-code-eenheden.
+    let hr = unsafe {
+        AssocQueryStringW(ASSOCF_NONE, ASSOCSTR_PROGID, ext, std::ptr::null(), buf.as_mut_ptr(), &mut lengte)
+    };
+    if hr != S_OK {
+        return None;
+    }
+    let einde = buf.iter().position(|&c| c == 0)?;
+    let id = String::from_utf16_lossy(&buf[..einde]);
+    (!id.trim().is_empty()).then_some(id)
+}
+
+/// Geen leesbare koppeling is geen bewijs dat een andere app standaard is.
+/// Voorkeuren mag wel de Windows-instellingen blijven openen.
+pub fn windows_status(
+    prog_id: Option<String>,
+    eigen_exe: &str,
+    lees_opdracht: impl FnOnce(&str) -> Option<String>,
+) -> StandaardAppStatus {
+    let current = prog_id.map(|p| p.trim().to_string()).filter(|p| !p.is_empty());
+    let is_default = current.as_deref().map(|id| {
+        is_onze_pdf_app(id, lees_opdracht(id).as_deref(), eigen_exe)
+    });
+    StandaardAppStatus { is_default, current, can_set: true, reason: None }
 }
 
 /// Leest een tekstwaarde (REG_SZ of REG_EXPAND_SZ, niet uitgevouwen, zoals
@@ -132,6 +175,27 @@ mod tests {
     #[test]
     fn progid_van_de_app() {
         assert!(is_onze_pdf_app("OpenPDFStudio.pdf", None, EXE));
+    }
+
+    #[test]
+    fn windows_open_with_zonder_open_opdracht() {
+        assert!(is_onze_pdf_app(r"Applications\OPEN-PDF-STUDIO.EXE", None, EXE));
+        assert!(!is_onze_pdf_app(r"Applications\open-pdf-studio.exe.bak", None, EXE));
+    }
+
+    #[test]
+    fn windows_onbekend_is_geen_andere_lezer() {
+        for id in [None, Some("  ".into())] {
+            let status = super::windows_status(id, EXE, |_| panic!("geen ProgId"));
+            assert_eq!(status.is_default, None);
+            assert!(status.can_set);
+            assert!(serde_json::to_value(status).unwrap()["isDefault"].is_null());
+        }
+        let eigen = super::windows_status(Some("OpenPDFStudio.pdf".into()), EXE, |_| None);
+        assert_eq!(eigen.is_default, Some(true));
+        let ander = super::windows_status(Some(" AndereLezer.pdf ".into()), EXE, |_| None);
+        assert_eq!(ander.is_default, Some(false));
+        assert_eq!(ander.current.as_deref(), Some("AndereLezer.pdf"));
     }
 
     #[test]
