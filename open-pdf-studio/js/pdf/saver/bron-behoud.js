@@ -82,6 +82,7 @@ const pdfjsId = (ref) => (ref.generationNumber ? `${ref.objectNumber}R${ref.gene
  * @param {import('pdf-lib').PDFContext} context
  * @param {object[]} annotaties  de modellen van de pagina
  * @param {Set<string>} teVervangen  ref.tag van de woordenboeken die de saver vervangt
+ * @param {Map<string, PDFDict>} [inlineHighlights]  te vervangen directe markeringen op deze pagina
  * @param {(ann: object) => PDFRef|null} [verwachteLaag]  de OCG die de saver zou schrijven
  * @param {PDFRef|null} [standaardLaag]  de OCG van de standaardlaag
  * @param {(ann: object) => object} [ruw]  het kale object achter een model uit
@@ -89,18 +90,23 @@ const pdfjsId = (ref) => (ref.generationNumber ? `${ref.objectNumber}R${ref.gene
  *   gaat via de proxy van de store tientallen keren trager (#581)
  * @returns {Map<string, object>} model-id -> plan
  */
-export function planBronnen(context, annotaties, teVervangen, { verwachteLaag = () => null, standaardLaag = null, ruw = (a) => a } = {}) {
+export function planBronnen(context, annotaties, teVervangen, { inlineHighlights, verwachteLaag = () => null, standaardLaag = null, ruw = (a) => a } = {}) {
   const plannen = new Map();
   const geclaimd = new Set();
   for (const model of annotaties || []) {
     const ann = model ? ruw(model) : model;
     const b = ann?.pdfBron;
     if (!b || typeof b !== 'object' || b.id !== ann.id || plannen.has(ann.id)) continue;
-    const ref = refUitId(b.ref);
-    if (!ref || !teVervangen.has(ref.tag) || geclaimd.has(ref.tag)) continue;
-    const dict = context.lookup(ref);
+    const inline = inlineHighlights?.get(b.ref);
+    const origineel = refUitId(b.ref);
+    if (!inline && (!origineel || !teVervangen.has(origineel.tag))) continue;
+    const sleutel = inline || origineel.tag;
+    if (geclaimd.has(sleutel)) continue;
+    const dict = inline || context.lookup(origineel);
     if (!(dict instanceof PDFDict) || dictVingerafdruk(dict) !== b.dfp) continue;
-    geclaimd.add(ref.tag);
+    geclaimd.add(sleutel);
+    // Promote only a verified, still present inline dictionary (#1727).
+    const ref = inline ? context.register(dict) : origineel;
 
     const nu = veldVingerafdrukken(ann);
     const anders = verschillendeVelden(b.velden, nu);

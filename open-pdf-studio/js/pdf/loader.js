@@ -1280,7 +1280,9 @@ async function loadAnnotationsForSinglePage(doc, pageNum, waitForColors = false)
 
   // Resolve pdf-lib doc early so both stamp images and colors can use it
   let pdfLibDoc = doc._sharedPdfLibDoc || null;
-  if (!pdfLibDoc && (waitForColors || hasSquareAnnotations)) {
+  // An immediate save needs each Highlight's metadata and appearance before
+  // the page is marked ready, even if all entries are indirect (#1727).
+  if (!pdfLibDoc && (waitForColors || hasSquareAnnotations || annotations.some(a => a.subtype === 'Highlight'))) {
     const _pl0 = performance.now();
     pdfLibDoc = await getSharedPdfLibDoc(doc);
     console.log(`[PERF] page ${pageNum}: getSharedPdfLibDoc: ${(performance.now() - _pl0).toFixed(0)}ms`);

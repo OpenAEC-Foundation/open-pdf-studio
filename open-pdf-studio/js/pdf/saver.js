@@ -25,6 +25,7 @@ import { legDocumentVast, blijfBijOrigineel, wisselNaarNieuwBestand } from './ho
 import { bestandsnaamUitPad } from '../core/bestandsnaam.js';
 import { getCachedPdfBytes, setCachedPdfBytes, clearCachedPdfBytes, rememberPreviousPdfBytes, hidePdfABar } from './loader.js';
 import { onthoudOpgeslagenVersie } from './handtekeningen/opgeslagen-versie.js';
+import { inlineHighlightId } from './loader/extra-sleutel.js';
 import { PDFDocument, PDFString, PDFHexString, PDFName, PDFArray, PDFDict, PDFStream, degrees,
   PDFTextField, PDFCheckBox, PDFDropdown, PDFRadioGroup, PDFOptionList } from 'pdf-lib';
 import { embedPngSnel } from './embed-png-rust.js';
@@ -675,12 +676,13 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
         '/Text', '/FreeText', '/Stamp', '/Caret', '/FileAttachment'
       ]);
       let annotsArray = [];
+      const inlineHighlights = new Map();
       const verwijderdeRefs = []; // weggehaald en uit het model herschreven
       const annotsRef = page.node.get(PDFName.of('Annots'));
       if (annotsRef) {
         const lookedUp = context.lookup(annotsRef);
         if (lookedUp instanceof PDFArray) {
-          for (const ref of lookedUp.asArray()) {
+          for (const [slot, ref] of lookedUp.asArray().entries()) {
             if (!pageAnnotsLoaded) {
               annotsArray.push(ref); // Pagina niet geladen: bestand is de waarheid
               continue;
@@ -698,6 +700,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             } else if (dict.get(PDFName.of('OPS_SnippetKey'))) {
               oudeKnipselStempels.push(ref); // wordt vervangen; resten opruimen
             } else {
+              if (ref instanceof PDFDict && subtype === '/Highlight') inlineHighlights.set(inlineHighlightId(slot), ref);
               verwijderdeRefs.push(ref);
             }
           }
@@ -737,6 +740,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
       // annotatie op haar model-id) en niet op een pagina die de app draaide.
       const bronPlannen = (alleenAnnotaties || appRotation) ? new Map()
         : planBronnen(context, pageAnnotations, new Set(verwijderdeRefs.map((r) => r.tag)), {
+          inlineHighlights,
           verwachteLaag: (a) => ocVoorAnnotatie(laagOcgs, a),
           standaardLaag: ocVoorAnnotatie(laagOcgs, {}),
           ruw: kaalModel,
@@ -746,7 +750,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
       // A note is not among them: flattened, its text would be gone.
       const toontBestand = (a) => a.type !== 'comment' && opgeslagenStand(a);
       const vlakPlannen = alleenAnnotaties && !appRotation && pageAnnotations.some(toontBestand)
-        ? planBronnen(context, pageAnnotations.filter(toontBestand), new Set(verwijderdeRefs.map((r) => r.tag)), { ruw: kaalModel })
+        ? planBronnen(context, pageAnnotations.filter(toontBestand), new Set(verwijderdeRefs.map((r) => r.tag)), { inlineHighlights, ruw: kaalModel })
         : new Map();
       // The shift in PDF points of an annotation that only moved, or null.
       const pdfVerschuiving = (ann) => {

@@ -3,6 +3,12 @@
 // genormaliseerde /Rect, en soms een iets opgerekte. Deze zoekroutine legt de
 // twee bij elkaar.
 
+// pdf.js gives a direct dictionary a temporary annot_ id. Match only
+// direct Highlights, in their /Annots order, and keep the original slot
+// for the saver. Other types (e.g. popups) can move or disappear in pdf.js.
+export const isInlineHighlight = (a) => a?.subtype === 'Highlight' && a.id?.startsWith?.('annot_');
+export const inlineHighlightId = (slot) => `inline-highlight:${slot}`;
+
 const sleutel = (r) => `${r[0]},${r[1]},${r[2]},${r[3]}`;
 
 /**
@@ -11,7 +17,11 @@ const sleutel = (r) => `${r[0]},${r[1]},${r[2]},${r[3]}`;
  * anders op de /Rect.
  */
 export function extraVoorAnnotatie(annotColorMap, annot) {
-  return (annot?.id && annotColorMap?.get(`@ref:${annot.id}`)) || zoekExtraKleuren(annotColorMap, annot?.rect);
+  const eigen = annot?.id && annotColorMap?.get(`@ref:${annot.id}`);
+  // If pdf.js dropped a malformed inline entry, the remaining occurrences
+  // cannot safely be paired. Never copy a neighbour's fields by rectangle.
+  if (eigen || (annotColorMap?.inlineHighlights && isInlineHighlight(annot))) return eigen;
+  return zoekExtraKleuren(annotColorMap, annot?.rect);
 }
 
 export function zoekExtraKleuren(annotColorMap, rect) {

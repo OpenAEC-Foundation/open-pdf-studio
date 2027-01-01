@@ -1,3 +1,4 @@
+import { inlineHighlightId } from './extra-sleutel.js';
 import { preserveDashPattern } from '../../annotations/line-types.js';
 import { lijnkleurUitAp, vulkleurUitAp } from './ap-lijnkleur.js';
 import { apSomKomtOvereen, daLijnkleur, dsOpmaakLezen, randkleurVoorTekst, TEKSTVAK_RANDSLEUTEL } from '../tekstvak-interop.js';
@@ -421,8 +422,14 @@ export async function extractAnnotationColors(pageNum, pdfDoc) {
       if (!annotDict) continue;
       const bronRef = annots.get(i);
       let uiterlijk = null;
+      let bronId;
       if (Number.isInteger(bronRef?.objectNumber)) {
-        const bronId = `${bronRef.objectNumber}R${bronRef.generationNumber || ''}`;
+        bronId = `${bronRef.objectNumber}R${bronRef.generationNumber || ''}`;
+      } else if (annotDict.get(PDFName.of('Subtype'))?.toString() === '/Highlight') {
+        bronId = inlineHighlightId(i);
+        (colorMap.inlineHighlights ??= []).push(bronId);
+      }
+      if (bronId) {
         bronnen.set(bronId, dictVingerafdruk(annotDict));
         uiterlijk = leesOpgeslagenUiterlijk(context, annotDict);
         if (uiterlijk) uiterlijken.set(bronId, uiterlijk);
@@ -2310,9 +2317,7 @@ const result = {};
       // gegevens: markeringen op dezelfde woorden hebben dezelfde /Rect, en de
       // latere gaf anders haar /IT, /NM en /Subj aan de eerdere. Zie
       // extra-sleutel.js.
-      const ref = annots.get(i);
-      const refSleutel = Number.isInteger(ref?.objectNumber)
-        ? `@ref:${ref.objectNumber}R${ref.generationNumber || ''}` : null;
+      const refSleutel = bronId ? `@ref:${bronId}` : null;
       if (refSleutel && TEKSTCORRECTIE_SOORTEN.has(subtypeName)) colorMap.set(refSleutel, colors);
       if (refSleutel) {
         const zelfde = perRect.get(key);

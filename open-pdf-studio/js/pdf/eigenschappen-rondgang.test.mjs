@@ -517,3 +517,40 @@ test('alle annotatie-woordenboeken zijn geldig', async () => {
   const { bytes } = await rondgang([rechthoek({ marked: true, nm: 'n', pdfSubject: 's' })]);
   for (const { dict } of await woordenboeken(bytes)) assert.ok(dict instanceof PDFDict);
 });
+
+for (const indeling of ['DI', 'ID', 'DD', 'II']) {
+  test(`#1727 overlappende markeringen behouden elk hun eigen woordenboek en uiterlijk (${indeling})`, async () => {
+    const pdf = await PDFDocument.create();
+    const blad = pdf.addPage([300, 300]);
+    const ctx = pdf.context;
+    const verf = ['0 1 1 rg 0 0 80 15 re f\n', '1 1 0 rg 0 0 80 15 re f\n'];
+    const markeringen = [...indeling].map((soort, i) => {
+      const id = 'AB'[i];
+      const vorm = ctx.stream(verf[i], { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 80, 15], Resources: {} });
+      const dict = ctx.obj({
+        Type: 'Annot', Subtype: 'Highlight', Rect: [30, 100, 110, 115], F: 4, C: [1, 1, 0],
+        QuadPoints: [30, 115, 110, 115, 30, 100, 110, 100], AP: { N: ctx.register(vorm) },
+        NM: PDFString.of(id), Subj: PDFString.of('topic-' + id), ExampleTag: PDFString.of('tag-' + id),
+        Contents: PDFString.of('note-' + id),
+      });
+      return soort === 'D' ? dict : ctx.register(dict);
+    });
+    blad.node.set(PDFName.of('Annots'), ctx.obj(markeringen));
+    const bron = await pdf.save({ useObjectStreams: false });
+    for (const bewerk of [false, true]) {
+      const modellen = await laad(bron);
+      assert.equal(modellen.length, 2);
+      if (bewerk) modellen.find(a => a.subject === 'note-A').subject = 'gewijzigd';
+      const uit = await woordenboeken(await opslaan(bron, modellen));
+      assert.equal(uit.length, 2);
+      for (const [i, id] of ['A', 'B'].entries()) {
+        const opmerking = bewerk && i === 0 ? 'gewijzigd' : 'note-' + id;
+        const { dict } = uit.find(({ dict }) => tekst(dict, 'Contents') === opmerking);
+        assert.equal(tekst(dict, 'NM'), id);
+        assert.equal(tekst(dict, 'Subj'), 'topic-' + id);
+        assert.equal(tekst(dict, 'ExampleTag'), 'tag-' + id);
+        assert.equal(dict.lookup(PDFName.of('AP')).lookup(PDFName.of('N')).getContentsString(), verf[i]);
+      }
+    }
+  });
+}

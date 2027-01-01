@@ -22,7 +22,7 @@ import { convertPdfAnnotation } from './annotation-converter.js';
 import { statusReplyFromPdfAnnotation, applyStatusReplies } from './status-replies.js';
 import { resolveGroupLinks } from './correction-load.js';
 import { koppelAntwoorden, eigenAntwoordUitAnnot } from './annotatie-algemeen.js';
-import { extraVoorAnnotatie } from './extra-sleutel.js';
+import { extraVoorAnnotatie, isInlineHighlight } from './extra-sleutel.js';
 import { maakBron } from '../saver/bron-vingerafdruk.js';
 import { notitieMatrix } from './opgeslagen-uiterlijk.js';
 import { bewaarUiterlijken } from '../../annotations/rendering/opgeslagen-uiterlijk.js';
@@ -44,7 +44,12 @@ export async function zetPaginaAnnotatiesOm(annots, pageNum, viewport, stampImag
   const geenBron = new Set(); // modellen die niet één op één uit een woordenboek komen
   const statusIds = []; // [doel-id, pdf.js-id] per statusantwoord
   const leiderIds = new Map(); // aanhaallijn -> pdf.js-id
-  for (const annot of annots) {
+  const inline = annotColorMap?.inlineHighlights;
+  const matchInline = inline && inline.length === annots.filter(isInlineHighlight).length;
+  let volgende = 0;
+  for (const origineel of annots) {
+    const annot = matchInline && isInlineHighlight(origineel)
+      ? { ...origineel, id: inline[volgende++] } : origineel;
     const statusReply = statusReplyFromPdfAnnotation(annot);
     if (statusReply) {
       pendingStatuses.push(statusReply);
