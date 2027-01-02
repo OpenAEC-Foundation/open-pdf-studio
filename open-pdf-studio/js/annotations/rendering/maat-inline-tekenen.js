@@ -64,7 +64,21 @@ export function tekenInlineMaat(ctx, o) {
     ctx.fillStyle = o.labelColor || o.color;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(tekst, 0, fs * HOOFDLETTER_HOOGTE / 2);
+    const y = fs * HOOFDLETTER_HOOGTE / 2;
+    tekenMaatMasker(ctx, tekst, y, fs, o.dimLabelMask);
+    ctx.fillText(tekst, 0, y);
     ctx.restore();
   }
+}
+
+// Teken in hetzelfde gedraaide assenstelsel en met dezelfde basislijn als de tekst.
+export function tekenMaatMasker(ctx, tekst, y, fs, kleur) {
+  if (!kleur) return;
+  const m = ctx.measureText(tekst);
+  const boven = m.actualBoundingBoxAscent ?? fs;
+  const onder = m.actualBoundingBoxDescent ?? 0;
+  ctx.save();
+  ctx.fillStyle = kleur;
+  ctx.fillRect(-m.width / 2 - 2, y - boven - 1, m.width + 4, boven + onder + 2);
+  ctx.restore();
 }

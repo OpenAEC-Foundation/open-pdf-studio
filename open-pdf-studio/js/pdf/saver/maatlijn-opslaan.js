@@ -23,7 +23,7 @@ import { schrijfPlattegrondMeta } from './plattegrond-meta.js';
 import { buildMeasureDistanceAP, buildInlineMaatAP } from './appearance-vectors.js';
 import { attachVectorAP } from './vector-ap.js';
 import { writeDimensionMeasure, meetContents } from './dimension-measure.js';
-import { maatlijnTekst, maatLabelRuimte } from '../../annotations/maat-label.js';
+import { maatlijnTekst, maatLabelRuimte, maatTekstMarge } from '../../annotations/maat-label.js';
 import { maatlijnGeometrie, maatlijnVelden, papierMmNaarPt } from '../../annotations/maatlijn-geometrie.js';
 import { inlineMaatlijn, helveticaBreedte } from '../../annotations/maatlijn-inline.js';
 import { SPOT_COORD } from '../../annotations/spot-coord.js';
@@ -108,6 +108,15 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
       mdRectMinY = Math.min(mdRectMinY, gy - 2); mdRectMaxY = Math.max(mdRectMaxY, gy + 2);
     }
   }
+  // Een versleept masker kan ver buiten de maat liggen. Neem ook de
+  // gedraaide hoeken mee, zodat de /BBox het vlak niet afknipt.
+  function neemMaskerMee(x, y, hoogte) {
+    if (!ann.dimLabelMask || !label) return;
+    const r = Math.hypot(helveticaBreedte(label, ann.fontSize || 11) / 2 + 2, hoogte + 2);
+    const px = convertX(x), py = convertY(y);
+    mdRectMinX = Math.min(mdRectMinX, px - r); mdRectMaxX = Math.max(mdRectMaxX, px + r);
+    mdRectMinY = Math.min(mdRectMinY, py - r); mdRectMaxY = Math.max(mdRectMaxY, py + r);
+  }
   // Bijschrift in de lijn: ook de staarten en punten van een korte maat.
   if (inline) {
     const fs = Number(ann.fontSize) > 0 ? Number(ann.fontSize) : 11;
@@ -116,6 +125,7 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
       tekstBreedte: helveticaBreedte(label, fs), fontSize: fs,
       tekstOffsetX: ann.textOffsetX, tekstOffsetY: ann.textOffsetY, draaiing,
     });
+    neemMaskerMee(il.tekst.x, il.tekst.y, fs);
     const marge = (ann.headSize || 12) + (borderWidth || 0) + 2;
     for (const l of il.lijnstukken) {
       for (const [gx, gy] of [[convertX(l.x1), convertY(l.y1)], [convertX(l.x2), convertY(l.y2)]]) {
@@ -123,6 +133,10 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
         mdRectMinY = Math.min(mdRectMinY, gy - marge); mdRectMaxY = Math.max(mdRectMaxY, gy + marge);
       }
     }
+  } else if (ann.dimLabelMask && label) {
+    neemMaskerMee((ann.startX + ann.endX) / 2 + (ann.textOffsetX || 0),
+      (ann.startY + ann.endY) / 2 + (ann.textOffsetY || 0),
+      maatTekstMarge(ann) + (ann.fontSize || 11));
   }
 
   // PDF /L = base object points when leaders exist, else dimension line
@@ -225,6 +239,7 @@ export function maatlijnAnnotatie({ ann, annRaw = ann, doc, preferences, scaleSo
   // Maat zonder eenheid (dimShowUnit false) en de plattegrond-sleutels.
   schrijfPlattegrondMeta(annotDict, ann, context, convertX, convertY);
   const apOpties = {
+    dimLabelMask: ann.dimLabelMask,
     ...maatlijnVelden(ann),
     X: convertX, Y: convertY, strokeColorHex: ann.strokeColor || '#ff0000',
     lineWidth: borderWidth, borderStyle: ann.borderStyle,

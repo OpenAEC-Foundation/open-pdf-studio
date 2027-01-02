@@ -451,7 +451,7 @@ function zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb, X, Y, fontSiz
 // wrapped in q…Q with /GSf so hatch, outline and label stay opaque — the same
 // split as on screen. The result then carries `fillAlpha`, which makes the
 // caller (attachVectorAP) add the /GSf ExtGState to the resources.
-export function buildMeasureAreaAP({ points, holes, X, Y, fillColorHex, strokeColorHex,
+export function buildMeasureAreaAP({ fontSize = 11, points, holes, X, Y, fillColorHex, strokeColorHex,
   lineWidth, borderStyle, hatchPattern, hatchColorHex, hatchScale, hatchAngle,
   text, labelX, labelY, fillAlpha, lijnAlpha, heeftRand = true, zijdeTeksten, draaiing = 0,
   zijdeFontSize, zijdeOffsets }) {
@@ -479,7 +479,7 @@ export function buildMeasureAreaAP({ points, holes, X, Y, fillColorHex, strokeCo
   for (const p of points) { cx += p.x; cy += p.y; }
   cx /= points.length; cy /= points.length;
   s += labelOps({ text, x: labelX != null ? labelX : cx, y: labelY != null ? labelY : cy,
-    fontSize: 11, colorRgb: stroke, X, Y });
+    fontSize, colorRgb: stroke, X, Y });
   if (Array.isArray(zijdeTeksten) && zijdeTeksten.length > 0) {
     s += zijdematenOps({ points, zijdeTeksten, draaiing, colorRgb: stroke, X, Y,
       fontSize: zijdeFontSize, offsets: zijdeOffsets });
@@ -490,7 +490,7 @@ export function buildMeasureAreaAP({ points, holes, X, Y, fillColorHex, strokeCo
 }
 
 // measurePerimeter / measureAngle: open polyline + label at centroid.
-export function buildPolylineMeasureAP({ points, X, Y, strokeColorHex, lineWidth, borderStyle,
+export function buildPolylineMeasureAP({ fontSize = 11, points, X, Y, strokeColorHex, lineWidth, borderStyle,
   text, labelX, labelY }) {
   if (!points || points.length < 2) return null;
   const stroke = hexToRgb(strokeColorHex || '#ff0000');
@@ -500,19 +500,27 @@ export function buildPolylineMeasureAP({ points, X, Y, strokeColorHex, lineWidth
   for (const p of points) { cx += p.x; cy += p.y; }
   cx /= points.length; cy /= points.length;
   if (text) s += labelOps({ text, x: labelX != null ? labelX : cx, y: labelY != null ? labelY : cy,
-    fontSize: 11, colorRgb: stroke, X, Y });
+    fontSize, colorRgb: stroke, X, Y });
   return { content: s, needsFont: !!text };
+}
+
+// Het masker gebruikt dezelfde transformatie als de tekst, ook bij verslepen.
+function maatMaskerOps(kleur, breedte, fs, c, sn, x, y) {
+  if (!/^#[0-9a-f]{6}$/i.test(kleur)) return '';
+  const rgb = hexToRgb(kleur).map(v => f(v)).join(' ');
+  return `q\n${rgb} rg\n${f(c)} ${f(sn)} ${f(-sn)} ${f(c)} ${f(x)} ${f(y)} cm\n`
+    + `-2 ${f(-fs * 0.25 - 1)} ${f(breedte + 4)} ${f(fs + 2)} re f\nQ\n`;
 }
 
 // Maattekst zoals op het scherm (rendering/measurements.js): langs de lijn
 // gedraaid, leesbaar van onder of van rechts, met de onderkant van de tekst
 // `marge` boven de lijn — dus vrij van de markeringen, zonder wit vlak dat de
 // lijn afdekt. De basislijn ligt een onderlengte (0,21 x tekst) hoger.
-function maatLabelOps({ text, startX, startY, endX, endY, offsetX, offsetY, fontSize, marge, colorRgb, X, Y }) {
+function maatLabelOps({ dimLabelMask, text, startX, startY, endX, endY, offsetX, offsetY, fontSize, marge, colorRgb, X, Y }) {
   const fs = fontSize > 0 ? fontSize : 11;
   const a = leesbareHoek(Math.atan2(endY - startY, endX - startX));
   const shown = toWinAnsiText(text, { newlines: 'space' });
-  const tw = shown.length * fs * 0.55;                 // Helvetica, cijferbreedte
+  const tw = dimLabelMask ? helveticaBreedte(shown, fs) : shown.length * fs * 0.55;
   const mx = (startX + endX) / 2 + (offsetX || 0);
   const my = (startY + endY) / 2 + (offsetY || 0);
   const op = (marge ?? Math.max(3, fs * 0.35)) + fs * 0.21;
@@ -522,7 +530,8 @@ function maatLabelOps({ text, startX, startY, endX, endY, offsetX, offsetY, font
   const by = my + up.y * op - dir.y * tw / 2;
   // App-hoek is y-omlaag, PDF y-omhoog: hoek spiegelen.
   const c = Math.cos(-a), sn = Math.sin(-a);
-  let s = `BT\n/Helv ${f(fs)} Tf\n${f(colorRgb[0])} ${f(colorRgb[1])} ${f(colorRgb[2])} rg\n`;
+  let s = maatMaskerOps(dimLabelMask, tw, fs, c, sn, X(bx), Y(by));
+  s += `BT\n/Helv ${f(fs)} Tf\n${f(colorRgb[0])} ${f(colorRgb[1])} ${f(colorRgb[2])} rg\n`;
   s += `${f(c)} ${f(sn)} ${f(-sn)} ${f(c)} ${f(X(bx))} ${f(Y(by))} Tm\n`;
   s += `(${escapePdfText(text)}) Tj\nET\n`;
   return s;
@@ -543,7 +552,7 @@ function maatKopOps(x, y, angle, size, style, stroke, lw, X, Y, headFill) {
 // `fontSize`, `startHead`/`endHead`/`headSize` or an explicit `marge` place
 // the label exactly as the screen does (maat-label.js).
 // `labelColorHex`: eigen tekstkleur (overgenomen uit /RC), anders de lijnkleur.
-export function buildMeasureDistanceAP({ startX, startY, endX, endY,
+export function buildMeasureDistanceAP({ dimLabelMask, startX, startY, endX, endY,
   leaderStartX, leaderStartY, leaderEndX, leaderEndY,
   X, Y, strokeColorHex, labelColorHex, lineWidth, borderStyle, text, textOffsetX, textOffsetY,
   fontSize, startHead = 'openCircle', endHead = 'openCircle', headSize = 12, headFill, marge,
@@ -572,7 +581,7 @@ export function buildMeasureDistanceAP({ startX, startY, endX, endY,
   if (text) {
     s += maatLabelOps({
       text, startX, startY, endX, endY, offsetX: textOffsetX, offsetY: textOffsetY,
-      fontSize, colorRgb: labelColorHex ? hexToRgb(labelColorHex) : stroke, X, Y,
+      dimLabelMask, fontSize, colorRgb: labelColorHex ? hexToRgb(labelColorHex) : stroke, X, Y,
       marge: marge ?? maatTekstMarge({ fontSize, startHead, endHead, headSize }),
     });
   }
@@ -585,7 +594,7 @@ export function buildMeasureDistanceAP({ startX, startY, endX, endY,
 // op de lijn, zoals het scherm (annotations/maatlijn-inline.js). `draaiing`
 // (radialen) is de paginarotatie: de tekst leest van onder of van links op
 // de GEDRAAIDE pagina, zoals op het scherm.
-export function buildInlineMaatAP({ startX, startY, endX, endY,
+export function buildInlineMaatAP({ dimLabelMask, startX, startY, endX, endY,
   leaderStartX, leaderStartY, leaderEndX, leaderEndY,
   X, Y, strokeColorHex, labelColorHex, lineWidth, borderStyle, text, textOffsetX, textOffsetY,
   fontSize, startHead, endHead, headSize, headFill, draaiing = 0,
@@ -626,6 +635,7 @@ export function buildInlineMaatAP({ startX, startY, endX, endY,
     const by = il.tekst.y - dir.y * tw / 2 - up.y * half;
     const kleur = labelColorHex ? hexToRgb(labelColorHex) : stroke;
     const c = Math.cos(-a), sn = Math.sin(-a);
+    s += maatMaskerOps(dimLabelMask, tw, fs, c, sn, X(bx), Y(by));
     s += `BT\n/Helv ${f(fs)} Tf\n${f(kleur[0])} ${f(kleur[1])} ${f(kleur[2])} rg\n`;
     s += `${f(c)} ${f(sn)} ${f(-sn)} ${f(c)} ${f(X(bx))} ${f(Y(by))} Tm\n`;
     s += `(${escapePdfText(text)}) Tj\nET\n`;

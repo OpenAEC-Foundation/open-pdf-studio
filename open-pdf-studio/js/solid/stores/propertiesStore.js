@@ -212,6 +212,9 @@ const [annotProps, setAnnotProps] = createStore({
   styleType: '',
   dimExtension: true,
   dimShowUnit: true,
+  measureFontSize: 11,
+  dimLabelMask: null,
+  placedMeasurement: false,
   measureShowLabel: true,
   measureShowEdgeLengths: false,
   measureEdgeFontSize: 11,
@@ -612,6 +615,9 @@ export function storeShowProperties(annotation) {
     // Eenheid achter de maat en het label van een meetvlak: standaard aan;
     // alleen een expliciete false zet ze uit (maat-label.js).
     dimShowUnit: annotation.dimShowUnit !== false,
+    measureFontSize: annotation.fontSize || 11,
+    dimLabelMask: annotation.dimLabelMask || null,
+    placedMeasurement: annotation.id !== '__tool-defaults__',
     measureShowLabel: annotation.measureShowLabel !== false,
     // Zijdematen van een meetvlak: standaard uit (#536).
     measureShowEdgeLengths: annotation.measureShowEdgeLengths === true,
@@ -882,6 +888,9 @@ export function storeShowMultiSelection(selected) {
 
   setAnnotProps({
     type: sharedType,
+    measureFontSize: sharedValue(selected, a => a.fontSize || 11, 'mixed'),
+    dimLabelMask: sharedValue(selected, a => a.dimLabelMask || null, 'mixed'),
+    placedMeasurement: true,
     measureShowLabel: sharedValue(selected, a => a.measureShowLabel !== false, 'mixed'),
     // Alleen gedeelde meetvlakvelden (#1566); gebruik dezelfde effectieve
     // standaarden als bij één vlak, zonder waarden van de vorige selectie.
@@ -1437,6 +1446,7 @@ function applyPropToAnnotation(ann, key, value) {
     case 'hatchScale': ann.hatchScale = leesGeheelGetal(value); break;
     case 'hatchAngle': ann.hatchAngle = leesGeheelGetal(value); break;
     case 'text': ann.text = value; break;
+    case 'measureFontSize': ann.fontSize = value; break;
     case 'fontSize': ann.fontSize = leesGeheelGetal(value); break;
     case 'textColor':
       ann.textColor = value;
@@ -2042,6 +2052,7 @@ function applyAnnotProp(key, value) {
     case 'hatchScale': currentAnnotation.hatchScale = leesGeheelGetal(value); break;
     case 'hatchAngle': currentAnnotation.hatchAngle = leesGeheelGetal(value); break;
     case 'text': currentAnnotation.text = value; break;
+    case 'measureFontSize': currentAnnotation.fontSize = value; break;
     case 'fontSize': currentAnnotation.fontSize = leesGeheelGetal(value); break;
     case 'textColor':
       currentAnnotation.textColor = value;

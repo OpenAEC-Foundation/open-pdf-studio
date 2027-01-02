@@ -20,14 +20,14 @@ import { vlakZijden, zijdeLabel, zijdeLabelKader, zijdeTekstGrootte, zijdeOffset
 // appearance-vectors.js: 11 pt, 0,5 em per teken, 2 pt witruimte), zodat een
 // lang label ("12.00 m² · P 14.00 m") op een smal vlak niet wordt afgeknipt
 // (#1464). Alleen aangeroepen als het label de omtrek toont.
-function labelVak(rect, ann, X, Y, tekst) {
+export function labelVak(rect, ann, X, Y, tekst) {
   const pts = ann.points || [];
   if (pts.length === 0) return;
   let cx = 0, cy = 0;
   for (const p of pts) { cx += p.x; cy += p.y; }
   const px = X(ann.labelX != null ? ann.labelX : cx / pts.length);
   const py = Y(ann.labelY != null ? ann.labelY : cy / pts.length);
-  const fs = 11;
+  const fs = ann.fontSize || 11;
   const halfB = (tekst.length * fs * 0.5) / 2 + 2 + 1;
   const halfH = fs / 2 + 2 + 1;
   rect[0] = Math.min(rect[0], px - halfB);

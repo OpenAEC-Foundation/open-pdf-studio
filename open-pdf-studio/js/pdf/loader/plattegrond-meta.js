@@ -71,6 +71,16 @@ export function leesPlattegrondMeta(annotDict, context) {
     if (d !== null && d > 0) uit.opsDepth = d;
   }
   if (waar(context, annotDict.get(PDFName.of('OPS_NoLabel')))) uit.opsNoLabel = true;
+  const maskerRaw = annotDict.get(PDFName.of('OPS_DimLabelMask'));
+  if (maskerRaw) {
+    const kleur = decodePdfTextObject(context.lookup(maskerRaw) || maskerRaw);
+    if (/^#[0-9a-f]{6}$/i.test(kleur)) uit.opsDimLabelMask = kleur;
+  }
+  const grootteRaw = annotDict.get(PDFName.of('OPS_MeasureLabelSize'));
+  if (grootteRaw) {
+    const grootte = pdfNum(context.lookup(grootteRaw) || grootteRaw);
+    if (grootte >= ZIJDE_TEKST_MIN && grootte <= ZIJDE_TEKST_MAX) uit.opsMeasureLabelSize = grootte;
+  }
   if (waar(context, annotDict.get(PDFName.of('OPS_EdgeLengths')))) uit.opsEdgeLengths = true;
   if (waar(context, annotDict.get(PDFName.of('OPS_ShowPerimeter')))) uit.opsShowPerimeter = true;
   const maatGrootteRaw = annotDict.get(PDFName.of('OPS_EdgeFontSize'));
@@ -172,6 +182,8 @@ export function plattegrondUitExtra(extra, naarApp) {
   if (e.opsDimRole) uit.opsMaatRol = e.opsDimRole;
   if (Number.isFinite(e.opsDepth) && e.opsDepth > 0) uit.measureDepth = e.opsDepth;
   if (e.opsNoLabel) uit.measureShowLabel = false;
+  if (e.opsDimLabelMask) uit.dimLabelMask = e.opsDimLabelMask;
+  if (e.opsMeasureLabelSize) uit.fontSize = e.opsMeasureLabelSize;
   // Zijdematen van een meetvlak (#536); zonder sleutel blijven ze uit.
   if (e.opsEdgeLengths) uit.measureShowEdgeLengths = true;
   // Omtrek in het label (#1464); zonder sleutel blijft het label de oppervlakte alleen.

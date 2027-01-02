@@ -78,7 +78,8 @@ export function raaktVerschovenLabel(ann, x, y, marge = 0) {
   if (ann?.type !== 'measureArea' || ann.labelX == null || ann.labelY == null
     || !ann.measureText || ann.measureShowLabel === false) return false;
   const naam = ann.measureName ? String(ann.measureName) : '';
-  const half = Math.max(vlakLabelTekst(ann).length * 5.5, naam.length * 6.5) / 2 + 3;
+  const fs = ann.fontSize || 11;
+  const half = Math.max(vlakLabelTekst(ann).length * fs, naam.length * (fs + 2)) / 4 + 3;
   return Math.abs(x - ann.labelX) <= half + marge
-    && y >= ann.labelY - (naam ? 28 : 14) - marge && y <= ann.labelY + 5 + marge;
+    && y >= ann.labelY - (fs + 3) * (naam ? 2 : 1) - marge && y <= ann.labelY + 5 + marge;
 }
