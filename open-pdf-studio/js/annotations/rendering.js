@@ -2190,6 +2190,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
         headSize: annotation.headSize || 12,
         color: strokeColor,
         // dimShowUnit === false: alleen het getal (maat-label.js).
+        dimLabelMask: annotation.dimLabelMask,
         measureText: annotation.measureShowLabel === false ? '' : maatlijnTekst(annotation.measureText, annotation.dimShowUnit),
         fontSize: annotation.fontSize,
         // User-dragged text position (offset from dimension-line midpoint)
@@ -2365,7 +2366,7 @@ export function drawAnnotation(ctx, annotation, snippetBitmaps = null, targetCtx
 
       if (annotation.measureShowLabel !== false && annotation.measureText && mpPts.length > 0) {
         const lastPt = mpPts[mpPts.length - 1];
-        ctx.font = '11px Arial';
+        ctx.font = `${annotation.fontSize || 11}px Arial`;
         ctx.fillStyle = strokeColor;
         ctx.fillText(omtrekLabel(annotation), lastPt.x + 8, lastPt.y - 4);
       }

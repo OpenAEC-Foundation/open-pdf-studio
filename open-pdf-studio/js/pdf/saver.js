@@ -49,7 +49,7 @@ import { schrijfPlattegrondMeta } from './saver/plattegrond-meta.js';
 import { schrijfLabelPlaats } from './saver/meet-label.js';
 import { schrijfSchalenInPdf } from './schaal-in-pdf.js';
 import { maatlijnAnnotatie, kopVullingSleutels } from './saver/maatlijn-opslaan.js';
-import { meetvlakRect } from './saver/meetvlak-opslaan.js';
+import { meetvlakRect, labelVak } from './saver/meetvlak-opslaan.js';
 import { writeDimensionMeasure } from './saver/dimension-measure.js';
 import { vlakZijdeTeksten } from '../annotations/measurement.js';
 import { zijdeTekstGrootte, zijdeOffsets } from '../annotations/vlak-zijden.js';
@@ -3126,7 +3126,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               // Met zijdematen ook over hun tekst.
               // Een verschoven label hoort ook binnen de /Rect (#1600).
               Rect: meetvlakRect(ann, convertX, convertY, maZijden, maDraaiing,
-                maOmtrek || (ann.labelX != null && ann.measureShowLabel !== false) ? maLabel : undefined),
+                maOmtrek || ((ann.fontSize || ann.labelX != null) && ann.measureShowLabel !== false) ? maLabel : undefined),
               Vertices: maVertices,
               C: hexToColorArray(ann.strokeColor || '#ff0000'),
               CA: opacity,
@@ -3178,7 +3178,7 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               lineWidth: borderWidth, borderStyle: ann.borderStyle,
               hatchPattern: ann.hatchPattern, hatchColorHex: ann.hatchColor,
               hatchScale: ann.hatchScale, hatchAngle: (ann.hatchAngle || 0) - pageRot,
-              text: ann.measureShowLabel === false ? '' : maLabel,
+              fontSize: ann.fontSize, text: ann.measureShowLabel === false ? '' : maLabel,
               labelX: ann.labelX, labelY: ann.labelY,
               zijdeTeksten: maZijden, draaiing: maDraaiing,
               zijdeFontSize: zijdeTekstGrootte(ann), zijdeOffsets: zijdeOffsets(ann),
@@ -3331,6 +3331,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
               mpDict.LE = [PDFName.of(mapHead(ann.startHead)), PDFName.of(mapHead(ann.endHead))];
             }
             if (ann.headSize && ann.headSize !== 12) mpDict.OPS_HeadSize = ann.headSize;
+            if (ann.fontSize && ann.measureShowLabel !== false && ann.measureText) {
+              labelVak(mpDict.Rect, ann, convertX, convertY, omtrekLabel(ann));
+            }
             // Holle punten van een omtrekmaat uit een ander programma.
             Object.assign(mpDict, kopVullingSleutels(ann));
             annotDict = context.obj(mpDict);
@@ -3346,7 +3349,8 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             attachVectorAP(context, annotDict, buildPolylineMeasureAP({
               points: ann.points, X: convertX, Y: convertY,
               strokeColorHex: ann.strokeColor || '#ff0000', lineWidth: borderWidth,
-              borderStyle: ann.borderStyle, text: ann.measureShowLabel === false ? '' : omtrekLabel(ann),
+              borderStyle: ann.borderStyle, fontSize: ann.fontSize,
+              text: ann.measureShowLabel === false ? '' : omtrekLabel(ann),
               labelX: ann.labelX, labelY: ann.labelY,
             }), mpDict.Rect);
             break;

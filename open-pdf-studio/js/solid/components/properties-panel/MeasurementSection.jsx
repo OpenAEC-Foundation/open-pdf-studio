@@ -1,6 +1,7 @@
 import { Show, For } from 'solid-js';
 import { annotProps, sectionVis, updateAnnotProp, cycleSelectNext, getCurrentAnnotation } from '../../stores/propertiesStore.js';
 import { depthQuantity, formatDepthQuantity } from '../../../annotations/measure-depth.js';
+import ColorPalettePicker from './ColorPalettePicker.jsx';
 import CollapsibleSection from './CollapsibleSection.jsx';
 import { useTranslation } from '../../../i18n/useTranslation.js';
 import { BREUK_PRECISIES, isImperialeLengte } from '../../../core/voet-inch.js';
@@ -115,6 +116,28 @@ export default function MeasurementSection() {
             onChange={(e) => updateAnnotProp('measureShowLabel', e.target.checked)}
           />
         </div>
+        <Show when={annotProps.placedMeasurement}>
+          <div class="property-group">
+            <label for="prop-measure-font-size">{t('content.fontSize')} (pt)</label>
+            <input id="prop-measure-font-size" type="text" inputmode="decimal" data-getal
+              value={inputValue('measureFontSize')}
+              placeholder={mixed('measureFontSize') ? tCommon('mixed') : ''}
+              disabled={isLocked()}
+              onChange={(e) => {
+                const n = leesGetal(e.target.value);
+                if (Number.isFinite(n) && n > 0) updateAnnotProp('measureFontSize', Math.min(ZIJDE_TEKST_MAX, Math.max(ZIJDE_TEKST_MIN, n)));
+                e.target.value = inputValue('measureFontSize');
+              }}
+            />
+          </div>
+          <Show when={annotProps.type === MAAT_TYPE}>
+            <ColorPalettePicker label={t('styleType.backgroundColor', { ns: 'dialogs' })}
+              color={() => annotProps.dimLabelMask} showNone={true} disabled={isLocked()}
+              onColorChange={(color) => updateAnnotProp('dimLabelMask', color)}
+              onNone={() => updateAnnotProp('dimLabelMask', null)}
+            />
+          </Show>
+        </Show>
         <Show when={annotProps.multiCount === 0 || annotProps.type === 'measureArea'}>
         <Show when={annotProps.type === 'measureArea'}>
           <Show when={annotProps.multiCount === 0}>

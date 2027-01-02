@@ -11,6 +11,7 @@ js/annotations/maatlijn-inline.test.mjs
 js/annotations/rendering/maat-inline-tekenen.test.mjs
 js/pdf/loader/maatlijn-uit-bestand.test.mjs
 js/pdf/saver/maatlijn-opslaan.test.mjs
+js/pdf/saver/measurement-label-style.test.mjs
 js/pdf/saver/maatlijn-appearance.test.mjs
 js/pdf/saver/dimension-measure.test.mjs
 js/pdf/maatlijn-rondgang.test.mjs

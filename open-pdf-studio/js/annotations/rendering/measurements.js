@@ -5,7 +5,7 @@ import { arcControlPoint } from '../arc-points.js';
 import { ringenRichten } from '../vlak-ringen.js';
 import { maatTekstMarge, leesbareHoek } from '../maat-label.js';
 import { maatlijnGeometrie } from '../maatlijn-geometrie.js';
-import { tekenInlineMaat } from './maat-inline-tekenen.js';
+import { tekenInlineMaat, tekenMaatMasker } from './maat-inline-tekenen.js';
 import { zijdeLabel, ZIJDE_TEKST_GROOTTE } from '../vlak-zijden.js';
 
 /**
@@ -96,7 +96,7 @@ export function drawDimension(ctx, opts) {
   // own colour when one was taken over from the file.
   if (measureText) {
     const marge = maatTekstMarge({ fontSize, startHead, endHead, headSize });
-    drawDimensionLabel(ctx, startX, startY, endX, endY, measureText, labelColor || color, fontSize, textOffsetX, textOffsetY, marge);
+    drawDimensionLabel(ctx, startX, startY, endX, endY, measureText, labelColor || color, fontSize, textOffsetX, textOffsetY, marge, opts.dimLabelMask);
   }
 }
 
@@ -107,7 +107,7 @@ export function drawDimension(ctx, opts) {
 // midpoint (user-dragged label position); default 0,0 keeps it on the line.
 // `marge` is the gap between the line and the bottom of the text; without it
 // the old rule applies (it scales with the text height).
-export function drawDimensionLabel(ctx, startX, startY, endX, endY, text, color, fontSize, offsetX = 0, offsetY = 0, marge = null) {
+export function drawDimensionLabel(ctx, startX, startY, endX, endY, text, color, fontSize, offsetX = 0, offsetY = 0, marge = null, dimLabelMask = null) {
   const midX = (startX + endX) / 2 + offsetX;
   const midY = (startY + endY) / 2 + offsetY;
   // Keep text readable (not upside-down; a vertical dimension reads from the right).
@@ -122,7 +122,9 @@ export function drawDimensionLabel(ctx, startX, startY, endX, endY, text, color,
   ctx.textBaseline = 'bottom';
   // Gap between dimension line and text: clear of the end markers when the
   // caller passes it, otherwise scaled with the text height.
-  ctx.fillText(text, 0, -(marge ?? Math.max(3, fs * 0.35)));
+  const y = -(marge ?? Math.max(3, fs * 0.35));
+  tekenMaatMasker(ctx, text, y, fs, dimLabelMask);
+  ctx.fillText(text, 0, y);
   ctx.restore();
 }
 
@@ -226,8 +228,9 @@ export function drawCentroidLabel(ctx, points, text, color, annotation) {
   const ly = (annotation && annotation.labelY != null) ? annotation.labelY : cy;
 
   const hasName = annotation && annotation.measureName;
-  const nameFont = 'bold 12px Arial';
-  const valueFont = '11px Arial';
+  const fs = annotation?.fontSize || 11;
+  const nameFont = `bold ${fs + 1}px Arial`;
+  const valueFont = `${fs}px Arial`;
   const pad = 3;
 
   // Measure text widths to compute background size
@@ -239,10 +242,10 @@ export function drawCentroidLabel(ctx, points, text, color, annotation) {
     nameWidth = ctx.measureText(annotation.measureName).width;
   }
   const bgWidth = Math.max(nameWidth, valueWidth) + pad * 2;
-  const lineHeight = hasName ? 14 : 0;
-  const bgHeight = 13 + lineHeight + pad * 2;
+  const lineHeight = hasName ? fs + 3 : 0;
+  const bgHeight = fs + 2 + lineHeight + pad * 2;
   const bgX = lx - bgWidth / 2;
-  const bgY = ly - 11 - lineHeight - pad;
+  const bgY = ly - fs - lineHeight - pad;
 
   // Draw white background
   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
@@ -254,7 +257,7 @@ export function drawCentroidLabel(ctx, points, text, color, annotation) {
 
   if (hasName) {
     ctx.font = nameFont;
-    ctx.fillText(annotation.measureName, lx, ly - 14);
+    ctx.fillText(annotation.measureName, lx, ly - lineHeight);
   }
 
   ctx.font = valueFont;

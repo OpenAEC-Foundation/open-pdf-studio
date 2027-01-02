@@ -115,6 +115,12 @@ export function schrijfPlattegrondMeta(annotDict, ann, context, X, Y) {
   // Diepte (#311): maat, omtrek en meetvlak.
   if (['measureDistance', 'measurePerimeter', 'measureArea'].includes(ann.type)) {
     if (ann.measureShowLabel === false) zet('OPS_NoLabel', context.obj(true));
+    if (ann.type === 'measureDistance') {
+      // De maatlijn bewaart haar tekstgrootte al in OPS_FontSize.
+      if (/^#[0-9a-f]{6}$/i.test(ann.dimLabelMask)) zet('OPS_DimLabelMask', pdfTextString(ann.dimLabelMask));
+    } else if (Number.isFinite(ann.fontSize) && ann.fontSize > 0) {
+      zet('OPS_MeasureLabelSize', context.obj(ann.fontSize));
+    }
     const d = Number(ann.measureDepth);
     if (Number.isFinite(d) && d > 0) zet('OPS_Depth', context.obj(d));
   }
