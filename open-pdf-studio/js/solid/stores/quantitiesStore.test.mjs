@@ -315,3 +315,63 @@ test('a saved schedule (staten) gives the same lengths and areas as the panel', 
   const cfg = { categories: ['line-based'], fields: ['type', 'page', 'length'], filters: [], sort: [{ field: 'page', dir: 'asc', group: true }], itemize: true, format: {} };
   assert.deepEqual(vorm(buildResultForSchedule({ config: cfg })), vorm(buildSchedule(oudeStatenElementen(doc), cfg)));
 });
+
+test('linked quantities follow edits, additions, deletion and undo with the panel closed (#1746)', async () => {
+  const saved = q.quantitiesConfig();
+  const doc = openen(document('linked'), document('other'));
+  const line = () => annotatie({ type: 'measureDistance', page: 2, measureValue: 3, measureUnit: 'm' });
+  doc.annotations = [line()];
+  const linkedQuantities = { ...saved, categories: ['line-based'], fields: ['label', 'length'],
+    sort: [], format: { length: { heading: 'Run', decimals: 2, unit: 'm' } } };
+  const table = { type: 'scheduleTable', page: 1, x: 70, y: 80, width: 325, title: 'Plans', rows: [], columns: [] };
+  doc.annotations.push(annotatie(table), annotatie({ ...table, linkedQuantities }));
+  const linked = doc.annotations[2];
+  const pages = [];
+  const dispose = createRoot(stop => { q.watchLinkedQuantities((_, changed) => pages.push([...changed])); return stop; });
+  try {
+    assert.equal(q.scheduleVisible(), false);
+    assert.match(linked.columns[1], /Run/);
+    const rows = () => linked.rows.filter(r => !r.total && !r.group);
+    assert.equal(rows().length, 1);
+    const start = rows()[0].cells[1];
+    doc.annotations[0].measureValue = 7;
+    assert.notEqual(rows()[0].cells[1], start);
+    const before = linked.height;
+    const added = line();
+    doc.annotations.push(added);
+    undo.recordAdd(added);
+    assert.equal(rows().length, 2);
+    assert.ok(linked.height > before);
+    await undo.undo();
+    assert.equal(rows().length, 1);
+    await undo.redo();
+    assert.equal(rows().length, 2);
+    assert.deepEqual([linked.x, linked.y, linked.width, linked.title], [70, 80, 325, 'Plans']);
+    assert.equal(doc.annotations[1].rows.length, 0);
+    assert.deepEqual(pages.at(-1), [1]);
+    state.activeDocumentIndex = 1;
+    state.documents[1].annotations = [];
+    assert.equal(rows().length, 2);
+    state.activeDocumentIndex = 0;
+    doc.annotations = doc.annotations.filter(a => a.type === 'scheduleTable');
+    assert.equal(rows().length, 0);
+    assert.equal(doc.undoStack.length, 1);
+  } finally { dispose(); q.applyQuantitiesConfig(saved); }
+});
+
+test('wait for every page, skip static documents and share identical definitions (#1746)', async () => {
+  const doc = openen(document('loading'));
+  const config = { ...q.quantitiesConfig(), categories: ['line-based'], fields: ['label', 'length'], sort: [] };
+  const table = { type: 'scheduleTable', page: 1, rows: [{ cells: ['saved'] }] };
+  const dispose = createRoot(stop => { q.watchLinkedQuantities(() => {}); return stop; });
+  try {
+    assert.equal(await opbouwenBij(() => doc.annotations.push(annotatie(table))), 0);
+    let finish;
+    doc._annotationCompletion = new Promise(resolve => { finish = resolve; });
+    const linked = () => annotatie({ ...table, linkedQuantities: config });
+    doc.annotations.push(linked(), linked());
+    assert.equal(doc.annotations.at(-1).rows[0].cells[0], 'saved');
+    assert.equal(await opbouwenBij(async () => { finish(); await doc._annotationCompletion; }), 1);
+    assert.ok(doc.annotations.at(-1).rows.length > 1);
+  } finally { dispose(); }
+});

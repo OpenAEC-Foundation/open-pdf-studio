@@ -745,6 +745,7 @@
     "title": "Výkaz výměr",
     "propertiesTitle": "Vlastnosti — Výkaz výměr",
     "properties": "Vlastnosti",
+    "linkOnPdf": "Automaticky aktualizovat tabulku v PDF",
     "placeOnPdf": "Umístit do PDF",
     "exportCsv": "Exportovat CSV",
     "csvFileName": "quantities.csv",

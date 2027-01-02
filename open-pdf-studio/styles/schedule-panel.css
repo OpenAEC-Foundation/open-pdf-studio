@@ -34,6 +34,14 @@
   color: var(--theme-text, #333);
 }
 
+.schedule-link-option {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--theme-border, #ddd);
+}
+
 /* Templates */
 .schedule-templates {
   padding: 6px 10px;

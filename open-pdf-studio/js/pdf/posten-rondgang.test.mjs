@@ -341,3 +341,26 @@ test('an image cell is embedded; a format that cannot be embedded gets a placeho
   assert.match(apVan(dict), /\/Im1 Do/);
   assert.equal(apVan(dict).includes('svg'), false);
 });
+
+test('linked quantities persist, but price-free copies and invalid definitions keep only the snapshot (#1746)', async () => {
+  const linkedQuantities = {
+    categories: ['area'], fields: ['type', 'area'], filters: [{ field: 'itemPrice', op: '>', value: '7913' }],
+    sort: [], itemize: true, grandTotals: true, format: {},
+    appearance: { gridlines: true, outline: false, stripe: false, showTitle: true, showHeaders: true },
+  };
+  const table = { ...tabel(), columns: ['Type', 'Area'], columnKeys: ['type', 'area'],
+    rows: [{ cells: ['Area', '12'] }], linkedQuantities };
+  const bytes = await opslaan(await leegBlad(), [table], {});
+  const readTable = async data => (await laad(data)).find(a => a.type === 'scheduleTable');
+  assert.deepEqual((await readTable(bytes)).linkedQuantities, linkedQuantities);
+  const copy = await copyWithoutPrices(bytes);
+  assert.ok(copy.ok);
+  const frozen = await readTable(copy.bytes);
+  assert.deepEqual(frozen.rows, table.rows);
+  assert.equal(frozen.linkedQuantities, undefined);
+  assert.doesNotMatch(tekst(soort(await woordenboeken(copy.bytes), '/Square'), 'OPS_ScheduleTable'), /7913/);
+  const bad = await opslaan(await leegBlad(), [{ ...table, linkedQuantities: { fields: 'bad' } }], {});
+  const snapshot = await readTable(bad);
+  assert.equal(snapshot.linkedQuantities, undefined);
+  assert.deepEqual(snapshot.rows, table.rows);
+});

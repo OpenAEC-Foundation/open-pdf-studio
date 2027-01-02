@@ -2732,9 +2732,9 @@ async function _savePDFNu(saveAsPath, activeDoc, { alleenAnnotaties = false, mom
             // The rows travel in the file, so the table comes back on reopen;
             // the column keys let "copy without prices" leave amounts out.
             if (Array.isArray(ann.columns) && Array.isArray(ann.rows)) {
-              const { scheduleId, title, columns, columnKeys, groupField, rows } = ann;
+              const { scheduleId, title, columns, columnKeys, groupField, rows, linkedQuantities } = ann;
               stDict.OPS_ScheduleTable = pdfTextString(JSON.stringify(
-                { scheduleId, title, columns, columnKeys, groupField, rows }));
+                { scheduleId, title, columns, columnKeys, groupField, rows, linkedQuantities }));
             }
             annotDict = context.obj(stDict);
             await setTableAppearance(pdfDocLib, annotDict, annRaw, {

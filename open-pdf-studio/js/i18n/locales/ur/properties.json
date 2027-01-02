@@ -745,6 +745,7 @@
     "title": "مقداریں",
     "propertiesTitle": "خصوصیات — مقداریں",
     "properties": "خصوصیات",
+    "linkOnPdf": "PDF میں جدول خود بخود اپ ڈیٹ کریں",
     "placeOnPdf": "PDF پر رکھیں",
     "exportCsv": "CSV برآمد کریں",
     "csvFileName": "quantities.csv",

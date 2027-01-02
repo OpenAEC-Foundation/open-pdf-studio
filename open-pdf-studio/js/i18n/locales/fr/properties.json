@@ -758,6 +758,7 @@
     "title": "Quantités",
     "propertiesTitle": "Propriétés — Quantités",
     "properties": "Propriétés",
+    "linkOnPdf": "Actualiser automatiquement le tableau dans le PDF",
     "placeOnPdf": "Placer sur le PDF",
     "exportCsv": "Exporter en CSV",
     "csvFileName": "quantities.csv",

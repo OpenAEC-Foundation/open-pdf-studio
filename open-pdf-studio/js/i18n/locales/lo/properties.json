@@ -745,6 +745,7 @@
     "title": "ປະລິມານວັດສະດຸ",
     "propertiesTitle": "ຄຸນສົມບັດ — ປະລິມານວັດສະດຸ",
     "properties": "ຄຸນສົມບັດ",
+    "linkOnPdf": "ອັບເດດຕາຕະລາງໃນ PDF ອັດຕະໂນມັດ",
     "placeOnPdf": "ວາງໃສ່ PDF",
     "exportCsv": "ສົ່ງອອກ CSV",
     "csvFileName": "quantities.csv",

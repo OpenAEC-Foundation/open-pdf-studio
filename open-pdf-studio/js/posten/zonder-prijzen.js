@@ -148,6 +148,12 @@ export async function copyWithoutPrices(bytes, { cjkFor = null } = {}) {
     const table = dict.lookup(N('OPS_ScheduleTable'));
     if (table !== undefined) {
       const before = jsonOf(table);
+      // Freeze the copy: a linked config can include price filters even
+      // when the displayed columns contain no prices.
+      if (before?.linkedQuantities) {
+        delete before.linkedQuantities;
+        dict.set(N('OPS_ScheduleTable'), PDFHexString.fromText(JSON.stringify(before)));
+      }
       // A table without item columns holds no prices and stays as it is.
       if (Array.isArray(before?.columnKeys) && !before.columnKeys.some((k) => /^(item|col_)/.test(k))) continue;
       const out = tableWithoutPrices(before, secret);

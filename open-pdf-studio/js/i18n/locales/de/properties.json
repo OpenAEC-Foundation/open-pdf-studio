@@ -745,6 +745,7 @@
     "title": "Mengen",
     "propertiesTitle": "Eigenschaften — Mengen",
     "properties": "Eigenschaften",
+    "linkOnPdf": "Tabelle im PDF automatisch aktualisieren",
     "placeOnPdf": "Im PDF platzieren",
     "exportCsv": "CSV exportieren",
     "csvFileName": "quantities.csv",

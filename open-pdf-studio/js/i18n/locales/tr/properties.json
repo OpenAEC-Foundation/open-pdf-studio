@@ -745,6 +745,7 @@
     "title": "Metraj",
     "propertiesTitle": "Özellikler — Metraj",
     "properties": "Özellikler",
+    "linkOnPdf": "PDF üzerindeki tabloyu otomatik güncelle",
     "placeOnPdf": "PDF'ye Yerleştir",
     "exportCsv": "CSV dışa aktar",
     "csvFileName": "quantities.csv",

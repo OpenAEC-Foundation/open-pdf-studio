@@ -1,8 +1,10 @@
 // Hoeveelheden — config-store. Solid-signals voor de schedule-config + memo's
 // die de pure engine aanroepen. Visibility blijft in scheduleStore (re-exported).
-import { createSignal, createMemo, batch } from 'solid-js';
+import { createSignal, createMemo, createEffect, onCleanup, untrack, batch, $TRACK } from 'solid-js';
+import { unwrap } from 'solid-js/store';
 import { validateQuantitiesConfig } from '../../quantities/config-file.js';
 import { getActiveDocument, getAnnotationBounds } from '../../core/state.js';
+import { isImageCell, scheduleResultToTable } from '../../quantities/schedule-templates.js';
 import { buildSchedule } from '../../quantities/engine.js';
 import { scheduleUsesLocation, scheduleUsesLayer } from '../../quantities/categories.js';
 import { collectZones, locationFor } from '../../annotations/spatial-zones.js';
@@ -41,17 +43,19 @@ function countCatName(categoryId) {
 }
 
 /** Alle elementen: annotaties (count verrijkt met telcategorie-naam) + native tekst. */
-function collectElements() {
+function collectElements(cfg, linked) {
   const doc = getActiveDocument();
   // Eén doorloop: de schaalbronnen van het document worden één keer verzameld
   // in plaats van per element opnieuw uit de hele annotatielijst (#491).
   // Schaal per element: zie staatElementen.js (lengte, oppervlakte, omtrek).
-  const anns = metSchaalBronnen(() => (doc?.annotations || []).map(a => verrijkVoorStaat(a, countCatName)));
-  const bi = selectedCategories().includes('text-built-in') ? builtInText() : [];
+  // Linked tables are outputs, never inputs to one another (category 'other').
+  const source = doc?.annotations || [];
+  const annotations = linked ? source.filter(a => a.type !== 'scheduleTable') : source;
+  const anns = metSchaalBronnen(() => annotations.map(a => verrijkVoorStaat(a, countCatName)));
+  const bi = cfg.categories.includes('text-built-in') ? builtInText() : [];
   // Wapening: buigstaat-regels uit stavenreeksen en wapeningssymbolen.
-  const rebar = selectedCategories().includes('reinforcement')
-    ? wapeningsElementen(doc?.annotations || [], getTemplate) : [];
-  const cfg = { fields: scheduledFields(), filters: filters(), sort: sortLevels() };
+  const rebar = cfg.categories.includes('reinforcement')
+    ? wapeningsElementen(annotations, getTemplate) : [];
   // De Laag-kolom (#1130): alleen als de staat hem gebruikt.
   const elements = scheduleUsesLayer(cfg)
     ? metLaagNamen(doc, [...anns, ...bi, ...rebar], standaardLaagNaam())
@@ -59,22 +63,65 @@ function collectElements() {
   // De Locatie-kolommen kosten per element een zone-opzoeking: alleen als de
   // staat ze toont, erop filtert of erop sorteert.
   const withItems = (list) => (haken.staatElementen
-    ? haken.staatElementen(doc, list, { categories: selectedCategories(), ...cfg }) : list);
+    ? haken.staatElementen(doc, list, cfg) : list);
   staatVersie();
   if (!scheduleUsesLocation(cfg)) return withItems(elements);
   const zones = collectZones(doc?.annotations);
   return withItems(elements.map(a => ({ ...a, __location: locationFor(a, zones, getAnnotationBounds(a)) })));
 }
 
-function computeSchedule() {
-  return buildSchedule(collectElements(), {
-    categories: selectedCategories(),
-    fields: scheduledFields(),
-    filters: filters(),
-    sort: sortLevels(),
-    itemize: itemize(),
-    format: format(),
-  }, { documentUnit: documentEenheid(getActiveDocument()) });
+function computeSchedule(config) {
+  const cfg = config || {
+    categories: selectedCategories(), fields: scheduledFields(), filters: filters(),
+    sort: sortLevels(), itemize: itemize(), format: format(),
+  };
+  return buildSchedule(collectElements(cfg, !!config), cfg, { documentUnit: documentEenheid(getActiveDocument()) });
+}
+
+// A placed table uses its own settings even when the panel is closed or
+// configured for a different takeoff. The source edit owns the undo step.
+export function watchLinkedQuantities(redraw) {
+  const [loaded, setLoaded] = createSignal(null);
+  createEffect(() => {
+    const doc = getActiveDocument();
+    if (!doc || doc._isLoading) return;
+    // Keep saved rows visible until measurements from all pages have arrived.
+    const pending = doc._annotationCompletion;
+    if (pending && loaded() !== pending) {
+      let cancelled = false;
+      onCleanup(() => { cancelled = true; });
+      pending.then(() => { if (!cancelled) setLoaded(pending); }, () => {});
+      return;
+    }
+    // Track array membership, without subscribing to each markup in
+    // documents that have no linked tables (#491).
+    const annotations = doc.annotations;
+    if (!annotations) return;
+    void annotations[$TRACK];
+    if (!unwrap(annotations).some(a => a.type === 'scheduleTable' && a.linkedQuantities)) return;
+    const pages = new Set();
+    const results = new Map();
+    for (const ann of annotations) {
+      if (ann.type !== 'scheduleTable' || !ann.linkedQuantities || ann.flattened) continue;
+      const config = ann.linkedQuantities;
+      const key = JSON.stringify(config);
+      if (!results.has(key)) {
+        const result = computeSchedule(config);
+        if (!result.columns.length) continue;
+        results.set(key, scheduleResultToTable(result, ann.title, config.grandTotals));
+      }
+      const { columns, columnKeys, rows, groupField } = results.get(key);
+      // Derived rows must not retrigger this effect. Only the height follows the content.
+      untrack(() => {
+        if (JSON.stringify([ann.columns, ann.columnKeys, ann.rows, ann.groupField])
+            === JSON.stringify([columns, columnKeys, rows, groupField])) return;
+        const images = rows.some(r => !r.group && !r.total && r.cells.some(isImageCell));
+        Object.assign(ann, { columns, columnKeys, rows, groupField, height: 22 + rows.length * (images ? 40 : 18) });
+        pages.add(ann.page);
+      });
+    }
+    if (pages.size) untrack(() => redraw(doc, pages));
+  });
 }
 
 // Alleen zolang het hoeveelhedenpaneel open staat houdt een memo de staat bij.

@@ -751,6 +751,7 @@
     "title": "Quantitats",
     "propertiesTitle": "Propietats — Quantitats",
     "properties": "Propietats",
+    "linkOnPdf": "Actualitza automàticament la taula al PDF",
     "placeOnPdf": "Col·loca al PDF",
     "exportCsv": "Exporta CSV",
     "csvFileName": "quantities.csv",

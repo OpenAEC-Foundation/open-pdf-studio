@@ -745,6 +745,7 @@
     "title": "כמויות",
     "propertiesTitle": "מאפיינים — כמויות",
     "properties": "מאפיינים",
+    "linkOnPdf": "עדכון אוטומטי של הטבלה ב־PDF",
     "placeOnPdf": "מיקום על ה-PDF",
     "exportCsv": "ייצוא CSV",
     "csvFileName": "quantities.csv",

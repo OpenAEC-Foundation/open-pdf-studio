@@ -745,6 +745,7 @@
     "title": "工程量",
     "propertiesTitle": "属性 — 工程量",
     "properties": "属性",
+    "linkOnPdf": "自动更新 PDF 中的表格",
     "placeOnPdf": "放置到 PDF 上",
     "exportCsv": "导出 CSV",
     "csvFileName": "quantities.csv",

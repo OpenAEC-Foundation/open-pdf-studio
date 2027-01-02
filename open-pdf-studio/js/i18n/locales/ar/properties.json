@@ -745,6 +745,7 @@
     "title": "الكميات",
     "propertiesTitle": "الخصائص — الكميات",
     "properties": "الخصائص",
+    "linkOnPdf": "تحديث الجدول على ملف PDF تلقائيًا",
     "placeOnPdf": "وضع على PDF",
     "exportCsv": "تصدير CSV",
     "csvFileName": "quantities.csv",

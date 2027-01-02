@@ -745,6 +745,7 @@
     "title": "ปริมาณ",
     "propertiesTitle": "คุณสมบัติ — ปริมาณ",
     "properties": "คุณสมบัติ",
+    "linkOnPdf": "อัปเดตตารางใน PDF โดยอัตโนมัติ",
     "placeOnPdf": "วางบน PDF",
     "exportCsv": "ส่งออก CSV",
     "csvFileName": "quantities.csv",

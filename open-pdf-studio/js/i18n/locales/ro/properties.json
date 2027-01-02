@@ -745,6 +745,7 @@
     "title": "Cantități",
     "propertiesTitle": "Proprietăți — Cantități",
     "properties": "Proprietăți",
+    "linkOnPdf": "Actualizează automat tabelul din PDF",
     "placeOnPdf": "Plasare în PDF",
     "exportCsv": "Exportă CSV",
     "csvFileName": "quantities.csv",
