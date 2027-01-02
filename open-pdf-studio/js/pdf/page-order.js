@@ -10,6 +10,13 @@ export function identityOrder(count) {
   return Array.from({ length: Math.max(0, count | 0) }, (_, i) => i + 1);
 }
 
+/** A sorted, gap-free selection, so replacing it never removes unselected pages. */
+export function isConsecutiveRange(pages, count) {
+  return pages.length > 0 && Number.isInteger(pages[0]) && pages[0] >= 1
+    && pages[0] + pages.length - 1 <= count
+    && pages.every((page, i) => page === pages[0] + i);
+}
+
 /** True when the order leaves every page where it is. */
 export function isIdentityOrder(order) {
   return Array.isArray(order) && order.every((p, i) => p === i + 1);

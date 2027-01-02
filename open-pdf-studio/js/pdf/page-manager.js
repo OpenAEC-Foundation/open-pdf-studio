@@ -27,7 +27,7 @@ import { pdfjsBronnen } from '../core/basis-url.js';
 import { zonderKopVoetStromen } from './saver/kopvoet.js';
 import { labelsNaHerladen } from './pagina-labels-app.js';
 import { relinkZonesInPages, zoneIdsInPages, zoneIdsInAnnotations } from './spatial-zone-relink.js';
-import { isPageOrder, isIdentityOrder, pageMappingForOrder, remapBookmarkPages } from './page-order.js';
+import { isConsecutiveRange, isPageOrder, isIdentityOrder, pageMappingForOrder, remapBookmarkPages } from './page-order.js';
 import { reorderPageTree } from './page-tree-reorder.js';
 import {
   A4, normRotation, isValidPlan, isStructureUnchanged, treeOrderForPlan, pageMappingForPlan,
@@ -1371,15 +1371,18 @@ export async function restorePageState(bytes, annotations, rotations, currentPag
 }
 
 /**
- * Replace a page in the current document with pages from another PDF file.
- * @param {number} pageNumber - The page number to replace (1-based)
+ * Replace one page or a consecutive range with pages from another PDF file.
+ * @param {number|number[]} selection - Target page numbers (1-based)
  */
-export async function replacePages(pageNumber) {
-  const activeDoc = getActiveDocument();
-  if (!activeDoc?.pdfDoc) return;
+export async function replacePages(selection) {
+  const doc = getActiveDocument();
+  if (!doc?.pdfDoc) return;
 
-  const numPages = activeDoc.pdfDoc.numPages;
-  if (pageNumber < 1 || pageNumber > numPages) return;
+  const originalPdf = doc.pdfDoc;
+  const targets = Array.isArray(selection) ? [...selection].sort((a, b) => a - b) : [selection];
+  if (!isConsecutiveRange(targets, originalPdf.numPages)) return;
+  const pageNumber = targets[0];
+  const stillActive = () => getActiveDocument() === doc && doc.pdfDoc === originalPdf;
 
   // Open file dialog to pick replacement PDF
   let filePath;
@@ -1388,13 +1391,12 @@ export async function replacePages(pageNumber) {
   } catch (e) {
     return;
   }
-  if (!filePath) return;
+  if (!filePath || !stillActive()) return;
 
   const cacheKey = getCacheKey();
   const currentBytes = getCachedPdfBytes(cacheKey);
   if (!currentBytes) return;
 
-  const doc = getActiveDocument();
   const oldAnnotations = doc.annotations.map(a => ({ ...a }));
   const oldRotations = { ...doc.pageRotations };
   const oldPage = doc.currentPage;
@@ -1420,23 +1422,26 @@ export async function replacePages(pageNumber) {
       return;
     }
 
-    // Welke pagina's van een bron met meer pagina's vervangen deze pagina (#963).
+    // Welke pagina's van een bron met meer pagina's vervangen de selectie (#963).
     let indices = [0];
     if (srcPageCount > 1) {
       hideLoading();
       const { kiesBronPaginas } = await import('./bron-paginas-kiezen.js');
       indices = await kiesBronPaginas(srcBytes, String(filePath).split(/[\\/]/).pop() || '', srcPageCount, 'replace');
-      if (!indices || getActiveDocument()?.id !== doc.id) return;
+      if (!indices?.length) return;
       showLoading('Replacing page...');
     }
 
+    if (!stillActive()) return;
     const destDoc = await PDFDocument.load(currentBytes, { ignoreEncryption: true });
     const oldNumPages = destDoc.getPageCount();
 
     const copiedPages = await destDoc.copyPages(srcDoc, indices);
 
-    // Remove the target page
-    destDoc.removePage(pageNumber - 1);
+    // Remove from the end so earlier indices stay valid.
+    for (let i = targets.length - 1; i >= 0; i--) {
+      destDoc.removePage(targets[i] - 1);
+    }
 
     // Insert replacement pages at the same position
     for (let i = 0; i < copiedPages.length; i++) {
@@ -1445,12 +1450,8 @@ export async function replacePages(pageNumber) {
     relinkCopiedPageZones(destDoc, copiedPages, doc);
     await postenNaarDocument(doc, srcDoc, copiedPages);
 
-    // Build page mapping
-    // Pages before the replaced page: unchanged
-    // The replaced page: mapped to null (it loses its annotations)
-    // Pages after: shifted by (number of pages brought in - 1)
     const { mappingNaVervangen } = await import('./bron-paginas-kiezen.js');
-    const pageMapping = mappingNaVervangen(oldNumPages, pageNumber, copiedPages.length);
+    const pageMapping = mappingNaVervangen(oldNumPages, pageNumber, copiedPages.length, targets.length);
 
     const newAnnotations = remapAnnotations(doc.annotations, pageMapping);
     const newRotations = remapRotations(doc.pageRotations, pageMapping);
@@ -1461,6 +1462,7 @@ export async function replacePages(pageNumber) {
     // De vervangende pagina's brengen hun eigen meetschalen mee, vanaf de
     // plek van de vervangen pagina (#400).
     const newViewports = viewportsVanPaginas(copiedPages, pageNumber);
+    if (!stillActive()) return;
     const inModel = await reloadFromBytes(newBytes, newAnnotations, newRotations, targetPage, { pageMapping, newViewports });
 
     // Record undo
