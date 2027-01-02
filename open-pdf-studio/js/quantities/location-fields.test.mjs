@@ -16,7 +16,7 @@ test('a schedule needs locations only for a shown, filtered or sorted location f
 
 test('the quantities store computes locations only when the schedule needs them', () => {
   const store = readFileSync(new URL('../solid/stores/quantitiesStore.js', import.meta.url), 'utf8');
-  const body = store.slice(store.indexOf('function collectElements()'), store.indexOf('function computeSchedule()'));
+  const body = store.slice(store.indexOf('function collectElements('), store.indexOf('function computeSchedule('));
   const gate = body.indexOf('scheduleUsesLocation(');
   assert.ok(gate > 0, 'the store asks whether locations are needed');
   assert.ok(gate < body.indexOf('collectZones('), 'before collecting zones');

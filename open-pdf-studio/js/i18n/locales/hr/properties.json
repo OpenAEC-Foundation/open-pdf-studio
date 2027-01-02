@@ -745,6 +745,7 @@
     "title": "Količine",
     "propertiesTitle": "Svojstva — Količine",
     "properties": "Svojstva",
+    "linkOnPdf": "Automatski ažuriraj tablicu u PDF-u",
     "placeOnPdf": "Postavi na PDF",
     "exportCsv": "Izvezi CSV",
     "csvFileName": "quantities.csv",

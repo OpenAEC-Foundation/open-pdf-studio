@@ -109,6 +109,51 @@ try {
   assert.match(csv.suggestedFilename(), /\.csv$/i);
   assert.ok((await readFile(await csv.path(), 'utf8')).length > 0, 'CSV still exports a file');
   console.log('Quantities placement labels in all locales, table insertion and CSV download passed.');
+  // #1746: keep the original snapshot and place a second, linked table.
+  const link = page.locator('.schedule-link-option input');
+  assert.equal(await link.isChecked(), false);
+  await link.check();
+  await page.locator('.schedule-modeless').getByRole('button', { name: 'Place on PDF', exact: true }).click();
+  const linked = await page.evaluate(async () => {
+    const { getActiveDocument } = await import('/js/core/state.ts');
+    const doc = getActiveDocument();
+    const q = await import('/js/solid/stores/quantitiesStore.js');
+    q.setScheduleVisible(false);
+    q.setScheduledFields(['type']); // Must not affect an already placed table.
+    const tables = () => getActiveDocument().annotations.filter(a => a.type === 'scheduleTable');
+    const dynamic = () => tables().find(a => a.linkedQuantities);
+    const snapshot = () => tables().find(a => !a.linkedQuantities);
+    const count = t => t.rows.filter(r => !r.group && !r.total).length;
+    const area = () => getActiveDocument().annotations.find(a => a.type === 'measureArea');
+    dynamic().x = 90;
+    dynamic().width = 320;
+    // Use the full save path so the calibration travels with the measurements.
+    doc.measureScale = { pixelsPerUnit: 0.1, unit: 'mm', method: 'reference', scaleRatio: 0 };
+    const duplicate = { ...JSON.parse(JSON.stringify(area())), id: 'additional-area' };
+    delete duplicate.pdfBron;
+    doc.annotations.push(duplicate);
+    const counts = [count(snapshot()), count(dynamic())];
+    const values = () => dynamic().rows.filter(r => !r.group && !r.total).map(r => [...r.cells]);
+    const before = values();
+    const bytes = await (await import('/js/pdf/saver.js')).bouwMomentopname(doc);
+    const path = '/linked-quantities.pdf';
+    const { index } = (await import('/js/ui/chrome/tabs.js')).createTab(path);
+    await (await import('/js/pdf/loader.js')).loadPDF(path, index, bytes.slice());
+    await getActiveDocument()._annotationCompletion;
+    counts.push(count(dynamic()));
+    const after = values();
+    getActiveDocument().annotations = getActiveDocument().annotations.filter(a => a.type !== 'measureArea');
+    counts.push(count(snapshot()), count(dynamic()));
+    const table = dynamic();
+    q.setScheduleVisible(true);
+    return { counts, before, after, x: table.x, width: table.width, columns: [...table.columns] };
+  });
+  assert.deepEqual(linked.counts, [1, 2, 2, 1, 0]);
+  assert.deepEqual(linked.after, linked.before, 'calibrated values survive the full save');
+  assert.equal(linked.x, 90);
+  assert.equal(linked.width, 320);
+  assert.deepEqual(linked.columns, placed[0].columns);
+  console.log('Linked and static tables, closed panel, save and reopen, position and formatting passed.');
   // #1546: Engelse labels in lint, Eigenschappen en hoeveelheden; interne soort blijft gelijk.
   await page.evaluate(async () => {
     await (await import('/js/i18n/useTranslation.js')).changeLanguage('en');

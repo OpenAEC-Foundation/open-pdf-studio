@@ -745,6 +745,7 @@
     "title": "Määrät",
     "propertiesTitle": "Ominaisuudet — Määrät",
     "properties": "Ominaisuudet",
+    "linkOnPdf": "Päivitä PDF-tiedoston taulukko automaattisesti",
     "placeOnPdf": "Sijoita PDF:ään",
     "exportCsv": "Vie CSV",
     "csvFileName": "quantities.csv",

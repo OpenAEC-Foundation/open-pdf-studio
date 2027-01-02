@@ -156,7 +156,7 @@ export function tableKeys(r) {
 // Zet een buildSchedule-resultaat om naar de tabel-vorm die de scheduleTable-
 // annotatie rendert: { columns: string[], rows: {cells, group?, total?, grand?}[] }.
 // Retourneert tevens berekende breedte/hoogte in app-space punten.
-export function scheduleResultToTable(r, title) {
+export function scheduleResultToTable(r, title, grandTotals = true) {
   const columns = r.columns.map(c => c.label + (c.unit ? ` (${c.unit})` : ''));
   const rows = [];
   for (const g of r.groups) {
@@ -166,9 +166,9 @@ export function scheduleResultToTable(r, title) {
         rows.push({ cells: r.columns.map(c => formatRowCell(row, c)) });
       }
     }
-    if (!r.noSubtotal) rows.push({ total: true, cells: r.columns.map((c, i) => i === 0 ? qLabel('quantities.subtotal', 'Subtotal') : fmtTotal(g.subtotals[c.key], c)) });
+    if (!r.noSubtotal || !grandTotals) rows.push({ total: true, cells: r.columns.map((c, i) => i === 0 ? qLabel('quantities.subtotal', 'Subtotal') : fmtTotal(g.subtotals[c.key], c)) });
   }
-  rows.push({ total: true, grand: true, cells: r.columns.map((c, i) => i === 0 ? qLabel('quantities.grandTotal', 'Grand total') : fmtTotal(r.grandTotals[c.key], c)) });
+  if (grandTotals) rows.push({ total: true, grand: true, cells: r.columns.map((c, i) => i === 0 ? qLabel('quantities.grandTotal', 'Grand total') : fmtTotal(r.grandTotals[c.key], c)) });
 
   const width = Math.max(300, columns.length * 90);
   const height = 24 + (rows.length + 1) * 18;

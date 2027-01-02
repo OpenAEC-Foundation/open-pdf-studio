@@ -745,6 +745,7 @@
     "title": "Ilości",
     "propertiesTitle": "Właściwości — Ilości",
     "properties": "Właściwości",
+    "linkOnPdf": "Automatycznie aktualizuj tabelę w pliku PDF",
     "placeOnPdf": "Umieść w PDF",
     "exportCsv": "Eksportuj CSV",
     "csvFileName": "quantities.csv",

@@ -745,6 +745,7 @@
     "title": "물량",
     "propertiesTitle": "속성 — 물량",
     "properties": "속성",
+    "linkOnPdf": "PDF에 배치한 표 자동 업데이트",
     "placeOnPdf": "PDF에 배치",
     "exportCsv": "CSV 내보내기",
     "csvFileName": "quantities.csv",

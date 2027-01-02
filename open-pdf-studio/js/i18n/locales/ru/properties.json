@@ -745,6 +745,7 @@
     "title": "Количества",
     "propertiesTitle": "Свойства — Количества",
     "properties": "Свойства",
+    "linkOnPdf": "Автоматически обновлять таблицу в PDF",
     "placeOnPdf": "Разместить в PDF",
     "exportCsv": "Экспорт в CSV",
     "csvFileName": "quantities.csv",

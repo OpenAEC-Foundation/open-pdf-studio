@@ -745,6 +745,7 @@
     "title": "Mengder",
     "propertiesTitle": "Egenskaper — Mengder",
     "properties": "Egenskaper",
+    "linkOnPdf": "Oppdater tabellen i PDF-en automatisk",
     "placeOnPdf": "Plasser på PDF",
     "exportCsv": "Eksporter CSV",
     "csvFileName": "quantities.csv",

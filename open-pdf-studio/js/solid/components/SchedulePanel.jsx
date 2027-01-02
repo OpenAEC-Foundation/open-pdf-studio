@@ -1,4 +1,4 @@
-import { Show, Index, createMemo, onMount, onCleanup } from 'solid-js';
+import { Show, Index, createMemo, createSignal, onMount, onCleanup } from 'solid-js';
 import { getActiveDocument } from '../../core/state.js';
 import { createAnnotation } from '../../annotations/factory.js';
 import { recordAdd } from '../../core/undo-manager.js';
@@ -9,18 +9,29 @@ import { rowAnnotationId } from '../../quantities/takeoff-tags.js';
 import { showMessage } from '../stores/dialogStore.js';
 import {
   scheduleVisible, setScheduleVisible,
-  scheduleResult, grandTotals, appearance,
+  scheduleResult, grandTotals, appearance, quantitiesConfig, selectedCategories, watchLinkedQuantities,
   setPropertiesVisible,
 } from '../stores/quantitiesStore.js';
 import QuantitiesProperties from './QuantitiesProperties.jsx';
 
 // Dezelfde celopmaak als de geplaatste staat en de CSV (schedule-templates.js),
 // met het decimaalteken van de taal (#629).
-import { formatRowCell, fmtTotal, tableKeys } from '../../quantities/schedule-templates.js';
+import { formatRowCell, fmtTotal, scheduleResultToTable } from '../../quantities/schedule-templates.js';
 import { isKleurCel } from '../../quantities/kleur-cel.js';
 
 export default function SchedulePanel() {
   const { t } = useTranslation('properties');
+  const [linked, setLinked] = createSignal(false);
+  // Native page text is a temporary extraction, not a document measurement.
+  const canLink = () => !selectedCategories().includes('text-built-in');
+  watchLinkedQuantities(async (doc, pages) => {
+    const rendering = await import('../../annotations/rendering.js');
+    const { invalidateThumbnails } = await import('../../ui/panels/left-panel.js');
+    if (getActiveDocument() !== doc) return;
+    invalidateThumbnails(pages);
+    if (doc.viewMode === 'continuous') rendering.redrawContinuous();
+    else if (pages.has(doc.currentPage)) rendering.redrawAnnotations();
+  });
   let dialogRef;
   let isDragging = false;
   let dragOffsetX = 0;
@@ -85,19 +96,11 @@ export default function SchedulePanel() {
     if (!doc) return;
     const r = exportableResult();
     if (!r) return;
-    const rows = [];
-    for (const g of r.groups) {
-      if (g.key !== null) rows.push({ group: true, cells: [`${g.key} (${g.rows.length})`] });
-      if (r.itemize) for (const row of g.rows) rows.push({ cells: r.columns.map(c => formatRowCell(row, c)) });
-      rows.push({ total: true, cells: r.columns.map((c, i) => i === 0 ? t('quantities.subtotal') : fmtTotal(g.subtotals[c.key], c)) });
-    }
+    const config = canLink() && linked() ? quantitiesConfig() : null;
     const ann = createAnnotation({
       type: 'scheduleTable', page: doc.currentPage, x: 50, y: 50,
-      width: Math.max(300, r.columns.length * 90), height: 24 + (rows.length + 1) * 18,
-      title: t('quantities.title'),
-      columns: r.columns.map(c => c.label + (c.unit ? ` (${c.unit})` : '')),
-      ...tableKeys(r),
-      rows,
+      ...scheduleResultToTable(r, t('quantities.title'), config?.grandTotals ?? false),
+      ...(config ? { linkedQuantities: config } : {}),
       color: '#000000', lineWidth: 0.5, opacity: 1,
     });
     doc.annotations.push(ann);
@@ -121,6 +124,12 @@ export default function SchedulePanel() {
           </div>
         </div>
 
+        <Show when={canLink()}>
+          <label class="schedule-link-option">
+            <input type="checkbox" checked={linked()} onChange={e => setLinked(e.currentTarget.checked)} />
+            {t('quantities.linkOnPdf')}
+          </label>
+        </Show>
         {/* Schedule */}
         <div class="schedule-body">
           <Show when={appearance().showTitle}>

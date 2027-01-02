@@ -745,6 +745,7 @@
     "title": "Mängder",
     "propertiesTitle": "Egenskaper — Mängder",
     "properties": "Egenskaper",
+    "linkOnPdf": "Uppdatera tabellen i PDF-filen automatiskt",
     "placeOnPdf": "Placera på PDF",
     "exportCsv": "Exportera CSV",
     "csvFileName": "quantities.csv",

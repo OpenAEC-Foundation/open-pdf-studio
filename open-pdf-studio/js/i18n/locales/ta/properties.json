@@ -745,6 +745,7 @@
     "title": "அளவுகள்",
     "propertiesTitle": "பண்புகள் — அளவுகள்",
     "properties": "பண்புகள்",
+    "linkOnPdf": "PDF அட்டவணையைத் தானாகப் புதுப்பி",
     "placeOnPdf": "PDF-இல் வை",
     "exportCsv": "CSV ஏற்றுமதி",
     "csvFileName": "quantities.csv",

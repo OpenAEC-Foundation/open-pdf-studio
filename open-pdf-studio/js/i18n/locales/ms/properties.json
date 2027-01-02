@@ -745,6 +745,7 @@
     "title": "Kuantiti",
     "propertiesTitle": "Sifat — Kuantiti",
     "properties": "Sifat",
+    "linkOnPdf": "Kemas kini jadual dalam PDF secara automatik",
     "placeOnPdf": "Letak pada PDF",
     "exportCsv": "Eksport CSV",
     "csvFileName": "quantities.csv",

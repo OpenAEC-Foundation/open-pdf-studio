@@ -761,6 +761,7 @@
     "title": "Hoeveelheden",
     "propertiesTitle": "Eigenschappen — Hoeveelheden",
     "properties": "Eigenschappen",
+    "linkOnPdf": "Tabel op de PDF automatisch bijwerken",
     "placeOnPdf": "Plaats op PDF",
     "exportCsv": "Exporteer CSV",
     "csvFileName": "hoeveelheden.csv",

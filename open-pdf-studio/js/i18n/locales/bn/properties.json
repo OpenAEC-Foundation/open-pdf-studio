@@ -745,6 +745,7 @@
     "title": "পরিমাণ",
     "propertiesTitle": "বৈশিষ্ট্য — পরিমাণ",
     "properties": "বৈশিষ্ট্য",
+    "linkOnPdf": "PDF-এর সারণি স্বয়ংক্রিয়ভাবে হালনাগাদ করুন",
     "placeOnPdf": "PDF-এ স্থাপন করুন",
     "exportCsv": "CSV রপ্তানি করুন",
     "csvFileName": "quantities.csv",
