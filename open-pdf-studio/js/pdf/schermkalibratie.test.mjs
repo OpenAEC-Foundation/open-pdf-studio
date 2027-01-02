@@ -6,12 +6,37 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 import {
   PT_PER_INCH, CSS_PX_PER_INCH, MIN_PX_PER_INCH, MAX_PX_PER_INCH, REFERENTIES,
-  dprSleutel, geldigePxPerInch, kalibratieVoor, zetKalibratie, wisKalibratie,
+  volgSchermschaal, dprSleutel, geldigePxPerInch, kalibratieVoor, zetKalibratie, wisKalibratie,
   werkelijkeGrootteZoom, mmNaarSchermPx, pxPerInchUitLengte, zoomNaDprWissel,
 } from './schermkalibratie.js';
 
 const bron = (pad) => readFileSync(new URL(pad, import.meta.url), 'utf8');
 const dicht = (a, b, marge = 1e-9) => Math.abs(a - b) <= marge;
+
+test('de voorkeuren volgen opeenvolgende schermwissels en stoppen bij sluiten', () => {
+  const vragen = [], schalen = [];
+  const scherm = {
+    devicePixelRatio: 1.25,
+    matchMedia(query) {
+      const media = new EventTarget();
+      vragen.push({ media, query });
+      return media;
+    },
+  };
+  const stop = volgSchermschaal(scherm, schaal => schalen.push(schaal));
+  assert.equal(vragen[0].query, '(resolution: 1.25dppx)');
+  scherm.devicePixelRatio = 2;
+  vragen[0].media.dispatchEvent(new Event('change'));
+  assert.equal(vragen[1].query, '(resolution: 2dppx)');
+  scherm.devicePixelRatio = 1.5;
+  vragen[0].media.dispatchEvent(new Event('change'));
+  vragen[1].media.dispatchEvent(new Event('change'));
+  stop();
+  scherm.devicePixelRatio = 1;
+  vragen[2].media.dispatchEvent(new Event('change'));
+  assert.deepEqual(schalen, [2, 1.5]);
+  assert.equal(vragen.length, 3);
+});
 
 test('zonder kalibratie blijft Werkelijke grootte zoom 1 (het oude gedrag)', () => {
   assert.equal(werkelijkeGrootteZoom(undefined), 1);

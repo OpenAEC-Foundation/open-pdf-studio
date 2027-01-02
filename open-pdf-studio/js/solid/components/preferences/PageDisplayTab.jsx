@@ -1,9 +1,9 @@
-import { MIN_ZOOM_INVOER, MAX_ZOOM_INVOER, leesZoomInvoer } from '../../../core/zoom-display.js';
+import { DEFAULT_ZOOM_DPI, MIN_ZOOM_INVOER, MAX_ZOOM_INVOER, leesZoomInvoer } from '../../../core/zoom-display.js';
 import { normalizeInitialZoom } from '../../../pdf/initial-zoom.js';
-import { Show } from 'solid-js';
+import { createSignal, onCleanup, Show } from 'solid-js';
 import { useTranslation, localizeNumber } from '../../../i18n/useTranslation.js';
 import { openDialog } from '../../stores/dialogStore.js';
-import { kalibratieVoor, zetKalibratie, wisKalibratie } from '../../../pdf/schermkalibratie.js';
+import { volgSchermschaal, kalibratieVoor, zetKalibratie, wisKalibratie } from '../../../pdf/schermkalibratie.js';
 import PrefSelect from './PrefSelect.jsx';
 import PrefColorPicker from './PrefColorPicker.jsx';
 import { STANDAARD_ACHTERGROND, normaliseerAchtergrond } from '../../../pdf/pagina-achtergrond.js';
@@ -35,15 +35,19 @@ export default function PageDisplayTab(props) {
 
   // Schermkalibratie voor Werkelijke grootte (#520), per schermschaal. De
   // wijziging gaat in het voorkeurensignaal; pas Opslaan legt hem vast.
-  const dpr = () => window.devicePixelRatio || 1;
+  const [dpr, setDpr] = createSignal(window.devicePixelRatio || 1);
+  onCleanup(volgSchermschaal(window, setDpr));
   const schaalProcent = () => Math.round(dpr() * 100);
   const huidig = () => kalibratieVoor(p.screenCalibration[0](), dpr());
 
   function kalibreer() {
+    // De dialoog toont de schaal bij openen. Schrijf ook naar die sleutel
+    // als het venster vóór het bevestigen naar een ander scherm verhuist.
+    const schaal = dpr();
     openDialog('screen-calibration', {
       pxPerInch: huidig(),
-      dpr: dpr(),
-      onApply: (pxPerInch) => p.screenCalibration[1](zetKalibratie(p.screenCalibration[0](), dpr(), pxPerInch)),
+      dpr: schaal,
+      onApply: (pxPerInch) => p.screenCalibration[1](zetKalibratie(p.screenCalibration[0](), schaal, pxPerInch)),
     });
   }
 
@@ -132,13 +136,17 @@ export default function PageDisplayTab(props) {
       <fieldset class="pref-fieldset">
         <legend>{t('pageDisplay.actualSize')}</legend>
         {/* Without a calibration for this screen the dpi below defines 100%;
-            a calibration (#520) takes precedence on the screen it was made for. */}
+            a calibration (#520) takes precedence for every screen at that scale. */}
         <div class="pref-row">
-          <label>{t('pageDisplay.zoomDpi')}</label>
-          <input type="text" inputmode="decimal" data-getal min="50" max="300" value={p.zoomDpi[0]()} onInput={e => p.zoomDpi[1](parseInt(e.target.value) || 96)} />
+          <label for="pref-zoom-dpi">{t('pageDisplay.zoomDpi')}</label>
+          <input id="pref-zoom-dpi" aria-describedby="pref-zoom-dpi-hint pref-calibration-displays"
+            type="text" inputmode="decimal" data-getal min="50" max="300" value={p.zoomDpi[0]()} onInput={e => p.zoomDpi[1](parseInt(e.target.value) || 96)} />
         </div>
         <div class="pref-row">
-          <span class="pref-status-text">
+          <span class="pref-hint" id="pref-zoom-dpi-hint">{t('pageDisplay.zoomDpiHint', { dpi: DEFAULT_ZOOM_DPI })}</span>
+        </div>
+        <div class="pref-row">
+          <span class="pref-status-text" role="status">
             <Show when={huidig() != null} fallback={t('pageDisplay.calibrationNone', { scale: schaalProcent() })}>
               {t('pageDisplay.calibrationActive', { scale: schaalProcent(), ppi: localizeNumber(huidig()) })}
             </Show>
@@ -147,6 +155,9 @@ export default function PageDisplayTab(props) {
             <button class="pref-btn pref-btn-secondary" onClick={kalibreer}>{t('pageDisplay.calibrate')}</button>
             <button class="pref-btn pref-btn-secondary" disabled={huidig() == null} onClick={verwijder}>{t('pageDisplay.removeCalibration')}</button>
           </span>
+        </div>
+        <div class="pref-row">
+          <span class="pref-hint" id="pref-calibration-displays">{t('pageDisplay.calibrationDisplays')}</span>
         </div>
         <div class="pref-row">
           <span class="pref-hint">{t('pageDisplay.calibrationHint')}</span>
