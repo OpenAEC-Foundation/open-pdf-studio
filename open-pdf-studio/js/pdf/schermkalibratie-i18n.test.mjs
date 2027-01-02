@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 const LOCALES = new URL('../i18n/locales/', import.meta.url);
 const lees = (taal) => JSON.parse(readFileSync(new URL(`${taal}/preferences.json`, LOCALES), 'utf8'));
 
-const PAGINA = ['actualSize', 'calibrationNone', 'calibrationActive', 'calibrate', 'removeCalibration', 'calibrationHint'];
+const PAGINA = ['zoomDpiHint', 'calibrationDisplays', 'actualSize', 'calibrationNone', 'calibrationActive', 'calibrate', 'removeCalibration', 'calibrationHint'];
 
 // Teksten die in die taal echt hetzelfde zijn als in het Engels.
 const GELIJK_AAN_ENGELS = {

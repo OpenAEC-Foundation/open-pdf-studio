@@ -37,6 +37,22 @@ export const REFERENTIES = [
   { id: 'ruler100', mm: 100 },
 ];
 
+// WebView2 geeft bij een andere schermschaal niet altijd een resize.
+// De resolutievraag moet na iedere wissel de nieuwe schaal volgen.
+export function volgSchermschaal(scherm, bijWissel) {
+  let vraag;
+  function volg() {
+    vraag = scherm.matchMedia?.(`(resolution: ${scherm.devicePixelRatio || 1}dppx)`);
+    vraag?.addEventListener('change', wissel, { once: true });
+  }
+  function wissel() {
+    volg();
+    bijWissel(scherm.devicePixelRatio || 1);
+  }
+  volg();
+  return () => vraag?.removeEventListener('change', wissel);
+}
+
 /** Sleutel voor een schermschaal: 1.25 -> "1.25", 1.5000001 -> "1.5". */
 export function dprSleutel(dpr) {
   const n = Number(dpr);
