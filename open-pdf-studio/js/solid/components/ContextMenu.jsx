@@ -62,6 +62,7 @@ import { leiderZijde } from '../../annotations/callout-draaien.js';
 import { leiderToevoegenOpKlik, leiderVerwijderenOpKlik, leiderZijdeKiezen } from '../../annotations/leider-menu.js';
 import { showCalibrationDialog, herberekenVlakMaat } from '../../annotations/measurement.js';
 import { openDialog } from '../stores/dialogStore.js';
+import { isConsecutiveRange } from '../../pdf/page-order.js';
 import { getSelectedPagesArray, formatPageRangeString, selectAllPages, clearPageSelection } from '../stores/panels/thumbnailStore.js';
 import { hiddenStatuses, toggleHiddenStatus } from '../stores/panels/annotationsStore.js';
 import { layersVersion, moveAnnotationsToAnnotationLayer } from '../stores/annotationLayersStore.js';
@@ -1442,10 +1443,13 @@ function ThumbnailMenuContent() {
           totalPages: state.documents[state.activeDocumentIndex]?.pdfDoc?.numPages, currentPage: pageNum(), pageRange: rangeStr
         }));
       }} />
-      <MenuItem cmd="menu:thumbnail.replacePages" icon={thumbnailReplaceIcon} label={t('thumbnail.replacePages')} disabled={isMulti()} onClick={async () => {
-        const { replacePages } = await import('../../pdf/page-manager.js');
-        replacePages(pageNum());
-      }} />
+      <MenuItem cmd="menu:thumbnail.replacePages" icon={thumbnailReplaceIcon} label={t('thumbnail.replacePages')}
+        disabled={isMulti() && !isConsecutiveRange(pages(), numPages())}
+        onClick={async () => {
+          const targets = isMulti() ? pages() : [pageNum()];
+          const { replacePages } = await import('../../pdf/page-manager.js');
+          await replacePages(targets);
+        }} />
       <MenuItem cmd="menu:thumbnail.deletePages" icon={thumbnailDeleteIcon}
         label={isMulti() ? t('thumbnail.deletePagesMulti', { count: count() }) : t('thumbnail.deletePages')}
         disabled={state.documents[state.activeDocumentIndex]?.pdfDoc?.numPages <= count()}

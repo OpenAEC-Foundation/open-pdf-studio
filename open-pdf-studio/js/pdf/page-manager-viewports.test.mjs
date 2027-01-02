@@ -137,6 +137,64 @@ for (const pagina of [1, 2, 4]) {
   });
 }
 
+test("replace thumbnails 5–7 in one undo step with a source range (#1743)", async () => {
+  const bron = await bytesVan(await docMet(["1:10", "1:20", "1:30", "1:40", "1:50"]));
+  const o = await opstelling(await bytesVan(await docMet([...DOEL, ...DOEL])), {
+    bestanden: { "bron.pdf": bron }, gekozen: "bron.pdf", currentPage: 7,
+  });
+  o.impl.kiesBronPaginas = async () => [1, 2, 3];
+  await pm.replacePages([7, 5, 6]);
+  await controleer(o, 8);
+  assert.deepEqual(ratios(o.doc.pdfViewports), {
+    1: ["1:50"], 3: ["1:200"], 4: ["1:500"], 5: ["1:20"], 6: ["1:30"], 7: ["1:40"], 8: ["1:500"],
+  });
+  assert.equal(o.doc.currentPage, 5);
+});
+
+test("replacing two pages with one shifts later annotations and rotations (#1743)", async () => {
+  const bron = await bytesVan(await docMet(["1:25"]));
+  const o = await opstelling(await bytesVan(await docMet(DOEL)), { bestanden: { "bron.pdf": bron }, gekozen: "bron.pdf" });
+  o.doc.annotations = [1, 2, 3, 4].map(page => ({ page, id: page }));
+  o.doc.pageRotations = { 2: 90, 3: 180, 4: 270 };
+  await pm.replacePages([2, 3]);
+  await controleer(o, 3);
+  assert.deepEqual(ratios(o.doc.pdfViewports), { 1: ["1:50"], 2: ["1:25"], 3: ["1:500"] });
+  assert.deepEqual(o.doc.annotations.map(a => [a.id, a.page]), [[1, 1], [4, 3]]);
+  assert.deepEqual(o.doc.pageRotations, { 3: 270 });
+});
+
+test("reject invalid selections before picking a file, and leave the PDF untouched on cancellation (#1743)", async () => {
+  const bron = await bytesVan(await docMet(BRON));
+  const o = await opstelling(await bytesVan(await docMet(DOEL)), { bestanden: { "bron.pdf": bron } });
+  const original = o.bytesNu();
+  let opened = 0;
+  window.__TAURI__.dialog.open = async () => { opened++; return "bron.pdf"; };
+  for (const pages of [[], [1, 3], [2, 2], [0, 1], [4, 5], [1.5, 2.5]]) await pm.replacePages(pages);
+  assert.equal(opened, 0);
+  o.impl.kiesBronPaginas = async () => null;
+  await pm.replacePages([1, 2]);
+  assert.equal(opened, 1);
+  assert.equal(o.bytesNu(), original);
+  assert.equal(o.undo.length, 0);
+});
+
+test("replace the entire range, unless the destination changed in the picker (#1743)", async () => {
+  const bron = await bytesVan(await docMet(BRON));
+  const o = await opstelling(await bytesVan(await docMet(DOEL)), { bestanden: { "bron.pdf": bron }, gekozen: "bron.pdf" });
+  const original = o.bytesNu();
+  o.impl.kiesBronPaginas = async () => {
+    o.doc.pdfDoc = { ...o.doc.pdfDoc };
+    return [0, 1];
+  };
+  await pm.replacePages([1, 2, 3, 4]);
+  assert.equal(o.bytesNu(), original);
+  assert.equal(o.undo.length, 0);
+  delete o.impl.kiesBronPaginas;
+  await pm.replacePages([1, 2, 3, 4]);
+  await controleer(o, 2);
+  assert.deepEqual(ratios(o.doc.pdfViewports), { 1: ["1:100"], 2: ["1:20"] });
+});
+
 test("deleting pages", async () => {
   const o = await opstelling(await bytesVan(await docMet(DOEL)));
   await pm.deletePages([1, 3]);

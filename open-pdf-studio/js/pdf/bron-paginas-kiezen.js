@@ -90,11 +90,13 @@ export function mappingNaInvoegen(oudAantal, invoegIndex, aantalIn) {
 }
 
 /**
- * Oude paginanummers -> nieuwe na het vervangen van pagina `pagina` door
- * `aantalIn` pagina's; de vervangen pagina wordt null (haar markeringen gaan weg).
+ * Vervang vanaf `pagina` een reeks van `aantalUit` pagina's door `aantalIn`
+ * bronpagina's. Markeringen op de vervangen pagina's gaan weg.
  */
-export function mappingNaVervangen(oudAantal, pagina, aantalIn) {
+export function mappingNaVervangen(oudAantal, pagina, aantalIn, aantalUit = 1) {
   const m = {};
-  for (let p = 1; p <= oudAantal; p++) m[p] = p < pagina ? p : p === pagina ? null : p + aantalIn - 1;
+  for (let p = 1; p <= oudAantal; p++) {
+    m[p] = p < pagina ? p : p < pagina + aantalUit ? null : p + aantalIn - aantalUit;
+  }
   return m;
 }
